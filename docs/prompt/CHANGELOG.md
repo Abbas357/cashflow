@@ -10,9 +10,9 @@ No phase is built yet.
 ### An earlier attempt, set aside
 
 Before this prompt was approved, part of the account types and the Debt Tracker was written and
-then set aside. It is in the project's git stash, named
-`WIP account types and debt tracker (waiting for prompt approval)`. Look at it with
-`git stash show -p stash@{0}`; do not apply it whole.
+then set aside. It is on GitHub as the branch `draft/debt-tracker`: one commit on top of `main`.
+Read a file from it with `git show origin/draft/debt-tracker:<path>`, or see everything it
+changed with `git diff main origin/draft/debt-tracker`. Never merge it or build on it.
 
 - **Do not reuse its data layer.** It added columns to the existing tables (`accounts.type`,
   `entries.party_id`, `entries.due_at`, `entries.kind`). Rule 1 now forbids that: the type and

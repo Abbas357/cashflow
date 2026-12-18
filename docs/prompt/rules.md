@@ -102,6 +102,10 @@ https://abbas357.github.io/cashflow/. Real people have real data in it.
       `main`. Never build a phase on `main`.
     - Commit each finished part to `account-types`, and push that branch to `origin` when the
       phase is done. Pushing this branch does not publish anything: only `main` is deployed.
+    - A cloud session also pushes straight to `account-types`, not to a new `claude/` branch,
+      and opens no pull request. Only if that push is refused, push to
+      `claude/account-types-phase-NN` and say so first in the hand-over, so the user can merge
+      it into `account-types` before the next phase.
     - Never push to `main`, never merge into `main`, and never force-push. Merging
       `account-types` into `main` is the release. The user does it once, at the end, after the
       last phase is Done. Until then the released app (the APK and the live web app) has no
@@ -111,17 +115,30 @@ https://abbas357.github.io/cashflow/. Real people have real data in it.
 13. **Ask first** before any step that cannot be undone, and before adding a package to
     `pubspec.yaml` that `decisions.md` has not already approved.
 
-## Local web server
+## Looking at the app
 
-- At the start of a phase, start the web app on this computer and keep it running for the
-  whole phase:
+Every phase is looked at, at phone width and at desktop width, in light and dark, before it is
+handed over. How depends on where the session runs.
+
+**In a cloud session** (Linux, no screen the user can see):
+- If `flutter` is not found, run `bash tool/cloud_setup.sh` first.
+- Render the phase's screens to pictures and look at them:
+  `flutter test test/screenshots_test.dart --dart-define=SHOTS=<folder>
+  --dart-define=FONTS=<flutter folder>/bin/cache/artifacts/material_fonts`
+  Add the phase's new screens to that file, at a phone size and a desktop size. This file is a
+  way of looking, not a test suite: it is the one exception to rule 9's "no tests for screens".
+- `flutter build web --release --no-web-resources-cdn` must succeed.
+- The user cannot open the app from a cloud session. The hand-over says so, lists which
+  screens were looked at as pictures, and tells the user to pull the branch and run the local
+  web server below to try the phase themselves.
+
+**On the user's Windows computer:**
+- Start the web app at the start of the phase and keep it running:
   `flutter run -d web-server --web-port 8080 --no-web-resources-cdn`
-  then open http://localhost:8080 in normal Chrome. `flutter run -d chrome` fails on this
+  then open http://localhost:8080 in normal Chrome. `flutter run -d chrome` fails on that
   machine, so it is not used. In Git Bash, `--base-href /cashflow/` is rewritten to a Windows
   path, so any build that needs it is run from PowerShell.
 - After each change, hot restart it so the change can be looked at straight away.
-- Every phase is checked there at phone width and at desktop width, in light and dark, before
-  it is handed over.
 - Stop the server at the end of the phase, or when asked.
 
 ## How you work: one phase at a time
@@ -140,8 +157,8 @@ and everything it names are under `docs/prompt/` in the project.
 4. **Build part by part, in this order:** local tables and upgrade, cloud migration, models and
    repository, sync, state, screens, tests. Look at each screen in the local web server as it
    takes shape.
-5. **Verify.** `flutter analyze` and `flutter test` pass. The phase is tried in the local web
-   server (the `run` skill) at phone and desktop width. Run the `code-review` skill on the
+5. **Verify.** `flutter analyze` and `flutter test` pass. The phase is looked at as "Looking at
+   the app" above says, at phone and desktop width. Run the `code-review` skill on the
    phase's diff and fix what it finds. Tick the phase file's acceptance criteria that are met.
 6. **Record progress.** Update the phase's row in `Prompt.md` (status and what is open; mark the
    following phase Next when this one is Done). Add the phase's section to `CHANGELOG.md`: what
@@ -149,8 +166,8 @@ and everything it names are under `docs/prompt/` in the project.
    `docs/SUPABASE_SYNC.md` in the project, including any setup step. Commit, and push
    `account-types` to `origin` (rule 12).
 7. **Finish, then hand over.** Keep building until the whole phase is done. Then report what was
-   built, what was checked and how, what could not be checked here (for example on a real
-   phone, or against the live Supabase project), and what the user must do themselves
+   built, what was checked and how, what could not be checked here (for example in a browser from a cloud
+   session, on a real phone, or against the live Supabase project), and what the user must do themselves
    (migration to run, function to deploy, Play Store form). Never start the next phase in the
    same conversation. End the report with the line the user pastes into a new conversation, in
    a code block of its own:
@@ -161,6 +178,6 @@ and everything it names are under `docs/prompt/` in the project.
 
 The phase's acceptance criteria are met or reported as open; `flutter analyze` is clean for new
 code and `flutter test` passes; rule 1 holds (an account made before the phase looks and syncs
-exactly as before; in a phase that adds tables, one test upgrades an old database); the phase was tried at phone
+exactly as before; in a phase that adds tables, one test upgrades an old database); the phase was looked at, at phone
 and desktop width in light and dark; progress is recorded; the phase is committed and pushed
 to `account-types`, and nothing was pushed or merged to `main`.

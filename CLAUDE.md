@@ -1,0 +1,16 @@
+# Cash Flow
+
+An offline-first cash book in Flutter for Android and the web, synced to Supabase. It is live
+and people have real data in it.
+
+- **New features follow the build prompt in `docs/prompt/`.** Start at `docs/prompt/Prompt.md`.
+  The rules for every phase are in `docs/prompt/rules.md`: read that file before building.
+  One phase per conversation, on the branch `account-types`.
+- **A large new request gets a written prompt first.** Add it to `docs/prompt/` and wait for
+  the user's approval before building anything.
+- **Never push or merge to `main` unless the user asks.** A push to `main` publishes the web app.
+- **Commit messages are plain.** No `Co-Authored-By` line and no other attribution line.
+- **Look:** green palette, no gradients, bright in and out buttons, light and dark themes. No em
+  dashes in any text, in the app or in the docs.
+- **Flutter version:** the one in `.github/workflows/pages.yml`. If `flutter` is not installed
+  (a cloud session), run `bash tool/cloud_setup.sh`.

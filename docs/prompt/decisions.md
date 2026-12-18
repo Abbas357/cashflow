@@ -54,6 +54,10 @@ Any other new package still needs the user's yes (rule 13).
 
 The agent cannot do these; each phase's hand-over says which apply.
 
+- Set up the cloud environment once, if phases run in the cloud (`Prompt.md`, "Running it in
+  the cloud").
+- After a phase that ran in the cloud, pull `account-types` on your computer and try it in the
+  local web server: a cloud session cannot show you the running app.
 - Run the phase's new SQL migration in Supabase (phases 3 to 13 each add one; phases 1 and 2
   add none). They can all be run at the end, before the merge: the app works without them.
 - Deploy the new Edge Function that Phase 4 adds for push notifications to the other person.

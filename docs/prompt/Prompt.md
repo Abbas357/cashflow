@@ -16,12 +16,35 @@ Implement the next phase in docs/prompt/Prompt.md
 ```
 
 The agent switches to the `account-types` branch, takes the first phase below that is not
-Done, reads only that phase's file, builds it, checks it in the local web server, updates the
-table, commits and pushes that branch, and stops. Its last message gives you the
+Done, reads only that phase's file, builds it, looks at its screens, updates the table, commits
+and pushes that branch, and stops. Its last message gives you the
 exact line to paste into a new conversation for the phase after it.
 
 One phase per conversation. Try the phase yourself and run the acceptance list at the end of its
 file before starting the next one.
+
+## Running it in the cloud
+
+A phase can run as a Claude Code cloud session, so it carries on with this computer off.
+
+One-time setup:
+1. Open claude.ai/code, sign in, connect GitHub, and choose the repository `Abbas357/cashflow`.
+2. In the environment's settings, paste the contents of `tool/cloud_setup.sh` as the setup
+   script. It installs Flutter, which the cloud does not have. Leave network access on Limited.
+
+For each phase:
+1. Choose the branch `account-types` in the branch selector.
+2. Paste the start line above.
+3. Watch or steer it from claude.ai/code or the Code tab of the Claude phone app.
+
+From the terminal the same thing is `/web-setup` once, then, in the project on the
+`account-types` branch: `claude --cloud "Implement the next phase in docs/prompt/Prompt.md"`.
+`claude --teleport` brings a cloud session back to the terminal.
+
+A cloud session starts from what is on GitHub and remembers nothing from earlier
+conversations: everything it needs is in this folder and in `CLAUDE.md`. It cannot show the
+running app, so it checks screens as pictures and you try each phase on your own computer
+(`rules.md`, "Looking at the app").
 
 Everything is built on the branch `account-types`. Nothing reaches `main`, the live web app or
 the APK until you merge that branch yourself, once, at the end, after the last phase.
