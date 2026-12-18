@@ -6,7 +6,8 @@ for anyone who has accounts today.
 This phase builds the base only. It adds no new kind of account: after it, the only type that
 can be created is still Expense Tracker. Each later phase switches one type on.
 
-Confirm decision 7 in `decisions.md` (how SVG icons are drawn) before starting.
+Decisions 7 and 8 in `decisions.md` apply (SVG icons with `flutter_svg`; unbuilt types show
+as "Soon" on this branch).
 
 ### 3.1 Storing the type
 

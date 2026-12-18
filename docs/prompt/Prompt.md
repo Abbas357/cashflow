@@ -1,6 +1,7 @@
 # Cash Flow: Master Build Prompt
 
-Status: DRAFT, waiting for approval. Nothing is built until the first start line below is pasted.
+Status: decisions made on 2026-12-19 (`decisions.md`). Nothing is built until the start line
+below is pasted.
 
 The one main file. You use it to start a phase; the agent uses it to find the current phase and
 to record progress. It never holds a phase's content: each phase is its own file, and the agent
@@ -23,7 +24,7 @@ One phase per conversation. Try the phase yourself and run the acceptance list a
 file before starting the next one.
 
 Everything is built on the branch `account-types`. Nothing reaches `main`, the live web app or
-Google Play until you merge that branch yourself.
+the APK until you merge that branch yourself, once, at the end, after the last phase.
 
 ## Phases
 

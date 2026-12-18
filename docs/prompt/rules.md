@@ -103,7 +103,11 @@ https://abbas357.github.io/cashflow/. Real people have real data in it.
     - Commit each finished part to `account-types`, and push that branch to `origin` when the
       phase is done. Pushing this branch does not publish anything: only `main` is deployed.
     - Never push to `main`, never merge into `main`, and never force-push. Merging
-      `account-types` into `main` is a release, and it is the user's step.
+      `account-types` into `main` is the release. The user does it once, at the end, after the
+      last phase is Done. Until then the released app (the APK and the live web app) has no
+      account types and none of this work in it.
+    - Commit messages are plain: a short subject and, if needed, a few lines of why. No
+      `Co-Authored-By` line and no other attribution line.
 13. **Ask first** before any step that cannot be undone, and before adding a package to
     `pubspec.yaml` that `decisions.md` has not already approved.
 

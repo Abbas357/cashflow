@@ -3,7 +3,7 @@
 Goal: know who owes what and when it is due, be reminded without opening the app, and let the
 other person know too.
 
-Confirm decisions 3, 4 and 5 in `decisions.md` before starting. Read the "earlier attempt"
+Decisions 3, 4 and 5 in `decisions.md` apply. Read the "earlier attempt"
 section of `CHANGELOG.md`: screens and logic from it can be reused once moved onto the new
 tables.
 
@@ -13,7 +13,8 @@ This phase also builds three things later phases reuse: **people**, **reminders*
 ### 4.1 Give (I lend money)
 
 - Who: type a name, pick someone already in the account, or pick from the phone's contacts.
-- Email (optional) and phone (optional).
+- Email (optional) and phone (optional). The email is what lets a Cash Flow user be told by
+  push (4.6), and what the email choice of Send a reminder is addressed to.
 - Amount, with the calculator the entry form has.
 - The date the money is due back, with shortcuts for 1 week, 2 weeks and 1 month.
 - Optional note (the Notes field from Phase 1). Press **Give**.
@@ -54,13 +55,15 @@ This phase also builds three things later phases reuse: **people**, **reminders*
 ### 4.6 Telling the other person
 
 - **Send a reminder** always works with no setup: it opens WhatsApp, text message or the
-  phone's email app with the message already written, or copies it.
-- If an email was entered and it belongs to a Cash Flow user, they get a push notification:
-  how much, and when it is due.
-- If an email was entered, they also get an email with the same details, and a reminder email
-  the day before, on the day, and a few times while it is overdue. Each is sent once.
-- A new Edge Function sends these; a limit per person per day stops it being used to send
-  spam. A switch in Settings turns telling the other person off.
+  phone's own email app with the message already written, or copies it. This is the only way
+  an email goes out: no email is sent by a server (decision 4).
+- If an email was entered and it belongs to a Cash Flow user, they get a push notification
+  when the debt is recorded (how much, and when it is due), and again the day before, on the
+  day, and a few times while it is overdue. Each is sent once.
+- The debt does not appear inside their own app (decision 5).
+- A new Edge Function sends these pushes, with the Firebase setup the app already has; a limit
+  per person per day stops it being used to pester someone. A switch in Settings turns telling
+  the other person off.
 
 ### 4.7 Privacy
 
@@ -83,7 +86,8 @@ the other person has already been told). Nothing is written to `entries`.
 - [ ] An overdue debt shows "Overdue by N days" and sorts to the top.
 - [ ] On Android, a debt due tomorrow has reminders waiting on the phone; settling it removes
       them. (Say plainly if this could not be tried on a real phone.)
-- [ ] Without the Gmail secret, nothing fails and Send a reminder still works.
+- [ ] With the Edge Function not deployed, nothing fails and Send a reminder still works.
+- [ ] No email is sent by a server anywhere in this phase.
 - [ ] A view-only member sees everything and can change nothing.
 - [ ] Tests cover balances, part payments, oldest-first settling, status and reminder times.
 - [ ] Existing accounts and the Expense Tracker are unchanged (rule 1).

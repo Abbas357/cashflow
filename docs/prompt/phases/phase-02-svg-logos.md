@@ -2,7 +2,7 @@
 
 Goal: the logo shows at once, with no image to download, and stays sharp at any size.
 
-Confirm decision 2 in `decisions.md` before starting.
+Decisions 2 and 7 in `decisions.md` apply.
 
 No database change in this phase.
 
@@ -19,8 +19,7 @@ No database change in this phase.
 - **The web loading screen** (`web/index.html`): the SVG is written into the page itself, so
   the logo appears with the first bytes of the page and nothing else has to load.
 - **Inside the app** (`BrandMark` in `lib/ui/navigation/app_menu.dart`, the startup screen in
-  `lib/boot.dart`, the welcome dialog): drawn from the same SVG, the way decision 7 in
-  `decisions.md` says SVG is drawn inside the app. Confirm that decision before starting.
+  `lib/boot.dart`, the welcome dialog): drawn from the same SVG, with the `flutter_svg` package (decision 7).
 - **The plain HTML pages** (`web/privacy/index.html`, `web/delete-account/index.html`): the
   same inline SVG in place of the PNG.
 
