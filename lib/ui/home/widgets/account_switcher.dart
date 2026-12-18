@@ -53,10 +53,7 @@ class AccountTitle extends StatelessWidget {
 }
 
 Future<void> showAccountSwitcher(BuildContext context) {
-  return showDialog(
-    context: context,
-    builder: (_) => const _AccountSwitcher(),
-  );
+  return showDialog(context: context, builder: (_) => const _AccountSwitcher());
 }
 
 class _AccountSwitcher extends StatefulWidget {
@@ -86,7 +83,11 @@ class _AccountSwitcherState extends State<_AccountSwitcher> {
 
   Future<void> _add() async {
     final ledger = context.read<LedgerController>();
-    final name = await promptText(context, title: 'New account', action: 'Create');
+    final name = await promptText(
+      context,
+      title: 'New account',
+      action: 'Create',
+    );
     if (name == null) return;
     final a = await ledger.createAccount(name);
     await ledger.selectAccount(a);
@@ -95,7 +96,11 @@ class _AccountSwitcherState extends State<_AccountSwitcher> {
 
   Future<void> _rename(Account a) async {
     final ledger = context.read<LedgerController>();
-    final name = await promptText(context, title: 'Rename account', initial: a.name);
+    final name = await promptText(
+      context,
+      title: 'Rename account',
+      initial: a.name,
+    );
     if (name != null) await ledger.renameAccount(a, name);
   }
 
@@ -156,7 +161,10 @@ class _AccountSwitcherState extends State<_AccountSwitcher> {
               child: list.isEmpty
                   ? const Padding(
                       padding: EdgeInsets.all(24),
-                      child: Text('No accounts match.', textAlign: TextAlign.center),
+                      child: Text(
+                        'No accounts match.',
+                        textAlign: TextAlign.center,
+                      ),
                     )
                   : ListView.builder(
                       shrinkWrap: true,
@@ -170,9 +178,16 @@ class _AccountSwitcherState extends State<_AccountSwitcher> {
                         final count = tot?.$3 ?? 0;
                         return ListTile(
                           selected: selected,
-                          contentPadding: const EdgeInsets.fromLTRB(12, 2, 6, 2),
+                          contentPadding: const EdgeInsets.fromLTRB(
+                            12,
+                            2,
+                            6,
+                            2,
+                          ),
                           horizontalTitleGap: 12,
-                          selectedTileColor: scheme.primary.withValues(alpha: 0.08),
+                          selectedTileColor: scheme.primary.withValues(
+                            alpha: 0.08,
+                          ),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12),
                           ),
@@ -181,10 +196,14 @@ class _AccountSwitcherState extends State<_AccountSwitcher> {
                             backgroundColor: selected
                                 ? AppTheme.brandColor
                                 : scheme.surfaceContainerHighest,
-                            foregroundColor: selected ? Colors.white : scheme.onSurface,
+                            foregroundColor: selected
+                                ? Colors.white
+                                : scheme.onSurface,
                             child: Text(
                               a.name.isEmpty ? '?' : a.name[0].toUpperCase(),
-                              style: const TextStyle(fontWeight: FontWeight.w700),
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w700,
+                              ),
                             ),
                           ),
                           title: Text(a.name, overflow: TextOverflow.ellipsis),
@@ -196,7 +215,10 @@ class _AccountSwitcherState extends State<_AccountSwitcher> {
                               FittedBox(
                                 fit: BoxFit.scaleDown,
                                 alignment: Alignment.centerLeft,
-                                child: BalanceText(balance, style: t.titleSmall),
+                                child: BalanceText(
+                                  balance,
+                                  style: t.titleSmall,
+                                ),
                               ),
                               Text(
                                 '$count ${count == 1 ? 'entry' : 'entries'}'

@@ -23,7 +23,9 @@ class EntryList extends StatelessWidget {
     if (entries.isEmpty) {
       final searching = ledger.search.trim().isNotEmpty;
       return EmptyState(
-        icon: searching ? Icons.search_off_rounded : Icons.receipt_long_outlined,
+        icon: searching
+            ? Icons.search_off_rounded
+            : Icons.receipt_long_outlined,
         title: searching ? 'Nothing found' : 'No entries here yet',
         message: searching
             ? 'No entry matches "${ledger.search.trim()}" in this period.'
@@ -66,7 +68,11 @@ class EntryList extends StatelessWidget {
 
     final days = <DateTime, List<Entry>>{};
     for (final e in entries) {
-      final d = DateTime(e.occurredAt.year, e.occurredAt.month, e.occurredAt.day);
+      final d = DateTime(
+        e.occurredAt.year,
+        e.occurredAt.month,
+        e.occurredAt.day,
+      );
       (days[d] ??= []).add(e);
     }
     final keys = days.keys.toList();
@@ -129,10 +135,17 @@ class _DayHeader extends StatelessWidget {
             ),
           ),
           if (totals.cashIn > 0)
-            Text('In ${Fmt.number(totals.cashIn)}', style: small?.copyWith(color: c.inText)),
-          if (totals.cashIn > 0 && totals.cashOut > 0) const SizedBox(width: 10),
+            Text(
+              'In ${Fmt.number(totals.cashIn)}',
+              style: small?.copyWith(color: c.inText),
+            ),
+          if (totals.cashIn > 0 && totals.cashOut > 0)
+            const SizedBox(width: 10),
           if (totals.cashOut > 0)
-            Text('Out ${Fmt.number(totals.cashOut)}', style: small?.copyWith(color: c.outText)),
+            Text(
+              'Out ${Fmt.number(totals.cashOut)}',
+              style: small?.copyWith(color: c.outText),
+            ),
         ],
       ),
     );

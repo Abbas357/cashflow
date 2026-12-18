@@ -18,7 +18,7 @@ class PolicySection {
   });
 }
 
-const privacyUpdated = '1 November 2026';
+const privacyUpdated = '22 November 2026';
 const privacyEmails = ['abbaskhan357@gmail.com', 'azaz.hussain619@gmail.com'];
 const privacyUrl = 'https://abbas357.github.io/cashflow/privacy/';
 const deleteAccountUrl = 'https://abbas357.github.io/cashflow/delete-account/';
@@ -34,7 +34,7 @@ const privacySections = <PolicySection>[
       'Until you sign in, your accounts and entries stay on your device.',
       'To count users per country, the app sends a small usage record with no name or entries in it. You can delete it in Settings.',
       'If you sign in with Google, your accounts and entries are also stored in the cloud, so they stay safe and reach your other devices and the people you share with.',
-      'Cash Flow has no ads, and your data is not sold.',
+      'The Android app shows one small ad banner, from Google AdMob. Ads never see your accounts or entries, and your data is not sold.',
     ],
   ),
   PolicySection(
@@ -93,9 +93,26 @@ const privacySections = <PolicySection>[
     ],
   ),
   PolicySection(
+    'Ads on Android',
+    intro:
+        'The Android app shows a banner ad from Google AdMob at the bottom of the home screen. The web app has no ads. '
+        'To choose and count ads, Google AdMob collects from your phone:',
+    bullets: [
+      "Your phone's advertising ID, which you can reset or delete in your phone's Google settings.",
+      'Your IP address, rough location worked out from it, and device details such as model and language.',
+      'Which ads were shown and tapped.',
+    ],
+    outro:
+        'Your accounts, entries, notes, name, address and email are never given to AdMob. In Europe, the UK and '
+        'places with similar laws, the app asks before personalised ads are shown, and you can change your answer '
+        "in Settings, under Ad privacy choices. Google's use of this data is explained at "
+        'https://policies.google.com/technologies/ads.',
+  ),
+  PolicySection(
     'Permissions on Android',
     bullets: [
-      'Internet: for sign-in, sync and usage statistics.',
+      'Internet: for sign-in, sync, usage statistics and ads.',
+      'Advertising ID: added by Google AdMob, for the ads described above.',
       'Notifications: to tell you about changes in shared accounts.',
       'Camera: only when you choose to scan an invitation QR code or photograph a receipt.',
     ],
@@ -107,12 +124,12 @@ const privacySections = <PolicySection>[
     'Who provides these services',
     bullets: [
       'Supabase stores the cloud data and runs sign-in. Its servers for Cash Flow are in Mumbai, India, so your data may be handled outside your country.',
-      'Google provides Google sign-in, and Firebase Cloud Messaging on Android.',
+      'Google provides Google sign-in, and Firebase Cloud Messaging and AdMob ads on Android.',
       'GitHub Pages hosts the web app and, like any web host, can see your IP address when you open it.',
     ],
     outro:
-        'Your data is not sold or used for advertising, and it is not given to anyone else unless the law '
-        'requires it.',
+        'Your accounts and entries are not sold or used for advertising, and they are not given to anyone else '
+        'unless the law requires it.',
   ),
   PolicySection(
     'How your data is protected',

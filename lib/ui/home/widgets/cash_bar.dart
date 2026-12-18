@@ -12,7 +12,17 @@ class CashBar extends StatelessWidget {
   final VoidCallback onCashIn;
   final VoidCallback onCashOut;
 
-  const CashBar({super.key, required this.onCashIn, required this.onCashOut});
+  /// Shown under the totals, the full width of the screen (the ad banner).
+  /// Below the totals rather than above the buttons, so a tap meant for
+  /// Cash In or Cash Out cannot land on it.
+  final Widget? footer;
+
+  const CashBar({
+    super.key,
+    required this.onCashIn,
+    required this.onCashOut,
+    this.footer,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -29,81 +39,99 @@ class CashBar extends StatelessWidget {
         ),
         child: SafeArea(
           top: false,
-          child: MaxWidth(
-            maxWidth: 940,
-            child: Padding(
-              padding: EdgeInsets.fromLTRB(
-                context.isPhone ? 12 : 20,
-                12,
-                context.isPhone ? 12 : 20,
-                10,
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (ledger.canEdit)
-                    Row(
-                      children: [
-                        Expanded(
-                          child: _BigButton(
-                            label: 'Cash In',
-                            icon: Icons.add_rounded,
-                            color: c.inButton,
-                            onTap: onCashIn,
-                            shortcut: 'Ctrl+I',
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: _BigButton(
-                            label: 'Cash Out',
-                            icon: Icons.remove_rounded,
-                            color: c.outButton,
-                            onTap: onCashOut,
-                            shortcut: 'Ctrl+O',
-                          ),
-                        ),
-                      ],
-                    )
-                  else
-                    Container(
-                      height: 48,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: scheme.surfaceContainerHighest,
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(Icons.visibility_outlined, size: 18, color: c.muted),
-                          const SizedBox(width: 8),
-                          Text(
-                            'View only: shared with you',
-                            style: TextStyle(color: c.muted),
-                          ),
-                        ],
-                      ),
-                    ),
-                  const SizedBox(height: 10),
-                  IntrinsicHeight(
-                    child: Row(
-                      children: [
-                        _Total('Total Cash In', Fmt.money(tot.cashIn), c.inText),
-                        VerticalDivider(width: 1, color: c.hairline),
-                        _Total('Total Cash Out', Fmt.money(tot.cashOut), c.outText),
-                        VerticalDivider(width: 1, color: c.hairline),
-                        _Total(
-                          'Balance',
-                          Fmt.money(tot.balance),
-                          tot.balance < 0 ? c.outText : scheme.onSurface,
-                        ),
-                      ],
-                    ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              MaxWidth(
+                maxWidth: 940,
+                child: Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    context.isPhone ? 12 : 20,
+                    12,
+                    context.isPhone ? 12 : 20,
+                    10,
                   ),
-                ],
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (ledger.canEdit)
+                        Row(
+                          children: [
+                            Expanded(
+                              child: _BigButton(
+                                label: 'Cash In',
+                                icon: Icons.add_rounded,
+                                color: c.inButton,
+                                onTap: onCashIn,
+                                shortcut: 'Ctrl+I',
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: _BigButton(
+                                label: 'Cash Out',
+                                icon: Icons.remove_rounded,
+                                color: c.outButton,
+                                onTap: onCashOut,
+                                shortcut: 'Ctrl+O',
+                              ),
+                            ),
+                          ],
+                        )
+                      else
+                        Container(
+                          height: 48,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: scheme.surfaceContainerHighest,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.visibility_outlined,
+                                size: 18,
+                                color: c.muted,
+                              ),
+                              const SizedBox(width: 8),
+                              Text(
+                                'View only: shared with you',
+                                style: TextStyle(color: c.muted),
+                              ),
+                            ],
+                          ),
+                        ),
+                      const SizedBox(height: 10),
+                      IntrinsicHeight(
+                        child: Row(
+                          children: [
+                            _Total(
+                              'Total Cash In',
+                              Fmt.money(tot.cashIn),
+                              c.inText,
+                            ),
+                            VerticalDivider(width: 1, color: c.hairline),
+                            _Total(
+                              'Total Cash Out',
+                              Fmt.money(tot.cashOut),
+                              c.outText,
+                            ),
+                            VerticalDivider(width: 1, color: c.hairline),
+                            _Total(
+                              'Balance',
+                              Fmt.money(tot.balance),
+                              tot.balance < 0 ? c.outText : scheme.onSurface,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ),
-            ),
+              ?footer,
+            ],
           ),
         ),
       ),

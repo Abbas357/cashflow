@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import '../../core/routing/app_router.dart';
 import '../../core/utils/responsive.dart';
 import '../../data/models/models.dart';
+import '../../services/ads/ads.dart';
 import '../../services/cloud_sync.dart';
 import '../../state/ledger_controller.dart';
 import '../../state/settings_controller.dart';
@@ -37,11 +38,15 @@ class HomePage extends StatelessWidget {
       builder: (context, box) {
         final phone = MediaQuery.sizeOf(context).width < Breakpoints.desktop;
         if (phone) return const _Ledger(showMenuButton: true);
-        if (box.maxWidth < Breakpoints.wide - 300) return const _Ledger(showMenuButton: false);
+        if (box.maxWidth < Breakpoints.wide - 300)
+          return const _Ledger(showMenuButton: false);
         return Row(
           children: [
             const Expanded(child: _Ledger(showMenuButton: false)),
-            VerticalDivider(width: 1, color: Theme.of(context).dividerTheme.color),
+            VerticalDivider(
+              width: 1,
+              color: Theme.of(context).dividerTheme.color,
+            ),
             const SizedBox(width: 360, child: SummaryPanel()),
           ],
         );
@@ -91,7 +96,12 @@ class _LedgerState extends State<_Ledger> {
       return;
     }
     // A real address (/cash-in, /cash-out), so a refresh reopens the form.
-    context.go(Routes.withQuery(Routes.newEntry(type, ledger.current!.id), ledger.viewQuery));
+    context.go(
+      Routes.withQuery(
+        Routes.newEntry(type, ledger.current!.id),
+        ledger.viewQuery,
+      ),
+    );
   }
 
   Future<void> _pickRange(LedgerController ledger) async {
@@ -100,7 +110,8 @@ class _LedgerState extends State<_Ledger> {
       context: context,
       firstDate: DateTime(2000),
       lastDate: DateTime(now.year + 5),
-      initialDateRange: ledger.period.range ??
+      initialDateRange:
+          ledger.period.range ??
           DateTimeRange(
             start: DateTime(now.year, now.month, 1),
             end: DateTime(now.year, now.month, now.day),
@@ -152,10 +163,13 @@ class _LedgerState extends State<_Ledger> {
                 onPressed: () => _closeSearch(ledger),
               )
             else ...[
-              if (context.watch<CloudSync?>()?.signedIn ?? false) const NotificationBell(),
+              if (context.watch<CloudSync?>()?.signedIn ?? false)
+                const NotificationBell(),
               IconButton(
                 tooltip: dark ? 'Light mode' : 'Dark mode',
-                icon: Icon(dark ? Icons.light_mode_outlined : Icons.dark_mode_outlined),
+                icon: Icon(
+                  dark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
+                ),
                 onPressed: () => settings.toggleDark(context),
               ),
               if (!context.isPhone)
@@ -187,6 +201,8 @@ class _LedgerState extends State<_Ledger> {
               CashBar(
                 onCashIn: () => _newEntry(EntryType.cashIn),
                 onCashOut: () => _newEntry(EntryType.cashOut),
+                // Not while typing a search: the keyboard has the room.
+                footer: _searching ? null : const AdBanner(),
               ),
             ],
           );
@@ -257,17 +273,20 @@ class _MoreMenu extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ledger = context.watch<LedgerController>();
-    PopupMenuItem<_MenuAction> item(_MenuAction a, IconData icon, String label) =>
-        PopupMenuItem(
-          value: a,
-          child: Row(
-            children: [
-              Icon(icon, size: 20),
-              const SizedBox(width: 12),
-              Text(label),
-            ],
-          ),
-        );
+    PopupMenuItem<_MenuAction> item(
+      _MenuAction a,
+      IconData icon,
+      String label,
+    ) => PopupMenuItem(
+      value: a,
+      child: Row(
+        children: [
+          Icon(icon, size: 20),
+          const SizedBox(width: 12),
+          Text(label),
+        ],
+      ),
+    );
     CheckedPopupMenuItem<_MenuAction> check(
       _MenuAction a,
       String label,
@@ -303,19 +322,39 @@ class _MoreMenu extends StatelessWidget {
       },
       itemBuilder: (_) => [
         if (context.isPhone) ...[
-          item(_MenuAction.report, Icons.picture_as_pdf_outlined, 'Account report (PDF)'),
+          item(
+            _MenuAction.report,
+            Icons.picture_as_pdf_outlined,
+            'Account report (PDF)',
+          ),
           const PopupMenuDivider(),
         ],
-        check(_MenuAction.sortNotes, 'Sort by notes', ledger.sortField == SortField.notes),
-        check(_MenuAction.sortDate, 'Sort by date', ledger.sortField == SortField.date),
+        check(
+          _MenuAction.sortNotes,
+          'Sort by notes',
+          ledger.sortField == SortField.notes,
+        ),
+        check(
+          _MenuAction.sortDate,
+          'Sort by date',
+          ledger.sortField == SortField.date,
+        ),
         const PopupMenuDivider(),
         item(_MenuAction.range, Icons.date_range_outlined, 'Select date range'),
         check(_MenuAction.ascending, 'Ascending', ledger.ascending),
         check(_MenuAction.descending, 'Descending', !ledger.ascending),
         const PopupMenuDivider(),
         item(_MenuAction.print, Icons.print_outlined, 'Print'),
-        item(_MenuAction.backup, Icons.cloud_sync_outlined, 'Backup and restore'),
-        item(_MenuAction.profile, Icons.badge_outlined, 'Your name and address'),
+        item(
+          _MenuAction.backup,
+          Icons.cloud_sync_outlined,
+          'Backup and restore',
+        ),
+        item(
+          _MenuAction.profile,
+          Icons.badge_outlined,
+          'Your name and address',
+        ),
       ],
     );
   }

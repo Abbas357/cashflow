@@ -51,7 +51,7 @@ class HelpPage extends StatelessWidget {
                 const BrandMark(size: 72),
                 const SizedBox(height: 12),
                 Text('Cash Flow', style: t.headlineSmall),
-                Text('Version 1.0.0', style: t.bodySmall),
+                Text('Version 1.0.2', style: t.bodySmall),
               ],
             ),
           ),

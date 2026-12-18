@@ -37,7 +37,10 @@ void main(List<String> args) {
     exit(1);
   }
   final canvasKit = 'canvaskit-${engine.substring(0, 12)}';
-  Directory('$dir/canvaskit').renameSync('$dir/$canvasKit');
+  // A local build/web keeps the folder from an earlier run; CI starts clean.
+  final old = Directory('$dir/$canvasKit');
+  if (old.existsSync()) old.deleteSync(recursive: true);
+  Directory('$dir/canvaskit').renameSync(old.path);
   js = edit(
     js,
     '_flutter.loader.load({',

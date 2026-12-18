@@ -29,10 +29,18 @@ class SummaryPanel extends StatelessWidget {
         (e) => e.occurredAt.year == now.year && e.occurredAt.month == now.month,
       ),
     );
-    final months = Analytics.lastMonths(ledger.allEntries, 6, (d) => Fmt.monthShort(d).split(' ').first);
+    final months = Analytics.lastMonths(
+      ledger.allEntries,
+      6,
+      (d) => Fmt.monthShort(d).split(' ').first,
+    );
     final top = Analytics.topSpending(
       ledger.allEntries
-          .where((e) => e.occurredAt.year == now.year && e.occurredAt.month == now.month)
+          .where(
+            (e) =>
+                e.occurredAt.year == now.year &&
+                e.occurredAt.month == now.month,
+          )
           .toList(),
       limit: 4,
     );
@@ -46,7 +54,9 @@ class SummaryPanel extends StatelessWidget {
           const SizedBox(height: 16),
           Card(
             color: AppTheme.brandColor,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+            ),
             child: Padding(
               padding: const EdgeInsets.all(20),
               child: Column(
@@ -84,7 +94,11 @@ class SummaryPanel extends StatelessWidget {
                     label: 'In this month',
                     icon: Icons.south_west_rounded,
                     iconColor: c.inText,
-                    value: AmountText(month.cashIn, isIn: true, style: t.titleLarge),
+                    value: AmountText(
+                      month.cashIn,
+                      isIn: true,
+                      style: t.titleLarge,
+                    ),
                   ),
                 ),
               ),
@@ -95,7 +109,11 @@ class SummaryPanel extends StatelessWidget {
                     label: 'Out this month',
                     icon: Icons.north_east_rounded,
                     iconColor: c.outText,
-                    value: AmountText(month.cashOut, isIn: false, style: t.titleLarge),
+                    value: AmountText(
+                      month.cashOut,
+                      isIn: false,
+                      style: t.titleLarge,
+                    ),
                   ),
                 ),
               ),

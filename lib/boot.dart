@@ -14,6 +14,7 @@ import 'core/theme/app_theme.dart';
 import 'core/utils/device_region.dart';
 import 'data/db/app_database.dart';
 import 'data/repositories/ledger_repository.dart';
+import 'services/ads/ads.dart';
 import 'services/cloud_sync.dart';
 import 'services/install_report.dart';
 import 'services/notifier.dart';
@@ -130,12 +131,17 @@ class _BootAppState extends State<BootApp> {
             url: CloudConfig.url,
             publishableKey: CloudConfig.publishableKey,
             // Desktop apps never get a sign-in link back.
-            authOptions: FlutterAuthClientOptions(detectSessionInUri: CloudConfig.signInSupported),
+            authOptions: FlutterAuthClientOptions(
+              detectSessionInUri: CloudConfig.signInSupported,
+            ),
           ),
         );
       }
       final db = await _run(_database, AppDatabase.open);
-      final repo = LedgerRepository(db, Actor(settings.userId, settings.displayName));
+      final repo = LedgerRepository(
+        db,
+        Actor(settings.userId, settings.displayName),
+      );
       final ledger = LedgerController(repo, settings);
       await _run(_accounts, ledger.load);
       _slowTimer?.cancel();
@@ -143,6 +149,9 @@ class _BootAppState extends State<BootApp> {
       // In the background: the books are usable straight away, offline.
       if (widget.cloud) unawaited(cloud.start());
       if (widget.cloud && CloudConfig.enabled) InstallReport(settings).start();
+      // In the background: asks for ad consent where the law needs it, then
+      // lets the home screen's banner load. Android only.
+      if (widget.cloud) unawaited(Ads.start());
 
       setState(() {
         _progress = 1;
@@ -169,7 +178,9 @@ class _BootAppState extends State<BootApp> {
           exception: error,
           stack: stack,
           library: 'cash_flow startup',
-          context: ErrorDescription('while ${_step?.label.toLowerCase() ?? 'starting'}'),
+          context: ErrorDescription(
+            'while ${_step?.label.toLowerCase() ?? 'starting'}',
+          ),
         ),
       );
       if (mounted) {
@@ -187,11 +198,15 @@ class _BootAppState extends State<BootApp> {
       textDirection: TextDirection.ltr,
       child: AnimatedSwitcher(
         duration: const Duration(milliseconds: 300),
-        child: _app ??
+        child:
+            _app ??
             _BootShell(
               key: const ValueKey('boot'),
               child: _error == null
-                  ? _Loading(progress: _progress, waitingOn: _slow ? _step?.label : null)
+                  ? _Loading(
+                      progress: _progress,
+                      waitingOn: _slow ? _step?.label : null,
+                    )
                   : _Failed(
                       step: _step?.label,
                       error: _error!,
@@ -259,16 +274,24 @@ class _Loading extends StatelessWidget {
               child: Container(
                 width: 140,
                 height: 4,
-                decoration: BoxDecoration(color: track, borderRadius: BorderRadius.circular(2)),
+                decoration: BoxDecoration(
+                  color: track,
+                  borderRadius: BorderRadius.circular(2),
+                ),
                 alignment: Alignment.centerLeft,
                 child: TweenAnimationBuilder<double>(
                   tween: Tween(end: progress),
-                  duration: reduceMotion ? Duration.zero : const Duration(milliseconds: 400),
+                  duration: reduceMotion
+                      ? Duration.zero
+                      : const Duration(milliseconds: 400),
                   curve: Curves.easeOut,
                   builder: (_, value, _) => FractionallySizedBox(
                     widthFactor: value.clamp(0, 1),
                     child: Container(
-                      decoration: BoxDecoration(color: fill, borderRadius: BorderRadius.circular(2)),
+                      decoration: BoxDecoration(
+                        color: fill,
+                        borderRadius: BorderRadius.circular(2),
+                      ),
                     ),
                   ),
                 ),
@@ -308,12 +331,18 @@ class _Failed extends StatelessWidget {
   final StackTrace? stack;
   final VoidCallback onRetry;
 
-  const _Failed({required this.step, required this.error, required this.stack, required this.onRetry});
+  const _Failed({
+    required this.step,
+    required this.error,
+    required this.stack,
+    required this.onRetry,
+  });
 
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
-    final details = 'Cash Flow could not start'
+    final details =
+        'Cash Flow could not start'
         '${step == null ? '' : ' while ${step!.toLowerCase()}'}.\n\n$error\n\n$stack';
 
     return Scaffold(
@@ -327,10 +356,16 @@ class _Failed extends StatelessWidget {
               children: [
                 const Center(child: BrandMark(size: 72)),
                 const SizedBox(height: 20),
-                Text('Cash Flow could not start', style: t.titleLarge, textAlign: TextAlign.center),
+                Text(
+                  'Cash Flow could not start',
+                  style: t.titleLarge,
+                  textAlign: TextAlign.center,
+                ),
                 const SizedBox(height: 8),
                 Text(
-                  step == null ? 'Something went wrong while starting.' : 'Something went wrong while ${step!.toLowerCase()}.',
+                  step == null
+                      ? 'Something went wrong while starting.'
+                      : 'Something went wrong while ${step!.toLowerCase()}.',
                   style: t.bodyMedium,
                   textAlign: TextAlign.center,
                 ),
@@ -338,7 +373,9 @@ class _Failed extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                    color: Theme.of(context)
+                        .colorScheme
+                        .surfaceContainerHighest,
                     borderRadius: BorderRadius.circular(AppTheme.radius),
                   ),
                   child: Text(

@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../core/routing/app_router.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
+import '../../services/ads/ads.dart';
 import '../../services/cloud_sync.dart';
 import '../../services/install_report.dart';
 import '../../services/notifier.dart';
@@ -33,7 +34,8 @@ class SettingsPage extends StatelessWidget {
     final ok = await confirm(
       context,
       title: 'Delete all data?',
-      message: 'Every account, entry and history record '
+      message:
+          'Every account, entry and history record '
           '${synced ? 'on this device and in the cloud' : 'on this device'} will be erased. '
           'This cannot be undone.',
       confirmLabel: 'Delete everything',
@@ -70,7 +72,8 @@ class SettingsPage extends StatelessWidget {
                 title: const Text('Your name and address'),
                 subtitle: Text(s.name.isEmpty ? 'Not set' : s.name),
                 trailing: const Icon(Icons.chevron_right_rounded),
-                onTap: () => openAdaptive(context, const ProfilePage(), height: 560),
+                onTap: () =>
+                    openAdaptive(context, const ProfilePage(), height: 560),
               ),
             ],
           ),
@@ -81,9 +84,21 @@ class SettingsPage extends StatelessWidget {
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
                 child: SegmentedButton<ThemeMode>(
                   segments: const [
-                    ButtonSegment(value: ThemeMode.light, icon: Icon(Icons.light_mode_outlined), label: Text('Light')),
-                    ButtonSegment(value: ThemeMode.dark, icon: Icon(Icons.dark_mode_outlined), label: Text('Dark')),
-                    ButtonSegment(value: ThemeMode.system, icon: Icon(Icons.brightness_auto_outlined), label: Text('System')),
+                    ButtonSegment(
+                      value: ThemeMode.light,
+                      icon: Icon(Icons.light_mode_outlined),
+                      label: Text('Light'),
+                    ),
+                    ButtonSegment(
+                      value: ThemeMode.dark,
+                      icon: Icon(Icons.dark_mode_outlined),
+                      label: Text('Dark'),
+                    ),
+                    ButtonSegment(
+                      value: ThemeMode.system,
+                      icon: Icon(Icons.brightness_auto_outlined),
+                      label: Text('System'),
+                    ),
                   ],
                   selected: {s.themeMode},
                   onSelectionChanged: (v) => s.setThemeMode(v.first),
@@ -106,14 +121,18 @@ class SettingsPage extends StatelessWidget {
               ListTile(
                 leading: const Icon(Icons.sell_outlined),
                 title: const Text('Symbol shown'),
-                subtitle: Text(s.currency.isEmpty ? 'None' : 'Example: ${Fmt.money(478940)}'),
+                subtitle: Text(
+                  s.currency.isEmpty ? 'None' : 'Example: ${Fmt.money(478940)}',
+                ),
                 trailing: const Icon(Icons.chevron_right_rounded),
                 onTap: () => _currency(context, s),
               ),
               ListTile(
                 leading: const Icon(Icons.format_list_numbered_rounded),
                 title: const Text('Number grouping'),
-                subtitle: const Text('Set by the currency; change it if you write numbers differently'),
+                subtitle: const Text(
+                  'Set by the currency; change it if you write numbers differently',
+                ),
                 trailing: DropdownButton<NumberGrouping>(
                   value: s.grouping,
                   underline: const SizedBox.shrink(),
@@ -121,7 +140,12 @@ class SettingsPage extends StatelessWidget {
                     for (final g in NumberGrouping.values)
                       DropdownMenuItem(
                         value: g,
-                        child: Text(g.example, style: const TextStyle(fontFeatures: [FontFeature.tabularFigures()])),
+                        child: Text(
+                          g.example,
+                          style: const TextStyle(
+                            fontFeatures: [FontFeature.tabularFigures()],
+                          ),
+                        ),
                       ),
                   ],
                   onChanged: (v) => v == null ? null : s.setGrouping(v),
@@ -141,30 +165,47 @@ class SettingsPage extends StatelessWidget {
                   value: s.weekStart,
                   underline: const SizedBox.shrink(),
                   items: const [
-                    DropdownMenuItem(value: DateTime.monday, child: Text('Monday')),
-                    DropdownMenuItem(value: DateTime.saturday, child: Text('Saturday')),
-                    DropdownMenuItem(value: DateTime.sunday, child: Text('Sunday')),
+                    DropdownMenuItem(
+                      value: DateTime.monday,
+                      child: Text('Monday'),
+                    ),
+                    DropdownMenuItem(
+                      value: DateTime.saturday,
+                      child: Text('Saturday'),
+                    ),
+                    DropdownMenuItem(
+                      value: DateTime.sunday,
+                      child: Text('Sunday'),
+                    ),
                   ],
                   onChanged: (v) => v == null ? null : s.setWeekStart(v),
                 ),
               ),
             ],
           ),
-          if (Notifier.supported && (context.watch<CloudSync?>()?.signedIn ?? false))
+          if (Notifier.supported &&
+              (context.watch<CloudSync?>()?.signedIn ?? false))
             _Group(
               title: 'Notifications',
               children: [
                 SwitchListTile(
                   secondary: const Icon(Icons.notifications_outlined),
                   title: const Text('Changes in shared accounts'),
-                  subtitle: const Text('When someone you share with adds, edits or deletes an entry'),
+                  subtitle: const Text(
+                    'When someone you share with adds, edits or deletes an entry',
+                  ),
                   value: s.notifyChanges,
                   onChanged: (v) async {
                     final cloud = context.read<CloudSync?>();
                     await s.setNotifyChanges(v);
                     await cloud?.updatePush();
-                    if (v && !await Notifier.requestPermission() && context.mounted) {
-                      toast(context, 'Allow notifications for Cash Flow in your phone or browser settings.');
+                    if (v &&
+                        !await Notifier.requestPermission() &&
+                        context.mounted) {
+                      toast(
+                        context,
+                        'Allow notifications for Cash Flow in your phone or browser settings.',
+                      );
                     }
                   },
                 ),
@@ -180,14 +221,35 @@ class SettingsPage extends StatelessWidget {
                 trailing: const Icon(Icons.chevron_right_rounded),
                 onTap: () => context.push(Routes.privacyPolicy),
               ),
+              // Only where Google had to ask for ad consent (Europe, the UK).
+              ValueListenableBuilder<bool>(
+                valueListenable: Ads.privacyOptionsRequired,
+                builder: (context, required, _) => !required
+                    ? const SizedBox.shrink()
+                    : ListTile(
+                        leading: const Icon(Icons.ads_click_outlined),
+                        title: const Text('Ad privacy choices'),
+                        subtitle: const Text(
+                          'Change what you agreed to for ads',
+                        ),
+                        trailing: const Icon(Icons.chevron_right_rounded),
+                        onTap: Ads.showPrivacyOptions,
+                      ),
+              ),
             ],
           ),
           _Group(
             title: 'Data',
             children: [
               ListTile(
-                leading: const Icon(Icons.delete_forever_outlined, color: AppTheme.errorColor),
-                title: const Text('Delete all data', style: TextStyle(color: AppTheme.errorColor)),
+                leading: const Icon(
+                  Icons.delete_forever_outlined,
+                  color: AppTheme.errorColor,
+                ),
+                title: const Text(
+                  'Delete all data',
+                  style: TextStyle(color: AppTheme.errorColor),
+                ),
                 subtitle: const Text('Erase everything on this device'),
                 onTap: () => _wipe(context),
               ),
@@ -198,16 +260,28 @@ class SettingsPage extends StatelessWidget {
               title: 'Account',
               children: [
                 ListTile(
-                  leading: const Icon(Icons.person_remove_outlined, color: AppTheme.errorColor),
-                  title: const Text('Delete account', style: TextStyle(color: AppTheme.errorColor)),
-                  subtitle: const Text('Remove your account and data from Cash Flow for good'),
+                  leading: const Icon(
+                    Icons.person_remove_outlined,
+                    color: AppTheme.errorColor,
+                  ),
+                  title: const Text(
+                    'Delete account',
+                    style: TextStyle(color: AppTheme.errorColor),
+                  ),
+                  subtitle: const Text(
+                    'Remove your account and data from Cash Flow for good',
+                  ),
                   trailing: const Icon(Icons.chevron_right_rounded),
                   onTap: () => context.push(Routes.deleteAccount),
                 ),
               ],
             ),
           const SizedBox(height: 8),
-          Text('Cash Flow 1.0.0', style: t.bodySmall, textAlign: TextAlign.center),
+          Text(
+            'Cash Flow 1.0.2',
+            style: t.bodySmall,
+            textAlign: TextAlign.center,
+          ),
         ],
       ),
     );
@@ -231,7 +305,8 @@ class _UsageStatsState extends State<_UsageStats> {
     final ok = await confirm(
       context,
       title: 'Delete this information?',
-      message: 'It will be removed from the cloud, and this device will stop sending it. '
+      message:
+          'It will be removed from the cloud, and this device will stop sending it. '
           'Your accounts and entries are not affected.',
     );
     if (!ok || !mounted) return;
@@ -245,7 +320,12 @@ class _UsageStatsState extends State<_UsageStats> {
     }
     if (!mounted) return;
     setState(() => _deleting = false);
-    toast(context, deleted ? 'Deleted' : 'Could not delete. Check the connection and try again.');
+    toast(
+      context,
+      deleted
+          ? 'Deleted'
+          : 'Could not delete. Check the connection and try again.',
+    );
   }
 
   @override
@@ -255,7 +335,9 @@ class _UsageStatsState extends State<_UsageStats> {
       return const ListTile(
         leading: Icon(Icons.bar_chart_rounded),
         title: Text('Deleted'),
-        subtitle: Text('This device no longer sends information for counting users per country.'),
+        subtitle: Text(
+          'This device no longer sends information for counting users per country.',
+        ),
       );
     }
     final t = Theme.of(context).textTheme;
@@ -292,8 +374,14 @@ class _UsageStatsState extends State<_UsageStats> {
         ),
         ListTile(
           enabled: !_deleting,
-          leading: const Icon(Icons.delete_outline_rounded, color: AppTheme.errorColor),
-          title: const Text('Delete this information', style: TextStyle(color: AppTheme.errorColor)),
+          leading: const Icon(
+            Icons.delete_outline_rounded,
+            color: AppTheme.errorColor,
+          ),
+          title: const Text(
+            'Delete this information',
+            style: TextStyle(color: AppTheme.errorColor),
+          ),
           subtitle: const Text('Also stops this device sending it'),
           onTap: _delete,
         ),
@@ -318,7 +406,10 @@ class _Group extends StatelessWidget {
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
-            child: Text(title.toUpperCase(), style: t.labelSmall?.copyWith(letterSpacing: 1.1)),
+            child: Text(
+              title.toUpperCase(),
+              style: t.labelSmall?.copyWith(letterSpacing: 1.1),
+            ),
           ),
           Card(
             clipBehavior: Clip.antiAlias,
