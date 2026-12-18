@@ -88,7 +88,7 @@ https://abbas357.github.io/cashflow/. Real people have real data in it.
    One test file per phase is usually enough. Where a phase's acceptance list says "tests
    cover", write the fewest tests that cover those cases. No tests for screens, layout, styling,
    simple getters and setters, or code that only passes values along. Check screens by looking
-   at them in the local web server, not with widget tests.
+   at them (see "Looking at the app"), not with widget tests.
 10. **Few comments.** Names and types explain the code. Write a comment only for something
     important that the code cannot say: a non-obvious reason, a trap, or a business rule. At
     most one line on a class. No comment that repeats what the next line does, no banner
@@ -155,7 +155,7 @@ and everything it names are under `docs/prompt/` in the project.
 3. **Plan.** Restate the phase's scope and list what you will build (tables, migration, models,
    repository methods, state, screens, tests). Go on unless something is unclear; then ask.
 4. **Build part by part, in this order:** local tables and upgrade, cloud migration, models and
-   repository, sync, state, screens, tests. Look at each screen in the local web server as it
+   repository, sync, state, screens, tests. Look at each screen as it
    takes shape.
 5. **Verify.** `flutter analyze` and `flutter test` pass. The phase is looked at as "Looking at
    the app" above says, at phone and desktop width. Run the `code-review` skill on the

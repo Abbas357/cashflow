@@ -102,7 +102,7 @@ This file and everything it names are under `docs/prompt/` in the project.
 
 | File | Holds | Read |
 | --- | --- | --- |
-| `rules.md` | Common rules, the local web server, and the one-phase workflow | Always, at the start of every phase |
+| `rules.md` | Common rules, how to look at the app, and the one-phase workflow | Always, at the start of every phase |
 | `phases/phase-NN-*.md` | One phase: what to build, its new tables, its acceptance list | Only the phase being built |
 | `decisions.md` | Choices that need your yes or no, each with a default, and what you must do yourself | Only when a phase points there |
 | `CHANGELOG.md` | What each finished phase built and left open, a short section each | At the start of a phase |
