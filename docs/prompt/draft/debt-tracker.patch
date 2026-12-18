@@ -1,0 +1,3534 @@
+diff --git a/android/app/src/main/AndroidManifest.xml b/android/app/src/main/AndroidManifest.xml
+index 11d8deb..748c920 100644
+--- a/android/app/src/main/AndroidManifest.xml
++++ b/android/app/src/main/AndroidManifest.xml
+@@ -5,6 +5,8 @@
+     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+     <!-- Scanning an invitation QR code. -->
+     <uses-permission android:name="android.permission.CAMERA"/>
++    <!-- Debt reminders set for later are set again after the phone restarts. -->
++    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+     <application
+         android:label="${appLabel}"
+         android:name="${applicationName}"
+@@ -62,6 +64,22 @@
+         <meta-data
+             android:name="com.google.android.gms.ads.APPLICATION_ID"
+             android:value="ca-app-pub-9829076291341553~6146882507"/>
++        <!-- Debt reminders set for later (lib/services/debt_reminders.dart):
++             the first shows them when their time comes, the second sets
++             them again after a restart or an app update. -->
++        <receiver
++            android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver"
++            android:exported="false" />
++        <receiver
++            android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver"
++            android:exported="false">
++            <intent-filter>
++                <action android:name="android.intent.action.BOOT_COMPLETED"/>
++                <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
++                <action android:name="android.intent.action.QUICKBOOT_POWERON"/>
++                <action android:name="com.htc.intent.action.QUICKBOOT_POWERON"/>
++            </intent-filter>
++        </receiver>
+         <!-- Don't delete the meta-data below.
+              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
+         <meta-data
+diff --git a/android/app/src/main/kotlin/com/finance/cash_flow/MainActivity.kt b/android/app/src/main/kotlin/com/finance/cash_flow/MainActivity.kt
+index cccdf91..25d519f 100644
+--- a/android/app/src/main/kotlin/com/finance/cash_flow/MainActivity.kt
++++ b/android/app/src/main/kotlin/com/finance/cash_flow/MainActivity.kt
+@@ -1,6 +1,9 @@
+ package com.finance.cash_flow
+ 
++import android.content.ActivityNotFoundException
+ import android.content.Context
++import android.content.Intent
++import android.provider.ContactsContract
+ import android.telephony.TelephonyManager
+ import io.flutter.embedding.android.FlutterActivity
+ import io.flutter.embedding.engine.FlutterEngine
+@@ -8,10 +11,14 @@ import io.flutter.plugin.common.MethodChannel
+ import java.util.TimeZone
+ 
+ class MainActivity : FlutterActivity() {
+-    /** Tells the app which country the phone is in. None of this needs a permission. */
++    private var contactResult: MethodChannel.Result? = null
++
+     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
+         super.configureFlutterEngine(flutterEngine)
+-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.finance.cash_flow/region")
++        val messenger = flutterEngine.dartExecutor.binaryMessenger
++
++        // Tells the app which country the phone is in. None of this needs a permission.
++        MethodChannel(messenger, "com.finance.cash_flow/region")
+             .setMethodCallHandler { call, result ->
+                 if (call.method != "hints") {
+                     result.notImplemented()
+@@ -26,5 +33,58 @@ class MainActivity : FlutterActivity() {
+                     ),
+                 )
+             }
++
++        // Opens the phone's own contact list to pick one person, for a debt.
++        // The phone hands back only the row that was tapped, so the app
++        // needs no permission to read contacts and never sees the others.
++        MethodChannel(messenger, "com.finance.cash_flow/contacts")
++            .setMethodCallHandler { call, result ->
++                if (call.method != "pick") {
++                    result.notImplemented()
++                    return@setMethodCallHandler
++                }
++                val list = if (call.argument<String>("kind") == "email") {
++                    ContactsContract.CommonDataKinds.Email.CONTENT_URI
++                } else {
++                    ContactsContract.CommonDataKinds.Phone.CONTENT_URI
++                }
++                contactResult?.success(null)
++                contactResult = result
++                try {
++                    startActivityForResult(Intent(Intent.ACTION_PICK, list), PICK_CONTACT)
++                } catch (e: ActivityNotFoundException) {
++                    contactResult = null
++                    result.success(null)
++                }
++            }
++    }
++
++    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
++        if (requestCode != PICK_CONTACT) {
++            super.onActivityResult(requestCode, resultCode, data)
++            return
++        }
++        val result = contactResult ?: return
++        contactResult = null
++        val row = data?.data
++        if (resultCode != RESULT_OK || row == null) {
++            result.success(null)
++            return
++        }
++        var picked: Map<String, String?>? = null
++        try {
++            // DATA1 is the number in a phone row and the address in an email row.
++            val columns = arrayOf(ContactsContract.Contacts.DISPLAY_NAME, ContactsContract.Data.DATA1)
++            contentResolver.query(row, columns, null, null, null)?.use { c ->
++                if (c.moveToFirst()) picked = mapOf("name" to c.getString(0), "value" to c.getString(1))
++            }
++        } catch (e: Exception) {
++            // Nothing picked: the form stays as it was.
++        }
++        result.success(picked)
++    }
++
++    private companion object {
++        const val PICK_CONTACT = 4701
+     }
+ }
+diff --git a/lib/data/db/app_database.dart b/lib/data/db/app_database.dart
+index d3d02f1..d4f12cd 100644
+--- a/lib/data/db/app_database.dart
++++ b/lib/data/db/app_database.dart
+@@ -15,12 +15,19 @@ import 'db_factory_io.dart' if (dart.library.js_interop) 'db_factory_web.dart';
+ /// in) upload once there is a connection. Rows arriving from the cloud are
+ /// written while `sync_meta` holds an `applying` row, which the triggers
+ /// skip, so downloads are not sent straight back up.
++///
++/// Version 3 adds account types and the Debt Tracker: `accounts.type`, the
++/// people of a debt account (`parties`), and on entries the person, the
++/// due date and what the entry records (`party_id`, `due_at`, `kind`).
+ class AppDatabase {
+   static const fileName = 'cash_flow.db';
+-  static const version = 2;
++  static const version = 3;
+ 
+   /// The tables copied to the cloud, parents first.
+-  static const syncedTables = ['accounts', 'account_members', 'entries', 'entry_changes'];
++  static const syncedTables = ['accounts', 'account_members', 'parties', 'entries', 'entry_changes'];
++
++  /// The tables of [syncedTables] that came after version 2.
++  static const _addedInV3 = ['parties'];
+ 
+   static Future<Database> open() async {
+     final (factory, path) = await openFactory(fileName);
+@@ -35,11 +42,13 @@ class AppDatabase {
+         onConfigure: (db) => db.execute('PRAGMA foreign_keys = ON'),
+         onCreate: (db, _) async {
+           await _create(db);
+-          await _createSync(db);
++          await _createV3(db);
++          await _createSync(db, syncedTables);
+         },
+         onUpgrade: (db, from, _) async {
++          if (from < 3) await _createV3(db);
+           if (from < 2) {
+-            await _createSync(db);
++            await _createSync(db, syncedTables);
+             // Everything written before the outbox existed still has to
+             // reach the cloud on the first sign-in.
+             for (final t in syncedTables) {
+@@ -47,6 +56,8 @@ class AppDatabase {
+                 "INSERT OR REPLACE INTO sync_outbox (tbl, row_id, op) SELECT '$t', id, 'upsert' FROM $t",
+               );
+             }
++          } else if (from < 3) {
++            await _syncTriggers(db, _addedInV3);
+           }
+         },
+       ),
+@@ -123,7 +134,30 @@ class AppDatabase {
+     await batch.commit(noResult: true);
+   }
+ 
+-  static Future<void> _createSync(Database db) async {
++  /// Account types and the Debt Tracker.
++  static Future<void> _createV3(Database db) async {
++    final batch = db.batch();
++    batch.execute("ALTER TABLE accounts ADD COLUMN type TEXT NOT NULL DEFAULT 'expense'");
++    batch.execute('ALTER TABLE entries ADD COLUMN party_id TEXT');
++    batch.execute('ALTER TABLE entries ADD COLUMN due_at TEXT');
++    batch.execute("ALTER TABLE entries ADD COLUMN kind TEXT NOT NULL DEFAULT ''");
++    batch.execute('CREATE INDEX idx_entries_party ON entries(party_id)');
++    batch.execute('''
++      CREATE TABLE parties (
++        id TEXT PRIMARY KEY,
++        account_id TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
++        name TEXT NOT NULL,
++        email TEXT NOT NULL DEFAULT '',
++        phone TEXT NOT NULL DEFAULT '',
++        created_at TEXT NOT NULL,
++        updated_at TEXT NOT NULL,
++        deleted_at TEXT
++      )''');
++    batch.execute('CREATE INDEX idx_parties_account ON parties(account_id)');
++    await batch.commit(noResult: true);
++  }
++
++  static Future<void> _createSync(Database db, List<String> tables) async {
+     final batch = db.batch();
+     batch.execute('''
+       CREATE TABLE sync_outbox (
+@@ -138,8 +172,15 @@ class AppDatabase {
+         key TEXT PRIMARY KEY,
+         value TEXT
+       )''');
++    await batch.commit(noResult: true);
++    await _syncTriggers(db, tables);
++  }
++
++  /// Notes every local write to [tables] in the outbox.
++  static Future<void> _syncTriggers(Database db, List<String> tables) async {
++    final batch = db.batch();
+     const local = "NOT EXISTS (SELECT 1 FROM sync_meta WHERE key = 'applying')";
+-    for (final t in syncedTables) {
++    for (final t in tables) {
+       for (final (event, row, op) in [
+         ('INSERT', 'NEW', 'upsert'),
+         ('UPDATE', 'NEW', 'upsert'),
+diff --git a/lib/data/models/models.dart b/lib/data/models/models.dart
+index 811b80b..5b700f2 100644
+--- a/lib/data/models/models.dart
++++ b/lib/data/models/models.dart
+@@ -22,6 +22,41 @@ enum AccountRole {
+       AccountRole.values.firstWhere((r) => r.name == v, orElse: () => owner);
+ }
+ 
++/// What an account is for, chosen when it is made. It decides the screen
++/// the account opens with: a cash book, a list of people and what is owed,
++/// or a shop counter.
++enum AccountType {
++  expense('Expense Tracker', 'Cash in and cash out, day by day.'),
++  debt('Debt Tracker', 'Money you gave or took, who owes what, and when it is due.'),
++  shop('Shop', 'Sell by product or barcode, and keep track of stock.');
++
++  final String label;
++  final String description;
++  const AccountType(this.label, this.description);
++
++  static AccountType parse(String? v) =>
++      AccountType.values.firstWhere((t) => t.name == v, orElse: () => expense);
++}
++
++/// What an entry in a debt account records. Stored in `entries.kind`;
++/// empty for plain cash in and cash out.
++enum DebtKind {
++  /// Money I handed over: they owe me.
++  give('Give', 'Gave'),
++
++  /// Money I received as a loan: I owe them.
++  take('Take', 'Took'),
++
++  /// Money coming back, either way.
++  settle('Settle', 'Settled');
++
++  final String label;
++  final String past;
++  const DebtKind(this.label, this.past);
++
++  static DebtKind? parse(String? v) => DebtKind.values.where((k) => k.name == v).firstOrNull;
++}
++
+ enum EntryType {
+   cashIn('in'),
+   cashOut('out');
+@@ -51,6 +86,7 @@ class Account {
+   /// The local user's role in this account. Always owner until the
+   /// account comes from someone else through sharing.
+   final AccountRole role;
++  final AccountType type;
+   final bool isShared;
+   final int sortOrder;
+   final DateTime createdAt;
+@@ -61,6 +97,7 @@ class Account {
+     required this.name,
+     this.description = '',
+     required this.ownerId,
++    this.type = AccountType.expense,
+     this.role = AccountRole.owner,
+     this.isShared = false,
+     this.sortOrder = 0,
+@@ -76,6 +113,7 @@ class Account {
+         name: name ?? this.name,
+         description: description ?? this.description,
+         ownerId: ownerId,
++        type: type,
+         role: role,
+         isShared: isShared,
+         sortOrder: sortOrder ?? this.sortOrder,
+@@ -88,6 +126,7 @@ class Account {
+     name: r['name'] as String,
+     description: (r['description'] as String?) ?? '',
+     ownerId: r['owner_id'] as String,
++    type: AccountType.parse(r['type'] as String?),
+     role: AccountRole.parse(r['role'] as String?),
+     isShared: (r['is_shared'] as int? ?? 0) == 1,
+     sortOrder: r['sort_order'] as int? ?? 0,
+@@ -100,6 +139,7 @@ class Account {
+     'name': name,
+     'description': description,
+     'owner_id': ownerId,
++    'type': type.name,
+     'role': role.name,
+     'is_shared': isShared ? 1 : 0,
+     'sort_order': sortOrder,
+@@ -120,6 +160,16 @@ class Entry {
+ 
+   /// Set on both halves of a transfer between two accounts.
+   final String? transferId;
++
++  /// In a debt account: the person this money went to or came from.
++  final String? partyId;
++
++  /// In a debt account: the day the money is due back.
++  final DateTime? dueAt;
++
++  /// What the entry records beyond in or out: a [DebtKind] name in a debt
++  /// account, empty in a cash book.
++  final String kind;
+   final String createdBy;
+   final String updatedBy;
+   final DateTime createdAt;
+@@ -137,6 +187,9 @@ class Entry {
+     required this.occurredAt,
+     this.attachment,
+     this.transferId,
++    this.partyId,
++    this.dueAt,
++    this.kind = '',
+     required this.createdBy,
+     required this.updatedBy,
+     required this.createdAt,
+@@ -144,6 +197,8 @@ class Entry {
+     this.version = 1,
+   });
+ 
++  DebtKind? get debtKind => DebtKind.parse(kind);
++
+   bool get isIn => type.isIn;
+   double get signed => isIn ? amount : -amount;
+   bool get wasEdited => version > 1;
+@@ -157,6 +212,8 @@ class Entry {
+     String? attachment,
+     bool clearAttachment = false,
+     String? accountId,
++    DateTime? dueAt,
++    bool clearDue = false,
+   }) => Entry(
+     id: id,
+     accountId: accountId ?? this.accountId,
+@@ -166,6 +223,9 @@ class Entry {
+     occurredAt: occurredAt ?? this.occurredAt,
+     attachment: clearAttachment ? null : (attachment ?? this.attachment),
+     transferId: transferId,
++    partyId: partyId,
++    dueAt: clearDue ? null : (dueAt ?? this.dueAt),
++    kind: kind,
+     createdBy: createdBy,
+     updatedBy: updatedBy,
+     createdAt: createdAt,
+@@ -182,6 +242,9 @@ class Entry {
+     occurredAt: fromIso(r['occurred_at'] as String),
+     attachment: r['attachment'] as String?,
+     transferId: r['transfer_id'] as String?,
++    partyId: r['party_id'] as String?,
++    dueAt: r['due_at'] == null ? null : fromIso(r['due_at'] as String),
++    kind: (r['kind'] as String?) ?? '',
+     createdBy: r['created_by'] as String,
+     updatedBy: r['updated_by'] as String,
+     createdAt: fromIso(r['created_at'] as String),
+@@ -198,6 +261,9 @@ class Entry {
+     'occurred_at': toIso(occurredAt),
+     'attachment': attachment,
+     'transfer_id': transferId,
++    'party_id': partyId,
++    'due_at': dueAt == null ? null : toIso(dueAt!),
++    'kind': kind,
+     'created_by': createdBy,
+     'updated_by': updatedBy,
+     'created_at': toIso(createdAt),
+@@ -214,6 +280,62 @@ class Entry {
+   };
+ }
+ 
++/// A person in a debt account: someone I gave money to or took it from.
++///
++/// The email is optional. With one, the server can tell them what they
++/// owe: by push if they use Cash Flow with that address, and by email.
++class Party {
++  final String id;
++  final String accountId;
++  final String name;
++  final String email;
++  final String phone;
++  final DateTime createdAt;
++  final DateTime updatedAt;
++
++  const Party({
++    required this.id,
++    required this.accountId,
++    required this.name,
++    this.email = '',
++    this.phone = '',
++    required this.createdAt,
++    required this.updatedAt,
++  });
++
++  String get initial => name.trim().isEmpty ? '?' : name.trim()[0].toUpperCase();
++
++  Party copyWith({String? name, String? email, String? phone}) => Party(
++    id: id,
++    accountId: accountId,
++    name: name ?? this.name,
++    email: email ?? this.email,
++    phone: phone ?? this.phone,
++    createdAt: createdAt,
++    updatedAt: DateTime.now(),
++  );
++
++  factory Party.fromRow(Map<String, Object?> r) => Party(
++    id: r['id'] as String,
++    accountId: r['account_id'] as String,
++    name: r['name'] as String,
++    email: (r['email'] as String?) ?? '',
++    phone: (r['phone'] as String?) ?? '',
++    createdAt: fromIso(r['created_at'] as String),
++    updatedAt: fromIso(r['updated_at'] as String),
++  );
++
++  Map<String, Object?> toRow() => {
++    'id': id,
++    'account_id': accountId,
++    'name': name,
++    'email': email,
++    'phone': phone,
++    'created_at': toIso(createdAt),
++    'updated_at': toIso(updatedAt),
++  };
++}
++
+ enum ChangeAction {
+   created,
+   updated,
+diff --git a/lib/data/repositories/ledger_repository.dart b/lib/data/repositories/ledger_repository.dart
+index 43b0393..8781c8c 100644
+--- a/lib/data/repositories/ledger_repository.dart
++++ b/lib/data/repositories/ledger_repository.dart
+@@ -39,7 +39,11 @@ class LedgerRepository {
+     return rows.map(Account.fromRow).toList();
+   }
+ 
+-  Future<Account> createAccount(String name, {String description = ''}) async {
++  Future<Account> createAccount(
++    String name, {
++    String description = '',
++    AccountType type = AccountType.expense,
++  }) async {
+     final now = DateTime.now();
+     final count = _firstInt(await db.rawQuery('SELECT COUNT(*) FROM accounts'));
+     final account = Account(
+@@ -47,6 +51,7 @@ class LedgerRepository {
+       name: name.trim(),
+       description: description.trim(),
+       ownerId: actor.id,
++      type: type,
+       sortOrder: count,
+       createdAt: now,
+       updatedAt: now,
+@@ -99,6 +104,12 @@ class LedgerRepository {
+         where: 'account_id = ? AND deleted_at IS NULL',
+         whereArgs: [id],
+       );
++      await txn.update(
++        'parties',
++        {'deleted_at': now, 'updated_at': now},
++        where: 'account_id = ? AND deleted_at IS NULL',
++        whereArgs: [id],
++      );
+     });
+   }
+ 
+@@ -282,6 +293,9 @@ class LedgerRepository {
+     required DateTime occurredAt,
+     String? attachment,
+     String? transferId,
++    String? partyId,
++    DateTime? dueAt,
++    String kind = '',
+     Transaction? txn,
+   }) async {
+     final now = DateTime.now();
+@@ -294,6 +308,9 @@ class LedgerRepository {
+       occurredAt: occurredAt,
+       attachment: attachment,
+       transferId: transferId,
++      partyId: partyId,
++      dueAt: dueAt,
++      kind: kind,
+       createdBy: actor.id,
+       updatedBy: actor.id,
+       createdAt: now,
+@@ -353,7 +370,8 @@ class LedgerRepository {
+     final moved = after.keys.any((k) => before[k] != after[k]);
+     final attachmentChanged = old.attachment != changed.attachment;
+     final accountChanged = old.accountId != changed.accountId;
+-    if (!moved && !attachmentChanged && !accountChanged) return;
++    final dueChanged = old.dueAt != changed.dueAt;
++    if (!moved && !attachmentChanged && !accountChanged && !dueChanged) return;
+ 
+     await txn.update(
+       'entries',
+@@ -364,6 +382,7 @@ class LedgerRepository {
+         'note': changed.note.trim(),
+         'occurred_at': toIso(changed.occurredAt),
+         'attachment': changed.attachment,
++        'due_at': changed.dueAt == null ? null : toIso(changed.dueAt!),
+         'updated_by': actor.id,
+         'updated_at': isoNow(),
+         'version': old.version + 1,
+@@ -436,6 +455,88 @@ class LedgerRepository {
+     });
+   }
+ 
++  // ------------------------------------------------------------------ people
++
++  /// The people of one debt account, or of every one.
++  Future<List<Party>> parties({String? accountId}) async {
++    final rows = await db.query(
++      'parties',
++      where: accountId == null ? 'deleted_at IS NULL' : 'deleted_at IS NULL AND account_id = ?',
++      whereArgs: accountId == null ? null : [accountId],
++      orderBy: 'name COLLATE NOCASE',
++    );
++    return rows.map(Party.fromRow).toList();
++  }
++
++  Future<Party> addParty({
++    required String accountId,
++    required String name,
++    String email = '',
++    String phone = '',
++  }) async {
++    final now = DateTime.now();
++    final party = Party(
++      id: newId(),
++      accountId: accountId,
++      name: name.trim(),
++      email: email.trim().toLowerCase(),
++      phone: phone.trim(),
++      createdAt: now,
++      updatedAt: now,
++    );
++    await db.insert('parties', party.toRow());
++    return party;
++  }
++
++  Future<void> updateParty(Party party) => db.update(
++    'parties',
++    {
++      'name': party.name.trim(),
++      'email': party.email.trim().toLowerCase(),
++      'phone': party.phone.trim(),
++      'updated_at': isoNow(),
++    },
++    where: 'id = ?',
++    whereArgs: [party.id],
++  );
++
++  /// Removes a person and every entry with them.
++  Future<void> deleteParty(Party party) async {
++    final now = isoNow();
++    await db.transaction((txn) async {
++      final rows = await txn.query(
++        'entries',
++        where: 'party_id = ? AND deleted_at IS NULL',
++        whereArgs: [party.id],
++      );
++      for (final e in rows.map(Entry.fromRow)) {
++        await txn.update(
++          'entries',
++          {'deleted_at': now, 'updated_at': now, 'updated_by': actor.id, 'version': e.version + 1},
++          where: 'id = ?',
++          whereArgs: [e.id],
++        );
++        await _log(txn, e, ChangeAction.deleted, e.snapshot(), null);
++      }
++      await txn.update(
++        'parties',
++        {'deleted_at': now, 'updated_at': now},
++        where: 'id = ?',
++        whereArgs: [party.id],
++      );
++    });
++  }
++
++  /// Live entries of every debt account, oldest first: what reminders are
++  /// worked out from.
++  Future<List<Entry>> debtEntries() async {
++    final rows = await db.rawQuery('''
++      SELECT e.* FROM entries e JOIN accounts a ON a.id = e.account_id
++      WHERE e.deleted_at IS NULL AND a.deleted_at IS NULL AND a.type = 'debt'
++      ORDER BY e.occurred_at, e.created_at''');
++    return rows.map(Entry.fromRow).toList();
++  }
++
+   // ----------------------------------------------------------------- history
+ 
+   Future<void> _log(
+@@ -513,6 +614,7 @@ class LedgerRepository {
+   static const _tables = [
+     'accounts',
+     'account_members',
++    'parties',
+     'entries',
+     'entry_changes',
+   ];
+diff --git a/lib/services/cloud_sync.dart b/lib/services/cloud_sync.dart
+index b4d915d..2be3ad9 100644
+--- a/lib/services/cloud_sync.dart
++++ b/lib/services/cloud_sync.dart
+@@ -527,9 +527,19 @@ class CloudSync extends ChangeNotifier with WidgetsBindingObserver {
+ 
+   // ----------------------------------------------------------------- upload
+ 
++  /// Tables and columns this app has that the cloud project does not yet
++  /// (a migration in supabase/migrations still to be run). Their rows
++  /// wait in the outbox, and the columns are left out of uploads, so a
++  /// newer app keeps syncing everything else with an older database.
++  final _cloudMissing = <String>{};
++  final _cloudLacks = <String, Set<String>>{};
++
++  static bool _isMissingTable(PostgrestException e) => e.code == 'PGRST205' || e.code == '42P01';
++
+   Future<void> _push() async {
+     for (final table in AppDatabase.syncedTables) {
+       while (true) {
++        if (_cloudMissing.contains(table)) break;
+         final queued = await _db.query(
+           'sync_outbox',
+           where: 'tbl = ?',
+@@ -548,8 +558,9 @@ class CloudSync extends ChangeNotifier with WidgetsBindingObserver {
+           final payload = [
+             for (final r in rows) ?_toCloud(table, r, owned),
+           ];
+-          await _upload(table, payload);
++          if (!await _upload(table, payload)) break;
+           if (table == 'entry_changes') await _pushToOthers([for (final r in rows) r['id'] as String]);
++          if (table == 'entries') await _tellDebtors([for (final r in rows) r['id'] as String]);
+         }
+         // Accounts and entries are only ever soft-deleted in the cloud (so
+         // the deletion syncs too); a hard delete here is local only. People
+@@ -564,17 +575,40 @@ class CloudSync extends ChangeNotifier with WidgetsBindingObserver {
+     }
+   }
+ 
+-  Future<void> _upload(String table, List<Map<String, Object?>> rows) async {
+-    if (rows.isEmpty) return;
+-    try {
+-      await _client.from(table).upsert(rows);
+-    } on PostgrestException catch (e) {
+-      if (!_rejectCodes.contains(e.code)) rethrow;
+-      // One row is refused: send them one by one so the rest still go.
+-      for (final r in rows) {
+-        await _guard(() => _client.from(table).upsert(r));
++  /// Returns false when the cloud has no such table yet: the rows stay
++  /// queued for when it does.
++  Future<bool> _upload(String table, List<Map<String, Object?>> rows) async {
++    if (rows.isEmpty) return true;
++    // A column the cloud lacks is dropped and the upload tried again, at
++    // most once per column.
++    for (var attempt = 0; attempt < 12; attempt++) {
++      final lacks = _cloudLacks[table] ?? const <String>{};
++      final payload = lacks.isEmpty
++          ? rows
++          : [for (final r in rows) {for (final e in r.entries) if (!lacks.contains(e.key)) e.key: e.value}];
++      try {
++        await _client.from(table).upsert(payload);
++        return true;
++      } on PostgrestException catch (e) {
++        if (_isMissingTable(e)) {
++          _cloudMissing.add(table);
++          debugPrint('Cash Flow sync: the cloud has no "$table" table yet');
++          return false;
++        }
++        final column = e.code == 'PGRST204' ? RegExp(r"'([a-z_]+)' column").firstMatch(e.message)?.group(1) : null;
++        if (column != null && (_cloudLacks[table] ??= {}).add(column)) {
++          debugPrint('Cash Flow sync: the cloud has no "$table.$column" column yet');
++          continue;
++        }
++        if (!_rejectCodes.contains(e.code)) rethrow;
++        // One row is refused: send them one by one so the rest still go.
++        for (final r in payload) {
++          await _guard(() => _client.from(table).upsert(r));
++        }
++        return true;
+       }
+     }
++    return true;
+   }
+ 
+   /// Runs [call], counting (not throwing) a refusal by the cloud.
+@@ -622,7 +656,7 @@ class CloudSync extends ChangeNotifier with WidgetsBindingObserver {
+   /// Returns whether anything arrived.
+   Future<bool> _pull() async {
+     var arrived = false;
+-    for (final table in ['accounts', 'entries', 'entry_changes']) {
++    for (final table in ['accounts', 'parties', 'entries', 'entry_changes']) {
+       arrived = await _pullTable(table) || arrived;
+     }
+     var visible = await _pullMembers();
+@@ -644,17 +678,30 @@ class CloudSync extends ChangeNotifier with WidgetsBindingObserver {
+   /// their history, a page at a time.
+   Future<void> _pullAccounts(Set<String> ids) async {
+     final list = ids.toList();
+-    for (final (table, column) in [('accounts', 'id'), ('entries', 'account_id'), ('entry_changes', 'account_id')]) {
++    for (final (table, column) in [
++      ('accounts', 'id'),
++      ('parties', 'account_id'),
++      ('entries', 'account_id'),
++      ('entry_changes', 'account_id'),
++    ]) {
++      if (_cloudMissing.contains(table)) continue;
+       final columns = await _columns(table);
+       var after = _nilId;
+       while (true) {
+-        final rows = await _client
+-            .from(table)
+-            .select()
+-            .inFilter(column, list)
+-            .gt('id', after)
+-            .order('id', ascending: true)
+-            .limit(_pageSize);
++        final List<Map<String, dynamic>> rows;
++        try {
++          rows = await _client
++              .from(table)
++              .select()
++              .inFilter(column, list)
++              .gt('id', after)
++              .order('id', ascending: true)
++              .limit(_pageSize);
++        } on PostgrestException catch (e) {
++          if (!_isMissingTable(e)) rethrow;
++          _cloudMissing.add(table);
++          break;
++        }
+         if (rows.isEmpty) break;
+         await _db.transaction((txn) => _applying(txn, () async {
+           for (final r in rows) {
+@@ -677,7 +724,7 @@ class CloudSync extends ChangeNotifier with WidgetsBindingObserver {
+     if (lost.isEmpty) return false;
+     final marks = _marks(lost.length);
+     await _db.transaction((txn) => _applying(txn, () async {
+-      for (final t in ['entry_changes', 'entries', 'account_members']) {
++      for (final t in ['entry_changes', 'entries', 'parties', 'account_members']) {
+         await txn.delete(t, where: 'account_id IN ($marks)', whereArgs: lost);
+       }
+       await txn.delete('accounts', where: 'id IN ($marks)', whereArgs: lost);
+@@ -688,6 +735,7 @@ class CloudSync extends ChangeNotifier with WidgetsBindingObserver {
+   /// Fetches rows of [table] changed since the last download, in
+   /// (updated_at, id) order, a page at a time.
+   Future<bool> _pullTable(String table) async {
++    if (_cloudMissing.contains(table)) return false;
+     final key = 'cursor:$table';
+     final since = await _meta(_db, key);
+     // A row stamped just before the last download may have been committed
+@@ -705,7 +753,14 @@ class CloudSync extends ChangeNotifier with WidgetsBindingObserver {
+       if (afterTime != null) {
+         query = query.or('updated_at.gt."$afterTime",and(updated_at.eq."$afterTime",id.gt.$afterId)');
+       }
+-      final rows = await query.order('updated_at', ascending: true).order('id', ascending: true).limit(_pageSize);
++      final List<Map<String, dynamic>> rows;
++      try {
++        rows = await query.order('updated_at', ascending: true).order('id', ascending: true).limit(_pageSize);
++      } on PostgrestException catch (e) {
++        if (!_isMissingTable(e)) rethrow;
++        _cloudMissing.add(table);
++        return arrived;
++      }
+       if (rows.isEmpty) break;
+ 
+       final waiting = await _waiting(table);
+@@ -923,6 +978,29 @@ class CloudSync extends ChangeNotifier with WidgetsBindingObserver {
+     }
+   }
+ 
++  /// Asks the server to tell the other person about debt entries just
++  /// uploaded: a push if they use Cash Flow with that address, and an
++  /// email. Only entries whose person has an email go, and the server
++  /// tells them once per entry. A failure only costs the message.
++  Future<void> _tellDebtors(List<String> entryIds) async {
++    if (entryIds.isEmpty || !settings.notifyDebtors) return;
++    final rows = await _db.rawQuery(
++      '''SELECT e.id FROM entries e JOIN parties p ON p.id = e.party_id
++         WHERE e.id IN (${_marks(entryIds.length)})
++           AND e.kind != '' AND e.deleted_at IS NULL AND p.email != '' AND p.deleted_at IS NULL''',
++      entryIds,
++    );
++    if (rows.isEmpty) return;
++    try {
++      await _client.functions.invoke('debt-notify', body: {
++        'entry_ids': [for (final r in rows) r['id']],
++        'currency': Fmt.currency,
++      });
++    } catch (e) {
++      debugPrint('Cash Flow: could not tell the other person: $e');
++    }
++  }
++
+   /// Changes other people made, as notifications: one per change, or one
+   /// per account when several came at once. On a phone with Firebase,
+   /// the server's push already said it.
+diff --git a/lib/services/contact_picker.dart b/lib/services/contact_picker.dart
+new file mode 100644
+index 0000000..8f30700
+--- /dev/null
++++ b/lib/services/contact_picker.dart
+@@ -0,0 +1,26 @@
++import 'contact_picker_io.dart' if (dart.library.js_interop) 'contact_picker_web.dart' as platform;
++
++/// One person picked from the phone's contacts.
++class PickedContact {
++  final String name;
++  final String phone;
++  final String email;
++
++  const PickedContact({this.name = '', this.phone = '', this.email = ''});
++}
++
++/// Picks one person from the phone's own contact list.
++///
++/// The phone (or the browser) shows its list and hands back only the
++/// person tapped, so the app never reads the address book and needs no
++/// contacts permission. Works on Android and in Chrome on Android;
++/// elsewhere [supported] is false and the name is typed.
++class ContactPicker {
++  ContactPicker._();
++
++  static bool get supported => platform.contactsSupported;
++
++  /// Android lists people by number or by email address, not both at
++  /// once: [email] picks which. The browser returns whatever it has.
++  static Future<PickedContact?> pick({bool email = false}) => platform.pickContact(email: email);
++}
+diff --git a/lib/services/contact_picker_io.dart b/lib/services/contact_picker_io.dart
+new file mode 100644
+index 0000000..55df2ed
+--- /dev/null
++++ b/lib/services/contact_picker_io.dart
+@@ -0,0 +1,26 @@
++import 'package:flutter/foundation.dart';
++import 'package:flutter/services.dart';
++
++import 'contact_picker.dart';
++
++const _channel = MethodChannel('com.finance.cash_flow/contacts');
++
++bool get contactsSupported => defaultTargetPlatform == TargetPlatform.android;
++
++Future<PickedContact?> pickContact({required bool email}) async {
++  if (!contactsSupported) return null;
++  try {
++    final picked = await _channel.invokeMapMethod<String, String?>('pick', {'kind': email ? 'email' : 'phone'});
++    if (picked == null) return null;
++    final value = (picked['value'] ?? '').trim();
++    return PickedContact(
++      name: (picked['name'] ?? '').trim(),
++      phone: email ? '' : value,
++      email: email ? value.toLowerCase() : '',
++    );
++  } on PlatformException {
++    return null;
++  } on MissingPluginException {
++    return null;
++  }
++}
+diff --git a/lib/services/contact_picker_web.dart b/lib/services/contact_picker_web.dart
+new file mode 100644
+index 0000000..b36c901
+--- /dev/null
++++ b/lib/services/contact_picker_web.dart
+@@ -0,0 +1,39 @@
++import 'dart:js_interop';
++import 'dart:js_interop_unsafe';
++
++import 'contact_picker.dart';
++
++JSObject? get _contacts {
++  final navigator = globalContext['navigator'];
++  if (navigator == null || !navigator.isA<JSObject>()) return null;
++  final contacts = (navigator as JSObject)['contacts'];
++  return contacts != null && contacts.isA<JSObject>() ? contacts as JSObject : null;
++}
++
++/// The Contact Picker API: Chrome on Android, not desktop browsers.
++bool get contactsSupported => _contacts != null;
++
++Future<PickedContact?> pickContact({required bool email}) async {
++  final contacts = _contacts;
++  if (contacts == null) return null;
++  try {
++    final promise = contacts.callMethod<JSPromise<JSArray<JSObject>>>(
++      'select'.toJS,
++      ['name'.toJS, 'email'.toJS, 'tel'.toJS].toJS,
++      {'multiple': false}.jsify(),
++    );
++    final people = (await promise.toDart).toDart;
++    if (people.isEmpty) return null;
++    String first(String field) {
++      final values = people.first[field];
++      if (values == null || !values.isA<JSArray>()) return '';
++      final list = (values as JSArray<JSAny?>).toDart;
++      return list.isEmpty ? '' : (list.first as JSString?)?.toDart.trim() ?? '';
++    }
++
++    return PickedContact(name: first('name'), phone: first('tel'), email: first('email').toLowerCase());
++  } catch (_) {
++    // Closed without picking, or the browser refused.
++    return null;
++  }
++}
+diff --git a/lib/services/debt_reminders.dart b/lib/services/debt_reminders.dart
+new file mode 100644
+index 0000000..72037f4
+--- /dev/null
++++ b/lib/services/debt_reminders.dart
+@@ -0,0 +1,132 @@
++import 'dart:async';
++
++import 'package:flutter/widgets.dart';
++
++import '../core/utils/formatters.dart';
++import '../state/debts.dart';
++import '../state/ledger_controller.dart';
++import '../state/settings_controller.dart';
++import 'notifier.dart';
++
++/// Reminds me of money coming due, in every debt account.
++///
++/// On Android the reminders are set ahead of time, so they arrive with
++/// the app closed: the day before, three times on the day, then while the
++/// debt stays overdue. In a browser nothing can be set ahead, so the open
++/// app says what is due today or overdue, once a day for each.
++///
++/// The whole schedule is rebuilt whenever the books change, so settling a
++/// debt or moving its date takes its reminders with it.
++class DebtReminders with WidgetsBindingObserver {
++  final LedgerController ledger;
++  final SettingsController settings;
++
++  DebtReminders(this.ledger, this.settings);
++
++  /// Clear of the ids `Notifier.show` counts up from 1.
++  static const _firstId = 700000;
++
++  /// Phones cap how many can wait at once; the soonest are what matter.
++  static const _most = 48;
++
++  int _seen = -1;
++  bool? _wanted;
++  Timer? _soon;
++  Timer? _hourly;
++
++  void start() {
++    ledger.addListener(_onChange);
++    settings.addListener(_onChange);
++    WidgetsBinding.instance.addObserver(this);
++    // A page left open over midnight still says what became due.
++    _hourly = Timer.periodic(const Duration(hours: 1), (_) => refresh());
++    _onChange();
++  }
++
++  void dispose() {
++    ledger.removeListener(_onChange);
++    settings.removeListener(_onChange);
++    WidgetsBinding.instance.removeObserver(this);
++    _soon?.cancel();
++    _hourly?.cancel();
++  }
++
++  @override
++  void didChangeAppLifecycleState(AppLifecycleState state) {
++    if (state == AppLifecycleState.resumed) refresh();
++  }
++
++  void _onChange() {
++    if (ledger.loading) return;
++    if (_seen == ledger.revision && _wanted == settings.debtReminders) return;
++    _seen = ledger.revision;
++    _wanted = settings.debtReminders;
++    // Several writes in a row (a sync) rebuild the schedule once.
++    _soon?.cancel();
++    _soon = Timer(const Duration(seconds: 2), refresh);
++  }
++
++  Future<void> refresh() async {
++    if (!Notifier.supported) return;
++    try {
++      if (!settings.debtReminders) {
++        await Notifier.scheduleDebts(const []);
++        return;
++      }
++      final book = DebtBook.of(await ledger.repo.parties(), await ledger.repo.debtEntries());
++      final items = DueItem.of(book);
++      final now = DateTime.now();
++      if (Notifier.canSchedule) {
++        await Notifier.scheduleDebts(plan(items, now, Fmt.money));
++      } else {
++        await _sayNow(items, now);
++      }
++    } catch (e) {
++      debugPrint('Cash Flow: could not update debt reminders: $e');
++    }
++  }
++
++  /// In the browser: what is due today or overdue, once a day for each.
++  Future<void> _sayNow(List<DueItem> items, DateTime now) async {
++    final today = '${now.year}-${now.month}-${now.day}';
++    final said = settings.debtsSaid.where((s) => s.endsWith(':$today')).toSet();
++    var changed = false;
++    for (final item in items) {
++      final days = daysBetween(now, item.dueAt);
++      if (days > 0 || !said.add('${item.entryId}:$today')) continue;
++      changed = true;
++      await Notifier.show('Debt reminder', item.message(days, Fmt.money), debt: true);
++    }
++    if (changed) await settings.setDebtsSaid(said);
++  }
++
++  /// When to remind about a debt due on [due]: the day before, three
++  /// times on the day, daily for the first week overdue, then less often.
++  /// Each is the moment and how many days are left then (negative: late).
++  static List<(DateTime, int)> times(DateTime due) {
++    DateTime at(int dayOffset, int hour) => DateTime(due.year, due.month, due.day + dayOffset, hour);
++    return [
++      (at(-1, 10), 1),
++      (at(0, 9), 0),
++      (at(0, 13), 0),
++      (at(0, 18), 0),
++      for (final late in const [1, 2, 3, 4, 5, 6, 7, 10, 14, 21, 30]) (at(late, 10), -late),
++    ];
++  }
++
++  /// The reminders to set, soonest first: (id, when, title, body).
++  static List<(int, DateTime, String, String)> plan(
++    List<DueItem> items,
++    DateTime now,
++    String Function(num) money,
++  ) {
++    final all = <(DateTime, String)>[
++      for (final item in items)
++        for (final (time, days) in times(item.dueAt))
++          if (time.isAfter(now)) (time, item.message(days, money)),
++    ]..sort((a, b) => a.$1.compareTo(b.$1));
++    return [
++      for (final (i, (time, body)) in all.take(_most).indexed) (_firstId + i, time, 'Debt reminder', body),
++    ];
++  }
++}
+diff --git a/lib/services/notifier.dart b/lib/services/notifier.dart
+index 5ee4392..cea6b26 100644
+--- a/lib/services/notifier.dart
++++ b/lib/services/notifier.dart
+@@ -1,9 +1,10 @@
+ import 'package:flutter/foundation.dart';
+ import 'package:flutter/painting.dart' show Color;
+ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
++import 'package:timezone/timezone.dart' as tz;
+ 
+-/// Notifications for changes other people make to shared accounts, on
+-/// Android and in the browser.
++/// Notifications on Android and in the browser: changes other people make
++/// to shared accounts, and reminders of debts coming due.
+ ///
+ /// On the web they come from the app itself when a sync brings someone
+ /// else's entry, so they show while the page is open. On Android, Firebase
+@@ -37,6 +38,16 @@ class Notifier {
+               importance: Importance.high,
+             ),
+           );
++      await _plugin
++          .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()
++          ?.createNotificationChannel(
++            const AndroidNotificationChannel(
++              debtChannelId,
++              'Debt reminders',
++              description: _debtChannelDescription,
++              importance: Importance.high,
++            ),
++          );
+       return ok ?? false;
+     } catch (_) {
+       return false;
+@@ -70,29 +81,78 @@ class Notifier {
+   /// before anything else is shown land in it.
+   static Future<void> prepare() => _init();
+ 
++  static const debtChannelId = 'debt_reminders';
++  static const _debtChannelDescription = 'When money you gave or took is due back, and while it is overdue.';
++
++  static const _changes = NotificationDetails(
++    android: AndroidNotificationDetails(
++      channelId,
++      'Changes by others',
++      channelDescription: _channelDescription,
++      importance: Importance.high,
++      priority: Priority.high,
++      color: Color(0xFF006B3C),
++    ),
++    web: WebNotificationDetails(),
++  );
++
++  static const _debts = NotificationDetails(
++    android: AndroidNotificationDetails(
++      debtChannelId,
++      'Debt reminders',
++      channelDescription: _debtChannelDescription,
++      importance: Importance.high,
++      priority: Priority.high,
++      color: Color(0xFF006B3C),
++    ),
++    web: WebNotificationDetails(),
++  );
++
+   static int _next = 1;
+ 
+-  static Future<void> show(String title, String body) async {
++  /// Shows a notification now. [debt] puts it with the debt reminders.
++  static Future<void> show(String title, String body, {bool debt = false}) async {
+     if (!await _init()) return;
+     try {
+       await _plugin.show(
+         id: _next++,
+         title: title,
+         body: body,
+-        notificationDetails: const NotificationDetails(
+-          android: AndroidNotificationDetails(
+-            channelId,
+-            'Changes by others',
+-            channelDescription: _channelDescription,
+-            importance: Importance.high,
+-            priority: Priority.high,
+-            color: Color(0xFF006B3C),
+-          ),
+-          web: WebNotificationDetails(),
+-        ),
++        notificationDetails: debt ? _debts : _changes,
+       );
+     } catch (_) {
+       // No permission, or the browser cannot show them: nothing to do.
+     }
+   }
++
++  /// Whether a reminder can be set for later, to arrive with the app
++  /// closed. Only the phone can; a browser shows them while it is open.
++  static bool get canSchedule => !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
++
++  /// Sets debt reminders for later, replacing every one set before.
++  /// Each is (id, when, title, body); the ids must stay clear of [show]'s,
++  /// which count up from 1.
++  static Future<void> scheduleDebts(List<(int, DateTime, String, String)> reminders) async {
++    if (!canSchedule || !await _init()) return;
++    try {
++      for (final pending in await _plugin.pendingNotificationRequests()) {
++        await _plugin.cancel(id: pending.id);
++      }
++      for (final (id, time, title, body) in reminders) {
++        await _plugin.zonedSchedule(
++          id: id,
++          title: title,
++          body: body,
++          // An exact moment, so the zone it is written in does not matter.
++          scheduledDate: tz.TZDateTime.from(time.toUtc(), tz.UTC),
++          notificationDetails: _debts,
++          // Within a few minutes is close enough, and needs no extra
++          // permission the way exact alarms do.
++          androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
++        );
++      }
++    } catch (e) {
++      debugPrint('Cash Flow: could not set debt reminders: $e');
++    }
++  }
+ }
+diff --git a/lib/state/debts.dart b/lib/state/debts.dart
+new file mode 100644
+index 0000000..8f183d0
+--- /dev/null
++++ b/lib/state/debts.dart
+@@ -0,0 +1,233 @@
++import '../data/models/models.dart';
++
++/// Amounts closer than this are the same amount.
++const _cent = 0.005;
++
++DateTime _dayOf(DateTime d) => DateTime(d.year, d.month, d.day);
++
++/// Whole days from [from] to [to], by the calendar, not by 24 hours.
++int daysBetween(DateTime from, DateTime to) => _dayOf(to).difference(_dayOf(from)).inDays;
++
++/// Where a person's debt stands today.
++enum DebtStatus {
++  /// Nothing is owed either way.
++  settled,
++
++  /// Something is owed, with no due date or one further off.
++  open,
++
++  /// Due within the next three days.
++  dueSoon,
++  dueToday,
++  overdue,
++}
++
++/// Money given or taken that has not fully come back, with its own due
++/// date. A person can have several.
++class DebtLot {
++  final Entry entry;
++
++  /// What is left of the entry's amount after money that came back.
++  final double remaining;
++
++  const DebtLot(this.entry, this.remaining);
++
++  DateTime? get dueAt => entry.dueAt;
++}
++
++/// One person in a debt account: every entry with them, and what is owed.
++class PersonDebt {
++  final Party party;
++
++  /// Oldest first.
++  final List<Entry> entries;
++
++  /// Above zero they owe me; below zero I owe them.
++  final double balance;
++
++  /// What has not come back yet, oldest first. Money returned pays off
++  /// the oldest lot first.
++  final List<DebtLot> open;
++
++  const PersonDebt({
++    required this.party,
++    required this.entries,
++    required this.balance,
++    required this.open,
++  });
++
++  bool get isSettled => balance.abs() < _cent;
++  bool get theyOwe => balance >= _cent;
++  bool get iOwe => balance <= -_cent;
++
++  /// The nearest due date among what is still owed.
++  DateTime? get nextDue {
++    DateTime? first;
++    for (final lot in open) {
++      final due = lot.dueAt;
++      if (due != null && (first == null || due.isBefore(first))) first = due;
++    }
++    return first;
++  }
++
++  DateTime? get lastActivity => entries.isEmpty ? null : entries.last.occurredAt;
++
++  /// Days until [nextDue]: negative once it has passed, null with no date.
++  int? daysLeft(DateTime now) {
++    final due = nextDue;
++    return due == null ? null : daysBetween(now, due);
++  }
++
++  DebtStatus status(DateTime now) {
++    if (isSettled) return DebtStatus.settled;
++    final left = daysLeft(now);
++    if (left == null) return DebtStatus.open;
++    if (left < 0) return DebtStatus.overdue;
++    if (left == 0) return DebtStatus.dueToday;
++    return left <= 3 ? DebtStatus.dueSoon : DebtStatus.open;
++  }
++
++  /// "Overdue by 3 days", "Due today", "Due in 5 days", "Due 4 Jan".
++  String dueLabel(DateTime now, String Function(DateTime) formatDay) {
++    final left = daysLeft(now);
++    if (isSettled) return 'Settled';
++    if (left == null) return 'No due date';
++    if (left < 0) return 'Overdue by ${-left} ${left == -1 ? 'day' : 'days'}';
++    if (left == 0) return 'Due today';
++    if (left == 1) return 'Due tomorrow';
++    if (left <= 14) return 'Due in $left days';
++    return 'Due ${formatDay(nextDue!)}';
++  }
++
++  static PersonDebt of(Party party, List<Entry> entries) {
++    var gave = 0.0, got = 0.0;
++    for (final e in entries) {
++      if (e.isIn) {
++        got += e.amount;
++      } else {
++        gave += e.amount;
++      }
++    }
++    final balance = gave - got;
++    final open = <DebtLot>[];
++    if (balance.abs() >= _cent) {
++      // They owe me: what I gave is open, and what came in paid it off,
++      // oldest first. The other way round when I owe them.
++      final theyOwe = balance > 0;
++      var paid = theyOwe ? got : gave;
++      for (final e in entries.where((e) => e.isIn != theyOwe)) {
++        if (paid >= e.amount - _cent) {
++          paid -= e.amount;
++          continue;
++        }
++        open.add(DebtLot(e, e.amount - (paid > 0 ? paid : 0)));
++        paid = 0;
++      }
++    }
++    return PersonDebt(party: party, entries: entries, balance: balance, open: open);
++  }
++}
++
++/// A whole debt account: its people and the two totals.
++class DebtBook {
++  /// Most urgent first: overdue, due today, due soon, the rest by due
++  /// date, then people with nothing owed.
++  final List<PersonDebt> people;
++
++  const DebtBook(this.people);
++
++  static const empty = DebtBook([]);
++
++  /// What others owe me in all.
++  double get toGet => people.fold(0, (s, p) => p.theyOwe ? s + p.balance : s);
++
++  /// What I owe others in all.
++  double get toGive => people.fold(0, (s, p) => p.iOwe ? s - p.balance : s);
++
++  double get net => toGet - toGive;
++
++  int count(DebtStatus status, DateTime now) => people.where((p) => p.status(now) == status).length;
++
++  PersonDebt? person(String partyId) => people.where((p) => p.party.id == partyId).firstOrNull;
++
++  /// [entries] oldest first, of one account or several.
++  static DebtBook of(List<Party> parties, List<Entry> entries, {DateTime? now}) {
++    final today = now ?? DateTime.now();
++    final byParty = <String, List<Entry>>{};
++    for (final e in entries) {
++      final id = e.partyId;
++      if (id != null) (byParty[id] ??= []).add(e);
++    }
++    final people = [for (final p in parties) PersonDebt.of(p, byParty[p.id] ?? const [])];
++    int rank(PersonDebt p) => switch (p.status(today)) {
++      DebtStatus.overdue => 0,
++      DebtStatus.dueToday => 1,
++      DebtStatus.dueSoon => 2,
++      DebtStatus.open => 3,
++      DebtStatus.settled => 4,
++    };
++    people.sort((a, b) {
++      final r = rank(a).compareTo(rank(b));
++      if (r != 0) return r;
++      final da = a.nextDue, db = b.nextDue;
++      if (da != null && db != null && da != db) return da.compareTo(db);
++      if ((da == null) != (db == null)) return da == null ? 1 : -1;
++      return a.party.name.toLowerCase().compareTo(b.party.name.toLowerCase());
++    });
++    return DebtBook(people);
++  }
++}
++
++/// One reminder to show: an amount still owed and the day it is due.
++class DueItem {
++  final String entryId;
++  final String accountId;
++  final String partyId;
++  final String person;
++  final double amount;
++  final DateTime dueAt;
++
++  /// They owe me (collect it), or I owe them (return it).
++  final bool theyOwe;
++
++  const DueItem({
++    required this.entryId,
++    required this.accountId,
++    required this.partyId,
++    required this.person,
++    required this.amount,
++    required this.dueAt,
++    required this.theyOwe,
++  });
++
++  /// Every amount still owed that has a due date, across [book].
++  static List<DueItem> of(DebtBook book) => [
++    for (final p in book.people)
++      for (final lot in p.open)
++        if (lot.dueAt != null)
++          DueItem(
++            entryId: lot.entry.id,
++            accountId: lot.entry.accountId,
++            partyId: p.party.id,
++            person: p.party.name,
++            amount: lot.remaining,
++            dueAt: lot.dueAt!,
++            theyOwe: p.theyOwe,
++          ),
++  ];
++
++  /// What a reminder says [days] before the due date (negative: after).
++  String message(int days, String Function(num) money) {
++    final sum = money(amount);
++    if (theyOwe) {
++      if (days > 1) return 'Collect $sum from $person in $days days';
++      if (days == 1) return 'Collect $sum from $person tomorrow';
++      if (days == 0) return 'Due today: collect $sum from $person';
++      return 'Overdue by ${-days} ${days == -1 ? 'day' : 'days'}: $person owes you $sum';
++    }
++    if (days > 1) return 'Return $sum to $person in $days days';
++    if (days == 1) return 'Return $sum to $person tomorrow';
++    if (days == 0) return 'Due today: return $sum to $person';
++    return 'Overdue by ${-days} ${days == -1 ? 'day' : 'days'}: you owe $person $sum';
++  }
++}
+diff --git a/lib/state/ledger_controller.dart b/lib/state/ledger_controller.dart
+index e3e632d..86c392b 100644
+--- a/lib/state/ledger_controller.dart
++++ b/lib/state/ledger_controller.dart
+@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
+ 
+ import '../data/models/models.dart';
+ import '../data/repositories/ledger_repository.dart';
++import 'debts.dart';
+ import 'period.dart';
+ import 'settings_controller.dart';
+ 
+@@ -51,6 +52,14 @@ class LedgerController extends ChangeNotifier {
+   /// Balance after each entry, across all time, keyed by entry id.
+   Map<String, double> _running = {};
+ 
++  /// The people of [current], when it is a debt account.
++  List<Party> _parties = [];
++  DebtBook _debts = DebtBook.empty;
++
++  /// Who owes what in the open debt account.
++  DebtBook get debts => _debts;
++  List<Party> get parties => _parties;
++
+   /// Bumped on every write so pages that load their own data (reports,
+   /// all-accounts views) know to reload.
+   int revision = 0;
+@@ -107,6 +116,13 @@ class LedgerController extends ChangeNotifier {
+     _running = {
+       for (final e in _entries) e.id: bal += e.signed,
+     };
++    if (acc?.type == AccountType.debt) {
++      _parties = await repo.parties(accountId: acc!.id);
++      _debts = DebtBook.of(_parties, _entries);
++    } else {
++      _parties = [];
++      _debts = DebtBook.empty;
++    }
+   }
+ 
+   Future<void> _refresh() async {
+@@ -154,8 +170,12 @@ class LedgerController extends ChangeNotifier {
+     notifyListeners();
+   }
+ 
+-  Future<Account> createAccount(String name, {String description = ''}) async {
+-    final a = await repo.createAccount(name, description: description);
++  Future<Account> createAccount(
++    String name, {
++    String description = '',
++    AccountType type = AccountType.expense,
++  }) async {
++    final a = await repo.createAccount(name, description: description, type: type);
+     await _refresh();
+     return a;
+   }
+@@ -237,6 +257,58 @@ class LedgerController extends ChangeNotifier {
+   /// Called after a write made elsewhere, such as a restore.
+   Future<void> changed() => _refresh();
+ 
++  // ---------------------------------------------------------------- debts
++
++  /// Adds a person to the open debt account.
++  Future<Party> addParty({required String name, String email = '', String phone = ''}) async {
++    final p = await repo.addParty(accountId: current!.id, name: name, email: email, phone: phone);
++    await _refresh();
++    return p;
++  }
++
++  Future<void> updateParty(Party p) async {
++    await repo.updateParty(p);
++    await _refresh();
++  }
++
++  Future<void> deleteParty(Party p) async {
++    await repo.deleteParty(p);
++    await _refresh();
++  }
++
++  /// Records money given to, taken from or settled with [party].
++  ///
++  /// Giving is money out and taking is money in. Settling goes whichever
++  /// way brings the balance back towards zero: in when they owe me, out
++  /// when I owe them.
++  Future<Entry> addDebt({
++    required DebtKind kind,
++    required Party party,
++    required double amount,
++    required DateTime at,
++    DateTime? dueAt,
++    String note = '',
++  }) async {
++    final owed = _debts.person(party.id)?.balance ?? 0;
++    final type = switch (kind) {
++      DebtKind.give => EntryType.cashOut,
++      DebtKind.take => EntryType.cashIn,
++      DebtKind.settle => owed >= 0 ? EntryType.cashIn : EntryType.cashOut,
++    };
++    final e = await repo.addEntry(
++      accountId: current!.id,
++      type: type,
++      amount: amount,
++      note: note,
++      occurredAt: at,
++      partyId: party.id,
++      dueAt: kind == DebtKind.settle ? null : dueAt,
++      kind: kind.name,
++    );
++    await _refresh();
++    return e;
++  }
++
+   // ------------------------------------------------------------ the view
+ 
+   void setPeriodKind(PeriodKind k) {
+diff --git a/lib/state/settings_controller.dart b/lib/state/settings_controller.dart
+index daa3bc5..9d36e5d 100644
+--- a/lib/state/settings_controller.dart
++++ b/lib/state/settings_controller.dart
+@@ -141,6 +141,26 @@ class SettingsController extends ChangeNotifier {
+   bool get notifyChanges => _prefs.getBool(_kNotifyChanges) ?? true;
+   Future<void> setNotifyChanges(bool v) => _set(_prefs.setBool(_kNotifyChanges, v));
+ 
++  static const _kDebtReminders = 'debt_reminders';
++
++  /// Whether to remind me of debts coming due and overdue.
++  bool get debtReminders => _prefs.getBool(_kDebtReminders) ?? true;
++  Future<void> setDebtReminders(bool v) => _set(_prefs.setBool(_kDebtReminders, v));
++
++  static const _kNotifyDebtors = 'notify_debtors';
++
++  /// Whether the other person is told (by push and email) about a debt
++  /// recorded with their email address.
++  bool get notifyDebtors => _prefs.getBool(_kNotifyDebtors) ?? true;
++  Future<void> setNotifyDebtors(bool v) => _set(_prefs.setBool(_kNotifyDebtors, v));
++
++  static const _kDebtsSaid = 'debts_said';
++
++  /// Reminders already shown by the open app, as `<entry id>:<day>`, so
++  /// each shows once a day. Kept on this device.
++  Set<String> get debtsSaid => {...?_prefs.getStringList(_kDebtsSaid)};
++  Future<void> setDebtsSaid(Set<String> v) => _prefs.setStringList(_kDebtsSaid, v.toList());
++
+   static const _kUnread = 'unread_changes';
+ 
+   /// Changes by other people (entry_changes ids) not yet seen in the bell.
+diff --git a/lib/ui/accounts/new_account_dialog.dart b/lib/ui/accounts/new_account_dialog.dart
+new file mode 100644
+index 0000000..3af31de
+--- /dev/null
++++ b/lib/ui/accounts/new_account_dialog.dart
+@@ -0,0 +1,156 @@
++import 'package:flutter/material.dart';
++
++import '../../core/theme/app_theme.dart';
++import '../../data/models/models.dart';
++import '../widgets/common.dart';
++
++/// What the new-account form returns.
++class NewAccount {
++  final String name;
++  final AccountType type;
++  const NewAccount(this.name, this.type);
++}
++
++/// Asks for a new account's name and what it is for. The type decides the
++/// screen the account opens with, and is fixed once chosen.
++Future<NewAccount?> promptNewAccount(BuildContext context) =>
++    showDialog<NewAccount>(context: context, builder: (_) => const _NewAccountDialog());
++
++class _NewAccountDialog extends StatefulWidget {
++  const _NewAccountDialog();
++
++  @override
++  State<_NewAccountDialog> createState() => _NewAccountDialogState();
++}
++
++class _NewAccountDialogState extends State<_NewAccountDialog> {
++  final _name = TextEditingController();
++  AccountType _type = AccountType.expense;
++  String? _error;
++
++  @override
++  void dispose() {
++    _name.dispose();
++    super.dispose();
++  }
++
++  void _submit() {
++    final name = _name.text.trim();
++    if (name.isEmpty) {
++      setState(() => _error = 'Give the account a name');
++      return;
++    }
++    Navigator.pop(context, NewAccount(name, _type));
++  }
++
++  @override
++  Widget build(BuildContext context) {
++    final t = Theme.of(context).textTheme;
++    return AlertDialog(
++      title: const Text('New account'),
++      contentPadding: const EdgeInsets.fromLTRB(24, 16, 24, 8),
++      content: SizedBox(
++        width: 420,
++        child: SingleChildScrollView(
++          child: Column(
++            mainAxisSize: MainAxisSize.min,
++            crossAxisAlignment: CrossAxisAlignment.stretch,
++            children: [
++              TextField(
++                controller: _name,
++                autofocus: true,
++                textCapitalization: TextCapitalization.words,
++                decoration: InputDecoration(labelText: 'Name', errorText: _error),
++                onChanged: (_) => _error == null ? null : setState(() => _error = null),
++                onSubmitted: (_) => _submit(),
++              ),
++              const SizedBox(height: 18),
++              Text('What is it for?', style: t.labelLarge),
++              const SizedBox(height: 8),
++              for (final type in AccountType.values)
++                Padding(
++                  padding: const EdgeInsets.only(bottom: 8),
++                  child: _TypeOption(
++                    type: type,
++                    selected: type == _type,
++                    onTap: () => setState(() => _type = type),
++                  ),
++                ),
++            ],
++          ),
++        ),
++      ),
++      actions: [
++        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
++        FilledButton(
++          style: FilledButton.styleFrom(minimumSize: const Size(88, 44)),
++          onPressed: _submit,
++          child: const Text('Create'),
++        ),
++      ],
++    );
++  }
++}
++
++class _TypeOption extends StatelessWidget {
++  final AccountType type;
++  final bool selected;
++  final VoidCallback onTap;
++
++  const _TypeOption({required this.type, required this.selected, required this.onTap});
++
++  @override
++  Widget build(BuildContext context) {
++    final t = Theme.of(context).textTheme;
++    final scheme = Theme.of(context).colorScheme;
++    final c = context.cash;
++    return Semantics(
++      selected: selected,
++      button: true,
++      child: Material(
++        color: selected ? scheme.primary.withValues(alpha: 0.08) : scheme.surface,
++        shape: RoundedRectangleBorder(
++          borderRadius: BorderRadius.circular(AppTheme.radius),
++          side: BorderSide(color: selected ? scheme.primary : c.hairline, width: selected ? 1.5 : 1),
++        ),
++        clipBehavior: Clip.antiAlias,
++        child: InkWell(
++          onTap: onTap,
++          child: Padding(
++            padding: const EdgeInsets.all(12),
++            child: Row(
++              children: [
++                Container(
++                  width: 40,
++                  height: 40,
++                  decoration: BoxDecoration(
++                    color: selected ? scheme.primary : scheme.surfaceContainerHighest,
++                    borderRadius: BorderRadius.circular(10),
++                  ),
++                  child: Icon(type.icon, size: 22, color: selected ? scheme.onPrimary : scheme.onSurface),
++                ),
++                const SizedBox(width: 12),
++                Expanded(
++                  child: Column(
++                    crossAxisAlignment: CrossAxisAlignment.start,
++                    children: [
++                      Text(type.label, style: t.titleSmall),
++                      const SizedBox(height: 2),
++                      Text(type.description, style: t.bodySmall),
++                    ],
++                  ),
++                ),
++                const SizedBox(width: 8),
++                Icon(
++                  selected ? Icons.radio_button_checked_rounded : Icons.radio_button_off_rounded,
++                  size: 20,
++                  color: selected ? scheme.primary : c.muted,
++                ),
++              ],
++            ),
++          ),
++        ),
++      ),
++    );
++  }
++}
+diff --git a/lib/ui/debt/debt_form.dart b/lib/ui/debt/debt_form.dart
+new file mode 100644
+index 0000000..c80813c
+--- /dev/null
++++ b/lib/ui/debt/debt_form.dart
+@@ -0,0 +1,612 @@
++import 'dart:async';
++
++import 'package:flutter/material.dart';
++import 'package:flutter/services.dart';
++import 'package:provider/provider.dart';
++
++import '../../core/theme/app_theme.dart';
++import '../../core/utils/calculator.dart';
++import '../../core/utils/formatters.dart';
++import '../../core/utils/responsive.dart';
++import '../../data/models/models.dart';
++import '../../services/contact_picker.dart';
++import '../../services/notifier.dart';
++import '../../state/ledger_controller.dart';
++import '../../state/settings_controller.dart';
++import '../entry/calculator_sheet.dart';
++import '../widgets/common.dart';
++
++/// Opens the form to give, take or settle. With [party] the person is
++/// fixed; with [entry] it edits that entry instead of adding one.
++Future<void> openDebtForm(
++  BuildContext context, {
++  required DebtKind kind,
++  Party? party,
++  Entry? entry,
++}) => openAdaptive<void>(
++  context,
++  DebtFormPage(kind: kind, party: party, entry: entry),
++  height: 700,
++);
++
++/// Give, Take or Settle.
++///
++/// Give and Take ask who, how much and when it is due back. Settle asks
++/// only how much came back, starting from what is still owed.
++class DebtFormPage extends StatefulWidget {
++  final DebtKind kind;
++  final Party? party;
++  final Entry? entry;
++
++  const DebtFormPage({super.key, required this.kind, this.party, this.entry});
++
++  @override
++  State<DebtFormPage> createState() => _DebtFormPageState();
++}
++
++class _DebtFormPageState extends State<DebtFormPage> {
++  late DebtKind _kind = widget.kind;
++  late Party? _party = widget.party;
++  late final _name = TextEditingController(text: widget.party?.name ?? '');
++  late final _email = TextEditingController(text: widget.party?.email ?? '');
++  late final _phone = TextEditingController(text: widget.party?.phone ?? '');
++  late final _amount = TextEditingController(text: widget.entry == null ? '' : _plain(widget.entry!.amount));
++  late final _note = TextEditingController(text: widget.entry?.note ?? '');
++  late DateTime _date = widget.entry?.occurredAt ?? DateTime.now();
++  late DateTime? _due = widget.entry?.dueAt;
++  final _nameFocus = FocusNode();
++  String? _nameError, _emailError, _amountError;
++  bool _saving = false;
++
++  bool get _editing => widget.entry != null;
++  bool get _settling => _kind == DebtKind.settle;
++
++  static String _plain(double v) => v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toString();
++
++  @override
++  void initState() {
++    super.initState();
++    if (_settling && !_editing) _fillOwed();
++  }
++
++  @override
++  void dispose() {
++    _name.dispose();
++    _email.dispose();
++    _phone.dispose();
++    _amount.dispose();
++    _note.dispose();
++    _nameFocus.dispose();
++    super.dispose();
++  }
++
++  double get _owed {
++    final p = _party;
++    return p == null ? 0 : (context.read<LedgerController>().debts.person(p.id)?.balance ?? 0);
++  }
++
++  /// Settling starts from the full amount still owed.
++  void _fillOwed() {
++    final owed = _owed.abs();
++    _amount.text = owed == 0 ? '' : _plain(double.parse(owed.toStringAsFixed(2)));
++  }
++
++  void _choose(Party p) {
++    setState(() {
++      _party = p;
++      _name.text = p.name;
++      _email.text = p.email;
++      _phone.text = p.phone;
++      _nameError = null;
++      if (_settling) _fillOwed();
++    });
++  }
++
++  /// The person typed, when they are already in this account.
++  Party? _known(String name) {
++    final q = name.trim().toLowerCase();
++    if (q.isEmpty) return null;
++    return context.read<LedgerController>().parties.where((p) => p.name.trim().toLowerCase() == q).firstOrNull;
++  }
++
++  Future<void> _pickContact({bool email = false}) async {
++    final picked = await ContactPicker.pick(email: email);
++    if (picked == null || !mounted) return;
++    final known = _known(picked.name);
++    if (known != null && !email) {
++      _choose(known);
++      return;
++    }
++    setState(() {
++      if (picked.name.isNotEmpty && (_name.text.trim().isEmpty || !email)) _name.text = picked.name;
++      if (picked.phone.isNotEmpty) _phone.text = picked.phone;
++      if (picked.email.isNotEmpty) _email.text = picked.email;
++      _nameError = null;
++      _emailError = null;
++    });
++  }
++
++  Future<void> _calculator() async {
++    final v = await showCalculator(context, initial: _amount.text);
++    if (v != null) {
++      _amount.text = _plain(double.parse(v.toStringAsFixed(2)));
++      setState(() => _amountError = null);
++    }
++  }
++
++  Future<void> _pickDate() async {
++    final now = DateTime.now();
++    final d = await showDatePicker(
++      context: context,
++      initialDate: _date,
++      firstDate: DateTime(2000),
++      lastDate: DateTime(now.year + 5),
++    );
++    if (d != null) setState(() => _date = DateTime(d.year, d.month, d.day, _date.hour, _date.minute));
++  }
++
++  /// Noon, so the day is the same day in the server's time zone too.
++  static DateTime _noon(DateTime d) => DateTime(d.year, d.month, d.day, 12);
++
++  Future<void> _pickDue() async {
++    final now = DateTime.now();
++    final d = await showDatePicker(
++      context: context,
++      helpText: 'Due back on',
++      initialDate: _due ?? now.add(const Duration(days: 7)),
++      firstDate: DateTime(2000),
++      lastDate: DateTime(now.year + 10),
++    );
++    if (d != null) setState(() => _due = _noon(d));
++  }
++
++  void _dueIn({int days = 0, int months = 0}) {
++    final from = _date;
++    setState(() => _due = _noon(DateTime(from.year, from.month + months, from.day + days)));
++  }
++
++  static final _emailShape = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
++
++  Future<void> _save() async {
++    final ledger = context.read<LedgerController>();
++    final settings = context.read<SettingsController>();
++    final name = _name.text.trim();
++    final email = _email.text.trim().toLowerCase();
++    final amount = evaluateExpression(_amount.text);
++    setState(() {
++      _nameError = name.isEmpty ? (_settling ? 'Choose who' : 'Enter a name') : null;
++      _emailError = email.isNotEmpty && !_emailShape.hasMatch(email) ? 'That does not look like an email address' : null;
++      _amountError = amount == null || amount <= 0 ? 'Enter an amount' : null;
++    });
++    if (_nameError != null || _emailError != null || _amountError != null) return;
++
++    setState(() => _saving = true);
++    try {
++      final entry = widget.entry;
++      if (entry != null) {
++        await ledger.updateEntry(
++          entry.copyWith(
++            amount: amount,
++            occurredAt: _date,
++            note: _note.text,
++            dueAt: _due,
++            clearDue: _due == null,
++          ),
++        );
++      } else {
++        var party = _party ?? _known(name);
++        final phone = _phone.text.trim();
++        if (party == null) {
++          party = await ledger.addParty(name: name, email: email, phone: phone);
++        } else if (party.name != name || party.email != email || party.phone != phone) {
++          party = party.copyWith(name: name, email: email, phone: phone);
++          await ledger.updateParty(party);
++        }
++        await ledger.addDebt(
++          kind: _kind,
++          party: party,
++          amount: amount!,
++          at: _date,
++          dueAt: _due,
++          note: _note.text,
++        );
++        // Asked here, after a tap, which is when a browser will show its question.
++        if (_due != null && settings.debtReminders) unawaited(Notifier.requestPermission());
++      }
++      if (mounted) Navigator.pop(context);
++    } finally {
++      if (mounted) setState(() => _saving = false);
++    }
++  }
++
++  Future<void> _delete() async {
++    final ledger = context.read<LedgerController>();
++    final ok = await confirm(
++      context,
++      title: 'Delete this entry?',
++      message: 'What is owed changes to match.',
++    );
++    if (!ok || !mounted) return;
++    await ledger.deleteEntry(widget.entry!);
++    if (mounted) Navigator.pop(context);
++  }
++
++  @override
++  Widget build(BuildContext context) {
++    final ledger = context.watch<LedgerController>();
++    final t = Theme.of(context).textTheme;
++    final c = context.cash;
++    final owed = _owed;
++    // Giving is money out (red), taking is money in (green). Settling
++    // follows the way the money moves.
++    final isOut = switch (_kind) {
++      DebtKind.give => true,
++      DebtKind.take => false,
++      DebtKind.settle => _editing ? !widget.entry!.isIn : owed < 0,
++    };
++    final color = isOut ? c.outText : c.inText;
++    final button = isOut ? c.outButton : c.inButton;
++    final fixedPerson = widget.party != null || _editing;
++    final person = _name.text.trim().isEmpty ? 'them' : _name.text.trim();
++    final amount = evaluateExpression(_amount.text);
++
++    final title = _editing
++        ? 'Edit entry'
++        : switch (_kind) {
++            DebtKind.give => 'Give money',
++            DebtKind.take => 'Take money',
++            DebtKind.settle => 'Settle',
++          };
++
++    return Scaffold(
++      appBar: AppBar(
++        title: Text(title),
++        actions: [
++          if (_editing && ledger.canEdit)
++            IconButton(
++              tooltip: 'Delete',
++              icon: const Icon(Icons.delete_outline_rounded),
++              color: AppTheme.errorColor,
++              onPressed: _delete,
++            ),
++          const SizedBox(width: 4),
++        ],
++      ),
++      body: SafeArea(
++        child: Column(
++          children: [
++            Expanded(
++              child: SingleChildScrollView(
++                padding: EdgeInsets.fromLTRB(context.isPhone ? 16 : 24, 12, context.isPhone ? 16 : 24, 16),
++                child: Column(
++                  crossAxisAlignment: CrossAxisAlignment.stretch,
++                  children: [
++                    if (!_editing && !_settling) ...[
++                      SegmentedButton<DebtKind>(
++                        showSelectedIcon: false,
++                        segments: const [
++                          ButtonSegment(
++                            value: DebtKind.give,
++                            icon: Icon(Icons.north_east_rounded, size: 18),
++                            label: Text('I gave'),
++                          ),
++                          ButtonSegment(
++                            value: DebtKind.take,
++                            icon: Icon(Icons.south_west_rounded, size: 18),
++                            label: Text('I took'),
++                          ),
++                        ],
++                        selected: {_kind},
++                        onSelectionChanged: (s) => setState(() => _kind = s.first),
++                      ),
++                      const SizedBox(height: 16),
++                    ],
++                    if (_settling && !_editing && !fixedPerson)
++                      _SettleWho(
++                        selected: _party,
++                        error: _nameError,
++                        onChanged: _choose,
++                      )
++                    else if (fixedPerson)
++                      _PersonLine(name: _name.text, hint: _hint(owed, person))
++                    else
++                      _nameField(ledger),
++                    if (_settling && !_editing && !fixedPerson && _party != null) ...[
++                      const SizedBox(height: 8),
++                      Text(_hint(owed, person), style: t.bodySmall),
++                    ],
++                    const SizedBox(height: 16),
++                    TextField(
++                      controller: _amount,
++                      autofocus: fixedPerson && !_editing,
++                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
++                      inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.+\-*/×÷−]'))],
++                      style: t.headlineMedium?.copyWith(color: color),
++                      onChanged: (_) => setState(() => _amountError = null),
++                      onSubmitted: (_) => _save(),
++                      decoration: InputDecoration(
++                        labelText: 'Amount',
++                        labelStyle: TextStyle(color: color, fontWeight: FontWeight.w600),
++                        floatingLabelStyle: TextStyle(color: color, fontWeight: FontWeight.w600),
++                        prefixText: Fmt.currency.isEmpty ? null : '${Fmt.currency}  ',
++                        errorText: _amountError,
++                        helperText: _amountHelp(owed, amount),
++                        focusedBorder: OutlineInputBorder(
++                          borderRadius: BorderRadius.circular(AppTheme.radius),
++                          borderSide: BorderSide(color: color, width: 1.5),
++                        ),
++                        suffixIcon: IconButton(
++                          tooltip: 'Calculator',
++                          icon: const Icon(Icons.calculate_outlined),
++                          onPressed: _calculator,
++                        ),
++                      ),
++                    ),
++                    if (!_settling) ...[
++                      const SizedBox(height: 18),
++                      Text(isOut ? 'When will $person return it?' : 'When will you return it?', style: t.labelLarge),
++                      const SizedBox(height: 8),
++                      Wrap(
++                        spacing: 8,
++                        runSpacing: 8,
++                        children: [
++                          ActionChip(label: const Text('1 week'), onPressed: () => _dueIn(days: 7)),
++                          ActionChip(label: const Text('2 weeks'), onPressed: () => _dueIn(days: 14)),
++                          ActionChip(label: const Text('1 month'), onPressed: () => _dueIn(months: 1)),
++                          InputChip(
++                            avatar: const Icon(Icons.event_rounded, size: 18),
++                            label: Text(_due == null ? 'Pick a date' : Fmt.day(_due!)),
++                            selected: _due != null,
++                            showCheckmark: false,
++                            onPressed: _pickDue,
++                            onDeleted: _due == null ? null : () => setState(() => _due = null),
++                          ),
++                        ],
++                      ),
++                      const SizedBox(height: 6),
++                      Text(
++                        _due == null
++                            ? 'With a date you get reminders before it, on the day, and while it is overdue.'
++                            : 'You will be reminded the day before, on the day, and while it is overdue.',
++                        style: t.bodySmall,
++                      ),
++                    ],
++                    if (!fixedPerson && !_settling) ...[
++                      const SizedBox(height: 18),
++                      TextField(
++                        controller: _email,
++                        keyboardType: TextInputType.emailAddress,
++                        autocorrect: false,
++                        onChanged: (_) => _emailError == null ? null : setState(() => _emailError = null),
++                        decoration: InputDecoration(
++                          labelText: 'Email (optional)',
++                          helperText: 'With an email they are told what is owed and when it is due.',
++                          helperMaxLines: 2,
++                          errorText: _emailError,
++                          prefixIcon: const Icon(Icons.mail_outline_rounded),
++                          suffixIcon: ContactPicker.supported
++                              ? IconButton(
++                                  tooltip: 'Pick an email from contacts',
++                                  icon: const Icon(Icons.contacts_outlined),
++                                  onPressed: () => _pickContact(email: true),
++                                )
++                              : null,
++                        ),
++                      ),
++                      const SizedBox(height: 14),
++                      TextField(
++                        controller: _phone,
++                        keyboardType: TextInputType.phone,
++                        decoration: const InputDecoration(
++                          labelText: 'Phone (optional)',
++                          prefixIcon: Icon(Icons.phone_outlined),
++                        ),
++                      ),
++                    ],
++                    const SizedBox(height: 18),
++                    InkWell(
++                      onTap: _pickDate,
++                      borderRadius: BorderRadius.circular(AppTheme.radius),
++                      child: InputDecorator(
++                        decoration: InputDecoration(
++                          labelText: _settling ? 'Returned on' : (isOut ? 'Given on' : 'Taken on'),
++                          prefixIcon: const Icon(Icons.calendar_today_outlined),
++                        ),
++                        child: Text(Fmt.day(_date)),
++                      ),
++                    ),
++                    const SizedBox(height: 14),
++                    TextField(
++                      controller: _note,
++                      textCapitalization: TextCapitalization.sentences,
++                      minLines: 1,
++                      maxLines: 3,
++                      decoration: const InputDecoration(labelText: 'Notes (optional)', hintText: 'What was it for?'),
++                    ),
++                  ],
++                ),
++              ),
++            ),
++            Container(
++              decoration: BoxDecoration(border: Border(top: BorderSide(color: c.hairline))),
++              padding: EdgeInsets.fromLTRB(context.isPhone ? 16 : 24, 12, context.isPhone ? 16 : 24, 12),
++              child: FilledButton(
++                onPressed: _saving || !ledger.canEdit ? null : _save,
++                style: FilledButton.styleFrom(
++                  backgroundColor: button,
++                  foregroundColor: Colors.white,
++                  minimumSize: const Size.fromHeight(50),
++                  textStyle: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
++                ),
++                child: Text(_editing ? 'Save' : _kind.label),
++              ),
++            ),
++          ],
++        ),
++      ),
++    );
++  }
++
++  /// Under the person's name: how things stand before this entry.
++  String _hint(double owed, String person) {
++    if (owed.abs() < 0.005) return _settling ? 'Nothing is owed either way.' : 'Nothing owed yet.';
++    return owed > 0 ? '$person owes you ${Fmt.money(owed)}' : 'You owe $person ${Fmt.money(-owed)}';
++  }
++
++  String? _amountHelp(double owed, double? amount) {
++    if (_amount.text.contains(RegExp(r'[+\-*/×÷−]')) && amount != null) return '= ${Fmt.number(amount)}';
++    if (!_settling || _editing || amount == null || owed.abs() < 0.005) return null;
++    final left = owed.abs() - amount;
++    if (left.abs() < 0.005) return 'Settles it in full';
++    return left > 0 ? '${Fmt.money(left)} will still be owed' : '${Fmt.money(-left)} more than is owed';
++  }
++
++  /// Name of a new person, or pick one already here or from contacts.
++  Widget _nameField(LedgerController ledger) {
++    return RawAutocomplete<Party>(
++      textEditingController: _name,
++      focusNode: _nameFocus,
++      displayStringForOption: (p) => p.name,
++      optionsBuilder: (v) {
++        final q = v.text.trim().toLowerCase();
++        if (q.isEmpty) return ledger.parties.take(6);
++        return ledger.parties.where((p) => p.name.toLowerCase().contains(q)).take(6);
++      },
++      onSelected: _choose,
++      fieldViewBuilder: (context, ctrl, focus, onSubmit) => TextField(
++        controller: ctrl,
++        focusNode: focus,
++        autofocus: true,
++        textCapitalization: TextCapitalization.words,
++        onChanged: (v) {
++          // Typing a name already here picks up their email and phone.
++          final known = _known(v);
++          setState(() {
++            _nameError = null;
++            _party = known;
++            if (known != null) {
++              _email.text = known.email;
++              _phone.text = known.phone;
++            }
++          });
++        },
++        decoration: InputDecoration(
++          labelText: 'Name',
++          errorText: _nameError,
++          prefixIcon: const Icon(Icons.person_outline_rounded),
++          suffixIcon: ContactPicker.supported
++              ? IconButton(
++                  tooltip: 'Pick from contacts',
++                  icon: const Icon(Icons.contacts_outlined),
++                  onPressed: _pickContact,
++                )
++              : null,
++        ),
++      ),
++      optionsViewBuilder: (context, onSelected, options) => Align(
++        alignment: Alignment.topLeft,
++        child: Material(
++          elevation: 3,
++          borderRadius: BorderRadius.circular(12),
++          clipBehavior: Clip.antiAlias,
++          child: ConstrainedBox(
++            constraints: const BoxConstraints(maxWidth: 360, maxHeight: 260),
++            child: ListView(
++              padding: EdgeInsets.zero,
++              shrinkWrap: true,
++              children: [
++                for (final p in options)
++                  ListTile(
++                    dense: true,
++                    leading: CircleAvatar(radius: 14, child: Text(p.initial, style: const TextStyle(fontSize: 12))),
++                    title: Text(p.name),
++                    subtitle: p.email.isEmpty && p.phone.isEmpty ? null : Text(p.email.isEmpty ? p.phone : p.email),
++                    onTap: () => onSelected(p),
++                  ),
++              ],
++            ),
++          ),
++        ),
++      ),
++    );
++  }
++}
++
++/// The person, when they cannot be changed here.
++class _PersonLine extends StatelessWidget {
++  final String name;
++  final String hint;
++
++  const _PersonLine({required this.name, required this.hint});
++
++  @override
++  Widget build(BuildContext context) {
++    final t = Theme.of(context).textTheme;
++    final scheme = Theme.of(context).colorScheme;
++    return Container(
++      padding: const EdgeInsets.all(12),
++      decoration: BoxDecoration(
++        color: scheme.surfaceContainerHighest.withValues(alpha: 0.5),
++        borderRadius: BorderRadius.circular(AppTheme.radius),
++      ),
++      child: Row(
++        children: [
++          CircleAvatar(
++            radius: 18,
++            child: Text(
++              name.trim().isEmpty ? '?' : name.trim()[0].toUpperCase(),
++              style: const TextStyle(fontWeight: FontWeight.w700),
++            ),
++          ),
++          const SizedBox(width: 12),
++          Expanded(
++            child: Column(
++              crossAxisAlignment: CrossAxisAlignment.start,
++              children: [
++                Text(name, style: t.titleMedium, overflow: TextOverflow.ellipsis),
++                Text(hint, style: t.bodySmall),
++              ],
++            ),
++          ),
++        ],
++      ),
++    );
++  }
++}
++
++/// Who to settle with: only people with something owed either way.
++class _SettleWho extends StatelessWidget {
++  final Party? selected;
++  final String? error;
++  final ValueChanged<Party> onChanged;
++
++  const _SettleWho({required this.selected, required this.error, required this.onChanged});
++
++  @override
++  Widget build(BuildContext context) {
++    final open = context.watch<LedgerController>().debts.people.where((p) => !p.isSettled).toList();
++    return DropdownButtonFormField<String>(
++      initialValue: selected?.id,
++      isExpanded: true,
++      decoration: InputDecoration(
++        labelText: 'Who',
++        errorText: error,
++        prefixIcon: const Icon(Icons.person_outline_rounded),
++      ),
++      items: [
++        for (final p in open)
++          DropdownMenuItem(
++            value: p.party.id,
++            child: Text(
++              '${p.party.name}  ·  ${p.theyOwe ? 'owes you' : 'you owe'} ${Fmt.money(p.balance.abs())}',
++              overflow: TextOverflow.ellipsis,
++            ),
++          ),
++      ],
++      onChanged: (id) {
++        final p = open.where((p) => p.party.id == id).firstOrNull;
++        if (p != null) onChanged(p.party);
++      },
++    );
++  }
++}
+diff --git a/lib/ui/debt/debt_home.dart b/lib/ui/debt/debt_home.dart
+new file mode 100644
+index 0000000..215e14a
+--- /dev/null
++++ b/lib/ui/debt/debt_home.dart
+@@ -0,0 +1,491 @@
++import 'package:flutter/material.dart';
++import 'package:provider/provider.dart';
++
++import '../../core/theme/app_theme.dart';
++import '../../core/utils/formatters.dart';
++import '../../core/utils/responsive.dart';
++import '../../data/models/models.dart';
++import '../../services/ads/ads.dart';
++import '../../services/cloud_sync.dart';
++import '../../state/debts.dart';
++import '../../state/ledger_controller.dart';
++import '../../state/settings_controller.dart';
++import '../home/widgets/account_switcher.dart';
++import '../navigation/app_menu.dart';
++import '../sharing/invite_widgets.dart';
++import '../sharing/notifications_page.dart';
++import '../widgets/common.dart';
++import 'debt_form.dart';
++import 'debt_widgets.dart';
++import 'person_pane.dart';
++
++/// Which people the list shows.
++enum _Show {
++  all('All'),
++  overdue('Overdue'),
++  due('Due soon'),
++  owing('Owing'),
++  settled('Settled');
++
++  final String label;
++  const _Show(this.label);
++
++  bool matches(PersonDebt p, DateTime now) {
++    final status = p.status(now);
++    return switch (this) {
++      _Show.all => true,
++      _Show.overdue => status == DebtStatus.overdue,
++      _Show.due => status == DebtStatus.dueToday || status == DebtStatus.dueSoon,
++      _Show.owing => !p.isSettled,
++      _Show.settled => p.isSettled,
++    };
++  }
++}
++
++/// A debt account's main screen: the people, what each owes or is owed,
++/// and Give, Take and Settle at the bottom.
++///
++/// Phone: the list, and a person opens on a page of their own. Wider
++/// screens: the list on the left and the chosen person beside it.
++class DebtHome extends StatefulWidget {
++  final bool showMenuButton;
++
++  const DebtHome({super.key, required this.showMenuButton});
++
++  @override
++  State<DebtHome> createState() => _DebtHomeState();
++}
++
++class _DebtHomeState extends State<DebtHome> {
++  final _search = TextEditingController();
++  bool _searching = false;
++  String _query = '';
++  _Show _show = _Show.all;
++  String? _selected;
++
++  @override
++  void dispose() {
++    _search.dispose();
++    super.dispose();
++  }
++
++  void _open(BuildContext context, PersonDebt p, {required bool beside}) {
++    if (beside) {
++      setState(() => _selected = p.party.id);
++    } else {
++      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => PersonPage(partyId: p.party.id)));
++    }
++  }
++
++  void _add(DebtKind kind) {
++    final ledger = context.read<LedgerController>();
++    if (!ledger.canEdit) {
++      toast(context, 'You can only view this account.');
++      return;
++    }
++    if (kind == DebtKind.settle && ledger.debts.people.every((p) => p.isSettled)) {
++      toast(context, 'Nothing is owed either way.');
++      return;
++    }
++    openDebtForm(context, kind: kind);
++  }
++
++  @override
++  Widget build(BuildContext context) {
++    final ledger = context.watch<LedgerController>();
++    final settings = context.watch<SettingsController>();
++    final dark = settings.isDark(context);
++    final book = ledger.debts;
++    final now = DateTime.now();
++    final q = _query.trim().toLowerCase();
++    final people = book.people.where((p) {
++      if (!_show.matches(p, now)) return false;
++      if (q.isEmpty) return true;
++      return p.party.name.toLowerCase().contains(q) || p.party.email.contains(q) || p.party.phone.contains(q);
++    }).toList();
++
++    final appBar = AppBar(
++      automaticallyImplyLeading: false,
++      leading: widget.showMenuButton
++          ? Builder(
++              builder: (ctx) => IconButton(
++                tooltip: 'Menu',
++                icon: const Icon(Icons.menu_rounded),
++                onPressed: () => Scaffold.of(ctx).openDrawer(),
++              ),
++            )
++          : null,
++      titleSpacing: widget.showMenuButton ? 0 : 20,
++      title: _searching
++          ? TextField(
++              controller: _search,
++              autofocus: true,
++              decoration: const InputDecoration(
++                hintText: 'Search people',
++                border: InputBorder.none,
++                enabledBorder: InputBorder.none,
++                focusedBorder: InputBorder.none,
++                filled: false,
++                contentPadding: EdgeInsets.zero,
++              ),
++              onChanged: (v) => setState(() => _query = v),
++            )
++          : const AccountTitle(),
++      actions: [
++        if (_searching)
++          IconButton(
++            tooltip: 'Close search',
++            icon: const Icon(Icons.close_rounded),
++            onPressed: () => setState(() {
++              _search.clear();
++              _query = '';
++              _searching = false;
++            }),
++          )
++        else ...[
++          if (context.watch<CloudSync?>()?.signedIn ?? false) const NotificationBell(),
++          IconButton(
++            tooltip: dark ? 'Light mode' : 'Dark mode',
++            icon: Icon(dark ? Icons.light_mode_outlined : Icons.dark_mode_outlined),
++            onPressed: () => settings.toggleDark(context),
++          ),
++          IconButton(
++            tooltip: 'Search',
++            icon: const Icon(Icons.search_rounded),
++            onPressed: () => setState(() => _searching = true),
++          ),
++        ],
++        const SizedBox(width: 4),
++      ],
++    );
++
++    return Scaffold(
++      appBar: appBar,
++      drawer: widget.showMenuButton ? const AppMenu() : null,
++      body: ledger.loading
++          ? const Center(child: CircularProgressIndicator())
++          : Column(
++              children: [
++                const InvitationBanner(),
++                Expanded(
++                  child: LayoutBuilder(
++                    builder: (context, box) {
++                      final beside = box.maxWidth >= 880;
++                      final list = _PeopleList(
++                        people: people,
++                        book: book,
++                        show: _show,
++                        onShow: (s) => setState(() => _show = s),
++                        selected: beside ? _selected : null,
++                        onOpen: (p) => _open(context, p, beside: beside),
++                        searching: q.isNotEmpty,
++                        onGive: () => _add(DebtKind.give),
++                      );
++                      if (!beside) return list;
++                      final chosen = _selected == null ? null : book.person(_selected!);
++                      return Row(
++                        children: [
++                          SizedBox(width: box.maxWidth >= 1200 ? 440 : 380, child: list),
++                          VerticalDivider(width: 1, color: Theme.of(context).dividerTheme.color),
++                          Expanded(
++                            child: chosen == null
++                                ? const EmptyState(
++                                    icon: Icons.handshake_outlined,
++                                    title: 'Pick a person',
++                                    message: 'Their balance, due date and every entry show here.',
++                                  )
++                                : MaxWidth(
++                                    maxWidth: 720,
++                                    child: PersonPane(
++                                      key: ValueKey(chosen.party.id),
++                                      partyId: chosen.party.id,
++                                      onGone: () => setState(() => _selected = null),
++                                    ),
++                                  ),
++                          ),
++                        ],
++                      );
++                    },
++                  ),
++                ),
++                _DebtBar(
++                  book: book,
++                  canEdit: ledger.canEdit,
++                  onGive: () => _add(DebtKind.give),
++                  onTake: () => _add(DebtKind.take),
++                  onSettle: () => _add(DebtKind.settle),
++                  footer: _searching ? null : const AdBanner(),
++                ),
++              ],
++            ),
++    );
++  }
++}
++
++class _PeopleList extends StatelessWidget {
++  final List<PersonDebt> people;
++  final DebtBook book;
++  final _Show show;
++  final ValueChanged<_Show> onShow;
++  final String? selected;
++  final ValueChanged<PersonDebt> onOpen;
++  final bool searching;
++  final VoidCallback onGive;
++
++  const _PeopleList({
++    required this.people,
++    required this.book,
++    required this.show,
++    required this.onShow,
++    required this.selected,
++    required this.onOpen,
++    required this.searching,
++    required this.onGive,
++  });
++
++  @override
++  Widget build(BuildContext context) {
++    final now = DateTime.now();
++    final scheme = Theme.of(context).colorScheme;
++    final c = context.cash;
++
++    if (book.people.isEmpty) {
++      return EmptyState(
++        icon: Icons.handshake_outlined,
++        title: 'No one here yet',
++        message:
++            'Use Give when you lend money and Take when you borrow it. '
++            'Add the day it is due and you will be reminded.',
++        action: FilledButton.icon(
++          onPressed: onGive,
++          icon: const Icon(Icons.add_rounded),
++          label: const Text('Add the first one'),
++        ),
++      );
++    }
++
++    int count(_Show s) => book.people.where((p) => s.matches(p, now)).length;
++
++    return Column(
++      children: [
++        SizedBox(
++          height: 52,
++          child: ListView(
++            scrollDirection: Axis.horizontal,
++            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
++            children: [
++              for (final s in _Show.values)
++                if (s == _Show.all || count(s) > 0 || s == show)
++                  Padding(
++                    padding: const EdgeInsets.only(right: 8),
++                    child: ChoiceChip(
++                      label: Text(s == _Show.all ? s.label : '${s.label}  ${count(s)}'),
++                      selected: s == show,
++                      showCheckmark: false,
++                      visualDensity: VisualDensity.compact,
++                      onSelected: (_) => onShow(s),
++                    ),
++                  ),
++            ],
++          ),
++        ),
++        Divider(height: 1, color: c.hairline),
++        Expanded(
++          child: people.isEmpty
++              ? EmptyState(
++                  icon: Icons.search_off_rounded,
++                  title: 'No one matches',
++                  message: searching ? 'Try another name.' : 'No one is in "${show.label}" right now.',
++                )
++              : ListView.separated(
++                  padding: const EdgeInsets.only(bottom: 12).clearOfSystemBars(context),
++                  itemCount: people.length,
++                  separatorBuilder: (_, _) => Divider(height: 1, indent: 72, color: c.hairline),
++                  itemBuilder: (context, i) {
++                    final p = people[i];
++                    final on = p.party.id == selected;
++                    return Material(
++                      color: on ? scheme.primary.withValues(alpha: 0.08) : Colors.transparent,
++                      child: InkWell(
++                        onTap: () => onOpen(p),
++                        child: Padding(
++                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
++                          child: Row(
++                            children: [
++                              PersonAvatar(p.party, status: p.status(now)),
++                              const SizedBox(width: 12),
++                              Expanded(
++                                child: Column(
++                                  crossAxisAlignment: CrossAxisAlignment.start,
++                                  children: [
++                                    Text(
++                                      p.party.name,
++                                      style: Theme.of(
++                                        context,
++                                      ).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
++                                      maxLines: 1,
++                                      overflow: TextOverflow.ellipsis,
++                                    ),
++                                    const SizedBox(height: 4),
++                                    Align(alignment: Alignment.centerLeft, child: DueChip(p)),
++                                  ],
++                                ),
++                              ),
++                              const SizedBox(width: 10),
++                              OwedAmount(p),
++                            ],
++                          ),
++                        ),
++                      ),
++                    );
++                  },
++                ),
++        ),
++      ],
++    );
++  }
++}
++
++/// The bottom of a debt account: Give, Take and Settle, then what I will
++/// get, what I will give, and the difference.
++class _DebtBar extends StatelessWidget {
++  final DebtBook book;
++  final bool canEdit;
++  final VoidCallback onGive;
++  final VoidCallback onTake;
++  final VoidCallback onSettle;
++  final Widget? footer;
++
++  const _DebtBar({
++    required this.book,
++    required this.canEdit,
++    required this.onGive,
++    required this.onTake,
++    required this.onSettle,
++    this.footer,
++  });
++
++  @override
++  Widget build(BuildContext context) {
++    final scheme = Theme.of(context).colorScheme;
++    final c = context.cash;
++    final side = context.isPhone ? 12.0 : 20.0;
++
++    Widget button(String label, IconData icon, Color color, VoidCallback onTap) => Expanded(
++      child: FilledButton(
++        onPressed: onTap,
++        style: FilledButton.styleFrom(
++          backgroundColor: color,
++          foregroundColor: Colors.white,
++          minimumSize: const Size.fromHeight(50),
++          padding: const EdgeInsets.symmetric(horizontal: 6),
++          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(7)),
++          textStyle: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
++        ),
++        child: FittedBox(
++          fit: BoxFit.scaleDown,
++          child: Row(
++            mainAxisSize: MainAxisSize.min,
++            children: [Icon(icon, size: 20), const SizedBox(width: 6), Text(label)],
++          ),
++        ),
++      ),
++    );
++
++    return Material(
++      color: scheme.surface,
++      child: Container(
++        decoration: BoxDecoration(
++          border: Border(top: BorderSide(color: c.hairline)),
++        ),
++        child: SafeArea(
++          top: false,
++          child: Column(
++            mainAxisSize: MainAxisSize.min,
++            children: [
++              MaxWidth(
++                maxWidth: 940,
++                child: Padding(
++                  padding: EdgeInsets.fromLTRB(side, 12, side, 10),
++                  child: Column(
++                    mainAxisSize: MainAxisSize.min,
++                    children: [
++                      if (canEdit)
++                        Row(
++                          children: [
++                            button('Give', Icons.north_east_rounded, c.outButton, onGive),
++                            const SizedBox(width: 10),
++                            button('Take', Icons.south_west_rounded, c.inButton, onTake),
++                            const SizedBox(width: 10),
++                            button('Settle', Icons.done_all_rounded, AppTheme.brandColor, onSettle),
++                          ],
++                        )
++                      else
++                        Container(
++                          height: 48,
++                          alignment: Alignment.center,
++                          decoration: BoxDecoration(
++                            color: scheme.surfaceContainerHighest,
++                            borderRadius: BorderRadius.circular(12),
++                          ),
++                          child: Text('View only: shared with you', style: TextStyle(color: c.muted)),
++                        ),
++                      const SizedBox(height: 10),
++                      IntrinsicHeight(
++                        child: Row(
++                          children: [
++                            _Total('You will get', Fmt.money(book.toGet), c.inText),
++                            VerticalDivider(width: 1, color: c.hairline),
++                            _Total('You will give', Fmt.money(book.toGive), c.outText),
++                            VerticalDivider(width: 1, color: c.hairline),
++                            _Total('Net', Fmt.money(book.net), book.net < 0 ? c.outText : scheme.onSurface),
++                          ],
++                        ),
++                      ),
++                    ],
++                  ),
++                ),
++              ),
++              ?footer,
++            ],
++          ),
++        ),
++      ),
++    );
++  }
++}
++
++class _Total extends StatelessWidget {
++  final String label;
++  final String value;
++  final Color color;
++
++  const _Total(this.label, this.value, this.color);
++
++  @override
++  Widget build(BuildContext context) {
++    final t = Theme.of(context).textTheme;
++    return Expanded(
++      child: Padding(
++        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
++        child: Column(
++          children: [
++            Text(label, style: t.labelSmall, maxLines: 1, overflow: TextOverflow.ellipsis),
++            const SizedBox(height: 4),
++            FittedBox(
++              fit: BoxFit.scaleDown,
++              child: Text(
++                value,
++                style: t.titleMedium?.copyWith(
++                  color: color,
++                  fontWeight: FontWeight.w700,
++                  fontFeatures: const [FontFeature.tabularFigures()],
++                ),
++              ),
++            ),
++          ],
++        ),
++      ),
++    );
++  }
++}
+diff --git a/lib/ui/debt/debt_widgets.dart b/lib/ui/debt/debt_widgets.dart
+new file mode 100644
+index 0000000..36ee640
+--- /dev/null
++++ b/lib/ui/debt/debt_widgets.dart
+@@ -0,0 +1,134 @@
++import 'package:flutter/material.dart';
++
++import '../../core/theme/app_theme.dart';
++import '../../core/utils/formatters.dart';
++import '../../data/models/models.dart';
++import '../../state/debts.dart';
++
++/// The colour that says how urgent a debt is: red when overdue, amber
++/// when due today or soon, green when settled, grey otherwise.
++Color debtStatusColor(BuildContext context, DebtStatus status) {
++  final c = context.cash;
++  final dark = Theme.of(context).brightness == Brightness.dark;
++  return switch (status) {
++    DebtStatus.overdue => c.outText,
++    DebtStatus.dueToday || DebtStatus.dueSoon => dark ? const Color(0xFFFBBF24) : const Color(0xFFB45309),
++    DebtStatus.settled => c.inText,
++    DebtStatus.open => c.muted,
++  };
++}
++
++IconData debtStatusIcon(DebtStatus status) => switch (status) {
++  DebtStatus.overdue => Icons.error_outline_rounded,
++  DebtStatus.dueToday => Icons.notifications_active_outlined,
++  DebtStatus.dueSoon => Icons.schedule_rounded,
++  DebtStatus.settled => Icons.check_circle_outline_rounded,
++  DebtStatus.open => Icons.event_outlined,
++};
++
++/// "Overdue by 3 days", "Due today", "Settled": a small pill in the
++/// status colour.
++class DueChip extends StatelessWidget {
++  final PersonDebt person;
++
++  const DueChip(this.person, {super.key});
++
++  @override
++  Widget build(BuildContext context) {
++    final now = DateTime.now();
++    final status = person.status(now);
++    final color = debtStatusColor(context, status);
++    return Container(
++      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
++      decoration: BoxDecoration(
++        color: color.withValues(alpha: 0.12),
++        borderRadius: BorderRadius.circular(20),
++      ),
++      child: Row(
++        mainAxisSize: MainAxisSize.min,
++        children: [
++          Icon(debtStatusIcon(status), size: 14, color: color),
++          const SizedBox(width: 4),
++          Flexible(
++            child: Text(
++              person.dueLabel(now, Fmt.dayShort),
++              maxLines: 1,
++              overflow: TextOverflow.ellipsis,
++              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: color),
++            ),
++          ),
++        ],
++      ),
++    );
++  }
++}
++
++/// A person's initial in a circle, ringed in the status colour when
++/// their debt needs attention.
++class PersonAvatar extends StatelessWidget {
++  final Party party;
++  final DebtStatus status;
++  final double radius;
++
++  const PersonAvatar(this.party, {super.key, this.status = DebtStatus.open, this.radius = 20});
++
++  @override
++  Widget build(BuildContext context) {
++    final scheme = Theme.of(context).colorScheme;
++    final urgent = status == DebtStatus.overdue || status == DebtStatus.dueToday;
++    return Container(
++      padding: const EdgeInsets.all(2),
++      decoration: BoxDecoration(
++        shape: BoxShape.circle,
++        border: Border.all(
++          color: urgent ? debtStatusColor(context, status) : Colors.transparent,
++          width: 2,
++        ),
++      ),
++      child: CircleAvatar(
++        radius: radius,
++        backgroundColor: scheme.surfaceContainerHighest,
++        foregroundColor: scheme.onSurface,
++        child: Text(
++          party.initial,
++          style: TextStyle(fontWeight: FontWeight.w700, fontSize: radius * 0.8),
++        ),
++      ),
++    );
++  }
++}
++
++/// What is owed, in words and colour: "You will get" in green, "You will
++/// give" in red.
++class OwedAmount extends StatelessWidget {
++  final PersonDebt person;
++  final TextStyle? style;
++  final CrossAxisAlignment align;
++
++  const OwedAmount(this.person, {super.key, this.style, this.align = CrossAxisAlignment.end});
++
++  @override
++  Widget build(BuildContext context) {
++    final t = Theme.of(context).textTheme;
++    final c = context.cash;
++    final color = person.isSettled ? c.muted : (person.theyOwe ? c.inText : c.outText);
++    return Column(
++      crossAxisAlignment: align,
++      mainAxisSize: MainAxisSize.min,
++      children: [
++        Text(
++          Fmt.money(person.balance.abs()),
++          style: (style ?? t.titleMedium)?.copyWith(
++            color: color,
++            fontWeight: FontWeight.w700,
++            fontFeatures: const [FontFeature.tabularFigures()],
++          ),
++        ),
++        Text(
++          person.isSettled ? 'Settled' : (person.theyOwe ? 'You will get' : 'You will give'),
++          style: t.labelSmall?.copyWith(color: person.isSettled ? c.muted : color),
++        ),
++      ],
++    );
++  }
++}
+diff --git a/lib/ui/debt/person_pane.dart b/lib/ui/debt/person_pane.dart
+new file mode 100644
+index 0000000..dda651a
+--- /dev/null
++++ b/lib/ui/debt/person_pane.dart
+@@ -0,0 +1,393 @@
++import 'package:flutter/material.dart';
++import 'package:provider/provider.dart';
++
++import '../../core/theme/app_theme.dart';
++import '../../core/utils/formatters.dart';
++import '../../core/utils/responsive.dart';
++import '../../data/models/models.dart';
++import '../../state/debts.dart';
++import '../../state/ledger_controller.dart';
++import '../../state/settings_controller.dart';
++import '../widgets/common.dart';
++import 'debt_form.dart';
++import 'debt_widgets.dart';
++import 'remind_sheet.dart';
++
++/// One person on a page of their own, on a phone.
++class PersonPage extends StatelessWidget {
++  final String partyId;
++
++  const PersonPage({super.key, required this.partyId});
++
++  @override
++  Widget build(BuildContext context) {
++    final person = context.watch<LedgerController>().debts.person(partyId);
++    return Scaffold(
++      appBar: AppBar(title: Text(person?.party.name ?? 'Person')),
++      body: PersonPane(partyId: partyId, onGone: () => Navigator.maybePop(context)),
++    );
++  }
++}
++
++/// Everything with one person: what is owed, when it is due, the buttons
++/// to give, take, settle and remind, and every entry, newest first.
++class PersonPane extends StatelessWidget {
++  final String partyId;
++
++  /// Called after the person is deleted.
++  final VoidCallback? onGone;
++
++  const PersonPane({super.key, required this.partyId, this.onGone});
++
++  Future<void> _edit(BuildContext context, Party party) async {
++    final ledger = context.read<LedgerController>();
++    final changed = await showDialog<Party>(context: context, builder: (_) => _EditPerson(party: party));
++    if (changed != null) await ledger.updateParty(changed);
++  }
++
++  Future<void> _delete(BuildContext context, PersonDebt person) async {
++    final ledger = context.read<LedgerController>();
++    final n = person.entries.length;
++    final ok = await confirm(
++      context,
++      title: 'Delete ${person.party.name}?',
++      message: n == 0
++          ? 'They will be removed from this account.'
++          : 'They and their $n ${n == 1 ? 'entry' : 'entries'} will be removed.',
++    );
++    if (!ok) return;
++    await ledger.deleteParty(person.party);
++    onGone?.call();
++  }
++
++  @override
++  Widget build(BuildContext context) {
++    final ledger = context.watch<LedgerController>();
++    final person = ledger.debts.person(partyId);
++    if (person == null) {
++      return const EmptyState(
++        icon: Icons.person_off_outlined,
++        title: 'Not here any more',
++        message: 'This person was removed from the account.',
++      );
++    }
++    final t = Theme.of(context).textTheme;
++    final c = context.cash;
++    final party = person.party;
++    final canEdit = ledger.canEdit;
++    final openById = {for (final lot in person.open) lot.entry.id: lot};
++    final entries = person.entries.reversed.toList();
++    final side = context.isPhone ? 16.0 : 24.0;
++
++    return ListView(
++      padding: EdgeInsets.fromLTRB(side, 16, side, 24).clearOfSystemBars(context),
++      children: [
++        Card(
++          child: Padding(
++            padding: const EdgeInsets.all(16),
++            child: Column(
++              crossAxisAlignment: CrossAxisAlignment.stretch,
++              children: [
++                Row(
++                  children: [
++                    PersonAvatar(party, status: person.status(DateTime.now()), radius: 24),
++                    const SizedBox(width: 12),
++                    Expanded(
++                      child: Column(
++                        crossAxisAlignment: CrossAxisAlignment.start,
++                        children: [
++                          Text(party.name, style: t.titleLarge, overflow: TextOverflow.ellipsis),
++                          if (party.email.isNotEmpty || party.phone.isNotEmpty)
++                            Text(
++                              [party.phone, party.email].where((s) => s.isNotEmpty).join('  ·  '),
++                              style: t.bodySmall,
++                              overflow: TextOverflow.ellipsis,
++                            ),
++                        ],
++                      ),
++                    ),
++                    if (canEdit)
++                      PopupMenuButton<String>(
++                        tooltip: 'Options',
++                        onSelected: (v) => v == 'edit' ? _edit(context, party) : _delete(context, person),
++                        itemBuilder: (_) => const [
++                          PopupMenuItem(value: 'edit', child: Text('Edit name, email and phone')),
++                          PopupMenuItem(
++                            value: 'delete',
++                            child: Text('Delete person', style: TextStyle(color: AppTheme.errorColor)),
++                          ),
++                        ],
++                      ),
++                  ],
++                ),
++                const SizedBox(height: 16),
++                Row(
++                  crossAxisAlignment: CrossAxisAlignment.end,
++                  children: [
++                    Expanded(
++                      child: OwedAmount(person, style: t.headlineMedium, align: CrossAxisAlignment.start),
++                    ),
++                    DueChip(person),
++                  ],
++                ),
++                if (canEdit) ...[
++                  const SizedBox(height: 16),
++                  Row(
++                    children: [
++                      Expanded(
++                        child: _Action(
++                          label: 'Give',
++                          icon: Icons.north_east_rounded,
++                          color: c.outButton,
++                          onTap: () => openDebtForm(context, kind: DebtKind.give, party: party),
++                        ),
++                      ),
++                      const SizedBox(width: 8),
++                      Expanded(
++                        child: _Action(
++                          label: 'Take',
++                          icon: Icons.south_west_rounded,
++                          color: c.inButton,
++                          onTap: () => openDebtForm(context, kind: DebtKind.take, party: party),
++                        ),
++                      ),
++                      const SizedBox(width: 8),
++                      Expanded(
++                        child: _Action(
++                          label: 'Settle',
++                          icon: Icons.done_all_rounded,
++                          color: AppTheme.brandColor,
++                          onTap: person.isSettled
++                              ? null
++                              : () => openDebtForm(context, kind: DebtKind.settle, party: party),
++                        ),
++                      ),
++                    ],
++                  ),
++                ],
++                if (person.theyOwe) ...[
++                  const SizedBox(height: 8),
++                  OutlinedButton.icon(
++                    onPressed: () => showRemindSheet(
++                      context,
++                      person,
++                      from: context.read<SettingsController>().displayName,
++                    ),
++                    icon: const Icon(Icons.send_outlined, size: 18),
++                    label: const Text('Send a reminder'),
++                  ),
++                ],
++              ],
++            ),
++          ),
++        ),
++        const SizedBox(height: 16),
++        Padding(
++          padding: const EdgeInsets.only(left: 4, bottom: 8),
++          child: Text('History', style: t.titleMedium),
++        ),
++        if (entries.isEmpty)
++          Padding(
++            padding: const EdgeInsets.all(24),
++            child: Text('Nothing recorded yet.', style: t.bodyMedium, textAlign: TextAlign.center),
++          )
++        else
++          Card(
++            clipBehavior: Clip.antiAlias,
++            child: Column(
++              children: [
++                for (final (i, e) in entries.indexed) ...[
++                  if (i > 0) Divider(height: 1, color: c.hairline),
++                  _DebtEntryTile(
++                    entry: e,
++                    lot: openById[e.id],
++                    onTap: canEdit
++                        ? () => openDebtForm(context, kind: e.debtKind ?? DebtKind.give, party: party, entry: e)
++                        : null,
++                  ),
++                ],
++              ],
++            ),
++          ),
++      ],
++    );
++  }
++}
++
++class _Action extends StatelessWidget {
++  final String label;
++  final IconData icon;
++  final Color color;
++  final VoidCallback? onTap;
++
++  const _Action({required this.label, required this.icon, required this.color, required this.onTap});
++
++  @override
++  Widget build(BuildContext context) {
++    return FilledButton(
++      onPressed: onTap,
++      style: FilledButton.styleFrom(
++        backgroundColor: color,
++        foregroundColor: Colors.white,
++        minimumSize: const Size.fromHeight(46),
++        padding: const EdgeInsets.symmetric(horizontal: 6),
++        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(7)),
++        textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
++      ),
++      child: FittedBox(
++        fit: BoxFit.scaleDown,
++        child: Row(
++          mainAxisSize: MainAxisSize.min,
++          children: [Icon(icon, size: 18), const SizedBox(width: 6), Text(label)],
++        ),
++      ),
++    );
++  }
++}
++
++/// One line of a person's history: what happened, when, and how much.
++class _DebtEntryTile extends StatelessWidget {
++  final Entry entry;
++
++  /// Set while part of this entry has not come back yet.
++  final DebtLot? lot;
++  final VoidCallback? onTap;
++
++  const _DebtEntryTile({required this.entry, required this.lot, required this.onTap});
++
++  @override
++  Widget build(BuildContext context) {
++    final t = Theme.of(context).textTheme;
++    final what = entry.debtKind?.past ?? entry.type.label;
++    final note = entry.note.trim();
++    final now = DateTime.now();
++    final due = entry.dueAt;
++    final open = lot;
++    final late = open != null && due != null && daysBetween(now, due) < 0;
++
++    return InkWell(
++      onTap: onTap,
++      child: Padding(
++        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
++        child: Row(
++          children: [
++            EntryTypeIcon(isIn: entry.isIn, size: 36),
++            const SizedBox(width: 12),
++            Expanded(
++              child: Column(
++                crossAxisAlignment: CrossAxisAlignment.start,
++                children: [
++                  Text(
++                    note.isEmpty ? what : '$what: $note',
++                    style: t.bodyLarge?.copyWith(fontWeight: FontWeight.w500),
++                    maxLines: 2,
++                    overflow: TextOverflow.ellipsis,
++                  ),
++                  const SizedBox(height: 2),
++                  Text(Fmt.dayShort(entry.occurredAt), style: t.bodySmall),
++                  if (open != null && due != null)
++                    Padding(
++                      padding: const EdgeInsets.only(top: 2),
++                      child: Text(
++                        '${late ? 'Was due' : 'Due'} ${Fmt.dayShort(due)}'
++                        '${open.remaining < entry.amount - 0.005 ? '  ·  ${Fmt.money(open.remaining)} left' : ''}',
++                        style: t.bodySmall?.copyWith(
++                          fontWeight: FontWeight.w600,
++                          color: debtStatusColor(context, late ? DebtStatus.overdue : DebtStatus.dueSoon),
++                        ),
++                      ),
++                    ),
++                ],
++              ),
++            ),
++            const SizedBox(width: 8),
++            AmountText(entry.amount, isIn: entry.isIn, style: t.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
++          ],
++        ),
++      ),
++    );
++  }
++}
++
++/// Name, email and phone of someone already in the account.
++class _EditPerson extends StatefulWidget {
++  final Party party;
++
++  const _EditPerson({required this.party});
++
++  @override
++  State<_EditPerson> createState() => _EditPersonState();
++}
++
++class _EditPersonState extends State<_EditPerson> {
++  late final _name = TextEditingController(text: widget.party.name);
++  late final _email = TextEditingController(text: widget.party.email);
++  late final _phone = TextEditingController(text: widget.party.phone);
++  String? _nameError, _emailError;
++
++  static final _emailShape = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
++
++  @override
++  void dispose() {
++    _name.dispose();
++    _email.dispose();
++    _phone.dispose();
++    super.dispose();
++  }
++
++  void _save() {
++    final name = _name.text.trim();
++    final email = _email.text.trim().toLowerCase();
++    setState(() {
++      _nameError = name.isEmpty ? 'Enter a name' : null;
++      _emailError = email.isNotEmpty && !_emailShape.hasMatch(email) ? 'That does not look like an email address' : null;
++    });
++    if (_nameError != null || _emailError != null) return;
++    Navigator.pop(context, widget.party.copyWith(name: name, email: email, phone: _phone.text.trim()));
++  }
++
++  @override
++  Widget build(BuildContext context) {
++    return AlertDialog(
++      title: const Text('Edit person'),
++      content: SizedBox(
++        width: 380,
++        child: SingleChildScrollView(
++          child: Column(
++            mainAxisSize: MainAxisSize.min,
++            children: [
++              TextField(
++                controller: _name,
++                autofocus: true,
++                textCapitalization: TextCapitalization.words,
++                decoration: InputDecoration(labelText: 'Name', errorText: _nameError),
++              ),
++              const SizedBox(height: 14),
++              TextField(
++                controller: _email,
++                keyboardType: TextInputType.emailAddress,
++                autocorrect: false,
++                decoration: InputDecoration(labelText: 'Email (optional)', errorText: _emailError),
++              ),
++              const SizedBox(height: 14),
++              TextField(
++                controller: _phone,
++                keyboardType: TextInputType.phone,
++                decoration: const InputDecoration(labelText: 'Phone (optional)'),
++                onSubmitted: (_) => _save(),
++              ),
++            ],
++          ),
++        ),
++      ),
++      actions: [
++        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
++        FilledButton(
++          style: FilledButton.styleFrom(minimumSize: const Size(88, 44)),
++          onPressed: _save,
++          child: const Text('Save'),
++        ),
++      ],
++    );
++  }
++}
+diff --git a/lib/ui/debt/remind_sheet.dart b/lib/ui/debt/remind_sheet.dart
+new file mode 100644
+index 0000000..42648c6
+--- /dev/null
++++ b/lib/ui/debt/remind_sheet.dart
+@@ -0,0 +1,103 @@
++import 'package:flutter/material.dart';
++import 'package:flutter/services.dart';
++import 'package:url_launcher/url_launcher.dart';
++
++import '../../core/utils/formatters.dart';
++import '../../state/debts.dart';
++import '../widgets/common.dart';
++
++/// The words of a reminder to someone who owes money.
++String reminderText(PersonDebt person, String from) {
++  final now = DateTime.now();
++  final due = person.nextDue;
++  final sum = Fmt.money(person.balance.abs());
++  final String when;
++  if (due == null) {
++    when = 'is still to be returned';
++  } else if (daysBetween(now, due) < 0) {
++    when = 'was due on ${Fmt.dayShort(due)}';
++  } else {
++    when = 'is due on ${Fmt.dayShort(due)}';
++  }
++  final sign = from.trim().isEmpty ? '' : '\n${from.trim()}';
++  return 'Hi ${person.party.name}, a reminder that $sum $when. Thank you.$sign';
++}
++
++/// Sends a reminder through an app already on the phone: WhatsApp, text
++/// message or email. Nothing is sent by Cash Flow itself, so it needs no
++/// sign-in and no setup.
++Future<void> showRemindSheet(BuildContext context, PersonDebt person, {required String from}) {
++  final text = reminderText(person, from);
++  final phone = person.party.phone.replaceAll(RegExp(r'[^0-9+]'), '');
++  final email = person.party.email;
++
++  Future<void> open(BuildContext sheet, Uri uri) async {
++    Navigator.pop(sheet);
++    final ok = await launchUrl(uri, mode: LaunchMode.externalApplication).catchError((_) => false);
++    if (!ok && context.mounted) toast(context, 'No app on this device can send that.');
++  }
++
++  return showModalBottomSheet<void>(
++    context: context,
++    showDragHandle: true,
++    builder: (sheet) => SafeArea(
++      child: SingleChildScrollView(
++        padding: const EdgeInsets.fromLTRB(8, 0, 8, 12),
++        child: Column(
++          mainAxisSize: MainAxisSize.min,
++          crossAxisAlignment: CrossAxisAlignment.stretch,
++          children: [
++            Padding(
++              padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
++              child: Text('Remind ${person.party.name}', style: Theme.of(sheet).textTheme.titleLarge),
++            ),
++            Padding(
++              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
++              child: Text(text, style: Theme.of(sheet).textTheme.bodyMedium),
++            ),
++            if (phone.isNotEmpty) ...[
++              ListTile(
++                leading: const Icon(Icons.chat_outlined),
++                title: const Text('WhatsApp'),
++                onTap: () => open(
++                  sheet,
++                  Uri.https('wa.me', '/${phone.replaceAll('+', '')}', {'text': text}),
++                ),
++              ),
++              ListTile(
++                leading: const Icon(Icons.sms_outlined),
++                title: const Text('Text message'),
++                onTap: () => open(sheet, Uri(scheme: 'sms', path: phone, queryParameters: {'body': text})),
++              ),
++            ],
++            if (email.isNotEmpty)
++              ListTile(
++                leading: const Icon(Icons.mail_outline_rounded),
++                title: const Text('Email'),
++                subtitle: Text(email),
++                onTap: () => open(
++                  sheet,
++                  Uri(
++                    scheme: 'mailto',
++                    path: email,
++                    // Spaces as %20: mail apps show a + from the usual encoding as a plus.
++                    query: 'subject=${Uri.encodeComponent('Payment reminder')}&body=${Uri.encodeComponent(text)}',
++                  ),
++                ),
++              ),
++            ListTile(
++              leading: const Icon(Icons.copy_rounded),
++              title: const Text('Copy the message'),
++              onTap: () async {
++                await Clipboard.setData(ClipboardData(text: text));
++                if (!sheet.mounted) return;
++                Navigator.pop(sheet);
++                if (context.mounted) toast(context, 'Reminder copied.');
++              },
++            ),
++          ],
++        ),
++      ),
++    ),
++  );
++}
+diff --git a/lib/ui/widgets/common.dart b/lib/ui/widgets/common.dart
+index 547908f..c67278b 100644
+--- a/lib/ui/widgets/common.dart
++++ b/lib/ui/widgets/common.dart
+@@ -3,6 +3,15 @@ import 'package:flutter/material.dart';
+ import '../../core/theme/app_theme.dart';
+ import '../../core/utils/formatters.dart';
+ import '../../core/utils/responsive.dart';
++import '../../data/models/models.dart';
++
++extension AccountTypeIcon on AccountType {
++  IconData get icon => switch (this) {
++    AccountType.expense => Icons.account_balance_wallet_outlined,
++    AccountType.debt => Icons.handshake_outlined,
++    AccountType.shop => Icons.storefront_outlined,
++  };
++}
+ 
+ /// An amount in the in / out colour, with an optional sign.
+ class AmountText extends StatelessWidget {
+diff --git a/pubspec.yaml b/pubspec.yaml
+index 813c730..2ac66aa 100644
+--- a/pubspec.yaml
++++ b/pubspec.yaml
+@@ -56,6 +56,8 @@ dependencies:
+   qr_flutter: ^4.1.0
+   mobile_scanner: ^7.4.2
+   flutter_local_notifications: ^22.3.2
++  # Reminders set for later are given to the plugin as a zoned time.
++  timezone: ^0.11.0
+   # Pinned to the HRM app's versions, so Android builds reuse its Gradle cache.
+   firebase_core: 5.0.0
+   firebase_messaging: 17.0.0

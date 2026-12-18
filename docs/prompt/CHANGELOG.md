@@ -10,9 +10,9 @@ No phase is built yet.
 ### An earlier attempt, set aside
 
 Before this prompt was approved, part of the account types and the Debt Tracker was written and
-then set aside. It is on GitHub as the branch `draft/debt-tracker`: one commit on top of `main`.
-Read a file from it with `git show origin/draft/debt-tracker:<path>`, or see everything it
-changed with `git diff main origin/draft/debt-tracker`. Never merge it or build on it.
+then set aside. It is kept as one patch file, `docs/prompt/draft/debt-tracker.patch` (a diff
+against `main`, 22 files). Only Phases 3 and 4 need it. Read the parts you need from it; never
+apply it whole.
 
 - **Do not reuse its data layer.** It added columns to the existing tables (`accounts.type`,
   `entries.party_id`, `entries.due_at`, `entries.kind`). Rule 1 now forbids that: the type and
