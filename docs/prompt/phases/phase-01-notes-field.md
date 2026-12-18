@@ -43,10 +43,10 @@ No database change in this phase, on the device or in the cloud.
 
 ### Acceptance criteria
 
-- [ ] Focusing the empty field shows previous notes of the open account, most used first.
-- [ ] `milk shop` finds "Shop: milk and bread"; `shop milk` finds it too.
-- [ ] A word typed that is in no note closes the list, and saving keeps the typed text.
-- [ ] A new note appears in the list the next time the form is opened.
-- [ ] Arrow keys, Enter and Esc work on desktop; tapping works on a phone-width window.
-- [ ] Tests cover the matching and ranking function.
-- [ ] Saving an entry, the draft kept over a refresh, and the photo button work as before.
+- [x] Focusing the empty field shows previous notes of the open account, most used first.
+- [x] `milk shop` finds "Shop: milk and bread"; `shop milk` finds it too.
+- [x] A word typed that is in no note closes the list, and saving keeps the typed text.
+- [x] A new note appears in the list the next time the form is opened.
+- [x] Arrow keys, Enter and Esc work on desktop; tapping works on a phone-width window.
+- [x] Tests cover the matching and ranking function.
+- [x] Saving an entry, the draft kept over a refresh, and the photo button work as before.

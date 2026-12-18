@@ -502,7 +502,7 @@ class LedgerRepository {
       '''SELECT note, COUNT(*) AS n FROM entries
          WHERE account_id = ? AND deleted_at IS NULL AND note != ''
            AND transfer_id IS NULL
-         GROUP BY note ORDER BY n DESC, MAX(occurred_at) DESC LIMIT 200''',
+         GROUP BY note ORDER BY n DESC, MAX(occurred_at) DESC LIMIT 2000''',
       [accountId],
     );
     return rows.map((r) => r['note'] as String).toList();

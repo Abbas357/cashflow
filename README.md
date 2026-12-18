@@ -56,8 +56,9 @@ Run these from this folder, in any terminal.
   notes and amounts. Sort by date or notes.
 * **Big Cash In / Cash Out buttons** with totals for the period on screen.
 * **Entry form**: amount with built-in calculator (type `250+120` or use the
-  keypad), note suggestions from earlier entries, receipt photo, date
-  stepper and time. Save & continue for quick entry.
+  keypad), a Notes field that lists earlier notes as soon as it is tapped
+  and narrows them as you type (words in any order; arrow keys and Enter
+  pick one), receipt photo, date stepper and time. Save & continue for quick entry.
 * **History on every entry**: each add, edit and delete is kept with the old
   and new values. The Activity log lists them all.
 * **Accounts**: switch, search, add, rename, reorder and delete.

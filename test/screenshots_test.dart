@@ -28,8 +28,10 @@ const _fonts = String.fromEnvironment('FONTS', defaultValue: 'E:/dev/flutter/bin
 Future<void> _loadFonts() async {
   Future<void> load(String family, List<String> files) async {
     final loader = FontLoader(family);
+    // Matched ignoring capitals: the font files are named differently on Linux.
+    final all = Directory(_fonts).listSync().whereType<File>().toList();
     for (final f in files) {
-      final bytes = File('$_fonts/$f').readAsBytesSync();
+      final bytes = all.firstWhere((x) => x.uri.pathSegments.last.toLowerCase() == f).readAsBytesSync();
       loader.addFont(Future.value(ByteData.view(bytes.buffer)));
     }
     await loader.load();
@@ -74,6 +76,9 @@ Future<(SettingsController, LedgerController)> _seed({bool dark = false}) async 
     await add(d - 6, 13, 10, EntryType.cashOut, 6500 + month * 900, 'Groceries');
     await add(d - 9, 8, 45, EntryType.cashOut, 3200, 'Fare to office');
   }
+  await add(40, 20, 0, EntryType.cashOut, 640, 'Shop: milk and bread');
+  await add(25, 11, 0, EntryType.cashOut, 4300, 'Electricity bill');
+  await add(12, 9, 0, EntryType.cashOut, 180, 'Buttermilk');
   await add(18, 10, 0, EntryType.cashIn, 92000, 'Salary');
   await add(16, 19, 0, EntryType.cashOut, 18000, 'Rent');
   await add(3, 9, 22, EntryType.cashOut, 150, 'Fare to office');
@@ -147,6 +152,33 @@ void main() {
         final (s, l) = (await tester.runAsync(() => _seed(dark: dark)))!;
         await tester.pumpWidget(_app(s, l));
         await _shot(tester, 'home_$tag');
+      }, skip: _out.isEmpty);
+    }
+  }
+
+  // The Notes list, open on an empty field and narrowed by typing.
+  for (final dark in [false, true]) {
+    for (final entry in sizes.entries) {
+      final tag = '${entry.key}_${dark ? 'dark' : 'light'}';
+      testWidgets('notes $tag', (tester) async {
+        await _loadFonts();
+        // The test framework draws shadows as solid black lines; the list is a raised panel.
+        debugDisableShadows = false;
+        tester.view.physicalSize = entry.value;
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        final (s, l) = (await tester.runAsync(() => _seed(dark: dark)))!;
+        await tester.pumpWidget(_app(s, l));
+        await _shot(tester, 'notes_${tag}_home');
+        await tester.tap(find.text('Cash Out').last);
+        await _shot(tester, 'notes_${tag}_form');
+        final notes = find.widgetWithText(TextField, 'Notes');
+        await tester.tap(notes);
+        if (entry.key == 'desktop') await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+        await _shot(tester, 'notes_${tag}_open');
+        await tester.enterText(notes, 'mil sh');
+        await _shot(tester, 'notes_${tag}_typed');
+        debugDisableShadows = true;
       }, skip: _out.isEmpty);
     }
   }

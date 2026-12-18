@@ -56,8 +56,8 @@ the last finished part) or Done (with the date).
 
 | Phase | File | Status | Open |
 | --- | --- | --- | --- |
-| 1 Notes field | `phase-01-notes-field.md` | **Next** | |
-| 2 Logos as SVG | `phase-02-svg-logos.md` | Not started | |
+| 1 Notes field | `phase-01-notes-field.md` | Done (2026-12-18) | Not yet tried in a browser or on a phone |
+| 2 Logos as SVG | `phase-02-svg-logos.md` | **Next** | |
 | 3 Account types | `phase-03-account-types.md` | Not started | |
 | 4 Debt Tracker | `phase-04-debt-tracker.md` | Not started | |
 | 5 Shop | `phase-05-shop.md` | Not started | |

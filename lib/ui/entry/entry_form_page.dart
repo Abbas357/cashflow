@@ -14,6 +14,7 @@ import '../../data/models/models.dart';
 import '../../state/ledger_controller.dart';
 import '../../state/settings_controller.dart';
 import '../widgets/common.dart';
+import '../widgets/note_field.dart';
 import 'attachments.dart';
 import 'calculator_sheet.dart';
 
@@ -384,58 +385,17 @@ class _EntryFormPageState extends State<EntryFormPage> {
               ),
             ),
             const SizedBox(height: 16),
-            RawAutocomplete<String>(
-              textEditingController: _note,
+            NoteField(
+              controller: _note,
               focusNode: _noteFocus,
-              optionsBuilder: (v) {
-                final q = v.text.trim().toLowerCase();
-                if (q.isEmpty) return const Iterable<String>.empty();
-                return _suggestions
-                    .where((s) => s.toLowerCase().contains(q) && s.toLowerCase() != q)
-                    .take(6);
-              },
-              fieldViewBuilder: (context, ctrl, focus, onSubmit) => TextField(
-                controller: ctrl,
-                focusNode: focus,
-                textCapitalization: TextCapitalization.sentences,
-                minLines: 1,
-                maxLines: 3,
-                decoration: InputDecoration(
-                  labelText: 'Notes',
-                  hintText: 'What was it for?',
-                  suffixIcon: Attachments.supported
-                      ? IconButton(
-                          tooltip: 'Attach a photo',
-                          icon: const Icon(Icons.photo_camera_outlined),
-                          onPressed: _attach,
-                        )
-                      : null,
-                ),
-              ),
-              optionsViewBuilder: (context, onSelected, options) => Align(
-                alignment: Alignment.topLeft,
-                child: Material(
-                  elevation: 3,
-                  borderRadius: BorderRadius.circular(12),
-                  clipBehavior: Clip.antiAlias,
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxHeight: 260, maxWidth: 480),
-                    child: ListView(
-                      padding: EdgeInsets.zero,
-                      shrinkWrap: true,
-                      children: [
-                        for (final o in options)
-                          ListTile(
-                            dense: true,
-                            leading: const Icon(Icons.history_rounded, size: 18),
-                            title: Text(o),
-                            onTap: () => onSelected(o),
-                          ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
+              notes: _suggestions,
+              suffixIcon: Attachments.supported
+                  ? IconButton(
+                      tooltip: 'Attach a photo',
+                      icon: const Icon(Icons.photo_camera_outlined),
+                      onPressed: _attach,
+                    )
+                  : null,
             ),
             if (_attachment != null) ...[
               const SizedBox(height: 12),
