@@ -177,6 +177,17 @@ with a progress bar. `web/flutter_bootstrap.js` moves the bar at each
 startup stage (code downloaded, engine started, app running) and it fades
 out on the first frame.
 
+**Fast loading.** The published app (not a local build) does two things,
+both set up by `tool/web_cache_bust.dart` after the build:
+
+* On a first visit the page names its big files up front (the app's code,
+  the engine, the fonts, the database), so the browser downloads them all
+  at once instead of one after another.
+* A service worker (`web/sw.js`) keeps those files on the device. Later
+  visits open from disk without waiting on the network, and the app opens
+  offline. After a new deploy the kept build opens first, the new one is
+  fetched in the background, and the app offers **Reload**.
+
 **Storage.** The web build keeps its data in SQLite compiled to WebAssembly
 (`web/sqlite3.wasm`, `web/sqflite_sw.js`). If the `sqflite_common_ffi_web`
 package is upgraded, refresh them with

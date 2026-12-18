@@ -209,9 +209,28 @@ session can no longer be refreshed.
 GitHub Pages lets browsers keep files for 10 minutes. After each build,
 `tool/web_cache_bust.dart` gives the scripts versioned addresses
 (`main.dart.js?v=<commit>`, `canvaskit-<engine>/`), so a plain refresh
-loads the new version. The running app also checks `build_id.txt` every few
-minutes and when the tab comes back to the front, and offers **Reload**
-when a newer build is live.
+loads the new version.
+
+A service worker (`web/sw.js`, stamped with the build by the same tool)
+keeps the app's files on the device, so a visit opens from disk and works
+offline. That means the visit after a deploy starts on the build already
+kept:
+
+1. The browser sees that `sw.js` changed, and the new worker fetches the
+   new `index.html` in the background. If the server still answers with
+   the last build, it gives up and tries again on the next visit.
+2. It takes over and removes the last build's files. The engine's files
+   are kept from build to build, until a Flutter upgrade renames their
+   folder.
+3. The running app checks `build_id.txt` 20 seconds after starting, every
+   few minutes, and when the tab comes back to the front, and offers
+   **Reload** when a newer build is live. Reload waits for the new worker
+   before loading the page again (`cashFlowReload` in `index.html`).
+
+`build_id.txt`, `sw.js`, `auth-callback.html` and the plain pages
+(`privacy/`, `delete-account/`) always come from the server. To switch the
+service worker off for everyone, publish a `sw.js` that only unregisters
+itself; the lines are at the top of `web/sw.js`.
 
 ## Receipts
 

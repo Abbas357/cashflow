@@ -59,6 +59,11 @@
       #splash, #splash .fill { transition: none; }
     }
   </style>
+
+  <!-- A deploy puts the downloads to start straight away here, and the
+       script that registers the service worker (tool/web_cache_bust.dart).
+       Left as it is, a local build has neither. -->
+  <!-- FAST_START -->
 </head>
 <body>
   <!--

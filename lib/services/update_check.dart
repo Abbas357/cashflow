@@ -12,6 +12,10 @@ import '../core/config/page_base_io.dart' if (dart.library.js_interop) '../core/
 /// Each deploy stamps its build id into the app (`--dart-define=BUILD_ID`)
 /// and into `build_id.txt` beside it (tool/web_cache_bust.dart). When the
 /// file on the server says something else, a new version is out.
+///
+/// The page opens from the files kept on the device (web/sw.js), so the
+/// visit after a deploy starts on the old build. Hence the check soon
+/// after starting, not only every few minutes.
 class UpdateCheck {
   final VoidCallback onNewVersion;
 
@@ -20,18 +24,21 @@ class UpdateCheck {
   static const buildId = String.fromEnvironment('BUILD_ID');
   static bool get enabled => kIsWeb && buildId != '';
 
+  Timer? _first;
   Timer? _timer;
   AppLifecycleListener? _lifecycle;
   bool _told = false;
 
   void start() {
     if (!enabled) return;
+    _first = Timer(const Duration(seconds: 20), _check);
     _timer = Timer.periodic(const Duration(minutes: 5), (_) => _check());
     // Also when coming back to the tab, the likeliest moment to have missed one.
     _lifecycle = AppLifecycleListener(onResume: _check);
   }
 
   void dispose() {
+    _first?.cancel();
     _timer?.cancel();
     _lifecycle?.dispose();
   }
