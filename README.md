@@ -61,8 +61,12 @@ Run these from this folder, in any terminal.
   pick one), receipt photo, date stepper and time. Save & continue for quick entry.
 * **History on every entry**: each add, edit and delete is kept with the old
   and new values. The Activity log lists them all.
-* **Accounts**: switch, search, add, rename, reorder and delete.
-* **Transfers** between accounts as a linked pair.
+* **Accounts**: switch, search, add, rename, reorder and delete. Adding one
+  starts from a grid of account types under Personal and Business, each with
+  its own icon. Expense Tracker (the cash book) is ready; the other ten show
+  "Soon" and come in later updates. An account made by a newer version of the
+  app opens to a notice asking for an update, and its data is left as it is.
+* **Transfers** between cash book accounts as a linked pair.
 * **Reports**: Insights (monthly in/out chart, balance trend, where the money
   went, spending by weekday, largest expenses), Account summary, Transactions
   across all accounts, PDF and CSV export, printing with your name, address

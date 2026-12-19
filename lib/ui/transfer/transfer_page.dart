@@ -5,6 +5,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/calculator.dart';
 import '../../core/utils/formatters.dart';
 import '../../state/ledger_controller.dart';
+import '../accounts/new_account_page.dart';
 import '../widgets/common.dart';
 
 /// Moves money between two accounts. Writes a Cash Out in one and a
@@ -28,8 +29,8 @@ class _TransferPageState extends State<TransferPage> {
   void initState() {
     super.initState();
     final ledger = context.read<LedgerController>();
-    final editable = ledger.accounts.where((a) => a.canEdit).toList();
-    _from = ledger.current?.canEdit == true ? ledger.current!.id : editable.firstOrNull?.id;
+    final editable = ledger.accounts.where((a) => a.canEdit && a.isCashBook).toList();
+    _from = ledger.canEdit ? ledger.current!.id : editable.firstOrNull?.id;
     _to = editable.where((a) => a.id != _from).firstOrNull?.id;
   }
 
@@ -69,7 +70,8 @@ class _TransferPageState extends State<TransferPage> {
   Widget build(BuildContext context) {
     final ledger = context.watch<LedgerController>();
     final t = Theme.of(context).textTheme;
-    final accounts = ledger.accounts.where((a) => a.canEdit).toList();
+    // Only cash books keep Cash In and Cash Out entries.
+    final accounts = ledger.accounts.where((a) => a.canEdit && a.isCashBook).toList();
 
     DropdownButtonFormField<String> picker(String label, String? value, ValueChanged<String?> on) =>
         DropdownButtonFormField<String>(
@@ -91,8 +93,7 @@ class _TransferPageState extends State<TransferPage> {
               message: 'Create another account to move money between them.',
               action: FilledButton(
                 onPressed: () async {
-                  final name = await promptText(context, title: 'New account', action: 'Create');
-                  if (name != null) await ledger.createAccount(name);
+                  await addAccount(context);
                   if (mounted) setState(() {});
                 },
                 child: const Text('Add account'),

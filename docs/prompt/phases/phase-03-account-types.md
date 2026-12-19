@@ -81,19 +81,19 @@ becomes two steps.
 
 ### Acceptance criteria
 
-- [ ] Add account opens the grid first, with all eleven types under Personal and Business;
+- [x] Add account opens the grid first, with all eleven types under Personal and Business;
       only Expense Tracker can be chosen, and the other ten show "Soon".
-- [ ] Choosing Expense Tracker asks for a name, and Create makes an account that looks and
+- [x] Choosing Expense Tracker asks for a name, and Create makes an account that looks and
       works exactly like one made before this phase.
-- [ ] The grid is 3 across at phone width, uses more columns on desktop, and reads well in
+- [x] The grid is 3 across at phone width, uses more columns on desktop, and reads well in
       light and dark.
-- [ ] Every type has its own SVG icon, with no gradients.
-- [ ] A database from before this phase upgrades with every account still an Expense Tracker,
+- [x] Every type has its own SVG icon, with no gradients.
+- [x] A database from before this phase upgrades with every account still an Expense Tracker,
       shown by a test.
-- [ ] With the cloud migration not run, an existing signed-in user syncs entries as before and
+- [x] With the cloud migration not run, an existing signed-in user syncs entries as before and
       sees no error.
-- [ ] With the migration run, an app from before this phase still syncs.
-- [ ] A test account given a type by hand (for example `debt`) shows the "update the app"
+- [x] With the migration run, an app from before this phase still syncs.
+- [x] A test account given a type by hand (for example `debt`) shows the "update the app"
       notice instead of a cash book.
-- [ ] A backup made before this phase restores.
-- [ ] The Expense Tracker screens and all existing tests are unchanged.
+- [x] A backup made before this phase restores.
+- [x] The Expense Tracker screens and all existing tests are unchanged.

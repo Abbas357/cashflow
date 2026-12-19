@@ -4,8 +4,8 @@ import 'package:provider/provider.dart';
 import '../../data/models/models.dart';
 import '../../state/ledger_controller.dart';
 
-/// Every account and every live entry, reloaded whenever the ledger
-/// changes. Report pages build on this.
+/// Every cash book and its live entries, reloaded whenever the ledger
+/// changes. Report pages build on this. Other account types are left out.
 class AllData {
   final List<Account> accounts;
   final List<Entry> entries;
@@ -32,7 +32,7 @@ class _AllDataBuilderState extends State<AllDataBuilder> {
   int _seen = -1;
 
   Future<void> _load(LedgerController ledger) async {
-    final accounts = await ledger.repo.accounts();
+    final accounts = (await ledger.repo.accounts()).where((a) => a.isCashBook).toList();
     final entries = await ledger.repo.entries();
     final ids = accounts.map((a) => a.id).toSet();
     if (mounted) {

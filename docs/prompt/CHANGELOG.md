@@ -3,6 +3,58 @@
 One short section per finished phase: what later phases can rely on, and what was left open. It
 records only what still stands; the full story is in `git log`. Phase status is in `Prompt.md`.
 
+## Phase 3: Account types (2026-12-19)
+
+Database version 3: new table `account_types` (device and cloud). Cloud migration
+`supabase/migrations/0009_account_types.sql`.
+
+- **`AccountType`** (`lib/data/models/account_type.dart`): the one list of all eleven types,
+  in grid order, each with label, description, `AccountSection` (Personal or Business),
+  colour, `ready` and `cashBook`. A phase switches its type on by setting `ready: true`.
+  `code` is the word saved (null for Expense Tracker); `fromCode` returns null for a word
+  this version does not know.
+- **Storing the type.** `account_types` holds one row per account that is not an Expense
+  Tracker; no row means Expense Tracker, so old accounts need nothing written. The type is
+  fixed at creation. `Account.typeCode`, `Account.type` (null when unknown) and
+  `Account.isCashBook`, read by a join in `LedgerRepository.accounts()`, which keeps
+  reading a type row marked deleted so an account never falls back to a cash book.
+  `LedgerRepository.createAccount(name, type:)` writes it; `deleteAccount` soft-deletes it;
+  backups include it, and a backup without it still restores.
+- **`LedgerController.canEdit`** is true only for a cash book the person may write to, so
+  Cash In, Cash Out, the new-entry route, menu search actions and Transfer stay off for
+  every other type. Transfers and the report pages (`AllDataBuilder`) list cash books only.
+- **`AccountScreen`** (`lib/ui/home/account_screen.dart`) picks the screen by type: a new
+  type's phase adds its line to the switch. **`UpdateNotice`** shows for a type that is not
+  ready or not known ("Update Cash Flow to open this account"), with Reload on the web and
+  Open another account. It writes nothing.
+- **`addAccount(context)`** (`lib/ui/accounts/new_account_page.dart`) opens the type grid
+  (help text, Personal and Business, 3 columns on a phone up to 6 on desktop, "Soon" on
+  types not ready, description on hover or touch and hold), then the name step. Used by
+  the account switcher, the Accounts page and Transfer.
+- **`TypeIcon(type, size:)`** and **`typeLabel(account)`** (`lib/ui/accounts/type_icon.dart`).
+  Icons are `assets/icons/types/<code>.svg`: a tile in `currentColor` with a white glyph,
+  no gradients, coloured by `SvgTheme`. An unknown type gets a grey question mark.
+- **Sync of newer tables** (`lib/services/cloud_sync.dart`): `AppDatabase.baseTables` are
+  the four original tables; any table after them may be missing in the cloud. A missing
+  table (`PGRST205` or `42P01`) leaves its rows queued with no error and no "to sync" count,
+  and is asked about again after 30 minutes, on sign-in or on resume. Its Realtime channel
+  opens only after a download of it worked. Rows of a newer table whose account is not on
+  the device yet come down with that account. A later table only needs adding to
+  `AppDatabase.syncedTables`, its own create step and migration.
+- Account types in the cloud: members read, the owner inserts and marks deleted, a trigger
+  keeps `account_id`, `type` and `created_at`, no hard delete.
+- Welcome popup (asked for during this phase): every field is optional, and Google and
+  Continue offline sit above the note about what signing in adds.
+- Tests: `test/account_types_test.dart` (upgrade from version 2, unknown types, backups, and
+  sync against a fake cloud without and then with the table). `test/screenshots_test.dart`
+  renders the icons, grid, name step, lists, notices and welcome popup (`types_*`,
+  `type_icons`, `welcome_*`).
+- Open: seen only as pictures from a cloud session, not in a browser or on a phone.
+  Migration 0009 is not run yet: until it is, a typed account reaches other devices without
+  its type and shows there as a cash book (matters from Phase 4). Only the owner can set or
+  delete a type, so an editor cannot create a typed account inside someone else's
+  sharing; that suits the type belonging to the account.
+
 ## Phase 2: Logos as SVG (2026-12-19)
 
 No database change.

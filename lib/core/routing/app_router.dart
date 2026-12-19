@@ -12,7 +12,7 @@ import '../../ui/backup/backup_page.dart';
 import '../../ui/entry/entry_form_page.dart';
 import '../../ui/help/help_page.dart';
 import '../../ui/help/how_to_use_page.dart';
-import '../../ui/home/home_page.dart';
+import '../../ui/home/account_screen.dart';
 import '../../ui/navigation/app_shell.dart';
 import '../../ui/reports/account_summary_page.dart';
 import '../../ui/reports/all_transactions_page.dart';
@@ -158,8 +158,9 @@ GoRouter buildRouter(
 
   // The ledger is one page whatever account it shows: a fixed key, so
   // switching accounts updates it in place instead of animating a new page.
+  // The account's type picks what that page shows.
   Page<void> ledgerPage(GoRouterState state) =>
-      MaterialPage(key: const ValueKey('ledger'), name: state.uri.path, child: const HomePage());
+      MaterialPage(key: const ValueKey('ledger'), name: state.uri.path, child: const AccountScreen());
 
   /// `/` and old `?account=<uuid>` links open the ledger of that account
   /// (or the current one) at its own address.

@@ -15,12 +15,18 @@ import 'db_factory_io.dart' if (dart.library.js_interop) 'db_factory_web.dart';
 /// in) upload once there is a connection. Rows arriving from the cloud are
 /// written while `sync_meta` holds an `applying` row, which the triggers
 /// skip, so downloads are not sent straight back up.
+///
+/// Version 3 adds `account_types`. Later versions only ever add tables.
 class AppDatabase {
   static const fileName = 'cash_flow.db';
-  static const version = 2;
+  static const version = 3;
 
-  /// The tables copied to the cloud, parents first.
-  static const syncedTables = ['accounts', 'account_members', 'entries', 'entry_changes'];
+  /// The tables every cloud project has (migrations 0001 to 0008).
+  static const baseTables = ['accounts', 'account_members', 'entries', 'entry_changes'];
+
+  /// The tables copied to the cloud, parents first. Each one after
+  /// [baseTables] comes with a migration that may not have been run yet.
+  static const syncedTables = [...baseTables, 'account_types'];
 
   static Future<Database> open() async {
     final (factory, path) = await openFactory(fileName);
@@ -36,18 +42,20 @@ class AppDatabase {
         onCreate: (db, _) async {
           await _create(db);
           await _createSync(db);
+          await _createAccountTypes(db);
         },
         onUpgrade: (db, from, _) async {
           if (from < 2) {
             await _createSync(db);
             // Everything written before the outbox existed still has to
             // reach the cloud on the first sign-in.
-            for (final t in syncedTables) {
+            for (final t in baseTables) {
               await db.execute(
                 "INSERT OR REPLACE INTO sync_outbox (tbl, row_id, op) SELECT '$t', id, 'upsert' FROM $t",
               );
             }
           }
+          if (from < 3) await _createAccountTypes(db);
         },
       ),
     );
@@ -138,21 +146,42 @@ class AppDatabase {
         key TEXT PRIMARY KEY,
         value TEXT
       )''');
-    const local = "NOT EXISTS (SELECT 1 FROM sync_meta WHERE key = 'applying')";
-    for (final t in syncedTables) {
-      for (final (event, row, op) in [
-        ('INSERT', 'NEW', 'upsert'),
-        ('UPDATE', 'NEW', 'upsert'),
-        ('DELETE', 'OLD', 'delete'),
-      ]) {
-        batch.execute('''
-          CREATE TRIGGER sync_${t}_${event.toLowerCase()} AFTER $event ON $t
-          WHEN $local
-          BEGIN
-            INSERT OR REPLACE INTO sync_outbox (tbl, row_id, op) VALUES ('$t', $row.id, '$op');
-          END''');
-      }
+    for (final t in baseTables) {
+      _outboxTriggers(batch, t);
     }
+    await batch.commit(noResult: true);
+  }
+
+  static void _outboxTriggers(Batch batch, String table) {
+    const local = "NOT EXISTS (SELECT 1 FROM sync_meta WHERE key = 'applying')";
+    for (final (event, row, op) in [
+      ('INSERT', 'NEW', 'upsert'),
+      ('UPDATE', 'NEW', 'upsert'),
+      ('DELETE', 'OLD', 'delete'),
+    ]) {
+      batch.execute('''
+        CREATE TRIGGER sync_${table}_${event.toLowerCase()} AFTER $event ON $table
+        WHEN $local
+        BEGIN
+          INSERT OR REPLACE INTO sync_outbox (tbl, row_id, op) VALUES ('$table', $row.id, '$op');
+        END''');
+    }
+  }
+
+  /// An account with no row here is an Expense Tracker, so every account
+  /// made before this table existed keeps its meaning with nothing written.
+  static Future<void> _createAccountTypes(Database db) async {
+    final batch = db.batch();
+    batch.execute('''
+      CREATE TABLE account_types (
+        id TEXT PRIMARY KEY,
+        account_id TEXT NOT NULL UNIQUE REFERENCES accounts(id) ON DELETE CASCADE,
+        type TEXT NOT NULL,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL,
+        deleted_at TEXT
+      )''');
+    _outboxTriggers(batch, 'account_types');
     await batch.commit(noResult: true);
   }
 }

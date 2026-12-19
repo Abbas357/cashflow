@@ -91,6 +91,7 @@ flutter:
   assets:
     - assets/brand/app_icon.png
     - assets/brand/logo.svg
+    - assets/icons/types/
 
   fonts:
     - family: Roboto

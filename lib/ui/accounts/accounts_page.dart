@@ -8,7 +8,9 @@ import '../../core/utils/responsive.dart';
 import '../../data/models/models.dart';
 import '../../state/ledger_controller.dart';
 import '../widgets/common.dart';
+import 'new_account_page.dart';
 import 'sharing_page.dart';
+import 'type_icon.dart';
 
 /// Every account: open, rename, reorder, share or delete.
 class AccountsPage extends StatefulWidget {
@@ -28,8 +30,8 @@ class _AccountsPageState extends State<AccountsPage> {
   }
 
   Future<void> _add() async {
-    final name = await promptText(context, title: 'New account', action: 'Create');
-    if (name != null && mounted) await context.read<LedgerController>().createAccount(name);
+    final a = await addAccount(context);
+    if (a != null && mounted) context.go(Routes.home);
   }
 
   Future<void> _rename(Account a) async {
@@ -97,22 +99,25 @@ class _AccountsPageState extends State<AccountsPage> {
                           child: Icon(Icons.drag_indicator_rounded),
                         ),
                       ),
-                      CircleAvatar(
-                        backgroundColor: open
-                            ? AppTheme.brandColor
-                            : Theme.of(context).colorScheme.surfaceContainerHighest,
-                        foregroundColor: open ? Colors.white : null,
-                        child: Text(
-                          a.name.isEmpty ? '?' : a.name[0].toUpperCase(),
-                          style: const TextStyle(fontWeight: FontWeight.w700),
+                      if (a.type != AccountType.expense)
+                        TypeIcon(a.type)
+                      else
+                        CircleAvatar(
+                          backgroundColor: open
+                              ? AppTheme.brandColor
+                              : Theme.of(context).colorScheme.surfaceContainerHighest,
+                          foregroundColor: open ? Colors.white : null,
+                          child: Text(
+                            a.name.isEmpty ? '?' : a.name[0].toUpperCase(),
+                            style: const TextStyle(fontWeight: FontWeight.w700),
+                          ),
                         ),
-                      ),
                     ],
                   ),
                   title: Text(a.name, style: t.titleMedium),
                   subtitle: Text(
                     [
-                      '${tot?.$3 ?? 0} entries',
+                      if (a.isCashBook) '${tot?.$3 ?? 0} entries' else typeLabel(a),
                       if (a.isShared) 'Shared',
                       if (open) 'Open now',
                     ].join('  ·  '),
@@ -120,7 +125,7 @@ class _AccountsPageState extends State<AccountsPage> {
                   trailing: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      if (!context.isPhone) ...[
+                      if (!context.isPhone && a.isCashBook) ...[
                         BalanceText(balance),
                         const SizedBox(width: 8),
                       ],

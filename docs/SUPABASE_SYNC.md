@@ -42,8 +42,8 @@ and browser the person signs in on.
 
 ## How sync works (`lib/services/cloud_sync.dart`)
 
-1. **Outbox.** Triggers on the four tables (`lib/data/db/app_database.dart`,
-   schema version 2) record every insert, update and delete in
+1. **Outbox.** Triggers on the synced tables (`lib/data/db/app_database.dart`,
+   schema version 3) record every insert, update and delete in
    `sync_outbox`, one row per changed record. Changes made offline, or
    before signing in, wait there.
 2. **First sign-in on a device.** Rows written so far carry a random local
@@ -51,7 +51,7 @@ and browser the person signs in on.
    has books and this device only has the empty starter "Personal" account,
    that account is dropped instead of uploaded, so it does not appear twice.
 3. **Upload.** Waiting rows go up with `upsert`, parents first (accounts,
-   members, entries, history). A row the cloud refuses for good (for
+   members, entries, history, account types). A row the cloud refuses for good (for
    example an edit to an account shared as view only) is counted and
    skipped so it cannot block the rest; network errors leave everything
    queued for the next try.
@@ -71,6 +71,24 @@ change, offline or not, and uploaded like everything else. The server
 trigger from `0001_init.sql` is dropped in `0002_google_sync.sql`: it would
 have stamped the time of upload and logged each change twice.
 
+**Tables newer than the cloud.** `AppDatabase.baseTables` are the four
+tables every project has. A table added later (from `account_types` on)
+comes with its own migration, which may not have been run yet. When the
+cloud answers that such a table does not exist (`PGRST205` or `42P01`),
+its rows stay in the outbox, no error is shown, they are not counted as
+waiting, and the table is asked about again after 30 minutes, on sign-in
+or when the app comes back to the front. Everything else syncs as before.
+Realtime for such a table uses a channel of its own, opened only once a
+download of it has worked, because a missing table fails the whole channel.
+
+**Account types** (`account_types`, migration 0009). One row per account
+that is not an Expense Tracker: its id and the type as a word (`debt`,
+`shop`, ...). No row means Expense Tracker, so every older account stays
+one. Members read it, only the owner writes it, and the type never changes
+once set (a server trigger keeps it). Until 0009 is run, a typed account
+uploads without its type and other devices show it as a cash book; this
+matters from Phase 4, when the first new type can be created.
+
 Two people editing the same entry offline: the last upload wins, and both
 edits stay in the entry's history with their before and after values.
 
@@ -78,14 +96,14 @@ edits stay in the entry's history with their before and after values.
 
 Steps 1, 2 and 6 are done: the project is **cashflow**
 (`arkeaalomelhupqrkfec`, Mumbai), all five migrations and the notify-changes function are in place, and
-the app points at it.
+the app points at it. `0009_account_types.sql` (Phase 3) is still to be run.
 
 1. **Create a Supabase project** at https://supabase.com (free tier is fine).
 2. **Run the migrations** in order, in the SQL editor (or `supabase db push`):
    `0001_init.sql`, `0002_google_sync.sql`, `0003_harden_functions.sql`,
    `0004_share_by_email_and_qr.sql`, `0005_push_devices.sql`,
    `0006_delete_account.sql`, `0007_installs.sql`,
-   `0008_delete_install.sql`. Deploy
+   `0008_delete_install.sql`, `0009_account_types.sql`. Deploy
    `supabase/functions/notify-changes` (with JWT verification off: it
    checks the caller itself).
 3. **Google OAuth client.** In Google Cloud Console, APIs and Services,

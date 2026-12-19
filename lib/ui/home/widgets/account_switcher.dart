@@ -4,7 +4,9 @@ import 'package:provider/provider.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../data/models/models.dart';
 import '../../../state/ledger_controller.dart';
+import '../../accounts/new_account_page.dart';
 import '../../accounts/sharing_page.dart';
+import '../../accounts/type_icon.dart';
 import '../../widgets/common.dart';
 
 /// The app bar title: the open account's name, tap to switch.
@@ -82,16 +84,8 @@ class _AccountSwitcherState extends State<_AccountSwitcher> {
   }
 
   Future<void> _add() async {
-    final ledger = context.read<LedgerController>();
-    final name = await promptText(
-      context,
-      title: 'New account',
-      action: 'Create',
-    );
-    if (name == null) return;
-    final a = await ledger.createAccount(name);
-    await ledger.selectAccount(a);
-    if (mounted) Navigator.pop(context);
+    final a = await addAccount(context);
+    if (a != null && mounted) Navigator.pop(context);
   }
 
   Future<void> _rename(Account a) async {
@@ -191,41 +185,49 @@ class _AccountSwitcherState extends State<_AccountSwitcher> {
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12),
                           ),
-                          leading: CircleAvatar(
-                            radius: 18,
-                            backgroundColor: selected
-                                ? AppTheme.brandColor
-                                : scheme.surfaceContainerHighest,
-                            foregroundColor: selected
-                                ? Colors.white
-                                : scheme.onSurface,
-                            child: Text(
-                              a.name.isEmpty ? '?' : a.name[0].toUpperCase(),
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ),
-                          title: Text(a.name, overflow: TextOverflow.ellipsis),
-                          subtitle: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              // A very large balance shrinks to fit rather than being cut off.
-                              FittedBox(
-                                fit: BoxFit.scaleDown,
-                                alignment: Alignment.centerLeft,
-                                child: BalanceText(
-                                  balance,
-                                  style: t.titleSmall,
+                          leading: a.type != AccountType.expense
+                              ? TypeIcon(a.type, size: 36)
+                              : CircleAvatar(
+                                  radius: 18,
+                                  backgroundColor: selected
+                                      ? AppTheme.brandColor
+                                      : scheme.surfaceContainerHighest,
+                                  foregroundColor: selected
+                                      ? Colors.white
+                                      : scheme.onSurface,
+                                  child: Text(
+                                    a.name.isEmpty
+                                        ? '?'
+                                        : a.name[0].toUpperCase(),
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
                                 ),
-                              ),
-                              Text(
-                                '$count ${count == 1 ? 'entry' : 'entries'}'
-                                '${a.isShared ? '  ·  Shared' : ''}',
-                              ),
-                            ],
-                          ),
+                          title: Text(a.name, overflow: TextOverflow.ellipsis),
+                          subtitle: a.isCashBook
+                              ? Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    // A very large balance shrinks to fit rather than being cut off.
+                                    FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      alignment: Alignment.centerLeft,
+                                      child: BalanceText(
+                                        balance,
+                                        style: t.titleSmall,
+                                      ),
+                                    ),
+                                    Text(
+                                      '$count ${count == 1 ? 'entry' : 'entries'}'
+                                      '${a.isShared ? '  ·  Shared' : ''}',
+                                    ),
+                                  ],
+                                )
+                              : Text(
+                                  '${typeLabel(a)}${a.isShared ? '  ·  Shared' : ''}',
+                                ),
                           trailing: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [

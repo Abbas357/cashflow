@@ -69,7 +69,9 @@ class LedgerController extends ChangeNotifier {
     weekStart: settings.weekStart,
   );
 
-  bool get canEdit => current?.canEdit ?? false;
+  /// Entries can be added to the open account: a cash book this person may
+  /// write to. Other types open their own screens, or a notice to update.
+  bool get canEdit => (current?.canEdit ?? false) && (current?.isCashBook ?? false);
 
   void _onSettings() {
     repo.actor = Actor(settings.userId, settings.displayName);
@@ -154,8 +156,12 @@ class LedgerController extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<Account> createAccount(String name, {String description = ''}) async {
-    final a = await repo.createAccount(name, description: description);
+  Future<Account> createAccount(
+    String name, {
+    String description = '',
+    AccountType type = AccountType.expense,
+  }) async {
+    final a = await repo.createAccount(name, description: description, type: type);
     await _refresh();
     return a;
   }

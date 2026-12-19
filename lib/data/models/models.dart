@@ -1,5 +1,9 @@
 import 'dart:convert';
 
+import 'account_type.dart';
+
+export 'account_type.dart';
+
 /// What a person may do in an account.
 ///
 /// The owner made it. Editors can add, change and delete entries. Viewers
@@ -56,6 +60,10 @@ class Account {
   final DateTime createdAt;
   final DateTime updatedAt;
 
+  /// The word saved in `account_types`; null for an Expense Tracker. Kept
+  /// in its own table, never in `accounts`.
+  final String? typeCode;
+
   const Account({
     required this.id,
     required this.name,
@@ -66,9 +74,15 @@ class Account {
     this.sortOrder = 0,
     required this.createdAt,
     required this.updatedAt,
+    this.typeCode,
   });
 
   bool get canEdit => role.canEdit;
+
+  /// Null when the account was made by a newer version of the app.
+  AccountType? get type => AccountType.fromCode(typeCode);
+
+  bool get isCashBook => type?.cashBook ?? false;
 
   Account copyWith({String? name, String? description, int? sortOrder}) =>
       Account(
@@ -81,8 +95,10 @@ class Account {
         sortOrder: sortOrder ?? this.sortOrder,
         createdAt: createdAt,
         updatedAt: DateTime.now(),
+        typeCode: typeCode,
       );
 
+  /// Reads `account_type` when the query joined `account_types` in.
   factory Account.fromRow(Map<String, Object?> r) => Account(
     id: r['id'] as String,
     name: r['name'] as String,
@@ -93,6 +109,7 @@ class Account {
     sortOrder: r['sort_order'] as int? ?? 0,
     createdAt: fromIso(r['created_at'] as String),
     updatedAt: fromIso(r['updated_at'] as String),
+    typeCode: r['account_type'] as String?,
   );
 
   Map<String, Object?> toRow() => {

@@ -11,11 +11,17 @@ import 'package:cash_flow/core/theme/app_theme.dart';
 import 'package:cash_flow/data/db/app_database.dart';
 import 'package:cash_flow/data/models/models.dart';
 import 'package:cash_flow/data/repositories/ledger_repository.dart';
+import 'package:cash_flow/services/cloud_sync.dart';
 import 'package:cash_flow/state/ledger_controller.dart';
 import 'package:cash_flow/state/settings_controller.dart';
+import 'package:cash_flow/ui/accounts/accounts_page.dart';
+import 'package:cash_flow/ui/accounts/new_account_page.dart';
+import 'package:cash_flow/ui/accounts/type_icon.dart';
 import 'package:cash_flow/ui/help/help_page.dart';
+import 'package:cash_flow/ui/home/widgets/account_switcher.dart';
 import 'package:cash_flow/ui/navigation/app_menu.dart';
 import 'package:cash_flow/ui/reports/insights_page.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -46,15 +52,27 @@ Future<void> _loadFonts() async {
   await load('MaterialIcons', ['materialicons-regular.otf']);
 }
 
-Future<(SettingsController, LedgerController)> _seed({bool dark = false}) async {
+/// Signed out, with sign-in on offer, for the welcome popup.
+class _Cloud extends CloudSync {
+  _Cloud(super.ledger, super.settings);
+
+  @override
+  bool get available => true;
+  @override
+  bool get signedIn => false;
+}
+
+/// [typed] adds an account given a type by hand, and one with a type only a
+/// newer app knows. [fresh] is someone opening the app for the first time.
+Future<(SettingsController, LedgerController)> _seed({bool dark = false, bool typed = false, bool fresh = false}) async {
   SharedPreferences.setMockInitialValues({
     'theme_mode': dark ? 'dark' : 'light',
-    'profile_name': 'Abbas Khan',
-    'onboarded': true,
+    if (!fresh) ...{'profile_name': 'Abbas Khan', 'onboarded': true},
   });
   final prefs = await SharedPreferences.getInstance();
   final settings = SettingsController(prefs);
-  final db = await AppDatabase.openWith(databaseFactoryFfi, inMemoryDatabasePath);
+  // A file of its own: an in-memory database would be shared by every scene.
+  final db = await AppDatabase.openWith(databaseFactoryFfi, '${Directory.systemTemp.createTempSync('shots').path}/cash_flow.db');
   final repo = LedgerRepository(db, Actor(settings.userId, settings.displayName));
   final flat = await repo.createAccount('Flat Expenditures');
   await repo.createAccount('Construction');
@@ -92,6 +110,18 @@ Future<(SettingsController, LedgerController)> _seed({bool dark = false}) async 
   await add(1, 18, 5, EntryType.cashIn, 5000, 'Freelance payment');
   await add(0, 8, 40, EntryType.cashOut, 250, 'Fare to office');
   await repo.updateEntry(milk.copyWith(amount: 120));
+  if (typed) {
+    for (final (name, code) in [('Money lent', 'debt'), ('Market stall', 'stall')]) {
+      final a = await repo.createAccount(name);
+      await db.insert('account_types', {
+        'id': LedgerRepository.newId(),
+        'account_id': a.id,
+        'type': code,
+        'created_at': isoNow(),
+        'updated_at': isoNow(),
+      });
+    }
+  }
 
   final ledger = LedgerController(repo, settings);
   await ledger.load();
@@ -101,10 +131,11 @@ Future<(SettingsController, LedgerController)> _seed({bool dark = false}) async 
 
 final _frame = GlobalKey();
 
-Widget _app(SettingsController s, LedgerController l, {Widget? home}) => RepaintBoundary(key: _frame, child: MultiProvider(
+Widget _app(SettingsController s, LedgerController l, {Widget? home, CloudSync? cloud}) => RepaintBoundary(key: _frame, child: MultiProvider(
   providers: [
     ChangeNotifierProvider.value(value: s),
     ChangeNotifierProvider.value(value: l),
+    if (cloud != null) ChangeNotifierProvider<CloudSync>.value(value: cloud),
   ],
   child: home == null
       ? const CashFlowApp()
@@ -207,6 +238,98 @@ void main() {
         await _shot(tester, 'logo_$tag');
         await tester.pumpWidget(_app(s, l, home: const HelpPage()));
         await _shot(tester, 'logo_${tag}_help');
+      }, skip: _out.isEmpty);
+    }
+  }
+
+  // Account types: the icons, Add account step by step, typed accounts in
+  // the lists, and the notice for a type this version cannot open.
+  testWidgets('type icons', (tester) async {
+    await _loadFonts();
+    tester.view.physicalSize = const Size(1060, 330);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final (s, l) = (await tester.runAsync(() => _seed()))!;
+    await tester.pumpWidget(_app(s, l, home: Scaffold(
+      body: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(children: [
+          for (final size in [24.0, 40.0, 72.0])
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: Row(children: [
+                for (final t in [...AccountType.values, null])
+                  Padding(padding: const EdgeInsets.only(right: 10), child: TypeIcon(t, size: size)),
+              ]),
+            ),
+        ]),
+      ),
+    )));
+    await _shot(tester, 'types_icons');
+  }, skip: _out.isEmpty);
+
+  for (final dark in [false, true]) {
+    for (final entry in sizes.entries) {
+      final tag = '${entry.key}_${dark ? 'dark' : 'light'}';
+      testWidgets('types $tag', (tester) async {
+        await _loadFonts();
+        debugDisableShadows = false;
+        tester.view.physicalSize = entry.value;
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        final (s, l) = (await tester.runAsync(() => _seed(dark: dark, typed: true)))!;
+        await tester.pumpWidget(_app(s, l));
+        await _shot(tester, 'types_${tag}_home');
+        await tester.tap(find.byType(AccountTitle));
+        await _shot(tester, 'types_${tag}_switcher');
+        await tester.tap(find.text('Add account').last);
+        await _shot(tester, 'types_${tag}_grid');
+        if (entry.key == 'desktop') {
+          final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+          await mouse.addPointer(location: Offset.zero);
+          addTearDown(mouse.removePointer);
+          await mouse.moveTo(tester.getCenter(find.text('Savings Goal')));
+          await tester.pump(const Duration(seconds: 1));
+          await _shot(tester, 'types_${tag}_hover');
+          await mouse.moveTo(Offset.zero);
+        }
+        // The list behind names a Debt Tracker too.
+        await tester.tap(find.descendant(of: find.byType(NewAccountPage), matching: find.text('Debt Tracker')));
+        await _shot(tester, 'types_${tag}_soon');
+        await tester.tap(find.text('Expense Tracker'));
+        await _shot(tester, 'types_${tag}_name');
+        await tester.enterText(find.widgetWithText(TextField, 'Account name'), 'Market');
+        await tester.tap(find.text('Create'));
+        await _shot(tester, 'types_${tag}_created');
+
+        final debt = l.accounts.firstWhere((a) => a.name == 'Money lent');
+        await tester.runAsync(() => l.selectAccount(debt));
+        await _shot(tester, 'types_${tag}_notice');
+        final stall = l.accounts.firstWhere((a) => a.name == 'Market stall');
+        await tester.runAsync(() => l.selectAccount(stall));
+        await _shot(tester, 'types_${tag}_notice_newer');
+
+        await tester.pumpWidget(_app(s, l, home: const AccountsPage()));
+        await _shot(tester, 'types_${tag}_accounts');
+        debugDisableShadows = true;
+      }, skip: _out.isEmpty);
+    }
+  }
+
+  // The first-open popup, with Google on offer.
+  for (final dark in [false, true]) {
+    for (final entry in sizes.entries) {
+      final tag = '${entry.key}_${dark ? 'dark' : 'light'}';
+      testWidgets('welcome $tag', (tester) async {
+        await _loadFonts();
+        debugDisableShadows = false;
+        tester.view.physicalSize = entry.value;
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        final (s, l) = (await tester.runAsync(() => _seed(dark: dark, fresh: true)))!;
+        await tester.pumpWidget(_app(s, l, cloud: _Cloud(l, s)));
+        await _shot(tester, 'welcome_$tag');
+        debugDisableShadows = true;
       }, skip: _out.isEmpty);
     }
   }

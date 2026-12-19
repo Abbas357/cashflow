@@ -31,15 +31,23 @@ class LedgerRepository {
   // ---------------------------------------------------------------- accounts
 
   Future<List<Account>> accounts() async {
-    final rows = await db.query(
-      'accounts',
-      where: 'deleted_at IS NULL',
-      orderBy: 'sort_order, name COLLATE NOCASE',
-    );
+    // A type row is read even when marked deleted: the type never changes,
+    // and an account must never fall back to a cash book.
+    final rows = await db.rawQuery('''
+      SELECT a.*, t.type AS account_type FROM accounts a
+      LEFT JOIN account_types t ON t.account_id = a.id
+      WHERE a.deleted_at IS NULL
+      ORDER BY a.sort_order, a.name COLLATE NOCASE''');
     return rows.map(Account.fromRow).toList();
   }
 
-  Future<Account> createAccount(String name, {String description = ''}) async {
+  /// Makes an account of [type], owned by the actor. The type is fixed
+  /// from here on.
+  Future<Account> createAccount(
+    String name, {
+    String description = '',
+    AccountType type = AccountType.expense,
+  }) async {
     final now = DateTime.now();
     final count = _firstInt(await db.rawQuery('SELECT COUNT(*) FROM accounts'));
     final account = Account(
@@ -50,6 +58,7 @@ class LedgerRepository {
       sortOrder: count,
       createdAt: now,
       updatedAt: now,
+      typeCode: type.code,
     );
     await db.transaction((txn) async {
       await txn.insert('accounts', account.toRow());
@@ -64,6 +73,16 @@ class LedgerRepository {
           joinedAt: now,
         ).toRow(),
       );
+      final code = type.code;
+      if (code != null) {
+        await txn.insert('account_types', {
+          'id': newId(),
+          'account_id': account.id,
+          'type': code,
+          'created_at': toIso(now),
+          'updated_at': toIso(now),
+        });
+      }
     });
     return account;
   }
@@ -93,12 +112,14 @@ class LedgerRepository {
         where: 'id = ?',
         whereArgs: [id],
       );
-      await txn.update(
-        'entries',
-        {'deleted_at': now, 'updated_at': now},
-        where: 'account_id = ? AND deleted_at IS NULL',
-        whereArgs: [id],
-      );
+      for (final t in ['entries', 'account_types']) {
+        await txn.update(
+          t,
+          {'deleted_at': now, 'updated_at': now},
+          where: 'account_id = ? AND deleted_at IS NULL',
+          whereArgs: [id],
+        );
+      }
     });
   }
 
@@ -510,11 +531,14 @@ class LedgerRepository {
 
   // ------------------------------------------------------- backup / restore
 
+  /// A backup made before a table existed has no rows for it, and still
+  /// restores.
   static const _tables = [
     'accounts',
     'account_members',
     'entries',
     'entry_changes',
+    'account_types',
   ];
 
   /// Every row of every table, including soft-deleted ones.

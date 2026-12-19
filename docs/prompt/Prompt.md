@@ -58,8 +58,8 @@ the last finished part) or Done (with the date).
 | --- | --- | --- | --- |
 | 1 Notes field | `phase-01-notes-field.md` | Done (2026-12-18) | Not yet tried in a browser or on a phone |
 | 2 Logos as SVG | `phase-02-svg-logos.md` | Done (2026-12-19) | Not yet seen in your own browser or on a phone |
-| 3 Account types | `phase-03-account-types.md` | **Next** | |
-| 4 Debt Tracker | `phase-04-debt-tracker.md` | Not started | |
+| 3 Account types | `phase-03-account-types.md` | Done (2026-12-19) | Not yet tried in a browser or on a phone; migration 0009 not yet run in Supabase |
+| 4 Debt Tracker | `phase-04-debt-tracker.md` | **Next** | |
 | 5 Shop | `phase-05-shop.md` | Not started | |
 | 6 Savings Goal | `phase-06-savings-goal.md` | Not started | |
 | 7 Committee | `phase-07-committee.md` | Not started | |
