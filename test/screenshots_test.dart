@@ -14,6 +14,7 @@ import 'package:cash_flow/data/repositories/bills_repository.dart';
 import 'package:cash_flow/data/repositories/committee_repository.dart';
 import 'package:cash_flow/data/repositories/group_repository.dart';
 import 'package:cash_flow/data/repositories/ledger_repository.dart';
+import 'package:cash_flow/data/repositories/rent_repository.dart';
 import 'package:cash_flow/data/repositories/savings_repository.dart';
 import 'package:cash_flow/data/repositories/shop_repository.dart';
 import 'package:cash_flow/services/cloud_sync.dart';
@@ -44,6 +45,9 @@ import 'package:cash_flow/ui/group/settle_form.dart';
 import 'package:cash_flow/ui/help/help_page.dart';
 import 'package:cash_flow/ui/home/widgets/account_switcher.dart';
 import 'package:cash_flow/ui/navigation/app_menu.dart';
+import 'package:cash_flow/ui/rent/collect_form.dart';
+import 'package:cash_flow/ui/rent/tenant_form.dart';
+import 'package:cash_flow/ui/rent/unit_pane.dart';
 import 'package:cash_flow/ui/reports/insights_page.dart';
 import 'package:cash_flow/ui/savings/goal_form.dart';
 import 'package:cash_flow/ui/savings/goal_pane.dart';
@@ -103,7 +107,10 @@ class _Cloud extends CloudSync {
 /// that varies with the season, a price rise, a skip, one paused and one
 /// ended; most paid from the Home Expenses cash book. [group] opens on Group
 /// Expenses: a trip of five with every way of splitting, two payers on one
-/// expense, a payment made and one who left.
+/// expense, a payment made and one who left. [rent] opens on Rent and
+/// Tenants: a flat paid up after a rent raise, one part paid, a shop
+/// overdue with arrears, an empty unit whose tenant left owing, and a
+/// tenant who moves in next week.
 Future<(SettingsController, LedgerController)> _seed({
   bool dark = false,
   bool typed = false,
@@ -115,6 +122,7 @@ Future<(SettingsController, LedgerController)> _seed({
   bool committee = false,
   bool bills = false,
   bool group = false,
+  bool rent = false,
 }) async {
   SharedPreferences.setMockInitialValues({
     'theme_mode': dark ? 'dark' : 'light',
@@ -162,7 +170,7 @@ Future<(SettingsController, LedgerController)> _seed({
   await add(0, 8, 40, EntryType.cashOut, 250, 'Fare to office');
   await repo.updateEntry(milk.copyWith(amount: 120));
   if (typed) {
-    for (final (name, code) in [('Flats on Mall Road', 'rent'), ('Market stall', 'stall')]) {
+    for (final (name, code) in [('City Academy', 'fees'), ('Market stall', 'stall')]) {
       final a = await repo.createAccount(name);
       await db.insert('account_types', {
         'id': LedgerRepository.newId(),
@@ -557,6 +565,68 @@ Future<(SettingsController, LedgerController)> _seed({
     await gr.setLeft(GroupMember(accountId: open.id, personId: usman.id, createdAt: now, updatedAt: now), ago(9, 0));
   }
 
+  if (rent) {
+    open = await repo.createAccount('Rented property', type: AccountType.rent);
+    final rr = RentRepository(repo);
+    DateTime month(int back) => DateTime(today.year, today.month - back);
+    DateTime on(DateTime m, int day, [int hour = 11]) => DateTime(m.year, m.month, day, hour);
+    Future<Tenancy> tenant(String unit, String address, String name, String phone,
+            {required double rent, required int dueDay, required DateTime start, double advance = 0}) =>
+        rr.addTenancy(
+          accountId: open.id,
+          newUnit: (name: unit, address: address),
+          newPerson: (name: name, phone: phone),
+          rent: rent,
+          dueDay: dueDay,
+          advance: advance,
+          startOn: start,
+        );
+    Future<void> pay(Tenancy t, double amount, DateTime at, [String note = '']) async {
+      if (!at.isAfter(now)) await rr.collect(t, amount: amount, at: at, note: note);
+    }
+
+    final ali = await tenant('Flat 1', 'Ground floor, 12 Mall Road', 'Ali Raza', '0300 1234567',
+        rent: 22000, dueDay: 5, start: on(month(13), 1), advance: 44000);
+    await rr.changeRent(ali, amount: 25000, fromMonth: month(1));
+    for (var k = 13; k >= 0; k--) {
+      await pay(ali, k <= 1 ? 25000 : 22000, on(month(k), 3 + k % 4), k == 0 ? 'Bank transfer' : '');
+    }
+    final sara = await tenant('Flat 2', 'First floor, 12 Mall Road', 'Sara Ahmed', '+92 321 7654321',
+        rent: 30000, dueDay: 1, start: on(month(7), 1), advance: 60000);
+    for (var k = 7; k >= 1; k--) {
+      await pay(sara, 30000, on(month(k), 2));
+    }
+    await pay(sara, 15000, today.subtract(const Duration(days: 1)).add(const Duration(hours: 18)), 'Rest next week');
+    final bilal = await tenant('Shop 3', 'Main Bazaar', 'Bilal Hussain', '0333 9876543',
+        rent: 18000, dueDay: 1, start: on(month(5), 1), advance: 36000);
+    for (var k = 5; k >= 2; k--) {
+      await pay(bilal, 18000, on(month(k), 4));
+    }
+    await pay(bilal, 9000, on(month(1), 12));
+    final hina = await tenant('Upper portion', '14 Mall Road', 'Hina Malik', '0345 5551234',
+        rent: 20000, dueDay: 7, start: on(month(11), 1), advance: 40000);
+    for (var k = 11; k >= 4; k--) {
+      await pay(hina, 20000, on(month(k), 6));
+    }
+    await pay(hina, 12000, on(month(3), 9));
+    await rr.leave(hina, endOn: DateTime(today.year, today.month - 2, 0), advanceBack: 'returned');
+    final room = await rr.addUnit(accountId: open.id, name: 'Room 5', address: 'Roof, 14 Mall Road');
+    await rr.addTenancy(
+      accountId: open.id,
+      unitId: room.id,
+      newPerson: (name: 'Usman Tariq', phone: ''),
+      rent: 12000,
+      dueDay: 5,
+      startOn: today.add(const Duration(days: 6)),
+    );
+    final units = await rr.units(accountId: open.id);
+    RentUnit unit(String name) => units.firstWhere((u) => u.name == name);
+    await rr.addCost(unit('Flat 1'), what: 'Paint', amount: 12000, at: on(month(4), 15));
+    await rr.addCost(unit('Flat 1'), what: 'Plumber', amount: 2500, at: on(month(1), 20));
+    await rr.addCost(unit('Shop 3'), what: 'Property tax', amount: 8000, at: on(month(6), 10));
+    await rr.addCost(unit('Upper portion'), what: 'Repairs after tenant left', amount: 6500, at: on(month(1), 8));
+  }
+
   final ledger = LedgerController(repo, settings);
   await ledger.load();
   await ledger.selectAccount(ledger.accounts.firstWhere((a) => a.id == open.id));
@@ -723,13 +793,13 @@ void main() {
           final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
           await mouse.addPointer(location: Offset.zero);
           addTearDown(mouse.removePointer);
-          await mouse.moveTo(tester.getCenter(find.descendant(of: find.byType(NewAccountPage), matching: find.text('Rent and Tenants'))));
+          await mouse.moveTo(tester.getCenter(find.descendant(of: find.byType(NewAccountPage), matching: find.text('Fee Collection'))));
           await tester.pump(const Duration(seconds: 1));
           await _shot(tester, 'types_${tag}_hover');
           await mouse.moveTo(Offset.zero);
         }
         // A type still to come says so.
-        await tester.tap(find.descendant(of: find.byType(NewAccountPage), matching: find.text('Rent and Tenants')));
+        await tester.tap(find.descendant(of: find.byType(NewAccountPage), matching: find.text('Fee Collection')));
         await _shot(tester, 'types_${tag}_soon');
         await tester.tap(find.text('Expense Tracker'));
         await _shot(tester, 'types_${tag}_name');
@@ -737,7 +807,7 @@ void main() {
         await tester.tap(find.text('Create'));
         await _shot(tester, 'types_${tag}_created');
 
-        final trip = l.accounts.firstWhere((a) => a.name == 'Flats on Mall Road');
+        final trip = l.accounts.firstWhere((a) => a.name == 'City Academy');
         await tester.runAsync(() => l.selectAccount(trip));
         await _shot(tester, 'types_${tag}_notice');
         final stall = l.accounts.firstWhere((a) => a.name == 'Market stall');
@@ -1123,6 +1193,75 @@ void main() {
           await l.selectAccount(await l.createAccount('Office bills', type: AccountType.bills));
         });
         await _shot(tester, 'bills_${tag}_empty');
+        debugDisableShadows = true;
+      }, skip: _out.isEmpty);
+    }
+  }
+
+  // Rent and Tenants: this month per unit with the totals, a unit with its
+  // tenant, the month grid, the payments and what it earned, Collect rent
+  // with the months it pays, the receipt, Add tenant, an empty unit with the
+  // tenant who left owing, and a new account.
+  for (final dark in [false, true]) {
+    for (final entry in sizes.entries) {
+      final tag = '${entry.key}_${dark ? 'dark' : 'light'}';
+      final phone = entry.key == 'phone';
+      testWidgets('rent $tag', (tester) async {
+        await _loadFonts();
+        debugDisableShadows = false;
+        tester.view.physicalSize = entry.value;
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        final (s, l) = (await tester.runAsync(() => _seed(dark: dark, rent: true)))!;
+        await tester.pumpWidget(_app(s, l));
+        await _shot(tester, 'rent_${tag}_home');
+
+        await tester.tap(find.text('Shop 3').first);
+        await _shot(tester, 'rent_${tag}_unit');
+        final pane = find.descendant(of: find.byType(UnitPane), matching: find.byType(Scrollable)).first;
+        await tester.drag(pane, const Offset(0, -500));
+        await _shot(tester, 'rent_${tag}_unit_more');
+        await tester.drag(pane, const Offset(0, -900));
+        await _shot(tester, 'rent_${tag}_unit_end');
+        await tester.drag(pane, const Offset(0, 3000));
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.descendant(of: find.byType(TenancyCard), matching: find.widgetWithText(DebtButton, 'Collect rent')));
+        await _shot(tester, 'rent_${tag}_collect');
+        await tester.enterText(find.descendant(of: find.byType(CollectFormPage), matching: find.byType(TextField)).first, '30000');
+        await _shot(tester, 'rent_${tag}_collect_more');
+        await tester.tap(find.descendant(of: find.byType(CollectFormPage), matching: find.byType(DebtButton)));
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
+        await _shot(tester, 'rent_${tag}_receipt');
+        // Above the sheet, clear of the menu beside it on a desktop.
+        await tester.tapAt(Offset(entry.value.width - 200, 60));
+        await tester.pumpAndSettle();
+        await _shot(tester, 'rent_${tag}_collected');
+        if (phone) {
+          await tester.pageBack();
+          await tester.pumpAndSettle();
+        }
+
+        await tester.tap(find.text('Upper portion').first);
+        await _shot(tester, 'rent_${tag}_empty_unit');
+        if (phone) {
+          await tester.pageBack();
+          await tester.pumpAndSettle();
+        }
+
+        await tester.tap(find.widgetWithText(DebtButton, 'Add tenant').last);
+        await tester.pumpAndSettle();
+        await tester.enterText(find.widgetWithText(TextField, 'Name'), 'Kamran Shah');
+        await tester.enterText(find.widgetWithText(TextField, 'Monthly rent'), '15000');
+        await tester.pumpAndSettle();
+        await _shot(tester, 'rent_${tag}_add_tenant');
+        Navigator.of(tester.element(find.byType(TenantFormPage))).pop();
+        await tester.pumpAndSettle();
+
+        await tester.runAsync(() async {
+          await l.selectAccount(await l.createAccount('Shops for rent', type: AccountType.rent));
+        });
+        await _shot(tester, 'rent_${tag}_empty');
         debugDisableShadows = true;
       }, skip: _out.isEmpty);
     }

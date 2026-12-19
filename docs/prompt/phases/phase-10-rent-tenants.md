@@ -51,11 +51,11 @@ All new: `rent_units`, `rent_tenancies` (unit, person, rent, due day, advance, s
 
 ### Acceptance criteria
 
-- [ ] A tenant who started 3 months ago and paid twice shows one month of arrears.
-- [ ] A payment larger than one month covers the oldest unpaid month first, then the next.
-- [ ] A rent raised from next month leaves this month and earlier at the old amount.
-- [ ] A tenant who leaves stops owing from the month after; their history stays.
-- [ ] The receipt PDF shows the tenant, unit, month, amount and what is still outstanding.
-- [ ] Rent unpaid after the due day shows Overdue by N days and I am reminded.
-- [ ] Tests cover dues by month, part payments, arrears, rent changes and a tenant leaving.
-- [ ] Existing accounts and the Expense Tracker are unchanged (rule 1).
+- [x] A tenant who started 3 months ago and paid twice shows one month of arrears.
+- [x] A payment larger than one month covers the oldest unpaid month first, then the next.
+- [x] A rent raised from next month leaves this month and earlier at the old amount.
+- [x] A tenant who leaves stops owing from the month after; their history stays.
+- [x] The receipt PDF shows the tenant, unit, month, amount and what is still outstanding.
+- [x] Rent unpaid after the due day shows Overdue by N days and I am reminded.
+- [x] Tests cover dues by month, part payments, arrears, rent changes and a tenant leaving.
+- [x] Existing accounts and the Expense Tracker are unchanged (rule 1).

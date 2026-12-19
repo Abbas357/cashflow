@@ -123,6 +123,7 @@ class LedgerRepository {
         ...AppDatabase.committeeTables,
         ...AppDatabase.billsTables,
         ...AppDatabase.groupTables,
+        ...AppDatabase.rentTables,
       ]) {
         await txn.update(
           t,
@@ -676,6 +677,7 @@ class LedgerRepository {
     ...AppDatabase.committeeTables,
     ...AppDatabase.billsTables,
     ...AppDatabase.groupTables,
+    ...AppDatabase.rentTables,
   ];
 
   /// Every row of every table, including soft-deleted ones.

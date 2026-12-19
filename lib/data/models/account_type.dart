@@ -71,6 +71,7 @@ enum AccountType {
     'Properties rented out, month by month',
     AccountSection.business,
     Color(0xFF4338CA),
+    ready: true,
   ),
   fees(
     'Fee Collection',

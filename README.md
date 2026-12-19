@@ -64,7 +64,7 @@ Run these from this folder, in any terminal.
 * **Accounts**: switch, search, add, rename, reorder and delete. Adding one
   starts from a grid of account types under Personal and Business, each with
   its own icon. Expense Tracker (the cash book), Debt Tracker, Shop,
-  Savings Goal, Committee, Bills and Subscriptions and Group Expenses are ready; the other four show "Soon" and come in later updates. An account made by a
+  Savings Goal, Committee, Bills and Subscriptions, Group Expenses and Rent and Tenants are ready; the other three show "Soon" and come in later updates. An account made by a
   newer version of the app opens to a notice asking for an update, and its
   data is left as it is.
 * **Debt Tracker**: money given and taken, person by person. Give, Take and
@@ -139,6 +139,21 @@ Run these from this folder, in any terminal.
   the right on a computer. Shared with the group as editors, each person
   picks which one they are and sees their own side. Send a summary or a
   reminder by WhatsApp, text message, email or copy.
+* **Rent and Tenants**: houses, flats and shops rented out, month by month.
+  Each unit has a name, an address and a tenant (name, phone, monthly rent,
+  due day, advance or security, the day they moved in), or is empty. The main
+  screen shows this month for each unit (Paid, Part paid, Not paid, Overdue by
+  N days) with filters, and expected this month, collected, outstanding and
+  arrears at the bottom. Collect rent starts from what is owed and shows the
+  months a payment covers: it always pays the oldest unpaid month first, and a
+  part payment leaves the rest outstanding. Each payment has a receipt (tenant,
+  unit, months, amount, still outstanding) to print, save as a PDF or send. A
+  month-by-month grid per tenant; a rent raised from a chosen month leaves the
+  months before at the old amount; Tenant leaving closes the tenancy with the
+  advance returned or kept, keeps the history and frees the unit. Costs on a
+  unit, and what it earned in a year. Reminders three days before the due day,
+  on the day and while overdue, and Send a reminder to the tenant. Units on
+  the left and the chosen tenant beside them on a computer.
 * **Transfers** between cash book accounts as a linked pair.
 * **Reports**: Insights (monthly in/out chart, balance trend, where the money
   went, spending by weekday, largest expenses), Account summary, Transactions
@@ -311,7 +326,7 @@ flutter test test/screenshots_test.dart --dart-define=SHOTS=build/shots
 
 renders the main screen, Notes, the logo, account types, the Debt Tracker
 (`debts_*`), the Shop (`shop_*`), the Savings Goal (`savings_*`), the Committee (`committee_*`), Bills and
-Subscriptions (`bills_*`), Group Expenses (`group_*`) and the welcome popup (phone and desktop, light and dark) and
+Subscriptions (`bills_*`), Group Expenses (`group_*`), Rent and Tenants (`rent_*`) and the welcome popup (phone and desktop, light and dark) and
 Insights to PNG. Pass `--dart-define=FONTS=<flutter>/bin/cache/artifacts/material_fonts`
 on Linux.
 

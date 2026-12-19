@@ -3,6 +3,69 @@
 One short section per finished phase: what later phases can rely on, and what was left open. It
 records only what still stands; the full story is in `git log`. Phase status is in `Prompt.md`.
 
+## Phase 10: Rent and Tenants (2026-12-19)
+
+Database version 10: new tables `rent_units`, `rent_tenancies`, `rent_changes`, `rent_payments`
+and `rent_costs` (device and cloud, `AppDatabase.rentTables`). Cloud migration
+`supabase/migrations/0016_rent.sql`. The Rent and Tenants type is `ready`. Nothing is written
+outside its own tables and `people`.
+
+- **Monthly dues, generic** (`lib/state/dues.dart`, for Fee Collection and Staff and Salary
+  too): `DuePlan` (start, end, due day, amount, `changes` as (from month, amount); the first
+  month is owed in full and, when it starts after the due day, is due on the start day; 31 is
+  the last day of a shorter month). `MonthlyDues.of(plan, payments, now)` gives each month's
+  due, paid and left, paying the oldest unpaid month first, in whole cents; money beyond the
+  end is `extra`. It gives `covers` (the months each payment paid), `thisMonth`, `current`,
+  `arrears`, `owed`, `unpaid`, `lateDays`, `next`, `paidUpTo`, `status` (`DueStatus`) and
+  `statusLabel`. Payments name no month, so devices offline add up the same. `MonthMark` per
+  month for grids; `monthOf`, `monthAfter`, `monthSpan`, `dayInMonth` and `monthsText`
+  ("January to April 2027").
+- **Receipt, generic** (`lib/services/receipt_pdf.dart`): `MoneyReceipt` (title, number, date,
+  issuer and lines, payer and phone, what it is for, lines, amount, still outstanding, paid up
+  to, note; `text` for sending) and `ReceiptPdf.build` (one A5 page). `ReceiptCard` in
+  `lib/ui/rent/rent_receipt.dart` draws it on screen.
+- **Month grid, generic** (`lib/ui/dues/month_grid.dart`): `MonthGrid(dues)`, a year to a row,
+  newest first, part paid filled in part, late in red, this month outlined, a tooltip per month.
+- **Models** (`lib/data/models/rent.dart`): `RentUnit`, `Tenancy` (unit, person, rent, due day,
+  advance, start, end, `advanceBack` returned or kept), `RentChange` (from the 1st of a month),
+  `RentPayment`, `RentCost`. `RentRepository`: units, `addTenancy` (a new unit and a new person
+  in one transaction), `leave` (with advance used for rent written as a payment), `stay`,
+  `changeRent` (one change per month), `collect`, costs, deletes that take their rows along.
+- **Rent logic** (`lib/state/rent.dart`): `TenancyState` (dues, rent now, next change,
+  `toCollect`, `after(payment)` for a receipt as of that day), `UnitState` (tenant, tenants
+  before, what it earned in a year), `RentBook.of` (expected, collected by payment date,
+  outstanding this month, arrears, payers most overdue first). `rentReceipt`, `receiptNumber`,
+  `rentReminderText`, `rentAskText` and the `rentDue` reminder source (3 days before).
+  `RentController` wraps the repository.
+- **Screens** (`lib/ui/rent/`): `RentHome` (this month's card with filters and the unit list;
+  from 900 px units on the left and the chosen unit beside them; Collect rent and Add tenant
+  with Expected, Collected, Outstanding and Arrears at the bottom; Ctrl+I and Ctrl+T),
+  `UnitPane` and `TenancyCard`, `openCollectForm` (the months a payment covers as you type,
+  then the receipt), `showRentReceipt`, `openTenantForm`, `openUnitForm`, `openChangeRent`,
+  `openLeave` and `openCostForm`.
+- Reused: `PersonNameField`, `ContactPicker`, `showSendReminder`, `showCalculator`,
+  `DebtButton`, `NoteField`, `openAdaptive`, `ReportActions.previewPdf`, `moneyStyle`.
+- Cloud: members read; owners and editors insert and update. A tenancy names a unit and a
+  person of its account, a cost a unit, a change or payment a tenancy
+  (`rent_unit_in_account`, `rent_tenancy_in_account`). `CloudSync` adopts `created_by` on
+  payments and costs after sign in.
+- Tests: `test/rent_test.dart` (three months with two paid is one month of arrears, statuses,
+  the first month and the 31st, oldest month first, cents and money ahead, a rent raise, a
+  tenant leaving and a new one in the unit, the account totals, the receipt and its PDF, the
+  reminder texts, a tenancy on the device with the reminder, upgrade from version 9 and old
+  backups, sync waiting for 0016). `test/screenshots_test.dart` renders Rent and Tenants
+  (`rent_*`); the `types_*` scenes now use Fee Collection for "Soon". The older upgrade tests
+  drop the rent tables too.
+- Open: seen only as pictures from a cloud session, not in a browser or on a phone; printing,
+  the PDF share sheet, the contact picker and sending on WhatsApp are not tried on a real
+  device. Migration 0016 is not run: until then rent waits on the device. No Cash In line is
+  written to a cash book when rent is collected. The reminder comes 3 days before, with no
+  setting. In the screenshot pictures the labels inside buttons and chips are drawn as boxes
+  (a test font matter). The `frontend-design` skill was not available in the cloud session, so
+  the screens follow the existing ones. The privacy policy now lists tenants and units; the
+  Play data safety form needs no new data type (names and phone numbers of other people were
+  already declared), but check it.
+
 ## Phase 9: Group Expenses (2026-12-19)
 
 Database version 9: new tables `group_members`, `group_expenses`, `group_expense_payers`,
@@ -49,8 +112,7 @@ Cloud migration `supabase/migrations/0015_group_expenses.sql`. The Group Expense
   people minus one, also above 16 people, recording them settles everyone, stale `rev` parts
   ignored, my side, the summary and reminder text, set up, leave, remove, link, upgrade from
   version 8 and old backups, sync waiting for 0015). `test/screenshots_test.dart` renders
-  Group Expenses (`group_*`); the `types_*` scenes now use Rent and Tenants for "Soon". The
-  older upgrade tests drop the group tables too.
+  Group Expenses (`group_*`). The older upgrade tests drop the group tables too.
 - Open: seen only as pictures from a cloud session, not in a browser or on a phone; the
   contact picker, bill photos and sending a summary are not tried on a real device. Migration
   0015 is not run: until then the group waits on the device. A bill photo stays on the device

@@ -8,6 +8,7 @@ export 'committee.dart';
 export 'debt.dart';
 export 'group.dart';
 export 'person.dart';
+export 'rent.dart';
 export 'savings.dart';
 export 'shop.dart';
 

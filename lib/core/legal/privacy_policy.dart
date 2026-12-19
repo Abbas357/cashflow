@@ -46,8 +46,9 @@ const privacySections = <PolicySection>[
       "A Shop's products, stock, sales and till counts, and the customers and suppliers you record in it with the phone number you enter for them, until you sign in.",
       "A Committee's members, with the phone number and email you enter for them, and their payments, draws and payouts, until you sign in.",
       "The people in a Group Expenses account, with the phone number and email you enter for them, and the expenses, splits and payments between them, until you sign in.",
+      'The units in a Rent and Tenants account with their address, the tenants with the phone number you enter for them, the rent, advance and dates of each tenancy, the rent collected and the costs, until you sign in.',
       'Receipt photos you attach, bill photos on a group expense, and product photos you add to a Shop. They are not uploaded, even when you are signed in.',
-      'Your address and phone number, which are printed on the reports you create, and a Shop\'s address and phone, printed on its receipts.',
+      'Your address and phone number, which are printed on the reports and rent receipts you create, and a Shop\'s address and phone, printed on its receipts.',
       'Your name, which is also printed on reports. If you sign in, it is stored with the changes you make, as described below.',
       'Your settings, such as currency and theme.',
     ],
@@ -81,6 +82,7 @@ const privacySections = <PolicySection>[
       "A Shop's products, stock, sales, receipts and till counts, and its customers and suppliers (their name, and the phone number if you enter it) with what they owe or are owed.",
       "A Committee's members (their name, and the phone number and email if you enter them), what each paid in every round, the draws of who takes the pot and the payouts.",
       'The people in a Group Expenses account (their name, and the phone number and email if you enter them), each expense with who paid it and how it was split, and the payments between them. Which person in the group is you is stored with your account ID.',
+      "A Rent and Tenants account's units and their address, its tenants (their name, and the phone number if you enter it), each tenancy's rent, due day, advance and dates, the rent collected and each unit's costs.",
     ],
   ),
   PolicySection(
@@ -96,8 +98,9 @@ const privacySections = <PolicySection>[
     'Other people you record',
     intro:
         'A Debt Tracker keeps the people you lend money to or borrow it from, a Shop the customers and '
-        'suppliers you record, a Committee its members, and a Group Expenses account the people who share '
-        'the costs. Only add people who would expect you to keep such a record.',
+        'suppliers you record, a Committee its members, a Group Expenses account the people who share '
+        'the costs, and a Rent and Tenants account your tenants. Only add people who would expect you to keep '
+        'such a record.',
     bullets: [
       'You choose what to enter: a name, and if you wish a phone number and an email address.',
       "Picking someone from your contacts uses your phone's own contact picker. It hands Cash Flow only the one person you tap, so the app cannot read the rest of your contacts and asks for no permission to.",
@@ -107,6 +110,7 @@ const privacySections = <PolicySection>[
       'If someone recorded a debt with your email and you would rather not be told, ask them to remove your email or contact us.',
       "A Shop's customers and suppliers are never notified by Cash Flow. A receipt or reminder you send them goes from your own WhatsApp, text messages or email app.",
       'The people in a group are never notified by Cash Flow either. A summary or reminder you send them goes from your own WhatsApp, text messages or email app.',
+      'Tenants are never notified by Cash Flow either. A rent receipt or reminder you send them goes from your own WhatsApp, text messages or email app.',
     ],
   ),
   PolicySection(

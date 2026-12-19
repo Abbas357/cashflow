@@ -19,10 +19,11 @@ import 'db_factory_io.dart' if (dart.library.js_interop) 'db_factory_web.dart';
 /// Version 3 adds `account_types`, version 4 `people` and `debt_entries`,
 /// version 5 the Shop's tables, version 6 the Savings Goal's, version 7
 /// the Committee's, version 8 Bills and Subscriptions', version 9 Group
-/// Expenses'. Later versions only ever add tables.
+/// Expenses', version 10 Rent and Tenants'. Later versions only ever add
+/// tables.
 class AppDatabase {
   static const fileName = 'cash_flow.db';
-  static const version = 9;
+  static const version = 10;
 
   /// The tables every cloud project has (migrations 0001 to 0008).
   static const baseTables = ['accounts', 'account_members', 'entries', 'entry_changes'];
@@ -39,6 +40,7 @@ class AppDatabase {
     ...committeeTables,
     ...billsTables,
     ...groupTables,
+    ...rentTables,
   ];
 
   /// Parents first, as [syncedTables] needs.
@@ -78,6 +80,9 @@ class AppDatabase {
     'group_settlements',
   ];
 
+  /// Parents first, as [syncedTables] needs.
+  static const rentTables = ['rent_units', 'rent_tenancies', 'rent_changes', 'rent_payments', 'rent_costs'];
+
   static Future<Database> open() async {
     final (factory, path) = await openFactory(fileName);
     return openWith(factory, path);
@@ -99,6 +104,7 @@ class AppDatabase {
           await _createCommittee(db);
           await _createBills(db);
           await _createGroup(db);
+          await _createRent(db);
         },
         onUpgrade: (db, from, _) async {
           if (from < 2) {
@@ -118,6 +124,7 @@ class AppDatabase {
           if (from < 7) await _createCommittee(db);
           if (from < 8) await _createBills(db);
           if (from < 9) await _createGroup(db);
+          if (from < 10) await _createRent(db);
         },
       ),
     );
@@ -484,6 +491,41 @@ class AppDatabase {
     }
     batch.execute('CREATE INDEX idx_group_expense_payers_expense ON group_expense_payers(expense_id)');
     batch.execute('CREATE INDEX idx_group_expense_shares_expense ON group_expense_shares(expense_id)');
+    await batch.commit(noResult: true);
+  }
+
+  /// Rent and Tenants. A tenancy is one tenant (a row of `people`) in one
+  /// unit, from `start_on` to `end_on` (the day they left; they owe the
+  /// whole of that month). What each month is due is worked out from
+  /// `rent` and `rent_changes` (a new amount from `from_month`, the first
+  /// day of a month), and payments are never tied to a month: they pay off
+  /// the oldest month first, so two devices collecting offline both count.
+  /// `advance_back` is '' while the advance is held, then 'returned' or
+  /// 'kept', with no check, so a word added later still syncs.
+  static Future<void> _createRent(Database db) async {
+    const account = 'account_id TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE';
+    const stamps = 'created_at TEXT NOT NULL, updated_at TEXT NOT NULL, deleted_at TEXT';
+    const tables = {
+      'rent_units': "name TEXT NOT NULL, address TEXT NOT NULL DEFAULT '', sort_order INTEGER NOT NULL DEFAULT 0",
+      'rent_tenancies':
+          'unit_id TEXT NOT NULL, person_id TEXT NOT NULL, rent REAL NOT NULL CHECK (rent >= 0), '
+          'due_day INTEGER NOT NULL DEFAULT 1, advance REAL NOT NULL DEFAULT 0 CHECK (advance >= 0), '
+          "start_on TEXT NOT NULL, end_on TEXT, advance_back TEXT NOT NULL DEFAULT '', note TEXT NOT NULL DEFAULT ''",
+      'rent_changes': 'tenancy_id TEXT NOT NULL, amount REAL NOT NULL CHECK (amount >= 0), from_month TEXT NOT NULL',
+      'rent_payments':
+          'tenancy_id TEXT NOT NULL, amount REAL NOT NULL CHECK (amount > 0), occurred_at TEXT NOT NULL, '
+          "note TEXT NOT NULL DEFAULT '', created_by TEXT NOT NULL",
+      'rent_costs':
+          'unit_id TEXT NOT NULL, what TEXT NOT NULL, amount REAL NOT NULL CHECK (amount > 0), '
+          'occurred_at TEXT NOT NULL, created_by TEXT NOT NULL',
+    };
+    final batch = db.batch();
+    for (final t in rentTables) {
+      batch.execute('CREATE TABLE $t (id TEXT PRIMARY KEY, $account, ${tables[t]}, $stamps)');
+      batch.execute('CREATE INDEX idx_${t}_account ON $t(account_id)');
+      _outboxTriggers(batch, t);
+    }
+    batch.execute('CREATE INDEX idx_rent_payments_tenancy ON rent_payments(tenancy_id, occurred_at)');
     await batch.commit(noResult: true);
   }
 }

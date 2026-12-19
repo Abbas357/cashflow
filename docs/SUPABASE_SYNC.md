@@ -161,6 +161,23 @@ nothing is ever hard-deleted. A bill photo is a file on the device that took
 it and is not uploaded. Until 0015 is run, the group stays on the device and
 waits to upload, without an error.
 
+**Rent and Tenants** (`rent_units`, `rent_tenancies`, `rent_changes`,
+`rent_payments`, `rent_costs`, migration 0016). A unit has a name and an
+address. A tenancy puts a person (a `people` row) in a unit with the monthly
+rent, the due day (31 is the last day of a shorter month), the advance held,
+the day they moved in (`start_on`) and the day they left (`end_on`), with
+the advance returned or kept (`advance_back`). A rent change is the new
+amount from a month (`from_month`, always the 1st); earlier months keep the
+old amount. A payment names its tenancy, the amount, the day and who
+recorded it (`created_by`), but not the months it pays: those are worked out
+on each device, oldest unpaid month first, so payments recorded offline on
+two devices add up the same everywhere. Nothing owed is ever stored. A cost
+names a unit. A tenancy names a unit and a person of its own account
+(`rent_unit_in_account`, `person_in_account`); a change or payment names a
+tenancy of its account (`rent_tenancy_in_account`). Members read; owners and
+editors write; nothing is ever hard-deleted. Until 0016 is run, rent stays
+on the device and waits to upload, without an error.
+
 Two people editing the same entry offline: the last upload wins, and both
 edits stay in the entry's history with their before and after values.
 
@@ -171,7 +188,7 @@ Steps 1, 2 and 6 are done: the project is **cashflow**
 the app points at it. `0009_account_types.sql` (Phase 3) and
 `0010_debt_tracker.sql` (Phase 4), `0011_shop.sql` (Phase 5),
 `0012_savings_goal.sql` (Phase 6), `0013_committee.sql` (Phase 7),
-`0014_bills.sql` (Phase 8) and `0015_group_expenses.sql` (Phase 9) are still to be run, and the
+`0014_bills.sql` (Phase 8), `0015_group_expenses.sql` (Phase 9) and `0016_rent.sql` (Phase 10) are still to be run, and the
 `notify-debts` function is still to be deployed.
 
 1. **Create a Supabase project** at https://supabase.com (free tier is fine).
@@ -181,7 +198,8 @@ the app points at it. `0009_account_types.sql` (Phase 3) and
    `0006_delete_account.sql`, `0007_installs.sql`,
    `0008_delete_install.sql`, `0009_account_types.sql`,
    `0010_debt_tracker.sql`, `0011_shop.sql`, `0012_savings_goal.sql`,
-   `0013_committee.sql`, `0014_bills.sql`, `0015_group_expenses.sql`. Deploy `supabase/functions/notify-changes` and
+   `0013_committee.sql`, `0014_bills.sql`, `0015_group_expenses.sql`,
+   `0016_rent.sql`. Deploy `supabase/functions/notify-changes` and
    `supabase/functions/notify-debts` (both with JWT verification off: they
    check the caller themselves). Both use the `FIREBASE_SERVICE_ACCOUNT`
    secret; without it they send nothing and nothing fails.
