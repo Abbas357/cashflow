@@ -403,7 +403,14 @@ class CloudSync extends ChangeNotifier with WidgetsBindingObserver {
       await txn.rawUpdate('UPDATE entries SET updated_by = ? WHERE updated_by = ?', [u.id, old]);
       await txn.rawUpdate('UPDATE entry_changes SET changed_by = ? WHERE changed_by = ?', [u.id, old]);
       await txn.rawUpdate('UPDATE account_members SET user_id = ? WHERE user_id = ?', [u.id, old]);
-      for (final t in ['shop_purchases', 'shop_sales', 'shop_stock_moves', 'shop_payments', 'shop_shifts']) {
+      for (final t in [
+        'shop_purchases',
+        'shop_sales',
+        'shop_stock_moves',
+        'shop_payments',
+        'shop_shifts',
+        'savings_entries',
+      ]) {
         await txn.rawUpdate('UPDATE $t SET created_by = ? WHERE created_by = ?', [u.id, old]);
       }
       await _setMeta(txn, 'fresh', '1');

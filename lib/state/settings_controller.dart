@@ -143,7 +143,8 @@ class SettingsController extends ChangeNotifier {
 
   static const _kRemindMe = 'due_reminders';
 
-  /// Whether to remind me of money coming due and overdue (Reminders).
+  /// Whether to remind me of money coming due and overdue, and to save
+  /// (Reminders), and to tell me when a goal passes a milestone.
   bool get remindMe => _prefs.getBool(_kRemindMe) ?? true;
   Future<void> setRemindMe(bool v) => _set(_prefs.setBool(_kRemindMe, v));
 
@@ -160,6 +161,17 @@ class SettingsController extends ChangeNotifier {
   /// shows once a day. Not a preference, so it does not notify listeners.
   Set<String> get remindersSaid => {...?_prefs.getStringList(_kRemindersSaid)};
   Future<void> setRemindersSaid(Set<String> v) => _prefs.setStringList(_kRemindersSaid, v.toList());
+
+  static const _kGoalMarks = 'goal_marks';
+
+  /// The highest of 25, 50, 75 and 100 percent already told for each
+  /// savings goal, by goal id. Not a preference, so it does not notify.
+  Map<String, int> get goalMarks => {
+    for (final s in _prefs.getStringList(_kGoalMarks) ?? const <String>[])
+      if (s.split(':') case [final id, final mark]) id: int.tryParse(mark) ?? 0,
+  };
+  Future<void> setGoalMarks(Map<String, int> v) =>
+      _prefs.setStringList(_kGoalMarks, [for (final MapEntry(:key, :value) in v.entries) '$key:$value']);
 
   static const _kUnread = 'unread_changes';
 

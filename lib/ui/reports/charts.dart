@@ -2,8 +2,10 @@ import 'dart:math' as math;
 
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
 import '../../core/theme/app_theme.dart';
+import '../../core/utils/days.dart';
 import '../../core/utils/formatters.dart';
 import '../../state/analytics.dart';
 
@@ -54,6 +56,7 @@ FlTitlesData _titles(
   BuildContext context, {
   required Widget Function(double, TitleMeta) bottom,
   required double interval,
+  double? bottomInterval,
 }) {
   final style = Theme.of(context).textTheme.labelSmall;
   return FlTitlesData(
@@ -76,6 +79,7 @@ FlTitlesData _titles(
       sideTitles: SideTitles(
         showTitles: true,
         reservedSize: 28,
+        interval: bottomInterval,
         getTitlesWidget: bottom,
       ),
     ),
@@ -371,6 +375,139 @@ class RankBar extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// A savings goal's balance over time: saved so far as a step line, the
+/// pace that reaches the target on its day, and the target itself.
+class GoalChart extends StatelessWidget {
+  /// Saved by the end of each day with a line, oldest first.
+  final List<(DateTime, double)> balance;
+  final DateTime start;
+
+  /// Where the pace line starts from nothing.
+  final DateTime paceFrom;
+  final double target;
+  final DateTime? targetOn;
+  final Color color;
+  final double height;
+
+  const GoalChart({
+    super.key,
+    required this.balance,
+    required this.start,
+    required this.paceFrom,
+    required this.target,
+    required this.targetOn,
+    required this.color,
+    this.height = 200,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.cash;
+    final style = Theme.of(context).textTheme.labelSmall;
+    final today = dayOf(DateTime.now());
+    double x(DateTime d) => daysBetween(start, d).toDouble();
+
+    final spots = <FlSpot>[
+      if (balance.isEmpty || x(balance.first.$1) > 0) const FlSpot(0, 0),
+      for (final (day, saved) in balance) FlSpot(x(day), saved),
+    ];
+    if (x(today) > spots.last.x) spots.add(FlSpot(x(today), spots.last.y));
+    final due = targetOn == null ? null : x(targetOn!);
+    final maxX = math.max(1.0, math.max(spots.last.x, due ?? 0));
+    final hi = spots.fold<double>(target, (m, s) => math.max(m, s.y));
+    final lo = spots.fold<double>(0, (m, s) => math.min(m, s.y));
+    final interval = _niceStep(hi - lo);
+    final maxY = _snap(hi * 1.05, interval);
+    final minY = lo >= 0 ? 0.0 : _snap(lo, interval);
+    final dates = maxX > 300 ? DateFormat('MMM yy') : DateFormat('d MMM');
+    final pace = color.withValues(alpha: 0.45);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Wrap(
+          spacing: 16,
+          children: [
+            LegendDot(color: color, label: 'Saved'),
+            if (due != null) LegendDot(color: pace, label: 'Pace to the date'),
+            LegendDot(color: c.muted, label: 'Target'),
+          ],
+        ),
+        const SizedBox(height: 14),
+        SizedBox(
+          height: height,
+          child: LineChart(
+            LineChartData(
+              minX: 0,
+              maxX: maxX,
+              minY: minY,
+              maxY: maxY,
+              gridData: _grid(context, interval),
+              borderData: FlBorderData(show: true, border: Border(bottom: BorderSide(color: c.hairline))),
+              titlesData: _titles(
+                context,
+                interval: interval,
+                bottomInterval: maxX / 3,
+                bottom: (v, meta) {
+                  if (v < 0 || v > maxX) return const SizedBox.shrink();
+                  return SideTitleWidget(
+                    meta: meta,
+                    space: 6,
+                    fitInside: SideTitleFitInsideData.fromTitleMeta(meta, distanceFromEdge: 0),
+                    child: Text(dates.format(dayAfter(start, v.round())), style: style),
+                  );
+                },
+              ),
+              extraLinesData: ExtraLinesData(
+                horizontalLines: [HorizontalLine(y: target, color: c.muted, strokeWidth: 1.5, dashArray: [6, 4])],
+              ),
+              lineTouchData: LineTouchData(
+                touchTooltipData: LineTouchTooltipData(
+                  getTooltipColor: (_) => _tooltipBg(context),
+                  tooltipBorderRadius: BorderRadius.circular(8),
+                  getTooltipItems: (spots) => [
+                    for (final s in spots)
+                      s.barIndex != 0
+                          ? null
+                          : LineTooltipItem(
+                              '${Fmt.dayShort(dayAfter(start, s.x.round()))}\n',
+                              const TextStyle(color: Colors.white70, fontSize: 11),
+                              children: [
+                                TextSpan(
+                                  text: Fmt.money(s.y),
+                                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 13),
+                                ),
+                              ],
+                            ),
+                  ],
+                ),
+              ),
+              lineBarsData: [
+                LineChartBarData(
+                  spots: spots,
+                  isStepLineChart: true,
+                  color: color,
+                  barWidth: 2.5,
+                  dotData: const FlDotData(show: false),
+                  belowBarData: BarAreaData(show: true, color: color.withValues(alpha: 0.12)),
+                ),
+                if (due != null)
+                  LineChartBarData(
+                    spots: [FlSpot(x(paceFrom), 0), FlSpot(due, target)],
+                    color: pace,
+                    barWidth: 1.5,
+                    dashArray: [6, 4],
+                    dotData: const FlDotData(show: false),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

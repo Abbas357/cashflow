@@ -191,9 +191,9 @@ class SettingsPage extends StatelessWidget {
                 if (Notifier.supported)
                   SwitchListTile(
                     secondary: const Icon(Icons.alarm_outlined),
-                    title: const Text('Due date reminders'),
+                    title: const Text('Reminders'),
                     subtitle: const Text(
-                      'The day before money is due, on the day, and while it is overdue',
+                      'When money is due, and for savings goals',
                     ),
                     value: s.remindMe,
                     onChanged: (v) async {

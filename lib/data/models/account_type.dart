@@ -34,6 +34,7 @@ enum AccountType {
     'Saving towards a target amount by a date',
     AccountSection.personal,
     Color(0xFF0369A1),
+    ready: true,
   ),
   committee(
     'Committee',

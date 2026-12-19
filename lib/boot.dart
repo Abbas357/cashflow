@@ -16,12 +16,14 @@ import 'data/db/app_database.dart';
 import 'data/repositories/ledger_repository.dart';
 import 'services/ads/ads.dart';
 import 'services/cloud_sync.dart';
+import 'services/goal_notices.dart';
 import 'services/install_report.dart';
 import 'services/notifier.dart';
 import 'services/push.dart';
 import 'services/reminders.dart';
 import 'state/debts.dart';
 import 'state/ledger_controller.dart';
+import 'state/savings.dart';
 import 'state/settings_controller.dart';
 import 'state/shop.dart';
 import 'ui/navigation/app_menu.dart';
@@ -153,7 +155,8 @@ class _BootAppState extends State<BootApp> {
       if (widget.cloud) unawaited(cloud.start());
       if (widget.cloud && CloudConfig.enabled) InstallReport(settings).start();
       // Each account type with due dates hands its own source to the reminders.
-      if (widget.cloud) Reminders(ledger, settings, const [debtsDue, shopDue]).start();
+      if (widget.cloud) Reminders(ledger, settings, const [debtsDue, shopDue, savingsDue]).start();
+      if (widget.cloud) GoalNotices(ledger, settings).start();
       // In the background: asks for ad consent where the law needs it, then
       // lets the home screen's banner load. Android only.
       if (widget.cloud) unawaited(Ads.start());

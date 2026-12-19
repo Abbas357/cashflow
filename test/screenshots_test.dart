@@ -11,20 +11,26 @@ import 'package:cash_flow/core/theme/app_theme.dart';
 import 'package:cash_flow/data/db/app_database.dart';
 import 'package:cash_flow/data/models/models.dart';
 import 'package:cash_flow/data/repositories/ledger_repository.dart';
+import 'package:cash_flow/data/repositories/savings_repository.dart';
 import 'package:cash_flow/data/repositories/shop_repository.dart';
 import 'package:cash_flow/services/cloud_sync.dart';
 import 'package:cash_flow/state/ledger_controller.dart';
+import 'package:cash_flow/state/savings.dart';
 import 'package:cash_flow/state/settings_controller.dart';
 import 'package:cash_flow/state/shop.dart';
 import 'package:cash_flow/ui/accounts/accounts_page.dart';
 import 'package:cash_flow/ui/accounts/new_account_page.dart';
 import 'package:cash_flow/ui/accounts/type_icon.dart';
 import 'package:cash_flow/ui/debt/debt_form.dart';
+import 'package:cash_flow/ui/debt/debt_widgets.dart';
 import 'package:cash_flow/ui/debt/person_pane.dart';
 import 'package:cash_flow/ui/help/help_page.dart';
 import 'package:cash_flow/ui/home/widgets/account_switcher.dart';
 import 'package:cash_flow/ui/navigation/app_menu.dart';
 import 'package:cash_flow/ui/reports/insights_page.dart';
+import 'package:cash_flow/ui/savings/goal_form.dart';
+import 'package:cash_flow/ui/savings/goal_pane.dart';
+import 'package:cash_flow/ui/savings/savings_form.dart';
 import 'package:cash_flow/ui/shop/sell_view.dart';
 import 'package:cash_flow/ui/shop/shop_widgets.dart';
 import 'package:flutter/gestures.dart';
@@ -72,7 +78,8 @@ class _Cloud extends CloudSync {
 /// newer app knows. [fresh] is someone opening the app for the first time.
 /// [debts] opens on a Debt Tracker with people in it, shared with you to
 /// view only when [viewer]. [shop] opens on a Shop with stock, sales and
-/// credit.
+/// credit. [savings] opens on a Savings Goal shared with Sara, with goals on
+/// track, behind, with no date, reached and finished.
 Future<(SettingsController, LedgerController)> _seed({
   bool dark = false,
   bool typed = false,
@@ -80,6 +87,7 @@ Future<(SettingsController, LedgerController)> _seed({
   bool debts = false,
   bool viewer = false,
   bool shop = false,
+  bool savings = false,
 }) async {
   SharedPreferences.setMockInitialValues({
     'theme_mode': dark ? 'dark' : 'light',
@@ -127,7 +135,7 @@ Future<(SettingsController, LedgerController)> _seed({
   await add(0, 8, 40, EntryType.cashOut, 250, 'Fare to office');
   await repo.updateEntry(milk.copyWith(amount: 120));
   if (typed) {
-    for (final (name, code) in [('Savings jar', 'savings'), ('Market stall', 'stall')]) {
+    for (final (name, code) in [('Family committee', 'committee'), ('Market stall', 'stall')]) {
       final a = await repo.createAccount(name);
       await db.insert('account_types', {
         'id': LedgerRepository.newId(),
@@ -288,6 +296,77 @@ Future<(SettingsController, LedgerController)> _seed({
     }
     await sale(today.add(const Duration(hours: 15)), baskets[4], customer: ali, paid: 500, dueIn: 6);
     await s.openTill(open.id, 5000);
+  }
+
+  if (savings) {
+    open = await repo.createAccount('Family savings', type: AccountType.savings);
+    await db.update('accounts', {'is_shared': 1}, where: 'id = ?', whereArgs: [open.id]);
+    const sara = '00000000-0000-4000-8000-0000000000aa';
+    await db.insert(
+      'account_members',
+      AccountMember(
+        id: LedgerRepository.newId(),
+        accountId: open.id,
+        userId: sara,
+        displayName: 'Sara Ahmed',
+        role: AccountRole.editor,
+        joinedAt: now,
+      ).toRow(),
+    );
+    final mine = SavingsRepository(repo);
+    final hers = SavingsRepository(LedgerRepository(db, const Actor(sara, 'Sara Ahmed')));
+    Future<SavingsGoal> goal(String name, String icon, int color, double target,
+        {required int monthsAgo, int? monthsLeft, RemindEvery remind = RemindEvery.none, int remindDay = 1}) async {
+      final g = await mine.addGoal(SavingsGoal(
+        id: '',
+        accountId: open.id,
+        name: name,
+        target: target,
+        targetOn: monthsLeft == null ? null : addMonths(today, monthsLeft),
+        icon: icon,
+        color: color,
+        remind: remind,
+        remindDay: remindDay,
+        createdAt: now,
+        updatedAt: now,
+      ));
+      await db.update('savings_goals', {'created_at': toIso(addMonths(today, -monthsAgo))}, where: 'id = ?', whereArgs: [g.id]);
+      return g;
+    }
+
+    Future<void> put(SavingsGoal g, double amount, int daysAgo, {bool byHer = false, bool out = false, String note = ''}) =>
+        (byHer ? hers : mine).addEntry(
+          goal: g,
+          kind: out ? SavingsKind.withdraw : SavingsKind.add,
+          amount: amount,
+          note: note,
+          occurredAt: today.subtract(Duration(days: daysAgo)).add(const Duration(hours: 10)),
+        );
+
+    final hajj = await goal('Hajj for Ammi and Abbu', 'hajj', 0xFF0F766E, 1200000,
+        monthsAgo: 8, monthsLeft: 16, remind: RemindEvery.monthly, remindDay: 1);
+    for (var m = 8; m >= 1; m--) {
+      await put(hajj, m.isEven ? 45000 : 40000, m * 30 - 3, byHer: m % 3 == 0, note: 'Monthly saving');
+    }
+    await put(hajj, 15000, 20, out: true, note: 'Car repair');
+    final phone = await goal('New phone', 'phone', 0xFF2563EB, 150000,
+        monthsAgo: 3, monthsLeft: 2, remind: RemindEvery.weekly, remindDay: DateTime.friday);
+    await put(phone, 40000, 85, note: 'Eid money');
+    await put(phone, 35000, 55, byHer: true);
+    await put(phone, 25000, 25, note: 'Bonus');
+    await put(phone, 12000, 4);
+    final fund = await goal('Emergency fund', 'emergency', 0xFFDC2626, 300000, monthsAgo: 6);
+    for (var m = 6; m >= 1; m--) {
+      await put(fund, 20000, m * 30 - 10, byHer: m == 2);
+    }
+    final wedding = await goal("Hina's wedding", 'wedding', 0xFFDB2777, 500000, monthsAgo: 10, monthsLeft: 1);
+    for (var m = 10; m >= 1; m--) {
+      await put(wedding, 52000, m * 30, byHer: m.isOdd);
+    }
+    final laptop = await goal('Laptop for university', 'laptop', 0xFF7C3AED, 180000, monthsAgo: 12, monthsLeft: -2);
+    await put(laptop, 100000, 330);
+    await put(laptop, 80000, 120);
+    await mine.updateGoal(laptop.copyWith(finishedAt: today.subtract(const Duration(days: 60))));
   }
 
   final ledger = LedgerController(repo, settings);
@@ -455,13 +534,13 @@ void main() {
           final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
           await mouse.addPointer(location: Offset.zero);
           addTearDown(mouse.removePointer);
-          await mouse.moveTo(tester.getCenter(find.descendant(of: find.byType(NewAccountPage), matching: find.text('Savings Goal'))));
+          await mouse.moveTo(tester.getCenter(find.descendant(of: find.byType(NewAccountPage), matching: find.text('Committee'))));
           await tester.pump(const Duration(seconds: 1));
           await _shot(tester, 'types_${tag}_hover');
           await mouse.moveTo(Offset.zero);
         }
         // A type still to come says so.
-        await tester.tap(find.descendant(of: find.byType(NewAccountPage), matching: find.text('Savings Goal')));
+        await tester.tap(find.descendant(of: find.byType(NewAccountPage), matching: find.text('Committee')));
         await _shot(tester, 'types_${tag}_soon');
         await tester.tap(find.text('Expense Tracker'));
         await _shot(tester, 'types_${tag}_name');
@@ -469,8 +548,8 @@ void main() {
         await tester.tap(find.text('Create'));
         await _shot(tester, 'types_${tag}_created');
 
-        final savings = l.accounts.firstWhere((a) => a.name == 'Savings jar');
-        await tester.runAsync(() => l.selectAccount(savings));
+        final committee = l.accounts.firstWhere((a) => a.name == 'Family committee');
+        await tester.runAsync(() => l.selectAccount(committee));
         await _shot(tester, 'types_${tag}_notice');
         final stall = l.accounts.firstWhere((a) => a.name == 'Market stall');
         await tester.runAsync(() => l.selectAccount(stall));
@@ -602,6 +681,85 @@ void main() {
           await tester.pump();
           await _shot(tester, 'shop_${tag}_${t.name}');
         }
+        debugDisableShadows = true;
+      }, skip: _out.isEmpty);
+    }
+  }
+
+  // The Savings Goal: the cards, a goal with its chart and who added what,
+  // Add with the notice of a goal reached, a milestone, and New goal.
+  for (final dark in [false, true]) {
+    for (final entry in sizes.entries) {
+      final tag = '${entry.key}_${dark ? 'dark' : 'light'}';
+      final phone = entry.key == 'phone';
+      testWidgets('savings $tag', (tester) async {
+        await _loadFonts();
+        debugDisableShadows = false;
+        tester.view.physicalSize = entry.value;
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        final (s, l) = (await tester.runAsync(() => _seed(dark: dark, savings: true)))!;
+        await tester.pumpWidget(_app(s, l));
+        await _shot(tester, 'savings_${tag}_home');
+
+        await tester.tap(find.text('New phone').first);
+        await _shot(tester, 'savings_${tag}_goal');
+        final pane = find.descendant(of: find.byType(GoalPane), matching: find.byType(Scrollable)).first;
+        await tester.drag(pane, const Offset(0, -560));
+        await _shot(tester, 'savings_${tag}_goal_more');
+        if (phone) {
+          await tester.pageBack();
+          await tester.pumpAndSettle();
+        }
+
+        Future<void> add(String goal, String amount) async {
+          await tester.tap(find.widgetWithText(DebtButton, 'Add').last);
+          await tester.pumpAndSettle();
+          if (phone) await tester.tap(find.descendant(of: find.byType(SavingsFormPage), matching: find.text(goal)));
+          await tester.pumpAndSettle();
+          final f = find.widgetWithText(TextField, 'Amount');
+          await tester.tap(f);
+          await tester.pumpAndSettle();
+          await tester.enterText(f, amount);
+          await tester.pump();
+        }
+
+        await add('New phone', '40000');
+        await _shot(tester, 'savings_${tag}_add');
+        await tester.tap(find.descendant(of: find.byType(SavingsFormPage), matching: find.byType(DebtButton)));
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
+        await _shot(tester, 'savings_${tag}_reached');
+        await tester.tap(find.text('Keep saving'));
+        await tester.pumpAndSettle();
+
+        if (!phone) await tester.tap(find.text('Emergency fund').first);
+        await tester.pumpAndSettle();
+        await add('Emergency fund', '30000');
+        await tester.tap(find.descendant(of: find.byType(SavingsFormPage), matching: find.byType(DebtButton)));
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
+        await _shot(tester, 'savings_${tag}_halfway');
+        await tester.pump(const Duration(seconds: 5));
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.byTooltip('New goal'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Wedding').last);
+        await tester.enterText(find.widgetWithText(TextField, 'Target amount'), '600000');
+        await tester.tap(find.text('1 year'));
+        await tester.pump();
+        await tester.scrollUntilVisible(find.text('Monthly'), 300,
+            scrollable: find.descendant(of: find.byType(GoalFormPage), matching: find.byType(Scrollable)).first);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Monthly'));
+        await tester.pumpAndSettle();
+        await _shot(tester, 'savings_${tag}_new_goal');
+        Navigator.of(tester.element(find.text('Create goal'))).pop();
+        await tester.pumpAndSettle();
+
+        await tester.runAsync(() async {
+          await l.selectAccount(await l.createAccount('Holiday fund', type: AccountType.savings));
+        });
+        await _shot(tester, 'savings_${tag}_empty');
         debugDisableShadows = true;
       }, skip: _out.isEmpty);
     }

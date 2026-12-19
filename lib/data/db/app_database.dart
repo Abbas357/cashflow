@@ -17,17 +17,25 @@ import 'db_factory_io.dart' if (dart.library.js_interop) 'db_factory_web.dart';
 /// skip, so downloads are not sent straight back up.
 ///
 /// Version 3 adds `account_types`, version 4 `people` and `debt_entries`,
-/// version 5 the Shop's tables. Later versions only ever add tables.
+/// version 5 the Shop's tables, version 6 the Savings Goal's. Later
+/// versions only ever add tables.
 class AppDatabase {
   static const fileName = 'cash_flow.db';
-  static const version = 5;
+  static const version = 6;
 
   /// The tables every cloud project has (migrations 0001 to 0008).
   static const baseTables = ['accounts', 'account_members', 'entries', 'entry_changes'];
 
   /// The tables copied to the cloud, parents first. Each one after
   /// [baseTables] comes with a migration that may not have been run yet.
-  static const syncedTables = [...baseTables, 'account_types', 'people', 'debt_entries', ...shopTables];
+  static const syncedTables = [
+    ...baseTables,
+    'account_types',
+    'people',
+    'debt_entries',
+    ...shopTables,
+    ...savingsTables,
+  ];
 
   /// Parents first, as [syncedTables] needs.
   static const shopTables = [
@@ -41,6 +49,9 @@ class AppDatabase {
     'shop_payments',
     'shop_shifts',
   ];
+
+  /// Parents first, as [syncedTables] needs.
+  static const savingsTables = ['savings_goals', 'savings_entries'];
 
   static Future<Database> open() async {
     final (factory, path) = await openFactory(fileName);
@@ -59,6 +70,7 @@ class AppDatabase {
           await _createAccountTypes(db);
           await _createDebts(db);
           await _createShop(db);
+          await _createSavings(db);
         },
         onUpgrade: (db, from, _) async {
           if (from < 2) {
@@ -74,6 +86,7 @@ class AppDatabase {
           if (from < 3) await _createAccountTypes(db);
           if (from < 4) await _createDebts(db);
           if (from < 5) await _createShop(db);
+          if (from < 6) await _createSavings(db);
         },
       ),
     );
@@ -294,6 +307,51 @@ class AppDatabase {
     batch.execute('CREATE INDEX idx_shop_sales_time ON shop_sales(account_id, occurred_at)');
     batch.execute('CREATE INDEX idx_shop_sale_lines_sale ON shop_sale_lines(sale_id)');
     batch.execute('CREATE INDEX idx_shop_stock_moves_product ON shop_stock_moves(product_id)');
+    await batch.commit(noResult: true);
+  }
+
+  /// A Savings Goal: its goals, and money added to or taken out of each.
+  /// `target_on` and the reminder's day are calendar days, so they read the
+  /// same in every time zone. `remind` is '', 'weekly' or 'monthly', with no
+  /// check, so a kind added later by a newer app still syncs here.
+  static Future<void> _createSavings(Database db) async {
+    final batch = db.batch();
+    batch.execute('''
+      CREATE TABLE savings_goals (
+        id TEXT PRIMARY KEY,
+        account_id TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+        name TEXT NOT NULL,
+        target REAL NOT NULL CHECK (target > 0),
+        target_on TEXT,
+        icon TEXT NOT NULL DEFAULT 'savings',
+        color INTEGER NOT NULL,
+        remind TEXT NOT NULL DEFAULT '',
+        remind_day INTEGER NOT NULL DEFAULT 1,
+        sort_order INTEGER NOT NULL DEFAULT 0,
+        finished_at TEXT,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL,
+        deleted_at TEXT
+      )''');
+    batch.execute('CREATE INDEX idx_savings_goals_account ON savings_goals(account_id)');
+    batch.execute('''
+      CREATE TABLE savings_entries (
+        id TEXT PRIMARY KEY,
+        account_id TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+        goal_id TEXT NOT NULL,
+        kind TEXT NOT NULL CHECK (kind IN ('add', 'withdraw')),
+        amount REAL NOT NULL CHECK (amount > 0),
+        note TEXT NOT NULL DEFAULT '',
+        occurred_at TEXT NOT NULL,
+        created_by TEXT NOT NULL,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL,
+        deleted_at TEXT
+      )''');
+    batch.execute('CREATE INDEX idx_savings_entries_account ON savings_entries(account_id)');
+    batch.execute('CREATE INDEX idx_savings_entries_goal ON savings_entries(goal_id, occurred_at)');
+    _outboxTriggers(batch, 'savings_goals');
+    _outboxTriggers(batch, 'savings_entries');
     await batch.commit(noResult: true);
   }
 }

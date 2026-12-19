@@ -63,8 +63,8 @@ Run these from this folder, in any terminal.
   and new values. The Activity log lists them all.
 * **Accounts**: switch, search, add, rename, reorder and delete. Adding one
   starts from a grid of account types under Personal and Business, each with
-  its own icon. Expense Tracker (the cash book), Debt Tracker and Shop are
-  ready; the other eight show "Soon" and come in later updates. An account made by a
+  its own icon. Expense Tracker (the cash book), Debt Tracker, Shop and
+  Savings Goal are ready; the other seven show "Soon" and come in later updates. An account made by a
   newer version of the app opens to a notice asking for an update, and its
   data is left as it is.
 * **Debt Tracker**: money given and taken, person by person. Give, Take and
@@ -93,6 +93,16 @@ Run these from this folder, in any terminal.
   sellers, stock value, dead stock and staff. Barcode labels as PDF, and
   products to and from CSV. Every paid sale, payment and purchase is an
   ordinary cash book line, so reports and PDF export work for shops.
+* **Savings Goal**: goals with a target, an optional date, a picture and a
+  colour. Add and Withdraw with a date and a note; any line can be changed or
+  deleted. Each card shows what is saved, the percentage, what is left and the
+  days left, with On track, Behind or Reached, and what to save each month to
+  make the date (with no date, the average a month and when you get there).
+  A goal opens to its history, a chart of saved against the pace, and who
+  added what in a shared account. Optional weekly or monthly reminders to
+  save, and a notice at 25%, 50%, 75% and when a goal is reached. Mark a goal
+  finished to keep it as it is. A list on the phone, a grid with the chosen
+  goal beside it on a computer.
 * **Transfers** between cash book accounts as a linked pair.
 * **Reports**: Insights (monthly in/out chart, balance trend, where the money
   went, spending by weekday, largest expenses), Account summary, Transactions
@@ -264,7 +274,7 @@ flutter test test/screenshots_test.dart --dart-define=SHOTS=build/shots
 ```
 
 renders the main screen, Notes, the logo, account types, the Debt Tracker
-(`debts_*`), the Shop (`shop_*`) and the welcome popup (phone and desktop, light and dark) and
+(`debts_*`), the Shop (`shop_*`), the Savings Goal (`savings_*`) and the welcome popup (phone and desktop, light and dark) and
 Insights to PNG. Pass `--dart-define=FONTS=<flutter>/bin/cache/artifacts/material_fonts`
 on Linux.
 

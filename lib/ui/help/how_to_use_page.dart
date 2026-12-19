@@ -75,11 +75,21 @@ const _topics = [
     'Overview: sales, profit, best sellers, payment methods, low stock and what is expiring. Open and close the till from the Sell menu to count the cash.',
     'Every sale, payment and restock also writes a line in the Cash book tab, where rent and other costs go too.',
   ]),
+  _Topic(Icons.savings_outlined, 'Savings Goal', [
+    'Add account, then Savings Goal, keeps money put aside for things you want, goal by goal.',
+    'A goal has a name, a target amount and, if you like, a date, a picture and a colour.',
+    'Add puts money towards a goal, Withdraw takes it out. Tap any line in its history to change or delete it.',
+    'Each card shows what is saved, what is left and the days left. With a date it says what to save each month; with no date, what you save on average and when you get there at that pace.',
+    'On track, Behind or Reached says how a goal is doing. The mark on the bar is where you should be by now to make the date.',
+    'You get a notice at 25%, 50%, 75% and when a goal is reached. Mark it finished to keep it as it is.',
+    'Shared with family, each goal shows who added what.',
+  ]),
   _Topic(Icons.alarm_outlined, 'Reminders', [
     'With a due date you are reminded the day before, three times on the day, and while it is overdue.',
+    'A savings goal can remind you to save every week or every month, on the day you choose.',
     'On Android they are set on the phone, so they arrive with the app closed and offline.',
     'On the web they show while the app is open, once a day for each.',
-    'Settling a debt or changing its date updates its reminders. Turn them off in Settings.',
+    'Settling a debt or changing its date updates its reminders. Turn them all off in Settings.',
   ]),
   _Topic(Icons.cloud_sync_outlined, 'Backup', [
     'Backup and restore saves everything to one file you can keep safe or move to another device.',

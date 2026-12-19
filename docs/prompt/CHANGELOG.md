@@ -3,6 +3,61 @@
 One short section per finished phase: what later phases can rely on, and what was left open. It
 records only what still stands; the full story is in `git log`. Phase status is in `Prompt.md`.
 
+## Phase 6: Savings Goal (2026-12-19)
+
+Database version 6: new tables `savings_goals` and `savings_entries` (device and cloud,
+`AppDatabase.savingsTables`). Cloud migration `supabase/migrations/0012_savings_goal.sql`. The
+Savings Goal type is `ready`. Nothing is written to `entries`.
+
+- **Models** (`lib/data/models/savings.dart`): `SavingsGoal` (name, target, optional
+  `targetOn` day, icon code, colour, `RemindEvery` none, weekly or monthly with `remindDay`,
+  `finishedAt`) and `SavingsEntry` (`SavingsKind` add or withdraw, amount, note, day,
+  `createdBy`). `SavingsRepository` (`lib/data/repositories/savings_repository.dart`) reads and
+  writes them; deleting a goal marks its lines deleted too.
+- **Money logic** (`lib/state/savings.dart`): `GoalProgress.of` gives saved, percent (floored,
+  so 99.9% is not 100%), left, over, days left, `perMonth` (left over the monthly savings that
+  fit before the day, `savingMonths`; `perMonthShown` rounds it up to a whole amount),
+  `averagePerMonth` and `eta` with no date, `pace` (a month's share for each whole month since
+  the goal was made, so money dated earlier is a head start), `status` On track, Behind or
+  Reached, `mark` (0, 25, 50, 75, 100), `byWho` and `balance` for the chart. `SavingsBook`
+  orders open goals, then finished ones, and sums the totals. `addMonths` keeps the last day
+  of a short month.
+- **Milestones** (`lib/services/goal_notices.dart`): `newMarks` and `GoalNotices` show a
+  notice when a goal passes 25%, 50%, 75% or is reached, also for money added on another
+  device. Marks told are kept in preferences (`SettingsController.goalMarks`) under
+  `markKey` (goal and target), so a new target starts them again; a goal seen for the first
+  time is only noted. Money added on this device is `claim`ed and told on screen instead
+  (a snackbar, or a dialog with Mark finished at 100%).
+- **Reminders** (`lib/services/reminders.dart`): `DueItem.nudge` is a reminder that comes
+  once on its day at 10:00 and is never overdue. `Reminders.plan` fills the 48 Android slots
+  with money that is due first and nudges after. `savingsDue` is the Savings Goal's
+  `DueSource`: 8 weekly or 3 monthly nudges per open goal not yet reached. The settings
+  switch is now "Reminders" and covers both.
+- **Screens** (`lib/ui/savings/`): `SavingsHome` (cards, a grid with the goal beside it from
+  900 px, Add and Withdraw at the bottom with Ctrl+I and Ctrl+O, Total saved, Still to save,
+  This month), `GoalPane` / `GoalPage` (figures, advice, history, who added what),
+  `openGoalForm` (quick start chips, date shortcuts, the plan as you type, 16 pictures, 10
+  colours, the reminder) and `openSavingsForm` (Add or Withdraw; no line can take a goal
+  below nothing). Shared bits in `savings_widgets.dart` (`GoalCard`, `GoalBar` with the pace
+  mark, `GoalStatusPill`, `GoalBadge`, `goalIcons`). `GoalChart` in
+  `lib/ui/reports/charts.dart` draws saved against the pace and the target.
+- Cloud: members read; owners and editors insert and update, and a line must belong to a
+  goal of the same account (`savings_goal_in_account`). `CloudSync` adopts `created_by` on
+  savings lines after sign in.
+- Tests: `test/savings_goal_test.dart` (progress, the monthly amount, status, average and
+  when, milestones, reminder days and the nudge plan, adding on the device, upgrade from
+  version 5 and old backups, sync without and then with migration 0012).
+  `test/screenshots_test.dart` renders the Savings Goal (`savings_*`); the `types_*` scenes
+  now use Committee for "Soon". The Debt Tracker and Shop upgrade tests also drop the
+  savings tables before going back to their versions.
+- Open: seen only as pictures from a cloud session, not in a browser or on a phone; saving
+  reminders and milestone notices are not tried on a real phone. Migration 0012 is not run:
+  until then goals and lines wait on the device. `created_by` is set by the app, as on the
+  other tables, so a member could write a line under another name. In the screenshot
+  pictures the labels inside buttons and chips are drawn as boxes (a test font matter). The
+  `frontend-design` skill was not available in the cloud session, so the screens follow the
+  existing ones.
+
 ## Phase 5: Shop (2026-12-19)
 
 Database version 5: new tables `shop_settings`, `shop_categories`, `shop_products`,
@@ -99,7 +154,7 @@ Function `supabase/functions/notify-debts`. Nothing is written to `entries`.
   less often up to two years. On Android the next 48 are scheduled ahead with
   `Notifier.schedule` (ids from 700000, channel `reminders`, set again after a restart). On
   the web each due item shows once a day while the app is open. Settings switch
-  "Due date reminders" (`SettingsController.remindMe`).
+  "Reminders" (`SettingsController.remindMe`).
 - **Telling the other person**: `showSendReminder` and `whatsappNumber`
   (`lib/ui/people/send_reminder.dart`) open WhatsApp, a text message, the email app or copy
   the text; nothing to set up. `notify-debts` pushes to a Cash Flow user whose email is on
@@ -124,7 +179,7 @@ Function `supabase/functions/notify-debts`. Nothing is written to `entries`.
   and sorting, reminder times, upgrade from version 3, old backups, sync without and then
   with migration 0010, and a missing Edge Function). `test/screenshots_test.dart` renders
   the list, person, Give, Settle, Send a reminder, the Overdue filter and view only
-  (`debts_*`); the `types_*` scenes now use Savings Goal for "Soon".
+  (`debts_*`).
 - Open: seen only as pictures from a cloud session, not in a browser or on a phone; the
   contact picker and scheduled reminders are not tried on a real phone. Migration 0010 is
   not run and `notify-debts` is not deployed yet: until then debt lines stay on the device

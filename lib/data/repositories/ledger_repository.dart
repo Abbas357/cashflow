@@ -113,7 +113,14 @@ class LedgerRepository {
         where: 'id = ?',
         whereArgs: [id],
       );
-      for (final t in ['entries', 'account_types', 'people', 'debt_entries', ...AppDatabase.shopTables]) {
+      for (final t in [
+        'entries',
+        'account_types',
+        'people',
+        'debt_entries',
+        ...AppDatabase.shopTables,
+        ...AppDatabase.savingsTables,
+      ]) {
         await txn.update(
           t,
           {'deleted_at': now, 'updated_at': now},
@@ -662,6 +669,7 @@ class LedgerRepository {
     'people',
     'debt_entries',
     ...AppDatabase.shopTables,
+    ...AppDatabase.savingsTables,
   ];
 
   /// Every row of every table, including soft-deleted ones.

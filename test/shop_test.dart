@@ -279,7 +279,8 @@ void main() {
     final home = (await repo.accounts()).firstWhere((a) => a.name == 'Personal');
     await repo.addEntry(accountId: home.id, type: EntryType.cashOut, amount: 120, note: 'Milk', occurredAt: DateTime.now());
     final before = await repo.dump();
-    for (final t in AppDatabase.shopTables) {
+    // Back to version 4: without this phase's tables, or any later.
+    for (final t in [...AppDatabase.shopTables, ...AppDatabase.savingsTables]) {
       before.remove(t);
       await repo.db.execute('DROP TABLE $t');
     }
@@ -289,7 +290,7 @@ void main() {
 
     final db = await AppDatabase.openWith(databaseFactoryFfi, '${dir.path}/cash_flow.db');
     repo = LedgerRepository(db, repo.actor);
-    expect(await db.getVersion(), 5);
+    expect(await db.getVersion(), AppDatabase.version);
     expect((await repo.entries(accountId: home.id)).single.note, 'Milk');
     expect(await db.query('shop_products'), isEmpty);
     expect(await db.query('sync_outbox'), isEmpty, reason: 'nothing new to upload for old data');

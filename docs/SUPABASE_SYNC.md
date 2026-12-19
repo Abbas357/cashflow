@@ -106,6 +106,15 @@ row to `entries`. Members read; owners and editors write; nothing is ever
 hard-deleted. Until 0011 is run, shop rows stay on the device and wait to
 upload, without an error, while their cash book lines sync as usual.
 
+**Savings Goal** (`savings_goals` and `savings_entries`, migration 0012). A
+goal has a target, an optional target day (`date`), a picture, a colour and
+an optional weekly or monthly reminder. A line (add or withdraw) belongs to
+a goal of the same account, checked by `savings_goal_in_account`, and keeps
+who recorded it (`created_by`) so a shared goal shows who added what.
+Members read; owners and editors write; nothing is ever hard-deleted. Until
+0012 is run, goals and their lines stay on the device and wait to upload,
+without an error.
+
 Two people editing the same entry offline: the last upload wins, and both
 edits stay in the entry's history with their before and after values.
 
@@ -114,8 +123,8 @@ edits stay in the entry's history with their before and after values.
 Steps 1, 2 and 6 are done: the project is **cashflow**
 (`arkeaalomelhupqrkfec`, Mumbai), all five migrations and the notify-changes function are in place, and
 the app points at it. `0009_account_types.sql` (Phase 3) and
-`0010_debt_tracker.sql` (Phase 4) and `0011_shop.sql` (Phase 5) are
-still to be run, and the
+`0010_debt_tracker.sql` (Phase 4), `0011_shop.sql` (Phase 5) and
+`0012_savings_goal.sql` (Phase 6) are still to be run, and the
 `notify-debts` function is still to be deployed.
 
 1. **Create a Supabase project** at https://supabase.com (free tier is fine).
@@ -124,7 +133,7 @@ still to be run, and the
    `0004_share_by_email_and_qr.sql`, `0005_push_devices.sql`,
    `0006_delete_account.sql`, `0007_installs.sql`,
    `0008_delete_install.sql`, `0009_account_types.sql`,
-   `0010_debt_tracker.sql`, `0011_shop.sql`. Deploy `supabase/functions/notify-changes` and
+   `0010_debt_tracker.sql`, `0011_shop.sql`, `0012_savings_goal.sql`. Deploy `supabase/functions/notify-changes` and
    `supabase/functions/notify-debts` (both with JWT verification off: they
    check the caller themselves). Both use the `FIREBASE_SERVICE_ACCOUNT`
    secret; without it they send nothing and nothing fails.

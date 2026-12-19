@@ -44,10 +44,10 @@ All new: `savings_goals`, `savings_entries` (goal, add or withdraw, amount, date
 
 ### Acceptance criteria
 
-- [ ] A goal of 100,000 with 25,000 added shows 25%, 75,000 left.
-- [ ] With 5 months to the date and 75,000 left, it says to save 15,000 a month.
-- [ ] A withdrawal lowers the saved amount and the percentage.
-- [ ] Reaching the target shows Reached; adding more shows over 100% without breaking the bar.
-- [ ] A goal behind its pace shows Behind.
-- [ ] Tests cover progress, the monthly amount, and the status.
-- [ ] Existing accounts and the Expense Tracker are unchanged (rule 1).
+- [x] A goal of 100,000 with 25,000 added shows 25%, 75,000 left.
+- [x] With 5 months to the date and 75,000 left, it says to save 15,000 a month.
+- [x] A withdrawal lowers the saved amount and the percentage.
+- [x] Reaching the target shows Reached; adding more shows over 100% without breaking the bar.
+- [x] A goal behind its pace shows Behind.
+- [x] Tests cover progress, the monthly amount, and the status.
+- [x] Existing accounts and the Expense Tracker are unchanged (rule 1).
