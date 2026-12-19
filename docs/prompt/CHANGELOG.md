@@ -3,6 +3,65 @@
 One short section per finished phase: what later phases can rely on, and what was left open. It
 records only what still stands; the full story is in `git log`. Phase status is in `Prompt.md`.
 
+## Phase 9: Group Expenses (2026-12-19)
+
+Database version 9: new tables `group_members`, `group_expenses`, `group_expense_payers`,
+`group_expense_shares` and `group_settlements` (device and cloud, `AppDatabase.groupTables`).
+Cloud migration `supabase/migrations/0015_group_expenses.sql`. The Group Expenses type is
+`ready`. Nothing is written outside its own tables and `people`.
+
+- **Models** (`lib/data/models/group.dart`): `GroupSplit` (equal, exact, shares, percent),
+  `GroupMember` (its id is the person's id; `userId` is the app user that person is, `leftOn`
+  the day they left), `GroupExpense` (what, amount, split, `rev`, note, a local photo path,
+  day, `createdBy`), `GroupPart` (a payer or a share of an expense under one `rev`, with the
+  shares or percentage typed as `weight`) and `GroupSettlement` (from, to, amount).
+  `GroupRepository` reads and writes them: `addPeople` (new people and their member rows in
+  one transaction), `setLeft`, `link`, `remove`, `saveExpense` (a new `rev`, the old parts
+  soft-deleted), `deleteExpense`, `settle`, `deleteSettlement`.
+- **Money logic** (`lib/state/group.dart`): all in whole cents. `apportion` splits by weights
+  with the largest remainders (the earlier person first on a tie), so parts always add up.
+  `splitExpense` and `exactParts` give each part or the reason it cannot be saved.
+  `fewestPayments` finds the most groups that add up to zero (exact up to 16 people with a
+  balance, then one group) and settles each with the largest debtor paying the largest
+  creditor, never more than people minus one. `GroupBook.of` counts only expenses whose
+  payers and parts of the current `rev` add up, and gives people, me, the lines newest first,
+  balances, suggestions, total spent, `busy` and earlier titles. `groupSummary` and
+  `settleReminder` write the messages.
+- **Controller** (`lib/state/group_controller.dart`): `GroupController` with set up (me first,
+  tied to my user), add people, add me, link me, edit, left, remove (only someone not busy),
+  save and delete expenses (refused when the split does not add up) and settlements.
+  `ExpenseDraft` is the form's expense.
+- **Screens** (`lib/ui/group/`): `GroupHome` (balances first and expenses below on a phone;
+  from 900 px expenses on the left and balances and who owes whom on the right; Add expense
+  and Settle up at the bottom with Total spent, Your share and To settle up, Ctrl+O and
+  Ctrl+I), `YourSideCard`, `WhoAreYouCard`, `SettleCard` (Remind and Record), `BalanceList`,
+  `ActivityList`, `showExpenseSheet`, `openExpenseForm` (payers, several payers, the four
+  splits with each part shown), `openSettleForm` (from the suggested amount, with the
+  balances after it) and `openGroupPeople` (set up and manage people).
+- Reused: `PersonNameField`, `ContactPicker`, `editPerson`, `showSendReminder`,
+  `showCalculator`, `DebtButton`, `NoteField`, `Attachments`, `readAmount`, `moneyStyle`.
+- Cloud: members read; owners and editors insert and update. A member, payer, share or
+  settlement must name people of its account, and a payer or share an expense of it
+  (`group_expense_in_account`). `CloudSync` adopts `created_by` and `group_members.user_id`
+  after sign in.
+- Tests: `test/group_expenses_test.dart` (3,000 split by three, every split and its refusals,
+  rounding over many random amounts, balances adding to zero, suggestions never more than
+  people minus one, also above 16 people, recording them settles everyone, stale `rev` parts
+  ignored, my side, the summary and reminder text, set up, leave, remove, link, upgrade from
+  version 8 and old backups, sync waiting for 0015). `test/screenshots_test.dart` renders
+  Group Expenses (`group_*`); the `types_*` scenes now use Rent and Tenants for "Soon". The
+  older upgrade tests drop the group tables too.
+- Open: seen only as pictures from a cloud session, not in a browser or on a phone; the
+  contact picker, bill photos and sending a summary are not tried on a real device. Migration
+  0015 is not run: until then the group waits on the device. A bill photo stays on the device
+  that took it and does not show elsewhere or on the web. Someone the group is shared with as
+  view only sees it without a side of their own. Two devices editing one expense offline: the
+  last upload wins, each edit whole. In the screenshot pictures the labels inside buttons and
+  chips are drawn as boxes (a test font matter). The `frontend-design` skill was not available
+  in the cloud session, so the screens follow the existing ones. The privacy policy now lists
+  the people in a group; the Play data safety form needs no new data type (names, phone
+  numbers and emails of other people were already declared), but check it.
+
 ## Phase 8: Bills and Subscriptions (2026-12-19)
 
 Database version 8: new tables `bills` and `bill_payments` (device and cloud,

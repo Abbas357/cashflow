@@ -64,7 +64,7 @@ Run these from this folder, in any terminal.
 * **Accounts**: switch, search, add, rename, reorder and delete. Adding one
   starts from a grid of account types under Personal and Business, each with
   its own icon. Expense Tracker (the cash book), Debt Tracker, Shop,
-  Savings Goal, Committee and Bills and Subscriptions are ready; the other five show "Soon" and come in later updates. An account made by a
+  Savings Goal, Committee, Bills and Subscriptions and Group Expenses are ready; the other four show "Soon" and come in later updates. An account made by a
   newer version of the app opens to a notice asking for an update, and its
   data is left as it is.
 * **Debt Tracker**: money given and taken, person by person. Give, Take and
@@ -110,6 +110,8 @@ Run these from this folder, in any terminal.
   saved the moment Start is pressed, and a redraw asks first and is recorded.
   Collect with part payments, Pay out, the current round, a timeline of rounds
   and each member's payments, with a grid of members and rounds on a computer.
+  Reminders around each collection day while anyone has not paid, and Send a
+  reminder to a member or the result to the group.
 * **Bills and Subscriptions**: bills that come again and again, fixed or
   varying, weekly, monthly, every few months, yearly or once, with the day
   each is due (the 31st falls on the last day of shorter months). The list
@@ -122,8 +124,21 @@ Run these from this folder, in any terminal.
   day; Pause and End keep the history. Reminders the chosen days before, on
   the day and while overdue. A month view of the days bills fall on, beside
   the list on a computer.
-  Reminders around each collection day while anyone has not paid, and Send a
-  reminder to a member or the result to the group.
+* **Group Expenses**: split costs on a trip, in a shared flat or at a dinner.
+  The people in the group, typed or from contacts, with you always one of
+  them; add people later, and mark someone as left (a person with expenses is
+  never removed). Each expense has what it was, the amount, the day and who
+  paid, one person or several. Split equally, by exact amounts, by shares or
+  by percent, with each part shown as you type; a split that does not add up
+  cannot be saved, and the cents always add up. The main screen shows the
+  total spent, what each person paid against their share, and who owes whom
+  in as few payments as possible. Settle up starts from the suggested amount,
+  and Record on a suggestion settles it in one step. Expenses newest first,
+  each one opens to who paid and every part, to edit or delete. Balances
+  first and expenses below on a phone; expenses on the left and balances on
+  the right on a computer. Shared with the group as editors, each person
+  picks which one they are and sees their own side. Send a summary or a
+  reminder by WhatsApp, text message, email or copy.
 * **Transfers** between cash book accounts as a linked pair.
 * **Reports**: Insights (monthly in/out chart, balance trend, where the money
   went, spending by weekday, largest expenses), Account summary, Transactions
@@ -296,7 +311,7 @@ flutter test test/screenshots_test.dart --dart-define=SHOTS=build/shots
 
 renders the main screen, Notes, the logo, account types, the Debt Tracker
 (`debts_*`), the Shop (`shop_*`), the Savings Goal (`savings_*`), the Committee (`committee_*`), Bills and
-Subscriptions (`bills_*`) and the welcome popup (phone and desktop, light and dark) and
+Subscriptions (`bills_*`), Group Expenses (`group_*`) and the welcome popup (phone and desktop, light and dark) and
 Insights to PNG. Pass `--dart-define=FONTS=<flutter>/bin/cache/artifacts/material_fonts`
 on Linux.
 

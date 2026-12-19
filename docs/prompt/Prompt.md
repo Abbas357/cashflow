@@ -64,8 +64,8 @@ the last finished part) or Done (with the date).
 | 6 Savings Goal | `phase-06-savings-goal.md` | Done (2026-12-19) | Not yet tried in a browser or on a phone (saving reminders and milestone notices on Android); migration 0012 not yet run in Supabase |
 | 7 Committee | `phase-07-committee.md` | Done (2026-12-19) | Not yet tried in a browser or on a phone (the wheel, haptics, live spin for viewers, reminders on Android); migration 0013 not yet run in Supabase |
 | 8 Bills and Subscriptions | `phase-08-bills-subscriptions.md` | Done (2026-12-19) | Not yet tried in a browser or on a phone (reminders on Android, Cash Out lines from a phone); migration 0014 not yet run in Supabase |
-| 9 Group Expenses | `phase-09-group-expenses.md` | **Next** | |
-| 10 Rent and Tenants | `phase-10-rent-tenants.md` | Not started | |
+| 9 Group Expenses | `phase-09-group-expenses.md` | Done (2026-12-19) | Not yet tried in a browser or on a phone (contact picker, bill photos, sending a summary); migration 0015 not yet run in Supabase |
+| 10 Rent and Tenants | `phase-10-rent-tenants.md` | **Next** | |
 | 11 Fee Collection | `phase-11-fee-collection.md` | Not started | |
 | 12 Staff and Salary | `phase-12-staff-salary.md` | Not started | |
 | 13 Project | `phase-13-project.md` | Not started | |

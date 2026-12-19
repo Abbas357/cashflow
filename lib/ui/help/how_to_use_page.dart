@@ -107,6 +107,18 @@ const _topics = [
     'Pause a bill to stop it for a while, or End it when it is over. Both keep its history, and Start again picks it up from today.',
     'The month view shows the days bills fall on: beside the list on a computer, under the calendar button on a phone. Tap a day to see only those bills.',
   ]),
+  _Topic(Icons.diversity_3_outlined, 'Group Expenses', [
+    'Add account, then Group Expenses, splits costs with friends on a trip, flatmates or the people at a dinner.',
+    'Set up the group with the people in it, typed in or picked from your contacts. You are always one of them. People can be added later.',
+    'Add expense takes what it was, the amount, the day and who paid. Several people can pay one bill: give each what they paid.',
+    'Split it equally, by exact amounts, by shares (2 shares pays twice as much as 1) or by percent. Each person\'s part shows as you type, and a split that does not add up cannot be saved.',
+    'A split that does not divide evenly gives the extra cent to the first people in the list, so the parts always add up to the amount.',
+    'The main screen shows the total spent, what each person paid against their share, and who owes whom in as few payments as possible.',
+    'Settle up records a payment between two people, starting from the suggested amount. Record on a suggestion does the same in one step.',
+    'Tap an expense to see who paid and each part, then edit or delete it. Someone with expenses cannot be removed; mark them as left and they keep their balance.',
+    'Shared with the group as editors, everyone adds expenses and sees their own side. Pick which one you are the first time you open it.',
+    'Send a summary writes the balances in a message for WhatsApp, a text or email. Remind writes to one person what they owe. Cash Flow sends nothing itself.',
+  ]),
   _Topic(Icons.alarm_outlined, 'Reminders', [
     'With a due date you are reminded the day before, three times on the day, and while it is overdue.',
     'A savings goal can remind you to save every week or every month, on the day you choose.',

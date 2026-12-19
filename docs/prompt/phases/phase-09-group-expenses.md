@@ -45,11 +45,11 @@ amount, date). People come from the `people` table of Phase 4.
 
 ### Acceptance criteria
 
-- [ ] Three people, one pays 3,000 split equally: the other two each owe the payer 1,000.
-- [ ] A split by percentage or shares that does not add up cannot be saved.
-- [ ] An amount that does not divide evenly loses no money to rounding: the parts add up to the
+- [x] Three people, one pays 3,000 split equally: the other two each owe the payer 1,000.
+- [x] A split by percentage or shares that does not add up cannot be saved.
+- [x] An amount that does not divide evenly loses no money to rounding: the parts add up to the
       total exactly.
-- [ ] Suggested payments settle everyone to zero and are never more than people minus one.
-- [ ] Recording the suggested payments leaves every balance at zero.
-- [ ] Tests cover every split type, rounding, balances and the suggested payments.
-- [ ] Existing accounts and the Expense Tracker are unchanged (rule 1).
+- [x] Suggested payments settle everyone to zero and are never more than people minus one.
+- [x] Recording the suggested payments leaves every balance at zero.
+- [x] Tests cover every split type, rounding, balances and the suggested payments.
+- [x] Existing accounts and the Expense Tracker are unchanged (rule 1).

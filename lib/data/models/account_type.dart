@@ -55,6 +55,7 @@ enum AccountType {
     'A trip, shared flat or dinner split between people',
     AccountSection.personal,
     Color(0xFFB45309),
+    ready: true,
   ),
   shop(
     'Shop',

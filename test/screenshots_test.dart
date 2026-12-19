@@ -12,12 +12,14 @@ import 'package:cash_flow/data/db/app_database.dart';
 import 'package:cash_flow/data/models/models.dart';
 import 'package:cash_flow/data/repositories/bills_repository.dart';
 import 'package:cash_flow/data/repositories/committee_repository.dart';
+import 'package:cash_flow/data/repositories/group_repository.dart';
 import 'package:cash_flow/data/repositories/ledger_repository.dart';
 import 'package:cash_flow/data/repositories/savings_repository.dart';
 import 'package:cash_flow/data/repositories/shop_repository.dart';
 import 'package:cash_flow/services/cloud_sync.dart';
 import 'package:cash_flow/state/bills.dart';
 import 'package:cash_flow/state/committee_controller.dart';
+import 'package:cash_flow/state/group.dart' show splitExpense, toCents;
 import 'package:cash_flow/state/ledger_controller.dart';
 import 'package:cash_flow/state/settings_controller.dart';
 import 'package:cash_flow/state/shop.dart';
@@ -35,6 +37,10 @@ import 'package:cash_flow/ui/committee/round_page.dart';
 import 'package:cash_flow/ui/debt/debt_form.dart';
 import 'package:cash_flow/ui/debt/debt_widgets.dart';
 import 'package:cash_flow/ui/debt/person_pane.dart';
+import 'package:cash_flow/ui/group/expense_form.dart';
+import 'package:cash_flow/ui/group/group_views.dart';
+import 'package:cash_flow/ui/group/people_form.dart';
+import 'package:cash_flow/ui/group/settle_form.dart';
 import 'package:cash_flow/ui/help/help_page.dart';
 import 'package:cash_flow/ui/home/widgets/account_switcher.dart';
 import 'package:cash_flow/ui/navigation/app_menu.dart';
@@ -95,7 +101,9 @@ class _Cloud extends CloudSync {
 /// rounds paid out and one of them redrawn. [bills] opens on Bills and
 /// Subscriptions with a year of payments: one overdue, one due today, one
 /// that varies with the season, a price rise, a skip, one paused and one
-/// ended; most paid from the Home Expenses cash book.
+/// ended; most paid from the Home Expenses cash book. [group] opens on Group
+/// Expenses: a trip of five with every way of splitting, two payers on one
+/// expense, a payment made and one who left.
 Future<(SettingsController, LedgerController)> _seed({
   bool dark = false,
   bool typed = false,
@@ -106,6 +114,7 @@ Future<(SettingsController, LedgerController)> _seed({
   bool savings = false,
   bool committee = false,
   bool bills = false,
+  bool group = false,
 }) async {
   SharedPreferences.setMockInitialValues({
     'theme_mode': dark ? 'dark' : 'light',
@@ -153,7 +162,7 @@ Future<(SettingsController, LedgerController)> _seed({
   await add(0, 8, 40, EntryType.cashOut, 250, 'Fare to office');
   await repo.updateEntry(milk.copyWith(amount: 120));
   if (typed) {
-    for (final (name, code) in [('Trip to Hunza', 'group'), ('Market stall', 'stall')]) {
+    for (final (name, code) in [('Flats on Mall Road', 'rent'), ('Market stall', 'stall')]) {
       final a = await repo.createAccount(name);
       await db.insert('account_types', {
         'id': LedgerRepository.newId(),
@@ -509,6 +518,45 @@ Future<(SettingsController, LedgerController)> _seed({
     await br.updateBill(cloud.copyWith(endedOn: dayAfter(today, -75)));
   }
 
+  if (group) {
+    open = await repo.createAccount('Trip to Hunza', type: AccountType.group);
+    final gr = GroupRepository(repo);
+    Person p(String name, {String phone = ''}) =>
+        Person(id: LedgerRepository.newId(), accountId: open.id, name: name, phone: phone, createdAt: now, updatedAt: now);
+    final me = p('Abbas Khan'), sara = p('Sara Ahmed', phone: '+923001234567'), bilal = p('Bilal Hussain');
+    final hina = p('Hina Raza'), usman = p('Usman Tariq');
+    await gr.addPeople(open.id, [
+      (person: me, isNew: true, userId: repo.actor.id),
+      for (final x in [sara, bilal, hina, usman]) (person: x, isNew: true, userId: null),
+    ]);
+    DateTime ago(int days, int hour) => today.subtract(Duration(days: days)).add(Duration(hours: hour));
+    Future<void> spend(String what, double amount, DateTime at, Map<Person, double> paid, GroupSplit how,
+        Map<Person, double> split, {String note = ''}) async {
+      final parts = splitExpense(how, amount, [for (final e in split.entries) (personId: e.key.id, value: e.value)]);
+      await gr.saveExpense(
+        GroupExpense(id: '', accountId: open.id, what: what, amount: amount, split: how, rev: '', note: note,
+            occurredAt: at, createdBy: repo.actor.id, createdAt: now, updatedAt: now),
+        payers: {for (final e in paid.entries) e.key.id: toCents(e.value)},
+        shares: [for (final e in parts.parts.entries) (personId: e.key, cents: e.value, weight: parts.weights[e.key])],
+      );
+    }
+
+    final four = {me: 1.0, sara: 1.0, bilal: 1.0, hina: 1.0};
+    await spend('Fuel to Gilgit', 8500, ago(40, 8), {bilal: 8500}, GroupSplit.equal, four);
+    await spend('Hotel, 3 nights', 36000, ago(12, 14), {me: 36000}, GroupSplit.equal, four, note: 'Two rooms');
+    await spend('Boat on Attabad Lake', 4000, ago(10, 11), {usman: 4000}, GroupSplit.equal, {usman: 1, sara: 1, me: 1});
+    await spend('Dinner at Karimabad', 6240, ago(9, 20), {sara: 6240}, GroupSplit.shares,
+        {me: 1, sara: 1, bilal: 2, hina: 1});
+    await spend('Jeep to Hopper Glacier', 12000, ago(8, 9), {me: 7000, bilal: 5000}, GroupSplit.exact,
+        {me: 2500, sara: 2500, bilal: 4000, hina: 3000});
+    await spend('Snacks and tea', 1850, ago(8, 17), {hina: 1850}, GroupSplit.percent,
+        {me: 25, sara: 25, bilal: 30, hina: 20});
+    await spend('Fuel back home', 9100, ago(7, 7), {bilal: 9100}, GroupSplit.equal, four);
+    await gr.settle(GroupSettlement(id: '', accountId: open.id, fromId: hina.id, toId: me.id, amount: 5000,
+        note: 'Cash', occurredAt: ago(2, 18), createdBy: repo.actor.id, createdAt: now, updatedAt: now));
+    await gr.setLeft(GroupMember(accountId: open.id, personId: usman.id, createdAt: now, updatedAt: now), ago(9, 0));
+  }
+
   final ledger = LedgerController(repo, settings);
   await ledger.load();
   await ledger.selectAccount(ledger.accounts.firstWhere((a) => a.id == open.id));
@@ -675,13 +723,13 @@ void main() {
           final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
           await mouse.addPointer(location: Offset.zero);
           addTearDown(mouse.removePointer);
-          await mouse.moveTo(tester.getCenter(find.descendant(of: find.byType(NewAccountPage), matching: find.text('Group Expenses'))));
+          await mouse.moveTo(tester.getCenter(find.descendant(of: find.byType(NewAccountPage), matching: find.text('Rent and Tenants'))));
           await tester.pump(const Duration(seconds: 1));
           await _shot(tester, 'types_${tag}_hover');
           await mouse.moveTo(Offset.zero);
         }
         // A type still to come says so.
-        await tester.tap(find.descendant(of: find.byType(NewAccountPage), matching: find.text('Group Expenses')));
+        await tester.tap(find.descendant(of: find.byType(NewAccountPage), matching: find.text('Rent and Tenants')));
         await _shot(tester, 'types_${tag}_soon');
         await tester.tap(find.text('Expense Tracker'));
         await _shot(tester, 'types_${tag}_name');
@@ -689,7 +737,7 @@ void main() {
         await tester.tap(find.text('Create'));
         await _shot(tester, 'types_${tag}_created');
 
-        final trip = l.accounts.firstWhere((a) => a.name == 'Trip to Hunza');
+        final trip = l.accounts.firstWhere((a) => a.name == 'Flats on Mall Road');
         await tester.runAsync(() => l.selectAccount(trip));
         await _shot(tester, 'types_${tag}_notice');
         final stall = l.accounts.firstWhere((a) => a.name == 'Market stall');
@@ -1075,6 +1123,135 @@ void main() {
           await l.selectAccount(await l.createAccount('Office bills', type: AccountType.bills));
         });
         await _shot(tester, 'bills_${tag}_empty');
+        debugDisableShadows = true;
+      }, skip: _out.isEmpty);
+    }
+  }
+
+  // Group Expenses: balances, who owes whom and the expenses; an expense in
+  // full, Add expense split by shares and by a percentage that does not add
+  // up, Settle up from a suggestion, the summary, the people, picking which
+  // one you are, and a new group being set up.
+  for (final dark in [false, true]) {
+    for (final entry in sizes.entries) {
+      final tag = '${entry.key}_${dark ? 'dark' : 'light'}';
+      final phone = entry.key == 'phone';
+      testWidgets('group $tag', (tester) async {
+        await _loadFonts();
+        debugDisableShadows = false;
+        tester.view.physicalSize = entry.value;
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        final (s, l) = (await tester.runAsync(() => _seed(dark: dark, group: true)))!;
+        await tester.pumpWidget(_app(s, l));
+        await _shot(tester, 'group_${tag}_home');
+        if (phone) {
+          final list = find.byType(Scrollable).first;
+          await tester.drag(list, const Offset(0, -700));
+          await _shot(tester, 'group_${tag}_home_more');
+          await tester.drag(list, const Offset(0, -900));
+          await _shot(tester, 'group_${tag}_home_end');
+          await tester.drag(list, const Offset(0, 3000));
+          await tester.pumpAndSettle();
+        }
+
+        Future<void> close(Type page) async {
+          Navigator.of(tester.element(find.byType(page))).pop();
+          await tester.pumpAndSettle();
+        }
+
+        final dinner = find.text('Dinner at Karimabad');
+        if (phone) await tester.scrollUntilVisible(dinner, 300, scrollable: find.byType(Scrollable).first);
+        await tester.ensureVisible(dinner);
+        await tester.pumpAndSettle();
+        await tester.tap(dinner);
+        await _shot(tester, 'group_${tag}_expense');
+        await tester.tapAt(Offset(entry.value.width / 2, 5));
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.widgetWithText(DebtButton, 'Add expense'));
+        await tester.pumpAndSettle();
+        await tester.enterText(find.widgetWithText(TextField, 'Amount'), '4800');
+        await tester.enterText(find.widgetWithText(TextField, 'What was it'), 'Breakfast');
+        await tester.tap(find.text('Shares'));
+        await tester.pumpAndSettle();
+        final formList = find.descendant(of: find.byType(ExpenseFormPage), matching: find.byType(Scrollable)).first;
+        // The field on someone's line of the split.
+        Future<Finder> part(String name) async {
+          final who = find.descendant(of: find.byType(ExpenseFormPage), matching: find.text(name)).last;
+          await tester.scrollUntilVisible(who, 200, scrollable: formList);
+          await tester.pumpAndSettle();
+          return find.descendant(
+            of: find.ancestor(of: who, matching: find.byType(InkWell)).first,
+            matching: find.byType(TextField),
+          );
+        }
+
+        await tester.enterText(await part('Bilal Hussain'), '2');
+        await tester.pumpAndSettle();
+        await _shot(tester, 'group_${tag}_add_shares');
+        await tester.scrollUntilVisible(find.text('%'), -200, scrollable: formList);
+        await tester.tap(find.text('%'));
+        await tester.pumpAndSettle();
+        await tester.enterText(await part('Sara Ahmed'), '40');
+        await tester.pumpAndSettle();
+        await tester.tap(find.widgetWithText(DebtButton, 'Save expense'));
+        await tester.pumpAndSettle();
+        await _shot(tester, 'group_${tag}_add_refused');
+        await close(ExpenseFormPage);
+
+        if (phone) {
+          await tester.drag(find.byType(Scrollable).first, const Offset(0, 3000));
+          await tester.pumpAndSettle();
+        }
+        await tester.ensureVisible(find.text('Record').first);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Record').first);
+        await tester.pumpAndSettle();
+        await _shot(tester, 'group_${tag}_settle');
+        await close(SettleFormPage);
+
+        await tester.tap(find.byTooltip('More'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Send a summary'));
+        await _shot(tester, 'group_${tag}_summary');
+        await tester.tapAt(Offset(entry.value.width / 2, 5));
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.byTooltip('More'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('People in the group'));
+        await _shot(tester, 'group_${tag}_people');
+        await close(GroupPeoplePage);
+
+        // Seen by someone it is shared with, before they pick themselves.
+        await tester.runAsync(() async {
+          await l.repo.db.update('group_members', {'user_id': null});
+          await l.changed();
+        });
+        for (var i = 0; i < 5; i++) {
+          await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 80)));
+          await tester.pump(const Duration(milliseconds: 100));
+        }
+        await tester.drag(
+          find.ancestor(of: find.text('Who owes whom'), matching: find.byType(Scrollable)).first,
+          const Offset(0, 3000),
+        );
+        await _shot(tester, 'group_${tag}_which_one');
+        expect(find.byType(WhoAreYouCard), findsOneWidget);
+
+        await tester.runAsync(() async {
+          await l.selectAccount(await l.createAccount('Dinner on Friday', type: AccountType.group));
+        });
+        await _shot(tester, 'group_${tag}_empty');
+        await tester.tap(find.text('Set up the group'));
+        await tester.pumpAndSettle();
+        for (final name in ['Imran', 'Fatima', 'Danish']) {
+          await tester.enterText(find.widgetWithText(TextField, 'Name'), name);
+          await tester.tap(find.text('Add'));
+          await tester.pumpAndSettle();
+        }
+        await _shot(tester, 'group_${tag}_setup');
         debugDisableShadows = true;
       }, skip: _out.isEmpty);
     }

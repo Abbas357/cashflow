@@ -6,6 +6,7 @@ export 'account_type.dart';
 export 'bill.dart';
 export 'committee.dart';
 export 'debt.dart';
+export 'group.dart';
 export 'person.dart';
 export 'savings.dart';
 export 'shop.dart';

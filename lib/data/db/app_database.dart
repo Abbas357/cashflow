@@ -18,11 +18,11 @@ import 'db_factory_io.dart' if (dart.library.js_interop) 'db_factory_web.dart';
 ///
 /// Version 3 adds `account_types`, version 4 `people` and `debt_entries`,
 /// version 5 the Shop's tables, version 6 the Savings Goal's, version 7
-/// the Committee's, version 8 Bills and Subscriptions'. Later versions only
-/// ever add tables.
+/// the Committee's, version 8 Bills and Subscriptions', version 9 Group
+/// Expenses'. Later versions only ever add tables.
 class AppDatabase {
   static const fileName = 'cash_flow.db';
-  static const version = 8;
+  static const version = 9;
 
   /// The tables every cloud project has (migrations 0001 to 0008).
   static const baseTables = ['accounts', 'account_members', 'entries', 'entry_changes'];
@@ -38,6 +38,7 @@ class AppDatabase {
     ...savingsTables,
     ...committeeTables,
     ...billsTables,
+    ...groupTables,
   ];
 
   /// Parents first, as [syncedTables] needs.
@@ -68,6 +69,15 @@ class AppDatabase {
   /// Parents first, as [syncedTables] needs.
   static const billsTables = ['bills', 'bill_payments'];
 
+  /// Parents first, as [syncedTables] needs.
+  static const groupTables = [
+    'group_members',
+    'group_expenses',
+    'group_expense_payers',
+    'group_expense_shares',
+    'group_settlements',
+  ];
+
   static Future<Database> open() async {
     final (factory, path) = await openFactory(fileName);
     return openWith(factory, path);
@@ -88,6 +98,7 @@ class AppDatabase {
           await _createSavings(db);
           await _createCommittee(db);
           await _createBills(db);
+          await _createGroup(db);
         },
         onUpgrade: (db, from, _) async {
           if (from < 2) {
@@ -106,6 +117,7 @@ class AppDatabase {
           if (from < 6) await _createSavings(db);
           if (from < 7) await _createCommittee(db);
           if (from < 8) await _createBills(db);
+          if (from < 9) await _createGroup(db);
         },
       ),
     );
@@ -436,6 +448,42 @@ class AppDatabase {
       _outboxTriggers(batch, t);
     }
     batch.execute('CREATE INDEX idx_bill_payments_bill ON bill_payments(bill_id, period)');
+    await batch.commit(noResult: true);
+  }
+
+  /// Group Expenses. The people are rows of `people`; `group_members` has
+  /// one row per person whose id is the person's id, with the user it is
+  /// (who sees the group from that side) and the day they left. An
+  /// expense's payers and shares carry the `rev` of the expense they belong
+  /// to: an edit writes a new set under a new rev, so two devices editing
+  /// one expense offline never mix their parts. A share keeps the shares
+  /// or percentage typed (`weight`), so the form opens as it was saved.
+  /// `split` has no check, so a way added later by a newer app still syncs.
+  static Future<void> _createGroup(Database db) async {
+    const account = 'account_id TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE';
+    const stamps = 'created_at TEXT NOT NULL, updated_at TEXT NOT NULL, deleted_at TEXT';
+    const tables = {
+      'group_members': 'person_id TEXT NOT NULL, user_id TEXT, left_on TEXT, sort_order INTEGER NOT NULL DEFAULT 0',
+      'group_expenses':
+          "what TEXT NOT NULL, amount REAL NOT NULL CHECK (amount > 0), split TEXT NOT NULL DEFAULT 'equal', "
+          "rev TEXT NOT NULL, note TEXT NOT NULL DEFAULT '', photo TEXT, occurred_at TEXT NOT NULL, created_by TEXT NOT NULL",
+      'group_expense_payers':
+          'expense_id TEXT NOT NULL, rev TEXT NOT NULL, person_id TEXT NOT NULL, amount REAL NOT NULL CHECK (amount > 0)',
+      'group_expense_shares':
+          'expense_id TEXT NOT NULL, rev TEXT NOT NULL, person_id TEXT NOT NULL, '
+          'amount REAL NOT NULL CHECK (amount >= 0), weight REAL',
+      'group_settlements':
+          'from_person TEXT NOT NULL, to_person TEXT NOT NULL, amount REAL NOT NULL CHECK (amount > 0), '
+          "note TEXT NOT NULL DEFAULT '', occurred_at TEXT NOT NULL, created_by TEXT NOT NULL",
+    };
+    final batch = db.batch();
+    for (final t in groupTables) {
+      batch.execute('CREATE TABLE $t (id TEXT PRIMARY KEY, $account, ${tables[t]}, $stamps)');
+      batch.execute('CREATE INDEX idx_${t}_account ON $t(account_id)');
+      _outboxTriggers(batch, t);
+    }
+    batch.execute('CREATE INDEX idx_group_expense_payers_expense ON group_expense_payers(expense_id)');
+    batch.execute('CREATE INDEX idx_group_expense_shares_expense ON group_expense_shares(expense_id)');
     await batch.commit(noResult: true);
   }
 }

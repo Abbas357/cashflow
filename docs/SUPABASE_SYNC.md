@@ -142,6 +142,25 @@ A payment names a bill of its own account (`bill_in_account`). Members read;
 owners and editors write; nothing is ever hard-deleted. Until 0014 is run,
 bills and payments stay on the device and wait to upload, without an error.
 
+**Group Expenses** (`group_members`, `group_expenses`,
+`group_expense_payers`, `group_expense_shares`, `group_settlements`,
+migration 0015). The people are `people` rows; a `group_members` row (its id
+is the person's id) says they are in the group, which app user they are
+(`user_id`, so each member sees their own side) and the day they left, if
+they did. An expense keeps the amount, the split rule and a revision
+(`rev`); its payers and parts are rows of their own carrying that
+revision. Editing writes the new rows under a new revision and soft-deletes
+the old ones, so a device that has the expense but not yet its new parts
+leaves it out of the totals instead of counting a half. A part keeps the
+cents it comes to and, for shares and percent, the number typed. A payer or
+part names an expense of its own account (`group_expense_in_account`) and a
+person of it (`person_in_account`); a settlement names two different people
+of the account. Money is never stored as a balance: balances and who owes
+whom are worked out from the rows. Members read; owners and editors write;
+nothing is ever hard-deleted. A bill photo is a file on the device that took
+it and is not uploaded. Until 0015 is run, the group stays on the device and
+waits to upload, without an error.
+
 Two people editing the same entry offline: the last upload wins, and both
 edits stay in the entry's history with their before and after values.
 
@@ -151,8 +170,8 @@ Steps 1, 2 and 6 are done: the project is **cashflow**
 (`arkeaalomelhupqrkfec`, Mumbai), all five migrations and the notify-changes function are in place, and
 the app points at it. `0009_account_types.sql` (Phase 3) and
 `0010_debt_tracker.sql` (Phase 4), `0011_shop.sql` (Phase 5),
-`0012_savings_goal.sql` (Phase 6), `0013_committee.sql` (Phase 7) and
-`0014_bills.sql` (Phase 8) are still to be run, and the
+`0012_savings_goal.sql` (Phase 6), `0013_committee.sql` (Phase 7),
+`0014_bills.sql` (Phase 8) and `0015_group_expenses.sql` (Phase 9) are still to be run, and the
 `notify-debts` function is still to be deployed.
 
 1. **Create a Supabase project** at https://supabase.com (free tier is fine).
@@ -162,7 +181,7 @@ the app points at it. `0009_account_types.sql` (Phase 3) and
    `0006_delete_account.sql`, `0007_installs.sql`,
    `0008_delete_install.sql`, `0009_account_types.sql`,
    `0010_debt_tracker.sql`, `0011_shop.sql`, `0012_savings_goal.sql`,
-   `0013_committee.sql`, `0014_bills.sql`. Deploy `supabase/functions/notify-changes` and
+   `0013_committee.sql`, `0014_bills.sql`, `0015_group_expenses.sql`. Deploy `supabase/functions/notify-changes` and
    `supabase/functions/notify-debts` (both with JWT verification off: they
    check the caller themselves). Both use the `FIREBASE_SERVICE_ACCOUNT`
    secret; without it they send nothing and nothing fails.
