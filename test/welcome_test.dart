@@ -106,46 +106,46 @@ void main() {
     expect(welcome, findsOneWidget);
   });
 
-  testWidgets('name is required; address and Google are not', (tester) async {
+  testWidgets('every field is optional', (tester) async {
     final (settings, _) = await pumpFresh(tester, withCloud: true);
-
-    await tester.tap(offline);
-    await settle(tester);
-    expect(welcome, findsOneWidget);
-    expect(find.text('Enter your name'), findsOneWidget);
-    expect(settings.onboarded, isFalse);
-
-    await tester.enterText(find.widgetWithText(TextFormField, 'Name or business name'), '  Ali  ');
-    await settle(tester);
-    expect(find.text('Enter your name'), findsNothing);
 
     await tester.ensureVisible(offline);
     await tester.tap(offline);
     await settle(tester);
     expect(welcome, findsNothing);
-    expect(settings.name, 'Ali');
+    expect(settings.name, '');
     expect(settings.address, '');
     expect(settings.onboarded, isTrue);
   });
 
-  testWidgets('a cleared currency is refused until one is picked', (tester) async {
+  testWidgets('a typed name is saved, trimmed', (tester) async {
+    final (settings, _) = await pumpFresh(tester, withCloud: true);
+    await tester.enterText(find.widgetWithText(TextField, 'Name or business name (optional)'), '  Ali  ');
+    await tester.ensureVisible(offline);
+    await tester.tap(offline);
+    await settle(tester);
+    expect(welcome, findsNothing);
+    expect(settings.name, 'Ali');
+  });
+
+  testWidgets('a cleared currency keeps the one showing before', (tester) async {
     final (settings, _) = await pumpFresh(tester);
-    await tester.enterText(find.widgetWithText(TextFormField, 'Name or business name'), 'Ali');
+    final shown = settings.currencyInfo.code;
 
     final field = find.descendant(of: find.byType(DropdownMenu<String>), matching: find.byType(TextField));
     await tester.enterText(field, '');
     await tester.tap(find.text('Continue'));
     await settle(tester);
-    expect(find.text('Choose a currency'), findsOneWidget);
-    expect(welcome, findsOneWidget);
-    expect(settings.onboarded, isFalse);
+    expect(welcome, findsNothing);
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getString('currency_code'), shown);
   });
 
   testWidgets('the currency showing is kept, along with the address', (tester) async {
     final (settings, _) = await pumpFresh(tester);
     final shown = settings.currencyInfo.code;
-    await tester.enterText(find.widgetWithText(TextFormField, 'Name or business name'), 'Ali');
-    await tester.enterText(find.widgetWithText(TextFormField, 'Address (optional)'), 'Peshawar');
+    await tester.enterText(find.widgetWithText(TextField, 'Name or business name (optional)'), 'Ali');
+    await tester.enterText(find.widgetWithText(TextField, 'Address (optional)'), 'Peshawar');
     await tester.tap(find.text('Continue'));
     await settle(tester);
 
@@ -155,20 +155,14 @@ void main() {
     expect(prefs.getString('currency_code'), shown);
   });
 
-  testWidgets('Google needs the name too, saves it, and closes once signed in', (tester) async {
+  testWidgets('Google saves what was typed, and closes once signed in', (tester) async {
     final (settings, cloud) = await pumpFresh(tester, withCloud: true);
 
+    await tester.enterText(find.widgetWithText(TextField, 'Name or business name (optional)'), 'Ali Khan');
     await tester.ensureVisible(google);
     await tester.tap(google);
     await settle(tester);
-    expect(cloud!.signIns, 0);
-    expect(welcome, findsOneWidget);
-
-    await tester.enterText(find.widgetWithText(TextFormField, 'Name or business name'), 'Ali Khan');
-    await tester.ensureVisible(google);
-    await tester.tap(google);
-    await settle(tester);
-    expect(cloud.signIns, 1);
+    expect(cloud!.signIns, 1);
     expect(welcome, findsNothing);
     expect(settings.name, 'Ali Khan');
     expect(settings.onboarded, isTrue);

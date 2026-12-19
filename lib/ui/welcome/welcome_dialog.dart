@@ -12,8 +12,9 @@ import '../widgets/currency_picker.dart';
 import '../widgets/google_button.dart';
 
 /// The popup someone new sees the first time the app opens: their name,
-/// address and currency, and what signing in with Google would add. It can
-/// only be left through its buttons, so a name and currency are always set.
+/// address and currency, and what signing in with Google would add. Every
+/// field is optional; it can only be left through its buttons, which keep
+/// the currency showing, or the one picked before a half-typed search.
 Future<void> showWelcome(BuildContext context) {
   return showDialog(
     context: context,
@@ -42,8 +43,6 @@ class _WelcomeDialogState extends State<_WelcomeDialog> {
   late final _name = TextEditingController(text: _settings.name);
   late final _address = TextEditingController(text: _settings.address);
   final _currency = TextEditingController();
-  final _form = GlobalKey<FormState>();
-  String? _currencyError;
   bool _closed = false;
 
   @override
@@ -63,14 +62,6 @@ class _WelcomeDialogState extends State<_WelcomeDialog> {
 
   bool get _canSignIn => (_cloud?.available ?? false) && CloudConfig.signInSupported;
 
-  bool _validate() {
-    final named = _form.currentState!.validate();
-    // Typing in the field searches, so it can be left cleared or half typed.
-    final picked = _currency.text.trim() == CurrencyPicker.labelOf(_settings.currencyInfo);
-    setState(() => _currencyError = picked ? null : 'Choose a currency');
-    return named && picked;
-  }
-
   Future<void> _save() async {
     await _settings.setProfile(name: _name.text, address: _address.text, phone: _settings.phone);
     await _settings.keepCurrency();
@@ -84,7 +75,6 @@ class _WelcomeDialogState extends State<_WelcomeDialog> {
   }
 
   Future<void> _continueOffline() async {
-    if (!_validate()) return;
     await _save();
     await _close();
   }
@@ -92,7 +82,6 @@ class _WelcomeDialogState extends State<_WelcomeDialog> {
   /// Google's window must open straight from the tap, so the details are
   /// saved alongside it rather than waited for.
   void _continueWithGoogle() {
-    if (!_validate()) return;
     unawaited(_save());
     signInWithGoogle(context, _cloud!);
   }
@@ -117,83 +106,65 @@ class _WelcomeDialogState extends State<_WelcomeDialog> {
             children: [
               Flexible(
                 child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(20, 22, 20, 12),
-                  child: Form(
-                    key: _form,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        const Center(child: BrandMark(size: 44)),
-                        const SizedBox(height: 10),
-                        Text('Welcome to Cash Flow', style: t.titleLarge, textAlign: TextAlign.center),
-                        const SizedBox(height: 18),
-                        TextFormField(
-                          controller: _name,
-                          textCapitalization: TextCapitalization.words,
-                          textInputAction: TextInputAction.next,
-                          // Clears "Enter your name" as soon as one is typed.
-                          autovalidateMode: AutovalidateMode.onUserInteraction,
-                          decoration: const InputDecoration(
-                            labelText: 'Name or business name',
-                            prefixIcon: Icon(Icons.person_outline_rounded),
-                          ),
-                          validator: (v) => (v ?? '').trim().isEmpty ? 'Enter your name' : null,
-                        ),
-                        const SizedBox(height: 12),
-                        TextFormField(
-                          controller: _address,
-                          minLines: 1,
-                          maxLines: 3,
-                          textCapitalization: TextCapitalization.sentences,
-                          decoration: const InputDecoration(
-                            labelText: 'Address (optional)',
-                            prefixIcon: Icon(Icons.location_on_outlined),
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        CurrencyPicker(
-                          settings: settings,
-                          controller: _currency,
-                          label: 'Currency',
-                          errorText: _currencyError,
-                          onPicked: () => setState(() => _currencyError = null),
-                        ),
-                        const SizedBox(height: 16),
-                        _OfflineNote(benefits: _canSignIn ? _benefits : const []),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(20, 4, 20, 18),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    if (_canSignIn) ...[
-                      GoogleButton(onPressed: _continueWithGoogle),
+                  padding: const EdgeInsets.fromLTRB(20, 22, 20, 18),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const Center(child: BrandMark(size: 44)),
                       const SizedBox(height: 10),
-                    ],
-                    FilledButton(
-                      onPressed: _continueOffline,
-                      style: FilledButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                      Text('Welcome to Cash Flow', style: t.titleLarge, textAlign: TextAlign.center),
+                      const SizedBox(height: 18),
+                      TextField(
+                        controller: _name,
+                        textCapitalization: TextCapitalization.words,
+                        textInputAction: TextInputAction.next,
+                        decoration: const InputDecoration(
+                          // Shrinks to fit a narrow phone rather than being cut off.
+                          label: FittedBox(fit: BoxFit.scaleDown, child: Text('Name or business name (optional)')),
+                          prefixIcon: Icon(Icons.person_outline_rounded),
+                        ),
                       ),
-                      child: _canSignIn
-                          ? const Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Text('Continue offline', textAlign: TextAlign.center),
-                                Text(
-                                  'Google can be connected later via side menu',
-                                  textAlign: TextAlign.center,
-                                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w400),
-                                ),
-                              ],
-                            )
-                          : const Text('Continue'),
-                    ),
-                  ],
+                      const SizedBox(height: 12),
+                      TextField(
+                        controller: _address,
+                        minLines: 1,
+                        maxLines: 3,
+                        textCapitalization: TextCapitalization.sentences,
+                        decoration: const InputDecoration(
+                          labelText: 'Address (optional)',
+                          prefixIcon: Icon(Icons.location_on_outlined),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      CurrencyPicker(settings: settings, controller: _currency, label: 'Currency'),
+                      const SizedBox(height: 18),
+                      if (_canSignIn) ...[
+                        GoogleButton(onPressed: _continueWithGoogle),
+                        const SizedBox(height: 10),
+                      ],
+                      FilledButton(
+                        onPressed: _continueOffline,
+                        style: FilledButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                        ),
+                        child: _canSignIn
+                            ? const Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text('Continue offline', textAlign: TextAlign.center),
+                                  Text(
+                                    'Google can be connected later via side menu',
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w400),
+                                  ),
+                                ],
+                              )
+                            : const Text('Continue'),
+                      ),
+                      const SizedBox(height: 18),
+                      _OfflineNote(benefits: _canSignIn ? _benefits : const []),
+                    ],
+                  ),
                 ),
               ),
             ],
