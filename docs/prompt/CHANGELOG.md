@@ -3,6 +3,68 @@
 One short section per finished phase: what later phases can rely on, and what was left open. It
 records only what still stands; the full story is in `git log`. Phase status is in `Prompt.md`.
 
+## Phase 8: Bills and Subscriptions (2026-12-19)
+
+Database version 8: new tables `bills` and `bill_payments` (device and cloud,
+`AppDatabase.billsTables`). Cloud migration `supabase/migrations/0014_bills.sql`. The Bills
+and Subscriptions type is `ready`. The only write outside its own tables is the optional Cash
+Out line: an ordinary `entries` row in an Expense Tracker, written with
+`LedgerRepository.addEntry` in the same transaction as the payment.
+
+- **Models** (`lib/data/models/bill.dart`): `Bill` (name, amount, `varies`, `BillEvery`
+  weekly, monthly with `everyN` months, yearly or once, `startsOn` the first due day of the
+  schedule, `dueDay` the day of the month, `remindDays`, category code, note, `pausedOn`,
+  `endedOn`; `newerEvery` keeps a rule only a newer app knows and writes it back unchanged)
+  and `BillPayment` (`BillPaymentKind` paid or skipped, the `period` it settles, amount, day,
+  note, `entryId` of its Cash Out line, `createdBy`). `BillsRepository` reads and writes them:
+  `pay` (with the Cash Out line), `skip`, `restart` (the bill and its skipped due days in one
+  transaction), `undo` (takes the line away only from a cash book this person can change),
+  `lastCashBook` (where the bill's last payment went; none when it was not recorded).
+- **Money logic** (`lib/state/bills.dart`): `dueAt(bill, k)` works out each due day from the
+  start, never from the day before, so the 31st is the 31st again after February.
+  `BillState.of` gives the next due day (the first not paid or skipped), status and its label,
+  days left, overdue days and amount, `expected` (a bill that varies: the average of its last
+  three payments, to the cent), `perYear` and `perMonth` by `timesAYear`, the day marks for the
+  month view, `rescheduled` (a new rule from the next due day; payments keep their days) and
+  `restarted` (after a pause or end: due days owed before it stay owed, the ones while stopped
+  are not). `BillsBook` sorts by due day and sums overdue, due this month, paid this month and
+  the costs, also by category. `billsDue` is its `DueSource`.
+- **Controller** (`lib/state/bills_controller.dart`): `BillsController` with add, edit,
+  pause, end, start again, delete, pay, skip and undo, the cash books a payment can go to,
+  and where each Cash Out line is.
+- **Screens** (`lib/ui/bills/`): `BillsHome` (a cost card and the list on a phone, with a
+  month view page; from 900 px the month view and the costs by category over the list and the
+  chosen bill beside it; Add bill and Mark paid at the bottom with Overdue, Due this month and
+  Paid this month, Ctrl+I and Ctrl+O), `BillPane` and `BillPage` (figures, advice, how the
+  amount changed, every payment; tap one to undo), `openBillForm` (quick starts, fixed or
+  varies, repeats, the due day, the last day of the month, remind days, category),
+  `openPayForm` (amount, day, note, Also record as Cash Out and the cash book, Skip),
+  `MonthView` and the shared bits in `bills_widgets.dart`.
+- Reused and added: `DueItem.before` (days before the due day of the first reminder;
+  `Reminders.times` takes it, the web shows reminders from then on), `Fmt.yearDay`
+  ("5 March"), `BillAmountChart` in `lib/ui/reports/charts.dart`, `MonthView` for any later
+  calendar of due days.
+- Cloud: members read; owners and editors insert and update. A payment must name a bill of
+  its account (`bill_in_account`). `CloudSync` adopts `created_by` on payments after sign in.
+- Tests: `test/bills_test.dart` (next due days for every rule, the 31st, leap years, every 3
+  months, early pay, skip and undo, overdue and its label, costs by how often, varying bills,
+  this month's totals, rescheduling, pause and start again with and without arrears,
+  reminders; on the device the Cash Out line added and undone, a view-only cash book keeping
+  its line, upgrade from version 7 and old backups, sync without and then with migration
+  0014). `test/screenshots_test.dart` renders Bills and Subscriptions (`bills_*`); the
+  `types_*` scenes now use Group Expenses for "Soon". The older upgrade tests drop the bills
+  tables too.
+- Open: seen only as pictures from a cloud session, not in a browser or on a phone; reminders
+  on Android are not tried on a real device. Migration 0014 is not run: until then bills wait
+  on the device, while their Cash Out lines upload with the cash book as usual. Two devices
+  paying the same due day offline both keep their payment (two rows, two Cash Out lines if
+  both recorded one); undo one. Undo cannot take away a Cash Out line in a cash book that is
+  not on this device or that this person can only view: the dialog says so and the line
+  stays. In the screenshot pictures the labels inside buttons, chips and some list lines are
+  drawn as boxes (a test font matter). The `frontend-design` skill was not available in the
+  cloud session, so the screens follow the existing ones. No other people's details are
+  stored, so the privacy policy is unchanged.
+
 ## Phase 7: Committee (2026-12-19)
 
 Database version 7: new tables `committees`, `committee_shares`, `committee_draws`,
@@ -49,8 +111,7 @@ Committee type is `ready`. Members are `people` of the account (Phase 4). Nothin
   fairness, finished, the draw saved before the spin and after reopening, redraw, last share,
   removing a member after the draw, the order, late and reminders, upgrade from version 6 and
   old backups, sync without and then with migration 0013). `test/screenshots_test.dart`
-  renders the Committee (`committee_*`); the `types_*` scenes now use Bills and
-  Subscriptions for "Soon". The older upgrade tests drop the committee tables too.
+  renders the Committee (`committee_*`). The older upgrade tests drop the committee tables too.
 - Open: seen only as pictures from a cloud session, not in a browser or on a phone; the spin,
   haptics, a viewer watching a live spin and reminders are not tried on a real device.
   Migration 0013 is not run: until then the committee waits on the device. The payout id

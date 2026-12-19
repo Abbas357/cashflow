@@ -72,6 +72,7 @@ class Fmt {
   static final _formDate = DateFormat('dd-MMM-yyyy');
   static final _month = DateFormat('MMMM yyyy');
   static final _monthShort = DateFormat('MMM yy');
+  static final _yearDay = DateFormat('d MMMM');
   static final _stamp = DateFormat('d MMM yyyy, hh:mm a');
 
   static String day(DateTime d) => _day.format(d);
@@ -81,6 +82,9 @@ class Fmt {
   static String month(DateTime d) => _month.format(d);
   static String monthShort(DateTime d) => _monthShort.format(d);
   static String stamp(DateTime d) => _stamp.format(d);
+
+  /// "5 March": a day that comes every year.
+  static String yearDay(DateTime d) => _yearDay.format(d);
 
   /// "Today", "Yesterday" or the full day.
   static String relativeDay(DateTime d) {

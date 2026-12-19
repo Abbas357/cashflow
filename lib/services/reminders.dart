@@ -24,7 +24,17 @@ class DueItem {
   /// never overdue.
   final bool nudge;
 
-  const DueItem({required this.key, required this.due, required this.title, required this.say, this.nudge = false});
+  /// Days before the due day of the first reminder; 0 waits for the day.
+  final int before;
+
+  const DueItem({
+    required this.key,
+    required this.due,
+    required this.title,
+    required this.say,
+    this.nudge = false,
+    this.before = 1,
+  });
 }
 
 /// Reads what is due across every account of one type.
@@ -116,15 +126,15 @@ class Reminders with WidgetsBindingObserver {
     }
   }
 
-  /// In the browser: what is due tomorrow, today or overdue, and the nudges
-  /// of today, once a day for each.
+  /// In the browser: what is due within its days before, today or
+  /// overdue, and the nudges of today, once a day for each.
   Future<void> _sayNow(List<DueItem> items, DateTime now) async {
     final today = '${now.year}-${now.month}-${now.day}';
     final said = {for (final s in settings.remindersSaid) if (s.endsWith('|$today')) s};
     final before = said.length;
     for (final item in items) {
       final left = daysBetween(now, item.due);
-      if ((item.nudge ? left != 0 : left > 1) || !said.add('${item.key}|$today')) continue;
+      if ((item.nudge ? left != 0 : left > item.before) || !said.add('${item.key}|$today')) continue;
       await Notifier.show(item.title, item.say(left), reminder: true);
     }
     if (said.length != before || settings.remindersSaid.length != said.length) {
@@ -132,15 +142,16 @@ class Reminders with WidgetsBindingObserver {
     }
   }
 
-  /// When to remind about something due on [due]: the day before, three
-  /// times on the day, every day for the first week overdue, then less
-  /// often. Each is the moment and the days left then (negative: late).
-  /// A nudge comes once, on the day at 10:00.
-  static List<(DateTime, int)> times(DateTime due, {bool nudge = false}) {
+  /// When to remind about something due on [due]: [before] days before
+  /// (the day before unless told), three times on the day, every day for
+  /// the first week overdue, then less often. Each is the moment and the
+  /// days left then (negative: late). A nudge comes once, on the day at
+  /// 10:00.
+  static List<(DateTime, int)> times(DateTime due, {bool nudge = false, int before = 1}) {
     if (nudge) return [(DateTime(due.year, due.month, due.day, 10), 0)];
     DateTime at(int offset, int hour) => DateTime(due.year, due.month, due.day + offset, hour);
     return [
-      (at(-1, 10), 1),
+      if (before > 0) (at(-before, 10), before),
       (at(0, 9), 0),
       (at(0, 13), 0),
       (at(0, 18), 0),
@@ -154,7 +165,7 @@ class Reminders with WidgetsBindingObserver {
     int soonest((DateTime, DueItem, int) a, (DateTime, DueItem, int) b) => a.$1.compareTo(b.$1);
     final all = <(DateTime, DueItem, int)>[
       for (final item in items)
-        for (final (time, days) in times(item.due, nudge: item.nudge))
+        for (final (time, days) in times(item.due, nudge: item.nudge, before: item.before))
           if (time.isAfter(now)) (time, item, days),
     ]..sort(soonest);
     final firm = all.where((r) => !r.$2.nudge).take(most).toList();

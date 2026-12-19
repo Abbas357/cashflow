@@ -10,11 +10,13 @@ import 'package:cash_flow/app.dart';
 import 'package:cash_flow/core/theme/app_theme.dart';
 import 'package:cash_flow/data/db/app_database.dart';
 import 'package:cash_flow/data/models/models.dart';
+import 'package:cash_flow/data/repositories/bills_repository.dart';
 import 'package:cash_flow/data/repositories/committee_repository.dart';
 import 'package:cash_flow/data/repositories/ledger_repository.dart';
 import 'package:cash_flow/data/repositories/savings_repository.dart';
 import 'package:cash_flow/data/repositories/shop_repository.dart';
 import 'package:cash_flow/services/cloud_sync.dart';
+import 'package:cash_flow/state/bills.dart';
 import 'package:cash_flow/state/committee_controller.dart';
 import 'package:cash_flow/state/ledger_controller.dart';
 import 'package:cash_flow/state/settings_controller.dart';
@@ -22,6 +24,9 @@ import 'package:cash_flow/state/shop.dart';
 import 'package:cash_flow/ui/accounts/accounts_page.dart';
 import 'package:cash_flow/ui/accounts/new_account_page.dart';
 import 'package:cash_flow/ui/accounts/type_icon.dart';
+import 'package:cash_flow/ui/bills/bill_form.dart';
+import 'package:cash_flow/ui/bills/bill_pane.dart';
+import 'package:cash_flow/ui/bills/pay_form.dart';
 import 'package:cash_flow/ui/committee/collect_form.dart';
 import 'package:cash_flow/ui/committee/committee_form.dart';
 import 'package:cash_flow/ui/committee/committee_views.dart';
@@ -87,7 +92,10 @@ class _Cloud extends CloudSync {
 /// credit. [savings] opens on a Savings Goal shared with Sara, with goals on
 /// track, behind, with no date, reached and finished. [committee] opens on a
 /// Committee of 10 shares in its fourth round, a few days late, with three
-/// rounds paid out and one of them redrawn.
+/// rounds paid out and one of them redrawn. [bills] opens on Bills and
+/// Subscriptions with a year of payments: one overdue, one due today, one
+/// that varies with the season, a price rise, a skip, one paused and one
+/// ended; most paid from the Home Expenses cash book.
 Future<(SettingsController, LedgerController)> _seed({
   bool dark = false,
   bool typed = false,
@@ -97,6 +105,7 @@ Future<(SettingsController, LedgerController)> _seed({
   bool shop = false,
   bool savings = false,
   bool committee = false,
+  bool bills = false,
 }) async {
   SharedPreferences.setMockInitialValues({
     'theme_mode': dark ? 'dark' : 'light',
@@ -144,7 +153,7 @@ Future<(SettingsController, LedgerController)> _seed({
   await add(0, 8, 40, EntryType.cashOut, 250, 'Fare to office');
   await repo.updateEntry(milk.copyWith(amount: 120));
   if (typed) {
-    for (final (name, code) in [('Monthly bills', 'bills'), ('Market stall', 'stall')]) {
+    for (final (name, code) in [('Trip to Hunza', 'group'), ('Market stall', 'stall')]) {
       final a = await repo.createAccount(name);
       await db.insert('account_types', {
         'id': LedgerRepository.newId(),
@@ -433,6 +442,73 @@ Future<(SettingsController, LedgerController)> _seed({
     await cr.pay([(one('Sara Ahmed'), 2000)], round: 4, at: day4.add(const Duration(hours: 19)));
   }
 
+  if (bills) {
+    final home = (await repo.accounts()).firstWhere((a) => a.name == 'Home Expenses');
+    open = await repo.createAccount('Home bills', type: AccountType.bills);
+    final br = BillsRepository(repo);
+    // [next] is the first due day still open; the [periods] before it are
+    // paid, at [amounts] when given, from Home Expenses unless [cash] is off.
+    Future<Bill> bill(String name, String category, double amount,
+        {required DateTime next,
+        required int periods,
+        BillEvery every = BillEvery.monthly,
+        int everyN = 1,
+        bool varies = false,
+        int remind = 3,
+        double Function(int k)? amounts,
+        Set<int> skipped = const {},
+        bool cash = true}) async {
+      final b = await br.addBill(Bill(
+        id: '',
+        accountId: open.id,
+        name: name,
+        amount: amount,
+        varies: varies,
+        every: every,
+        everyN: everyN,
+        startsOn: every == BillEvery.yearly ? addMonths(next, -12 * periods) : addMonths(next, -everyN * periods),
+        dueDay: next.day,
+        remindDays: remind,
+        category: category,
+        createdAt: now,
+        updatedAt: now,
+      ));
+      for (var k = 0; k < periods; k++) {
+        final due = dueAt(b, k);
+        if (skipped.contains(k)) {
+          await br.skip(bill: b, period: due, note: 'Summer holidays');
+          continue;
+        }
+        await br.pay(
+          bill: b,
+          period: due,
+          amount: amounts?.call(k) ?? amount,
+          at: dayAfter(due, k == periods - 1 ? 0 : -(k % 3)).add(const Duration(hours: 11)),
+          cashBook: cash ? home.id : null,
+        );
+      }
+      return b;
+    }
+
+    await bill('Internet', 'internet', 2500, next: dayAfter(today, -2), periods: 9);
+    await bill('Mobile', 'phone', 1500, next: today, periods: 6, remind: 1);
+    const power = <double>[4300, 5200, 7800, 11200, 13900, 12600, 9100, 6200, 4800, 4100];
+    await bill('Electricity', 'electricity', 0,
+        varies: true, next: dayAfter(today, 3), periods: power.length, amounts: (k) => power[k]);
+    const gas = <double>[1800, 2100, 2600, 3400, 5200, 7900];
+    await bill('Gas', 'gas', 0, varies: true, next: dayAfter(today, 9), periods: gas.length, amounts: (k) => gas[k]);
+    await bill('Netflix', 'streaming', 1100, next: dayAfter(today, 5), periods: 14, amounts: (k) => k < 8 ? 950 : 1100);
+    await bill('House rent', 'rent', 45000, next: DateTime(today.year, today.month + 1), periods: 12, remind: 5);
+    await bill('School fees', 'education', 15000, next: dayAfter(today, 12), periods: 6, skipped: {2});
+    await bill('Car insurance', 'insurance', 38000,
+        every: BillEvery.yearly, next: addMonths(dayAfter(today, 20), 2), periods: 2, remind: 7);
+    await bill('Water', 'water', 1200, everyN: 2, next: dayAfter(today, 20), periods: 5, cash: false);
+    final gym = await bill('Gym', 'fitness', 9000, everyN: 3, next: dayAfter(today, -40), periods: 3);
+    await br.updateBill(gym.copyWith(pausedOn: dayAfter(today, -30)));
+    final cloud = await bill('Cloud storage', 'software', 600, next: dayAfter(today, -70), periods: 8);
+    await br.updateBill(cloud.copyWith(endedOn: dayAfter(today, -75)));
+  }
+
   final ledger = LedgerController(repo, settings);
   await ledger.load();
   await ledger.selectAccount(ledger.accounts.firstWhere((a) => a.id == open.id));
@@ -599,13 +675,13 @@ void main() {
           final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
           await mouse.addPointer(location: Offset.zero);
           addTearDown(mouse.removePointer);
-          await mouse.moveTo(tester.getCenter(find.descendant(of: find.byType(NewAccountPage), matching: find.text('Bills and Subscriptions'))));
+          await mouse.moveTo(tester.getCenter(find.descendant(of: find.byType(NewAccountPage), matching: find.text('Group Expenses'))));
           await tester.pump(const Duration(seconds: 1));
           await _shot(tester, 'types_${tag}_hover');
           await mouse.moveTo(Offset.zero);
         }
         // A type still to come says so.
-        await tester.tap(find.descendant(of: find.byType(NewAccountPage), matching: find.text('Bills and Subscriptions')));
+        await tester.tap(find.descendant(of: find.byType(NewAccountPage), matching: find.text('Group Expenses')));
         await _shot(tester, 'types_${tag}_soon');
         await tester.tap(find.text('Expense Tracker'));
         await _shot(tester, 'types_${tag}_name');
@@ -613,8 +689,8 @@ void main() {
         await tester.tap(find.text('Create'));
         await _shot(tester, 'types_${tag}_created');
 
-        final bills = l.accounts.firstWhere((a) => a.name == 'Monthly bills');
-        await tester.runAsync(() => l.selectAccount(bills));
+        final trip = l.accounts.firstWhere((a) => a.name == 'Trip to Hunza');
+        await tester.runAsync(() => l.selectAccount(trip));
         await _shot(tester, 'types_${tag}_notice');
         final stall = l.accounts.firstWhere((a) => a.name == 'Market stall');
         await tester.runAsync(() => l.selectAccount(stall));
@@ -931,6 +1007,74 @@ void main() {
         await tester.scrollUntilVisible(find.textContaining('a pot of'), 300,
             scrollable: find.descendant(of: find.byType(CommitteeFormPage), matching: find.byType(Scrollable)).first);
         await _shot(tester, 'committee_${tag}_setup');
+        debugDisableShadows = true;
+      }, skip: _out.isEmpty);
+    }
+  }
+
+  // Bills and Subscriptions: the bills by due day with the month view and
+  // what they cost, a bill with how its amount changed and every payment,
+  // Mark paid with its Cash Out line, Add bill, and a new account.
+  for (final dark in [false, true]) {
+    for (final entry in sizes.entries) {
+      final tag = '${entry.key}_${dark ? 'dark' : 'light'}';
+      final phone = entry.key == 'phone';
+      testWidgets('bills $tag', (tester) async {
+        await _loadFonts();
+        debugDisableShadows = false;
+        tester.view.physicalSize = entry.value;
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        final (s, l) = (await tester.runAsync(() => _seed(dark: dark, bills: true)))!;
+        await tester.pumpWidget(_app(s, l));
+        await _shot(tester, 'bills_${tag}_home');
+        final list = find.byType(Scrollable).first;
+        await tester.drag(list, const Offset(0, -700));
+        await _shot(tester, 'bills_${tag}_home_more');
+        await tester.drag(list, const Offset(0, 2000));
+        await tester.pumpAndSettle();
+
+        // The last: on a desktop the first is in what the bills cost.
+        await tester.tap(find.text('Electricity').last);
+        await _shot(tester, 'bills_${tag}_bill');
+        final pane = find.descendant(of: find.byType(BillPane), matching: find.byType(Scrollable)).first;
+        await tester.drag(pane, const Offset(0, -600));
+        await _shot(tester, 'bills_${tag}_bill_more');
+        if (phone) {
+          await tester.pageBack();
+          await tester.pumpAndSettle();
+          await tester.tap(find.byTooltip('Month view'));
+          await _shot(tester, 'bills_${tag}_month');
+          await tester.pageBack();
+          await tester.pumpAndSettle();
+        } else {
+          await tester.tap(find.text('Internet').first);
+          await tester.pumpAndSettle();
+        }
+
+        await tester.tap(find.widgetWithText(DebtButton, 'Mark paid').last);
+        await tester.pumpAndSettle();
+        if (phone) await tester.tap(find.descendant(of: find.byType(PayFormPage), matching: find.text('Internet')).first);
+        await _shot(tester, 'bills_${tag}_pay');
+        await tester.tap(find.descendant(of: find.byType(PayFormPage), matching: find.byType(DebtButton)));
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
+        await _shot(tester, 'bills_${tag}_paid');
+        await tester.pump(const Duration(seconds: 7));
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.byTooltip('New bill'));
+        await tester.pumpAndSettle();
+        await tester.enterText(find.widgetWithText(TextField, 'Bill name'), 'Spotify');
+        await tester.enterText(find.widgetWithText(TextField, 'Amount each time'), '350');
+        await tester.pumpAndSettle();
+        await _shot(tester, 'bills_${tag}_new_bill');
+        Navigator.of(tester.element(find.byType(BillFormPage))).pop();
+        await tester.pumpAndSettle();
+
+        await tester.runAsync(() async {
+          await l.selectAccount(await l.createAccount('Office bills', type: AccountType.bills));
+        });
+        await _shot(tester, 'bills_${tag}_empty');
         debugDisableShadows = true;
       }, skip: _out.isEmpty);
     }

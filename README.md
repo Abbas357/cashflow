@@ -64,7 +64,7 @@ Run these from this folder, in any terminal.
 * **Accounts**: switch, search, add, rename, reorder and delete. Adding one
   starts from a grid of account types under Personal and Business, each with
   its own icon. Expense Tracker (the cash book), Debt Tracker, Shop,
-  Savings Goal and Committee are ready; the other six show "Soon" and come in later updates. An account made by a
+  Savings Goal, Committee and Bills and Subscriptions are ready; the other five show "Soon" and come in later updates. An account made by a
   newer version of the app opens to a notice asking for an update, and its
   data is left as it is.
 * **Debt Tracker**: money given and taken, person by person. Give, Take and
@@ -110,6 +110,18 @@ Run these from this folder, in any terminal.
   saved the moment Start is pressed, and a redraw asks first and is recorded.
   Collect with part payments, Pay out, the current round, a timeline of rounds
   and each member's payments, with a grid of members and rounds on a computer.
+* **Bills and Subscriptions**: bills that come again and again, fixed or
+  varying, weekly, monthly, every few months, yearly or once, with the day
+  each is due (the 31st falls on the last day of shorter months). The list
+  goes by due day with Due in N days, Due today, Overdue by N days or Paid;
+  overdue, due this month and paid this month at the bottom, and what they all
+  cost a month and a year. Mark paid moves the due day on; pay early, Skip one
+  time, and undo any payment. Also record as Cash Out writes the payment in an
+  Expense Tracker as an ordinary line, and undo takes it away. A bill shows
+  every payment and how the amount changed; edits apply from the next due
+  day; Pause and End keep the history. Reminders the chosen days before, on
+  the day and while overdue. A month view of the days bills fall on, beside
+  the list on a computer.
   Reminders around each collection day while anyone has not paid, and Send a
   reminder to a member or the result to the group.
 * **Transfers** between cash book accounts as a linked pair.
@@ -283,7 +295,8 @@ flutter test test/screenshots_test.dart --dart-define=SHOTS=build/shots
 ```
 
 renders the main screen, Notes, the logo, account types, the Debt Tracker
-(`debts_*`), the Shop (`shop_*`), the Savings Goal (`savings_*`), the Committee (`committee_*`) and the welcome popup (phone and desktop, light and dark) and
+(`debts_*`), the Shop (`shop_*`), the Savings Goal (`savings_*`), the Committee (`committee_*`), Bills and
+Subscriptions (`bills_*`) and the welcome popup (phone and desktop, light and dark) and
 Insights to PNG. Pass `--dart-define=FONTS=<flutter>/bin/cache/artifacts/material_fonts`
 on Linux.
 

@@ -130,6 +130,18 @@ publication, so members watching see a spin as it happens. Until 0013 is
 run, the committee stays on the device and waits to upload, without an
 error.
 
+**Bills and Subscriptions** (`bills`, `bill_payments`, migration 0014). A
+bill keeps the first due day of its schedule (`starts_on`) and the day of the
+month it falls on (`due_day`; 31 is the last day of a shorter month), so
+every due day is worked out from the start and never drifts. `every` has no
+check, so a rule a newer app adds still syncs. A payment names the due day it
+settles (`period`), paid or skipped, who recorded it (`created_by`) and the
+Cash Out line it wrote, if any (`entry_id`). That line is an ordinary
+`entries` row in an Expense Tracker and syncs like any other, before 0014 too.
+A payment names a bill of its own account (`bill_in_account`). Members read;
+owners and editors write; nothing is ever hard-deleted. Until 0014 is run,
+bills and payments stay on the device and wait to upload, without an error.
+
 Two people editing the same entry offline: the last upload wins, and both
 edits stay in the entry's history with their before and after values.
 
@@ -139,8 +151,8 @@ Steps 1, 2 and 6 are done: the project is **cashflow**
 (`arkeaalomelhupqrkfec`, Mumbai), all five migrations and the notify-changes function are in place, and
 the app points at it. `0009_account_types.sql` (Phase 3) and
 `0010_debt_tracker.sql` (Phase 4), `0011_shop.sql` (Phase 5),
-`0012_savings_goal.sql` (Phase 6) and `0013_committee.sql` (Phase 7) are
-still to be run, and the
+`0012_savings_goal.sql` (Phase 6), `0013_committee.sql` (Phase 7) and
+`0014_bills.sql` (Phase 8) are still to be run, and the
 `notify-debts` function is still to be deployed.
 
 1. **Create a Supabase project** at https://supabase.com (free tier is fine).
@@ -150,7 +162,7 @@ still to be run, and the
    `0006_delete_account.sql`, `0007_installs.sql`,
    `0008_delete_install.sql`, `0009_account_types.sql`,
    `0010_debt_tracker.sql`, `0011_shop.sql`, `0012_savings_goal.sql`,
-   `0013_committee.sql`. Deploy `supabase/functions/notify-changes` and
+   `0013_committee.sql`, `0014_bills.sql`. Deploy `supabase/functions/notify-changes` and
    `supabase/functions/notify-debts` (both with JWT verification off: they
    check the caller themselves). Both use the `FIREBASE_SERVICE_ACCOUNT`
    secret; without it they send nothing and nothing fails.

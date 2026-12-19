@@ -18,10 +18,11 @@ import 'db_factory_io.dart' if (dart.library.js_interop) 'db_factory_web.dart';
 ///
 /// Version 3 adds `account_types`, version 4 `people` and `debt_entries`,
 /// version 5 the Shop's tables, version 6 the Savings Goal's, version 7
-/// the Committee's. Later versions only ever add tables.
+/// the Committee's, version 8 Bills and Subscriptions'. Later versions only
+/// ever add tables.
 class AppDatabase {
   static const fileName = 'cash_flow.db';
-  static const version = 7;
+  static const version = 8;
 
   /// The tables every cloud project has (migrations 0001 to 0008).
   static const baseTables = ['accounts', 'account_members', 'entries', 'entry_changes'];
@@ -36,6 +37,7 @@ class AppDatabase {
     ...shopTables,
     ...savingsTables,
     ...committeeTables,
+    ...billsTables,
   ];
 
   /// Parents first, as [syncedTables] needs.
@@ -63,6 +65,9 @@ class AppDatabase {
     'committee_payouts',
   ];
 
+  /// Parents first, as [syncedTables] needs.
+  static const billsTables = ['bills', 'bill_payments'];
+
   static Future<Database> open() async {
     final (factory, path) = await openFactory(fileName);
     return openWith(factory, path);
@@ -82,6 +87,7 @@ class AppDatabase {
           await _createShop(db);
           await _createSavings(db);
           await _createCommittee(db);
+          await _createBills(db);
         },
         onUpgrade: (db, from, _) async {
           if (from < 2) {
@@ -99,6 +105,7 @@ class AppDatabase {
           if (from < 5) await _createShop(db);
           if (from < 6) await _createSavings(db);
           if (from < 7) await _createCommittee(db);
+          if (from < 8) await _createBills(db);
         },
       ),
     );
@@ -398,6 +405,37 @@ class AppDatabase {
       batch.execute('CREATE INDEX idx_${t}_account ON $t(account_id)');
       _outboxTriggers(batch, t);
     }
+    await batch.commit(noResult: true);
+  }
+
+  /// Bills and Subscriptions. A bill's due days come from `starts_on`, the
+  /// first due day of its schedule, and `due_day`, the day of the month it
+  /// falls on (31 is the last day of a shorter month), so a schedule never
+  /// drifts. Changing the schedule moves `starts_on` past what is paid. A
+  /// payment names the due day it settles (`period`), paid or skipped, and
+  /// keeps the id of the Cash Out line it wrote in a cash book, if any.
+  /// `every` has no check, so a rule added later by a newer app still syncs.
+  static Future<void> _createBills(Database db) async {
+    const account = 'account_id TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE';
+    const stamps = 'created_at TEXT NOT NULL, updated_at TEXT NOT NULL, deleted_at TEXT';
+    const tables = {
+      'bills':
+          'name TEXT NOT NULL, amount REAL NOT NULL DEFAULT 0 CHECK (amount >= 0), varies INTEGER NOT NULL DEFAULT 0, '
+          "every TEXT NOT NULL DEFAULT 'monthly', every_n INTEGER NOT NULL DEFAULT 1 CHECK (every_n > 0), "
+          'starts_on TEXT NOT NULL, due_day INTEGER NOT NULL DEFAULT 1, remind_days INTEGER NOT NULL DEFAULT 3, '
+          "category TEXT NOT NULL DEFAULT '', note TEXT NOT NULL DEFAULT '', paused_on TEXT, ended_on TEXT",
+      'bill_payments':
+          "bill_id TEXT NOT NULL, kind TEXT NOT NULL DEFAULT 'paid' CHECK (kind IN ('paid', 'skipped')), "
+          'period TEXT NOT NULL, amount REAL NOT NULL DEFAULT 0 CHECK (amount >= 0), occurred_at TEXT NOT NULL, '
+          "note TEXT NOT NULL DEFAULT '', entry_id TEXT, created_by TEXT NOT NULL",
+    };
+    final batch = db.batch();
+    for (final t in billsTables) {
+      batch.execute('CREATE TABLE $t (id TEXT PRIMARY KEY, $account, ${tables[t]}, $stamps)');
+      batch.execute('CREATE INDEX idx_${t}_account ON $t(account_id)');
+      _outboxTriggers(batch, t);
+    }
+    batch.execute('CREATE INDEX idx_bill_payments_bill ON bill_payments(bill_id, period)');
     await batch.commit(noResult: true);
   }
 }

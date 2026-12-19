@@ -46,12 +46,12 @@ All new: `bills` (name, amount, repeat rule, due day, remind days, paused, ended
 
 ### Acceptance criteria
 
-- [ ] A monthly bill due on the 5th, marked paid, shows its next due date on the 5th of the
+- [x] A monthly bill due on the 5th, marked paid, shows its next due date on the 5th of the
       next month.
-- [ ] A bill due on the 31st falls on the last day of shorter months.
-- [ ] A yearly bill and an "every 3 months" bill roll forward correctly.
-- [ ] An unpaid bill after its due day shows Overdue by N days and I am reminded.
-- [ ] "Also record as Cash Out" adds one entry to the chosen account; undoing removes it.
-- [ ] Monthly and yearly cost totals count each bill by how often it repeats.
-- [ ] Tests cover next due dates for every repeat rule, month ends and leap years.
-- [ ] Existing accounts and the Expense Tracker are unchanged (rule 1).
+- [x] A bill due on the 31st falls on the last day of shorter months.
+- [x] A yearly bill and an "every 3 months" bill roll forward correctly.
+- [x] An unpaid bill after its due day shows Overdue by N days and I am reminded.
+- [x] "Also record as Cash Out" adds one entry to the chosen account; undoing removes it.
+- [x] Monthly and yearly cost totals count each bill by how often it repeats.
+- [x] Tests cover next due dates for every repeat rule, month ends and leap years.
+- [x] Existing accounts and the Expense Tracker are unchanged (rule 1).

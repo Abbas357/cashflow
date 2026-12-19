@@ -48,6 +48,7 @@ enum AccountType {
     'Repeating bills with due dates',
     AccountSection.personal,
     Color(0xFFBE185D),
+    ready: true,
   ),
   group(
     'Group Expenses',

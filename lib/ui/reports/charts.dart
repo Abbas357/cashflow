@@ -511,3 +511,112 @@ class GoalChart extends StatelessWidget {
     );
   }
 }
+
+/// What a bill came to each time it was paid, oldest first, against what
+/// it is expected to be now: how the amount changed over time.
+class BillAmountChart extends StatelessWidget {
+  /// The due day each payment was for, and what was paid.
+  final List<(DateTime, double)> paid;
+  final double expected;
+  final Color color;
+  final double height;
+
+  const BillAmountChart({
+    super.key,
+    required this.paid,
+    required this.expected,
+    required this.color,
+    this.height = 180,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.cash;
+    final style = Theme.of(context).textTheme.labelSmall;
+    final peak = paid.fold<double>(expected, (m, p) => math.max(m, p.$2));
+    final interval = _niceStep(peak);
+    final maxY = math.max(interval, _snap(peak * 1.05, interval));
+    final label = DateFormat(
+      paid.length > 1 && paid.last.$1.difference(paid.first.$1).inDays > 300 ? 'MMM yy' : 'd MMM',
+    );
+    final every = (paid.length / 6).ceil();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Wrap(
+          spacing: 16,
+          children: [
+            LegendDot(color: color, label: 'Paid'),
+            if (expected > 0) LegendDot(color: c.muted, label: 'Expected now'),
+          ],
+        ),
+        const SizedBox(height: 14),
+        SizedBox(
+          height: height,
+          child: BarChart(
+            BarChartData(
+              maxY: maxY,
+              minY: 0,
+              alignment: BarChartAlignment.spaceAround,
+              gridData: _grid(context, interval),
+              borderData: FlBorderData(
+                show: true,
+                border: Border(bottom: BorderSide(color: c.hairline)),
+              ),
+              titlesData: _titles(
+                context,
+                interval: interval,
+                bottom: (v, meta) {
+                  final i = v.toInt();
+                  if (i < 0 || i >= paid.length || (paid.length - 1 - i) % every != 0) {
+                    return const SizedBox.shrink();
+                  }
+                  return Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: Text(label.format(paid[i].$1), style: style),
+                  );
+                },
+              ),
+              extraLinesData: ExtraLinesData(
+                horizontalLines: [
+                  if (expected > 0) HorizontalLine(y: expected, color: c.muted, strokeWidth: 1.5, dashArray: [6, 4]),
+                ],
+              ),
+              barTouchData: BarTouchData(
+                touchTooltipData: BarTouchTooltipData(
+                  getTooltipColor: (_) => _tooltipBg(context),
+                  tooltipBorderRadius: BorderRadius.circular(8),
+                  getTooltipItem: (group, gi, rod, ri) => BarTooltipItem(
+                    'Due ${Fmt.dayShort(paid[gi].$1)}\n',
+                    const TextStyle(color: Colors.white70, fontSize: 11),
+                    children: [
+                      TextSpan(
+                        text: Fmt.money(rod.toY),
+                        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 13),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              barGroups: [
+                for (final (i, (_, amount)) in paid.indexed)
+                  BarChartGroupData(
+                    x: i,
+                    barRods: [
+                      BarChartRodData(
+                        toY: amount,
+                        color: color,
+                        width: paid.length > 12 ? 8 : 14,
+                        borderRadius: const BorderRadius.vertical(top: Radius.circular(4)),
+                      ),
+                    ],
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
