@@ -112,7 +112,7 @@ class LedgerRepository {
         where: 'id = ?',
         whereArgs: [id],
       );
-      for (final t in ['entries', 'account_types']) {
+      for (final t in ['entries', 'account_types', 'people', 'debt_entries']) {
         await txn.update(
           t,
           {'deleted_at': now, 'updated_at': now},
@@ -457,6 +457,119 @@ class LedgerRepository {
     });
   }
 
+  // -------------------------------------------------------- people and debts
+
+  static const _liveAccount = 'account_id IN (SELECT id FROM accounts WHERE deleted_at IS NULL)';
+
+  /// People not deleted, by name. Pass [accountId] for one account.
+  Future<List<Person>> people({String? accountId}) async {
+    final rows = await db.query(
+      'people',
+      where: 'deleted_at IS NULL AND ${accountId == null ? _liveAccount : 'account_id = ?'}',
+      whereArgs: accountId == null ? null : [accountId],
+      orderBy: 'name COLLATE NOCASE',
+    );
+    return rows.map(Person.fromRow).toList();
+  }
+
+  Future<Person> addPerson({
+    required String accountId,
+    required String name,
+    String phone = '',
+    String email = '',
+  }) async {
+    final now = DateTime.now();
+    final person = Person(
+      id: newId(),
+      accountId: accountId,
+      name: name.trim(),
+      phone: phone.trim(),
+      email: email.trim().toLowerCase(),
+      createdAt: now,
+      updatedAt: now,
+    );
+    await db.insert('people', person.toRow());
+    return person;
+  }
+
+  Future<void> updatePerson(Person p) async {
+    final row = p.toRow()..['updated_at'] = isoNow();
+    await db.update('people', row, where: 'id = ?', whereArgs: [p.id]);
+  }
+
+  /// Soft-deletes the person and every line with them.
+  Future<void> deletePerson(Person p) async {
+    final now = isoNow();
+    await db.transaction((txn) async {
+      await txn.update('people', {'deleted_at': now, 'updated_at': now}, where: 'id = ?', whereArgs: [p.id]);
+      await txn.update(
+        'debt_entries',
+        {'deleted_at': now, 'updated_at': now},
+        where: 'person_id = ? AND deleted_at IS NULL',
+        whereArgs: [p.id],
+      );
+    });
+  }
+
+  /// Debt lines not deleted, oldest first. Pass [accountId] for one account.
+  Future<List<DebtEntry>> debtEntries({String? accountId}) async {
+    final rows = await db.query(
+      'debt_entries',
+      where: 'deleted_at IS NULL AND ${accountId == null ? _liveAccount : 'account_id = ?'}',
+      whereArgs: accountId == null ? null : [accountId],
+      orderBy: 'occurred_at, created_at',
+    );
+    return rows.map(DebtEntry.fromRow).toList();
+  }
+
+  Future<DebtEntry> addDebtEntry({
+    required Person person,
+    required DebtKind kind,
+    required EntryType type,
+    required double amount,
+    String note = '',
+    required DateTime occurredAt,
+    DateTime? dueOn,
+  }) async {
+    final now = DateTime.now();
+    final entry = DebtEntry(
+      id: newId(),
+      accountId: person.accountId,
+      personId: person.id,
+      kind: kind,
+      type: type,
+      amount: amount,
+      note: note.trim(),
+      occurredAt: occurredAt,
+      dueOn: kind == DebtKind.settle ? null : dueOn,
+      createdAt: now,
+      updatedAt: now,
+    );
+    await db.insert('debt_entries', entry.toRow());
+    return entry;
+  }
+
+  Future<void> updateDebtEntry(DebtEntry e) async {
+    final row = e.toRow()..['updated_at'] = isoNow();
+    await db.update('debt_entries', row, where: 'id = ?', whereArgs: [e.id]);
+  }
+
+  Future<void> deleteDebtEntry(DebtEntry e) async {
+    final now = isoNow();
+    await db.update('debt_entries', {'deleted_at': now, 'updated_at': now}, where: 'id = ?', whereArgs: [e.id]);
+  }
+
+  /// Notes used before with debts in an account, most used first.
+  Future<List<String>> debtNoteSuggestions(String accountId) async {
+    final rows = await db.rawQuery(
+      '''SELECT note, COUNT(*) AS n FROM debt_entries
+         WHERE account_id = ? AND deleted_at IS NULL AND note != ''
+         GROUP BY note ORDER BY n DESC, MAX(occurred_at) DESC LIMIT 2000''',
+      [accountId],
+    );
+    return rows.map((r) => r['note'] as String).toList();
+  }
+
   // ----------------------------------------------------------------- history
 
   Future<void> _log(
@@ -539,6 +652,8 @@ class LedgerRepository {
     'entries',
     'entry_changes',
     'account_types',
+    'people',
+    'debt_entries',
   ];
 
   /// Every row of every table, including soft-deleted ones.

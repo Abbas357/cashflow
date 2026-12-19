@@ -3,6 +3,67 @@
 One short section per finished phase: what later phases can rely on, and what was left open. It
 records only what still stands; the full story is in `git log`. Phase status is in `Prompt.md`.
 
+## Phase 4: Debt Tracker (2026-12-19)
+
+Database version 4: new tables `people` and `debt_entries` (device and cloud), and the
+cloud-only `debt_notices`. Cloud migration `supabase/migrations/0010_debt_tracker.sql`, Edge
+Function `supabase/functions/notify-debts`. Nothing is written to `entries`.
+
+- **People** (`lib/data/models/person.dart`): `Person` (name, phone, email, `initial`) and
+  `looksLikeEmail`. A person belongs to one account (`people.account_id`); later phases with
+  people (Group Expenses, Rent, Fee Collection, Staff) can keep their own in the same table.
+  `LedgerRepository.people/addPerson/updatePerson/deletePerson` (delete also marks the
+  person's debt lines deleted). Phone and email are trimmed, the email lowercased.
+- **Debt lines** (`lib/data/models/debt.dart`): `DebtKind` give, take, settle; `DebtEntry`
+  with `type` in or out (give is out, take is in, a settle goes against what is owed, decided
+  when it is recorded by `LedgerController.addDebt`). `due_on` is a calendar day
+  (`YYYY-MM-DD`, `dayCode` and `parseDay`), a `date` in the cloud, never a time.
+- **Money logic** (`lib/state/debts.dart`): `PersonDebt.of` sums out minus in (above zero
+  they owe me) and pays the oldest debt first, so each debt keeps its own due date and what
+  is left (`open`, `lotOf`). `DebtStatus` overdue, due today, due soon (3 days), open,
+  settled; `dueIn(days)` gives "Overdue by N days", "Due today", "Due in N days".
+  `DebtBook` sorts the most urgent first and gives You will get, You will give and Net.
+- **Days** (`lib/core/utils/days.dart`): `dayOf` and `daysBetween`, safe across clock changes.
+- **Reminders to me** (`lib/services/reminders.dart`): reusable by every phase with due
+  dates. A phase gives a `DueSource` (a function returning `DueItem`s: key, due day, title,
+  text for N days) and adds it to the list in `lib/boot.dart`. `Reminders.times` is the day
+  before at 10:00, the day at 9:00, 13:00 and 18:00, daily for the first week overdue, then
+  less often up to two years. On Android the next 48 are scheduled ahead with
+  `Notifier.schedule` (ids from 700000, channel `reminders`, set again after a restart). On
+  the web each due item shows once a day while the app is open. Settings switch
+  "Due date reminders" (`SettingsController.remindMe`).
+- **Telling the other person**: `showSendReminder` and `whatsappNumber`
+  (`lib/ui/people/send_reminder.dart`) open WhatsApp, a text message, the email app or copy
+  the text; nothing to set up. `notify-debts` pushes to a Cash Flow user whose email is on
+  the person: when recorded (within 3 days), the day before, on the day, and 1, 3, 7, 14
+  and 30 days late, each once (`debt_notices`, unique per line and stage), at most 3 a day
+  from one sender and 6 in all. It answers the same whatever it found and never sends
+  email. The app asks after uploading debt lines or a person with an email, and once a day
+  on sync. Settings switch "Tell the other person" (`SettingsController.tellOthers`).
+- **Contacts** (`lib/services/contact_picker.dart`): `ContactPicker.pick` opens the phone's
+  own picker (Android intent, no permission) or the browser Contact Picker where there is
+  one. **`PersonNameField`**, **`PersonContactFields`**, **`editPerson`** and
+  **`PersonAvatar`** (`lib/ui/people/person_fields.dart`) are the name, phone and email
+  fields any phase can use.
+- **Screens** (`lib/ui/debt/`): `DebtHome` (filters, search, Ctrl+G, Ctrl+T, Ctrl+F, list
+  and person side by side from 900 px), `PersonPane` / `PersonPage`, `openDebtForm` (Give,
+  Take, Settle, edit, with 1 week, 2 weeks, 1 month due shortcuts, the calculator and
+  `NoteField`). `LedgerController.canEditDebts` is false for view-only members.
+- Cloud: members read; owners and editors insert and update, and a debt line must name a
+  person of the same account (`person_in_account`). `users_by_email` is for the service role
+  only. `debt_notices` has row level security and no policies: only the function reads it.
+- Tests: `test/debt_tracker_test.dart` (part payments, oldest first, take then settle, status
+  and sorting, reminder times, upgrade from version 3, old backups, sync without and then
+  with migration 0010, and a missing Edge Function). `test/screenshots_test.dart` renders
+  the list, person, Give, Settle, Send a reminder, the Overdue filter and view only
+  (`debts_*`); the `types_*` scenes now use Savings Goal for "Soon".
+- Open: seen only as pictures from a cloud session, not in a browser or on a phone; the
+  contact picker and scheduled reminders are not tried on a real phone. Migration 0010 is
+  not run and `notify-debts` is not deployed yet: until then debt lines stay on the device
+  and wait to upload, with no error. Pushes to the other person go out only when the
+  lender's app syncs that day, so one can be late or skipped. The `frontend-design` skill
+  was not available in the cloud session, so the screens follow the existing ones.
+
 ## Phase 3: Account types (2026-12-19)
 
 Database version 3: new table `account_types` (device and cloud). Cloud migration

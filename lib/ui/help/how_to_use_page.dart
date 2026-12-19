@@ -51,6 +51,22 @@ const _topics = [
     'Invites are kept on this device and sent once cloud sync is turned on. The person signs in with that mobile number and accepts the invitation; then they see the account and every change.',
     'Viewers see every entry, total and change, but cannot change anything.',
   ]),
+  _Topic(Icons.handshake_outlined, 'Debt Tracker', [
+    'Add account, then Debt Tracker, keeps money lent and borrowed, person by person.',
+    'Give is money you lent, Take is money you borrowed, Settle is money coming back either way.',
+    'Pick someone already in the account, from your phone\'s contacts, or type a new name. Their phone and email are optional.',
+    'Choose when the money is due back: 1 week, 2 weeks, 1 month or any date.',
+    'Money that comes back pays off the oldest debt first, so each debt keeps its own due date.',
+    'The list puts overdue people first. Tap someone to see their history, edit a line or send a reminder.',
+    'Send a reminder writes the message for WhatsApp, a text or your email app, or copies it. Cash Flow sends nothing itself.',
+    'If their email belongs to a Cash Flow user and you are signed in, they get a notification of the debt and its due date. Turn this off in Settings.',
+  ]),
+  _Topic(Icons.alarm_outlined, 'Reminders', [
+    'With a due date you are reminded the day before, three times on the day, and while it is overdue.',
+    'On Android they are set on the phone, so they arrive with the app closed and offline.',
+    'On the web they show while the app is open, once a day for each.',
+    'Settling a debt or changing its date updates its reminders. Turn them off in Settings.',
+  ]),
   _Topic(Icons.cloud_sync_outlined, 'Backup', [
     'Backup and restore saves everything to one file you can keep safe or move to another device.',
     'Restoring replaces what is in the app with the backup.',

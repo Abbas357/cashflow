@@ -63,9 +63,19 @@ Run these from this folder, in any terminal.
   and new values. The Activity log lists them all.
 * **Accounts**: switch, search, add, rename, reorder and delete. Adding one
   starts from a grid of account types under Personal and Business, each with
-  its own icon. Expense Tracker (the cash book) is ready; the other ten show
-  "Soon" and come in later updates. An account made by a newer version of the
-  app opens to a notice asking for an update, and its data is left as it is.
+  its own icon. Expense Tracker (the cash book) and Debt Tracker are ready;
+  the other nine show "Soon" and come in later updates. An account made by a
+  newer version of the app opens to a notice asking for an update, and its
+  data is left as it is.
+* **Debt Tracker**: money given and taken, person by person. Give, Take and
+  Settle (a part payment pays the oldest debt first), due dates with 1 week,
+  2 weeks and 1 month shortcuts, names from the phone's contacts. The list
+  shows You will get or You will give and Due in N days, Due today, Overdue
+  by N days or Settled, most urgent first, with filters, search and totals.
+  Send a reminder by WhatsApp, text message, email or copy. Reminders to you
+  the day before, on the day and while overdue (scheduled on Android, shown
+  while the app is open on the web), and a push to the other person when
+  they use Cash Flow with the email you saved.
 * **Transfers** between cash book accounts as a linked pair.
 * **Reports**: Insights (monthly in/out chart, balance trend, where the money
   went, spending by weekday, largest expenses), Account summary, Transactions
@@ -236,7 +246,10 @@ that it overwrites.
 flutter test test/screenshots_test.dart --dart-define=SHOTS=build/shots
 ```
 
-renders the main screen (phone and desktop, light and dark) and Insights to PNG.
+renders the main screen, Notes, the logo, account types, the Debt Tracker
+(`debts_*`) and the welcome popup (phone and desktop, light and dark) and
+Insights to PNG. Pass `--dart-define=FONTS=<flutter>/bin/cache/artifacts/material_fonts`
+on Linux.
 
 ## Cloud sync
 

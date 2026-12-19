@@ -141,6 +141,26 @@ class SettingsController extends ChangeNotifier {
   bool get notifyChanges => _prefs.getBool(_kNotifyChanges) ?? true;
   Future<void> setNotifyChanges(bool v) => _set(_prefs.setBool(_kNotifyChanges, v));
 
+  static const _kRemindMe = 'due_reminders';
+
+  /// Whether to remind me of money coming due and overdue (Reminders).
+  bool get remindMe => _prefs.getBool(_kRemindMe) ?? true;
+  Future<void> setRemindMe(bool v) => _set(_prefs.setBool(_kRemindMe, v));
+
+  static const _kTellOthers = 'tell_others';
+
+  /// Whether someone recorded in a Debt Tracker with the email of a Cash
+  /// Flow user is told by push (the notify-debts Edge Function).
+  bool get tellOthers => _prefs.getBool(_kTellOthers) ?? true;
+  Future<void> setTellOthers(bool v) => _set(_prefs.setBool(_kTellOthers, v));
+
+  static const _kRemindersSaid = 'reminders_said';
+
+  /// Reminders the open web app has shown today, as `<key>|<day>`, so each
+  /// shows once a day. Not a preference, so it does not notify listeners.
+  Set<String> get remindersSaid => {...?_prefs.getStringList(_kRemindersSaid)};
+  Future<void> setRemindersSaid(Set<String> v) => _prefs.setStringList(_kRemindersSaid, v.toList());
+
   static const _kUnread = 'unread_changes';
 
   /// Changes by other people (entry_changes ids) not yet seen in the bell.

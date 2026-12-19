@@ -18,7 +18,7 @@ class PolicySection {
   });
 }
 
-const privacyUpdated = '22 November 2026';
+const privacyUpdated = '19 December 2026';
 const privacyEmails = ['abbaskhan357@gmail.com', 'azaz.hussain619@gmail.com'];
 const privacyUrl = 'https://abbas357.github.io/cashflow/privacy/';
 const deleteAccountUrl = 'https://abbas357.github.io/cashflow/delete-account/';
@@ -42,6 +42,7 @@ const privacySections = <PolicySection>[
     intro: 'These are kept in the app on your device:',
     bullets: [
       'Your accounts, entries, notes and change history, until you sign in.',
+      'People you record in a Debt Tracker, with the phone number and email you enter for them, until you sign in.',
       'Receipt photos you attach. They are not uploaded, even when you are signed in.',
       'Your address and phone number, which are printed on the reports you create.',
       'Your name, which is also printed on reports. If you sign in, it is stored with the changes you make, as described below.',
@@ -73,6 +74,7 @@ const privacySections = <PolicySection>[
     bullets: [
       'From Google: your name, email address, profile photo and account ID. Cash Flow never sees your Google password.',
       'Your accounts, entries, amounts, dates, notes and change history, including the name shown with each change.',
+      'People you record in a Debt Tracker (their name, and the phone number and email if you enter them), and the money given, taken and returned with them.',
     ],
   ),
   PolicySection(
@@ -85,11 +87,26 @@ const privacySections = <PolicySection>[
     ],
   ),
   PolicySection(
+    'Other people you record',
+    intro:
+        'A Debt Tracker keeps the people you lend money to or borrow it from. Only add people who would expect '
+        'you to keep such a record.',
+    bullets: [
+      'You choose what to enter: a name, and if you wish a phone number and an email address.',
+      "Picking someone from your contacts uses your phone's own contact picker. It hands Cash Flow only the one person you tap, so the app cannot read the rest of your contacts and asks for no permission to.",
+      'These details are kept like your entries: on your device, in the cloud once you sign in, and visible to the people you share that account with.',
+      'Send a reminder writes a message for you to send from your own WhatsApp, text messages or email app, or to copy. Cash Flow itself sends no email and no text message to anyone.',
+      'If you are signed in and the email you entered belongs to a Cash Flow user, that person gets a push notification when the debt is recorded, the day before it is due, on the day, and a few times while it is overdue. It shows your name, the amount and the due date. Each is sent once and only a few are sent a day. They go out when your app syncs, so one can come late or not at all on a day you do not open Cash Flow. Turn this off in Settings, under Tell the other person. The debt never appears in their app.',
+      'If someone recorded a debt with your email and you would rather not be told, ask them to remove your email or contact us.',
+    ],
+  ),
+  PolicySection(
     'Notifications',
     bullets: [
       'On Android, after you sign in, your phone registers a notification token with Google\'s Firebase Cloud Messaging. It is stored with your account and removed when you sign out or turn these notifications off in Settings.',
       'When someone changes a shared account, the other members are notified with who made the change, the type of entry, the amount and the note. On Android this message passes through Firebase.',
       'On the web, your browser shows these notifications itself while the page is open.',
+      'Due date reminders are set on your phone, or shown by your browser while the page is open. They are not sent from a server. Turn them off in Settings.',
     ],
   ),
   PolicySection(
@@ -113,12 +130,13 @@ const privacySections = <PolicySection>[
     bullets: [
       'Internet: for sign-in, sync, usage statistics and ads.',
       'Advertising ID: added by Google AdMob, for the ads described above.',
-      'Notifications: to tell you about changes in shared accounts.',
+      'Notifications: to tell you about changes in shared accounts and to remind you of money due.',
+      'Run at startup: so reminders set for later are set again after the phone restarts.',
       'Camera: only when you choose to scan an invitation QR code or photograph a receipt.',
     ],
     outro:
-        'Photos you attach are chosen by you with the phone\'s own picker. Cash Flow does not read your '
-        'contacts, messages or precise location.',
+        'Photos you attach and people you pick from your contacts are chosen by you with the phone\'s own '
+        'pickers. Cash Flow does not read your contacts, messages or precise location.',
   ),
   PolicySection(
     'Who provides these services',
@@ -142,7 +160,7 @@ const privacySections = <PolicySection>[
     'How long data is kept, and deleting it',
     bullets: [
       'On your device: until you use Settings, Delete all data, or remove the app. Signing out removes the copy on that device.',
-      'In the cloud: until you delete your account, so your books are there when you sign in again. An entry you delete is kept marked as deleted so the deletion can reach your other devices, and it is removed for good when your account is deleted.',
+      'In the cloud: until you delete your account, so your books are there when you sign in again. An entry or person you delete is kept marked as deleted so the deletion can reach your other devices, and it is removed for good when your account is deleted. A note of which notifications were sent about a debt, so none is sent twice, goes with that debt\'s account.',
       'Deleting your account: use Settings, Delete account in the app, or visit $deleteAccountUrl. It happens at once and cannot be undone. Entries you added to accounts other people own stay in their books, shown as made by "Deleted user". Technical logs at Supabase may mention your account until they expire shortly afterwards.',
       'Usage statistics: kept until you delete them in Settings, and removed when you delete your account. Removing the app does not remove them, so delete them in Settings first if you want them gone.',
     ],

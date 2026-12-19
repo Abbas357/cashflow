@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'account_type.dart';
 
 export 'account_type.dart';
+export 'debt.dart';
+export 'person.dart';
 
 /// What a person may do in an account.
 ///

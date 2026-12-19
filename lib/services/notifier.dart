@@ -1,9 +1,10 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart' show Color;
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:timezone/timezone.dart' as tz;
 
-/// Notifications for changes other people make to shared accounts, on
-/// Android and in the browser.
+/// Notifications on Android and in the browser: changes other people make
+/// to shared accounts, and reminders of money coming due (`Reminders`).
 ///
 /// On the web they come from the app itself when a sync brings someone
 /// else's entry, so they show while the page is open. On Android, Firebase
@@ -34,6 +35,16 @@ class Notifier {
               channelId,
               'Changes by others',
               description: _channelDescription,
+              importance: Importance.high,
+            ),
+          );
+      await _plugin
+          .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()
+          ?.createNotificationChannel(
+            const AndroidNotificationChannel(
+              reminderChannelId,
+              'Reminders',
+              description: _reminderDescription,
               importance: Importance.high,
             ),
           );
@@ -70,29 +81,79 @@ class Notifier {
   /// before anything else is shown land in it.
   static Future<void> prepare() => _init();
 
+  /// Also the channel the notify-debts Edge Function pushes into.
+  static const reminderChannelId = 'reminders';
+  static const _reminderDescription = 'When money is due, and while it is overdue.';
+
+  static const _changes = NotificationDetails(
+    android: AndroidNotificationDetails(
+      channelId,
+      'Changes by others',
+      channelDescription: _channelDescription,
+      importance: Importance.high,
+      priority: Priority.high,
+      color: Color(0xFF006B3C),
+    ),
+    web: WebNotificationDetails(),
+  );
+
+  static const _reminders = NotificationDetails(
+    android: AndroidNotificationDetails(
+      reminderChannelId,
+      'Reminders',
+      channelDescription: _reminderDescription,
+      importance: Importance.high,
+      priority: Priority.high,
+      color: Color(0xFF006B3C),
+    ),
+    web: WebNotificationDetails(),
+  );
+
   static int _next = 1;
 
-  static Future<void> show(String title, String body) async {
+  /// Shows a notification now; [reminder] puts it with the reminders.
+  static Future<void> show(String title, String body, {bool reminder = false}) async {
     if (!await _init()) return;
     try {
       await _plugin.show(
         id: _next++,
         title: title,
         body: body,
-        notificationDetails: const NotificationDetails(
-          android: AndroidNotificationDetails(
-            channelId,
-            'Changes by others',
-            channelDescription: _channelDescription,
-            importance: Importance.high,
-            priority: Priority.high,
-            color: Color(0xFF006B3C),
-          ),
-          web: WebNotificationDetails(),
-        ),
+        notificationDetails: reminder ? _reminders : _changes,
       );
     } catch (_) {
       // No permission, or the browser cannot show them: nothing to do.
+    }
+  }
+
+  /// Whether a reminder can be set for later, to arrive with the app
+  /// closed. Only the phone can; a browser shows them while it is open.
+  static bool get canSchedule => !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+
+  /// Sets reminders for later, replacing every one set before with an id
+  /// from [firstId] up (those below are [show]'s). Each is (id, when,
+  /// title, text).
+  static Future<void> schedule(List<(int, DateTime, String, String)> reminders, {required int firstId}) async {
+    if (!canSchedule || !await _init()) return;
+    try {
+      for (final pending in await _plugin.pendingNotificationRequests()) {
+        if (pending.id >= firstId) await _plugin.cancel(id: pending.id);
+      }
+      for (final (id, time, title, body) in reminders) {
+        await _plugin.zonedSchedule(
+          id: id,
+          title: title,
+          body: body,
+          // An exact moment, so the zone it is written in does not matter.
+          scheduledDate: tz.TZDateTime.from(time.toUtc(), tz.UTC),
+          notificationDetails: _reminders,
+          // Within a few minutes is close enough, and needs no permission
+          // the way exact alarms do.
+          androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+        );
+      }
+    } catch (e) {
+      debugPrint('Cash Flow: could not set reminders: $e');
     }
   }
 }

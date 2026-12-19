@@ -532,6 +532,7 @@ class CloudSync extends ChangeNotifier with WidgetsBindingObserver {
           _showingArrivals = false;
         }
       }
+      await _tellOthersDaily();
       await _remember();
       await _announce();
       await _refreshInvitations();
@@ -583,6 +584,7 @@ class CloudSync extends ChangeNotifier with WidgetsBindingObserver {
   // ----------------------------------------------------------------- upload
 
   Future<void> _push() async {
+    final debtsUp = <String>{};
     for (final table in AppDatabase.syncedTables) {
       if (_lacks(table)) continue;
       while (true) {
@@ -608,6 +610,13 @@ class CloudSync extends ChangeNotifier with WidgetsBindingObserver {
           ];
           if (!await _upload(table, payload)) break;
           if (table == 'entry_changes') await _pushToOthers([for (final r in rows) r['id'] as String]);
+          // An email saved later on a person tells them too.
+          if (table == 'debt_entries' || table == 'people') {
+            debtsUp.addAll([
+              for (final r in rows)
+                if (table == 'debt_entries' || (r['email'] as String? ?? '').isNotEmpty) r['account_id'] as String,
+            ]);
+          }
         }
         // Accounts and entries are only ever soft-deleted in the cloud (so
         // the deletion syncs too); a hard delete here is local only. People
@@ -620,6 +629,7 @@ class CloudSync extends ChangeNotifier with WidgetsBindingObserver {
         await _db.delete('sync_outbox', where: 'seq IN (${_marks(seqs.length)})', whereArgs: seqs);
       }
     }
+    await _tellOthers(debtsUp);
   }
 
   /// Returns false when the cloud has no such table yet: the rows stay
@@ -1012,6 +1022,42 @@ class CloudSync extends ChangeNotifier with WidgetsBindingObserver {
     } catch (e) {
       debugPrint('Cash Flow: could not ask for pushes: $e');
     }
+  }
+
+  /// Asks the notify-debts Edge Function to push to the other person in
+  /// the debts of [accounts], where someone has an email saved. Returns
+  /// false when it did not try. Not deployed, it only costs the push:
+  /// Send a reminder still works.
+  Future<bool> _tellOthers(Iterable<String> accounts) async {
+    if (!settings.tellOthers || _lacks('debt_entries')) return false;
+    final ids = accounts.toSet().toList();
+    if (ids.isEmpty) return true;
+    final withEmail = await _db.rawQuery(
+      '''SELECT DISTINCT account_id FROM people
+         WHERE deleted_at IS NULL AND email != '' AND account_id IN (${_marks(ids.length)})''',
+      ids,
+    );
+    if (withEmail.isEmpty) return true;
+    try {
+      await _client.functions.invoke('notify-debts', body: {
+        'account_ids': [for (final r in withEmail) r['account_id']],
+        'today': dayCode(DateTime.now()),
+      });
+    } catch (e) {
+      debugPrint('Cash Flow: could not ask for debt pushes: $e');
+    }
+    return true;
+  }
+
+  /// Once a day, for debts that have come due since the last time.
+  Future<void> _tellOthersDaily() async {
+    final today = dayCode(DateTime.now());
+    if (await _meta(_db, 'debts_told') == today) return;
+    final debts = [
+      for (final a in ledger.accounts)
+        if (a.type == AccountType.debt && a.canEdit) a.id,
+    ];
+    if (await _tellOthers(debts)) await _setMeta(_db, 'debts_told', today);
   }
 
   /// Changes other people made, as notifications: one per change, or one

@@ -16,17 +16,18 @@ import 'db_factory_io.dart' if (dart.library.js_interop) 'db_factory_web.dart';
 /// written while `sync_meta` holds an `applying` row, which the triggers
 /// skip, so downloads are not sent straight back up.
 ///
-/// Version 3 adds `account_types`. Later versions only ever add tables.
+/// Version 3 adds `account_types`, version 4 `people` and `debt_entries`.
+/// Later versions only ever add tables.
 class AppDatabase {
   static const fileName = 'cash_flow.db';
-  static const version = 3;
+  static const version = 4;
 
   /// The tables every cloud project has (migrations 0001 to 0008).
   static const baseTables = ['accounts', 'account_members', 'entries', 'entry_changes'];
 
   /// The tables copied to the cloud, parents first. Each one after
   /// [baseTables] comes with a migration that may not have been run yet.
-  static const syncedTables = [...baseTables, 'account_types'];
+  static const syncedTables = [...baseTables, 'account_types', 'people', 'debt_entries'];
 
   static Future<Database> open() async {
     final (factory, path) = await openFactory(fileName);
@@ -43,6 +44,7 @@ class AppDatabase {
           await _create(db);
           await _createSync(db);
           await _createAccountTypes(db);
+          await _createDebts(db);
         },
         onUpgrade: (db, from, _) async {
           if (from < 2) {
@@ -56,6 +58,7 @@ class AppDatabase {
             }
           }
           if (from < 3) await _createAccountTypes(db);
+          if (from < 4) await _createDebts(db);
         },
       ),
     );
@@ -182,6 +185,47 @@ class AppDatabase {
         deleted_at TEXT
       )''');
     _outboxTriggers(batch, 'account_types');
+    await batch.commit(noResult: true);
+  }
+
+  /// The people of an account (reused by later account types) and the
+  /// money given to, taken from and settled with them in a Debt Tracker.
+  /// `type` is the way the money moved, as in `entries`: give is out, take
+  /// is in, and a settle goes whichever way the money came back. `due_on`
+  /// is a calendar day, so it reads the same in every time zone.
+  static Future<void> _createDebts(Database db) async {
+    final batch = db.batch();
+    batch.execute('''
+      CREATE TABLE people (
+        id TEXT PRIMARY KEY,
+        account_id TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+        name TEXT NOT NULL,
+        phone TEXT NOT NULL DEFAULT '',
+        email TEXT NOT NULL DEFAULT '',
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL,
+        deleted_at TEXT
+      )''');
+    batch.execute('CREATE INDEX idx_people_account ON people(account_id)');
+    batch.execute('''
+      CREATE TABLE debt_entries (
+        id TEXT PRIMARY KEY,
+        account_id TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+        person_id TEXT NOT NULL,
+        kind TEXT NOT NULL CHECK (kind IN ('give', 'take', 'settle')),
+        type TEXT NOT NULL CHECK (type IN ('in', 'out')),
+        amount REAL NOT NULL CHECK (amount > 0),
+        note TEXT NOT NULL DEFAULT '',
+        occurred_at TEXT NOT NULL,
+        due_on TEXT,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL,
+        deleted_at TEXT
+      )''');
+    batch.execute('CREATE INDEX idx_debt_entries_person ON debt_entries(person_id, occurred_at)');
+    batch.execute('CREATE INDEX idx_debt_entries_account ON debt_entries(account_id)');
+    _outboxTriggers(batch, 'people');
+    _outboxTriggers(batch, 'debt_entries');
     await batch.commit(noResult: true);
   }
 }

@@ -58,6 +58,7 @@ class SettingsPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = context.watch<SettingsController>();
     final t = Theme.of(context).textTheme;
+    final signedIn = context.watch<CloudSync?>()?.signedIn ?? false;
 
     return Scaffold(
       appBar: AppBar(title: const Text('Settings')),
@@ -183,32 +184,62 @@ class SettingsPage extends StatelessWidget {
               ),
             ],
           ),
-          if (Notifier.supported &&
-              (context.watch<CloudSync?>()?.signedIn ?? false))
+          if (Notifier.supported || signedIn)
             _Group(
               title: 'Notifications',
               children: [
-                SwitchListTile(
-                  secondary: const Icon(Icons.notifications_outlined),
-                  title: const Text('Changes in shared accounts'),
-                  subtitle: const Text(
-                    'When someone you share with adds, edits or deletes an entry',
+                if (Notifier.supported)
+                  SwitchListTile(
+                    secondary: const Icon(Icons.alarm_outlined),
+                    title: const Text('Due date reminders'),
+                    subtitle: const Text(
+                      'The day before money is due, on the day, and while it is overdue',
+                    ),
+                    value: s.remindMe,
+                    onChanged: (v) async {
+                      await s.setRemindMe(v);
+                      if (v &&
+                          !await Notifier.requestPermission() &&
+                          context.mounted) {
+                        toast(
+                          context,
+                          'Allow notifications for Cash Flow in your phone or browser settings.',
+                        );
+                      }
+                    },
                   ),
-                  value: s.notifyChanges,
-                  onChanged: (v) async {
-                    final cloud = context.read<CloudSync?>();
-                    await s.setNotifyChanges(v);
-                    await cloud?.updatePush();
-                    if (v &&
-                        !await Notifier.requestPermission() &&
-                        context.mounted) {
-                      toast(
-                        context,
-                        'Allow notifications for Cash Flow in your phone or browser settings.',
-                      );
-                    }
-                  },
-                ),
+                if (signedIn)
+                  SwitchListTile(
+                    secondary: const Icon(Icons.forward_to_inbox_outlined),
+                    title: const Text('Tell the other person'),
+                    subtitle: const Text(
+                      'When a debt is recorded with the email of a Cash Flow user, they get a notification of it and of its due date',
+                    ),
+                    value: s.tellOthers,
+                    onChanged: s.setTellOthers,
+                  ),
+                if (Notifier.supported && signedIn)
+                  SwitchListTile(
+                    secondary: const Icon(Icons.notifications_outlined),
+                    title: const Text('Changes in shared accounts'),
+                    subtitle: const Text(
+                      'When someone you share with adds, edits or deletes an entry',
+                    ),
+                    value: s.notifyChanges,
+                    onChanged: (v) async {
+                      final cloud = context.read<CloudSync?>();
+                      await s.setNotifyChanges(v);
+                      await cloud?.updatePush();
+                      if (v &&
+                          !await Notifier.requestPermission() &&
+                          context.mounted) {
+                        toast(
+                          context,
+                          'Allow notifications for Cash Flow in your phone or browser settings.',
+                        );
+                      }
+                    },
+                  ),
               ],
             ),
           _Group(

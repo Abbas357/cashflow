@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../data/models/models.dart';
 import '../data/repositories/ledger_repository.dart';
+import 'debts.dart';
 import 'period.dart';
 import 'settings_controller.dart';
 
@@ -51,6 +52,13 @@ class LedgerController extends ChangeNotifier {
   /// Balance after each entry, across all time, keyed by entry id.
   Map<String, double> _running = {};
 
+  /// The people of [current] and what each owes, when it is a Debt Tracker.
+  List<Person> _people = const [];
+  DebtBook _debts = DebtBook.empty;
+
+  List<Person> get people => _people;
+  DebtBook get debts => _debts;
+
   /// Bumped on every write so pages that load their own data (reports,
   /// all-accounts views) know to reload.
   int revision = 0;
@@ -72,6 +80,9 @@ class LedgerController extends ChangeNotifier {
   /// Entries can be added to the open account: a cash book this person may
   /// write to. Other types open their own screens, or a notice to update.
   bool get canEdit => (current?.canEdit ?? false) && (current?.isCashBook ?? false);
+
+  /// The open account is a Debt Tracker this person may write to.
+  bool get canEditDebts => current?.type == AccountType.debt && (current?.canEdit ?? false);
 
   void _onSettings() {
     repo.actor = Actor(settings.userId, settings.displayName);
@@ -109,6 +120,13 @@ class LedgerController extends ChangeNotifier {
     _running = {
       for (final e in _entries) e.id: bal += e.signed,
     };
+    if (acc?.type == AccountType.debt) {
+      _people = await repo.people(accountId: acc!.id);
+      _debts = DebtBook.of(_people, await repo.debtEntries(accountId: acc.id));
+    } else {
+      _people = const [];
+      _debts = DebtBook.empty;
+    }
   }
 
   Future<void> _refresh() async {
@@ -242,6 +260,63 @@ class LedgerController extends ChangeNotifier {
 
   /// Called after a write made elsewhere, such as a restore.
   Future<void> changed() => _refresh();
+
+  // ---------------------------------------------------------------- debts
+
+  /// Adds a person to the open account.
+  Future<Person> addPerson({required String name, String phone = '', String email = ''}) async {
+    final p = await repo.addPerson(accountId: current!.id, name: name, phone: phone, email: email);
+    await _refresh();
+    return p;
+  }
+
+  Future<void> updatePerson(Person p) async {
+    await repo.updatePerson(p);
+    await _refresh();
+  }
+
+  Future<void> deletePerson(Person p) async {
+    await repo.deletePerson(p);
+    await _refresh();
+  }
+
+  /// Records money given to, taken from or settled with [person]. A
+  /// settle comes in while they owe me and goes out while I owe them.
+  Future<DebtEntry> addDebt({
+    required Person person,
+    required DebtKind kind,
+    required double amount,
+    required DateTime at,
+    DateTime? dueOn,
+    String note = '',
+  }) async {
+    final owed = _debts.person(person.id)?.balance ?? 0;
+    final e = await repo.addDebtEntry(
+      person: person,
+      kind: kind,
+      type: switch (kind) {
+        DebtKind.give => EntryType.cashOut,
+        DebtKind.take => EntryType.cashIn,
+        DebtKind.settle => owed < 0 ? EntryType.cashOut : EntryType.cashIn,
+      },
+      amount: amount,
+      note: note,
+      occurredAt: at,
+      dueOn: dueOn,
+    );
+    await _refresh();
+    return e;
+  }
+
+  Future<void> updateDebt(DebtEntry e) async {
+    await repo.updateDebtEntry(e);
+    await _refresh();
+  }
+
+  Future<void> deleteDebt(DebtEntry e) async {
+    await repo.deleteDebtEntry(e);
+    await _refresh();
+  }
 
   // ------------------------------------------------------------ the view
 

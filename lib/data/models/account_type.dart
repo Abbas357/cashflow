@@ -27,6 +27,7 @@ enum AccountType {
     'Money lent and borrowed, person by person',
     AccountSection.personal,
     Color(0xFFC2410C),
+    ready: true,
   ),
   savings(
     'Savings Goal',

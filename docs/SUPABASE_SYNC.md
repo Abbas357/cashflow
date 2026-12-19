@@ -89,6 +89,13 @@ once set (a server trigger keeps it). Until 0009 is run, a typed account
 uploads without its type and other devices show it as a cash book; this
 matters from Phase 4, when the first new type can be created.
 
+**Debt Tracker** (`people` and `debt_entries`, migration 0010). A person
+belongs to one account; a debt line (give, take or settle, in or out) names
+a person of the same account, checked by `person_in_account`. `due_on` is a
+calendar day (`date`), not a time. Members read; owners and editors write;
+nothing is ever hard-deleted. Until 0010 is run, people and debt lines stay
+on the device and wait to upload, without an error.
+
 Two people editing the same entry offline: the last upload wins, and both
 edits stay in the entry's history with their before and after values.
 
@@ -96,16 +103,20 @@ edits stay in the entry's history with their before and after values.
 
 Steps 1, 2 and 6 are done: the project is **cashflow**
 (`arkeaalomelhupqrkfec`, Mumbai), all five migrations and the notify-changes function are in place, and
-the app points at it. `0009_account_types.sql` (Phase 3) is still to be run.
+the app points at it. `0009_account_types.sql` (Phase 3) and
+`0010_debt_tracker.sql` (Phase 4) are still to be run, and the
+`notify-debts` function is still to be deployed.
 
 1. **Create a Supabase project** at https://supabase.com (free tier is fine).
 2. **Run the migrations** in order, in the SQL editor (or `supabase db push`):
    `0001_init.sql`, `0002_google_sync.sql`, `0003_harden_functions.sql`,
    `0004_share_by_email_and_qr.sql`, `0005_push_devices.sql`,
    `0006_delete_account.sql`, `0007_installs.sql`,
-   `0008_delete_install.sql`, `0009_account_types.sql`. Deploy
-   `supabase/functions/notify-changes` (with JWT verification off: it
-   checks the caller itself).
+   `0008_delete_install.sql`, `0009_account_types.sql`,
+   `0010_debt_tracker.sql`. Deploy `supabase/functions/notify-changes` and
+   `supabase/functions/notify-debts` (both with JWT verification off: they
+   check the caller themselves). Both use the `FIREBASE_SERVICE_ACCOUNT`
+   secret; without it they send nothing and nothing fails.
 3. **Google OAuth client.** In Google Cloud Console, APIs and Services,
    Credentials: create an OAuth client ID of type **Web application**.
    Authorised redirect URI: `https://<project-ref>.supabase.co/auth/v1/callback`.
@@ -171,6 +182,25 @@ off in Settings.
 
 **Web:** the browser shows a notification when a sync brings someone
 else's change, while the page is open.
+
+**Debt Tracker: telling the other person.** When a debt is recorded with
+the email of someone who uses Cash Flow, the `notify-debts` Edge Function
+(`supabase/functions/notify-debts`) pushes it to their phones: when it is
+recorded, the day before it is due, on the day, and 1, 3, 7, 14 and 30 days
+late, while money is still owed. Each is sent once (`debt_notices`, one row
+per line and stage, readable only by the function), at most 3 a day from one
+person and 6 in all, and the debt never appears in their app. The app asks
+after uploading debt lines or a person with an email, and once a day on
+sync, so a push can be late on a day the lender does not open Cash Flow.
+The function answers the same whatever it found, so it cannot be used to
+learn whether an email belongs to a user, and it never sends email. Turned
+off in Settings, Tell the other person. **Send a reminder** on a person
+works without any of this: it opens WhatsApp, a text message or the email
+app with the message ready.
+
+**Reminders to you** (`lib/services/reminders.dart`) need no server: on
+Android they are scheduled on the phone and show with the app closed and
+offline; on the web they show while the app is open, once a day per debt.
 
 ### Turning on Firebase push
 

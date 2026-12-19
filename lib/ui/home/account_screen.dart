@@ -7,6 +7,7 @@ import '../../data/models/models.dart';
 import '../../services/update_check.dart';
 import '../../state/ledger_controller.dart';
 import '../accounts/type_icon.dart';
+import '../debt/debt_home.dart';
 import '../navigation/app_menu.dart';
 import 'home_page.dart';
 import 'widgets/account_switcher.dart';
@@ -25,6 +26,7 @@ class AccountScreen extends StatelessWidget {
     if (type == null || !type.ready) return UpdateNotice(type: type);
     return switch (type) {
       AccountType.expense => const HomePage(),
+      AccountType.debt => const DebtHome(),
       _ => UpdateNotice(type: type),
     };
   }

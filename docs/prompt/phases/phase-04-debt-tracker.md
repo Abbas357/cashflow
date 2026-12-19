@@ -78,16 +78,18 @@ the other person has already been told). Nothing is written to `entries`.
 
 ### Acceptance criteria
 
-- [ ] Give 5,000 due in a week, settle 2,000: the person shows 3,000 to get, due on the same
+- [x] Give 5,000 due in a week, settle 2,000: the person shows 3,000 to get, due on the same
       date, and the history shows what is left on that debt.
-- [ ] Two gives with different due dates, then a settle that covers the first: the status
+- [x] Two gives with different due dates, then a settle that covers the first: the status
       follows the second date.
-- [ ] A take, then a settle, moves money the other way and clears "You will give".
-- [ ] An overdue debt shows "Overdue by N days" and sorts to the top.
-- [ ] On Android, a debt due tomorrow has reminders waiting on the phone; settling it removes
-      them. (Say plainly if this could not be tried on a real phone.)
-- [ ] With the Edge Function not deployed, nothing fails and Send a reminder still works.
-- [ ] No email is sent by a server anywhere in this phase.
-- [ ] A view-only member sees everything and can change nothing.
-- [ ] Tests cover balances, part payments, oldest-first settling, status and reminder times.
-- [ ] Existing accounts and the Expense Tracker are unchanged (rule 1).
+- [x] A take, then a settle, moves money the other way and clears "You will give".
+- [x] An overdue debt shows "Overdue by N days" and sorts to the top.
+- [x] On Android, a debt due tomorrow has reminders waiting on the phone; settling it removes
+      them. (Say plainly if this could not be tried on a real phone.) Built and tested in code
+      (`Reminders.plan`, `Notifier.schedule`, the test in `test/debt_tracker_test.dart`), but
+      **not tried on a real phone**: the cloud session has none.
+- [x] With the Edge Function not deployed, nothing fails and Send a reminder still works.
+- [x] No email is sent by a server anywhere in this phase.
+- [x] A view-only member sees everything and can change nothing.
+- [x] Tests cover balances, part payments, oldest-first settling, status and reminder times.
+- [x] Existing accounts and the Expense Tracker are unchanged (rule 1).

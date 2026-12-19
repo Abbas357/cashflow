@@ -17,6 +17,8 @@ import 'package:cash_flow/state/settings_controller.dart';
 import 'package:cash_flow/ui/accounts/accounts_page.dart';
 import 'package:cash_flow/ui/accounts/new_account_page.dart';
 import 'package:cash_flow/ui/accounts/type_icon.dart';
+import 'package:cash_flow/ui/debt/debt_form.dart';
+import 'package:cash_flow/ui/debt/person_pane.dart';
 import 'package:cash_flow/ui/help/help_page.dart';
 import 'package:cash_flow/ui/home/widgets/account_switcher.dart';
 import 'package:cash_flow/ui/navigation/app_menu.dart';
@@ -64,7 +66,15 @@ class _Cloud extends CloudSync {
 
 /// [typed] adds an account given a type by hand, and one with a type only a
 /// newer app knows. [fresh] is someone opening the app for the first time.
-Future<(SettingsController, LedgerController)> _seed({bool dark = false, bool typed = false, bool fresh = false}) async {
+/// [debts] opens on a Debt Tracker with people in it, shared with you to
+/// view only when [viewer].
+Future<(SettingsController, LedgerController)> _seed({
+  bool dark = false,
+  bool typed = false,
+  bool fresh = false,
+  bool debts = false,
+  bool viewer = false,
+}) async {
   SharedPreferences.setMockInitialValues({
     'theme_mode': dark ? 'dark' : 'light',
     if (!fresh) ...{'profile_name': 'Abbas Khan', 'onboarded': true},
@@ -111,7 +121,7 @@ Future<(SettingsController, LedgerController)> _seed({bool dark = false, bool ty
   await add(0, 8, 40, EntryType.cashOut, 250, 'Fare to office');
   await repo.updateEntry(milk.copyWith(amount: 120));
   if (typed) {
-    for (final (name, code) in [('Money lent', 'debt'), ('Market stall', 'stall')]) {
+    for (final (name, code) in [('Savings jar', 'savings'), ('Market stall', 'stall')]) {
       final a = await repo.createAccount(name);
       await db.insert('account_types', {
         'id': LedgerRepository.newId(),
@@ -123,9 +133,41 @@ Future<(SettingsController, LedgerController)> _seed({bool dark = false, bool ty
     }
   }
 
+  var open = flat;
+  if (debts) {
+    open = await repo.createAccount('Money lent', type: AccountType.debt);
+    if (viewer) await db.update('accounts', {'role': 'viewer', 'is_shared': 1}, where: 'id = ?', whereArgs: [open.id]);
+    Future<Person> person(String name, {String phone = '', String email = ''}) =>
+        repo.addPerson(accountId: open.id, name: name, phone: phone, email: email);
+    Future<void> debt(Person p, DebtKind kind, double amount, int daysAgo, {int? dueIn, String note = ''}) =>
+        repo.addDebtEntry(
+          person: p,
+          kind: kind,
+          type: kind == DebtKind.take ? EntryType.cashIn : (kind == DebtKind.give ? EntryType.cashOut : (p.name == 'Sara Ahmed' ? EntryType.cashOut : EntryType.cashIn)),
+          amount: amount,
+          note: note,
+          occurredAt: today.subtract(Duration(days: daysAgo)).add(const Duration(hours: 11)),
+          dueOn: dueIn == null ? null : today.add(Duration(days: dueIn)),
+        );
+    final ali = await person('Ali Raza', phone: '0300 1234567', email: 'ali@example.com');
+    await debt(ali, DebtKind.give, 12000, 20, dueIn: -3, note: 'For his bike repair');
+    await debt(ali, DebtKind.settle, 2000, 6);
+    await debt(ali, DebtKind.give, 3000, 2, dueIn: 12, note: 'Wedding gift share');
+    final sara = await person('Sara Ahmed', phone: '+92 321 7654321');
+    await debt(sara, DebtKind.take, 8000, 10, dueIn: 2, note: 'Rent top up');
+    await debt(sara, DebtKind.settle, 3000, 1);
+    final bilal = await person('Bilal Hussain');
+    await debt(bilal, DebtKind.give, 3500, 7, dueIn: 0);
+    final usman = await person('Usman Tariq', email: 'usman@example.com');
+    await debt(usman, DebtKind.give, 25000, 4, dueIn: 26, note: 'Shop stock');
+    final hina = await person('Hina Malik');
+    await debt(hina, DebtKind.give, 1500, 30, dueIn: -20);
+    await debt(hina, DebtKind.settle, 1500, 15);
+  }
+
   final ledger = LedgerController(repo, settings);
   await ledger.load();
-  await ledger.selectAccount(flat);
+  await ledger.selectAccount(ledger.accounts.firstWhere((a) => a.id == open.id));
   return (settings, ledger);
 }
 
@@ -288,13 +330,13 @@ void main() {
           final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
           await mouse.addPointer(location: Offset.zero);
           addTearDown(mouse.removePointer);
-          await mouse.moveTo(tester.getCenter(find.text('Savings Goal')));
+          await mouse.moveTo(tester.getCenter(find.descendant(of: find.byType(NewAccountPage), matching: find.text('Savings Goal'))));
           await tester.pump(const Duration(seconds: 1));
           await _shot(tester, 'types_${tag}_hover');
           await mouse.moveTo(Offset.zero);
         }
-        // The list behind names a Debt Tracker too.
-        await tester.tap(find.descendant(of: find.byType(NewAccountPage), matching: find.text('Debt Tracker')));
+        // A type still to come says so.
+        await tester.tap(find.descendant(of: find.byType(NewAccountPage), matching: find.text('Savings Goal')));
         await _shot(tester, 'types_${tag}_soon');
         await tester.tap(find.text('Expense Tracker'));
         await _shot(tester, 'types_${tag}_name');
@@ -302,8 +344,8 @@ void main() {
         await tester.tap(find.text('Create'));
         await _shot(tester, 'types_${tag}_created');
 
-        final debt = l.accounts.firstWhere((a) => a.name == 'Money lent');
-        await tester.runAsync(() => l.selectAccount(debt));
+        final savings = l.accounts.firstWhere((a) => a.name == 'Savings jar');
+        await tester.runAsync(() => l.selectAccount(savings));
         await _shot(tester, 'types_${tag}_notice');
         final stall = l.accounts.firstWhere((a) => a.name == 'Market stall');
         await tester.runAsync(() => l.selectAccount(stall));
@@ -311,6 +353,57 @@ void main() {
 
         await tester.pumpWidget(_app(s, l, home: const AccountsPage()));
         await _shot(tester, 'types_${tag}_accounts');
+        debugDisableShadows = true;
+      }, skip: _out.isEmpty);
+    }
+  }
+
+  // The Debt Tracker: the people list, a person, Give, Settle, Send a
+  // reminder, and the same account shared to view only.
+  for (final dark in [false, true]) {
+    for (final entry in sizes.entries) {
+      final tag = '${entry.key}_${dark ? 'dark' : 'light'}';
+      final phone = entry.key == 'phone';
+      testWidgets('debts $tag', (tester) async {
+        await _loadFonts();
+        debugDisableShadows = false;
+        tester.view.physicalSize = entry.value;
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        final (s, l) = (await tester.runAsync(() => _seed(dark: dark, debts: true)))!;
+        await tester.pumpWidget(_app(s, l));
+        await _shot(tester, 'debts_${tag}_list');
+
+        Future<void> back() async {
+          Navigator.of(tester.element(find.byType(DebtFormPage))).pop();
+          await tester.pumpAndSettle();
+        }
+
+        await tester.tap(find.text('Give').last);
+        await _shot(tester, 'debts_${tag}_give');
+        await back();
+
+        await tester.tap(find.text('Ali Raza').first);
+        await _shot(tester, 'debts_${tag}_person');
+        final pane = phone ? find.byType(PersonPage) : find.byType(PersonPane);
+        await tester.tap(find.descendant(of: pane, matching: find.text('Settle')));
+        await _shot(tester, 'debts_${tag}_settle');
+        await back();
+
+        await tester.tap(find.text('Send a reminder'));
+        await _shot(tester, 'debts_${tag}_remind');
+        await tester.tapAt(Offset(entry.value.width / 2, 5));
+        await tester.pumpAndSettle();
+        if (phone) {
+          await tester.pageBack();
+          await tester.pumpAndSettle();
+        }
+        await tester.tap(find.text('Overdue  1'));
+        await _shot(tester, 'debts_${tag}_overdue');
+
+        final (vs, vl) = (await tester.runAsync(() => _seed(dark: dark, debts: true, viewer: true)))!;
+        await tester.pumpWidget(_app(vs, vl));
+        await _shot(tester, 'debts_${tag}_viewer');
         debugDisableShadows = true;
       }, skip: _out.isEmpty);
     }
