@@ -8,19 +8,27 @@ import '../../data/models/models.dart';
 /// "Send a reminder": a message already written, sent through an app the
 /// person already has (WhatsApp, text message, their own email app) or
 /// copied. Cash Flow sends nothing itself, so it needs no sign-in and no
-/// setup. The message can be changed before it goes.
+/// setup. The message can be changed before it goes. With no [person]
+/// (news for a whole group), the app asks who to send it to.
 Future<void> showSendReminder(
   BuildContext context, {
-  required Person person,
+  Person? person,
   required String message,
   String subject = 'Payment reminder',
+  String? title,
   String? country,
 }) => showModalBottomSheet<void>(
   context: context,
   showDragHandle: true,
   isScrollControlled: true,
   constraints: const BoxConstraints(maxWidth: 560),
-  builder: (_) => _SendReminder(person: person, message: message, subject: subject, country: country),
+  builder: (_) => _SendReminder(
+    person: person,
+    message: message,
+    subject: subject,
+    title: title,
+    country: country,
+  ),
 );
 
 /// [phone] as WhatsApp wants it: the country code and digits. Empty when
@@ -35,12 +43,13 @@ String whatsappNumber(String phone, {String? country}) {
 }
 
 class _SendReminder extends StatefulWidget {
-  final Person person;
+  final Person? person;
   final String message;
   final String subject;
+  final String? title;
   final String? country;
 
-  const _SendReminder({required this.person, required this.message, required this.subject, this.country});
+  const _SendReminder({this.person, required this.message, required this.subject, this.title, this.country});
 
   @override
   State<_SendReminder> createState() => _SendReminderState();
@@ -76,8 +85,10 @@ class _SendReminderState extends State<_SendReminder> {
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     final p = widget.person;
-    final phone = p.phone.replaceAll(RegExp(r'[^0-9+]'), '');
-    final wa = whatsappNumber(p.phone, country: widget.country);
+    final number = p?.phone ?? '';
+    final email = p?.email ?? '';
+    final phone = number.replaceAll(RegExp(r'[^0-9+]'), '');
+    final wa = whatsappNumber(number, country: widget.country);
     final mobile = defaultTargetPlatform == TargetPlatform.android || defaultTargetPlatform == TargetPlatform.iOS;
     // Spaces as %20: a + from the usual query encoding shows as a plus in some apps.
     String body() => Uri.encodeComponent(_text.text);
@@ -91,7 +102,7 @@ class _SendReminderState extends State<_SendReminder> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text('Remind ${p.name}', style: t.titleLarge),
+              Text(widget.title ?? 'Remind ${p?.name ?? ''}', style: t.titleLarge),
               const SizedBox(height: 4),
               Text('Sent from your own apps. You can change the message first.', style: t.bodySmall),
               const SizedBox(height: 14),
@@ -113,15 +124,15 @@ class _SendReminderState extends State<_SendReminder> {
                 _Way(
                   icon: Icons.sms_outlined,
                   label: 'Text message',
-                  detail: phone.isEmpty ? 'Choose who in your messages app' : p.phone,
+                  detail: phone.isEmpty ? 'Choose who in your messages app' : number,
                   onTap: () => _open(Uri.parse('sms:$phone?body=${body()}')),
                 ),
               _Way(
                 icon: Icons.mail_outline_rounded,
                 label: 'Email',
-                detail: p.email.isEmpty ? 'Opens your email app' : p.email,
+                detail: email.isEmpty ? 'Opens your email app' : email,
                 onTap: () => _open(
-                  Uri.parse('mailto:${p.email}?subject=${Uri.encodeComponent(widget.subject)}&body=${body()}'),
+                  Uri.parse('mailto:$email?subject=${Uri.encodeComponent(widget.subject)}&body=${body()}'),
                 ),
               ),
               _Way(icon: Icons.copy_rounded, label: 'Copy the message', onTap: _copy),

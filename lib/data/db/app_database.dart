@@ -17,11 +17,11 @@ import 'db_factory_io.dart' if (dart.library.js_interop) 'db_factory_web.dart';
 /// skip, so downloads are not sent straight back up.
 ///
 /// Version 3 adds `account_types`, version 4 `people` and `debt_entries`,
-/// version 5 the Shop's tables, version 6 the Savings Goal's. Later
-/// versions only ever add tables.
+/// version 5 the Shop's tables, version 6 the Savings Goal's, version 7
+/// the Committee's. Later versions only ever add tables.
 class AppDatabase {
   static const fileName = 'cash_flow.db';
-  static const version = 6;
+  static const version = 7;
 
   /// The tables every cloud project has (migrations 0001 to 0008).
   static const baseTables = ['accounts', 'account_members', 'entries', 'entry_changes'];
@@ -35,6 +35,7 @@ class AppDatabase {
     'debt_entries',
     ...shopTables,
     ...savingsTables,
+    ...committeeTables,
   ];
 
   /// Parents first, as [syncedTables] needs.
@@ -52,6 +53,15 @@ class AppDatabase {
 
   /// Parents first, as [syncedTables] needs.
   static const savingsTables = ['savings_goals', 'savings_entries'];
+
+  /// Parents first, as [syncedTables] needs.
+  static const committeeTables = [
+    'committees',
+    'committee_shares',
+    'committee_draws',
+    'committee_payments',
+    'committee_payouts',
+  ];
 
   static Future<Database> open() async {
     final (factory, path) = await openFactory(fileName);
@@ -71,6 +81,7 @@ class AppDatabase {
           await _createDebts(db);
           await _createShop(db);
           await _createSavings(db);
+          await _createCommittee(db);
         },
         onUpgrade: (db, from, _) async {
           if (from < 2) {
@@ -87,6 +98,7 @@ class AppDatabase {
           if (from < 4) await _createDebts(db);
           if (from < 5) await _createShop(db);
           if (from < 6) await _createSavings(db);
+          if (from < 7) await _createCommittee(db);
         },
       ),
     );
@@ -352,6 +364,40 @@ class AppDatabase {
     batch.execute('CREATE INDEX idx_savings_entries_goal ON savings_entries(goal_id, occurred_at)');
     _outboxTriggers(batch, 'savings_goals');
     _outboxTriggers(batch, 'savings_entries');
+    await batch.commit(noResult: true);
+  }
+
+  /// A Committee: everyone pays each round and one share takes the pot.
+  /// `committees` has one row per account whose id is the account's id, so
+  /// two devices setting it up at once write the same row. A share's
+  /// `position` is the round it takes the pot in, empty until drawn. A
+  /// payout's id comes from the account and the round, so a round is paid
+  /// out once even from two devices. `every`, `order_by` and the like have
+  /// no check, so a kind added later by a newer app still syncs here.
+  static Future<void> _createCommittee(Database db) async {
+    const account = 'account_id TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE';
+    const stamps = 'created_at TEXT NOT NULL, updated_at TEXT NOT NULL, deleted_at TEXT';
+    const tables = {
+      'committees':
+          "amount REAL NOT NULL CHECK (amount > 0), every TEXT NOT NULL DEFAULT 'monthly', "
+          "every_days INTEGER NOT NULL DEFAULT 30 CHECK (every_days > 0), start_on TEXT NOT NULL, order_by TEXT NOT NULL DEFAULT 'hand'",
+      'committee_shares': 'person_id TEXT NOT NULL, position INTEGER, sort_order INTEGER NOT NULL DEFAULT 0',
+      'committee_draws':
+          'round INTEGER NOT NULL, share_id TEXT NOT NULL, redraw INTEGER NOT NULL DEFAULT 0, '
+          'drawn_at TEXT NOT NULL, created_by TEXT NOT NULL',
+      'committee_payments':
+          'share_id TEXT NOT NULL, round INTEGER NOT NULL, amount REAL NOT NULL CHECK (amount > 0), '
+          'occurred_at TEXT NOT NULL, created_by TEXT NOT NULL',
+      'committee_payouts':
+          'round INTEGER NOT NULL, share_id TEXT NOT NULL, amount REAL NOT NULL DEFAULT 0, '
+          'occurred_at TEXT NOT NULL, created_by TEXT NOT NULL',
+    };
+    final batch = db.batch();
+    for (final t in committeeTables) {
+      batch.execute('CREATE TABLE $t (id TEXT PRIMARY KEY, $account, ${tables[t]}, $stamps)');
+      batch.execute('CREATE INDEX idx_${t}_account ON $t(account_id)');
+      _outboxTriggers(batch, t);
+    }
     await batch.commit(noResult: true);
   }
 }

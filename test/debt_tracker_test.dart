@@ -196,7 +196,7 @@ void main() {
       ..remove('people')
       ..remove('debt_entries');
     // Back to version 3: the same tables without this phase's two, or any later.
-    for (final t in ['people', 'debt_entries', ...AppDatabase.shopTables, ...AppDatabase.savingsTables]) {
+    for (final t in ['people', 'debt_entries', ...AppDatabase.shopTables, ...AppDatabase.savingsTables, ...AppDatabase.committeeTables]) {
       await repo.db.execute('DROP TABLE $t');
     }
     await repo.db.delete('sync_outbox');

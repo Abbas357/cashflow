@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'account_type.dart';
 
 export 'account_type.dart';
+export 'committee.dart';
 export 'debt.dart';
 export 'person.dart';
 export 'savings.dart';

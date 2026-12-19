@@ -63,8 +63,8 @@ Run these from this folder, in any terminal.
   and new values. The Activity log lists them all.
 * **Accounts**: switch, search, add, rename, reorder and delete. Adding one
   starts from a grid of account types under Personal and Business, each with
-  its own icon. Expense Tracker (the cash book), Debt Tracker, Shop and
-  Savings Goal are ready; the other seven show "Soon" and come in later updates. An account made by a
+  its own icon. Expense Tracker (the cash book), Debt Tracker, Shop,
+  Savings Goal and Committee are ready; the other six show "Soon" and come in later updates. An account made by a
   newer version of the app opens to a notice asking for an update, and its
   data is left as it is.
 * **Debt Tracker**: money given and taken, person by person. Give, Take and
@@ -103,6 +103,15 @@ Run these from this folder, in any terminal.
   save, and a notice at 25%, 50%, 75% and when a goal is reached. Mark a goal
   finished to keep it as it is. A list on the phone, a grid with the chosen
   goal beside it on a computer.
+* **Committee**: group savings (a BC) where everyone pays each round and one
+  share takes the pot. The amount per share, weekly, monthly or every few
+  days, and the members (a member can hold more than one share). The order by
+  hand, all drawn at once, or drawn each round on a spinning wheel; the pick is
+  saved the moment Start is pressed, and a redraw asks first and is recorded.
+  Collect with part payments, Pay out, the current round, a timeline of rounds
+  and each member's payments, with a grid of members and rounds on a computer.
+  Reminders around each collection day while anyone has not paid, and Send a
+  reminder to a member or the result to the group.
 * **Transfers** between cash book accounts as a linked pair.
 * **Reports**: Insights (monthly in/out chart, balance trend, where the money
   went, spending by weekday, largest expenses), Account summary, Transactions
@@ -274,7 +283,7 @@ flutter test test/screenshots_test.dart --dart-define=SHOTS=build/shots
 ```
 
 renders the main screen, Notes, the logo, account types, the Debt Tracker
-(`debts_*`), the Shop (`shop_*`), the Savings Goal (`savings_*`) and the welcome popup (phone and desktop, light and dark) and
+(`debts_*`), the Shop (`shop_*`), the Savings Goal (`savings_*`), the Committee (`committee_*`) and the welcome popup (phone and desktop, light and dark) and
 Insights to PNG. Pass `--dart-define=FONTS=<flutter>/bin/cache/artifacts/material_fonts`
 on Linux.
 

@@ -25,14 +25,6 @@ enum GoalStatus {
   const GoalStatus(this.label);
 }
 
-/// [d] moved by [months] calendar months, on the same day of the month or
-/// the month's last day when it is shorter.
-DateTime addMonths(DateTime d, int months) {
-  final first = DateTime(d.year, d.month + months);
-  final last = DateTime(first.year, first.month + 1, 0).day;
-  return DateTime(first.year, first.month, math.min(d.day, last));
-}
-
 /// Whole calendar months from [from] to [to]: 19 Jan to 18 Jun is 4.
 int monthsBetween(DateTime from, DateTime to) {
   final a = dayOf(from), b = dayOf(to);

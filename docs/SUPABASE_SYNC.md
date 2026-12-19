@@ -115,6 +115,21 @@ Members read; owners and editors write; nothing is ever hard-deleted. Until
 0012 is run, goals and their lines stay on the device and wait to upload,
 without an error.
 
+**Committee** (`committees`, `committee_shares`, `committee_draws`,
+`committee_payments`, `committee_payouts`, migration 0013). One committee per
+account; its id must be the account's id, so two devices setting it up
+write the same row. Members are `people` rows; a member with two shares has
+two `committee_shares` rows, and `position` is the round a share takes the
+pot in. Every spin of the wheel is a `committee_draws` row with who drew it.
+A payout's id must be `committee_payout_id(account, round)` (a uuid v5 the
+app makes the same way), so a round paid out on two devices is one row. A
+share names a person of its account; a draw, payment or payout names a share
+of its account (`committee_share_in_account`). Members read; owners and
+editors write; nothing is ever hard-deleted. Draws are in the realtime
+publication, so members watching see a spin as it happens. Until 0013 is
+run, the committee stays on the device and waits to upload, without an
+error.
+
 Two people editing the same entry offline: the last upload wins, and both
 edits stay in the entry's history with their before and after values.
 
@@ -123,8 +138,9 @@ edits stay in the entry's history with their before and after values.
 Steps 1, 2 and 6 are done: the project is **cashflow**
 (`arkeaalomelhupqrkfec`, Mumbai), all five migrations and the notify-changes function are in place, and
 the app points at it. `0009_account_types.sql` (Phase 3) and
-`0010_debt_tracker.sql` (Phase 4), `0011_shop.sql` (Phase 5) and
-`0012_savings_goal.sql` (Phase 6) are still to be run, and the
+`0010_debt_tracker.sql` (Phase 4), `0011_shop.sql` (Phase 5),
+`0012_savings_goal.sql` (Phase 6) and `0013_committee.sql` (Phase 7) are
+still to be run, and the
 `notify-debts` function is still to be deployed.
 
 1. **Create a Supabase project** at https://supabase.com (free tier is fine).
@@ -133,7 +149,8 @@ the app points at it. `0009_account_types.sql` (Phase 3) and
    `0004_share_by_email_and_qr.sql`, `0005_push_devices.sql`,
    `0006_delete_account.sql`, `0007_installs.sql`,
    `0008_delete_install.sql`, `0009_account_types.sql`,
-   `0010_debt_tracker.sql`, `0011_shop.sql`, `0012_savings_goal.sql`. Deploy `supabase/functions/notify-changes` and
+   `0010_debt_tracker.sql`, `0011_shop.sql`, `0012_savings_goal.sql`,
+   `0013_committee.sql`. Deploy `supabase/functions/notify-changes` and
    `supabase/functions/notify-debts` (both with JWT verification off: they
    check the caller themselves). Both use the `FIREBASE_SERVICE_ACCOUNT`
    secret; without it they send nothing and nothing fails.

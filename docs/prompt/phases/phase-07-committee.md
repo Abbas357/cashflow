@@ -76,16 +76,16 @@ date). People come from the `people` table of Phase 4.
 
 ### Acceptance criteria
 
-- [ ] 10 shares of 5,000 monthly: a pot of 50,000, 10 rounds, a collection date for each.
-- [ ] A member with two shares owes 10,000 a round and appears twice in the order.
-- [ ] A part payment shows the member as part paid with the amount missing.
-- [ ] Changing the order moves only rounds that have not been paid out.
-- [ ] The wheel shows only shares that have not taken the pot, spins for a few seconds and
+- [x] 10 shares of 5,000 monthly: a pot of 50,000, 10 rounds, a collection date for each.
+- [x] A member with two shares owes 10,000 a round and appears twice in the order.
+- [x] A part payment shows the member as part paid with the amount missing.
+- [x] Changing the order moves only rounds that have not been paid out.
+- [x] The wheel shows only shares that have not taken the pot, spins for a few seconds and
       stops on the share that was picked; that share is set for the round.
-- [ ] Over many draws every remaining share is picked about equally often (one test).
-- [ ] Closing the app during a spin and reopening shows the same winner, not a new spin.
-- [ ] A redraw asks for confirmation and is recorded.
-- [ ] After the last payout the committee shows as finished.
-- [ ] An unpaid member after the collection day shows as late, and I am reminded.
-- [ ] Tests cover the schedule, shares, part payments and the finished state.
-- [ ] Existing accounts and the Expense Tracker are unchanged (rule 1).
+- [x] Over many draws every remaining share is picked about equally often (one test).
+- [x] Closing the app during a spin and reopening shows the same winner, not a new spin.
+- [x] A redraw asks for confirmation and is recorded.
+- [x] After the last payout the committee shows as finished.
+- [x] An unpaid member after the collection day shows as late, and I am reminded.
+- [x] Tests cover the schedule, shares, part payments and the finished state.
+- [x] Existing accounts and the Expense Tracker are unchanged (rule 1).

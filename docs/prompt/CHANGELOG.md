@@ -3,6 +3,62 @@
 One short section per finished phase: what later phases can rely on, and what was left open. It
 records only what still stands; the full story is in `git log`. Phase status is in `Prompt.md`.
 
+## Phase 7: Committee (2026-12-19)
+
+Database version 7: new tables `committees`, `committee_shares`, `committee_draws`,
+`committee_payments` and `committee_payouts` (device and cloud,
+`AppDatabase.committeeTables`). Cloud migration `supabase/migrations/0013_committee.sql`. The
+Committee type is `ready`. Members are `people` of the account (Phase 4). Nothing is written to
+`entries`.
+
+- **Models** (`lib/data/models/committee.dart`): `Committee` (one per account, its id is the
+  account id; amount per share, `CommitteeEvery` weekly, monthly or every N days, start day,
+  `CommitteeOrder` hand, draw all or draw each), `CommitteeShare` (a person's place; `position`
+  is the round it takes the pot in, empty until drawn), `CommitteeDraw` (round, share,
+  `redraw`, when, by whom), `CommitteePayment` (part payments are several rows) and
+  `CommitteePayout` (its id is a uuid v5 of the account and round, so two devices paying out a
+  round write one row). `CommitteeRepository` reads and writes them: `setUp` saves the
+  committee, its people and shares in one transaction; `draw` saves the pick (a redraw swaps
+  the two shares); `removeShare` closes the gap only for the order by hand.
+- **Money logic** (`lib/state/committee.dart`): `collectionDay`, `pickShare` (fair pick from a
+  `Random`), `CommitteeBook.of` with rounds (day, taker, collected, missing, state), the pool
+  the wheel shows, `paidIn`, `missingIn`, `stateIn` (`PayState` paid, part paid, not paid),
+  `lateIn`, totals per member, current round and finished. The last share left takes the last
+  round with no spin. `committeeDue` is the Committee's `DueSource`: a reminder for each round
+  not fully paid. Message texts for reminders, the turn and the draw result are here too.
+- **Controller** (`lib/state/committee_controller.dart`): `CommitteeController` with set up,
+  members and shares, `setOrder` (a map of round to share), `draw` (`Random.secure()`, saved
+  before any spin), collect, pay out and undo. `live` is a draw made by someone else in the
+  last two minutes, so viewers see the wheel spin.
+- **Screens** (`lib/ui/committee/`): `CommitteeHome` (current round, round timeline and
+  members on a phone; members beside a round grid from 900 px; Collect and Pay out or Spin the
+  wheel at the bottom, Ctrl+I and Ctrl+O), `showDrawWheel` (`DrawWheelPage` and `WheelPainter`:
+  full screen on a phone, a large dialog on a computer, reduce motion shows the result at
+  once, confetti, Send the result), `openCommitteeForm`, `openCollect` and `openPayOut`,
+  `openOrder` (drag to reorder; refuses to save if the rounds changed meanwhile), `openRound`
+  (`RoundPage`) and the shared bits in `committee_widgets.dart` and `committee_views.dart`.
+- Reused: `showSendReminder` now takes an optional `person` and a `title`, for messages to the
+  whole group. `addMonths` moved to `lib/core/utils/days.dart`. In the screenshot test
+  `_shot` takes `settle: false` for pictures in the middle of an animation.
+- Cloud: members read; owners and editors insert and update. A share must name a person of
+  its account, and a draw, payment or payout a share of its account
+  (`committee_share_in_account`). A committee's id must be its account id and a payout's id
+  `committee_payout_id(account, round)`, so no other account can take those ids first.
+  `CloudSync` adopts `created_by` on draws, payments and payouts after sign in.
+- Tests: `test/committee_test.dart` (schedule, shares and part payments, the draw pool and
+  fairness, finished, the draw saved before the spin and after reopening, redraw, last share,
+  removing a member after the draw, the order, late and reminders, upgrade from version 6 and
+  old backups, sync without and then with migration 0013). `test/screenshots_test.dart`
+  renders the Committee (`committee_*`); the `types_*` scenes now use Bills and
+  Subscriptions for "Soon". The older upgrade tests drop the committee tables too.
+- Open: seen only as pictures from a cloud session, not in a browser or on a phone; the spin,
+  haptics, a viewer watching a live spin and reminders are not tried on a real device.
+  Migration 0013 is not run: until then the committee waits on the device. The payout id
+  check in 0013 was tried on a local Postgres, not on Supabase. `created_by` is set by the
+  app, as on the other tables. In the screenshot pictures the labels inside buttons, chips
+  and some list lines are drawn as boxes (a test font matter). The `frontend-design` skill
+  was not available in the cloud session, so the screens follow the existing ones.
+
 ## Phase 6: Savings Goal (2026-12-19)
 
 Database version 6: new tables `savings_goals` and `savings_entries` (device and cloud,

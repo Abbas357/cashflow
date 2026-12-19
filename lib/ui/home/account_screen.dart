@@ -7,6 +7,7 @@ import '../../data/models/models.dart';
 import '../../services/update_check.dart';
 import '../../state/ledger_controller.dart';
 import '../accounts/type_icon.dart';
+import '../committee/committee_home.dart';
 import '../debt/debt_home.dart';
 import '../navigation/app_menu.dart';
 import '../savings/savings_home.dart';
@@ -30,6 +31,7 @@ class AccountScreen extends StatelessWidget {
       AccountType.expense => const HomePage(),
       AccountType.debt => const DebtHome(),
       AccountType.savings => const SavingsHome(),
+      AccountType.committee => const CommitteeHome(),
       AccountType.shop => const ShopHome(),
       _ => UpdateNotice(type: type),
     };

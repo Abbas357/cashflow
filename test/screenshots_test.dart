@@ -10,17 +10,23 @@ import 'package:cash_flow/app.dart';
 import 'package:cash_flow/core/theme/app_theme.dart';
 import 'package:cash_flow/data/db/app_database.dart';
 import 'package:cash_flow/data/models/models.dart';
+import 'package:cash_flow/data/repositories/committee_repository.dart';
 import 'package:cash_flow/data/repositories/ledger_repository.dart';
 import 'package:cash_flow/data/repositories/savings_repository.dart';
 import 'package:cash_flow/data/repositories/shop_repository.dart';
 import 'package:cash_flow/services/cloud_sync.dart';
+import 'package:cash_flow/state/committee_controller.dart';
 import 'package:cash_flow/state/ledger_controller.dart';
-import 'package:cash_flow/state/savings.dart';
 import 'package:cash_flow/state/settings_controller.dart';
 import 'package:cash_flow/state/shop.dart';
 import 'package:cash_flow/ui/accounts/accounts_page.dart';
 import 'package:cash_flow/ui/accounts/new_account_page.dart';
 import 'package:cash_flow/ui/accounts/type_icon.dart';
+import 'package:cash_flow/ui/committee/collect_form.dart';
+import 'package:cash_flow/ui/committee/committee_form.dart';
+import 'package:cash_flow/ui/committee/committee_views.dart';
+import 'package:cash_flow/ui/committee/order_page.dart';
+import 'package:cash_flow/ui/committee/round_page.dart';
 import 'package:cash_flow/ui/debt/debt_form.dart';
 import 'package:cash_flow/ui/debt/debt_widgets.dart';
 import 'package:cash_flow/ui/debt/person_pane.dart';
@@ -79,7 +85,9 @@ class _Cloud extends CloudSync {
 /// [debts] opens on a Debt Tracker with people in it, shared with you to
 /// view only when [viewer]. [shop] opens on a Shop with stock, sales and
 /// credit. [savings] opens on a Savings Goal shared with Sara, with goals on
-/// track, behind, with no date, reached and finished.
+/// track, behind, with no date, reached and finished. [committee] opens on a
+/// Committee of 10 shares in its fourth round, a few days late, with three
+/// rounds paid out and one of them redrawn.
 Future<(SettingsController, LedgerController)> _seed({
   bool dark = false,
   bool typed = false,
@@ -88,6 +96,7 @@ Future<(SettingsController, LedgerController)> _seed({
   bool viewer = false,
   bool shop = false,
   bool savings = false,
+  bool committee = false,
 }) async {
   SharedPreferences.setMockInitialValues({
     'theme_mode': dark ? 'dark' : 'light',
@@ -135,7 +144,7 @@ Future<(SettingsController, LedgerController)> _seed({
   await add(0, 8, 40, EntryType.cashOut, 250, 'Fare to office');
   await repo.updateEntry(milk.copyWith(amount: 120));
   if (typed) {
-    for (final (name, code) in [('Family committee', 'committee'), ('Market stall', 'stall')]) {
+    for (final (name, code) in [('Monthly bills', 'bills'), ('Market stall', 'stall')]) {
       final a = await repo.createAccount(name);
       await db.insert('account_types', {
         'id': LedgerRepository.newId(),
@@ -369,6 +378,61 @@ Future<(SettingsController, LedgerController)> _seed({
     await mine.updateGoal(laptop.copyWith(finishedAt: today.subtract(const Duration(days: 60))));
   }
 
+  if (committee) {
+    open = await repo.createAccount('Family committee', type: AccountType.committee);
+    final cr = CommitteeRepository(repo);
+    final plan = Committee(
+      accountId: open.id,
+      amount: 5000,
+      startOn: dayAfter(addMonths(today, -3), -2),
+      orderBy: CommitteeOrder.drawEach,
+      createdAt: now,
+      updatedAt: now,
+    );
+    await cr.saveCommittee(plan);
+    final shares = <String, List<CommitteeShare>>{};
+    for (final (name, phone, n) in [
+      ('Ali Raza', '0300 1234567', 1),
+      ('Sara Ahmed', '+92 321 7654321', 1),
+      ('Bilal Hussain', '0333 2223344', 1),
+      ('Hina Malik', '', 1),
+      ('Usman Tariq', '0345 9988776', 2),
+      ('Ayesha Khan', '', 1),
+      ('Kamran Shah', '0301 5556677', 1),
+      ('Zara Iqbal', '', 1),
+      ('Omar Farooq', '', 1),
+    ]) {
+      final p = await repo.addPerson(accountId: open.id, name: name, phone: phone);
+      shares[name] = await cr.addShares(open.id, p.id, n, place: false);
+    }
+    CommitteeShare one(String name) => shares[name]!.first;
+    Future<void> draw(int round, CommitteeShare picked, {CommitteeShare? before}) async {
+      final d = await cr.draw(round: round, picked: picked, before: before, redraw: before != null);
+      final at = dayAfter(collectionDay(plan, round), -3).add(const Duration(hours: 20));
+      await db.update('committee_draws', {'drawn_at': toIso(at)}, where: 'id = ?', whereArgs: [d.id]);
+    }
+
+    for (final (round, winner) in [(1, one('Ali Raza')), (2, one('Hina Malik')), (3, one('Usman Tariq'))]) {
+      final day = collectionDay(plan, round);
+      if (round == 2) await draw(2, one('Kamran Shah'));
+      await draw(round, winner, before: round == 2 ? one('Kamran Shah') : null);
+      for (final list in shares.entries) {
+        for (final sh in list.value) {
+          final short = round == 3 && list.key == 'Bilal Hussain';
+          await cr.pay([(sh, short ? 4000.0 : 5000.0)], round: round, at: day.add(const Duration(hours: 18)));
+        }
+      }
+      await cr.payOut(round: round, share: winner, amount: 50000, at: day.add(const Duration(days: 1, hours: 12)));
+    }
+    final day4 = collectionDay(plan, 4);
+    for (final name in ['Ali Raza', 'Hina Malik', 'Usman Tariq', 'Ayesha Khan', 'Kamran Shah', 'Omar Farooq']) {
+      for (final sh in shares[name]!) {
+        await cr.pay([(sh, 5000)], round: 4, at: day4.add(const Duration(hours: 17)));
+      }
+    }
+    await cr.pay([(one('Sara Ahmed'), 2000)], round: 4, at: day4.add(const Duration(hours: 19)));
+  }
+
   final ledger = LedgerController(repo, settings);
   await ledger.load();
   await ledger.selectAccount(ledger.accounts.firstWhere((a) => a.id == open.id));
@@ -396,12 +460,13 @@ Widget _app(SettingsController s, LedgerController l, {Widget? home, CloudSync? 
         ),
 ));
 
-Future<void> _shot(WidgetTester tester, String name) async {
-  for (var i = 0; i < 5; i++) {
+/// With [settle] false the picture is taken mid-animation.
+Future<void> _shot(WidgetTester tester, String name, {bool settle = true}) async {
+  for (var i = 0; i < 5 && settle; i++) {
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 80)));
     await tester.pump(const Duration(milliseconds: 100));
   }
-  await tester.pumpAndSettle();
+  if (settle) await tester.pumpAndSettle();
   final boundary = _frame.currentContext!.findRenderObject()! as RenderRepaintBoundary;
   await tester.runAsync(() async {
     final image = await boundary.toImage(pixelRatio: 1);
@@ -534,13 +599,13 @@ void main() {
           final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
           await mouse.addPointer(location: Offset.zero);
           addTearDown(mouse.removePointer);
-          await mouse.moveTo(tester.getCenter(find.descendant(of: find.byType(NewAccountPage), matching: find.text('Committee'))));
+          await mouse.moveTo(tester.getCenter(find.descendant(of: find.byType(NewAccountPage), matching: find.text('Bills and Subscriptions'))));
           await tester.pump(const Duration(seconds: 1));
           await _shot(tester, 'types_${tag}_hover');
           await mouse.moveTo(Offset.zero);
         }
         // A type still to come says so.
-        await tester.tap(find.descendant(of: find.byType(NewAccountPage), matching: find.text('Committee')));
+        await tester.tap(find.descendant(of: find.byType(NewAccountPage), matching: find.text('Bills and Subscriptions')));
         await _shot(tester, 'types_${tag}_soon');
         await tester.tap(find.text('Expense Tracker'));
         await _shot(tester, 'types_${tag}_name');
@@ -548,8 +613,8 @@ void main() {
         await tester.tap(find.text('Create'));
         await _shot(tester, 'types_${tag}_created');
 
-        final committee = l.accounts.firstWhere((a) => a.name == 'Family committee');
-        await tester.runAsync(() => l.selectAccount(committee));
+        final bills = l.accounts.firstWhere((a) => a.name == 'Monthly bills');
+        await tester.runAsync(() => l.selectAccount(bills));
         await _shot(tester, 'types_${tag}_notice');
         final stall = l.accounts.firstWhere((a) => a.name == 'Market stall');
         await tester.runAsync(() => l.selectAccount(stall));
@@ -760,6 +825,112 @@ void main() {
           await l.selectAccount(await l.createAccount('Holiday fund', type: AccountType.savings));
         });
         await _shot(tester, 'savings_${tag}_empty');
+        debugDisableShadows = true;
+      }, skip: _out.isEmpty);
+    }
+  }
+
+  // The Committee: the current round, a round, the wheel spinning and its
+  // result, Collect, the order, a member, the finished committee and a new
+  // one being set up.
+  for (final dark in [false, true]) {
+    for (final entry in sizes.entries) {
+      final tag = '${entry.key}_${dark ? 'dark' : 'light'}';
+      final phone = entry.key == 'phone';
+      testWidgets('committee $tag', (tester) async {
+        await _loadFonts();
+        debugDisableShadows = false;
+        tester.view.physicalSize = entry.value;
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        final (s, l) = (await tester.runAsync(() => _seed(dark: dark, committee: true)))!;
+        await tester.pumpWidget(_app(s, l));
+        await _shot(tester, 'committee_${tag}_home');
+        if (phone) {
+          await tester.drag(find.byType(Scrollable).first, const Offset(0, -700));
+          await _shot(tester, 'committee_${tag}_home_more');
+          await tester.drag(find.byType(Scrollable).first, const Offset(0, 2000));
+          await tester.pumpAndSettle();
+        }
+        final c = tester.element(find.byType(CurrentRoundCard)).read<CommitteeController>();
+
+        Future<void> close(Type page) async {
+          Navigator.of(tester.element(find.byType(page))).pop();
+          await tester.pumpAndSettle();
+        }
+
+        await tester.tap(find.text('Round 4 of 10'));
+        await _shot(tester, 'committee_${tag}_round');
+        await tester.tap(find.byTooltip('Send a reminder').first);
+        await _shot(tester, 'committee_${tag}_remind');
+        await tester.tapAt(Offset(entry.value.width / 2, 5));
+        await tester.pumpAndSettle();
+        await close(RoundPage);
+
+        await tester.tap(find.text('Spin the wheel').first);
+        await _shot(tester, 'committee_${tag}_wheel');
+        await tester.tap(find.text('Start'));
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 400)));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 1200));
+        await _shot(tester, 'committee_${tag}_spinning', settle: false);
+        await tester.pump(const Duration(milliseconds: 4200));
+        await tester.pump(const Duration(milliseconds: 700));
+        await _shot(tester, 'committee_${tag}_result', settle: false);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Done'));
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.text('Collect').last);
+        await _shot(tester, 'committee_${tag}_collect');
+        await close(CollectPage);
+
+        await tester.tap(find.byTooltip('More'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Order of taking the pot'));
+        await _shot(tester, 'committee_${tag}_order');
+        await close(OrderPage);
+
+        final bilal = find.descendant(of: find.byType(MemberList), matching: find.text('Bilal Hussain'));
+        if (phone) await tester.scrollUntilVisible(bilal, 300, scrollable: find.byType(Scrollable).first);
+        await tester.tap(bilal);
+        await _shot(tester, 'committee_${tag}_member');
+        await tester.tapAt(Offset(entry.value.width / 2, 5));
+        await tester.pumpAndSettle();
+
+        await tester.runAsync(() async {
+          for (var r = c.book.current!.number; r <= c.book.roundCount; r++) {
+            if (c.book.round(r).taker == null) await c.draw(r);
+            await c.payOut(r, c.book.pot, DateTime.now());
+          }
+        });
+        if (phone) {
+          await tester.drag(find.byType(Scrollable).first, const Offset(0, 2000));
+          await tester.pumpAndSettle();
+        }
+        await _shot(tester, 'committee_${tag}_finished');
+
+        await tester.runAsync(() async {
+          await l.selectAccount(await l.createAccount('Office committee', type: AccountType.committee));
+        });
+        await _shot(tester, 'committee_${tag}_empty');
+        await tester.tap(find.text('Set up the committee'));
+        await tester.pumpAndSettle();
+        await tester.enterText(find.widgetWithText(TextField, 'Each share pays a round'), '10000');
+        for (final name in ['Imran', 'Fatima', 'Danish']) {
+          await tester.enterText(find.widgetWithText(TextField, 'Name'), name);
+          await tester.ensureVisible(find.text('Add'));
+          await tester.pumpAndSettle();
+          await tester.tap(find.text('Add'));
+          await tester.pump();
+        }
+        await tester.ensureVisible(find.byTooltip('One share more').at(1));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byTooltip('One share more').at(1));
+        await tester.pump();
+        await tester.scrollUntilVisible(find.textContaining('a pot of'), 300,
+            scrollable: find.descendant(of: find.byType(CommitteeFormPage), matching: find.byType(Scrollable)).first);
+        await _shot(tester, 'committee_${tag}_setup');
         debugDisableShadows = true;
       }, skip: _out.isEmpty);
     }

@@ -41,6 +41,7 @@ enum AccountType {
     'Group savings: everyone pays each round, one member takes the pot',
     AccountSection.personal,
     Color(0xFF7C3AED),
+    ready: true,
   ),
   bills(
     'Bills and Subscriptions',

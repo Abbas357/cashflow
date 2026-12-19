@@ -44,6 +44,7 @@ const privacySections = <PolicySection>[
       'Your accounts, entries, notes and change history, until you sign in.',
       'People you record in a Debt Tracker, with the phone number and email you enter for them, until you sign in.',
       "A Shop's products, stock, sales and till counts, and the customers and suppliers you record in it with the phone number you enter for them, until you sign in.",
+      "A Committee's members, with the phone number and email you enter for them, and their payments, draws and payouts, until you sign in.",
       'Receipt photos you attach, and product photos you add to a Shop. They are not uploaded, even when you are signed in.',
       'Your address and phone number, which are printed on the reports you create, and a Shop\'s address and phone, printed on its receipts.',
       'Your name, which is also printed on reports. If you sign in, it is stored with the changes you make, as described below.',
@@ -77,6 +78,7 @@ const privacySections = <PolicySection>[
       'Your accounts, entries, amounts, dates, notes and change history, including the name shown with each change.',
       'People you record in a Debt Tracker (their name, and the phone number and email if you enter them), and the money given, taken and returned with them.',
       "A Shop's products, stock, sales, receipts and till counts, and its customers and suppliers (their name, and the phone number if you enter it) with what they owe or are owed.",
+      "A Committee's members (their name, and the phone number and email if you enter them), what each paid in every round, the draws of who takes the pot and the payouts.",
     ],
   ),
   PolicySection(
@@ -91,8 +93,9 @@ const privacySections = <PolicySection>[
   PolicySection(
     'Other people you record',
     intro:
-        'A Debt Tracker keeps the people you lend money to or borrow it from, and a Shop the customers and '
-        'suppliers you record. Only add people who would expect you to keep such a record.',
+        'A Debt Tracker keeps the people you lend money to or borrow it from, a Shop the customers and '
+        'suppliers you record, and a Committee its members. Only add people who would expect you to keep '
+        'such a record.',
     bullets: [
       'You choose what to enter: a name, and if you wish a phone number and an email address.',
       "Picking someone from your contacts uses your phone's own contact picker. It hands Cash Flow only the one person you tap, so the app cannot read the rest of your contacts and asks for no permission to.",
