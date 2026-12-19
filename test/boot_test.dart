@@ -1,5 +1,6 @@
 import 'package:cash_flow/boot.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -9,7 +10,7 @@ void main() {
   testWidgets('shows the icon and progress bar straight away', (tester) async {
     await tester.pumpWidget(const BootApp(cloud: false));
     expect(find.bySemanticsLabel('Loading Cash Flow'), findsOneWidget);
-    expect(find.byType(Image), findsOneWidget);
+    expect(find.byType(SvgPicture), findsOneWidget);
     // Let startup run out (it fails here, see below) so no timers dangle.
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
     await tester.pumpAndSettle();

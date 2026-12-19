@@ -102,10 +102,10 @@ lib/
   state/       settings, ledger state, periods, analytics
   services/    cloud sync and Google sign-in, PDF and CSV reports
   ui/          screens (home, entry, accounts, reports, settings, help)
-assets/brand/  the app icon and its generated variants
+assets/brand/  the logo (logo.svg), the app icon and its generated variants
 supabase/      cloud schema with RLS, sync stamps, contact matching
 docs/          SUPABASE_SYNC.md: how sync works and how to turn it on
-tool/          build.dart, dev.dart, make_icons.dart, serve_web.py
+tool/          build.dart, dev.dart, make_icons.dart, inline_logo.dart, serve_web.py
 test/          unit, routing, sidebar and flow tests, screenshot harness
 ```
 
@@ -173,8 +173,9 @@ to `index.html`:
 * Nginx: `try_files $uri $uri/ /index.html;`
 * Netlify: a `_redirects` file with `/* /index.html 200`
 
-**Loading screen.** While the app starts, `web/index.html` shows the icon
-with a progress bar. `web/flutter_bootstrap.js` moves the bar at each
+**Loading screen.** While the app starts, `web/index.html` shows the logo
+with a progress bar. The logo is written into the page as SVG, so it shows
+with the page's first bytes and no image is downloaded. `web/flutter_bootstrap.js` moves the bar at each
 startup stage (code downloaded, engine started, app running) and it fades
 out on the first frame.
 
@@ -194,10 +195,24 @@ both set up by `tool/web_cache_bust.dart` after the build:
 package is upgraded, refresh them with
 `dart run sqflite_common_ffi_web:setup --force`.
 
-## App icon
+## Logo and app icon
 
-The source is `assets/brand/app_icon.png`. To change it, replace that file
-and run:
+The logo is `assets/brand/logo.svg`: a flat redraw of the app icon. The app
+draws it everywhere the brand shows (menu, startup screen, Help, welcome),
+and the plain web pages carry a copy inline. After changing it, run:
+
+```
+dart run tool/inline_logo.dart
+dart run tool/make_privacy_html.dart
+```
+
+The first writes it into `web/index.html` and `web/delete-account/index.html`;
+the second rebuilds `web/privacy/index.html`, which takes it too.
+
+The launcher icons, the favicon, the Apple touch icon, the icons in
+`web/manifest.json` and the logo in PDF reports stay PNG, as phones,
+browsers and the PDF need. Their source is `assets/brand/app_icon.png`. To
+change them, replace that file and run:
 
 ```
 dart run tool/make_icons.dart

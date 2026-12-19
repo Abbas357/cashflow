@@ -21,7 +21,7 @@ class ReportActions {
   /// Your profile plus the app icon, for report headers.
   static Future<ReportProfile> profileOf(BuildContext context) async {
     final s = context.read<SettingsController>();
-    _logo ??= (await rootBundle.load(BrandMark.asset)).buffer.asUint8List();
+    _logo ??= (await rootBundle.load(BrandMark.png)).buffer.asUint8List();
     return ReportProfile(name: s.name, address: s.address, phone: s.phone, logo: _logo);
   }
 

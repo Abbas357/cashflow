@@ -3,6 +3,25 @@
 One short section per finished phase: what later phases can rely on, and what was left open. It
 records only what still stands; the full story is in `git log`. Phase status is in `Prompt.md`.
 
+## Phase 2: Logos as SVG (2026-12-19)
+
+No database change.
+
+- **`assets/brand/logo.svg`**: the one source of the logo, a flat redraw of the app icon
+  (2.3 KB, no gradients, no text elements). Accepted by the user beside the PNG.
+- **`BrandMark`** (`lib/ui/navigation/app_menu.dart`) draws it with `flutter_svg`:
+  `BrandMark.svg` is the asset, `BrandMark.png` the PNG still used by the PDF report.
+  Account type icons (Phase 3) can follow the same pattern with `SvgPicture.asset`.
+- **`tool/inline_logo.dart`** writes the SVG inline into `web/index.html` and
+  `web/delete-account/index.html` (it replaces the `<svg class="logo">` element);
+  `tool/make_privacy_html.dart` takes it from there for the privacy page. The loading screen
+  now requests no image.
+- Unchanged: launcher icons, favicon, Apple touch icon, manifest icons, `web/sw.js` and
+  `tool/web_cache_bust.dart`.
+- `test/screenshots_test.dart` renders the logo at 30, 44, 72 and 96 px and the Help page
+  (`logo_*` shots).
+- Open: seen only as pictures from a cloud session, not in your own browser or on a phone.
+
 ## Phase 1: Notes field (2026-12-18)
 
 No database change.

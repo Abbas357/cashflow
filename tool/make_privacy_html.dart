@@ -5,6 +5,8 @@ import 'dart:io';
 
 import 'package:cash_flow/core/legal/privacy_policy.dart';
 
+import 'inline_logo.dart' show inlineLogo;
+
 String _escape(String s) => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 
 /// Plain text with its web and email addresses made into links.
@@ -64,7 +66,7 @@ String privacyHtml() {
     }
     main { max-width: 680px; margin: 0 auto; }
     header { display: flex; align-items: center; gap: 14px; margin-bottom: 20px; }
-    header img { width: 56px; height: 56px; border-radius: 14px; }
+    header .logo { width: 56px; height: 56px; flex: none; }
     header p { margin: 0; color: var(--muted); }
     h1 { margin: 0; font-size: 26px; line-height: 1.25; }
     h2 { margin: 0 0 8px; font-size: 18px; color: var(--brand); }
@@ -84,7 +86,7 @@ String privacyHtml() {
 <body>
   <main>
     <header>
-      <img src="../icons/Icon-192.png" alt="">
+      ${inlineLogo()}
       <div>
         <h1>Cash Flow privacy policy</h1>
         <p>Last updated $privacyUpdated</p>

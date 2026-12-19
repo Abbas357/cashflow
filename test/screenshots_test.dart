@@ -13,6 +13,8 @@ import 'package:cash_flow/data/models/models.dart';
 import 'package:cash_flow/data/repositories/ledger_repository.dart';
 import 'package:cash_flow/state/ledger_controller.dart';
 import 'package:cash_flow/state/settings_controller.dart';
+import 'package:cash_flow/ui/help/help_page.dart';
+import 'package:cash_flow/ui/navigation/app_menu.dart';
 import 'package:cash_flow/ui/reports/insights_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -179,6 +181,32 @@ void main() {
         await tester.enterText(notes, 'mil sh');
         await _shot(tester, 'notes_${tag}_typed');
         debugDisableShadows = true;
+      }, skip: _out.isEmpty);
+    }
+  }
+
+  // The logo at every size the app draws it, and the Help page that shows it.
+  for (final dark in [false, true]) {
+    for (final entry in sizes.entries) {
+      final tag = '${entry.key}_${dark ? 'dark' : 'light'}';
+      testWidgets('logo $tag', (tester) async {
+        await _loadFonts();
+        tester.view.physicalSize = entry.value;
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        final (s, l) = (await tester.runAsync(() => _seed(dark: dark)))!;
+        await tester.pumpWidget(_app(s, l, home: Scaffold(
+          body: Center(
+            child: Wrap(
+              spacing: 32,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [for (final size in [30.0, 44.0, 72.0, 96.0]) BrandMark(size: size)],
+            ),
+          ),
+        )));
+        await _shot(tester, 'logo_$tag');
+        await tester.pumpWidget(_app(s, l, home: const HelpPage()));
+        await _shot(tester, 'logo_${tag}_help');
       }, skip: _out.isEmpty);
     }
   }

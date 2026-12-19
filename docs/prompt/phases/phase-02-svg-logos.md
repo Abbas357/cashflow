@@ -32,8 +32,8 @@ No database change in this phase.
 
 ### Acceptance criteria
 
-- [ ] The web loading screen shows the logo without requesting an image file.
-- [ ] The logo inside the app is sharp at every size it is used, in light and dark.
-- [ ] The SVG has no gradients and is under 4 KB.
-- [ ] The user has seen the redraw beside the original and accepted it.
-- [ ] Installing the web app and the Android app still shows the right icon.
+- [x] The web loading screen shows the logo without requesting an image file.
+- [x] The logo inside the app is sharp at every size it is used, in light and dark.
+- [x] The SVG has no gradients and is under 4 KB.
+- [x] The user has seen the redraw beside the original and accepted it.
+- [x] Installing the web app and the Android app still shows the right icon.

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
@@ -11,22 +12,19 @@ import 'profile_footer.dart';
 
 export 'profile_footer.dart';
 
-/// The app icon, as shown in the menu, Help and anywhere else the brand
-/// appears.
+/// The app logo, as shown in the menu, Help and anywhere else the brand appears.
 class BrandMark extends StatelessWidget {
-  static const asset = 'assets/brand/app_icon.png';
+  static const svg = 'assets/brand/logo.svg';
+
+  /// For what cannot draw SVG: the PDF report.
+  static const png = 'assets/brand/app_icon.png';
 
   final double size;
   const BrandMark({super.key, this.size = 30});
 
   @override
-  Widget build(BuildContext context) => Image.asset(
-    asset,
-    width: size,
-    height: size,
-    filterQuality: FilterQuality.medium,
-    semanticLabel: 'Cash Flow',
-  );
+  Widget build(BuildContext context) =>
+      SvgPicture.asset(svg, width: size, height: size, semanticsLabel: 'Cash Flow');
 }
 
 /// One quiet menu row: icon and label, soft hover, filled when current.
