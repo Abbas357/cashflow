@@ -156,6 +156,18 @@ const _topics = [
     'Raise salary changes the pay from a chosen month; earlier months keep the old amount. Employee leaving keeps their history and shows what is owed either way.',
     'The pay day icon at the top sets when a month is paid: the last day of the month, or a day early in the next.',
   ]),
+  _Topic(Icons.construction_outlined, 'Project', [
+    'Add account, then Project, keeps one job from start to finish: what it costs, what the client pays, and whether it makes money. Open one account for each job.',
+    'Set up the project with the client, the price agreed, the day it started and, if you know it, the day it should end.',
+    'A budget is optional: a planned amount under each heading, such as Materials, Labour, Transport and Other. Rename them or add your own.',
+    'Add cost takes the amount, the heading, the day and a note. On Android a photo of the bill can go with it. The form says when a cost takes a heading over its budget.',
+    'Receive payment takes what the client paid. Each payment gets a receipt with the price, what came before and the balance due, to print, open as a PDF or send.',
+    'The screen shows the agreed price, what has been received and what is still to come; spent against the budget with a bar for each heading, and which are over; the profit so far (received less spent) and the expected profit (the price less the budget).',
+    'Change the price, under the menu at the top, for extra work or less work. Each change is kept with its day and reason, and the price first agreed stays.',
+    'The history lists every cost, payment and price change, newest first. Tap a heading or a chip to see only those. Tap any line to change or delete it.',
+    'The statement icon at the top shows the client the price, each payment and the balance due, to print, open as a PDF or send. The summary PDF in the menu adds the costs under each heading and the profit.',
+    'Mark finished when the job is done. It shows the final profit, and nothing can be added or changed until you reopen it.',
+  ]),
   _Topic(Icons.alarm_outlined, 'Reminders', [
     'With a due date you are reminded the day before, three times on the day, and while it is overdue.',
     'A savings goal can remind you to save every week or every month, on the day you choose.',

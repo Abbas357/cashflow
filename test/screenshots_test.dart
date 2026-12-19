@@ -15,6 +15,7 @@ import 'package:cash_flow/data/repositories/committee_repository.dart';
 import 'package:cash_flow/data/repositories/fee_repository.dart';
 import 'package:cash_flow/data/repositories/group_repository.dart';
 import 'package:cash_flow/data/repositories/ledger_repository.dart';
+import 'package:cash_flow/data/repositories/project_repository.dart';
 import 'package:cash_flow/data/repositories/rent_repository.dart';
 import 'package:cash_flow/data/repositories/savings_repository.dart';
 import 'package:cash_flow/data/repositories/shop_repository.dart';
@@ -51,6 +52,8 @@ import 'package:cash_flow/ui/group/settle_form.dart';
 import 'package:cash_flow/ui/help/help_page.dart';
 import 'package:cash_flow/ui/home/widgets/account_switcher.dart';
 import 'package:cash_flow/ui/navigation/app_menu.dart';
+import 'package:cash_flow/ui/project/project_form.dart' show ProjectFormPage;
+import 'package:cash_flow/ui/project/project_forms.dart' show CostFormPage, PriceFormPage;
 import 'package:cash_flow/ui/rent/collect_form.dart';
 import 'package:cash_flow/ui/rent/tenant_form.dart';
 import 'package:cash_flow/ui/rent/unit_pane.dart';
@@ -128,6 +131,9 @@ class _Cloud extends CloudSync {
 /// driver with pay carried from last month and days absent; a helper on a
 /// daily wage; a cleaner who joined mid-month; a guard who left owed; and a
 /// baker who joins next week. Some pay is also Cash Out in the Bakery.
+/// [project] opens on a Project: a house renovation with a budget over
+/// four headings, materials over budget, two payments in and the price
+/// raised once for extra work.
 Future<(SettingsController, LedgerController)> _seed({
   bool dark = false,
   bool typed = false,
@@ -142,6 +148,7 @@ Future<(SettingsController, LedgerController)> _seed({
   bool rent = false,
   bool fees = false,
   bool staff = false,
+  bool project = false,
 }) async {
   SharedPreferences.setMockInitialValues({
     'theme_mode': dark ? 'dark' : 'light',
@@ -772,6 +779,42 @@ Future<(SettingsController, LedgerController)> _seed({
     await hire('Zubair Ahmed', '0301 5554443', 'Baker', 40000, today.add(const Duration(days: 6)));
   }
 
+  if (project) {
+    open = await repo.createAccount('House renovation', type: AccountType.project);
+    final pr = ProjectRepository(repo);
+    String h(String code) => ProjectRepository.headingId(open.id, code);
+    DateTime ago(int days, [int hour = 11]) => today.subtract(Duration(days: days)).add(Duration(hours: hour));
+    await pr.save(
+      accountId: open.id,
+      newClient: (name: 'Bilal Ahmed', phone: '0300 9998887'),
+      price: 500000,
+      startOn: today.subtract(const Duration(days: 40)),
+      endOn: today.add(const Duration(days: 20)),
+      budget: [
+        (id: h('materials'), name: 'Materials', planned: 220000),
+        (id: h('labour'), name: 'Labour', planned: 150000),
+        (id: h('transport'), name: 'Transport', planned: 20000),
+        (id: h('other'), name: 'Other', planned: 10000),
+      ],
+    );
+    Future<void> cost(String code, double amount, int days, String note) =>
+        pr.addCost(accountId: open.id, headingId: code.isEmpty ? null : h(code), amount: amount, at: ago(days), note: note);
+    await pr.receive(accountId: open.id, amount: 200000, at: ago(39, 16), note: 'Advance');
+    await cost('materials', 85000, 38, 'Cement 100 bags');
+    await cost('transport', 6000, 38, 'Truck for cement');
+    await cost('labour', 30000, 31, 'Masons, first week');
+    await cost('materials', 64000, 27, 'Bricks 8,000');
+    await cost('labour', 30000, 24, 'Masons, second week');
+    await cost('other', 3500, 20, 'Site cleaning');
+    await cost('materials', 48000, 16, 'Floor tiles');
+    await pr.changePrice(accountId: open.id, amount: 30000, reason: 'Extra bathroom tiles', at: ago(14, 15));
+    await cost('transport', 4500, 14, 'Tiles delivery');
+    await cost('materials', 46000, 9, 'Bathroom tiles and fittings');
+    await pr.receive(accountId: open.id, amount: 150000, at: ago(8, 17), note: 'Second part');
+    await cost('labour', 30000, 6, 'Tile fitters');
+    await cost('', 2500, 2, 'Tea and lunch for the team');
+  }
+
   final ledger = LedgerController(repo, settings);
   await ledger.load();
   await ledger.selectAccount(ledger.accounts.firstWhere((a) => a.id == open.id));
@@ -943,18 +986,12 @@ void main() {
           await _shot(tester, 'types_${tag}_hover');
           await mouse.moveTo(Offset.zero);
         }
-        // A type still to come says so.
-        await tester.tap(find.descendant(of: find.byType(NewAccountPage), matching: find.text('Project')));
-        await _shot(tester, 'types_${tag}_soon');
         await tester.tap(find.text('Expense Tracker'));
         await _shot(tester, 'types_${tag}_name');
         await tester.enterText(find.widgetWithText(TextField, 'Account name'), 'Market');
         await tester.tap(find.text('Create'));
         await _shot(tester, 'types_${tag}_created');
 
-        final trip = l.accounts.firstWhere((a) => a.name == 'Site work');
-        await tester.runAsync(() => l.selectAccount(trip));
-        await _shot(tester, 'types_${tag}_notice');
         final stall = l.accounts.firstWhere((a) => a.name == 'Market stall');
         await tester.runAsync(() => l.selectAccount(stall));
         await _shot(tester, 'types_${tag}_notice_newer');
@@ -1634,6 +1671,119 @@ void main() {
           await l.selectAccount(await l.createAccount('Shop staff', type: AccountType.staff));
         });
         await _shot(tester, 'staff_${tag}_empty');
+        debugDisableShadows = true;
+      }, skip: _out.isEmpty);
+    }
+  }
+
+  // Project: the price, received and still to come, profit, spent against
+  // the budget with a heading over, the history; the costs under one
+  // heading, Add cost going over, Receive payment and its receipt, a price
+  // change with its reason, the statement for the client, the details, a
+  // finished project and a new one being set up.
+  for (final dark in [false, true]) {
+    for (final entry in sizes.entries) {
+      final tag = '${entry.key}_${dark ? 'dark' : 'light'}';
+      final phone = entry.key == 'phone';
+      testWidgets('project $tag', (tester) async {
+        await _loadFonts();
+        debugDisableShadows = false;
+        tester.view.physicalSize = entry.value;
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        final (s, l) = (await tester.runAsync(() => _seed(dark: dark, project: true)))!;
+        await tester.pumpWidget(_app(s, l));
+        await _shot(tester, 'project_${tag}_home');
+        final list = find.byType(Scrollable).first;
+        if (phone) {
+          await tester.drag(list, const Offset(0, -650));
+          await _shot(tester, 'project_${tag}_home_more');
+          await tester.drag(list, const Offset(0, -900));
+          await _shot(tester, 'project_${tag}_history');
+          await tester.drag(list, const Offset(0, 3000));
+          await tester.pumpAndSettle();
+        }
+
+        await tester.ensureVisible(find.descendant(of: find.byType(Card), matching: find.text('Materials')).first);
+        await tester.pumpAndSettle();
+        await tester.tap(find.descendant(of: find.byType(Card), matching: find.text('Materials')).first);
+        await tester.pumpAndSettle();
+        if (phone) {
+          await tester.drag(list, const Offset(0, -700));
+          await tester.pumpAndSettle();
+        }
+        await _shot(tester, 'project_${tag}_heading');
+        await tester.drag(list, const Offset(0, 3000));
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.widgetWithText(DebtButton, 'Add cost').last);
+        await tester.pumpAndSettle();
+        await tester.enterText(find.widgetWithText(TextField, 'Amount spent'), '18000');
+        final note = find.widgetWithText(TextField, 'Note (optional)');
+        await tester.tap(note);
+        await tester.pumpAndSettle();
+        await tester.enterText(note, 'Pai');
+        await tester.pumpAndSettle();
+        await _shot(tester, 'project_${tag}_cost');
+        Navigator.of(tester.element(find.byType(CostFormPage))).pop();
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.widgetWithText(DebtButton, 'Receive payment').last);
+        await tester.pumpAndSettle();
+        await tester.enterText(find.widgetWithText(TextField, 'Received from Bilal Ahmed'), '100000');
+        await tester.pumpAndSettle();
+        await _shot(tester, 'project_${tag}_receive');
+        await tester.tap(find.widgetWithText(DebtButton, 'Save payment'));
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
+        await _shot(tester, 'project_${tag}_receipt');
+        await tester.tapAt(Offset(entry.value.width - 200, 60));
+        await tester.pumpAndSettle();
+        await _shot(tester, 'project_${tag}_received');
+
+        await tester.tap(find.byTooltip('More'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Change the price'));
+        await tester.pumpAndSettle();
+        await tester.enterText(find.widgetWithText(TextField, 'The price goes up by'), '25000');
+        await tester.enterText(find.widgetWithText(TextField, 'Reason'), 'A second coat of paint');
+        await tester.pumpAndSettle();
+        await _shot(tester, 'project_${tag}_price');
+        Navigator.of(tester.element(find.byType(PriceFormPage))).pop();
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.byTooltip('Statement for the client'));
+        await tester.pumpAndSettle();
+        await _shot(tester, 'project_${tag}_statement');
+        await tester.pageBack();
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.byTooltip('More'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Project details'));
+        await tester.pumpAndSettle();
+        await _shot(tester, 'project_${tag}_details');
+        Navigator.of(tester.element(find.byType(ProjectFormPage))).pop();
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.byTooltip('More'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Mark finished'));
+        await tester.pumpAndSettle();
+        await _shot(tester, 'project_${tag}_finish');
+        await tester.tap(find.widgetWithText(FilledButton, 'Mark finished'));
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
+        await _shot(tester, 'project_${tag}_finished');
+
+        await tester.runAsync(() async {
+          await l.selectAccount(await l.createAccount('Shop fit out', type: AccountType.project));
+        });
+        await _shot(tester, 'project_${tag}_empty');
+        await tester.tap(find.text('Set up the project'));
+        await tester.pumpAndSettle();
+        await tester.enterText(find.widgetWithText(TextField, 'Name'), 'Sana Traders');
+        await tester.enterText(find.widgetWithText(TextField, 'Price agreed with the client'), '850000');
+        await tester.pumpAndSettle();
+        await _shot(tester, 'project_${tag}_setup');
         debugDisableShadows = true;
       }, skip: _out.isEmpty);
     }

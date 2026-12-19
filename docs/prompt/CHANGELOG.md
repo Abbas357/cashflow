@@ -3,6 +3,62 @@
 One short section per finished phase: what later phases can rely on, and what was left open. It
 records only what still stands; the full story is in `git log`. Phase status is in `Prompt.md`.
 
+## Phase 13: Project (2026-12-19)
+
+Database version 13: new tables `projects`, `project_headings`, `project_price_changes`,
+`project_costs` and `project_receipts` (device and cloud, `AppDatabase.projectTables`). Cloud
+migration `supabase/migrations/0019_project.sql`, tried on Postgres 16 with Supabase's auth
+stubbed: it runs after 0001 to 0018, runs twice, and its rules refuse a project whose id is not
+its account's, a client or heading of another account, a starting heading id taken from another
+account, a price change of nothing and writes by a viewer. The Project type is `ready`, so every
+type in the grid is now ready. Nothing is written outside its own tables and `people`.
+
+- **One project per account**: the `projects` row has the account's id as its own, like
+  `staff_settings`. The four starting headings (Materials, Labour, Transport, Other) have ids
+  derived from the account id (`ProjectRepository.headingId`, uuid v5; `project_heading_ids` in
+  SQL gives the same ids), so two devices setting up one project offline write the same rows.
+- **Money rules** (`lib/state/project.dart`, whole cents): the agreed price is the first price
+  plus every `project_price_changes` amount (signed), so offline changes on two devices both
+  count. `ProjectBook`: agreed, received, still to come, spent, budget, over budget, profit so
+  far (received less spent), expected profit (agreed less budget, none without a budget),
+  `byHeading` (`HeadingState` with planned, spent, left, over by; costs under no heading or a
+  removed one in a "No heading" bucket), `agreedAt`, `priceSteps`, `lines` (newest first, by kind
+  and heading) and `daysLeft`. `ProjectStatement` and `projectStatement` (price, changes,
+  payments, balance due, and its text); `projectReceipt` gives a `MoneyReceipt` per payment.
+- **Finished**: `ProjectRepository` refuses any add, change or delete with `ProjectFinished`
+  while `finished_on` is set, inside the write's transaction; `reopen` clears it. Updates and
+  deletes match the account and skip deleted rows.
+- **PDFs** (`lib/services/project_pdf.dart`): `ProjectPdf.summary` (client, price and its
+  changes, payments, costs by heading with planned and left or over, profit) and
+  `ProjectPdf.statement` (price, payments, balance due), A4 and many pages when long.
+- **Shared**: `DuesBar` gained `instead`, shown in place of the two buttons (a finished
+  project's notice). The default is as before.
+- **Screens** (`lib/ui/project/`): `ProjectHome` (phone: the job, profit and budget cards, then
+  the history with chips; from 900 px the history on the left and the numbers on the right;
+  Receive payment and Add cost, Ctrl+I and Ctrl+O; Statement at the top; the menu has Project
+  details, Change the price, Summary as PDF and Mark finished or Reopen), `openProjectForm`
+  (client, price, days, budget rows; a heading with costs cannot be removed), `openCostForm`
+  (heading chips with New heading, the budget effect as you type, bill photo on Android),
+  `openReceiveForm` then the receipt, `openPriceForm` (raise or lower, reason required, the
+  before and after of agreed, still to come and expected profit), the statement page, and the
+  cost and receipt sheets.
+- Tests: `test/project_test.dart` (the acceptance totals, a heading over by 10,000, a raised
+  price with its reason, the statement, receipts and PDFs, finished refusing until reopened,
+  starting heading ids the same on two devices, upgrade from version 12 and old backups, sync
+  waiting for 0019). `test/screenshots_test.dart` renders Project (`project_*`); the `types_*`
+  scenes no longer have a type that is "Soon". The older upgrade tests drop the project tables
+  too.
+- Open: tried in a release web build in headless Chromium (set up, a cost over budget, a
+  payment and its receipt, the statement, finishing, Ctrl+O refused), not on a phone;
+  printing, the PDF share sheet, the contact picker, WhatsApp and bill photos are not tried.
+  Typing into multiline fields (a note, the reason) could not be automated there, as before.
+  Migration 0019 is not run in Supabase: until then projects wait on the device. Bill photos
+  stay on the device. A project marked finished on one device does not stop a cost added
+  offline on another: both stand after sync. Costs and payments are not Cash In or Cash Out
+  lines in a cash book. The frontend-design skill is not available in a cloud session; the
+  look follows the existing types. The privacy policy now lists a project's client, price,
+  budget, costs and payments; the Play data safety form needs no new data type, but check it.
+
 ## Phase 12: Staff and Salary (2026-12-19)
 
 Database version 12: new tables `staff_settings`, `staff_members`, `staff_changes`,

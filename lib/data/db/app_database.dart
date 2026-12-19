@@ -20,10 +20,11 @@ import 'db_factory_io.dart' if (dart.library.js_interop) 'db_factory_web.dart';
 /// version 5 the Shop's tables, version 6 the Savings Goal's, version 7
 /// the Committee's, version 8 Bills and Subscriptions', version 9 Group
 /// Expenses', version 10 Rent and Tenants', version 11 Fee Collection's,
-/// version 12 Staff and Salary's. Later versions only ever add tables.
+/// version 12 Staff and Salary's, version 13 Project's. Later versions only
+/// ever add tables.
 class AppDatabase {
   static const fileName = 'cash_flow.db';
-  static const version = 12;
+  static const version = 13;
 
   /// The tables every cloud project has (migrations 0001 to 0008).
   static const baseTables = ['accounts', 'account_members', 'entries', 'entry_changes'];
@@ -43,6 +44,7 @@ class AppDatabase {
     ...rentTables,
     ...feeTables,
     ...staffTables,
+    ...projectTables,
   ];
 
   /// Parents first, as [syncedTables] needs.
@@ -91,6 +93,9 @@ class AppDatabase {
   /// Parents first, as [syncedTables] needs.
   static const staffTables = ['staff_settings', 'staff_members', 'staff_changes', 'staff_adjustments', 'staff_payments'];
 
+  /// Parents first, as [syncedTables] needs.
+  static const projectTables = ['projects', 'project_headings', 'project_price_changes', 'project_costs', 'project_receipts'];
+
   static Future<Database> open() async {
     final (factory, path) = await openFactory(fileName);
     return openWith(factory, path);
@@ -115,6 +120,7 @@ class AppDatabase {
           await _createRent(db);
           await _createFees(db);
           await _createStaff(db);
+          await _createProject(db);
         },
         onUpgrade: (db, from, _) async {
           if (from < 2) {
@@ -137,6 +143,7 @@ class AppDatabase {
           if (from < 10) await _createRent(db);
           if (from < 11) await _createFees(db);
           if (from < 12) await _createStaff(db);
+          if (from < 13) await _createProject(db);
         },
       ),
     );
@@ -620,6 +627,40 @@ class AppDatabase {
     }
     batch.execute('CREATE INDEX idx_staff_adjustments_member ON staff_adjustments(member_id, month)');
     batch.execute('CREATE INDEX idx_staff_payments_member ON staff_payments(member_id, month)');
+    await batch.commit(noResult: true);
+  }
+
+  /// Project: one job per account. `projects` has one row whose id is the
+  /// account's id, so two devices setting it up write the same row; the
+  /// client is a row of `people`. The agreed price is `price` plus every
+  /// `project_price_changes` amount (above zero for extra work, below for
+  /// work taken off), so changes made on two devices both count. A cost
+  /// counts under its heading; one whose heading is gone counts under none.
+  /// While `finished_on` is set nothing is added or changed.
+  static Future<void> _createProject(Database db) async {
+    const account = 'account_id TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE';
+    const stamps = 'created_at TEXT NOT NULL, updated_at TEXT NOT NULL, deleted_at TEXT';
+    const tables = {
+      'projects':
+          'client_id TEXT, price REAL NOT NULL DEFAULT 0 CHECK (price >= 0), start_on TEXT NOT NULL, end_on TEXT, '
+          'finished_on TEXT',
+      'project_headings':
+          'name TEXT NOT NULL, planned REAL NOT NULL DEFAULT 0 CHECK (planned >= 0), sort_order INTEGER NOT NULL DEFAULT 0',
+      'project_price_changes':
+          "amount REAL NOT NULL CHECK (amount <> 0), reason TEXT NOT NULL DEFAULT '', occurred_at TEXT NOT NULL, created_by TEXT NOT NULL",
+      'project_costs':
+          'heading_id TEXT, amount REAL NOT NULL CHECK (amount > 0), occurred_at TEXT NOT NULL, '
+          "note TEXT NOT NULL DEFAULT '', photo TEXT, created_by TEXT NOT NULL",
+      'project_receipts':
+          "amount REAL NOT NULL CHECK (amount > 0), occurred_at TEXT NOT NULL, note TEXT NOT NULL DEFAULT '', "
+          'created_by TEXT NOT NULL',
+    };
+    final batch = db.batch();
+    for (final t in projectTables) {
+      batch.execute('CREATE TABLE $t (id TEXT PRIMARY KEY, $account, ${tables[t]}, $stamps)');
+      batch.execute('CREATE INDEX idx_${t}_account ON $t(account_id)');
+      _outboxTriggers(batch, t);
+    }
     await batch.commit(noResult: true);
   }
 }

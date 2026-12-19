@@ -92,6 +92,7 @@ enum AccountType {
     'One job with a budget, costs and client payments',
     AccountSection.business,
     Color(0xFF854D0E),
+    ready: true,
   );
 
   final String label;

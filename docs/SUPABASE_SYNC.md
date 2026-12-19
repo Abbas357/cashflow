@@ -215,6 +215,28 @@ of it (`person_in_account`, `staff_member_in_account`). Members read; owners
 and editors write; nothing is ever hard-deleted. Until 0018 is run, staff stay
 on the device and wait to upload, without an error.
 
+**Project** (`projects`, `project_headings`, `project_price_changes`,
+`project_costs`, `project_receipts`, migration 0019). The project row has the
+account's id as its own and holds the client (a `people` row of the account,
+or none), the price first agreed, `start_on`, an optional `end_on`, and
+`finished_on` once the job is marked finished. A heading has a name, a
+`planned` amount (0 for no budget) and its place in the list; the four a
+project starts with (Materials, Labour, Transport, Other) have ids worked out
+from the account id (`project_heading_ids`), so two devices setting up the
+same project offline write the same rows. A price change is the amount the
+price went up (or down, when negative) with its reason and day; the agreed
+price is the first price plus every change, so changes made offline on two
+devices both count. A cost names its heading (or none), with the amount, day
+and note; a photo of the bill stays on the device. A receipt is a payment
+from the client with the amount, day and note. What is still to come, spent
+against the budget and the profit are worked out on each device. A project
+names a person of its own account, and a cost a heading of it
+(`person_in_account`, `project_heading_in_account`). Members read; owners and
+editors write; nothing is ever hard-deleted. Finished is kept on each device:
+a cost added offline on one device while another marks the job finished both
+stand once they sync. Until 0019 is run, projects stay on the device and wait
+to upload, without an error.
+
 Two people editing the same entry offline: the last upload wins, and both
 edits stay in the entry's history with their before and after values.
 
@@ -225,7 +247,7 @@ Steps 1, 2 and 6 are done: the project is **cashflow**
 the app points at it. `0009_account_types.sql` (Phase 3) and
 `0010_debt_tracker.sql` (Phase 4), `0011_shop.sql` (Phase 5),
 `0012_savings_goal.sql` (Phase 6), `0013_committee.sql` (Phase 7),
-`0014_bills.sql` (Phase 8), `0015_group_expenses.sql` (Phase 9), `0016_rent.sql` (Phase 10), `0017_fees.sql` (Phase 11) and `0018_staff.sql` (Phase 12) are still to be run, and the
+`0014_bills.sql` (Phase 8), `0015_group_expenses.sql` (Phase 9), `0016_rent.sql` (Phase 10), `0017_fees.sql` (Phase 11), `0018_staff.sql` (Phase 12) and `0019_project.sql` (Phase 13) are still to be run, and the
 `notify-debts` function is still to be deployed.
 
 1. **Create a Supabase project** at https://supabase.com (free tier is fine).
@@ -236,7 +258,7 @@ the app points at it. `0009_account_types.sql` (Phase 3) and
    `0008_delete_install.sql`, `0009_account_types.sql`,
    `0010_debt_tracker.sql`, `0011_shop.sql`, `0012_savings_goal.sql`,
    `0013_committee.sql`, `0014_bills.sql`, `0015_group_expenses.sql`,
-   `0016_rent.sql`, `0017_fees.sql`, `0018_staff.sql`. Deploy `supabase/functions/notify-changes` and
+   `0016_rent.sql`, `0017_fees.sql`, `0018_staff.sql`, `0019_project.sql`. Deploy `supabase/functions/notify-changes` and
    `supabase/functions/notify-debts` (both with JWT verification off: they
    check the caller themselves). Both use the `FIREBASE_SERVICE_ACCOUNT`
    secret; without it they send nothing and nothing fails.

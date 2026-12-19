@@ -64,7 +64,7 @@ Run these from this folder, in any terminal.
 * **Accounts**: switch, search, add, rename, reorder and delete. Adding one
   starts from a grid of account types under Personal and Business, each with
   its own icon. Expense Tracker (the cash book), Debt Tracker, Shop,
-  Savings Goal, Committee, Bills and Subscriptions, Group Expenses, Rent and Tenants, Fee Collection and Staff and Salary are ready; Project shows "Soon" and comes in a later update. An account made by a
+  Savings Goal, Committee, Bills and Subscriptions, Group Expenses, Rent and Tenants, Fee Collection, Staff and Salary and Project are all ready. An account made by a
   newer version of the app opens to a notice asking for an update, and its
   data is left as it is.
 * **Debt Tracker**: money given and taken, person by person. Give, Take and
@@ -182,6 +182,21 @@ Run these from this folder, in any terminal.
   away again when it is taken back. A pay day for the account, with a
   reminder on it. Employees on the left and the chosen one's month and
   history beside them on a computer.
+* **Project**: one job from start to finish, one account for each. The
+  client with a phone, the price agreed, the start day and an optional end
+  day. An optional budget under headings (Materials, Labour, Transport,
+  Other, renamed or added to). Add cost with a heading, a note and on
+  Android a photo of the bill; Receive payment with a receipt that shows the
+  balance due. The screen shows the agreed price, received and still to
+  come, spent against the budget with a bar for each heading and a warning
+  when one is over, the profit so far (received less spent) and the expected
+  profit (the price less the budget). Price changes for extra or less work
+  are kept with their day and reason. The history, newest first, filters by
+  heading. Mark finished shows the final profit and keeps the project read
+  only until it is reopened. A summary PDF (client, price, payments, costs
+  by heading, profit) and a statement for the client (price, payments,
+  balance due). The numbers first and the history under them on a phone;
+  the history on the left and the numbers on the right on a computer.
 * **Transfers** between cash book accounts as a linked pair.
 * **Reports**: Insights (monthly in/out chart, balance trend, where the money
   went, spending by weekday, largest expenses), Account summary, Transactions
@@ -354,7 +369,7 @@ flutter test test/screenshots_test.dart --dart-define=SHOTS=build/shots
 
 renders the main screen, Notes, the logo, account types, the Debt Tracker
 (`debts_*`), the Shop (`shop_*`), the Savings Goal (`savings_*`), the Committee (`committee_*`), Bills and
-Subscriptions (`bills_*`), Group Expenses (`group_*`), Rent and Tenants (`rent_*`), Fee Collection (`fees_*`), Staff and Salary (`staff_*`) and the welcome popup (phone and desktop, light and dark) and
+Subscriptions (`bills_*`), Group Expenses (`group_*`), Rent and Tenants (`rent_*`), Fee Collection (`fees_*`), Staff and Salary (`staff_*`), Project (`project_*`) and the welcome popup (phone and desktop, light and dark) and
 Insights to PNG. Pass `--dart-define=FONTS=<flutter>/bin/cache/artifacts/material_fonts`
 on Linux.
 

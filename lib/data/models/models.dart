@@ -9,6 +9,7 @@ export 'debt.dart';
 export 'fees.dart';
 export 'group.dart';
 export 'person.dart';
+export 'project.dart';
 export 'rent.dart';
 export 'savings.dart';
 export 'shop.dart';

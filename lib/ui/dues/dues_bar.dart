@@ -21,6 +21,9 @@ class DuesBar extends StatelessWidget {
   final double outstanding;
   final double arrears;
   final (String, String, String, String) labels;
+
+  /// Shown in place of the two buttons, such as when nothing can be added.
+  final Widget? instead;
   final Widget? footer;
 
   const DuesBar({
@@ -33,6 +36,7 @@ class DuesBar extends StatelessWidget {
     required this.outstanding,
     required this.arrears,
     this.labels = ('Expected', 'Collected', 'Outstanding', 'Arrears'),
+    this.instead,
     this.footer,
   });
 
@@ -66,7 +70,9 @@ class DuesBar extends StatelessWidget {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      if (canEdit)
+                      if (instead != null)
+                        instead!
+                      else if (canEdit)
                         Row(children: [_button(collect), const SizedBox(width: 10), _button(add)])
                       else
                         Container(

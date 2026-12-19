@@ -50,13 +50,13 @@ amount), `project_price_changes`, `project_costs` (heading, amount, date, note, 
 
 ### Acceptance criteria
 
-- [ ] Agreed 500,000, received 200,000, spent 150,000: 300,000 still to come, profit so far
+- [x] Agreed 500,000, received 200,000, spent 150,000: 300,000 still to come, profit so far
       50,000.
-- [ ] A heading planned at 100,000 with 110,000 spent shows as over by 10,000.
-- [ ] Raising the agreed price changes "still to come" and expected profit, and is listed with
+- [x] A heading planned at 100,000 with 110,000 spent shows as over by 10,000.
+- [x] Raising the agreed price changes "still to come" and expected profit, and is listed with
       its reason.
-- [ ] A finished project refuses new entries until reopened.
-- [ ] The client statement shows the price, each payment and the balance due.
-- [ ] Tests cover the totals, per-heading budget and profit.
-- [ ] Existing accounts and the Expense Tracker are unchanged (rule 1).
-- [ ] This is the last phase: the hand-over says the roadmap is complete.
+- [x] A finished project refuses new entries until reopened.
+- [x] The client statement shows the price, each payment and the balance due.
+- [x] Tests cover the totals, per-heading budget and profit.
+- [x] Existing accounts and the Expense Tracker are unchanged (rule 1).
+- [x] This is the last phase: the hand-over says the roadmap is complete.
