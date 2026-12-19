@@ -19,11 +19,11 @@ import 'db_factory_io.dart' if (dart.library.js_interop) 'db_factory_web.dart';
 /// Version 3 adds `account_types`, version 4 `people` and `debt_entries`,
 /// version 5 the Shop's tables, version 6 the Savings Goal's, version 7
 /// the Committee's, version 8 Bills and Subscriptions', version 9 Group
-/// Expenses', version 10 Rent and Tenants', version 11 Fee Collection's.
-/// Later versions only ever add tables.
+/// Expenses', version 10 Rent and Tenants', version 11 Fee Collection's,
+/// version 12 Staff and Salary's. Later versions only ever add tables.
 class AppDatabase {
   static const fileName = 'cash_flow.db';
-  static const version = 11;
+  static const version = 12;
 
   /// The tables every cloud project has (migrations 0001 to 0008).
   static const baseTables = ['accounts', 'account_members', 'entries', 'entry_changes'];
@@ -42,6 +42,7 @@ class AppDatabase {
     ...groupTables,
     ...rentTables,
     ...feeTables,
+    ...staffTables,
   ];
 
   /// Parents first, as [syncedTables] needs.
@@ -87,6 +88,9 @@ class AppDatabase {
   /// Parents first, as [syncedTables] needs.
   static const feeTables = ['fee_groups', 'fee_members', 'fee_changes', 'fee_charges', 'fee_payments'];
 
+  /// Parents first, as [syncedTables] needs.
+  static const staffTables = ['staff_settings', 'staff_members', 'staff_changes', 'staff_adjustments', 'staff_payments'];
+
   static Future<Database> open() async {
     final (factory, path) = await openFactory(fileName);
     return openWith(factory, path);
@@ -110,6 +114,7 @@ class AppDatabase {
           await _createGroup(db);
           await _createRent(db);
           await _createFees(db);
+          await _createStaff(db);
         },
         onUpgrade: (db, from, _) async {
           if (from < 2) {
@@ -131,6 +136,7 @@ class AppDatabase {
           if (from < 9) await _createGroup(db);
           if (from < 10) await _createRent(db);
           if (from < 11) await _createFees(db);
+          if (from < 12) await _createStaff(db);
         },
       ),
     );
@@ -570,6 +576,50 @@ class AppDatabase {
       _outboxTriggers(batch, t);
     }
     batch.execute('CREATE INDEX idx_fee_payments_member ON fee_payments(member_id, occurred_at)');
+    await batch.commit(noResult: true);
+  }
+
+  /// Staff and Salary. An employee is one person (a row of `people`) from
+  /// `joined_on` to `left_on`, paid `salary` a month or, with `per` 'day',
+  /// that much for each day worked. Pay is counted from the month they
+  /// joined, or from `pay_from` (the first day of a later month) for
+  /// someone who worked there before the account was kept. `staff_changes` give a new salary from
+  /// `from_month` (the first day of a month). An adjustment counts in its
+  /// `month`: an advance (taken off pay, `per_month` at a time from that
+  /// month, or all of it with none), a deduction, a bonus, days absent or,
+  /// for daily wages, days worked (`days`). A payment names the month it
+  /// pays; what is left of a month carries into the next. An advance or
+  /// payment keeps the id of the Cash Out line it wrote, if any.
+  /// `staff_settings` has one row per account whose id is the account's id:
+  /// `pay_day` 0 is the last day of the month, 1 to 28 that day of the next.
+  /// `per` and `kind` have no check, so a word added later still syncs.
+  static Future<void> _createStaff(Database db) async {
+    const account = 'account_id TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE';
+    const stamps = 'created_at TEXT NOT NULL, updated_at TEXT NOT NULL, deleted_at TEXT';
+    const tables = {
+      'staff_settings': 'pay_day INTEGER NOT NULL DEFAULT 0',
+      'staff_members':
+          "person_id TEXT NOT NULL, role TEXT NOT NULL DEFAULT '', per TEXT NOT NULL DEFAULT 'month', "
+          "salary REAL NOT NULL DEFAULT 0 CHECK (salary >= 0), joined_on TEXT NOT NULL, pay_from TEXT, left_on TEXT, "
+          "note TEXT NOT NULL DEFAULT ''",
+      'staff_changes': 'member_id TEXT NOT NULL, salary REAL NOT NULL CHECK (salary >= 0), from_month TEXT NOT NULL',
+      'staff_adjustments':
+          'member_id TEXT NOT NULL, kind TEXT NOT NULL, month TEXT NOT NULL, '
+          'amount REAL NOT NULL DEFAULT 0 CHECK (amount >= 0), days REAL NOT NULL DEFAULT 0 CHECK (days >= 0), '
+          "per_month REAL CHECK (per_month > 0), reason TEXT NOT NULL DEFAULT '', occurred_at TEXT NOT NULL, "
+          'entry_id TEXT, created_by TEXT NOT NULL',
+      'staff_payments':
+          'member_id TEXT NOT NULL, month TEXT NOT NULL, amount REAL NOT NULL CHECK (amount > 0), occurred_at TEXT NOT NULL, '
+          "note TEXT NOT NULL DEFAULT '', entry_id TEXT, created_by TEXT NOT NULL",
+    };
+    final batch = db.batch();
+    for (final t in staffTables) {
+      batch.execute('CREATE TABLE $t (id TEXT PRIMARY KEY, $account, ${tables[t]}, $stamps)');
+      batch.execute('CREATE INDEX idx_${t}_account ON $t(account_id)');
+      _outboxTriggers(batch, t);
+    }
+    batch.execute('CREATE INDEX idx_staff_adjustments_member ON staff_adjustments(member_id, month)');
+    batch.execute('CREATE INDEX idx_staff_payments_member ON staff_payments(member_id, month)');
     await batch.commit(noResult: true);
   }
 }

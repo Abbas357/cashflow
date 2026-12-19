@@ -7,7 +7,8 @@ import '../core/utils/formatters.dart';
 /// "R-1A2B3C4D": the same on every device, as it comes from the id.
 String receiptNumber(String id) => 'R-${id.replaceAll('-', '').substring(0, 8).toUpperCase()}';
 
-/// A receipt for money received from someone: rent, or a monthly fee.
+/// A receipt for money received from someone, such as rent or a monthly
+/// fee; with its labels changed, a salary slip for money paid.
 class MoneyReceipt {
   /// "Rent receipt".
   final String title;
@@ -19,6 +20,9 @@ class MoneyReceipt {
 
   /// Under it: a name, address and phone, each on a line.
   final List<String> issuerLines;
+
+  /// "Received from", or "Paid to" on a salary slip.
+  final String payerLabel;
   final String payer;
   final String payerPhone;
 
@@ -27,7 +31,15 @@ class MoneyReceipt {
 
   /// What the money paid, such as each month, with how much of it.
   final List<(String, double)> lines;
+
+  /// Lines shown with + and -, as on a salary slip.
+  final bool signed;
+
+  /// A total of the lines before [amount], such as the net payable.
+  final (String, double)? net;
+  final String amountLabel;
   final double amount;
+  final String outstandingLabel;
 
   /// Still owed just after this payment.
   final double outstanding;
@@ -45,11 +57,16 @@ class MoneyReceipt {
     required this.date,
     required this.issuer,
     this.issuerLines = const [],
+    this.payerLabel = 'Received from',
     required this.payer,
     this.payerPhone = '',
     this.about = '',
     required this.lines,
+    this.signed = false,
+    this.net,
+    this.amountLabel = 'Total received',
     required this.amount,
+    this.outstandingLabel = 'Still outstanding',
     required this.outstanding,
     this.outstandingFor = '',
     this.paidUpTo,
@@ -62,21 +79,25 @@ class MoneyReceipt {
     return outstandingFor.isEmpty ? Fmt.money(outstanding) : '${Fmt.money(outstanding)} for $outstandingFor';
   }
 
+  /// A line's amount, with its sign on a slip.
+  String money(double v) => Fmt.money(v, signed: signed);
+
   /// The receipt as plain text, to send on WhatsApp or by message.
   String get text {
     final b = StringBuffer()
       ..writeln(issuer)
       ..writeln('$title $number, ${Fmt.dayShort(date)}')
       ..writeln()
-      ..writeln('Received from $payer');
+      ..writeln('$payerLabel $payer');
     if (about.isNotEmpty) b.writeln('For $about');
     b.writeln();
     for (final (label, value) in lines) {
-      b.writeln('$label: ${Fmt.money(value)}');
+      b.writeln('$label: ${money(value)}');
     }
+    if (net case (final label, final value)) b.writeln('$label: ${Fmt.money(value)}');
     b
-      ..writeln('Total received: ${Fmt.money(amount)}')
-      ..writeln('Still outstanding: $outstandingText');
+      ..writeln('$amountLabel: ${Fmt.money(amount)}')
+      ..writeln('$outstandingLabel: $outstandingText');
     if (note.isNotEmpty) b.writeln('Note: $note');
     b
       ..writeln()
@@ -153,14 +174,15 @@ class ReceiptPdf {
               ],
             ),
             pw.SizedBox(height: 18),
-            field('Received from', r.payerPhone.isEmpty ? r.payer : '${r.payer}  (${r.payerPhone})'),
+            field(r.payerLabel, r.payerPhone.isEmpty ? r.payer : '${r.payer}  (${r.payerPhone})'),
             if (r.about.isNotEmpty) field('For', r.about),
             pw.SizedBox(height: 8),
             rule(),
-            for (final (label, value) in r.lines) row(label, Fmt.money(value)),
+            for (final (label, value) in r.lines) row(label, r.money(value)),
             rule(),
-            row('Total received', Fmt.money(r.amount), style: pw.TextStyle(fontSize: 13, fontWeight: pw.FontWeight.bold)),
-            row('Still outstanding', r.outstanding < 0.005 ? Fmt.money(0) : Fmt.money(r.outstanding), style: bold),
+            if (r.net case (final label, final value)) ...[row(label, Fmt.money(value), style: bold), rule()],
+            row(r.amountLabel, Fmt.money(r.amount), style: pw.TextStyle(fontSize: 13, fontWeight: pw.FontWeight.bold)),
+            row(r.outstandingLabel, r.outstanding < 0.005 ? Fmt.money(0) : Fmt.money(r.outstanding), style: bold),
             if (r.outstanding >= 0.005 && r.outstandingFor.isNotEmpty) pw.Text('For ${r.outstandingFor}', style: small),
             if (r.outstanding < 0.005 && r.paidUpTo != null) pw.Text('Paid up to ${r.paidUpTo}', style: small),
             if (r.note.isNotEmpty) ...[

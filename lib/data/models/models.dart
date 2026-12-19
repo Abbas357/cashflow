@@ -12,6 +12,7 @@ export 'person.dart';
 export 'rent.dart';
 export 'savings.dart';
 export 'shop.dart';
+export 'staff.dart';
 
 /// What a person may do in an account.
 ///

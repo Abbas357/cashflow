@@ -85,6 +85,7 @@ enum AccountType {
     'Employees, advances and monthly pay',
     AccountSection.business,
     Color(0xFF475569),
+    ready: true,
   ),
   project(
     'Project',

@@ -54,11 +54,11 @@ People come from the `people` table of Phase 4.
 
 ### Acceptance criteria
 
-- [ ] Salary 30,000 with an advance of 5,000 and a bonus of 2,000 shows 27,000 payable.
-- [ ] An advance of 12,000 spread over 3 months takes 4,000 off each of the next three.
-- [ ] Paying 20,000 of 27,000 leaves 7,000 payable, carried into next month.
-- [ ] An employee who joined mid-month is paid for the days from joining.
-- [ ] A raise from next month leaves this month at the old salary.
-- [ ] The salary slip shows salary, each addition and deduction, and the net paid.
-- [ ] Tests cover payable amounts, spread advances, carried balances and mid-month joining.
-- [ ] Existing accounts and the Expense Tracker are unchanged (rule 1).
+- [x] Salary 30,000 with an advance of 5,000 and a bonus of 2,000 shows 27,000 payable.
+- [x] An advance of 12,000 spread over 3 months takes 4,000 off each of the next three.
+- [x] Paying 20,000 of 27,000 leaves 7,000 payable, carried into next month.
+- [x] An employee who joined mid-month is paid for the days from joining.
+- [x] A raise from next month leaves this month at the old salary.
+- [x] The salary slip shows salary, each addition and deduction, and the net paid.
+- [x] Tests cover payable amounts, spread advances, carried balances and mid-month joining.
+- [x] Existing accounts and the Expense Tracker are unchanged (rule 1).

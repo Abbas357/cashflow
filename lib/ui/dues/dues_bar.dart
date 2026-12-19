@@ -11,7 +11,7 @@ typedef DuesAction = ({String label, String tip, IconData icon, Color color, Voi
 
 /// The bottom of an account of monthly dues, such as rent or fees: its two
 /// main buttons, then this month's expected, collected and outstanding,
-/// and the arrears.
+/// and the arrears, or the four figures [labels] names.
 class DuesBar extends StatelessWidget {
   final bool canEdit;
   final DuesAction collect;
@@ -20,6 +20,7 @@ class DuesBar extends StatelessWidget {
   final double collected;
   final double outstanding;
   final double arrears;
+  final (String, String, String, String) labels;
   final Widget? footer;
 
   const DuesBar({
@@ -31,6 +32,7 @@ class DuesBar extends StatelessWidget {
     required this.collected,
     required this.outstanding,
     required this.arrears,
+    this.labels = ('Expected', 'Collected', 'Outstanding', 'Arrears'),
     this.footer,
   });
 
@@ -87,13 +89,13 @@ class DuesBar extends StatelessWidget {
                       IntrinsicHeight(
                         child: Row(
                           children: [
-                            _Total('Expected', Fmt.money(expected), scheme.onSurface),
+                            _Total(labels.$1, Fmt.money(expected), scheme.onSurface),
                             VerticalDivider(width: 1, color: c.hairline),
-                            _Total('Collected', Fmt.money(collected), c.inText),
+                            _Total(labels.$2, Fmt.money(collected), c.inText),
                             VerticalDivider(width: 1, color: c.hairline),
-                            _Total('Outstanding', Fmt.money(outstanding), outstanding >= 0.005 ? warnColor(context) : scheme.onSurface),
+                            _Total(labels.$3, Fmt.money(outstanding), outstanding >= 0.005 ? warnColor(context) : scheme.onSurface),
                             VerticalDivider(width: 1, color: c.hairline),
-                            _Total('Arrears', Fmt.money(arrears), arrears >= 0.005 ? c.outText : scheme.onSurface),
+                            _Total(labels.$4, Fmt.money(arrears), arrears >= 0.005 ? c.outText : scheme.onSurface),
                           ],
                         ),
                       ),

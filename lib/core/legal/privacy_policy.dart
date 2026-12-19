@@ -48,8 +48,9 @@ const privacySections = <PolicySection>[
       "The people in a Group Expenses account, with the phone number and email you enter for them, and the expenses, splits and payments between them, until you sign in.",
       'The units in a Rent and Tenants account with their address, the tenants with the phone number you enter for them, the rent, advance and dates of each tenancy, the rent collected and the costs, until you sign in.',
       "A Fee Collection account's groups with their fees, the members with the phone number you enter for them (theirs or a parent's), the day each joined or left, their fees, one-time charges and the fees collected, until you sign in.",
+      "A Staff and Salary account's employees with the phone number and role you enter for them, their salary or daily wage and any raise, the day each joined or left, their advances, bonuses, deductions, days absent or worked and the salaries paid, until you sign in.",
       'Receipt photos you attach, bill photos on a group expense, and product photos you add to a Shop. They are not uploaded, even when you are signed in.',
-      'Your address and phone number, which are printed on the reports, rent receipts and fee receipts you create, and a Shop\'s address and phone, printed on its receipts.',
+      'Your address and phone number, which are printed on the reports, rent receipts, fee receipts and salary slips you create, and a Shop\'s address and phone, printed on its receipts.',
       'Your name, which is also printed on reports. If you sign in, it is stored with the changes you make, as described below.',
       'Your settings, such as currency and theme.',
     ],
@@ -85,6 +86,7 @@ const privacySections = <PolicySection>[
       'The people in a Group Expenses account (their name, and the phone number and email if you enter them), each expense with who paid it and how it was split, and the payments between them. Which person in the group is you is stored with your account ID.',
       "A Rent and Tenants account's units and their address, its tenants (their name, and the phone number if you enter it), each tenancy's rent, due day, advance and dates, the rent collected and each unit's costs.",
       "A Fee Collection account's groups and their fees, its members (their name, and the phone number if you enter it), the day each joined or left, their own fees and any change to them, one-time charges and the fees collected.",
+      "A Staff and Salary account's pay day, its employees (their name, and the phone number and role if you enter them), each one's salary or daily wage and raises, the day each joined or left, every advance, bonus, deduction and day absent or worked with its reason, and the salaries paid.",
     ],
   ),
   PolicySection(
@@ -101,8 +103,8 @@ const privacySections = <PolicySection>[
     intro:
         'A Debt Tracker keeps the people you lend money to or borrow it from, a Shop the customers and '
         'suppliers you record, a Committee its members, a Group Expenses account the people who share '
-        'the costs, a Rent and Tenants account your tenants, and a Fee Collection account your members or '
-        'students. Only add people who would expect you to keep such a record.',
+        'the costs, a Rent and Tenants account your tenants, a Fee Collection account your members or '
+        'students, and a Staff and Salary account your employees. Only add people who would expect you to keep such a record.',
     bullets: [
       'You choose what to enter: a name, and if you wish a phone number and an email address.',
       "Picking someone from your contacts uses your phone's own contact picker. It hands Cash Flow only the one person you tap, so the app cannot read the rest of your contacts and asks for no permission to.",
@@ -114,6 +116,7 @@ const privacySections = <PolicySection>[
       'The people in a group are never notified by Cash Flow either. A summary or reminder you send them goes from your own WhatsApp, text messages or email app.',
       'Tenants are never notified by Cash Flow either. A rent receipt or reminder you send them goes from your own WhatsApp, text messages or email app.',
       'Members of a Fee Collection account, and their parents, are never notified by Cash Flow either. A fee receipt or reminder you send them goes from your own WhatsApp, text messages or email app, one at a time, even when you remind everyone who has not paid.',
+      'Employees are never notified by Cash Flow either. A salary slip you send them goes from your own WhatsApp, text messages or email app. Their pay is kept only for your own record; Cash Flow does no payroll, tax or bank transfer.',
     ],
   ),
   PolicySection(

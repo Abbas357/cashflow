@@ -186,25 +186,7 @@ class BillsRepository {
     return any.isEmpty ? null : any.first['account_id'] as String?;
   }
 
-  /// The account of each of [entryIds] on this device, and whether the
-  /// line has since been deleted from its cash book.
-  Future<Map<String, (String, bool)>> entryAccounts(Iterable<String> entryIds) async {
-    final ids = entryIds.toSet().toList();
-    final out = <String, (String, bool)>{};
-    // In parts: SQLite takes a limited number of values in one query.
-    for (var i = 0; i < ids.length; i += 500) {
-      final part = ids.sublist(i, i + 500 > ids.length ? ids.length : i + 500);
-      for (final r in await db.query(
-        'entries',
-        columns: ['id', 'account_id', 'deleted_at'],
-        where: 'id IN (${List.filled(part.length, '?').join(', ')})',
-        whereArgs: part,
-      )) {
-        out[r['id'] as String] = (r['account_id'] as String, r['deleted_at'] != null);
-      }
-    }
-    return out;
-  }
+  Future<Map<String, (String, bool)>> entryAccounts(Iterable<String> entryIds) => ledger.entryAccounts(entryIds);
 
   /// Notes used before with payments in an account, most used first.
   Future<List<String>> noteSuggestions(String accountId) async => [

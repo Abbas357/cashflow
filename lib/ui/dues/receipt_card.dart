@@ -119,7 +119,7 @@ class ReceiptCard extends StatelessWidget {
           Text.rich(
             TextSpan(
               children: [
-                TextSpan(text: 'Received from ', style: TextStyle(color: c.muted)),
+                TextSpan(text: '${r.payerLabel} ', style: TextStyle(color: c.muted)),
                 TextSpan(text: r.payer, style: const TextStyle(fontWeight: FontWeight.w700)),
                 if (r.about.isNotEmpty) ...[
                   TextSpan(text: '\nFor ', style: TextStyle(color: c.muted)),
@@ -130,11 +130,15 @@ class ReceiptCard extends StatelessWidget {
             style: t.bodyMedium,
           ),
           Divider(height: 20, color: c.hairline),
-          for (final (label, value) in r.lines) line(label, Fmt.money(value)),
+          for (final (label, value) in r.lines) line(label, r.money(value)),
           Divider(height: 20, color: c.hairline),
-          line('Total received', Fmt.money(r.amount), style: t.titleMedium?.copyWith(fontWeight: FontWeight.w800, color: c.inText)),
+          if (r.net case (final label, final value)) ...[
+            line(label, Fmt.money(value), style: t.bodyLarge?.copyWith(fontWeight: FontWeight.w700)),
+            Divider(height: 20, color: c.hairline),
+          ],
+          line(r.amountLabel, Fmt.money(r.amount), style: t.titleMedium?.copyWith(fontWeight: FontWeight.w800, color: c.inText)),
           line(
-            'Still outstanding',
+            r.outstandingLabel,
             Fmt.money(r.outstanding),
             style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w700, color: r.outstanding >= 0.005 ? c.outText : null),
           ),

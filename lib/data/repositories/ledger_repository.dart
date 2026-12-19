@@ -125,6 +125,7 @@ class LedgerRepository {
         ...AppDatabase.groupTables,
         ...AppDatabase.rentTables,
         ...AppDatabase.feeTables,
+        ...AppDatabase.staffTables,
       ]) {
         await txn.update(
           t,
@@ -444,6 +445,27 @@ class LedgerRepository {
     }
   }
 
+  /// The account of each of [entryIds] on this device, and whether the
+  /// line has since been deleted from its cash book: for lines another
+  /// account type wrote in a cash book.
+  Future<Map<String, (String, bool)>> entryAccounts(Iterable<String> entryIds) async {
+    final ids = entryIds.toSet().toList();
+    final out = <String, (String, bool)>{};
+    // In parts: SQLite takes a limited number of values in one query.
+    for (var i = 0; i < ids.length; i += 500) {
+      final part = ids.sublist(i, i + 500 > ids.length ? ids.length : i + 500);
+      for (final r in await db.query(
+        'entries',
+        columns: ['id', 'account_id', 'deleted_at'],
+        where: 'id IN (${List.filled(part.length, '?').join(', ')})',
+        whereArgs: part,
+      )) {
+        out[r['id'] as String] = (r['account_id'] as String, r['deleted_at'] != null);
+      }
+    }
+    return out;
+  }
+
   /// Moves [amount] from one account to another as a linked pair.
   Future<void> transfer({
     required Account from,
@@ -680,6 +702,7 @@ class LedgerRepository {
     ...AppDatabase.groupTables,
     ...AppDatabase.rentTables,
     ...AppDatabase.feeTables,
+    ...AppDatabase.staffTables,
   ];
 
   /// Every row of every table, including soft-deleted ones.

@@ -16,6 +16,7 @@ import '../navigation/app_menu.dart';
 import '../rent/rent_home.dart';
 import '../savings/savings_home.dart';
 import '../shop/shop_home.dart';
+import '../staff/staff_home.dart';
 import 'home_page.dart';
 import 'widgets/account_switcher.dart';
 
@@ -41,6 +42,7 @@ class AccountScreen extends StatelessWidget {
       AccountType.shop => const ShopHome(),
       AccountType.rent => const RentHome(),
       AccountType.fees => const FeesHome(),
+      AccountType.staff => const StaffHome(),
       _ => UpdateNotice(type: type),
     };
   }

@@ -196,6 +196,25 @@ payment a member and any charge (`fee_group_in_account`,
 Members read; owners and editors write; nothing is ever hard-deleted. Until
 0017 is run, fees stay on the device and wait to upload, without an error.
 
+**Staff and Salary** (`staff_settings`, `staff_members`, `staff_changes`,
+`staff_adjustments`, `staff_payments`, migration 0018). The settings row has
+the account's id as its own and holds the pay day (0 the last day of the
+month, 1 to 28 that day of the next month). An employee puts a person (a
+`people` row) in the account from `joined_on` to `left_on`, `per` month or
+day, with `salary` a month's salary or a day's rate, and `pay_from` the first
+month counted when that is later than joining. A change is a new salary from
+`from_month` (always the 1st); earlier months keep theirs. An adjustment
+counts in one `month`: an advance (`amount`, and `per_month` when it is taken
+off over several months), a bonus or deduction (`amount`), or days absent or
+worked (`days`), each with a reason. A payment names its employee, the month
+it pays, the amount and the day. An advance or payment also recorded as Cash
+Out keeps the cash book line's id in `entry_id`. What is payable each month,
+and what carries to the next, is worked out on each device. An employee names
+a person of its own account, and a change, adjustment or payment an employee
+of it (`person_in_account`, `staff_member_in_account`). Members read; owners
+and editors write; nothing is ever hard-deleted. Until 0018 is run, staff stay
+on the device and wait to upload, without an error.
+
 Two people editing the same entry offline: the last upload wins, and both
 edits stay in the entry's history with their before and after values.
 
@@ -206,7 +225,7 @@ Steps 1, 2 and 6 are done: the project is **cashflow**
 the app points at it. `0009_account_types.sql` (Phase 3) and
 `0010_debt_tracker.sql` (Phase 4), `0011_shop.sql` (Phase 5),
 `0012_savings_goal.sql` (Phase 6), `0013_committee.sql` (Phase 7),
-`0014_bills.sql` (Phase 8), `0015_group_expenses.sql` (Phase 9), `0016_rent.sql` (Phase 10) and `0017_fees.sql` (Phase 11) are still to be run, and the
+`0014_bills.sql` (Phase 8), `0015_group_expenses.sql` (Phase 9), `0016_rent.sql` (Phase 10), `0017_fees.sql` (Phase 11) and `0018_staff.sql` (Phase 12) are still to be run, and the
 `notify-debts` function is still to be deployed.
 
 1. **Create a Supabase project** at https://supabase.com (free tier is fine).
@@ -217,7 +236,7 @@ the app points at it. `0009_account_types.sql` (Phase 3) and
    `0008_delete_install.sql`, `0009_account_types.sql`,
    `0010_debt_tracker.sql`, `0011_shop.sql`, `0012_savings_goal.sql`,
    `0013_committee.sql`, `0014_bills.sql`, `0015_group_expenses.sql`,
-   `0016_rent.sql`, `0017_fees.sql`. Deploy `supabase/functions/notify-changes` and
+   `0016_rent.sql`, `0017_fees.sql`, `0018_staff.sql`. Deploy `supabase/functions/notify-changes` and
    `supabase/functions/notify-debts` (both with JWT verification off: they
    check the caller themselves). Both use the `FIREBASE_SERVICE_ACCOUNT`
    secret; without it they send nothing and nothing fails.

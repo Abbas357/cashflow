@@ -67,8 +67,8 @@ the last finished part) or Done (with the date).
 | 9 Group Expenses | `phase-09-group-expenses.md` | Done (2026-12-19) | Not yet tried in a browser or on a phone (contact picker, bill photos, sending a summary); migration 0015 not yet run in Supabase |
 | 10 Rent and Tenants | `phase-10-rent-tenants.md` | Done (2026-12-19) | Not yet tried in a browser or on a phone (printing, the PDF share sheet, contact picker, WhatsApp); migration 0016 not yet run in Supabase |
 | 11 Fee Collection | `phase-11-fee-collection.md` | Done (2026-12-19) | Not yet tried in a browser or on a phone (printing, the PDF share sheet, contact picker, sending reminders one after another on WhatsApp); migration 0017 not yet run in Supabase |
-| 12 Staff and Salary | `phase-12-staff-salary.md` | **Next** | |
-| 13 Project | `phase-13-project.md` | Not started | |
+| 12 Staff and Salary | `phase-12-staff-salary.md` | Done (2026-12-19) | Tried in a release web build in a headless browser, not on a phone (printing, the PDF share sheet, contact picker, WhatsApp); migration 0018 not yet run in Supabase |
+| 13 Project | `phase-13-project.md` | **Next** | |
 
 Stages: quick wins (1 and 2), the base for types (3), the two types first asked for (4 and 5),
 personal types (6 to 9), business types (10 to 13).

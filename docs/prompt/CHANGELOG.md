@@ -3,6 +3,51 @@
 One short section per finished phase: what later phases can rely on, and what was left open. It
 records only what still stands; the full story is in `git log`. Phase status is in `Prompt.md`.
 
+## Phase 12: Staff and Salary (2026-12-19)
+
+Database version 12: new tables `staff_settings`, `staff_members`, `staff_changes`,
+`staff_adjustments` and `staff_payments` (device and cloud, `AppDatabase.staffTables`). Cloud
+migration `supabase/migrations/0018_staff.sql`, tried on Postgres 16 with Supabase's auth
+stubbed: it runs after 0001 to 0017, runs twice, and its rules refuse rows of another account,
+a month not on the 1st and writes by a viewer. The Staff and Salary type is `ready`. Nothing is
+written outside its own tables and `people`, except the Cash Out lines the user asks for.
+
+- **Pay rules** (`lib/state/staff.dart`): a month earns the salary (prorated by calendar days
+  when joining or leaving in it) or, for a daily wage, the rate times the days worked; plus
+  bonuses, less deductions, days absent (salary / days in month, or the daily rate) and
+  advances. What is left after payments carries into the next month, below zero when paid
+  ahead. `advanceTakes` spreads an advance a fixed amount a month from its month, the last
+  month (or the month they leave) taking the rest. `pay_from` starts the count later than
+  joining, for someone who worked before the account. Payments name a month, kept within
+  the months worked. `StaffMonth`, `StaffState`, `StaffTotals`, `StaffBook` (pay month,
+  list, filters, totals, `toPay`), `payLines`, `salarySlip` and the `staffDue` reminder (on
+  the pay day, who is still to be paid). The pay day is one row per account in
+  `staff_settings`: 0 the last day of the month, 1 to 28 that day of the next month.
+- **Cash Out**: `StaffRepository.pay` and an advance can write an ordinary Cash Out line in an
+  Expense Tracker or Shop (`entry_id`); taking it back takes the line away when it is in a
+  cash book this person can change. `entryAccounts` moved to `LedgerRepository`.
+- **Shared**: `MoneyReceipt` gained `payerLabel`, `signed`, `net`, `amountLabel` and
+  `outstandingLabel` (defaults keep rent and fee receipts as they were); `DuesBar` gained
+  `labels`.
+- **Screens** (`lib/ui/staff/`): `StaffHome` (month bar, the month's card with Pay everyone,
+  search and status chips, the list; from 900 px the chosen employee beside it; Pay salary
+  and Give advance, Ctrl+O, Ctrl+G, Ctrl+M), `EmployeePane` and `EmployeePage` (the month line
+  by line with take back, advances, month by month, raises), `openEmployeeForm`,
+  `openPaySalary` then `showSalarySlip`, `openPayAll`, `openAdvance`, and dialogs for a bonus,
+  deduction, days absent or worked, a raise, leaving and the pay day.
+- Tests: `test/staff_test.dart` (27,000 payable, spread and odd advances, carried and paid
+  ahead balances, mid-month joining and leaving, absence, daily wage, raises, pay day and the
+  list, the slip with its PDF, Cash Out written and taken back, upgrade from version 11 and old
+  backups, sync waiting for 0018). `test/screenshots_test.dart` renders Staff and Salary
+  (`staff_*`); the `types_*` scenes now use Project for "Soon". The older upgrade tests drop
+  the staff tables too.
+- Open: tried in a release web build in headless Chromium (a recording was made), not on a
+  phone; printing, the PDF share sheet, the contact picker and WhatsApp are not tried.
+  Typing into multiline fields (the reason) could not be automated there, the same as the
+  cash book's Notes. Migration 0018 is not run in Supabase: until then staff wait on the
+  device. The privacy policy now lists employees and their pay; the Play data safety form
+  needs no new data type, but check it.
+
 ## Phase 11: Fee Collection (2026-12-19)
 
 Database version 11: new tables `fee_groups`, `fee_members`, `fee_changes`, `fee_charges` and

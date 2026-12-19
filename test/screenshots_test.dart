@@ -18,6 +18,7 @@ import 'package:cash_flow/data/repositories/ledger_repository.dart';
 import 'package:cash_flow/data/repositories/rent_repository.dart';
 import 'package:cash_flow/data/repositories/savings_repository.dart';
 import 'package:cash_flow/data/repositories/shop_repository.dart';
+import 'package:cash_flow/data/repositories/staff_repository.dart';
 import 'package:cash_flow/services/cloud_sync.dart';
 import 'package:cash_flow/state/bills.dart';
 import 'package:cash_flow/state/committee_controller.dart';
@@ -58,6 +59,9 @@ import 'package:cash_flow/ui/savings/goal_form.dart';
 import 'package:cash_flow/ui/savings/goal_pane.dart';
 import 'package:cash_flow/ui/savings/savings_form.dart';
 import 'package:cash_flow/ui/shop/sell_view.dart';
+import 'package:cash_flow/ui/staff/employee_form.dart' show EmployeeFormPage;
+import 'package:cash_flow/ui/staff/employee_pane.dart' show EmployeePane;
+import 'package:cash_flow/ui/staff/staff_forms.dart' show AdvancePage, PayAllPage, PaySalaryPage;
 import 'package:cash_flow/ui/shop/shop_widgets.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
@@ -118,7 +122,12 @@ class _Cloud extends CloudSync {
 /// tenant who moves in next week. [fees] opens on Fee Collection: three
 /// groups, one with a fee raise and one due on the day each joined; members
 /// paid, part paid on a discount, overdue with an exam fee, paid ahead, one
-/// who joins next week and two who left, one of them owing.
+/// who joins next week and two who left, one of them owing. [staff] opens
+/// on Staff and Salary, paid on the 5th: a cashier with a raise, an
+/// advance spread over months and a bonus; an accountant part paid; a
+/// driver with pay carried from last month and days absent; a helper on a
+/// daily wage; a cleaner who joined mid-month; a guard who left owed; and a
+/// baker who joins next week. Some pay is also Cash Out in the Bakery.
 Future<(SettingsController, LedgerController)> _seed({
   bool dark = false,
   bool typed = false,
@@ -132,6 +141,7 @@ Future<(SettingsController, LedgerController)> _seed({
   bool group = false,
   bool rent = false,
   bool fees = false,
+  bool staff = false,
 }) async {
   SharedPreferences.setMockInitialValues({
     'theme_mode': dark ? 'dark' : 'light',
@@ -179,7 +189,7 @@ Future<(SettingsController, LedgerController)> _seed({
   await add(0, 8, 40, EntryType.cashOut, 250, 'Fare to office');
   await repo.updateEntry(milk.copyWith(amount: 120));
   if (typed) {
-    for (final (name, code) in [('Office staff', 'staff'), ('Market stall', 'stall')]) {
+    for (final (name, code) in [('Site work', 'project'), ('Market stall', 'stall')]) {
       final a = await repo.createAccount(name);
       await db.insert('account_types', {
         'id': LedgerRepository.newId(),
@@ -706,6 +716,62 @@ Future<(SettingsController, LedgerController)> _seed({
     await pay(maryam, 4000, on(month(1), 22));
   }
 
+  if (staff) {
+    final bakery = await repo.createAccount('Bakery');
+    open = await repo.createAccount('Bakery staff', type: AccountType.staff);
+    final sr = StaffRepository(repo);
+    await sr.setPayDay(open.id, 5);
+    DateTime month(int back) => DateTime(today.year, today.month - back);
+    DateTime on(DateTime m, int day, [int hour = 18]) => DateTime(m.year, m.month, day, hour);
+    Future<StaffMember> hire(String name, String phone, String role, double salary, DateTime joined, {bool daily = false}) =>
+        sr.addMember(accountId: open.id, name: name, phone: phone, role: role, daily: daily, salary: salary, joinedOn: joined);
+    Future<void> pay(StaffMember m, String name, DateTime mo, double amount, DateTime at, {String note = '', bool book = false}) async {
+      if (at.isAfter(now)) return;
+      await sr.pay([(member: m, name: name, month: mo, amount: amount)], at: at, note: note, cashBook: book ? bakery.id : null);
+    }
+
+    final imran = await hire('Imran Ali', '0300 1112223', 'Cashier', 35000, on(month(14), 1));
+    await sr.changeSalary(imran, salary: 38000, fromMonth: month(3));
+    for (var k = 14; k >= 1; k--) {
+      await pay(imran, 'Imran Ali', month(k), k <= 3 ? 38000 : 35000, on(month(k - 1), 4), book: k <= 2);
+    }
+    await sr.addAdjustment(imran, name: 'Imran Ali', kind: StaffKind.advance, month: month(0), amount: 12000, perMonth: 4000,
+        reason: 'Medical', at: on(month(1), 20), cashBook: bakery.id);
+    await sr.addAdjustment(imran, name: 'Imran Ali', kind: StaffKind.bonus, month: month(0), amount: 5000, reason: 'Year end',
+        at: today);
+
+    final nadia = await hire('Nadia Perveen', '0345 2223334', 'Accountant', 45000, on(month(6), 1));
+    for (var k = 6; k >= 1; k--) {
+      await pay(nadia, 'Nadia Perveen', month(k), 45000, on(month(k - 1), 5), note: 'Bank transfer');
+    }
+    await pay(nadia, 'Nadia Perveen', month(0), 20000, on(month(0), today.day > 2 ? today.day - 2 : 1, 12), note: 'Rest at month end');
+
+    final kashif = await hire('Kashif Mehmood', '0333 4445556', 'Driver', 28000, on(month(10), 1));
+    for (var k = 10; k >= 1; k--) {
+      await pay(kashif, 'Kashif Mehmood', month(k), k == 1 ? 25000 : 28000, on(month(k - 1), 3), book: k <= 2);
+    }
+    await sr.addAdjustment(kashif, name: 'Kashif Mehmood', kind: StaffKind.absence, month: month(0), days: 2, reason: 'Sick',
+        at: today);
+
+    final rashid = await hire('Rashid Khan', '0311 6667778', 'Helper', 1200, on(month(4), 1), daily: true);
+    for (var k = 4; k >= 1; k--) {
+      await sr.addAdjustment(rashid, name: 'Rashid Khan', kind: StaffKind.days, month: month(k), days: 26, at: on(month(k), 28));
+      await pay(rashid, 'Rashid Khan', month(k), 26 * 1200, on(month(k - 1), 2));
+    }
+    await sr.addAdjustment(rashid, name: 'Rashid Khan', kind: StaffKind.days, month: month(0), days: 14,
+        reason: 'First two weeks', at: today);
+
+    await hire('Saima Bibi', '', 'Cleaner', 18000, today.subtract(const Duration(days: 11)));
+
+    final tariq = await hire('Tariq Javed', '0322 8889990', 'Security guard', 25000, on(month(9), 1));
+    for (var k = 9; k >= 2; k--) {
+      await pay(tariq, 'Tariq Javed', month(k), 25000, on(month(k - 1), 4), book: true);
+    }
+    await sr.leave(tariq, DateTime(today.year, today.month - 1, 15));
+
+    await hire('Zubair Ahmed', '0301 5554443', 'Baker', 40000, today.add(const Duration(days: 6)));
+  }
+
   final ledger = LedgerController(repo, settings);
   await ledger.load();
   await ledger.selectAccount(ledger.accounts.firstWhere((a) => a.id == open.id));
@@ -872,13 +938,13 @@ void main() {
           final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
           await mouse.addPointer(location: Offset.zero);
           addTearDown(mouse.removePointer);
-          await mouse.moveTo(tester.getCenter(find.descendant(of: find.byType(NewAccountPage), matching: find.text('Staff and Salary'))));
+          await mouse.moveTo(tester.getCenter(find.descendant(of: find.byType(NewAccountPage), matching: find.text('Project'))));
           await tester.pump(const Duration(seconds: 1));
           await _shot(tester, 'types_${tag}_hover');
           await mouse.moveTo(Offset.zero);
         }
         // A type still to come says so.
-        await tester.tap(find.descendant(of: find.byType(NewAccountPage), matching: find.text('Staff and Salary')));
+        await tester.tap(find.descendant(of: find.byType(NewAccountPage), matching: find.text('Project')));
         await _shot(tester, 'types_${tag}_soon');
         await tester.tap(find.text('Expense Tracker'));
         await _shot(tester, 'types_${tag}_name');
@@ -886,7 +952,7 @@ void main() {
         await tester.tap(find.text('Create'));
         await _shot(tester, 'types_${tag}_created');
 
-        final trip = l.accounts.firstWhere((a) => a.name == 'Office staff');
+        final trip = l.accounts.firstWhere((a) => a.name == 'Site work');
         await tester.runAsync(() => l.selectAccount(trip));
         await _shot(tester, 'types_${tag}_notice');
         final stall = l.accounts.firstWhere((a) => a.name == 'Market stall');
@@ -1447,6 +1513,127 @@ void main() {
           await l.selectAccount(await l.createAccount('Fitness club', type: AccountType.fees));
         });
         await _shot(tester, 'fees_${tag}_empty');
+        debugDisableShadows = true;
+      }, skip: _out.isEmpty);
+    }
+  }
+
+  // Staff and Salary: the month being paid for everyone with the totals,
+  // an employee's month line by line and their history, Pay salary in part
+  // and the slip, Give advance over months, Pay everyone, pay carried from
+  // last month with days absent, a daily wage, the Not paid and Left
+  // filters, Add employee and a new account.
+  for (final dark in [false, true]) {
+    for (final entry in sizes.entries) {
+      final tag = '${entry.key}_${dark ? 'dark' : 'light'}';
+      final phone = entry.key == 'phone';
+      testWidgets('staff $tag', (tester) async {
+        await _loadFonts();
+        debugDisableShadows = false;
+        tester.view.physicalSize = entry.value;
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        final (s, l) = (await tester.runAsync(() => _seed(dark: dark, staff: true)))!;
+        await tester.pumpWidget(_app(s, l));
+        await _shot(tester, 'staff_${tag}_home');
+        final list = find.byType(Scrollable).first;
+        if (phone) {
+          await tester.drag(list, const Offset(0, -600));
+          await _shot(tester, 'staff_${tag}_home_more');
+          await tester.drag(list, const Offset(0, 3000));
+          await tester.pumpAndSettle();
+        }
+
+        Future<void> open(String name) async {
+          await tester.ensureVisible(find.text(name).first);
+          await tester.pumpAndSettle();
+          await tester.tap(find.text(name).first);
+          await tester.pumpAndSettle();
+        }
+
+        Future<void> back() async {
+          if (!phone) return;
+          await tester.pageBack();
+          await tester.pumpAndSettle();
+        }
+
+        await open('Imran Ali');
+        await _shot(tester, 'staff_${tag}_employee');
+        final pane = find.descendant(of: find.byType(EmployeePane), matching: find.byType(Scrollable)).first;
+        await tester.drag(pane, const Offset(0, -600));
+        await _shot(tester, 'staff_${tag}_employee_more');
+        await tester.drag(pane, const Offset(0, 3000));
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.descendant(of: find.byType(EmployeePane), matching: find.widgetWithText(DebtButton, 'Pay salary')));
+        await _shot(tester, 'staff_${tag}_pay');
+        await tester.enterText(find.widgetWithText(TextField, 'Amount paid'), '30000');
+        await _shot(tester, 'staff_${tag}_pay_part');
+        await tester.tap(find.descendant(of: find.byType(PaySalaryPage), matching: find.byType(DebtButton)));
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
+        await _shot(tester, 'staff_${tag}_slip');
+        await tester.tapAt(Offset(entry.value.width - 200, 60));
+        await tester.pumpAndSettle();
+        await _shot(tester, 'staff_${tag}_paid');
+        await back();
+
+        await tester.tap(find.widgetWithText(DebtButton, 'Give advance').last);
+        await tester.pumpAndSettle();
+        await tester.enterText(find.widgetWithText(TextField, 'Advance given'), '9000');
+        await tester.tap(find.text('Over months'));
+        await tester.pumpAndSettle();
+        await tester.enterText(find.widgetWithText(TextField, 'Taken off each month'), '3000');
+        await _shot(tester, 'staff_${tag}_advance');
+        Navigator.of(tester.element(find.byType(AdvancePage))).pop();
+        await tester.pumpAndSettle();
+
+        Future<void> top() async {
+          await tester.drag(find.ancestor(of: find.text('Imran Ali').first, matching: find.byType(Scrollable)).first, const Offset(0, 3000));
+          await tester.pumpAndSettle();
+        }
+
+        await top();
+        await tester.tap(find.textContaining('Pay everyone'));
+        await _shot(tester, 'staff_${tag}_pay_all');
+        Navigator.of(tester.element(find.byType(PayAllPage))).pop();
+        await tester.pumpAndSettle();
+
+        await open('Kashif Mehmood');
+        await _shot(tester, 'staff_${tag}_carried');
+        await tester.tap(find.descendant(of: find.byType(EmployeePane), matching: find.text('Days absent')));
+        await tester.pumpAndSettle();
+        await tester.enterText(find.widgetWithText(TextField, 'Days absent'), '1');
+        await _shot(tester, 'staff_${tag}_absent');
+        await tester.tap(find.text('Cancel'));
+        await tester.pumpAndSettle();
+        await back();
+
+        await open('Rashid Khan');
+        await _shot(tester, 'staff_${tag}_daily');
+        await back();
+
+        await top();
+        await tester.tap(find.descendant(of: find.byType(ChoiceChip), matching: find.textContaining('Not paid')));
+        await _shot(tester, 'staff_${tag}_filter');
+        await tester.tap(find.descendant(of: find.byType(ChoiceChip), matching: find.textContaining('Left')));
+        await _shot(tester, 'staff_${tag}_left');
+        await tester.tap(find.descendant(of: find.byType(ChoiceChip), matching: find.textContaining('All ')).first);
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.byTooltip('Add employee (Ctrl+M)'));
+        await tester.pumpAndSettle();
+        await tester.enterText(find.widgetWithText(TextField, 'Name'), 'Asif Raza');
+        await tester.enterText(find.widgetWithText(TextField, 'Role (optional)'), 'Baker');
+        await tester.enterText(find.widgetWithText(TextField, 'Monthly salary'), '32000');
+        await tester.pumpAndSettle();
+        await _shot(tester, 'staff_${tag}_add');
+        Navigator.of(tester.element(find.byType(EmployeeFormPage))).pop();
+        await tester.pumpAndSettle();
+
+        await tester.runAsync(() async {
+          await l.selectAccount(await l.createAccount('Shop staff', type: AccountType.staff));
+        });
+        await _shot(tester, 'staff_${tag}_empty');
         debugDisableShadows = true;
       }, skip: _out.isEmpty);
     }
