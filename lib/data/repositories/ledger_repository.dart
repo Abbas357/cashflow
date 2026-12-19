@@ -1,6 +1,7 @@
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:uuid/uuid.dart';
 
+import '../db/app_database.dart';
 import '../models/models.dart';
 
 /// Who is making changes on this device. A random id until the person
@@ -112,7 +113,7 @@ class LedgerRepository {
         where: 'id = ?',
         whereArgs: [id],
       );
-      for (final t in ['entries', 'account_types', 'people', 'debt_entries']) {
+      for (final t in ['entries', 'account_types', 'people', 'debt_entries', ...AppDatabase.shopTables]) {
         await txn.update(
           t,
           {'deleted_at': now, 'updated_at': now},
@@ -398,8 +399,8 @@ class LedgerRepository {
   }
 
   /// Soft-deletes an entry and, for a transfer, its other half.
-  Future<void> deleteEntry(Entry entry) async {
-    await db.transaction((txn) async {
+  Future<void> deleteEntry(Entry entry, {Transaction? txn}) async {
+    Future<void> write(Transaction txn) async {
       final targets = entry.transferId == null
           ? [entry]
           : (await txn.query(
@@ -422,7 +423,13 @@ class LedgerRepository {
         );
         await _log(txn, e, ChangeAction.deleted, e.snapshot(), null);
       }
-    });
+    }
+
+    if (txn != null) {
+      await write(txn);
+    } else {
+      await db.transaction(write);
+    }
   }
 
   /// Moves [amount] from one account to another as a linked pair.
@@ -654,6 +661,7 @@ class LedgerRepository {
     'account_types',
     'people',
     'debt_entries',
+    ...AppDatabase.shopTables,
   ];
 
   /// Every row of every table, including soft-deleted ones.

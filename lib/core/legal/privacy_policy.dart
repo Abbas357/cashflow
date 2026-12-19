@@ -43,8 +43,9 @@ const privacySections = <PolicySection>[
     bullets: [
       'Your accounts, entries, notes and change history, until you sign in.',
       'People you record in a Debt Tracker, with the phone number and email you enter for them, until you sign in.',
-      'Receipt photos you attach. They are not uploaded, even when you are signed in.',
-      'Your address and phone number, which are printed on the reports you create.',
+      "A Shop's products, stock, sales and till counts, and the customers and suppliers you record in it with the phone number you enter for them, until you sign in.",
+      'Receipt photos you attach, and product photos you add to a Shop. They are not uploaded, even when you are signed in.',
+      'Your address and phone number, which are printed on the reports you create, and a Shop\'s address and phone, printed on its receipts.',
       'Your name, which is also printed on reports. If you sign in, it is stored with the changes you make, as described below.',
       'Your settings, such as currency and theme.',
     ],
@@ -75,6 +76,7 @@ const privacySections = <PolicySection>[
       'From Google: your name, email address, profile photo and account ID. Cash Flow never sees your Google password.',
       'Your accounts, entries, amounts, dates, notes and change history, including the name shown with each change.',
       'People you record in a Debt Tracker (their name, and the phone number and email if you enter them), and the money given, taken and returned with them.',
+      "A Shop's products, stock, sales, receipts and till counts, and its customers and suppliers (their name, and the phone number if you enter it) with what they owe or are owed.",
     ],
   ),
   PolicySection(
@@ -89,8 +91,8 @@ const privacySections = <PolicySection>[
   PolicySection(
     'Other people you record',
     intro:
-        'A Debt Tracker keeps the people you lend money to or borrow it from. Only add people who would expect '
-        'you to keep such a record.',
+        'A Debt Tracker keeps the people you lend money to or borrow it from, and a Shop the customers and '
+        'suppliers you record. Only add people who would expect you to keep such a record.',
     bullets: [
       'You choose what to enter: a name, and if you wish a phone number and an email address.',
       "Picking someone from your contacts uses your phone's own contact picker. It hands Cash Flow only the one person you tap, so the app cannot read the rest of your contacts and asks for no permission to.",
@@ -98,6 +100,7 @@ const privacySections = <PolicySection>[
       'Send a reminder writes a message for you to send from your own WhatsApp, text messages or email app, or to copy. Cash Flow itself sends no email and no text message to anyone.',
       'If you are signed in and the email you entered belongs to a Cash Flow user, that person gets a push notification when the debt is recorded, the day before it is due, on the day, and a few times while it is overdue. It shows your name, the amount and the due date. Each is sent once and only a few are sent a day. They go out when your app syncs, so one can come late or not at all on a day you do not open Cash Flow. Turn this off in Settings, under Tell the other person. The debt never appears in their app.',
       'If someone recorded a debt with your email and you would rather not be told, ask them to remove your email or contact us.',
+      "A Shop's customers and suppliers are never notified by Cash Flow. A receipt or reminder you send them goes from your own WhatsApp, text messages or email app.",
     ],
   ),
   PolicySection(
@@ -132,7 +135,7 @@ const privacySections = <PolicySection>[
       'Advertising ID: added by Google AdMob, for the ads described above.',
       'Notifications: to tell you about changes in shared accounts and to remind you of money due.',
       'Run at startup: so reminders set for later are set again after the phone restarts.',
-      'Camera: only when you choose to scan an invitation QR code or photograph a receipt.',
+      'Camera: only when you choose to scan an invitation QR code or a barcode, or take a photo of a receipt or a product. Scanning reads the code on your device; no picture is kept or sent.',
     ],
     outro:
         'Photos you attach and people you pick from your contacts are chosen by you with the phone\'s own '

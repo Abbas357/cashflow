@@ -96,6 +96,16 @@ calendar day (`date`), not a time. Members read; owners and editors write;
 nothing is ever hard-deleted. Until 0010 is run, people and debt lines stay
 on the device and wait to upload, without an error.
 
+**Shop** (`shop_settings`, `shop_categories`, `shop_products`,
+`shop_purchases`, `shop_sales`, `shop_sale_lines`, `shop_stock_moves`,
+`shop_payments`, `shop_shifts`, migration 0011). Stock is never stored as
+one number: it is the sum of stock movements less what was sold, so two
+devices selling offline both count after sync. Customers and suppliers are
+`people` rows. Every paid sale, payment and purchase also writes an ordinary
+row to `entries`. Members read; owners and editors write; nothing is ever
+hard-deleted. Until 0011 is run, shop rows stay on the device and wait to
+upload, without an error, while their cash book lines sync as usual.
+
 Two people editing the same entry offline: the last upload wins, and both
 edits stay in the entry's history with their before and after values.
 
@@ -104,7 +114,8 @@ edits stay in the entry's history with their before and after values.
 Steps 1, 2 and 6 are done: the project is **cashflow**
 (`arkeaalomelhupqrkfec`, Mumbai), all five migrations and the notify-changes function are in place, and
 the app points at it. `0009_account_types.sql` (Phase 3) and
-`0010_debt_tracker.sql` (Phase 4) are still to be run, and the
+`0010_debt_tracker.sql` (Phase 4) and `0011_shop.sql` (Phase 5) are
+still to be run, and the
 `notify-debts` function is still to be deployed.
 
 1. **Create a Supabase project** at https://supabase.com (free tier is fine).
@@ -113,7 +124,7 @@ the app points at it. `0009_account_types.sql` (Phase 3) and
    `0004_share_by_email_and_qr.sql`, `0005_push_devices.sql`,
    `0006_delete_account.sql`, `0007_installs.sql`,
    `0008_delete_install.sql`, `0009_account_types.sql`,
-   `0010_debt_tracker.sql`. Deploy `supabase/functions/notify-changes` and
+   `0010_debt_tracker.sql`, `0011_shop.sql`. Deploy `supabase/functions/notify-changes` and
    `supabase/functions/notify-debts` (both with JWT verification off: they
    check the caller themselves). Both use the `FIREBASE_SERVICE_ACCOUNT`
    secret; without it they send nothing and nothing fails.

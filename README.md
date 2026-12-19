@@ -63,8 +63,8 @@ Run these from this folder, in any terminal.
   and new values. The Activity log lists them all.
 * **Accounts**: switch, search, add, rename, reorder and delete. Adding one
   starts from a grid of account types under Personal and Business, each with
-  its own icon. Expense Tracker (the cash book) and Debt Tracker are ready;
-  the other nine show "Soon" and come in later updates. An account made by a
+  its own icon. Expense Tracker (the cash book), Debt Tracker and Shop are
+  ready; the other eight show "Soon" and come in later updates. An account made by a
   newer version of the app opens to a notice asking for an update, and its
   data is left as it is.
 * **Debt Tracker**: money given and taken, person by person. Give, Take and
@@ -76,6 +76,23 @@ Run these from this folder, in any terminal.
   the day before, on the day and while overdue (scheduled on Android, shown
   while the app is open on the web), and a push to the other person when
   they use Cash Flow with the email you saved.
+* **Shop**: a point of sale with tabs for Sell, Products, Sales, Customers,
+  Overview and the shop's cash book. Tap products or scan barcodes (the
+  camera, or a USB or Bluetooth scanner anywhere on the sell screen); an
+  unknown code offers to add the product. Quantities, discount, wholesale
+  prices, loose goods by amount, quick sale by category, hold and resume
+  tickets, and an instant sale switch. Charge by cash (with change), card,
+  bank transfer, mobile wallet or credit to a customer. Stock is worked out
+  from movements, so two devices selling at once both count; low and out of
+  stock alerts, a reorder list, stock bought from suppliers (paid or on
+  credit), expiry dates (oldest sold first) and stock counts with a reason.
+  Receipts with the shop's details to print, save as PDF or send; returns
+  and undo put stock back. Customers and suppliers with credit, payments,
+  due dates and reminders. Till open and close with cash counted. The
+  Overview shows sales, profit, payment methods, hours, categories, best
+  sellers, stock value, dead stock and staff. Barcode labels as PDF, and
+  products to and from CSV. Every paid sale, payment and purchase is an
+  ordinary cash book line, so reports and PDF export work for shops.
 * **Transfers** between cash book accounts as a linked pair.
 * **Reports**: Insights (monthly in/out chart, balance trend, where the money
   went, spending by weekday, largest expenses), Account summary, Transactions
@@ -247,7 +264,7 @@ flutter test test/screenshots_test.dart --dart-define=SHOTS=build/shots
 ```
 
 renders the main screen, Notes, the logo, account types, the Debt Tracker
-(`debts_*`) and the welcome popup (phone and desktop, light and dark) and
+(`debts_*`), the Shop (`shop_*`) and the welcome popup (phone and desktop, light and dark) and
 Insights to PNG. Pass `--dart-define=FONTS=<flutter>/bin/cache/artifacts/material_fonts`
 on Linux.
 

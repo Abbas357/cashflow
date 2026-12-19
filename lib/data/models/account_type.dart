@@ -58,6 +58,9 @@ enum AccountType {
     'A point of sale with products, barcodes and stock',
     AccountSection.business,
     Color(0xFF0F766E),
+    ready: true,
+    // Every sale is a Cash In line, so reports and transfers include shops.
+    cashBook: true,
   ),
   rent(
     'Rent and Tenants',

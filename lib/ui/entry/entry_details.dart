@@ -5,6 +5,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/responsive.dart';
 import '../../data/models/models.dart';
+import '../../data/repositories/shop_repository.dart';
 import '../../state/ledger_controller.dart';
 import '../widgets/common.dart';
 import 'attachments.dart';
@@ -68,7 +69,6 @@ class EntryDetails extends StatelessWidget {
   Widget build(BuildContext context) {
     final ledger = context.watch<LedgerController>();
     final t = Theme.of(context).textTheme;
-    final c = context.cash;
     final canEdit = !readOnly && ledger.canEdit && entry.accountId == ledger.current?.id;
 
     return Material(
@@ -168,35 +168,88 @@ class EntryDetails extends StatelessWidget {
             ),
           ),
           if (canEdit)
-            SafeArea(
-              top: false,
-              child: Container(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-                decoration: BoxDecoration(border: Border(top: BorderSide(color: c.hairline))),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: OutlinedButton.icon(
-                        onPressed: () => _delete(context),
-                        style: OutlinedButton.styleFrom(foregroundColor: AppTheme.errorColor),
-                        icon: const Icon(Icons.delete_outline_rounded),
-                        label: const Text('Delete'),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: FilledButton.icon(
-                        onPressed: () => _edit(context),
-                        icon: const Icon(Icons.edit_outlined),
-                        label: const Text('Edit'),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
+            _Actions(entry: entry, onEdit: () => _edit(context), onDelete: () => _delete(context)),
         ],
       ),
+    );
+  }
+}
+
+/// Edit and Delete, or for a line a Shop wrote (a sale, say), where to
+/// change it instead, so its stock and credit stay right.
+class _Actions extends StatefulWidget {
+  final Entry entry;
+  final VoidCallback onEdit;
+  final VoidCallback onDelete;
+
+  const _Actions({required this.entry, required this.onEdit, required this.onDelete});
+
+  @override
+  State<_Actions> createState() => _ActionsState();
+}
+
+class _ActionsState extends State<_Actions> {
+  late final Future<String?> _madeBy;
+
+  @override
+  void initState() {
+    super.initState();
+    final ledger = context.read<LedgerController>();
+    _madeBy = ledger.current?.type == AccountType.shop
+        ? ShopRepository(ledger.repo).madeBy(widget.entry.id)
+        : Future.value(null);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.cash;
+    return FutureBuilder<String?>(
+      future: _madeBy,
+      builder: (context, snap) {
+        if (snap.connectionState != ConnectionState.done) return const SizedBox.shrink();
+        final made = snap.data;
+        return SafeArea(
+          top: false,
+          child: Container(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+            decoration: BoxDecoration(border: Border(top: BorderSide(color: c.hairline))),
+            child: made != null
+                ? Row(
+                    children: [
+                      Icon(Icons.storefront_outlined, color: c.muted),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          'Written by $made. Change it in the Shop, in Sales, Customers or Products, '
+                          'so stock and credit stay right.',
+                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: c.muted),
+                        ),
+                      ),
+                    ],
+                  )
+                : Row(
+                    children: [
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          onPressed: widget.onDelete,
+                          style: OutlinedButton.styleFrom(foregroundColor: AppTheme.errorColor),
+                          icon: const Icon(Icons.delete_outline_rounded),
+                          label: const Text('Delete'),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: FilledButton.icon(
+                          onPressed: widget.onEdit,
+                          icon: const Icon(Icons.edit_outlined),
+                          label: const Text('Edit'),
+                        ),
+                      ),
+                    ],
+                  ),
+          ),
+        );
+      },
     );
   }
 }

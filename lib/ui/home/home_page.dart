@@ -28,7 +28,10 @@ import 'widgets/summary_panel.dart';
 /// Desktop: the shell's sidebar sits on the left and, when there is room,
 /// a summary panel on the right.
 class HomePage extends StatelessWidget {
-  const HomePage({super.key});
+  /// Under the top bar: a Shop's tabs, when this is its cash book tab.
+  final PreferredSizeWidget? bottom;
+
+  const HomePage({super.key, this.bottom});
 
   @override
   Widget build(BuildContext context) {
@@ -37,12 +40,13 @@ class HomePage extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, box) {
         final phone = MediaQuery.sizeOf(context).width < Breakpoints.desktop;
-        if (phone) return const _Ledger(showMenuButton: true);
-        if (box.maxWidth < Breakpoints.wide - 300)
-          return const _Ledger(showMenuButton: false);
+        if (phone) return _Ledger(showMenuButton: true, bottom: bottom);
+        if (box.maxWidth < Breakpoints.wide - 300) {
+          return _Ledger(showMenuButton: false, bottom: bottom);
+        }
         return Row(
           children: [
-            const Expanded(child: _Ledger(showMenuButton: false)),
+            Expanded(child: _Ledger(showMenuButton: false, bottom: bottom)),
             VerticalDivider(
               width: 1,
               color: Theme.of(context).dividerTheme.color,
@@ -57,8 +61,9 @@ class HomePage extends StatelessWidget {
 
 class _Ledger extends StatefulWidget {
   final bool showMenuButton;
+  final PreferredSizeWidget? bottom;
 
-  const _Ledger({required this.showMenuButton});
+  const _Ledger({required this.showMenuButton, this.bottom});
 
   @override
   State<_Ledger> createState() => _LedgerState();
@@ -189,6 +194,7 @@ class _LedgerState extends State<_Ledger> {
         ),
         const SizedBox(width: 4),
       ],
+      bottom: widget.bottom,
     );
 
     final body = ledger.loading

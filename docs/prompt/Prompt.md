@@ -60,8 +60,8 @@ the last finished part) or Done (with the date).
 | 2 Logos as SVG | `phase-02-svg-logos.md` | Done (2026-12-19) | Not yet seen in your own browser or on a phone |
 | 3 Account types | `phase-03-account-types.md` | Done (2026-12-19) | Not yet tried in a browser or on a phone; migration 0009 not yet run in Supabase |
 | 4 Debt Tracker | `phase-04-debt-tracker.md` | Done (2026-12-19) | Not yet tried in a browser or on a phone (contact picker, reminders on Android); migration 0010 not yet run and `notify-debts` not yet deployed in Supabase |
-| 5 Shop | `phase-05-shop.md` | **Next** | |
-| 6 Savings Goal | `phase-06-savings-goal.md` | Not started | |
+| 5 Shop | `phase-05-shop.md` | Done (2026-12-19) | Not yet tried in a browser or on a phone (camera scanner, USB scanner, printing); migration 0011 not yet run in Supabase |
+| 6 Savings Goal | `phase-06-savings-goal.md` | **Next** | |
 | 7 Committee | `phase-07-committee.md` | Not started | |
 | 8 Bills and Subscriptions | `phase-08-bills-subscriptions.md` | Not started | |
 | 9 Group Expenses | `phase-09-group-expenses.md` | Not started | |

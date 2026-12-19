@@ -11,9 +11,11 @@ import 'package:cash_flow/core/theme/app_theme.dart';
 import 'package:cash_flow/data/db/app_database.dart';
 import 'package:cash_flow/data/models/models.dart';
 import 'package:cash_flow/data/repositories/ledger_repository.dart';
+import 'package:cash_flow/data/repositories/shop_repository.dart';
 import 'package:cash_flow/services/cloud_sync.dart';
 import 'package:cash_flow/state/ledger_controller.dart';
 import 'package:cash_flow/state/settings_controller.dart';
+import 'package:cash_flow/state/shop.dart';
 import 'package:cash_flow/ui/accounts/accounts_page.dart';
 import 'package:cash_flow/ui/accounts/new_account_page.dart';
 import 'package:cash_flow/ui/accounts/type_icon.dart';
@@ -23,6 +25,8 @@ import 'package:cash_flow/ui/help/help_page.dart';
 import 'package:cash_flow/ui/home/widgets/account_switcher.dart';
 import 'package:cash_flow/ui/navigation/app_menu.dart';
 import 'package:cash_flow/ui/reports/insights_page.dart';
+import 'package:cash_flow/ui/shop/sell_view.dart';
+import 'package:cash_flow/ui/shop/shop_widgets.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -67,13 +71,15 @@ class _Cloud extends CloudSync {
 /// [typed] adds an account given a type by hand, and one with a type only a
 /// newer app knows. [fresh] is someone opening the app for the first time.
 /// [debts] opens on a Debt Tracker with people in it, shared with you to
-/// view only when [viewer].
+/// view only when [viewer]. [shop] opens on a Shop with stock, sales and
+/// credit.
 Future<(SettingsController, LedgerController)> _seed({
   bool dark = false,
   bool typed = false,
   bool fresh = false,
   bool debts = false,
   bool viewer = false,
+  bool shop = false,
 }) async {
   SharedPreferences.setMockInitialValues({
     'theme_mode': dark ? 'dark' : 'light',
@@ -163,6 +169,125 @@ Future<(SettingsController, LedgerController)> _seed({
     final hina = await person('Hina Malik');
     await debt(hina, DebtKind.give, 1500, 30, dueIn: -20);
     await debt(hina, DebtKind.settle, 1500, 15);
+  }
+
+  if (shop) {
+    open = await repo.createAccount('Corner Store', type: AccountType.shop);
+    final s = ShopRepository(repo);
+    await s.saveDetails(ShopDetails(accountId: open.id, address: 'Shop 4, Main Bazaar, Lahore', phone: '0300 1234567', footer: 'Thank you, come again'));
+    final cats = <String, ShopCategory>{};
+    for (final (i, name) in ['Dairy', 'Bakery', 'Drinks', 'Snacks', 'Grocery', 'Household'].indexed) {
+      cats[name] = await s.addCategory(open.id, name, categoryColors[i]);
+    }
+    const baskets = [
+      [('Milk 1L', 2.0), ('Bread large', 1.0)],
+      [('Cola 1.5L', 1.0), ('Crisps', 3.0), ('Chocolate', 1.0)],
+      [('Sugar', 2.0), ('Rice', 5.0), ('Cooking oil 1L', 1.0)],
+      [('Tea 950g', 1.0), ('Biscuits', 4.0)],
+      [('Yogurt 500g', 1.0), ('Milk 1L', 1.0), ('Eggs', 1.0)],
+      [('Water 1.5L', 2.0), ('Mango juice', 3.0)],
+      [('Soap', 2.0), ('Detergent 1kg', 1.0)],
+      [('Butter 200g', 1.0), ('Rusk', 1.0), ('Cake slice', 2.0)],
+    ];
+    // Every sale to come, oldest first, so each product can start with what
+    // it sells plus what is left on the shelf today.
+    final hours = [8, 9, 10, 10, 11, 12, 13, 13, 14, 16, 17, 18];
+    final plan = <(DateTime, int)>[
+      for (var d = 13; d >= 1; d--)
+        for (var k = 0; k < 3 + (d * 7) % 5; k++)
+          (today.subtract(Duration(days: d)).add(Duration(hours: 9 + (k * 3) % 12, minutes: 10 * k)), (d + k) % baskets.length),
+      for (final (k, h) in hours.indexed) (today.add(Duration(hours: h, minutes: 7 * k)), k % baskets.length),
+    ];
+    final sold = <String, double>{};
+    for (final (_, b) in [...plan, (today, 2), (today, 4)]) {
+      for (final (name, q) in baskets[b]) {
+        sold[name] = (sold[name] ?? 0) + q;
+      }
+    }
+    final items = <String, ShopProduct>{};
+    Future<void> item(String cat, String name, double price, double cost, double left,
+        {double min = 5, String code = '', ShopUnit unit = ShopUnit.piece, double wholesale = 0, double bought = 0}) async {
+      items[name] = await s.addProduct(
+        ShopProduct(
+          id: '',
+          accountId: open.id,
+          categoryId: cats[cat]!.id,
+          name: name,
+          barcode: code,
+          unit: unit,
+          price: price,
+          cost: cost,
+          wholesale: wholesale,
+          minStock: min,
+        ),
+        opening: left + (sold[name] ?? 0) - bought,
+      );
+    }
+    await item('Dairy', 'Milk 1L', 220, 190, 26, min: 6, code: '8964000100012');
+    await item('Dairy', 'Yogurt 500g', 180, 150, 4, code: '8964000100029', bought: 6);
+    await item('Dairy', 'Butter 200g', 650, 560, 8, min: 2, code: '8964000100036');
+    await item('Dairy', 'Cheese slices', 520, 450, 0, min: 2, code: '8964000100043');
+    await item('Bakery', 'Bread large', 180, 150, 14, code: '8964000200019');
+    await item('Bakery', 'Rusk', 250, 200, 12, min: 3);
+    await item('Bakery', 'Cake slice', 120, 90, 9, min: 3);
+    await item('Drinks', 'Cola 1.5L', 220, 185, 45, min: 8, code: '8964000300016', bought: 24);
+    await item('Drinks', 'Water 1.5L', 100, 80, 40, min: 10, code: '8964000300023');
+    await item('Drinks', 'Mango juice', 60, 48, 5, min: 6, code: '8964000300030');
+    await item('Drinks', 'Tea 950g', 1650, 1500, 6, min: 2, code: '8964000300047', wholesale: 1600);
+    await item('Snacks', 'Crisps', 50, 40, 21, min: 12, code: '8964000400013');
+    await item('Snacks', 'Biscuits', 40, 32, 50, min: 12, code: '8964000400020');
+    await item('Snacks', 'Chocolate', 150, 120, 9, code: '8964000400037');
+    await item('Grocery', 'Sugar', 160, 145, 38, min: 10, unit: ShopUnit.kg);
+    await item('Grocery', 'Rice', 420, 370, 30, min: 10, unit: ShopUnit.kg);
+    await item('Grocery', 'Cooking oil 1L', 560, 500, 7, min: 4, code: '8964000500010', wholesale: 540);
+    await item('Grocery', 'Eggs', 380, 340, 10, min: 3, unit: ShopUnit.pack);
+    await item('Household', 'Soap', 120, 95, 2, code: '8964000600017');
+    await item('Household', 'Detergent 1kg', 480, 420, 7, min: 3, code: '8964000600024');
+
+    final ali = await repo.addPerson(accountId: open.id, name: 'Ali Raza', phone: '0300 1234567');
+    final sara = await repo.addPerson(accountId: open.id, name: 'Sara Ahmed', phone: '+92 321 7654321');
+    final hamid = await repo.addPerson(accountId: open.id, name: 'Hamid Traders', phone: '042 3567890');
+
+    const methods = [PayMethod.cash, PayMethod.cash, PayMethod.card, PayMethod.cash, PayMethod.wallet, PayMethod.cash];
+    var n = 0;
+    Future<ShopSale> sale(DateTime at, List<(String, double)> basket, {Person? customer, double? paid, int? dueIn}) {
+      final lines = [
+        for (final (name, q) in basket) Ticket.empty.add(items[name]!, quantity: q).lines.single.toSaleLine(),
+      ];
+      final total = lines.fold(0.0, (t, l) => t + l.total);
+      n++;
+      return s.sell(
+        accountId: open.id,
+        lines: lines,
+        paid: paid ?? total,
+        received: paid == null ? (total / 500).ceil() * 500 : 0,
+        method: paid == null ? methods[n % methods.length] : PayMethod.cash,
+        customerId: customer?.id,
+        dueOn: dueIn == null ? null : today.add(Duration(days: dueIn)),
+        at: at,
+      );
+    }
+
+    final todayFrom = plan.length - hours.length;
+    for (final (at, b) in plan.take(todayFrom)) {
+      await sale(at, baskets[b]);
+    }
+    await sale(today.subtract(const Duration(days: 9)).add(const Duration(hours: 12)), baskets[2], customer: sara, paid: 0, dueIn: -2);
+    await s.purchase(
+      accountId: open.id,
+      items: [
+        (product: items['Cola 1.5L']!, quantity: 24.0, cost: 185.0, expiry: null),
+        (product: items['Yogurt 500g']!, quantity: 6.0, cost: 150.0, expiry: today.add(const Duration(days: 4))),
+      ],
+      supplier: hamid,
+      paid: 3000,
+      at: today.subtract(const Duration(days: 3)),
+    );
+    for (final (at, b) in plan.skip(todayFrom)) {
+      await sale(at, baskets[b]);
+    }
+    await sale(today.add(const Duration(hours: 15)), baskets[4], customer: ali, paid: 500, dueIn: 6);
+    await s.openTill(open.id, 5000);
   }
 
   final ledger = LedgerController(repo, settings);
@@ -404,6 +529,79 @@ void main() {
         final (vs, vl) = (await tester.runAsync(() => _seed(dark: dark, debts: true, viewer: true)))!;
         await tester.pumpWidget(_app(vs, vl));
         await _shot(tester, 'debts_${tag}_viewer');
+        debugDisableShadows = true;
+      }, skip: _out.isEmpty);
+    }
+  }
+
+  // The Shop: the sell screen, a ticket filled by taps and a USB scanner,
+  // Charge, an unknown barcode, and every tab.
+  for (final dark in [false, true]) {
+    for (final entry in sizes.entries) {
+      final tag = '${entry.key}_${dark ? 'dark' : 'light'}';
+      final phone = entry.key == 'phone';
+      testWidgets('shop $tag', (tester) async {
+        await _loadFonts();
+        debugDisableShadows = false;
+        tester.view.physicalSize = entry.value;
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        final (s, l) = (await tester.runAsync(() => _seed(dark: dark, shop: true)))!;
+        await tester.pumpWidget(_app(s, l));
+        await _shot(tester, 'shop_${tag}_sell');
+
+        for (final name in ['Bread large', 'Bread large', 'Cola 1.5L', 'Biscuits']) {
+          await tester.tap(find.text(name).first);
+          await tester.pump();
+        }
+        // A USB scanner types the code and presses Enter, wherever the cursor is.
+        FocusManager.instance.primaryFocus?.unfocus();
+        Future<void> scan(String code) async {
+          for (final ch in code.split('')) {
+            await tester.sendKeyEvent(LogicalKeyboardKey(LogicalKeyboardKey.digit0.keyId + int.parse(ch)));
+          }
+          await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+          await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200)));
+          await tester.pumpAndSettle();
+        }
+
+        await scan('8964000400013');
+        await scan('8964000400013');
+        if (phone) {
+          await tester.tap(find.textContaining('items').last);
+          await tester.pumpAndSettle();
+        }
+        final ticket = find.byType(TicketPanel);
+        expect(find.descendant(of: ticket, matching: find.text('Crisps')), findsOneWidget);
+        expect(find.descendant(of: ticket, matching: find.text('Bread large')), findsOneWidget);
+        await _shot(tester, 'shop_${tag}_ticket');
+
+        await tester.tap(find.byType(ChargeButton).last);
+        await _shot(tester, 'shop_${tag}_charge');
+        await tester.tap(find.text('Exact'));
+        await tester.pump();
+        await tester.tap(find.text('Done'));
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
+        await _shot(tester, 'shop_${tag}_charged');
+        await tester.pump(const Duration(seconds: 5));
+        await tester.pumpAndSettle();
+
+        FocusManager.instance.primaryFocus?.unfocus();
+        await scan('5012345678900');
+        await _shot(tester, 'shop_${tag}_unknown');
+        await tester.tap(find.text('Add product'));
+        await tester.pumpAndSettle();
+        expect(find.widgetWithText(TextField, '5012345678900'), findsOneWidget);
+        await _shot(tester, 'shop_${tag}_new_product');
+        await tester.tap(find.byTooltip('Back').evaluate().isEmpty ? find.byTooltip('Close') : find.byTooltip('Back'));
+        await tester.pumpAndSettle();
+
+        final tabs = tester.widget<ShopTabBar>(find.byType(ShopTabBar)).controller;
+        for (final t in ShopTab.values.skip(1)) {
+          tabs.index = t.index;
+          await tester.pump();
+          await _shot(tester, 'shop_${tag}_${t.name}');
+        }
         debugDisableShadows = true;
       }, skip: _out.isEmpty);
     }

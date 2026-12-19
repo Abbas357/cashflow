@@ -195,8 +195,8 @@ void main() {
     before
       ..remove('people')
       ..remove('debt_entries');
-    // Back to version 3: the same tables without this phase's two.
-    for (final t in ['people', 'debt_entries']) {
+    // Back to version 3: the same tables without this phase's two, or any later.
+    for (final t in ['people', 'debt_entries', ...AppDatabase.shopTables]) {
       await repo.db.execute('DROP TABLE $t');
     }
     await repo.db.delete('sync_outbox');
@@ -205,7 +205,7 @@ void main() {
 
     final db = await AppDatabase.openWith(databaseFactoryFfi, '${dir.path}/cash_flow.db');
     repo = LedgerRepository(db, repo.actor);
-    expect(await db.getVersion(), 4);
+    expect(await db.getVersion(), AppDatabase.version);
     expect((await repo.entries(accountId: home.id)).single.note, 'Milk');
     expect(await db.query('people'), isEmpty);
     expect(await db.query('sync_outbox'), isEmpty, reason: 'nothing new to upload for old data');

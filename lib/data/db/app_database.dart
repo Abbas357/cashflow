@@ -16,18 +16,31 @@ import 'db_factory_io.dart' if (dart.library.js_interop) 'db_factory_web.dart';
 /// written while `sync_meta` holds an `applying` row, which the triggers
 /// skip, so downloads are not sent straight back up.
 ///
-/// Version 3 adds `account_types`, version 4 `people` and `debt_entries`.
-/// Later versions only ever add tables.
+/// Version 3 adds `account_types`, version 4 `people` and `debt_entries`,
+/// version 5 the Shop's tables. Later versions only ever add tables.
 class AppDatabase {
   static const fileName = 'cash_flow.db';
-  static const version = 4;
+  static const version = 5;
 
   /// The tables every cloud project has (migrations 0001 to 0008).
   static const baseTables = ['accounts', 'account_members', 'entries', 'entry_changes'];
 
   /// The tables copied to the cloud, parents first. Each one after
   /// [baseTables] comes with a migration that may not have been run yet.
-  static const syncedTables = [...baseTables, 'account_types', 'people', 'debt_entries'];
+  static const syncedTables = [...baseTables, 'account_types', 'people', 'debt_entries', ...shopTables];
+
+  /// Parents first, as [syncedTables] needs.
+  static const shopTables = [
+    'shop_settings',
+    'shop_categories',
+    'shop_products',
+    'shop_purchases',
+    'shop_sales',
+    'shop_sale_lines',
+    'shop_stock_moves',
+    'shop_payments',
+    'shop_shifts',
+  ];
 
   static Future<Database> open() async {
     final (factory, path) = await openFactory(fileName);
@@ -45,6 +58,7 @@ class AppDatabase {
           await _createSync(db);
           await _createAccountTypes(db);
           await _createDebts(db);
+          await _createShop(db);
         },
         onUpgrade: (db, from, _) async {
           if (from < 2) {
@@ -59,6 +73,7 @@ class AppDatabase {
           }
           if (from < 3) await _createAccountTypes(db);
           if (from < 4) await _createDebts(db);
+          if (from < 5) await _createShop(db);
         },
       ),
     );
@@ -226,6 +241,59 @@ class AppDatabase {
     batch.execute('CREATE INDEX idx_debt_entries_account ON debt_entries(account_id)');
     _outboxTriggers(batch, 'people');
     _outboxTriggers(batch, 'debt_entries');
+    await batch.commit(noResult: true);
+  }
+
+  /// A Shop. Stock is never stored as one number: it is the sum of
+  /// `shop_stock_moves` less the lines of sales not undone, so sales made
+  /// on two devices at once both count. A sale line copies the name, price
+  /// and cost at the time of sale. Money paid or received also writes an
+  /// ordinary line in `entries`, whose id is kept here as `entry_id`.
+  /// `shop_settings` has one row per shop whose id is the account's id, so
+  /// two devices saving it at once write the same row.
+  static Future<void> _createShop(Database db) async {
+    const account = 'account_id TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE';
+    const stamps = 'created_at TEXT NOT NULL, updated_at TEXT NOT NULL, deleted_at TEXT';
+    const tables = {
+      'shop_settings': "address TEXT NOT NULL DEFAULT '', phone TEXT NOT NULL DEFAULT '', footer TEXT NOT NULL DEFAULT ''",
+      'shop_categories': 'name TEXT NOT NULL, color INTEGER NOT NULL, sort_order INTEGER NOT NULL DEFAULT 0',
+      'shop_products':
+          "category_id TEXT, name TEXT NOT NULL, barcode TEXT NOT NULL DEFAULT '', unit TEXT NOT NULL DEFAULT 'piece', "
+          'price REAL NOT NULL DEFAULT 0, cost REAL NOT NULL DEFAULT 0, wholesale REAL NOT NULL DEFAULT 0, '
+          'min_stock REAL NOT NULL DEFAULT 0, photo TEXT',
+      'shop_purchases':
+          "supplier_id TEXT, total REAL NOT NULL, paid REAL NOT NULL DEFAULT 0, method TEXT NOT NULL DEFAULT 'cash', "
+          "note TEXT NOT NULL DEFAULT '', entry_id TEXT, occurred_at TEXT NOT NULL, created_by TEXT NOT NULL",
+      'shop_sales':
+          'number INTEGER NOT NULL, customer_id TEXT, subtotal REAL NOT NULL, discount REAL NOT NULL DEFAULT 0, '
+          "total REAL NOT NULL, paid REAL NOT NULL, received REAL NOT NULL DEFAULT 0, method TEXT NOT NULL DEFAULT 'cash', "
+          "due_on TEXT, note TEXT NOT NULL DEFAULT '', entry_id TEXT, occurred_at TEXT NOT NULL, created_by TEXT NOT NULL",
+      'shop_sale_lines':
+          "sale_id TEXT NOT NULL, product_id TEXT, category_id TEXT, name TEXT NOT NULL, unit TEXT NOT NULL DEFAULT 'piece', "
+          'quantity REAL NOT NULL, price REAL NOT NULL, cost REAL NOT NULL DEFAULT 0',
+      'shop_stock_moves':
+          'product_id TEXT NOT NULL, '
+          "kind TEXT NOT NULL CHECK (kind IN ('opening', 'restock', 'correction', 'return')), "
+          'quantity REAL NOT NULL, cost REAL NOT NULL DEFAULT 0, purchase_id TEXT, sale_id TEXT, line_id TEXT, '
+          "refund REAL NOT NULL DEFAULT 0, credited REAL NOT NULL DEFAULT 0, entry_id TEXT, reason TEXT NOT NULL DEFAULT '', expiry_on TEXT, "
+          'occurred_at TEXT NOT NULL, created_by TEXT NOT NULL',
+      'shop_payments':
+          "person_id TEXT NOT NULL, type TEXT NOT NULL CHECK (type IN ('in', 'out')), method TEXT NOT NULL DEFAULT 'cash', "
+          "amount REAL NOT NULL CHECK (amount > 0), note TEXT NOT NULL DEFAULT '', entry_id TEXT, "
+          'occurred_at TEXT NOT NULL, created_by TEXT NOT NULL',
+      'shop_shifts':
+          'opened_at TEXT NOT NULL, opening REAL NOT NULL DEFAULT 0, closed_at TEXT, counted REAL, expected REAL, '
+          "note TEXT NOT NULL DEFAULT '', created_by TEXT NOT NULL",
+    };
+    final batch = db.batch();
+    for (final t in shopTables) {
+      batch.execute('CREATE TABLE $t (id TEXT PRIMARY KEY, $account, ${tables[t]}, $stamps)');
+      batch.execute('CREATE INDEX idx_${t}_account ON $t(account_id)');
+      _outboxTriggers(batch, t);
+    }
+    batch.execute('CREATE INDEX idx_shop_sales_time ON shop_sales(account_id, occurred_at)');
+    batch.execute('CREATE INDEX idx_shop_sale_lines_sale ON shop_sale_lines(sale_id)');
+    batch.execute('CREATE INDEX idx_shop_stock_moves_product ON shop_stock_moves(product_id)');
     await batch.commit(noResult: true);
   }
 }

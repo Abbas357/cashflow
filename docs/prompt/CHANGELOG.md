@@ -3,6 +3,74 @@
 One short section per finished phase: what later phases can rely on, and what was left open. It
 records only what still stands; the full story is in `git log`. Phase status is in `Prompt.md`.
 
+## Phase 5: Shop (2026-12-19)
+
+Database version 5: new tables `shop_settings`, `shop_categories`, `shop_products`,
+`shop_purchases`, `shop_sales`, `shop_sale_lines`, `shop_stock_moves`, `shop_payments` and
+`shop_shifts` (device and cloud, `AppDatabase.shopTables`). Cloud migration
+`supabase/migrations/0011_shop.sql`. The Shop type is `ready` and `cashBook`. Built from the
+phase file plus the additions the user asked for after research (5.9 in the phase file).
+
+- **Models** (`lib/data/models/shop.dart`): `ShopUnit` (piece, kg, litre, pack), `PayMethod`
+  (cash, card, bank, wallet, credit), `ShopProduct` (price, cost, wholesale, barcode, minimum,
+  `priceFor`), `ShopSale` with `SaleLine` (a copy of name, price and cost), `StockMove`
+  (`StockKind` opening, restock, correction, returned; optional expiry), `ShopPurchase`,
+  `ShopPayment`, `ShopShift`, `ShopDetails` and `qtyText`.
+- **Stock from movements** (`lib/data/repositories/shop_repository.dart`): stock is the sum of
+  `shop_stock_moves` (returns only while their sale stands) less the lines of sales not
+  deleted, never one stored number, so two devices selling offline both count. `lots` and
+  `expiringStock` sell the oldest expiry first. `correct` records a count with a reason.
+- **Money**: `sell`, `pay`, `purchase` and `returnItems` write ordinary `entries` rows with
+  `LedgerRepository.addEntry(txn:)` and keep the `entry_id`; `undoSale` and `undoPurchase`
+  delete them again (`deleteEntry` now takes a `txn`). A return first comes off what the
+  customer still owes on that sale (`StockMove.credited`, `creditLeft`), and the rest is paid
+  back as a Cash Out line. Credit is worked out from shop sales,
+  returns and payments (`credit`) and shown with the Debt Tracker's own `DebtBook` and
+  `PersonDebt` (`creditBook` in `lib/state/shop.dart`), so due dates, status and Send a
+  reminder are shared. Customers and suppliers are `people` rows of the shop account.
+  `shopDue` is a `DueSource` in `lib/boot.dart`. `madeBy` tells entry details that a cash book
+  line belongs to the shop, which then hides Edit and Delete there.
+- **Ticket** (`lib/state/shop.dart`, `lib/state/shop_controller.dart`): `Ticket` and
+  `TicketLine` (quantity, price, wholesale, discount, quick sale, loose goods by amount with
+  `quantityFor`), saved in preferences per account (`shop_ticket_`, `shop_held_`,
+  `shop_instant_`) so it survives a refresh. `ShopController` (one per shop, from
+  `ShopHome`) holds products, stock, the ticket, held tickets, the till and `scan`.
+  `ShopStats` gives the Overview numbers. `StockLevel` low at or under the minimum, out at zero.
+- **Scanning** (`lib/ui/shop/scanner.dart`, `lib/services/scan_feedback.dart`): `ScanCatcher`
+  catches a USB or Bluetooth scanner (3 or more characters then Enter) wherever the focus is;
+  `openCameraScanner` uses `mobile_scanner`. A beep on the web, a vibration on phones.
+- **Printing** (`lib/services/shop_pdf.dart`): `ShopPdf` receipts and barcode labels
+  (EAN-13 only when `isEan13` says the check digit is right, else Code 128), `receiptText`
+  for sending a receipt as text.
+- **Days**: `dayAfter` in `lib/core/utils/days.dart` moves by calendar days, safe across
+  clock changes.
+- **Screens** (`lib/ui/shop/`): `ShopHome` with `ShopTabBar` (Sell, Products, Sales,
+  Customers, Overview, Cash book); `SellView` (categories, grid and ticket side by side on
+  desktop with `TodayStrip` and keys: / search, + and - quantity, Del, F4 hold, F9 or
+  Ctrl+Enter charge; grid and ticket bar on the phone), `openCharge`, `ProductsView`
+  (`openProductForm`, `openRestock`, `countStock`, `printLabels`, CSV), `SalesView`
+  (`ReceiptView`, `openReturn`, `editShopDetails`), `CustomersView` (`pickPerson`,
+  `addShopPerson`), `OverviewView` (`openTillDialog`). Shared bits in `shop_widgets.dart`
+  (`Kpi`, `StockPill`, `AmountField`, `ShopScaffold`). `HomePage` takes an optional `bottom`
+  so the cash book tab keeps the shop's tabs.
+- Cloud: members read; owners and editors insert and update; nothing is hard-deleted.
+  `CloudSync` adopts `created_by` on shop rows after sign in.
+- Tests: `test/shop_test.dart` (ticket totals, discount, wholesale, quick sale; stock from
+  movements; scanning twice, unknown code, instant sale; charge and undo with the Cash In
+  line; credit, payments and returns; purchases on credit, expiry order; the till; upgrade
+  from version 4 and old backups; sync without and then with migration 0011, and two devices
+  offline). `test/screenshots_test.dart` renders the Shop (`shop_*`) with a USB scanner
+  typed in by key events, an unknown barcode and every tab.
+- Open: seen only as pictures from a cloud session, not in a browser or on a phone; the
+  camera scanner, a real USB scanner, the beep, vibration and printing are not tried on real
+  hardware. Migration 0011 is not run: until then shop rows wait on the device, while their
+  cash book lines sync. Receipt numbers count up per device, so two devices selling offline
+  can print the same number (the sales themselves stay apart). A product photo is a file on
+  the phone and is not shown on the web or on other devices. In the screenshot pictures the
+  labels inside buttons and chips are drawn as boxes (a test font matter, also in the
+  `debts_*` pictures). The `frontend-design` skill was not available in the cloud session,
+  so the screens follow the existing ones.
+
 ## Phase 4: Debt Tracker (2026-12-19)
 
 Database version 4: new tables `people` and `debt_entries` (device and cloud), and the

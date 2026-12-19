@@ -67,21 +67,53 @@ laying it out, for the web and for the phone.
   work for shops. This writes ordinary rows; it does not change the table (rule 1).
 - The cash book is a tab of the shop, where rent and other costs are added as Cash Out.
 
+### 5.9 Added from research
+
+The user asked for a full shop management account, after a look at shop apps people use
+(Loyverse, Vyapar, Square, Odoo and the point of sale apps common in Pakistan), and to build it
+straight away. These were added to the phase:
+
+- Payment methods on each sale: cash, card, bank transfer, mobile wallet, and credit (pay
+  later) for a customer, or part paid and the rest on credit.
+- Hold a ticket and resume it later (F4), several at once.
+- Returns of some items of a sale: stock goes back, cash is paid out as a Cash Out line, or
+  the amount comes off what the customer owes.
+- Sell loose goods by amount ("Rs 200 of sugar" works out the kg).
+- A wholesale price per product and a Wholesale switch on the ticket.
+- Shop details (address, phone, receipt footer) on receipts; a receipt can be printed, saved
+  as PDF or sent as text (WhatsApp, a text message).
+- Customers and suppliers with credit (khata): what each owes or is owed, payments in and out
+  with their method, due dates with reminders, and Send a reminder.
+- Stock bought from a supplier: several products in one purchase, paid now (a Cash Out line)
+  or on credit.
+- Expiry dates on stock received, an Expiring list, and the oldest stock sold first.
+- Open and close the till: cash counted against cash expected, and the difference.
+- More in the Overview: sales by payment method, by hour or day, by staff member, stock
+  value, stock not sold in 30 days, and what customers owe.
+- Barcode labels as a PDF, and a made-up barcode for goods that have none.
+- Products to and from a CSV file.
+- A cash book line written by the shop can only be changed in the shop, so stock and credit
+  stay right.
+
 ### Key tables
 
 All new: `shop_categories`, `shop_products`, `shop_sales`, `shop_sale_lines` (a copy of name,
 price and cost at the time of sale), `shop_stock_moves` (restock, correction, with reason).
+Added from research: `shop_settings` (shop details), `shop_purchases` (stock bought),
+`shop_payments` (credit paid in or out) and `shop_shifts` (till open and close).
 
 ### Acceptance criteria
 
-- [ ] Scanning a known barcode twice puts one line with quantity 2 on the ticket.
-- [ ] Scanning an unknown barcode opens a new product with the code filled in.
-- [ ] Charging a ticket lowers the stock of each product by what was sold and adds one Cash In
+- [x] Scanning a known barcode twice puts one line with quantity 2 on the ticket.
+- [x] Scanning an unknown barcode opens a new product with the code filled in.
+- [x] Charging a ticket lowers the stock of each product by what was sold and adds one Cash In
       line for the total.
-- [ ] Undoing that sale restores the stock and removes the Cash In line.
-- [ ] A product at or under its minimum shows as low stock; at zero, out of stock.
-- [ ] Two devices selling the same product offline both count after sync.
-- [ ] A typed barcode followed by Enter (a USB scanner) adds the product on desktop.
-- [ ] The sell screen works at phone width and at desktop width, in light and dark.
-- [ ] Tests cover ticket totals, discount, stock from movements, and undoing a sale.
-- [ ] Existing accounts and the Expense Tracker are unchanged (rule 1).
+- [x] Undoing that sale restores the stock and removes the Cash In line.
+- [x] A product at or under its minimum shows as low stock; at zero, out of stock.
+- [x] Two devices selling the same product offline both count after sync.
+- [x] A typed barcode followed by Enter (a USB scanner) adds the product on desktop. Tested
+      with key events in the screenshot test; **not tried with a real scanner**.
+- [x] The sell screen works at phone width and at desktop width, in light and dark. Seen as
+      pictures from the cloud session (`shop_*` scenes), **not in a browser or on a phone**.
+- [x] Tests cover ticket totals, discount, stock from movements, and undoing a sale.
+- [x] Existing accounts and the Expense Tracker are unchanged (rule 1).
