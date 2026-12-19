@@ -416,8 +416,8 @@ void main() {
       final home = (await repo.accounts()).firstWhere((a) => a.name == 'Personal');
       await repo.addEntry(accountId: home.id, type: EntryType.cashOut, amount: 120, note: 'Milk', occurredAt: today);
       final before = await repo.dump();
-      // Back to version 9: without this phase's tables.
-      for (final t in AppDatabase.rentTables) {
+      // Back to version 9: without this phase's tables, or any later.
+      for (final t in [...AppDatabase.rentTables, ...AppDatabase.feeTables]) {
         before.remove(t);
         await repo.db.execute('DROP TABLE $t');
       }

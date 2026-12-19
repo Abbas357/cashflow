@@ -272,6 +272,18 @@ class MonthlyDues {
     return DueMonth(after, plan.dueOnIn(after), plan.amountIn(after), 0);
   }
 
+  /// Every month not fully paid, oldest first: those owed by now, then the
+  /// months to come while the plan lasts, for paying several at once.
+  Iterable<DueMonth> get open sync* {
+    for (final m in months) {
+      if (!m.settled) yield m;
+    }
+    var after = months.isEmpty ? plan.firstMonth : monthAfter(months.last.month, 1);
+    for (var i = 0; i < _most && plan.covers(after); i++, after = monthAfter(after, 1)) {
+      yield DueMonth(after, plan.dueOnIn(after), plan.amountIn(after), 0);
+    }
+  }
+
   /// The last month paid in full with every month before it; null when the
   /// first is not paid yet.
   DateTime? get paidUpTo {

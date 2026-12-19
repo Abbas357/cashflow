@@ -49,12 +49,12 @@ or group, new amount, from which month), `fee_charges` (member, what, amount), `
 
 ### Acceptance criteria
 
-- [ ] A member who joined mid-year owes nothing for months before they joined.
-- [ ] Paying three months at once marks three months paid.
-- [ ] A one-time charge shows as owed until paid and appears on the receipt.
-- [ ] A member with a discount owes the lower fee from the chosen month only.
-- [ ] Filtering to "Not paid" in one group lists exactly those members.
-- [ ] Send a reminder walks through every unpaid member with the right name and amount.
-- [ ] The monthly dues code is shared with Rent and Tenants, not duplicated.
-- [ ] Tests cover dues from the joining date, several months at once, and discounts.
-- [ ] Existing accounts and the Expense Tracker are unchanged (rule 1).
+- [x] A member who joined mid-year owes nothing for months before they joined.
+- [x] Paying three months at once marks three months paid.
+- [x] A one-time charge shows as owed until paid and appears on the receipt.
+- [x] A member with a discount owes the lower fee from the chosen month only.
+- [x] Filtering to "Not paid" in one group lists exactly those members.
+- [x] Send a reminder walks through every unpaid member with the right name and amount.
+- [x] The monthly dues code is shared with Rent and Tenants, not duplicated.
+- [x] Tests cover dues from the joining date, several months at once, and discounts.
+- [x] Existing accounts and the Expense Tracker are unchanged (rule 1).

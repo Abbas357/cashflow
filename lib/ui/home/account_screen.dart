@@ -10,6 +10,7 @@ import '../accounts/type_icon.dart';
 import '../bills/bills_home.dart';
 import '../committee/committee_home.dart';
 import '../debt/debt_home.dart';
+import '../fees/fees_home.dart';
 import '../group/group_home.dart';
 import '../navigation/app_menu.dart';
 import '../rent/rent_home.dart';
@@ -39,6 +40,7 @@ class AccountScreen extends StatelessWidget {
       AccountType.group => const GroupHome(),
       AccountType.shop => const ShopHome(),
       AccountType.rent => const RentHome(),
+      AccountType.fees => const FeesHome(),
       _ => UpdateNotice(type: type),
     };
   }

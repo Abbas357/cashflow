@@ -3,6 +3,61 @@
 One short section per finished phase: what later phases can rely on, and what was left open. It
 records only what still stands; the full story is in `git log`. Phase status is in `Prompt.md`.
 
+## Phase 11: Fee Collection (2026-12-19)
+
+Database version 11: new tables `fee_groups`, `fee_members`, `fee_changes`, `fee_charges` and
+`fee_payments` (device and cloud, `AppDatabase.feeTables`). Cloud migration
+`supabase/migrations/0017_fees.sql`, tried on Postgres 16 with Supabase's auth stubbed: it runs
+after 0001 to 0016, runs twice, and its rules refuse rows of another account and writes by a
+viewer. The Fee Collection type is `ready`. Nothing is written outside its own tables and
+`people`.
+
+- **Fee rules** (`lib/state/fees.dart`): a group has a fee and a due day (0 is the day each
+  member joined). `fee_changes` from a month: a group's new fee (for everyone on the group's
+  fee), a member's own fee (a discount), back to the group's fee (no amount), or a move to
+  another group, which keeps an own fee. `FeeRules`, `groupIn`, `memberFeeIn`, `onGroupFee`
+  and `feePlan` turn these into a `DuePlan` for the shared `MonthlyDues`; nothing is owed
+  before the month a member joined, and nothing after the month they left.
+- **Charges and receipts**: a one-time charge is owed from its day until paid; it is paid only
+  by a payment row with `charge_id`. One collection writes rows that share `receipt_id`.
+  `feeSplit` shares an amount out by due day across the open months and the ticked charges.
+  `MemberState` (owed, status with charges, `toCollect`, `monthsAmount(n)`, receipts,
+  `after(receipt)`), `FeeTotals`, `FeeBook` (list by group, status and search; `toRemind`),
+  `feeReceipt`, `feeAskText`, `parseMemberList` (pasted names with phones) and the `feesDue`
+  reminder source (on each due day, how many have not paid). `FeeController` wraps
+  `FeeRepository`.
+- **Shared with Rent and Tenants, moved out of `lib/ui/rent/`**: `lib/ui/dues/due_widgets.dart`
+  (status colours, icons and pill, `dueDayText`, `dayMonth`, `dueColors`),
+  `lib/ui/dues/receipt_card.dart` (`ReceiptCard`, `ReceiptButtons`: print, PDF, send),
+  `lib/ui/dues/dues_bar.dart` (`DuesBar`: the two big buttons over Expected, Collected,
+  Outstanding and Arrears). `MonthlyDues.open` (months not paid, then months to come) is new;
+  `receiptNumber` moved to `lib/services/receipt_pdf.dart`. `showSendReminders` in
+  `lib/ui/people/send_reminder.dart` walks a list one after another (N of M, Skip, Stop).
+- **Screens** (`lib/ui/fees/`): `FeesHome` (this month's card with Send a reminder to all who
+  owe, search, group and status chips, the member list; from 900 px the chosen member beside
+  it and from 1150 px the groups on the left too; Collect fee and Add member, Ctrl+I and
+  Ctrl+M), `GroupPane` and `openGroups`, `MemberPane` and `MemberPage`, `openFeeCollect`
+  (month chips, charges to tick, what it pays as you type, then the receipt),
+  `showFeeReceipt`, `openMemberForm` (one member, or paste a list), and the dialogs for a
+  group, its fee, a member's fee, a move, leaving and a charge (one member or a whole group).
+- Cloud: members read; owners and editors insert and update. A member names a group and a
+  person of its account; a change names a member or group, a charge a member, a payment a
+  member and, when set, a charge (`fee_group_in_account`, `fee_member_in_account`,
+  `fee_charge_in_account`). `CloudSync` adopts `created_by` on charges and payments.
+- Tests: `test/fees_test.dart` (joining mid-year and on the joining day, several months at
+  once, discounts, a group raise, back to the group fee, moves, leaving, charges and the
+  receipt with its PDF, the list, filters, totals and reminder texts, the pasted list, the
+  flow on a device with the reminder, upgrade from version 10 and old backups, sync waiting
+  for 0017). `test/screenshots_test.dart` renders Fee Collection (`fees_*`); the `types_*`
+  scenes now use Staff and Salary for "Soon". The older upgrade tests drop the fee tables too.
+- Open: seen only as pictures from a cloud session, not in a browser or on a phone; printing,
+  the PDF share sheet, the contact picker and sending reminders one after another on WhatsApp
+  are not tried on a real device. Migration 0017 is not run in Supabase: until then fees wait
+  on the device. No Cash In line is written to a cash book when a fee is collected. A group's
+  totals count a member under the group they are in now. The privacy policy now lists
+  members, groups, charges and fees; the Play data safety form needs no new data type, but
+  check it.
+
 ## Phase 10: Rent and Tenants (2026-12-19)
 
 Database version 10: new tables `rent_units`, `rent_tenancies`, `rent_changes`, `rent_payments`

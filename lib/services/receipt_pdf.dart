@@ -4,6 +4,9 @@ import 'package:pdf/widgets.dart' as pw;
 
 import '../core/utils/formatters.dart';
 
+/// "R-1A2B3C4D": the same on every device, as it comes from the id.
+String receiptNumber(String id) => 'R-${id.replaceAll('-', '').substring(0, 8).toUpperCase()}';
+
 /// A receipt for money received from someone: rent, or a monthly fee.
 class MoneyReceipt {
   /// "Rent receipt".

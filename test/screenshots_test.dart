@@ -12,6 +12,7 @@ import 'package:cash_flow/data/db/app_database.dart';
 import 'package:cash_flow/data/models/models.dart';
 import 'package:cash_flow/data/repositories/bills_repository.dart';
 import 'package:cash_flow/data/repositories/committee_repository.dart';
+import 'package:cash_flow/data/repositories/fee_repository.dart';
 import 'package:cash_flow/data/repositories/group_repository.dart';
 import 'package:cash_flow/data/repositories/ledger_repository.dart';
 import 'package:cash_flow/data/repositories/rent_repository.dart';
@@ -38,6 +39,10 @@ import 'package:cash_flow/ui/committee/round_page.dart';
 import 'package:cash_flow/ui/debt/debt_form.dart';
 import 'package:cash_flow/ui/debt/debt_widgets.dart';
 import 'package:cash_flow/ui/debt/person_pane.dart';
+import 'package:cash_flow/ui/fees/collect_form.dart' show FeeCollectPage;
+import 'package:cash_flow/ui/fees/group_pane.dart' show GroupPane;
+import 'package:cash_flow/ui/fees/member_form.dart' show MemberFormPage;
+import 'package:cash_flow/ui/fees/member_pane.dart' show MemberPane;
 import 'package:cash_flow/ui/group/expense_form.dart';
 import 'package:cash_flow/ui/group/group_views.dart';
 import 'package:cash_flow/ui/group/people_form.dart';
@@ -110,7 +115,10 @@ class _Cloud extends CloudSync {
 /// expense, a payment made and one who left. [rent] opens on Rent and
 /// Tenants: a flat paid up after a rent raise, one part paid, a shop
 /// overdue with arrears, an empty unit whose tenant left owing, and a
-/// tenant who moves in next week.
+/// tenant who moves in next week. [fees] opens on Fee Collection: three
+/// groups, one with a fee raise and one due on the day each joined; members
+/// paid, part paid on a discount, overdue with an exam fee, paid ahead, one
+/// who joins next week and two who left, one of them owing.
 Future<(SettingsController, LedgerController)> _seed({
   bool dark = false,
   bool typed = false,
@@ -123,6 +131,7 @@ Future<(SettingsController, LedgerController)> _seed({
   bool bills = false,
   bool group = false,
   bool rent = false,
+  bool fees = false,
 }) async {
   SharedPreferences.setMockInitialValues({
     'theme_mode': dark ? 'dark' : 'light',
@@ -170,7 +179,7 @@ Future<(SettingsController, LedgerController)> _seed({
   await add(0, 8, 40, EntryType.cashOut, 250, 'Fare to office');
   await repo.updateEntry(milk.copyWith(amount: 120));
   if (typed) {
-    for (final (name, code) in [('City Academy', 'fees'), ('Market stall', 'stall')]) {
+    for (final (name, code) in [('Office staff', 'staff'), ('Market stall', 'stall')]) {
       final a = await repo.createAccount(name);
       await db.insert('account_types', {
         'id': LedgerRepository.newId(),
@@ -627,6 +636,76 @@ Future<(SettingsController, LedgerController)> _seed({
     await rr.addCost(unit('Upper portion'), what: 'Repairs after tenant left', amount: 6500, at: on(month(1), 8));
   }
 
+  if (fees) {
+    open = await repo.createAccount('City Academy', type: AccountType.fees);
+    final fr = FeeRepository(repo);
+    DateTime month(int back) => DateTime(today.year, today.month - back);
+    DateTime on(DateTime m, int day, [int hour = 11]) => DateTime(m.year, m.month, day, hour);
+    final five = await fr.addGroup(accountId: open.id, name: 'Class 5', fee: 2500, dueDay: 10);
+    await fr.changeGroupFee(five, amount: 3000, fromMonth: month(2));
+    final six = await fr.addGroup(accountId: open.id, name: 'Class 6', fee: 3500, dueDay: 10);
+    final coding = await fr.addGroup(accountId: open.id, name: 'Weekend coding', fee: 4000, dueDay: FeeGroup.joiningDay);
+    Future<FeeMember> member(FeeGroup g, String name, String phone, DateTime joined) async => (await fr.addMembers(
+      accountId: open.id,
+      groupId: g.id,
+      people: [(personId: null, name: name, phone: phone)],
+      joinedOn: joined,
+    )).single;
+    Future<void> pay(FeeMember m, double amount, DateTime at, {List<(String, double)> charges = const [], String note = ''}) async {
+      if (!at.isAfter(now)) await fr.collect(m, months: amount, charges: charges, at: at, note: note);
+    }
+
+    final ali = await member(five, 'Ali Raza', '0300 1234567', on(month(8), 1));
+    for (var k = 8; k >= 0; k--) {
+      await pay(ali, k <= 2 ? 3000 : 2500, on(month(k), k == 0 ? 1 : 3));
+    }
+    final hina = await member(five, 'Hina Malik', '0345 5551234', on(month(3), 4));
+    final admission = await fr.addCharge(hina, what: 'Admission', amount: 5000, dueOn: on(month(3), 4));
+    await pay(hina, 2500, on(month(3), 4), charges: [(admission.id, 5000)]);
+    for (var k = 2; k >= 1; k--) {
+      await pay(hina, 3000, on(month(k), 8));
+    }
+    final usman = await member(five, 'Usman Tariq', '0333 9876543', on(month(6), 1));
+    for (var k = 6; k >= 2; k--) {
+      await pay(usman, k <= 2 ? 3000 : 2500, on(month(k), 9));
+    }
+    final zainab = await member(five, 'Zainab Ali', '+92 321 7654321', on(month(5), 1));
+    await fr.changeFee(zainab, amount: 2000, fromMonth: month(2));
+    for (var k = 5; k >= 1; k--) {
+      await pay(zainab, k <= 2 ? 2000 : 2500, on(month(k), 6), note: k == 2 ? 'Scholarship from now' : '');
+    }
+    await pay(zainab, 1000, on(month(0), 1, 17), note: 'Rest next week');
+    final bilal = await member(five, 'Bilal Hussain', '0311 3334445', on(month(9), 1));
+    for (var k = 9; k >= 3; k--) {
+      await pay(bilal, 2500, on(month(k), 5));
+    }
+    await fr.leave(bilal, DateTime(today.year, today.month - 2, 0));
+
+    final sara = await member(six, 'Sara Ahmed', '0301 2223334', on(month(10), 1));
+    for (var k = 10; k >= 2; k--) {
+      await pay(sara, 3500, on(month(k), 7));
+    }
+    await pay(sara, 10500, on(month(1), 8), note: 'Three months');
+    final omar = await member(six, 'Omar Farooq', '0312 4445556', on(month(4), 1));
+    for (var k = 4; k >= 3; k--) {
+      await pay(omar, 3500, on(month(k), 9));
+    }
+    await fr.addCharge(omar, what: 'Exam fee', amount: 1500, dueOn: on(month(0), 1));
+    await member(six, 'Fatima Noor', '', today.add(const Duration(days: 6)));
+    final ayesha = await member(six, 'Ayesha Khan', '0322 1112223', on(month(7), 1));
+    for (var k = 7; k >= 3; k--) {
+      await pay(ayesha, 3500, on(month(k), 6));
+    }
+    await fr.leave(ayesha, DateTime(today.year, today.month - 1, 0));
+
+    final danish = await member(coding, 'Danish Iqbal', '0300 7778889', on(month(2), 14));
+    for (var k = 2; k >= 0; k--) {
+      await pay(danish, 4000, on(month(k), 14));
+    }
+    final maryam = await member(coding, 'Maryam Shah', '0333 1212121', on(month(1), 22));
+    await pay(maryam, 4000, on(month(1), 22));
+  }
+
   final ledger = LedgerController(repo, settings);
   await ledger.load();
   await ledger.selectAccount(ledger.accounts.firstWhere((a) => a.id == open.id));
@@ -793,13 +872,13 @@ void main() {
           final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
           await mouse.addPointer(location: Offset.zero);
           addTearDown(mouse.removePointer);
-          await mouse.moveTo(tester.getCenter(find.descendant(of: find.byType(NewAccountPage), matching: find.text('Fee Collection'))));
+          await mouse.moveTo(tester.getCenter(find.descendant(of: find.byType(NewAccountPage), matching: find.text('Staff and Salary'))));
           await tester.pump(const Duration(seconds: 1));
           await _shot(tester, 'types_${tag}_hover');
           await mouse.moveTo(Offset.zero);
         }
         // A type still to come says so.
-        await tester.tap(find.descendant(of: find.byType(NewAccountPage), matching: find.text('Fee Collection')));
+        await tester.tap(find.descendant(of: find.byType(NewAccountPage), matching: find.text('Staff and Salary')));
         await _shot(tester, 'types_${tag}_soon');
         await tester.tap(find.text('Expense Tracker'));
         await _shot(tester, 'types_${tag}_name');
@@ -807,7 +886,7 @@ void main() {
         await tester.tap(find.text('Create'));
         await _shot(tester, 'types_${tag}_created');
 
-        final trip = l.accounts.firstWhere((a) => a.name == 'City Academy');
+        final trip = l.accounts.firstWhere((a) => a.name == 'Office staff');
         await tester.runAsync(() => l.selectAccount(trip));
         await _shot(tester, 'types_${tag}_notice');
         final stall = l.accounts.firstWhere((a) => a.name == 'Market stall');
@@ -1262,6 +1341,112 @@ void main() {
           await l.selectAccount(await l.createAccount('Shops for rent', type: AccountType.rent));
         });
         await _shot(tester, 'rent_${tag}_empty');
+        debugDisableShadows = true;
+      }, skip: _out.isEmpty);
+    }
+  }
+
+  // Fee Collection: this month for every member with the totals, a member
+  // with their charges, months and receipts, Collect fee for several months
+  // with an exam fee, the receipt, one group's overdue members, Send a
+  // reminder to each in turn, the groups, Add members from a pasted list,
+  // and a new account.
+  for (final dark in [false, true]) {
+    for (final entry in sizes.entries) {
+      final tag = '${entry.key}_${dark ? 'dark' : 'light'}';
+      final phone = entry.key == 'phone';
+      testWidgets('fees $tag', (tester) async {
+        await _loadFonts();
+        debugDisableShadows = false;
+        tester.view.physicalSize = entry.value;
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        final (s, l) = (await tester.runAsync(() => _seed(dark: dark, fees: true)))!;
+        await tester.pumpWidget(_app(s, l));
+        await _shot(tester, 'fees_${tag}_home');
+        if (phone) {
+          final list = find.byType(Scrollable).first;
+          await tester.drag(list, const Offset(0, -600));
+          await _shot(tester, 'fees_${tag}_home_more');
+          await tester.drag(list, const Offset(0, 3000));
+          await tester.pumpAndSettle();
+        }
+
+        await tester.ensureVisible(find.text('Omar Farooq').first);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Omar Farooq').first);
+        await _shot(tester, 'fees_${tag}_member');
+        final pane = find.descendant(of: find.byType(MemberPane), matching: find.byType(Scrollable)).first;
+        await tester.drag(pane, const Offset(0, -500));
+        await _shot(tester, 'fees_${tag}_member_more');
+        await tester.drag(pane, const Offset(0, 3000));
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.descendant(of: find.byType(MemberPane), matching: find.widgetWithText(DebtButton, 'Collect fee')));
+        await _shot(tester, 'fees_${tag}_collect');
+        await tester.tap(find.descendant(of: find.byType(FeeCollectPage), matching: find.text('2 months')));
+        await _shot(tester, 'fees_${tag}_collect_more');
+        await tester.tap(find.descendant(of: find.byType(FeeCollectPage), matching: find.byType(DebtButton)));
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
+        await _shot(tester, 'fees_${tag}_receipt');
+        await tester.tapAt(Offset(entry.value.width - 200, 60));
+        await tester.pumpAndSettle();
+        await _shot(tester, 'fees_${tag}_collected');
+        if (phone) {
+          await tester.pageBack();
+          await tester.pumpAndSettle();
+        }
+
+        if (phone) {
+          await tester.drag(find.byType(Scrollable).first, const Offset(0, 3000));
+          await tester.pumpAndSettle();
+          await tester.tap(find.descendant(of: find.byType(ChoiceChip), matching: find.textContaining('Class 6')));
+        } else {
+          await tester.tap(find.descendant(of: find.byType(GroupPane), matching: find.text('Class 6')));
+        }
+        await tester.pumpAndSettle();
+        await tester.tap(find.descendant(of: find.byType(ChoiceChip), matching: find.textContaining('Overdue')));
+        await _shot(tester, 'fees_${tag}_filter');
+        await tester.tap(find.descendant(of: find.byType(ChoiceChip), matching: find.textContaining('All ')).first);
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.textContaining('Send a reminder to'));
+        await _shot(tester, 'fees_${tag}_remind');
+        await tester.tap(find.textContaining('Skip '));
+        await _shot(tester, 'fees_${tag}_remind_next');
+        await tester.tap(find.text('Stop'));
+        await tester.pumpAndSettle();
+
+        if (phone) {
+          await tester.tap(find.byTooltip('Groups'));
+          await _shot(tester, 'fees_${tag}_groups');
+          await tester.pageBack();
+          await tester.pumpAndSettle();
+        }
+
+        await tester.tap(find.widgetWithText(DebtButton, 'Add member').last);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Paste a list'));
+        await tester.pumpAndSettle();
+        await tester.enterText(
+          find.widgetWithText(TextField, 'Names'),
+          '1. Kamran Shah 0300 5556667\n2. Nida Hassan, 0321 8889990\n3. Asad Mehmood\n4. Rabia Javed',
+        );
+        await tester.pumpAndSettle();
+        await _shot(tester, 'fees_${tag}_add_list');
+        await tester.tap(find.text('One member'));
+        await tester.pumpAndSettle();
+        await tester.enterText(find.widgetWithText(TextField, 'Name'), 'Kamran Shah');
+        await tester.enterText(find.widgetWithText(TextField, 'Monthly fee'), '2500');
+        await tester.pumpAndSettle();
+        await _shot(tester, 'fees_${tag}_add_member');
+        Navigator.of(tester.element(find.byType(MemberFormPage))).pop();
+        await tester.pumpAndSettle();
+
+        await tester.runAsync(() async {
+          await l.selectAccount(await l.createAccount('Fitness club', type: AccountType.fees));
+        });
+        await _shot(tester, 'fees_${tag}_empty');
         debugDisableShadows = true;
       }, skip: _out.isEmpty);
     }

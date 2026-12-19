@@ -78,6 +78,7 @@ enum AccountType {
     'An academy, tuition or gym with monthly fees',
     AccountSection.business,
     Color(0xFF4D7C0F),
+    ready: true,
   ),
   staff(
     'Staff and Salary',

@@ -178,6 +178,24 @@ tenancy of its account (`rent_tenancy_in_account`). Members read; owners and
 editors write; nothing is ever hard-deleted. Until 0016 is run, rent stays
 on the device and waits to upload, without an error.
 
+**Fee Collection** (`fee_groups`, `fee_members`, `fee_changes`,
+`fee_charges`, `fee_payments`, migration 0017). A group has a name, a
+monthly fee and a due day (31 is the last day of a shorter month, 0 the day
+each member joined). A member puts a person (a `people` row) in a group from
+`joined_on` to `left_on`, with `fee` null while they pay the group's fee. A
+change is from a month (`from_month`, always the 1st): a group's new fee, or
+for one member a fee of their own, the group's fee again (no amount) or a
+move to another group; earlier months keep theirs. A charge is a one-time
+amount owed from `due_on`. A payment names its member, the amount, the day
+and who recorded it, and a charge when it pays one, but not the months: those
+are worked out on each device, oldest unpaid month first. The rows of one
+collection share `receipt_id`. A member names a group and a person of its
+own account, a change a member or group of it, a charge a member, and a
+payment a member and any charge (`fee_group_in_account`,
+`fee_member_in_account`, `fee_charge_in_account`, `person_in_account`).
+Members read; owners and editors write; nothing is ever hard-deleted. Until
+0017 is run, fees stay on the device and wait to upload, without an error.
+
 Two people editing the same entry offline: the last upload wins, and both
 edits stay in the entry's history with their before and after values.
 
@@ -188,7 +206,7 @@ Steps 1, 2 and 6 are done: the project is **cashflow**
 the app points at it. `0009_account_types.sql` (Phase 3) and
 `0010_debt_tracker.sql` (Phase 4), `0011_shop.sql` (Phase 5),
 `0012_savings_goal.sql` (Phase 6), `0013_committee.sql` (Phase 7),
-`0014_bills.sql` (Phase 8), `0015_group_expenses.sql` (Phase 9) and `0016_rent.sql` (Phase 10) are still to be run, and the
+`0014_bills.sql` (Phase 8), `0015_group_expenses.sql` (Phase 9), `0016_rent.sql` (Phase 10) and `0017_fees.sql` (Phase 11) are still to be run, and the
 `notify-debts` function is still to be deployed.
 
 1. **Create a Supabase project** at https://supabase.com (free tier is fine).
@@ -199,7 +217,7 @@ the app points at it. `0009_account_types.sql` (Phase 3) and
    `0008_delete_install.sql`, `0009_account_types.sql`,
    `0010_debt_tracker.sql`, `0011_shop.sql`, `0012_savings_goal.sql`,
    `0013_committee.sql`, `0014_bills.sql`, `0015_group_expenses.sql`,
-   `0016_rent.sql`. Deploy `supabase/functions/notify-changes` and
+   `0016_rent.sql`, `0017_fees.sql`. Deploy `supabase/functions/notify-changes` and
    `supabase/functions/notify-debts` (both with JWT verification off: they
    check the caller themselves). Both use the `FIREBASE_SERVICE_ACCOUNT`
    secret; without it they send nothing and nothing fails.

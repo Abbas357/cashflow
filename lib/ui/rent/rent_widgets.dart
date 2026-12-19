@@ -1,44 +1,16 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../data/models/models.dart';
 import '../../state/rent.dart';
-import '../shop/shop_widgets.dart' show warnColor;
+import '../dues/due_widgets.dart';
 
-export '../shop/shop_widgets.dart' show moneyStyle, tint, warnColor;
+export '../dues/due_widgets.dart';
 
-const collectIcon = Icons.south_west_rounded;
 const addTenantIcon = Icons.person_add_alt_1_rounded;
 
 /// Collect rent as money in, Add tenant in the brand green.
-({Color collect, Color add}) rentColors(BuildContext context) {
-  final dark = Theme.of(context).brightness == Brightness.dark;
-  return (collect: context.cash.inButton, add: dark ? const Color(0xFF0E8A50) : AppTheme.brandColor);
-}
-
-/// Red when overdue, amber when part paid, green when paid, grey when not
-/// paid yet or settled.
-Color dueStatusColor(BuildContext context, DueStatus? status) {
-  final c = context.cash;
-  return switch (status) {
-    DueStatus.overdue => c.outText,
-    DueStatus.partPaid => warnColor(context),
-    DueStatus.paid => c.inText,
-    DueStatus.notStarted => Theme.of(context).colorScheme.primary,
-    DueStatus.notPaid || DueStatus.settled || null => c.muted,
-  };
-}
-
-IconData dueStatusIcon(DueStatus? status) => switch (status) {
-  DueStatus.overdue => Icons.error_outline_rounded,
-  DueStatus.partPaid => Icons.timelapse_rounded,
-  DueStatus.paid => Icons.check_circle_outline_rounded,
-  DueStatus.notPaid => Icons.radio_button_unchecked_rounded,
-  DueStatus.notStarted => Icons.event_outlined,
-  DueStatus.settled => Icons.done_all_rounded,
-  null => Icons.meeting_room_outlined,
-};
+({Color collect, Color add}) rentColors(BuildContext context) => dueColors(context);
 
 /// Where a tenant stands this month in a word or two: "Paid", "Overdue by
 /// 4 days", "Moves in 5 Jan"; "Empty" with no tenant.
@@ -48,9 +20,6 @@ String rentStatusLabel(TenancyState? t) {
   return t.dues.statusLabel;
 }
 
-/// "5 Jan".
-String dayMonth(DateTime d) => DateFormat('d MMM').format(d);
-
 /// "Paid", "Overdue by 4 days", "Empty": a small pill in the status colour.
 class RentStatusPill extends StatelessWidget {
   final TenancyState? tenancy;
@@ -58,29 +27,7 @@ class RentStatusPill extends StatelessWidget {
   const RentStatusPill(this.tenancy, {super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final status = tenancy?.dues.status;
-    final color = dueStatusColor(context, status);
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(20)),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(dueStatusIcon(status), size: 14, color: color),
-          const SizedBox(width: 4),
-          Flexible(
-            child: Text(
-              rentStatusLabel(tenancy),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: color),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => DueStatusPill(tenancy?.dues.status, rentStatusLabel(tenancy));
 }
 
 /// A picture for a unit from its name: a shop, a flat, an office or a
@@ -118,18 +65,4 @@ class UnitBadge extends StatelessWidget {
       child: Icon(unitIcon(unit.name), size: size * 0.52, color: color),
     );
   }
-}
-
-/// "the 10th", "the last day".
-String dueDayText(int day) {
-  if (day >= 31) return 'the last day';
-  final tail = (day % 100 >= 11 && day % 100 <= 13)
-      ? 'th'
-      : switch (day % 10) {
-          1 => 'st',
-          2 => 'nd',
-          3 => 'rd',
-          _ => 'th',
-        };
-  return 'the $day$tail';
 }

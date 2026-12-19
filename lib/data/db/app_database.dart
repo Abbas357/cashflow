@@ -19,11 +19,11 @@ import 'db_factory_io.dart' if (dart.library.js_interop) 'db_factory_web.dart';
 /// Version 3 adds `account_types`, version 4 `people` and `debt_entries`,
 /// version 5 the Shop's tables, version 6 the Savings Goal's, version 7
 /// the Committee's, version 8 Bills and Subscriptions', version 9 Group
-/// Expenses', version 10 Rent and Tenants'. Later versions only ever add
-/// tables.
+/// Expenses', version 10 Rent and Tenants', version 11 Fee Collection's.
+/// Later versions only ever add tables.
 class AppDatabase {
   static const fileName = 'cash_flow.db';
-  static const version = 10;
+  static const version = 11;
 
   /// The tables every cloud project has (migrations 0001 to 0008).
   static const baseTables = ['accounts', 'account_members', 'entries', 'entry_changes'];
@@ -41,6 +41,7 @@ class AppDatabase {
     ...billsTables,
     ...groupTables,
     ...rentTables,
+    ...feeTables,
   ];
 
   /// Parents first, as [syncedTables] needs.
@@ -83,6 +84,9 @@ class AppDatabase {
   /// Parents first, as [syncedTables] needs.
   static const rentTables = ['rent_units', 'rent_tenancies', 'rent_changes', 'rent_payments', 'rent_costs'];
 
+  /// Parents first, as [syncedTables] needs.
+  static const feeTables = ['fee_groups', 'fee_members', 'fee_changes', 'fee_charges', 'fee_payments'];
+
   static Future<Database> open() async {
     final (factory, path) = await openFactory(fileName);
     return openWith(factory, path);
@@ -105,6 +109,7 @@ class AppDatabase {
           await _createBills(db);
           await _createGroup(db);
           await _createRent(db);
+          await _createFees(db);
         },
         onUpgrade: (db, from, _) async {
           if (from < 2) {
@@ -125,6 +130,7 @@ class AppDatabase {
           if (from < 8) await _createBills(db);
           if (from < 9) await _createGroup(db);
           if (from < 10) await _createRent(db);
+          if (from < 11) await _createFees(db);
         },
       ),
     );
@@ -526,6 +532,44 @@ class AppDatabase {
       _outboxTriggers(batch, t);
     }
     batch.execute('CREATE INDEX idx_rent_payments_tenancy ON rent_payments(tenancy_id, occurred_at)');
+    await batch.commit(noResult: true);
+  }
+
+  /// Fee Collection. A member is one person (a row of `people`) in one
+  /// group from `joined_on` to `left_on` (they owe the whole of that month
+  /// and nothing after). `fee` is null while they pay the group's fee. What
+  /// each month is due comes from the group's fee and `fee_changes`: a
+  /// group's new fee from `from_month` (no `member_id`), or for one member a
+  /// fee of their own, the group's fee again (no `amount`), or a move to
+  /// another group (`group_id`). A group's `due_day` of 0 is the day each
+  /// member joined. Payments name no month: they pay off the oldest month
+  /// first. A payment with `charge_id` pays that one-time charge instead;
+  /// the rows written together share `receipt_id`, the receipt they print on.
+  static Future<void> _createFees(Database db) async {
+    const account = 'account_id TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE';
+    const stamps = 'created_at TEXT NOT NULL, updated_at TEXT NOT NULL, deleted_at TEXT';
+    const tables = {
+      'fee_groups':
+          'name TEXT NOT NULL, fee REAL NOT NULL DEFAULT 0 CHECK (fee >= 0), due_day INTEGER NOT NULL DEFAULT 10, '
+          'sort_order INTEGER NOT NULL DEFAULT 0',
+      'fee_members':
+          'person_id TEXT NOT NULL, group_id TEXT NOT NULL, fee REAL CHECK (fee >= 0), joined_on TEXT NOT NULL, '
+          "left_on TEXT, note TEXT NOT NULL DEFAULT ''",
+      'fee_changes': 'member_id TEXT, group_id TEXT, amount REAL CHECK (amount >= 0), from_month TEXT NOT NULL',
+      'fee_charges':
+          'member_id TEXT NOT NULL, what TEXT NOT NULL, amount REAL NOT NULL CHECK (amount > 0), due_on TEXT NOT NULL, '
+          'created_by TEXT NOT NULL',
+      'fee_payments':
+          'member_id TEXT NOT NULL, charge_id TEXT, receipt_id TEXT NOT NULL, amount REAL NOT NULL CHECK (amount > 0), '
+          "occurred_at TEXT NOT NULL, note TEXT NOT NULL DEFAULT '', created_by TEXT NOT NULL",
+    };
+    final batch = db.batch();
+    for (final t in feeTables) {
+      batch.execute('CREATE TABLE $t (id TEXT PRIMARY KEY, $account, ${tables[t]}, $stamps)');
+      batch.execute('CREATE INDEX idx_${t}_account ON $t(account_id)');
+      _outboxTriggers(batch, t);
+    }
+    batch.execute('CREATE INDEX idx_fee_payments_member ON fee_payments(member_id, occurred_at)');
     await batch.commit(noResult: true);
   }
 }

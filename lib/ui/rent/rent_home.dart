@@ -10,7 +10,7 @@ import '../../services/cloud_sync.dart';
 import '../../state/ledger_controller.dart';
 import '../../state/rent_controller.dart';
 import '../../state/settings_controller.dart';
-import '../debt/debt_widgets.dart' show DebtButton;
+import '../dues/dues_bar.dart';
 import '../home/widgets/account_switcher.dart';
 import '../navigation/app_menu.dart';
 import '../sharing/invite_widgets.dart';
@@ -211,7 +211,28 @@ class _RentViewState extends State<_RentView> {
                   },
                 ),
               ),
-              _RentBar(book: book, canEdit: rent.canEdit, onCollect: _collect, onAdd: _addTenant, footer: const AdBanner()),
+              DuesBar(
+                canEdit: rent.canEdit,
+                collect: (
+                  label: 'Collect rent',
+                  tip: 'Record rent received (Ctrl+I)',
+                  icon: collectIcon,
+                  color: rentColors(context).collect,
+                  onTap: _collect,
+                ),
+                add: (
+                  label: 'Add tenant',
+                  tip: 'Put a tenant in a unit (Ctrl+T)',
+                  icon: addTenantIcon,
+                  color: rentColors(context).add,
+                  onTap: _addTenant,
+                ),
+                expected: book.expected,
+                collected: book.collected,
+                outstanding: book.outstanding,
+                arrears: book.arrears,
+                footer: const AdBanner(),
+              ),
             ],
           );
 
@@ -443,134 +464,6 @@ class _UnitTile extends StatelessWidget {
                 ),
             ],
           ),
-        ),
-      ),
-    );
-  }
-}
-
-/// The bottom of a Rent and Tenants account: Collect rent and Add tenant,
-/// then this month's expected, collected and outstanding, and the arrears.
-class _RentBar extends StatelessWidget {
-  final RentBook book;
-  final bool canEdit;
-  final VoidCallback onCollect;
-  final VoidCallback onAdd;
-  final Widget? footer;
-
-  const _RentBar({required this.book, required this.canEdit, required this.onCollect, required this.onAdd, this.footer});
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final c = context.cash;
-    final colors = rentColors(context);
-    final side = context.isPhone ? 12.0 : 20.0;
-    final arrears = book.arrears;
-    final outstanding = book.outstanding;
-
-    return Material(
-      color: scheme.surface,
-      child: Container(
-        decoration: BoxDecoration(border: Border(top: BorderSide(color: c.hairline))),
-        child: SafeArea(
-          top: false,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              MaxWidth(
-                maxWidth: 940,
-                child: Padding(
-                  padding: EdgeInsets.fromLTRB(side, 12, side, 10),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      if (canEdit)
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Tooltip(
-                                message: 'Record rent received (Ctrl+I)',
-                                waitDuration: const Duration(milliseconds: 600),
-                                child: DebtButton(label: 'Collect rent', icon: collectIcon, color: colors.collect, onTap: onCollect),
-                              ),
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: Tooltip(
-                                message: 'Put a tenant in a unit (Ctrl+T)',
-                                waitDuration: const Duration(milliseconds: 600),
-                                child: DebtButton(label: 'Add tenant', icon: addTenantIcon, color: colors.add, onTap: onAdd),
-                              ),
-                            ),
-                          ],
-                        )
-                      else
-                        Container(
-                          height: 48,
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(
-                            color: scheme.surfaceContainerHighest,
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(Icons.visibility_outlined, size: 18, color: c.muted),
-                              const SizedBox(width: 8),
-                              Text('View only: shared with you', style: TextStyle(color: c.muted)),
-                            ],
-                          ),
-                        ),
-                      const SizedBox(height: 10),
-                      IntrinsicHeight(
-                        child: Row(
-                          children: [
-                            _Total('Expected', Fmt.money(book.expected), scheme.onSurface),
-                            VerticalDivider(width: 1, color: c.hairline),
-                            _Total('Collected', Fmt.money(book.collected), c.inText),
-                            VerticalDivider(width: 1, color: c.hairline),
-                            _Total('Outstanding', Fmt.money(outstanding), outstanding >= 0.005 ? warnColor(context) : scheme.onSurface),
-                            VerticalDivider(width: 1, color: c.hairline),
-                            _Total('Arrears', Fmt.money(arrears), arrears >= 0.005 ? c.outText : scheme.onSurface),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              ?footer,
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _Total extends StatelessWidget {
-  final String label;
-  final String value;
-  final Color color;
-
-  const _Total(this.label, this.value, this.color);
-
-  @override
-  Widget build(BuildContext context) {
-    final t = Theme.of(context).textTheme;
-    return Expanded(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-        child: Column(
-          children: [
-            Text(label, style: t.labelSmall, maxLines: 1, overflow: TextOverflow.ellipsis),
-            const SizedBox(height: 4),
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(value, style: moneyStyle(t.titleMedium, color: color)),
-            ),
-          ],
         ),
       ),
     );

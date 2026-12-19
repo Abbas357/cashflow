@@ -64,7 +64,7 @@ Run these from this folder, in any terminal.
 * **Accounts**: switch, search, add, rename, reorder and delete. Adding one
   starts from a grid of account types under Personal and Business, each with
   its own icon. Expense Tracker (the cash book), Debt Tracker, Shop,
-  Savings Goal, Committee, Bills and Subscriptions, Group Expenses and Rent and Tenants are ready; the other three show "Soon" and come in later updates. An account made by a
+  Savings Goal, Committee, Bills and Subscriptions, Group Expenses, Rent and Tenants and Fee Collection are ready; the other two show "Soon" and come in later updates. An account made by a
   newer version of the app opens to a notice asking for an update, and its
   data is left as it is.
 * **Debt Tracker**: money given and taken, person by person. Give, Take and
@@ -154,6 +154,20 @@ Run these from this folder, in any terminal.
   unit, and what it earned in a year. Reminders three days before the due day,
   on the day and while overdue, and Send a reminder to the tenant. Units on
   the left and the chosen tenant beside them on a computer.
+* **Fee Collection**: an academy, tuition centre or gym with monthly fees.
+  Groups (classes, batches or plans) each have a fee and a due day, or the
+  day each member joined. Members are added one at a time or by pasting a
+  list of names, with a phone (theirs or a parent's) and the day they
+  joined; nothing is owed before it. The main screen shows this month for
+  each member (Paid, Part paid, Not paid, Overdue) by group and status, with
+  search, and expected, collected, outstanding and arrears at the bottom.
+  Collect fee pays one month or several, oldest first, with one-time charges
+  such as admission or an exam fee, and gives a receipt to print, save as a
+  PDF or send. A discount or a group's new fee counts from a chosen month; a
+  member can move to another group or leave and keep their history. A
+  reminder on each due day says how many have not paid, and Send a reminder
+  goes to everyone who owes, one after another. Groups on the left, members
+  in the middle and the chosen member on the right on a computer.
 * **Transfers** between cash book accounts as a linked pair.
 * **Reports**: Insights (monthly in/out chart, balance trend, where the money
   went, spending by weekday, largest expenses), Account summary, Transactions
@@ -326,7 +340,7 @@ flutter test test/screenshots_test.dart --dart-define=SHOTS=build/shots
 
 renders the main screen, Notes, the logo, account types, the Debt Tracker
 (`debts_*`), the Shop (`shop_*`), the Savings Goal (`savings_*`), the Committee (`committee_*`), Bills and
-Subscriptions (`bills_*`), Group Expenses (`group_*`), Rent and Tenants (`rent_*`) and the welcome popup (phone and desktop, light and dark) and
+Subscriptions (`bills_*`), Group Expenses (`group_*`), Rent and Tenants (`rent_*`), Fee Collection (`fees_*`) and the welcome popup (phone and desktop, light and dark) and
 Insights to PNG. Pass `--dart-define=FONTS=<flutter>/bin/cache/artifacts/material_fonts`
 on Linux.
 

@@ -23,12 +23,30 @@ Future<void> showSendReminder(
   isScrollControlled: true,
   constraints: const BoxConstraints(maxWidth: 560),
   builder: (_) => _SendReminder(
-    person: person,
-    message: message,
+    to: [(person: person, name: person?.name ?? '', message: message)],
     subject: subject,
     title: title,
     country: country,
   ),
+);
+
+/// Someone to remind and the message written for them.
+typedef ReminderTo = ({Person? person, String name, String message});
+
+/// Send a reminder to each of [to], one after another: as soon as one is
+/// sent (or skipped) the next one's message comes up, until the last.
+Future<void> showSendReminders(
+  BuildContext context, {
+  required List<ReminderTo> to,
+  String subject = 'Payment reminder',
+  String? country,
+}) => showModalBottomSheet<void>(
+  context: context,
+  showDragHandle: true,
+  isScrollControlled: true,
+  isDismissible: false,
+  constraints: const BoxConstraints(maxWidth: 560),
+  builder: (_) => _SendReminder(to: to, subject: subject, country: country),
 );
 
 /// [phone] as WhatsApp wants it: the country code and digits. Empty when
@@ -43,20 +61,24 @@ String whatsappNumber(String phone, {String? country}) {
 }
 
 class _SendReminder extends StatefulWidget {
-  final Person? person;
-  final String message;
+  final List<ReminderTo> to;
   final String subject;
   final String? title;
   final String? country;
 
-  const _SendReminder({this.person, required this.message, required this.subject, this.title, this.country});
+  const _SendReminder({required this.to, required this.subject, this.title, this.country});
 
   @override
   State<_SendReminder> createState() => _SendReminderState();
 }
 
 class _SendReminderState extends State<_SendReminder> {
-  late final _text = TextEditingController(text: widget.message);
+  late final _text = TextEditingController(text: widget.to.first.message);
+  int _at = 0;
+  int _sent = 0;
+
+  /// One after another, rather than one reminder.
+  bool get _walk => widget.to.length > 1;
 
   @override
   void dispose() {
@@ -64,27 +86,47 @@ class _SendReminderState extends State<_SendReminder> {
     super.dispose();
   }
 
-  Future<void> _open(Uri uri) async {
+  void _next({required bool sent}) {
+    if (sent) _sent++;
+    if (_at + 1 < widget.to.length) {
+      setState(() {
+        _at++;
+        _text.text = widget.to[_at].message;
+      });
+      return;
+    }
     final messenger = ScaffoldMessenger.of(context);
     Navigator.pop(context);
+    messenger.showSnackBar(SnackBar(content: Text('$_sent of ${widget.to.length} reminders sent')));
+  }
+
+  Future<void> _open(Uri uri) async {
+    final messenger = ScaffoldMessenger.of(context);
+    if (!_walk) Navigator.pop(context);
     var ok = false;
     try {
       ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
     } catch (_) {}
-    if (!ok) messenger.showSnackBar(const SnackBar(content: Text('No app here can send that. Copy the message instead.')));
+    if (!ok) {
+      messenger.showSnackBar(const SnackBar(content: Text('No app here can send that. Copy the message instead.')));
+    } else if (_walk && mounted) {
+      _next(sent: true);
+    }
   }
 
   Future<void> _copy() async {
     final messenger = ScaffoldMessenger.of(context);
-    Navigator.pop(context);
+    if (!_walk) Navigator.pop(context);
     await Clipboard.setData(ClipboardData(text: _text.text));
     messenger.showSnackBar(const SnackBar(content: Text('Reminder copied')));
+    if (_walk && mounted) _next(sent: true);
   }
 
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
-    final p = widget.person;
+    final to = widget.to[_at];
+    final p = to.person;
     final number = p?.phone ?? '';
     final email = p?.email ?? '';
     final phone = number.replaceAll(RegExp(r'[^0-9+]'), '');
@@ -102,9 +144,27 @@ class _SendReminderState extends State<_SendReminder> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(widget.title ?? 'Remind ${p?.name ?? ''}', style: t.titleLarge),
+              Row(
+                children: [
+                  Expanded(child: Text(widget.title ?? 'Remind ${to.name}', style: t.titleLarge)),
+                  if (_walk) Text('${_at + 1} of ${widget.to.length}', style: t.labelLarge),
+                ],
+              ),
+              if (_walk) ...[
+                const SizedBox(height: 8),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(4),
+                  child: LinearProgressIndicator(value: (_at + 1) / widget.to.length, minHeight: 5),
+                ),
+                const SizedBox(height: 8),
+              ],
               const SizedBox(height: 4),
-              Text('Sent from your own apps. You can change the message first.', style: t.bodySmall),
+              Text(
+                _walk
+                    ? 'Sent from your own apps. Once sent, the next one comes up.'
+                    : 'Sent from your own apps. You can change the message first.',
+                style: t.bodySmall,
+              ),
               const SizedBox(height: 14),
               TextField(
                 controller: _text,
@@ -136,6 +196,23 @@ class _SendReminderState extends State<_SendReminder> {
                 ),
               ),
               _Way(icon: Icons.copy_rounded, label: 'Copy the message', onTap: _copy),
+              if (_walk)
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    TextButton(onPressed: () => Navigator.pop(context), child: const Text('Stop')),
+                    Flexible(
+                      child: TextButton.icon(
+                        onPressed: () => _next(sent: false),
+                        icon: const Icon(Icons.skip_next_rounded),
+                        label: Text(
+                          _at + 1 < widget.to.length ? 'Skip ${to.name}' : 'Skip and finish',
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
             ],
           ),
         ),

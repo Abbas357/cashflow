@@ -295,9 +295,6 @@ String rentAskText(TenancyState t, String unit) {
       'is due on ${Fmt.yearDay(next.dueOn)}. Thank you.';
 }
 
-/// "R-1A2B3C4D": the same on every device, as it comes from the id.
-String receiptNumber(String id) => 'R-${id.replaceAll('-', '').substring(0, 8).toUpperCase()}';
-
 /// The receipt for [p]: the months it paid and what was still owed just
 /// after it.
 MoneyReceipt rentReceipt(
