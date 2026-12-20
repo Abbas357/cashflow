@@ -5,7 +5,7 @@ import 'db_factory_io.dart' if (dart.library.js_interop) 'db_factory_web.dart';
 /// The tables mirror `supabase/migrations` column for column, and a later version only ever adds tables.
 class AppDatabase {
   static const fileName = 'cash_flow.db';
-  static const version = 15;
+  static const version = 16;
 
   static const baseTables = ['accounts', 'account_members', 'entries', 'entry_changes'];
 
@@ -26,6 +26,7 @@ class AppDatabase {
     ...projectTables,
     ...invoiceTables,
     ...groceryTables,
+    ...bookingTables,
   ];
 
   static const shopTables = [
@@ -72,6 +73,8 @@ class AppDatabase {
 
   static const groceryTables = ['grocery_items', 'grocery_months', 'grocery_lines', 'grocery_purchases'];
 
+  static const bookingTables = ['booking_items', 'bookings', 'booking_lines', 'booking_charges', 'booking_payments'];
+
   static Future<Database> open() async {
     final (factory, path) = await openFactory(fileName);
     return openWith(factory, path);
@@ -99,6 +102,7 @@ class AppDatabase {
           await _createProject(db);
           await _createInvoices(db);
           await _createGrocery(db);
+          await _createBookings(db);
         },
         onUpgrade: (db, from, _) async {
           if (from < 2) {
@@ -123,6 +127,7 @@ class AppDatabase {
           if (from < 13) await _createProject(db);
           if (from < 14) await _createInvoices(db);
           if (from < 15) await _createGrocery(db);
+          if (from < 16) await _createBookings(db);
         },
       ),
     );
@@ -639,6 +644,44 @@ class AppDatabase {
     }
     batch.execute('CREATE INDEX idx_grocery_lines_month ON grocery_lines(month_id)');
     batch.execute('CREATE INDEX idx_grocery_purchases_line ON grocery_purchases(line_id)');
+    await batch.commit(noResult: true);
+  }
+
+  static Future<void> _createBookings(Database db) async {
+    const account = 'account_id TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE';
+    const stamps = 'created_at TEXT NOT NULL, updated_at TEXT NOT NULL, deleted_at TEXT';
+    const tables = {
+      'booking_items':
+          "name TEXT NOT NULL, charge TEXT NOT NULL DEFAULT 'day' CHECK (charge IN ('day', 'hour', 'booking')), "
+          'rate REAL NOT NULL DEFAULT 0 CHECK (rate >= 0), quantity INTEGER NOT NULL DEFAULT 1 CHECK (quantity >= 1), '
+          'deposit REAL NOT NULL DEFAULT 0 CHECK (deposit >= 0)',
+      'bookings':
+          'person_id TEXT NOT NULL, starts_at TEXT NOT NULL, ends_at TEXT NOT NULL, timed INTEGER NOT NULL DEFAULT 0, '
+          "place TEXT NOT NULL DEFAULT '', discount REAL NOT NULL DEFAULT 0 CHECK (discount >= 0), "
+          "deposit REAL NOT NULL DEFAULT 0 CHECK (deposit >= 0), note TEXT NOT NULL DEFAULT '', "
+          'out_at TEXT, returned_at TEXT, cancelled_at TEXT, created_by TEXT NOT NULL',
+      'booking_lines':
+          "booking_id TEXT NOT NULL, item_id TEXT NOT NULL, name TEXT NOT NULL DEFAULT '', "
+          'quantity INTEGER NOT NULL CHECK (quantity >= 1), rate REAL NOT NULL CHECK (rate >= 0), '
+          "charge TEXT NOT NULL DEFAULT 'day' CHECK (charge IN ('day', 'hour', 'booking')), sort_order INTEGER NOT NULL DEFAULT 0",
+      'booking_charges':
+          "booking_id TEXT NOT NULL, what TEXT NOT NULL DEFAULT '', amount REAL NOT NULL CHECK (amount >= 0), "
+          "kind TEXT NOT NULL DEFAULT 'extra' CHECK (kind IN ('extra', 'late', 'damage')), sort_order INTEGER NOT NULL DEFAULT 0",
+      'booking_payments':
+          'booking_id TEXT NOT NULL, receipt_id TEXT NOT NULL, amount REAL NOT NULL CHECK (amount > 0), '
+          "kind TEXT NOT NULL DEFAULT 'payment' CHECK (kind IN ('payment', 'deposit', 'deposit_back', 'refund')), "
+          "occurred_at TEXT NOT NULL, method TEXT NOT NULL DEFAULT 'cash', note TEXT NOT NULL DEFAULT '', "
+          'entry_id TEXT, created_by TEXT NOT NULL',
+    };
+    final batch = db.batch();
+    for (final t in bookingTables) {
+      batch.execute('CREATE TABLE $t (id TEXT PRIMARY KEY, $account, ${tables[t]}, $stamps)');
+      batch.execute('CREATE INDEX idx_${t}_account ON $t(account_id)');
+      _outboxTriggers(batch, t);
+    }
+    batch.execute('CREATE INDEX idx_booking_lines_booking ON booking_lines(booking_id)');
+    batch.execute('CREATE INDEX idx_booking_charges_booking ON booking_charges(booking_id)');
+    batch.execute('CREATE INDEX idx_booking_payments_booking ON booking_payments(booking_id)');
     await batch.commit(noResult: true);
   }
 }

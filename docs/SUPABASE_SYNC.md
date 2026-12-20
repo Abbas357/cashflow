@@ -274,6 +274,24 @@ on each device. Members read; owners and editors write; nothing is ever
 hard-deleted. Until 0021 is run, the list stays on the device and waits to
 upload, without an error.
 
+**Bookings and Rentals** (`booking_items`, `bookings`, `booking_lines`,
+`booking_charges`, `booking_payments`, migration 0022). An item is one thing
+hired out: how it is charged (`day`, `hour` or `booking`), the rate, how many
+and the deposit. A booking names a person in `people`, its start and end
+(`timed` 0 keeps whole days, stored as the calendar day at midnight UTC so
+they read the same in every time zone), the place, discount, deposit asked
+and note, and when it went out, came back or was cancelled. Its lines and
+charges take ids made from the booking and their place (`booking_part_id`),
+so a change from two devices updates the same rows; a charge is an extra, a
+late return or damage. A payment is a payment, a deposit, a deposit given
+back or money given back; one receipt can hold a payment and a deposit under
+one `receipt_id`, and `entry_id` is the Cash In (or, for money given back,
+Cash Out) line it also wrote. What is free on a date is worked out on each
+device; two bookings made offline for the last ones both stay and both show
+as overbooked. Members read; owners and editors write; nothing is ever
+hard-deleted. Until 0022 is run, bookings stay on the device and wait to
+upload, without an error.
+
 Two people editing the same entry offline: the last upload wins, and both
 edits stay in the entry's history with their before and after values.
 
@@ -284,7 +302,7 @@ Steps 1, 2 and 6 are done: the project is **cashflow**
 the app points at it. `0009_account_types.sql` (Phase 3) and
 `0010_debt_tracker.sql` (Phase 4), `0011_shop.sql` (Phase 5),
 `0012_savings_goal.sql` (Phase 6), `0013_committee.sql` (Phase 7),
-`0014_bills.sql` (Phase 8), `0015_group_expenses.sql` (Phase 9), `0016_rent.sql` (Phase 10), `0017_fees.sql` (Phase 11), `0018_staff.sql` (Phase 12), `0019_project.sql` (Phase 13), `0020_invoices.sql` (Phase 19) and `0021_grocery.sql` (Phase 20) are still to be run, and the
+`0014_bills.sql` (Phase 8), `0015_group_expenses.sql` (Phase 9), `0016_rent.sql` (Phase 10), `0017_fees.sql` (Phase 11), `0018_staff.sql` (Phase 12), `0019_project.sql` (Phase 13), `0020_invoices.sql` (Phase 19), `0021_grocery.sql` (Phase 20) and `0022_bookings.sql` (Phase 21) are still to be run, and the
 `notify-debts` function is still to be deployed.
 
 1. **Create a Supabase project** at https://supabase.com (free tier is fine).
@@ -296,7 +314,7 @@ the app points at it. `0009_account_types.sql` (Phase 3) and
    `0010_debt_tracker.sql`, `0011_shop.sql`, `0012_savings_goal.sql`,
    `0013_committee.sql`, `0014_bills.sql`, `0015_group_expenses.sql`,
    `0016_rent.sql`, `0017_fees.sql`, `0018_staff.sql`, `0019_project.sql`,
-   `0020_invoices.sql`, `0021_grocery.sql`. Deploy `supabase/functions/notify-changes` and
+   `0020_invoices.sql`, `0021_grocery.sql`, `0022_bookings.sql`. Deploy `supabase/functions/notify-changes` and
    `supabase/functions/notify-debts` (both with JWT verification off: they
    check the caller themselves). Both use the `FIREBASE_SERVICE_ACCOUNT`
    secret; without it they send nothing and nothing fails.

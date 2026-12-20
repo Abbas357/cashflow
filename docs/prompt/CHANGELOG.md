@@ -3,6 +3,74 @@
 One short section per finished phase: what later phases can rely on, and what was left open. It
 records only what still stands; the full story is in `git log`. Phase status is in `Prompt.md`.
 
+## Phase 21: Bookings and Rentals (2026-12-20)
+
+Database version 16: new tables `booking_items`, `bookings`, `booking_lines`, `booking_charges`
+and `booking_payments` (device and cloud, `AppDatabase.bookingTables`). Cloud migration
+`supabase/migrations/0022_bookings.sql`, tried on Postgres 16 with Supabase's auth stubbed: it
+runs after 0001 to 0021, runs twice, gives the same line and charge ids as the app, and its rules
+refuse a booking for another account's person, an end before the start, a line or charge id made
+for another place or kind, a payment of nothing or of an unknown kind, a payment or line on
+another account's booking or thing, and writes by a viewer or a non-member. The Bookings and
+Rentals type (code `bookings`) is `ready`. Nothing is written outside its own tables and
+`people`, except the Cash In and Cash Out lines the user asks for.
+
+- **Dates**: a whole-day booking keeps its calendar days as midnight UTC (`Booking.toRow`), so
+  it reads the same day in every time zone; a booking with times keeps real moments. A span is
+  `[from, to)`: whole days run to the start of the day after the last. `bookingLength` gives
+  days and hours (hours round up, at least one).
+- **Free and overbooked** (`lib/state/bookings.dart`): `heldAt` sweeps the holds of an item (at
+  the same moment one hire ends before the next starts); `BookingBook.free(item, span, except:)`.
+  A booking holds nothing once cancelled, up to its return once back, and through today while it
+  is out past its end. Saving refuses more than is free (`BookingFull`, with how many are free);
+  lowering a thing's count below what is booked is refused too. Bookings that came in by sync
+  over the count all show "Overbooked by N", every booking sharing that time, not only the two.
+- **Money**: `BookingSums` (things, charges, discount, total) in whole cents; `lateCharge` at the
+  booking's rate (a price per booking adds nothing). `BookingState`: paid is payments less money
+  given back plus a deposit kept; the deposit held is apart and is income only when kept, on the
+  day the booking closes; a cancelled booking's value is what was kept. One receipt can hold a
+  payment and a deposit (`BookingReceipt`); only the payment is written as Cash In. Cancelling
+  gives the rest back and writes a Cash Out line in the cash book the payments went into, as far
+  as they went in. Payments on a cancelled booking cannot be taken back.
+- **Repository and controller**: `BookingRepository` (`saveItem`, `deleteItem`, `save`,
+  `handOver`, `returned`, `cancel`, `receive`, `deleteReceipt`, `partId`) and
+  `BookingController`. Editing a booking keeps each line's own charge and name.
+- **Papers**: `BookingPaper` in `lib/state/booking_paper.dart` (kept apart so the PDF door does
+  not pull the bookings logic into the first download), `BookingPdf` (slip, and the final bill
+  once returned), `bookingReceipt` for `MoneyReceipt`.
+- **Reminders** (`bookingsDue`): the day before a booking starts, on the day things are due back
+  and every day after while not back, and while money is owed after the return. Keys
+  `bookings:start:<id>`, `bookings:back:<id>`, `bookings:owed:<id>`.
+- **Screens** (`lib/ui/bookings/`): `BookingsHome` (phone: today, overbooked notices, going out,
+  coming back, to collect, out now, coming up, the calendar one tap away; from 900 px the
+  calendar, today and notices on the left and the chosen day's bookings and booking on the right;
+  Receive payment and New booking with Ctrl+I and Ctrl+N), `BookingFormPage`, the receive form
+  and receipt sheet, the return and cancel forms, `BookingItemsPage`, `BookingPane`.
+  `BookingCalendar`, `BookingTile` and `BookingStatusPill` are in `booking_widgets.dart`.
+  `DuesBar` takes an optional `lastColor` for its fourth total.
+- **Reports** (`booking_reports.dart`): Bookings (month by month for a year, from the first
+  month with a booking or money), Use (each thing for a month or a year: bookings, days booked,
+  use and what its lines earned), Dues (by customer and by booking), Deposits (held now, and
+  given back or kept in a period).
+- Tests: `test/bookings_test.dart` (54,000 less 20,000 leaves 34,000; 50 free of 200 and a
+  refusal offering 50; two offline bookings both overbooked by 50; a day late adds 2,000 and the
+  late chairs stay held; a 10,000 deposit with 1,500 damage gives 8,500 back and only 1,500 is
+  income; a cancellation keeping 5,000; the slip and final bill; on the device: payments with a
+  Cash In line, a return, a cancellation with its Cash Out line, the refusals; reminders; upgrade
+  from version 15 and old backups; sync waiting for 0022 and a booking from another device).
+  `test/screenshots_test.dart` renders Bookings (`bookings_*`) and its reports. The older upgrade
+  tests drop the booking tables too.
+- `main.dart.js`: 4,438,280 bytes before (1,296,663 with `gzip -c`), 4,447,707 after
+  (1,298,772): 9,427 bytes more: the tables' SQL, the type, its four menu entries, its due
+  source, the Help topic and the privacy lines. No bookings screen or report is in it.
+- Open: tried in a release web build in headless Chromium (a Bookings account made, a thing
+  added, two bookings on one day, a payment with Ctrl+I and its receipt, the Bookings report by
+  its address), not on a phone; printing, the PDF share sheet and WhatsApp are not tried.
+  Migration 0022 is not run in Supabase: until then bookings wait on the device. A deposit is
+  never written in a cash book, so a deposit kept counts as income in the reports without a
+  Cash In line. The privacy policy now lists a Bookings account's things, customers and
+  bookings; the Play data safety form needs no new data type, but check it.
+
 ## Phase 20: Grocery and Ration (2026-12-20)
 
 Database version 15: new tables `grocery_items`, `grocery_months`, `grocery_lines` and

@@ -102,6 +102,13 @@ enum AccountType {
     AccountSection.personal,
     Color(0xFFB91C1C),
     ready: true,
+  ),
+  bookings(
+    'Bookings and Rentals',
+    'Short hires by date: a hall, tents, a car',
+    AccountSection.business,
+    Color(0xFF0E7490),
+    ready: true,
   );
 
   final String label;

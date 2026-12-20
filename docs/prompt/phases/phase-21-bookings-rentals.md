@@ -89,18 +89,18 @@ back, refund, and the cash book line if any). People come from `people`.
 
 ### Acceptance criteria
 
-- [ ] A hall at 50,000 per booking and 100 chairs at 20 a day for 2 days total 54,000; an
+- [x] A hall at 50,000 per booking and 100 chairs at 20 a day for 2 days total 54,000; an
       advance of 20,000 leaves 34,000 to collect.
-- [ ] With 200 chairs, 150 booked for the 5th and 6th, a booking of 100 for the 6th is refused
+- [x] With 200 chairs, 150 booked for the 5th and 6th, a booking of 100 for the 6th is refused
       and 50 are offered.
-- [ ] Two bookings made offline on two devices for the same last 50 chairs both stay after the
+- [x] Two bookings made offline on two devices for the same last 50 chairs both stay after the
       sync and both show as overbooked by 50.
-- [ ] The chairs returned a day late add 2,000.
-- [ ] A deposit of 10,000 with 1,500 for damage gives 8,500 back, and the 10,000 was never
+- [x] The chairs returned a day late add 2,000.
+- [x] A deposit of 10,000 with 1,500 for damage gives 8,500 back, and the 10,000 was never
       counted as income.
-- [ ] A booking cancelled with 5,000 kept shows 5,000 as income and frees its dates.
-- [ ] The booking slip shows the dates, things, total, paid and balance.
-- [ ] I am reminded the day before a booking and when something is not back on its day.
-- [ ] Tests cover the totals for each way of charging, what is free on a date, late charges,
+- [x] A booking cancelled with 5,000 kept shows 5,000 as income and frees its dates.
+- [x] The booking slip shows the dates, things, total, paid and balance.
+- [x] I am reminded the day before a booking and when something is not back on its day.
+- [x] Tests cover the totals for each way of charging, what is free on a date, late charges,
       the deposit and a cancellation, and the database upgrade.
-- [ ] Existing accounts and the Expense Tracker are unchanged (rule 1).
+- [x] Existing accounts and the Expense Tracker are unchanged (rule 1).

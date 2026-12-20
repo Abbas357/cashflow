@@ -11,6 +11,8 @@ import 'package:cash_flow/data/repositories/committee_repository.dart';
 import 'package:cash_flow/data/repositories/fee_repository.dart';
 import 'package:cash_flow/data/repositories/group_repository.dart';
 import 'package:cash_flow/data/repositories/ledger_repository.dart';
+import 'package:cash_flow/data/repositories/booking_repository.dart';
+import 'package:cash_flow/state/bookings.dart' show LineDraft;
 import 'package:cash_flow/data/repositories/grocery_repository.dart';
 import 'package:cash_flow/data/repositories/invoice_repository.dart';
 import 'package:cash_flow/data/repositories/project_repository.dart';
@@ -48,6 +50,8 @@ import 'package:cash_flow/ui/group/expense_form.dart';
 import 'package:cash_flow/ui/group/group_views.dart';
 import 'package:cash_flow/ui/group/people_form.dart';
 import 'package:cash_flow/ui/group/settle_form.dart';
+import 'package:cash_flow/ui/bookings/booking_form.dart' show BookingFormPage;
+import 'package:cash_flow/ui/bookings/booking_widgets.dart' show BookingCalendar;
 import 'package:cash_flow/ui/grocery/grocery_forms.dart' show AddToMonthPage, BuyFormPage;
 import 'package:cash_flow/ui/grocery/shopping_page.dart' show ShoppingPage;
 import 'package:cash_flow/ui/help/help_page.dart';
@@ -167,6 +171,7 @@ Future<(SettingsController, LedgerController)> _seed({
   bool project = false,
   bool invoices = false,
   bool grocery = false,
+  bool bookings = false,
 }) async {
   SharedPreferences.setMockInitialValues({
     'theme_mode': dark ? 'dark' : 'light',
@@ -974,6 +979,112 @@ Future<(SettingsController, LedgerController)> _seed({
       on: today,
       shop: 'Corner shop',
     );
+  }
+
+  if (bookings) {
+    open = await repo.createAccount('Raza Tent Service', type: AccountType.bookings);
+    final br = BookingRepository(repo);
+    final hall = await br.saveItem(accountId: open.id, name: 'Marquee hall', by: ChargeBy.booking, rate: 40000, quantity: 1, deposit: 10000);
+    final chairs = await br.saveItem(accountId: open.id, name: 'Chairs', by: ChargeBy.day, rate: 20, quantity: 200);
+    final tents = await br.saveItem(accountId: open.id, name: 'Tents', by: ChargeBy.day, rate: 3000, quantity: 6);
+    final gen = await br.saveItem(accountId: open.id, name: 'Generator', by: ChargeBy.hour, rate: 1500, quantity: 2, deposit: 5000);
+    final car = await br.saveItem(accountId: open.id, name: 'Car with driver', by: ChargeBy.day, rate: 8000, quantity: 1, deposit: 10000);
+    LineDraft line(BookingItem i, int q) => (itemId: i.id, name: i.name, quantity: q, rate: i.rate, by: i.charge);
+    DateTime on(int days, [int h = 0]) => today.add(Duration(days: days, hours: h));
+
+    final ali = await br.save(
+      accountId: open.id,
+      newPerson: (name: 'Ali Raza', phone: '0300 1234567', email: ''),
+      starts: on(1),
+      ends: on(2),
+      place: 'Model Town, Lahore',
+      lines: [line(hall, 1), line(chairs, 150), line(tents, 2)],
+      discount: 4000,
+      deposit: 10000,
+      note: 'Wedding. Set up by 4 pm.',
+    );
+    await br.receive(booking: ali, customer: 'Ali Raza', payment: 20000, deposit: 10000, at: on(-10, 12), method: PayMethod.bank);
+
+    final sara = await br.save(
+      accountId: open.id,
+      newPerson: (name: 'Sara Ahmed', phone: '0321 7654321', email: ''),
+      starts: on(-3),
+      ends: on(-1),
+      place: 'Murree trip',
+      lines: [line(car, 1)],
+      deposit: 10000,
+    );
+    await br.receive(booking: sara, customer: 'Sara Ahmed', payment: 24000, deposit: 10000, at: on(-4, 11));
+    await br.handOver(sara, on(-3, 9));
+
+    final hamid = await br.save(
+      accountId: open.id,
+      newPerson: (name: 'Hamid Traders', phone: '042 3578 9900', email: ''),
+      starts: on(0, 18),
+      ends: on(0, 23),
+      timed: true,
+      place: 'Hamid shop, Anarkali',
+      lines: [line(gen, 1)],
+      deposit: 5000,
+    );
+    await br.receive(booking: hamid, customer: 'Hamid Traders', payment: 2000, at: on(-1, 16));
+
+    final bilal = await br.save(
+      accountId: open.id,
+      newPerson: (name: 'Bilal Khan', phone: '0333 4445556', email: ''),
+      starts: on(-12),
+      ends: on(-10),
+      place: 'Johar Town',
+      lines: [line(chairs, 50), line(tents, 1)],
+    );
+    await br.receive(booking: bilal, customer: 'Bilal Khan', payment: 8000, at: on(-13, 10));
+    await br.handOver(bilal, on(-12, 8));
+    await br.returned(bilal, at: on(-10, 20));
+
+    final fatima = await br.save(
+      accountId: open.id,
+      newPerson: (name: 'Fatima Noor', phone: '0345 1112223', email: ''),
+      starts: on(-40),
+      ends: on(-40),
+      place: 'DHA Phase 5',
+      lines: [line(hall, 1), line(chairs, 200)],
+      deposit: 10000,
+    );
+    await br.receive(booking: fatima, customer: 'Fatima Noor', payment: 44000, deposit: 10000, at: on(-50, 12), method: PayMethod.bank);
+    await br.handOver(fatima, on(-40, 9));
+    await br.returned(fatima, at: on(-39, 10), damage: 1500, damageNote: 'Three chairs broken', depositBack: 8500);
+
+    final usman = await br.save(
+      accountId: open.id,
+      newPerson: (name: 'Usman Ghani', phone: '0301 9998887', email: ''),
+      starts: on(-25),
+      ends: on(-25),
+      lines: [line(hall, 1)],
+    );
+    await br.receive(booking: usman, customer: 'Usman Ghani', payment: 15000, at: on(-35, 15));
+    await br.cancel(usman, at: on(-30, 11), keep: 5000);
+
+    final nadia = await br.save(
+      accountId: open.id,
+      newPerson: (name: 'Nadia Hussain', phone: '0312 5556667', email: ''),
+      starts: on(6),
+      ends: on(6),
+      place: 'Gulberg',
+      lines: [line(chairs, 100), line(tents, 1)],
+      extras: [('Transport', 2500)],
+    );
+    await br.receive(booking: nadia, customer: 'Nadia Hussain', payment: 5000, at: on(-2, 13));
+    final kamran = await br.save(
+      accountId: open.id,
+      newPerson: (name: 'Kamran Ali', phone: '0322 8889990', email: ''),
+      starts: on(9),
+      ends: on(10),
+      place: 'Iqbal Town',
+      lines: [line(chairs, 150)],
+    );
+    // As if a second phone had booked these days offline: its booking arrives by sync, past the check.
+    String day(DateTime d) => DateTime.utc(d.year, d.month, d.day).toIso8601String();
+    await repo.db.update('bookings', {'starts_at': day(on(6)), 'ends_at': day(on(7))}, where: 'id = ?', whereArgs: [kamran.id]);
   }
 
   final ledger = LedgerController(repo, settings);
@@ -2353,6 +2464,96 @@ void main() {
     }
   }
 
+  // Phase 21: Bookings and Rentals.
+  for (final dark in [false, true]) {
+    for (final entry in sizes.entries) {
+      final tag = '${entry.key}_${dark ? 'dark' : 'light'}';
+      final phone = entry.key == 'phone';
+      testWidgets('bookings $tag', (tester) async {
+        await _loadFonts();
+        debugDisableShadows = false;
+        tester.view.physicalSize = entry.value;
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        final (s, l) = (await tester.runAsync(() => _seed(dark: dark, bookings: true)))!;
+        await tester.pumpWidget(_app(s, l));
+        await _shot(tester, 'bookings_${tag}_home');
+        if (phone) {
+          await tester.drag(find.byType(Scrollable).first, const Offset(0, -700));
+          await _shot(tester, 'bookings_${tag}_list');
+          await tester.drag(find.byType(Scrollable).first, const Offset(0, 3000));
+          await tester.pumpAndSettle();
+          await tester.tap(find.byTooltip('Calendar'));
+          await tester.pumpAndSettle();
+          await _shot(tester, 'bookings_${tag}_calendar');
+          await tester.pageBack();
+          await tester.pumpAndSettle();
+        }
+
+        final now = DateTime.now();
+        // On a desktop a booking is opened from its day in the calendar.
+        Future<void> open(String name, DateTime day, String shot) async {
+          if (phone) {
+            await tester.scrollUntilVisible(find.text(name), 200, scrollable: find.byType(Scrollable).first);
+            // Clear of the buttons along the bottom.
+            await tester.runAsync(() => Scrollable.ensureVisible(tester.element(find.text(name).first), alignment: 0.3));
+            await tester.pumpAndSettle();
+            await tester.tap(find.text(name).first);
+          } else {
+            await tester.tap(find.descendant(of: find.byType(BookingCalendar), matching: find.text('${day.day}')).first);
+          }
+          await tester.pumpAndSettle();
+          await _shot(tester, 'bookings_${tag}_$shot');
+          if (phone) {
+            await tester.pageBack();
+            await tester.pumpAndSettle();
+          }
+        }
+
+        await open('Ali Raza', DateTime(now.year, now.month, now.day + 1), 'booking');
+        await open('Sara Ahmed', DateTime(now.year, now.month, now.day - 1), 'late');
+        final clash = find.textContaining('Overbooked by 50: Chairs for Nadia');
+        if (phone) await tester.scrollUntilVisible(clash, -200, scrollable: find.byType(Scrollable).first);
+        await tester.tap(clash.first);
+        await tester.pumpAndSettle();
+        await _shot(tester, 'bookings_${tag}_overbooked');
+        if (phone) {
+          await tester.pageBack();
+          await tester.pumpAndSettle();
+        }
+
+        await tester.tap(find.widgetWithText(DebtButton, 'New booking').last);
+        await tester.pumpAndSettle();
+        await tester.enterText(find.byType(TextField).first, 'Zainab Bibi');
+        await tester.pumpAndSettle();
+        await _shot(tester, 'bookings_${tag}_form');
+        Navigator.of(tester.element(find.byType(BookingFormPage))).pop();
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.widgetWithText(DebtButton, 'Receive payment').last);
+        await tester.pumpAndSettle();
+        await _shot(tester, 'bookings_${tag}_receive');
+        Navigator.of(tester.element(find.text('Paid by').last)).pop();
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.byTooltip('More'));
+        await tester.pumpAndSettle();
+        await _shot(tester, 'bookings_${tag}_menu');
+        await tester.tap(find.text('Things you hire out'));
+        await tester.pumpAndSettle();
+        await _shot(tester, 'bookings_${tag}_items');
+        await tester.pageBack();
+        await tester.pumpAndSettle();
+
+        await tester.runAsync(() async {
+          await l.selectAccount(await l.createAccount('Car hire', type: AccountType.bookings));
+        });
+        await _shot(tester, 'bookings_${tag}_empty');
+        debugDisableShadows = true;
+      }, skip: _out.isEmpty);
+    }
+  }
+
   // Phases 17 and 18: every report of a type, through its address, and its PDF beside it.
   final typeReports = <String, (Future<(SettingsController, LedgerController)> Function(bool dark), List<String>)>{
     'debt': ((dark) => _seed(dark: dark, debts: true), ['debt-balances', 'debt-due-dates']),
@@ -2367,6 +2568,7 @@ void main() {
     'project': ((dark) => _seed(dark: dark, project: true), ['project-budget', 'project-profit']),
     'invoices': ((dark) => _seed(dark: dark, invoices: true), ['invoices-sales', 'invoices-outstanding', 'invoices-by-customer', 'invoices-tax']),
     'grocery': ((dark) => _seed(dark: dark, grocery: true), ['grocery-this-month', 'grocery-prices', 'grocery-by-month']),
+    'bookings': ((dark) => _seed(dark: dark, bookings: true), ['bookings-by-month', 'bookings-use', 'bookings-dues', 'bookings-deposits']),
   };
   for (final dark in [false, true]) {
     for (final entry in sizes.entries) {

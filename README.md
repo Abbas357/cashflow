@@ -67,7 +67,7 @@ Run these from this folder, in any terminal.
 * **Accounts**: switch, search, add, rename, reorder and delete. Adding one
   starts from a grid of account types under Personal and Business, each with
   its own icon. Expense Tracker (the cash book), Debt Tracker, Shop,
-  Savings Goal, Committee, Bills and Subscriptions, Group Expenses, Rent and Tenants, Fee Collection, Staff and Salary, Project, Invoices and Grocery and Ration are all ready. An account made by a
+  Savings Goal, Committee, Bills and Subscriptions, Group Expenses, Rent and Tenants, Fee Collection, Staff and Salary, Project, Invoices, Grocery and Ration and Bookings and Rentals are all ready. An account made by a
   newer version of the app opens to a notice asking for an update, and its
   data is left as it is.
 * **Debt Tracker**: money given and taken, person by person. Give, Take and
@@ -229,6 +229,24 @@ Run these from this folder, in any terminal.
   the trip when asked. Each item keeps its price history: the latest price,
   the change since last month and three months ago, the cheapest shop. The
   list can be sent as text. Earlier months are kept and can be looked at.
+* **Bookings and Rentals**: what you hire out by date, such as a hall,
+  tents, chairs, a generator or a car. Each thing is charged per day, per
+  hour or a fixed price per booking, with how many you have and a security
+  deposit. A booking has the customer, whole days or times, the place, the
+  things with their quantity and rate, extra charges and a discount; it is
+  never more than is free on those dates (the form says how many are free),
+  and two phones booking the last ones offline both keep theirs, marked
+  Overbooked. Receive payment takes an advance, more later or the balance,
+  and a deposit kept apart from income, with a receipt each time and an
+  optional Cash In line for the payment. Hand over, Returned (late days
+  charged at the booking's rate, damage, the deposit given back less what is
+  kept) and Cancel (the advance given back or kept in part, what is given
+  back taken out of the cash book it went into). The main screen shows
+  today (going out, coming back, to collect), what is coming and a month
+  calendar; from 900 px the calendar is on the left and the day and booking
+  on the right. A booking slip and a final bill as PDF, printed or sent, and
+  reminders the day before, on the day things are due back and while money
+  is owed after the return.
 * **Transfers** between cash book accounts as a linked pair, from where money
   moves: Transfer money in a cash book's More menu, in a cash book's Options
   in Accounts, and on a shop's Sales tab. Other account types have none.
@@ -244,7 +262,9 @@ Run these from this folder, in any terminal.
   Fee Collection (Collection, Unpaid, By group), Staff and Salary (Payroll,
   Advances), Project (Budget, Profit) and Invoices (Sales, Outstanding by
   age, By customer, Tax). Grocery and Ration has This month (by category,
-  and what was not on the list), Price changes and By month. Each is a title, the period where
+  and what was not on the list), Price changes and By month. Bookings and
+  Rentals has Bookings (month by month), Use (each thing's days booked and
+  what it earned), Dues and Deposits. Each is a title, the period where
   one makes sense, a row of totals and a table or chart (a list on a phone),
   with Save as PDF and Print, and the same figures as the account's own
   screen. Where the type already shows a thing, the report links to it: a
@@ -459,7 +479,7 @@ flutter test test/screenshots_test.dart --dart-define=SHOTS=build/shots
 
 renders the main screen, Notes, the logo, account types, the Debt Tracker
 (`debts_*`), the Shop (`shop_*`), the Savings Goal (`savings_*`), the Committee (`committee_*`), Bills and
-Subscriptions (`bills_*`), Group Expenses (`group_*`), Rent and Tenants (`rent_*`), Fee Collection (`fees_*`), Staff and Salary (`staff_*`), Project (`project_*`), Invoices (`invoices_*`), Grocery and Ration (`grocery_*`) and the welcome popup (phone and desktop, light and dark) and
+Subscriptions (`bills_*`), Group Expenses (`group_*`), Rent and Tenants (`rent_*`), Fee Collection (`fees_*`), Staff and Salary (`staff_*`), Project (`project_*`), Invoices (`invoices_*`), Grocery and Ration (`grocery_*`), Bookings and Rentals (`bookings_*`) and the welcome popup (phone and desktop, light and dark) and
 Insights to PNG. Pass `--dart-define=FONTS=<flutter>/bin/cache/artifacts/material_fonts`
 on Linux.
 

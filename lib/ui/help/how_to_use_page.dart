@@ -130,7 +130,7 @@ const _topics = [
     'Reports in the menu has Balances, who owes whom and how to settle, and Spending, who paid and what the money went on.',
   ], {AccountType.group}),
   HelpTopic(Icons.home_work_outlined, 'Rent and Tenants', [
-    'Add account, then Rent and Tenants, keeps the houses, flats and shops you rent out and the rent from each, month by month.',
+    'Add account, then Rent and Tenants, keeps the houses, flats and shops you rent out and the rent from each, month by month. For a hall, tents or a car hired out for a few days, use Bookings and Rentals.',
     'Add tenant takes the unit (one you have, or a new one), the tenant\'s name and phone, the monthly rent, the day it is due, the day they moved in and any advance or security held.',
     'The first month is owed in full. When the tenant moves in after the due day, that month is due on the day they move in.',
     'The list shows this month for each unit: Paid, Part paid, Not paid or Overdue by 5 days, and an Empty unit. The bottom shows what is expected this month, collected, outstanding and the arrears from earlier months.',
@@ -209,6 +209,19 @@ const _topics = [
     'Send the list in the three dot menu sends what is still to buy through WhatsApp or a text message.',
     'Reports in the menu has This month, planned and bought by category, Price changes, and By month, the budget and spending of each month of a year.',
   ], {AccountType.grocery}),
+  HelpTopic(Icons.event_available_outlined, 'Bookings and Rentals', [
+    'Add account, then Bookings and Rentals, keeps what you hire out by date, such as a hall, tents, chairs, a generator or a car, and who has it when. A tenant who stays and pays every month belongs in Rent and Tenants instead.',
+    'Things you hire out, in the three dot menu, takes each thing: its name, how it is charged (per day, per hour or a fixed price per booking), the rate, how many you have and a security deposit if you take one.',
+    'New booking takes the customer, the dates (with times when it is by the hour), the place, the things and how many of each, extra charges such as transport, and a discount. The rate on a booking can be changed for that booking only.',
+    'You can never book more than is free on those dates: the form says how many are free and offers to book those. If two phones book the last ones while offline, both bookings stay and both are marked Overbooked until one is changed or cancelled.',
+    'Receive payment takes an advance, more later, or the balance, and a security deposit apart from it. Each gets a receipt to print, open as a PDF or send. Tick Also record in a cash book to write the payment, not the deposit, as Cash In.',
+    'Hand over marks the things as out. Returned asks when they came back: a late return is charged at the booking\'s rate, damage or missing things can be charged, and the deposit is given back less what is still owed. A deposit is never counted as income unless it is kept.',
+    'Cancel booking frees the dates. Give the advance back, or keep all or part of it; what is kept counts as income.',
+    'The main screen shows today: what goes out, what comes back and what is still to collect, then the bookings coming up. The calendar shows booked days and red days where something is overbooked. On a wide screen the calendar is on the left and the chosen day and booking on the right.',
+    'Every booking has a booking slip, and once returned a final bill, to print, open as a PDF or send. Send a reminder writes the customer a message with what is owed.',
+    'You are reminded the day before a booking starts, on the day things are due back and while they are not, and while a balance is unpaid after the return.',
+    'Reports in the menu has Bookings, month by month, Use, how much each thing was booked, Dues, the customers who owe and since when, and Deposits, held now and given back or kept.',
+  ], {AccountType.bookings}),
   HelpTopic(Icons.alarm_outlined, 'Reminders', [
     'With a due date you are reminded the day before, three times on the day, and while it is overdue.',
     'A savings goal can remind you to save every week or every month, on the day you choose.',

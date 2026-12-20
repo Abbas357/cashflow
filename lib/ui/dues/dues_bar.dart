@@ -21,6 +21,9 @@ class DuesBar extends StatelessWidget {
   final Widget? instead;
   final Widget? footer;
 
+  /// The last total's colour when it is not money owed.
+  final Color? lastColor;
+
   const DuesBar({
     super.key,
     required this.canEdit,
@@ -33,6 +36,7 @@ class DuesBar extends StatelessWidget {
     this.labels = ('Expected', 'Collected', 'Outstanding', 'Arrears'),
     this.instead,
     this.footer,
+    this.lastColor,
   });
 
   Widget _button(DuesAction a) => Expanded(
@@ -96,7 +100,7 @@ class DuesBar extends StatelessWidget {
                             VerticalDivider(width: 1, color: c.hairline),
                             _Total(labels.$3, Fmt.money(outstanding), outstanding >= 0.005 ? warnColor(context) : scheme.onSurface),
                             VerticalDivider(width: 1, color: c.hairline),
-                            _Total(labels.$4, Fmt.money(arrears), arrears >= 0.005 ? c.outText : scheme.onSurface),
+                            _Total(labels.$4, Fmt.money(arrears), lastColor ?? (arrears >= 0.005 ? c.outText : scheme.onSurface)),
                           ],
                         ),
                       ),

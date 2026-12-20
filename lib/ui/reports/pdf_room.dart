@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:printing/printing.dart';
 
+export '../../services/booking_pdf.dart';
 export '../../services/invoice_pdf.dart';
 export '../../services/pdf_report.dart';
 export '../../services/project_pdf.dart';

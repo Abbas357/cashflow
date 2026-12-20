@@ -49,8 +49,9 @@ const privacySections = <PolicySection>[
       "A Project account's client with the phone number you enter for them, the price agreed and every change to it with its reason, the start, end and finish days, the budget under each heading, each cost and each payment from the client, until you sign in.",
       "An Invoices account's business details, its customers with the phone number and email you enter for them, the saved items, every estimate and invoice with its lines, discount, tax, dates and note, and each payment received, until you sign in.",
       "A Grocery and Ration account's household items with their units, usual quantities and the prices you type, each month's list and budget, and each purchase with its quantity, price, day and the shop you name, until you sign in.",
+      "A Bookings and Rentals account's things you hire out with their rates, how many you have and the deposit, its customers with the phone number you enter for them, every booking with its dates, place, things, charges, discount and note, and each payment, deposit and refund, until you sign in.",
       'Receipt photos you attach, bill photos on a group expense or a project cost, and product photos you add to a Shop. They are not uploaded, even when you are signed in.',
-      'Your address and phone number, which are printed on the reports, rent receipts, fee receipts, salary slips, project statements and payment receipts you create, and a Shop\'s address and phone, printed on its receipts.',
+      'Your address and phone number, which are printed on the reports, rent receipts, fee receipts, salary slips, project statements, booking slips and payment receipts you create, and a Shop\'s address and phone, printed on its receipts.',
       'Your name, which is also printed on reports. If you sign in, it is stored with the changes you make, as described below.',
       'Your settings, such as currency and theme.',
     ],
@@ -90,6 +91,7 @@ const privacySections = <PolicySection>[
       "A Project account's client (their name, and the phone number if you enter it), the price agreed and each change to it with its reason, the start, end and finish days, the budget under each heading, and each cost and payment from the client. A photo of a bill on a cost stays on your device.",
       "An Invoices account's business details (name, address, phone, tax number and footer), its customers (their name, and the phone number and email if you enter them), the saved items with their prices, every estimate and invoice with its number, lines, discount, tax, dates and note, and each payment received with how it was paid.",
       "A Grocery and Ration account's household items (name, unit, usual quantity, category and price), each month's list and budget, and each purchase with its quantity, price, day and the shop if you name one. It keeps no other people.",
+      "A Bookings and Rentals account's things hired out (name, how each is charged, rate, how many and deposit), its customers (their name, and the phone number if you enter it), every booking with its dates and times, place, things, extra charges, late or damage charges, discount and note, when it went out, came back or was cancelled, and each payment, deposit and refund with how it was paid.",
     ],
   ),
   PolicySection(
