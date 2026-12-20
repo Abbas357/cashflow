@@ -125,11 +125,18 @@ this, following the types already built (Rent and Tenants is the closest model):
   `ready: false` until the last step, and its icon `assets/icons/types/<code>.svg` in the style
   of the others. A type is added by its own phase; a later phase's type is not listed before
   (the "Soon" tiles of rule 7 were for the first eleven).
+- **Names from its code**: its tables, its folder `lib/ui/<code>/`, its report addresses
+  (`/report/<code>-<name>`) and its reminder keys (`<code>:`) all start with the type's code,
+  so no two types can clash. Labels may repeat between types (two types have a Sales report):
+  the menu and its search only ever show the open type's pages.
 - **Tables**: new tables only, the local database version up by one, one numbered migration,
-  and sync, as rules 1 to 4 say.
+  and sync, as rules 1 to 4 say. The version and the migration number are the next free ones
+  when the phase is built, so two such phases are never built at the same time.
+- **Built once**: how a payment was made is Shop's `PayMethod`, units are Shop's `ShopUnit`,
+  and the tick that also writes a cash book line is the one Bills and Staff have (rule 5).
 - **Its book**: the money logic in `lib/state/`, apart from the screens, with the phase's tests
   written against it.
-- **Its screen**: under `lib/ui/<code>/`, loaded as its own part (`lib/ui/parts.dart`,
+- **Its screen**: loaded as its own part (`lib/ui/parts.dart`,
   `AccountScreen`), so the first download does not grow by it.
 - **Its reports**: in the same phase, under Reports in the menu, built from `ReportView`,
   `ReportDoc` and `PdfReport.doc`, each at `/report/<name>` (Phases 17 and 18).

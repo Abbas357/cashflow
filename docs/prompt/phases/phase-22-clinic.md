@@ -8,6 +8,17 @@ such phase does. Decisions 15, 16 and 19 in `decisions.md` apply: this type keep
 medical records. Reuses people, Send a reminder (Phase 4), the PDF receipt (Phase 10), costs
 as in Rent (Phase 10) and the report shape (Phase 17); see `CHANGELOG.md`.
 
+The type's code is `clinic`. In the grid: "Patients by day, fees collected and each doctor's
+share".
+
+### What it is not
+
+- Not Fee Collection: that is the same members paying every month. Here each visit is charged
+  on its day.
+- Not Staff and Salary: a doctor paid a share per patient is here; anyone on a monthly salary
+  is in a Staff and Salary account, and here that pay is only one line among the costs.
+- Not a Shop: no medicines are sold and no stock is kept. A pharmacy is a Shop account.
+
 ### 22.1 Setting one up
 
 - The clinic, for the top of a receipt: name, address, phone.
@@ -23,7 +34,9 @@ as in Rent (Phase 10) and the report shape (Phase 17); see `CHANGELOG.md`.
 - The doctor, the services (fees filled in, can be changed for this visit), and a discount or
   a free visit with its reason.
 - Paid now, in part, or owed.
-- A token number: it runs from 1 each day for each doctor.
+- A token number: it runs from 1 each day for each doctor. It is worked out from the order of
+  that day's visits and never stored, so two devices taking visits offline do not end with two
+  of the same token after a sync.
 - When the patient was last seen within the follow up days (a setting), the follow up fee is
   offered in place of the consultation fee.
 - There is no field for a diagnosis, a prescription or a test result (decision 19).
@@ -51,7 +64,7 @@ as in Rent (Phase 10) and the report shape (Phase 17); see `CHANGELOG.md`.
 
 ### 22.5 Closing the day
 
-- Collected today by how it was paid (cash, other), less the costs paid from the cash, gives
+- Collected today by how it was paid (Shop's `PayMethod`), less the costs paid from the cash, gives
   the cash that should be in the drawer.
 
 ### 22.6 Coming back
@@ -70,7 +83,7 @@ as in Rent (Phase 10) and the report shape (Phase 17); see `CHANGELOG.md`.
 
 ### Key tables
 
-All new: `clinic_details`, `clinic_doctors` (name, share kind, share value), `clinic_services`
+All new, named from the code: `clinic_details`, `clinic_doctors` (name, share kind, share value), `clinic_services`
 (name, fee, share applies), `clinic_visits` (person, doctor, date, token, discount, reason,
 seen, next visit), `clinic_visit_lines` (service, fee), `clinic_payments` (visit, amount, date,
 method, the cash book line if any), `clinic_costs` (what, amount, date, from the cash),

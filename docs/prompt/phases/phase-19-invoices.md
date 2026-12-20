@@ -8,6 +8,17 @@ such phase does. Decisions 15, 16 and 17 in `decisions.md` apply. Reuses people,
 Send a reminder (Phase 4), the PDF receipt (Phase 10) and the report shape (Phase 17); see
 `CHANGELOG.md`.
 
+The type's code is `invoices`. In the grid: "Bills for work or goods, with payments and who is
+late".
+
+### What it is not
+
+- Not a Shop: no stock, no barcodes, no till. Selling over a counter stays in Shop, whose
+  customers on credit it already keeps.
+- Not Fee Collection: a fee that repeats every month belongs there. An invoice is made once.
+- Not a Project: a project is one job with its costs. Invoices bill many customers and keep no
+  costs.
+
 ### 19.1 Setting one up
 
 - The business, for the top of every invoice: name, address, phone, an optional tax number, and
@@ -28,11 +39,14 @@ Send a reminder (Phase 4), the PDF receipt (Phase 10) and the report shape (Phas
 - An issued invoice can be changed while nothing has been paid on it. It can be cancelled: it
   keeps its number, leaves every total, and its number is never used again.
 - Its state: Estimate, Unpaid, Part paid, Paid, Overdue by N days, Cancelled.
+- Two devices that each issue an invoice while offline can give the same number. After the
+  sync the later one is marked "Same number as another invoice", with one tap to give it the
+  next number. Nothing is renumbered without that tap.
 
 ### 19.3 Receiving money
 
 - **Receive payment** on an invoice: the amount (filled in with the balance), the date, how it
-  was paid (cash, bank, other) and a note. A part payment leaves the rest outstanding.
+  was paid (Shop's `PayMethod`) and a note. A part payment leaves the rest outstanding.
 - Receive payment from a customer with several unpaid invoices pays the oldest first.
 - A payment is never more than what the customer owes.
 - A receipt as PDF for each payment, to print or send.
@@ -72,7 +86,7 @@ Send a reminder (Phase 4), the PDF receipt (Phase 10) and the report shape (Phas
 
 ### Key tables
 
-All new: `invoice_settings` (the business, prefix, next number, defaults), `invoice_items`
+All new, named from the code: `invoice_settings` (the business, prefix, next number, defaults), `invoice_items`
 (name, unit price), `invoices` (person, number, date, due date, discount, tax percent, note,
 issued, cancelled), `invoice_lines` (what, quantity, unit price), `invoice_payments` (invoice,
 amount, date, method, note, the cash book line if any). People come from `people`.
@@ -88,6 +102,8 @@ amount, date, method, note, the cash book line if any). People come from `people
 - [ ] An estimate has no number and is in no total; issuing it gives it the next number.
 - [ ] A cancelled invoice keeps its number, is in no total, and the next invoice takes the next
       number.
+- [ ] Two invoices issued offline on two devices with the same number are both kept after the
+      sync, the later one is marked, and one tap gives it the next number.
 - [ ] The invoice PDF shows the business, the customer, the lines, discount, tax, total, paid
       and balance due.
 - [ ] The Outstanding report puts each unpaid invoice in the right age group.

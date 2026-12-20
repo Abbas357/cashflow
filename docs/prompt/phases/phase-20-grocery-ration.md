@@ -7,9 +7,20 @@ A new Personal account type. `rules.md`, "A phase that adds an account type", li
 such phase does. Decisions 15 and 18 in `decisions.md` apply. Reuses the report shape (Phase
 17) and "Also record as Cash Out" (Phase 8); see `CHANGELOG.md`.
 
+The type's code is `grocery`. In the grid: "The month's ration list, bought against a budget".
+
+### What it is not
+
+- Not the Expense Tracker: that keeps money in and out of every kind. This keeps a list of
+  things with quantities and prices. The tick in 20.3 is the one link between the two, so a
+  trip is never counted twice by the app; a person who ticks it does not also type the Cash
+  Out by hand.
+- Not Bills and Subscriptions: nothing here repeats by a due date.
+- Not a Shop: nothing is sold and no stock at home is counted.
+
 ### 20.1 The household's items
 
-- Each item: a name, a unit (kg, litre, piece, pack, dozen), the usual quantity for a month, a
+- Each item: a name, a unit (Shop's `ShopUnit`: piece, kg, litre, pack), the usual quantity for a month, a
   category (staples, vegetables and fruit, dairy, meat, cleaning, other) and the last price
   paid for one unit.
 - On set up a starter list of common items is offered; every item in it can be changed or
@@ -50,6 +61,8 @@ such phase does. Decisions 15 and 18 in `decisions.md` apply. Reuses the report 
 ### 20.6 With the family
 
 - Sharing works as for every type: one person ticks at the shop, another sees it at home.
+- Two people who each tick the same item while offline have both bought it: both purchases
+  stay, and the item shows as bought over its planned quantity.
 - **Send the list**: what is still to buy, as text, through WhatsApp or a text message.
 
 ### 20.7 Reports
@@ -62,9 +75,10 @@ such phase does. Decisions 15 and 18 in `decisions.md` apply. Reuses the report 
 
 ### Key tables
 
-All new: `ration_items` (name, unit, usual quantity, category, order), `ration_months` (month,
-budget), `ration_lines` (month, item or a one-off name, planned quantity, planned price),
-`ration_purchases` (line, quantity, unit price, date, shop, the cash book line if any).
+All new, named from the code: `grocery_items` (name, unit, usual quantity, category, order),
+`grocery_months` (month, budget), `grocery_lines` (month, item or a one-off name, planned
+quantity, planned price), `grocery_purchases` (line, quantity, unit price, date, shop, the cash
+book line if any).
 
 ### Acceptance criteria
 
