@@ -55,7 +55,7 @@ class HelpPage extends StatelessWidget {
                 const SizedBox(height: 2),
                 Text(appTagline, style: t.bodyMedium, textAlign: TextAlign.center),
                 const SizedBox(height: 4),
-                Text('Version 1.0.2', style: t.bodySmall),
+                Text('Version 2.0.0', style: t.bodySmall),
               ],
             ),
           ),

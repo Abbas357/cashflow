@@ -309,7 +309,7 @@ class SettingsPage extends StatelessWidget {
             ),
           const SizedBox(height: 8),
           Text(
-            'Cash Flow 1.0.2',
+            'Cash Flow 2.0.0',
             style: t.bodySmall,
             textAlign: TextAlign.center,
           ),
