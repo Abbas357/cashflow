@@ -241,6 +241,7 @@ Run these from this folder, in any terminal.
 * **One menu that knows the account**: its first section is named after the
   open account's type and holds that type's pages (Home, a Reports group,
   the Activity log for cash books); Manage and App are the same everywhere.
+  Help opens on the guide for the open account's type, with a link to every topic.
   A type's reports are declared in `lib/ui/navigation/menu_items.dart`
   (`typeReports`: a label, an icon and an address each). Shortcuts: `Ctrl+I` Cash In, `Ctrl+O` Cash Out,
   `Ctrl+F` search, `Ctrl+Enter` save.
@@ -457,7 +458,7 @@ that install reports nothing more.
 ## Privacy policy
 
 The text lives in `lib/core/legal/privacy_policy.dart`. It appears in the app
-(Help and about, Settings and the welcome popup, at `/privacy-policy`) and on
+(Help, Settings and the welcome popup, at `/privacy-policy`) and on
 the public page https://abbas357.github.io/cashflow/privacy/, which is
 `web/privacy/index.html`. After changing the text, run
 `dart run tool/make_privacy_html.dart`; a test fails if the two differ.

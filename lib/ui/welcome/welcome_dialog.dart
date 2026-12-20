@@ -119,7 +119,7 @@ class _WelcomeDialogState extends State<_WelcomeDialog> {
                         textCapitalization: TextCapitalization.words,
                         textInputAction: TextInputAction.next,
                         decoration: const InputDecoration(
-                          label: FittedBox(fit: BoxFit.scaleDown, child: Text('Name or business name (optional)')),
+                          labelText: 'Name or business name',
                           prefixIcon: Icon(Icons.person_outline_rounded),
                         ),
                       ),
@@ -130,7 +130,7 @@ class _WelcomeDialogState extends State<_WelcomeDialog> {
                         maxLines: 3,
                         textCapitalization: TextCapitalization.sentences,
                         decoration: const InputDecoration(
-                          labelText: 'Address (optional)',
+                          labelText: 'Address',
                           prefixIcon: Icon(Icons.location_on_outlined),
                         ),
                       ),

@@ -42,11 +42,17 @@ No table, no database version, no migration, no package: a report only reads.
   cash book's More menu, in a cash book's Options in Accounts (`/transfer?from=<id>`,
   `Routes.transferFrom`) and on a shop's Sales tab; other types have none. `/transfer` still
   opens it.
+- **Help** (asked for during the phase): the menu's Help and about is now Help, and How to use
+  the app left the menu (Help links to it). Help shows the open account type's own topics
+  first (`topicsFor` in `how_to_use_page.dart`; each `HelpTopic` names its types), and hides
+  the questions that are about a cash book in other types. The five types above each got a
+  step naming their reports. The welcome popup no longer says "(optional)" after name and
+  address.
 - `main.dart.js`: 4,412,401 bytes before (1,288,172 with `gzip -c`), 4,418,610 after
   (1,290,765): 6,209 bytes more. No report page is in it: what grew is the ten menu entries,
   which the menu shows before any type is loaded, the `/report/<name>` route, the loader of
   `typeReportPart`, and the Transfer move in screens that were already there.
-- Checked: `flutter test` (157 pass); pictures (`reports_*` and `transfer_*` in
+- Checked: `flutter test` (157 pass); pictures (`reports_*`, `transfer_*` and `help_*` in
   `test/screenshots_test.dart`, every report at phone and computer width in light and dark,
   a report of another type with and without such an account, an unknown address, and each
   report's PDF drawn from the same `ReportDoc`); a release web build in headless Chromium: a

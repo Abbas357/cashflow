@@ -220,13 +220,12 @@ const _app = MenuSection('App', [
     Routes.settings,
     keywords: 'currency theme profile',
   ),
-  MenuItem(Icons.help_outline_rounded, Icons.help_rounded, 'Help and about', Routes.help, keywords: 'faq version'),
   MenuItem(
-    Icons.menu_book_outlined,
-    Icons.menu_book_rounded,
-    'How to use the app',
-    Routes.howToUse,
-    keywords: 'guide help tutorial',
+    Icons.help_outline_rounded,
+    Icons.help_rounded,
+    'Help',
+    Routes.help,
+    keywords: 'faq version about guide how to use tutorial',
   ),
 ]);
 

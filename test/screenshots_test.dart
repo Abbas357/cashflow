@@ -2057,6 +2057,22 @@ void main() {
     }
   }
 
+  // Help shows the open account's own topics first.
+  for (final (size, dark) in [('phone', false), ('desktop', true)]) {
+    testWidgets('help $size', (tester) async {
+      await _loadFonts();
+      tester.view.physicalSize = sizes[size]!;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final (s, l) = (await tester.runAsync(() => _seed(dark: dark, debts: true)))!;
+      final name = 'help_${size}_${dark ? 'dark' : 'light'}';
+      await tester.pumpWidget(_app(s, l, home: const HelpPage()));
+      await _shot(tester, '${name}_debt');
+      await tester.runAsync(() => l.selectAccount(l.accounts.firstWhere((a) => a.name == 'Flat Expenditures')));
+      await _shot(tester, '${name}_cash_book');
+    }, skip: _out.isEmpty);
+  }
+
   // Transfer money is only where money moves: a cash book's More menu, its Options in Accounts, a shop's Sales.
   for (final (size, dark) in [('phone', false), ('desktop', true)]) {
     testWidgets('transfer $size', (tester) async {
