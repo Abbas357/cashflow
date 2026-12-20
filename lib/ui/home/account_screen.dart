@@ -7,17 +7,9 @@ import '../../data/models/models.dart';
 import '../../services/update_check.dart';
 import '../../state/ledger_controller.dart';
 import '../accounts/type_icon.dart';
-import '../bills/bills_home.dart';
-import '../committee/committee_home.dart';
-import '../debt/debt_home.dart';
-import '../fees/fees_home.dart';
-import '../group/group_home.dart';
 import '../navigation/app_menu.dart';
-import '../project/project_home.dart';
-import '../rent/rent_home.dart';
-import '../savings/savings_home.dart';
-import '../shop/shop_home.dart';
-import '../staff/staff_home.dart';
+import '../parts.dart';
+import '../widgets/part.dart';
 import 'home_page.dart';
 import 'widgets/account_switcher.dart';
 
@@ -31,33 +23,25 @@ class AccountScreen extends StatelessWidget {
       (l) => l.current == null ? AccountType.expense : l.current!.type,
     );
     if (type == null || !type.ready) return UpdateNotice(type: type);
-    return switch (type) {
-      AccountType.expense => const HomePage(),
-      AccountType.debt => const DebtHome(),
-      AccountType.savings => const SavingsHome(),
-      AccountType.committee => const CommitteeHome(),
-      AccountType.bills => const BillsHome(),
-      AccountType.group => const GroupHome(),
-      AccountType.shop => const ShopHome(),
-      AccountType.rent => const RentHome(),
-      AccountType.fees => const FeesHome(),
-      AccountType.staff => const StaffHome(),
-      AccountType.project => const ProjectHome(),
-    };
+    if (type == AccountType.expense) return const HomePage();
+    return PartView(
+      typeParts[type]!,
+      () => typeHome(type),
+      key: ValueKey(type),
+      frame: (body) => _TypeFrame(body: body),
+    );
   }
 }
 
-/// It offers nothing that writes, so no cash entry can land in an account of another type.
-class UpdateNotice extends StatelessWidget {
-  final AccountType? type;
+/// The bar and the menu every account screen has, so the account can still be changed while its own screen is not there.
+class _TypeFrame extends StatelessWidget {
+  final Widget body;
 
-  const UpdateNotice({super.key, required this.type});
+  const _TypeFrame({required this.body});
 
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context).textTheme;
     final phone = MediaQuery.sizeOf(context).width < Breakpoints.desktop;
-    final kind = type == null ? 'made with a newer version of Cash Flow' : 'a ${type!.label}';
     return Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: false,
@@ -74,6 +58,22 @@ class UpdateNotice extends StatelessWidget {
         title: const AccountTitle(),
       ),
       drawer: phone ? const AppMenu() : null,
+      body: body,
+    );
+  }
+}
+
+/// It offers nothing that writes, so no cash entry can land in an account of another type.
+class UpdateNotice extends StatelessWidget {
+  final AccountType? type;
+
+  const UpdateNotice({super.key, required this.type});
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    final kind = type == null ? 'made with a newer version of Cash Flow' : 'a ${type!.label}';
+    return _TypeFrame(
       body: Center(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(32),

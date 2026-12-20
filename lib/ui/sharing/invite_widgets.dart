@@ -1,20 +1,19 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:provider/provider.dart';
-import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../core/config/cloud_config.dart';
 import '../../core/routing/app_router.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/responsive.dart';
-import '../../core/utils/formatters.dart';
 import '../../data/models/models.dart';
 import '../../services/cloud_sync.dart';
 import '../../services/notifier.dart';
 import '../../state/ledger_controller.dart';
+import '../parts.dart';
 import '../widgets/common.dart';
+import '../widgets/part.dart';
 
 String inviteLink(String code) => '${CloudConfig.webAppUrl}join/$code';
 
@@ -31,8 +30,9 @@ String? inviteCodeFrom(String? text) {
 bool get canScanInvites => !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
 
 Future<void> scanInvite(BuildContext context) async {
+  if (!await loadPart(context, inviteScanPart) || !context.mounted) return;
   final code = await Navigator.of(context).push<String>(
-    MaterialPageRoute(builder: (_) => const _ScanPage()),
+    MaterialPageRoute(builder: (_) => inviteScanPage()),
   );
   if (code != null && context.mounted) context.go(Routes.join(code));
 }
@@ -130,173 +130,9 @@ class InvitationCard extends StatelessWidget {
   }
 }
 
-Future<void> showInviteQr(BuildContext context, Account account, AccountRole role) => showDialog<void>(
-  context: context,
-  builder: (_) => _QrDialog(account: account, role: role),
-);
-
-class _QrDialog extends StatefulWidget {
-  final Account account;
-  final AccountRole role;
-
-  const _QrDialog({required this.account, required this.role});
-
-  @override
-  State<_QrDialog> createState() => _QrDialogState();
-}
-
-class _QrDialogState extends State<_QrDialog> {
-  InviteCode? _code;
-  bool _failed = false;
-  bool _stopped = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _make();
-  }
-
-  Future<void> _make() async {
-    setState(() => _failed = false);
-    try {
-      final code = await context.read<CloudSync>().createInviteCode(widget.account.id, widget.role);
-      if (mounted) setState(() => _code = code);
-    } catch (_) {
-      if (mounted) setState(() => _failed = true);
-    }
-  }
-
-  Future<void> _stop() async {
-    final code = _code;
-    if (code == null) return;
-    try {
-      await context.read<CloudSync>().stopInviteCode(code.code);
-      if (mounted) setState(() => _stopped = true);
-    } catch (_) {
-      if (mounted) toast(context, 'Could not stop it. Check the connection and try again.');
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final t = Theme.of(context).textTheme;
-    final code = _code;
-    final Widget body;
-    if (_failed) {
-      body = Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(Icons.cloud_off_outlined, size: 40, color: context.cash.muted),
-          const SizedBox(height: 12),
-          Text('A QR code needs the internet. Check the connection and try again.',
-              style: t.bodyMedium, textAlign: TextAlign.center),
-          const SizedBox(height: 12),
-          OutlinedButton(onPressed: _make, child: const Text('Try again')),
-        ],
-      );
-    } else if (code == null) {
-      body = const SizedBox(height: 240, child: Center(child: CircularProgressIndicator()));
-    } else if (_stopped) {
-      body = Text('Stopped. Nobody else can join with this code.', style: t.bodyMedium, textAlign: TextAlign.center);
-    } else {
-      body = Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          // Dark on white in both themes, so every camera reads it.
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12)),
-            child: QrImageView(data: inviteLink(code.code), size: 220, backgroundColor: Colors.white),
-          ),
-          const SizedBox(height: 14),
-          Text('"${widget.account.name}", ${widget.role.label.toLowerCase()}', style: t.titleSmall, textAlign: TextAlign.center),
-          const SizedBox(height: 8),
-          Text(
-            'In the Cash Flow app: Sharing, then Scan QR code. Or point any phone camera at it to open it in the browser.',
-            style: t.bodySmall,
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: 6),
-          Text('Works until ${Fmt.stamp(code.expiresAt)}, or until you stop it.',
-              style: t.bodySmall, textAlign: TextAlign.center),
-        ],
-      );
-    }
-
-    return AlertDialog(
-      title: const Text('Scan to join'),
-      content: SizedBox(width: 300, child: body),
-      actions: [
-        if (code != null && !_stopped)
-          TextButton(onPressed: _stop, child: const Text('Stop this code')),
-        FilledButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Done')),
-      ],
-    );
-  }
-}
-
-class _ScanPage extends StatefulWidget {
-  const _ScanPage();
-
-  @override
-  State<_ScanPage> createState() => _ScanPageState();
-}
-
-class _ScanPageState extends State<_ScanPage> {
-  final _scanner = MobileScannerController(formats: const [BarcodeFormat.qrCode]);
-  bool _done = false;
-  bool _wrong = false;
-
-  @override
-  void dispose() {
-    _scanner.dispose();
-    super.dispose();
-  }
-
-  void _found(BarcodeCapture capture) {
-    if (_done) return;
-    for (final b in capture.barcodes) {
-      final code = inviteCodeFrom(b.rawValue);
-      if (code != null) {
-        _done = true;
-        Navigator.of(context).pop(code);
-        return;
-      }
-    }
-    if (!_wrong) setState(() => _wrong = true);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final t = Theme.of(context).textTheme;
-    return Scaffold(
-      appBar: AppBar(title: const Text('Scan invitation')),
-      body: Stack(
-        fit: StackFit.expand,
-        children: [
-          MobileScanner(controller: _scanner, onDetect: _found),
-          Align(
-            alignment: Alignment.bottomCenter,
-            child: Container(
-              margin: const EdgeInsets.all(16),
-              padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(
-                color: Colors.black.withValues(alpha: 0.6),
-                borderRadius: BorderRadius.circular(AppTheme.radius),
-              ),
-              child: Text(
-                _wrong
-                    ? 'That code is not a Cash Flow invitation. Point at the QR code on the other phone.'
-                    : 'Point the camera at the QR code on the other phone.',
-                style: t.bodyMedium?.copyWith(color: Colors.white),
-                textAlign: TextAlign.center,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+Future<void> showInviteQr(BuildContext context, Account account, AccountRole role) async {
+  if (!await loadPart(context, inviteQrPart) || !context.mounted) return;
+  await showDialog<void>(context: context, builder: (_) => inviteQrDialog(account, role));
 }
 
 class InvitationBanner extends StatelessWidget {

@@ -459,3 +459,26 @@ int _eanCheck(String twelve) {
 
 bool isEan13(String code) =>
     RegExp(r'^\d{13}$').hasMatch(code) && _eanCheck(code.substring(0, 12)) == int.parse(code[12]);
+
+String receiptText({required String shopName, required ShopDetails details, required ShopSale sale, String? customer}) {
+  final b = StringBuffer()
+    ..writeln(shopName)
+    ..writeln('Receipt ${sale.number}, ${Fmt.stamp(sale.occurredAt)}');
+  if (customer != null) b.writeln('Customer: $customer');
+  b.writeln();
+  for (final l in sale.lines) {
+    b.writeln('${l.name}: ${qtyText(l.quantity)} x ${Fmt.money(l.price)} = ${Fmt.money(l.total)}');
+  }
+  b.writeln();
+  if (sale.discount > 0) b.writeln('Discount: -${Fmt.money(sale.discount)}');
+  b.writeln('Total: ${Fmt.money(sale.total)}');
+  if (sale.paid > 0) b.writeln('Paid by ${sale.method.label.toLowerCase()}: ${Fmt.money(sale.paid)}');
+  if (sale.onCredit) {
+    b.writeln('On credit: ${Fmt.money(sale.owed)}${sale.dueOn == null ? '' : ', due ${Fmt.dayShort(sale.dueOn!)}'}');
+  }
+  if (sale.refunded > 0) b.writeln('Returned: -${Fmt.money(sale.refunded)}');
+  b
+    ..writeln()
+    ..write(details.footer.isEmpty ? 'Thank you' : details.footer);
+  return b.toString();
+}

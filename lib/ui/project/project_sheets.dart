@@ -1,17 +1,15 @@
 import 'package:flutter/material.dart';
-import 'package:printing/printing.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/responsive.dart';
-import '../../services/project_pdf.dart';
 import '../../state/project_controller.dart';
 import '../../state/settings_controller.dart';
 import '../dues/receipt_card.dart';
 import '../entry/attachments.dart';
 import '../people/send_reminder.dart';
-import '../reports/report_actions.dart';
+import '../reports/pdf_door.dart';
 import '../shop/shop_widgets.dart' show moneyStyle;
 import '../widgets/common.dart';
 import 'project_forms.dart';
@@ -368,10 +366,7 @@ class _StatementPage extends StatelessWidget {
               Expanded(
                 child: OutlinedButton.icon(
                   style: OutlinedButton.styleFrom(minimumSize: const Size(0, 46)),
-                  onPressed: () async {
-                    final bytes = await ProjectPdf.statement(s);
-                    await Printing.layoutPdf(name: title, onLayout: (_) async => bytes);
-                  },
+                  onPressed: () => Pdf.print(context, title, Pdf.projectStatement(s)),
                   icon: const Icon(Icons.print_outlined, size: 18),
                   label: const Text('Print'),
                 ),
@@ -380,10 +375,7 @@ class _StatementPage extends StatelessWidget {
               Expanded(
                 child: OutlinedButton.icon(
                   style: OutlinedButton.styleFrom(minimumSize: const Size(0, 46)),
-                  onPressed: () async {
-                    final bytes = await ProjectPdf.statement(s);
-                    if (context.mounted) await ReportActions.previewPdf(context, bytes, title);
-                  },
+                  onPressed: () => Pdf.preview(context, title, Pdf.projectStatement(s)),
                   icon: const Icon(Icons.picture_as_pdf_outlined, size: 18),
                   label: const Text('PDF'),
                 ),
@@ -418,8 +410,11 @@ class _StatementPage extends StatelessWidget {
 
 Future<void> openSummary(BuildContext context) async {
   final p = context.read<ProjectController>();
-  final bytes = await ProjectPdf.summary(p.book, name: p.name, issuer: _issuer(context, p), issuerLines: _issuerLines(context));
-  if (context.mounted) await ReportActions.previewPdf(context, bytes, '${p.name} summary');
+  await Pdf.preview(
+    context,
+    '${p.name} summary',
+    Pdf.projectSummary(p.book, name: p.name, issuer: _issuer(context, p), issuerLines: _issuerLines(context)),
+  );
 }
 
 Future<void> finishProject(BuildContext context) async {

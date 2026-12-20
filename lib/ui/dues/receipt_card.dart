@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:printing/printing.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../data/models/models.dart';
-import '../../services/receipt_pdf.dart';
+import '../../services/receipt.dart';
 import '../people/send_reminder.dart';
-import '../reports/report_actions.dart';
+import '../reports/pdf_door.dart';
 import 'due_widgets.dart';
 
 class ReceiptButtons extends StatelessWidget {
@@ -25,10 +24,7 @@ class ReceiptButtons extends StatelessWidget {
         Expanded(
           child: OutlinedButton.icon(
             style: OutlinedButton.styleFrom(minimumSize: const Size(0, 46)),
-            onPressed: () async {
-              final bytes = await ReceiptPdf.build(r);
-              await Printing.layoutPdf(name: '${r.title} ${r.number}', onLayout: (_) async => bytes);
-            },
+            onPressed: () => Pdf.print(context, '${r.title} ${r.number}', Pdf.receipt(r)),
             icon: const Icon(Icons.print_outlined, size: 18),
             label: const Text('Print'),
           ),
@@ -37,10 +33,7 @@ class ReceiptButtons extends StatelessWidget {
         Expanded(
           child: OutlinedButton.icon(
             style: OutlinedButton.styleFrom(minimumSize: const Size(0, 46)),
-            onPressed: () async {
-              final bytes = await ReceiptPdf.build(r);
-              if (context.mounted) await ReportActions.previewPdf(context, bytes, '${r.title} ${r.number}');
-            },
+            onPressed: () => Pdf.preview(context, '${r.title} ${r.number}', Pdf.receipt(r)),
             icon: const Icon(Icons.picture_as_pdf_outlined, size: 18),
             label: const Text('PDF'),
           ),

@@ -7,7 +7,8 @@ import '../../core/config/brand.dart';
 import '../../core/config/cloud_config.dart';
 import '../../services/cloud_sync.dart';
 import '../../state/settings_controller.dart';
-import '../legal/privacy_policy_page.dart';
+import '../parts.dart';
+import '../widgets/part.dart';
 import '../navigation/app_menu.dart';
 import '../widgets/currency_picker.dart';
 import '../widgets/google_button.dart';
@@ -237,9 +238,12 @@ class _OfflineNote extends StatelessWidget {
               textStyle: t.labelMedium,
             ),
             // Above this popup, which stays open underneath.
-            onPressed: () => Navigator.of(context, rootNavigator: true).push(
-              MaterialPageRoute<void>(builder: (_) => const PrivacyPolicyPage()),
-            ),
+            onPressed: () async {
+              if (!await loadPart(context, privacyPart) || !context.mounted) return;
+              await Navigator.of(context, rootNavigator: true).push(
+                MaterialPageRoute<void>(builder: (_) => privacyPolicyPage()),
+              );
+            },
             child: const Text('Privacy policy'),
           ),
         ],

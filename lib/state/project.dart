@@ -1,7 +1,7 @@
 import '../core/utils/days.dart';
 import '../core/utils/formatters.dart';
 import '../data/models/models.dart';
-import '../services/receipt_pdf.dart';
+import '../services/receipt.dart';
 import 'group.dart' show fromCents, toCents;
 
 export '../core/utils/days.dart';

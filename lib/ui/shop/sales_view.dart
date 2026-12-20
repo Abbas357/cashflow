@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:printing/printing.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -12,12 +11,11 @@ import '../../core/utils/formatters.dart';
 import '../../core/utils/responsive.dart';
 import '../../data/models/models.dart';
 import '../../data/repositories/shop_repository.dart';
-import '../../services/shop_pdf.dart';
 import '../../state/ledger_controller.dart';
 import '../../state/settings_controller.dart';
 import '../../state/shop_controller.dart';
 import '../people/send_reminder.dart';
-import '../reports/report_actions.dart';
+import '../reports/pdf_door.dart';
 import '../widgets/common.dart';
 import 'shop_widgets.dart';
 
@@ -349,7 +347,7 @@ class _ReceiptViewState extends State<ReceiptView> {
   Future<ShopSale?>? _sale;
   int _loadedAt = -1;
 
-  Future<Uint8List> _pdf(ShopController shop, ShopSale s) => ShopPdf.receipt(
+  PdfMaker _pdf(ShopController shop, ShopSale s) => Pdf.shopReceipt(
     shopName: shop.ledger.current?.name ?? 'Shop',
     details: shop.details,
     sale: s,
@@ -419,18 +417,12 @@ class _ReceiptViewState extends State<ReceiptView> {
                 IconButton(
                   tooltip: 'Print',
                   icon: const Icon(Icons.print_outlined),
-                  onPressed: () async {
-                    final bytes = await _pdf(shop, s);
-                    await Printing.layoutPdf(name: 'Receipt ${s.number}', onLayout: (_) async => bytes);
-                  },
+                  onPressed: () => Pdf.print(context, 'Receipt ${s.number}', _pdf(shop, s)),
                 ),
                 IconButton(
                   tooltip: 'PDF',
                   icon: const Icon(Icons.picture_as_pdf_outlined),
-                  onPressed: () async {
-                    final bytes = await _pdf(shop, s);
-                    if (context.mounted) await ReportActions.previewPdf(context, bytes, 'Receipt ${s.number}');
-                  },
+                  onPressed: () => Pdf.preview(context, 'Receipt ${s.number}', _pdf(shop, s)),
                 ),
                 IconButton(
                   tooltip: 'Send the receipt',

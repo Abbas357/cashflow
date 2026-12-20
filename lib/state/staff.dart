@@ -6,7 +6,7 @@ import '../core/utils/formatters.dart';
 import '../data/models/models.dart';
 import '../data/repositories/ledger_repository.dart';
 import '../data/repositories/staff_repository.dart';
-import '../services/receipt_pdf.dart';
+import '../services/receipt.dart';
 import '../services/reminders.dart';
 import 'dues.dart';
 

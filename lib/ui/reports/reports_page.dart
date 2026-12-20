@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:printing/printing.dart';
 
 import '../../core/theme/app_theme.dart';
-import '../../services/pdf_report.dart';
+import '../../services/report.dart';
 import '../../state/period.dart';
 import '../widgets/common.dart';
+import 'pdf_door.dart';
 import 'report_actions.dart';
 import 'report_data.dart';
 
@@ -79,22 +79,22 @@ class _ReportsPageState extends State<ReportsPage> {
     setState(() => _busy = true);
     try {
       if (what == 'csv') {
-        await ReportActions.saveCsv(context, PdfReport.csv(sections), 'cash_flow_${_period.label}');
+        await ReportActions.saveCsv(context, reportCsv(sections), 'cash_flow_${_period.label}');
         return;
       }
       final profile = await ReportActions.profileOf(context);
-      final bytes = await PdfReport.build(
+      if (!mounted) return;
+      final make = Pdf.report(
         title: sections.length == 1 ? sections.first.accountName : 'All accounts report',
         periodLabel: _period.label,
         profile: profile,
         sections: sections,
         includeSummary: true,
       );
-      if (!mounted) return;
       if (what == 'print') {
-        await Printing.layoutPdf(name: 'Cash Flow report', onLayout: (_) async => bytes);
+        await Pdf.print(context, 'Cash Flow report', make);
       } else {
-        await ReportActions.previewPdf(context, bytes, 'Report');
+        await Pdf.preview(context, 'Report', make);
       }
     } finally {
       if (mounted) setState(() => _busy = false);

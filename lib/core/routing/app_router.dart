@@ -10,21 +10,16 @@ import '../../ui/accounts/accounts_page.dart';
 import '../../ui/activity/activity_page.dart';
 import '../../ui/backup/backup_page.dart';
 import '../../ui/entry/entry_form_page.dart';
-import '../../ui/help/help_page.dart';
-import '../../ui/help/how_to_use_page.dart';
 import '../../ui/home/account_screen.dart';
 import '../../ui/navigation/app_shell.dart';
-import '../../ui/reports/account_summary_page.dart';
-import '../../ui/reports/all_transactions_page.dart';
-import '../../ui/legal/privacy_policy_page.dart';
-import '../../ui/reports/insights_page.dart';
-import '../../ui/reports/reports_page.dart';
+import '../../ui/parts.dart';
 import '../../ui/settings/delete_account_page.dart';
 import '../../ui/settings/settings_page.dart';
 import '../../ui/sharing/join_page.dart';
 import '../../ui/sharing/notifications_page.dart';
 import '../../ui/sharing/sharing_hub_page.dart';
 import '../../ui/transfer/transfer_page.dart';
+import '../../ui/widgets/part.dart';
 import '../utils/responsive.dart';
 
 class Routes {
@@ -131,6 +126,11 @@ GoRouter buildRouter(
     pageBuilder: (_, state) => material(state, build()),
   );
 
+  GoRoute later(String path, Part part, Widget Function() build) => page(
+    path,
+    () => PartView(part, build, frame: (body) => Scaffold(appBar: AppBar(), body: body)),
+  );
+
   // A fixed key, so switching accounts updates the page in place instead of animating a new one.
   Page<void> ledgerPage(GoRouterState state) =>
       MaterialPage(key: const ValueKey('ledger'), name: state.uri.path, child: const AccountScreen());
@@ -173,19 +173,19 @@ GoRouter buildRouter(
             path: Routes.home,
             pageBuilder: (_, state) => ledgerPage(state),
             routes: [
-              page(Routes.insights, () => const InsightsPage()),
-              page(Routes.accountSummary, () => const AccountSummaryPage()),
-              page(Routes.transactions, () => const AllTransactionsPage()),
-              page(Routes.reports, () => const ReportsPage()),
+              later(Routes.insights, reportsPart, insightsPage),
+              later(Routes.accountSummary, reportsPart, accountSummaryPage),
+              later(Routes.transactions, reportsPart, allTransactionsPage),
+              later(Routes.reports, reportsPart, reportsPage),
               page(Routes.activity, () => const ActivityPage()),
               page(Routes.accounts, () => const AccountsPage()),
               page(Routes.transfer, () => const TransferPage()),
               page(Routes.backup, () => const BackupPage()),
               page(Routes.settings, () => const SettingsPage()),
               page(Routes.deleteAccount, () => const DeleteAccountPage()),
-              page(Routes.help, () => const HelpPage()),
-              page(Routes.howToUse, () => const HowToUsePage()),
-              page(Routes.privacyPolicy, () => const PrivacyPolicyPage()),
+              later(Routes.help, helpPart, helpPage),
+              later(Routes.howToUse, howToPart, howToUsePage),
+              later(Routes.privacyPolicy, privacyPart, privacyPolicyPage),
               page(Routes.sharing, () => const SharingHubPage()),
               page(Routes.notifications, () => const NotificationsPage()),
               GoRoute(

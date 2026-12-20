@@ -3,14 +3,14 @@ import 'dart:convert';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:printing/printing.dart';
 import 'package:provider/provider.dart';
 
-import '../../services/pdf_report.dart';
+import '../../services/report.dart';
 import '../../state/ledger_controller.dart';
 import '../../state/settings_controller.dart';
 import '../navigation/app_menu.dart';
 import '../widgets/common.dart';
+import 'pdf_door.dart';
 
 class ReportActions {
   ReportActions._();
@@ -23,10 +23,10 @@ class ReportActions {
     return ReportProfile(name: s.name, address: s.address, phone: s.phone, logo: _logo);
   }
 
-  static Future<Uint8List> _accountPdf(BuildContext context) async {
+  static Future<PdfMaker> _accountPdf(BuildContext context) async {
     final ledger = context.read<LedgerController>();
     final profile = await profileOf(context);
-    return PdfReport.build(
+    return Pdf.report(
       title: ledger.current?.name ?? 'Account',
       periodLabel: ledger.period.label,
       profile: profile,
@@ -42,41 +42,22 @@ class ReportActions {
 
   static Future<void> accountReport(BuildContext context) async {
     final ledger = context.read<LedgerController>();
-    final bytes = await _accountPdf(context);
+    final make = await _accountPdf(context);
     if (!context.mounted) return;
-    await previewPdf(context, bytes, '${ledger.current?.name ?? 'Account'} report');
+    await Pdf.preview(context, '${ledger.current?.name ?? 'Account'} report', make);
   }
 
   static Future<void> printAccount(BuildContext context) async {
     final ledger = context.read<LedgerController>();
-    final bytes = await _accountPdf(context);
-    await Printing.layoutPdf(
-      name: ledger.current?.name ?? 'Cash Flow',
-      onLayout: (_) async => bytes,
-    );
-  }
-
-  static Future<void> previewPdf(BuildContext context, Uint8List bytes, String title) {
-    return Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => Scaffold(
-          appBar: AppBar(title: Text(title)),
-          body: PdfPreview(
-            build: (_) async => bytes,
-            canChangeOrientation: false,
-            canChangePageFormat: false,
-            canDebug: false,
-            pdfFileName: '${_slug(title)}.pdf',
-          ),
-        ),
-      ),
-    );
+    final make = await _accountPdf(context);
+    if (!context.mounted) return;
+    await Pdf.print(context, ledger.current?.name ?? 'Cash Flow', make);
   }
 
   static Future<void> saveCsv(BuildContext context, String csv, String name) async {
     try {
       final uri = await FilePicker.saveFile(
-        fileName: '${_slug(name)}.csv',
+        fileName: '${Pdf.slug(name)}.csv',
         bytes: Uint8List.fromList(utf8.encode(csv)),
         mimeType: 'text/csv',
         type: FileType.custom,
@@ -87,7 +68,4 @@ class ReportActions {
       if (context.mounted) toast(context, 'Could not save the file: $e');
     }
   }
-
-  static String _slug(String s) =>
-      s.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), '_').replaceAll(RegExp(r'^_|_$'), '');
 }

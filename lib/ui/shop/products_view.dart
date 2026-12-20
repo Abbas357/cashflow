@@ -9,10 +9,10 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../data/models/models.dart';
 import '../../data/repositories/shop_repository.dart';
-import '../../services/shop_pdf.dart';
 import '../../state/ledger_controller.dart';
 import '../../state/shop_controller.dart';
 import '../entry/attachments.dart';
+import '../reports/pdf_door.dart';
 import '../reports/report_actions.dart';
 import '../widgets/common.dart';
 import 'customers_view.dart';
@@ -1634,8 +1634,7 @@ Future<void> printLabels(BuildContext context, List<ShopProduct> products) async
   ];
   if (items.isEmpty) return;
   try {
-    final bytes = await ShopPdf.labels(items);
-    if (context.mounted) await ReportActions.previewPdf(context, bytes, 'Price labels');
+    await Pdf.preview(context, 'Price labels', Pdf.shopLabels(items));
   } catch (_) {
     if (context.mounted) toast(context, 'The labels could not be made. Check the barcodes.');
   }

@@ -3,7 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
-import '../../services/receipt_pdf.dart';
+import '../../services/receipt.dart';
 import '../../state/fee_controller.dart';
 import '../../state/settings_controller.dart';
 import '../dues/receipt_card.dart';

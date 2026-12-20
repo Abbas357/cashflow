@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-/// After `flutter build web`: `dart tool/web_cache_bust.dart <build id>` versions the scripts, names the engine folder, adds preloads and stamps sw.js.
+/// After `flutter build web`: `dart tool/web_cache_bust.dart <build id>` versions the scripts, names the engine folder and the folder of parts, adds preloads and stamps sw.js.
 void main(List<String> args) {
   final id = args.isNotEmpty ? args.first : DateTime.now().millisecondsSinceEpoch.toRadixString(36);
   const dir = 'build/web';
@@ -41,6 +41,27 @@ void main(List<String> args) {
   );
   boot.writeAsStringSync(js);
 
+  // The parts of the app fetched when first used keep their names from build to build. In a folder named after the build, a page of another build gets "not found" for them, never another build's file.
+  final partsDir = 'parts-$id';
+  for (final old in Directory(dir).listSync().whereType<Directory>()) {
+    if (old.uri.pathSegments.lastWhere((s) => s.isNotEmpty).startsWith('parts-')) old.deleteSync(recursive: true);
+  }
+  Directory('$dir/$partsDir').createSync();
+  final parts = <String>[];
+  for (final file in Directory(dir).listSync().whereType<File>()) {
+    final name = file.uri.pathSegments.last;
+    if (!name.endsWith('.part.js')) continue;
+    file.renameSync('$dir/$partsDir/$name');
+    parts.add(name);
+  }
+  parts.sort();
+  // What the app asks for only when it is needed (a type's icon, the logo on a PDF, the italic font) is kept for offline use too. Not the licences text, which no screen shows.
+  final later = [
+    for (final file in Directory('$dir/assets').listSync(recursive: true).whereType<File>())
+      if (!file.path.endsWith('NOTICES')) Uri.encodeFull(file.path.substring(dir.length + 1).replaceAll(r'\', '/')),
+    for (final name in parts) '$partsDir/$name',
+  ]..sort();
+
   final worker = File('$dir/sw.js');
   var sw = worker.readAsStringSync();
   sw = edit(sw, "'__BUILD_ID__'", "'$id'", 'sw.js');
@@ -51,11 +72,13 @@ void main(List<String> args) {
   var html = index.readAsStringSync();
   html = edit(html, 'src="flutter_bootstrap.js"', 'src="flutter_bootstrap.js?v=$id"', 'index.html');
   html = edit(html, 'href="manifest.json"', 'href="manifest.json?v=$id"', 'index.html');
-  html = edit(html, '<!-- FAST_START -->', fastStart(id, '$canvasKit/', fonts(dir)), 'index.html');
+  html = edit(html, '<!-- FAST_START -->', fastStart(id, '$canvasKit/', fonts(dir), '$partsDir/', later), 'index.html');
   index.writeAsStringSync(html);
 
   File('$dir/build_id.txt').writeAsStringSync(id);
-  stdout.writeln('Web build $id: scripts versioned, engine files in $canvasKit/, preloads and sw.js ready');
+  stdout.writeln(
+    'Web build $id: scripts versioned, engine files in $canvasKit/, ${parts.length} parts in $partsDir/, preloads and sw.js ready',
+  );
 }
 
 List<String> fonts(String dir) {
@@ -67,13 +90,18 @@ List<String> fonts(String dir) {
   ];
 }
 
-String fastStart(String id, String engineDir, List<String> fonts) {
+String fastStart(String id, String engineDir, List<String> fonts, String partsDir, List<String> later) {
   final preloads = [
     '<link rel="preload" href="main.dart.js?v=$id" as="script">',
     '<link rel="preload" href="assets/FontManifest.json" as="fetch" crossorigin>',
     for (final font in fonts) '<link rel="preload" href="$font" as="fetch" crossorigin>',
+    '<link rel="preload" href="assets/assets/brand/logo.svg" as="fetch" crossorigin>',
   ].join('\n  ');
-  final script = _script.replaceFirst('__BUILD_ID__', id).replaceFirst('__ENGINE_DIR__', engineDir);
+  final script = _script
+      .replaceFirst('__BUILD_ID__', id)
+      .replaceFirst('__ENGINE_DIR__', engineDir)
+      .replaceFirst('__PARTS_DIR__', partsDir)
+      .replaceFirst("'__LATER__'", jsonEncode(later));
   return '$preloads\n  <script>$script  </script>';
 }
 
@@ -81,6 +109,7 @@ const _script = r'''
 
     (() => {
       const build = '__BUILD_ID__', engine = '__ENGINE_DIR__';
+      const partsDir = '__PARTS_DIR__', later = '__LATER__';
 
       // The engine: Chrome and its relatives take the smaller one. The
       // same test as flutter.js, so this is the file it will ask for.
@@ -97,15 +126,24 @@ const _script = r'''
           link.crossOrigin = 'anonymous';
         }
         document.head.append(link);
+        return new Promise((done) => {
+          link.addEventListener('load', done);
+          link.addEventListener('error', done);
+        });
       };
       start('modulepreload', kit + 'canvaskit.js');
-      start('preload', kit + 'canvaskit.wasm', 'fetch');
+      // flutter_bootstrap.js fetches the database's files after this.
+      window.cashFlowEngineFetched = start('preload', kit + 'canvaskit.wasm', 'fetch');
 
-      // The database, which a worker asks for once the app is running:
-      // have the browser hold it by then.
-      for (const file of ['sqflite_sw.js', 'sqlite3.wasm']) {
-        fetch(file, { priority: 'low' }).then((r) => r.arrayBuffer()).catch(() => {});
-      }
+      // The app asks here for each part it fetches when first used
+      // (dart2js's own hook). They are in this build's folder.
+      window.dartDeferredLibraryLoader = (uri, loaded, failed) => {
+        const script = document.createElement('script');
+        script.src = new URL(partsDir + uri.slice(uri.lastIndexOf('/') + 1), document.baseURI).href;
+        script.addEventListener('load', () => loaded());
+        script.addEventListener('error', (e) => failed(e));
+        document.head.append(script);
+      };
 
       const workers = navigator.serviceWorker;
 
@@ -139,17 +177,29 @@ const _script = r'''
       // A first visit loads without a service worker. Once it is running,
       // tell it what was loaded so it keeps those files too (see sw.js).
       const firstVisit = !workers.controller;
+      // The app marks the moment the ledger can be used (lib/boot.dart).
+      const ledgerUp = new Promise((done) => {
+        new PerformanceObserver((list, observer) => {
+          if (!list.getEntriesByName('cashflow-ready').length) return;
+          observer.disconnect();
+          done();
+        }).observe({ type: 'mark', buffered: true });
+      });
       // After the first frame, so it does not compete with the app's code.
       window.addEventListener('flutter-first-frame', async () => {
         try {
           await workers.register('sw.js');
-          if (!firstVisit) return;
           const registration = await workers.ready;
-          await new Promise((done) => setTimeout(done, 3000));
-          const loaded = performance.getEntriesByType('resource')
+          await ledgerUp;
+          await new Promise((done) => setTimeout(done, 1500));
+          const loaded = !firstVisit ? [] : performance.getEntriesByType('resource')
             .map((entry) => entry.name)
             .filter((name) => name.startsWith(registration.scope));
-          registration.active?.postMessage({ build, seed: [...new Set(loaded)] });
+          // And every file the app asks for only when it is needed, so
+          // any account type and any PDF open with no connection from the
+          // next visit on. Those already kept are not fetched again.
+          const rest = later.map((file) => new URL(file, document.baseURI).href);
+          registration.active?.postMessage({ build, seed: [...new Set([...loaded, ...rest])] });
         } catch (_) {
           // No service worker here (private browsing): the app works without.
         }

@@ -8,9 +8,11 @@
 // (flutter run, a local build) nothing registers it.
 //
 // Every deploy changes BUILD, so the browser sees a new worker. It fetches
-// the new index.html, takes over, and drops the previous build's files.
-// The page that is open keeps running the old build until it is reloaded
-// (lib/services/update_check.dart offers that).
+// the new index.html and takes over. The page that is open keeps running
+// the old build until it is reloaded (lib/services/update_check.dart
+// offers that), and may still ask for a part of that build it has not
+// used yet. So the previous build's files stay until the build after
+// this one; anything older is dropped.
 //
 // To switch this off for everyone, publish a sw.js that only unregisters:
 //   self.addEventListener('install', () => self.skipWaiting());
@@ -23,7 +25,10 @@ const ENGINE_DIR = '__ENGINE_DIR__';
 const SCOPE = self.registration.scope;
 const SCOPE_PATH = new URL(SCOPE).pathname;
 // This build's files. A new build starts a new one.
-const APP_CACHE = `cashflow-app-${BUILD}`;
+const APP_PREFIX = 'cashflow-app-';
+const APP_CACHE = APP_PREFIX + BUILD;
+// Put into a build's cache by the build that replaces it.
+const REPLACED = 'https://cashflow.invalid/replaced';
 // The engine changes only with a Flutter upgrade, so it outlives builds.
 const ENGINE_CACHE = `cashflow-engine-${ENGINE_DIR.replace(/\/$/, '')}`;
 
@@ -48,6 +53,12 @@ function plan(url) {
   if (/^canvaskit-[0-9a-f]+\//.test(path)) {
     // Another engine's files belong to another build.
     return path.startsWith(ENGINE_DIR) ? { cache: ENGINE_CACHE, fresh: true, path } : null;
+  }
+  const part = /^parts-([^/]+)\//.exec(path);
+  if (part) {
+    // A part of the app fetched when first used. A page only ever gets its
+    // own build's: this one's, or kept ones for a page of the build before.
+    return { cache: APP_PREFIX + part[1], fresh: true, kept: part[1] !== BUILD, path };
   }
   const version = url.searchParams.get('v');
   if (version !== null && version !== BUILD) return null;
@@ -93,7 +104,12 @@ self.addEventListener('activate', (event) => {
     await Promise.all(
       names
         .filter((name) => name.startsWith('cashflow-') && name !== APP_CACHE && name !== ENGINE_CACHE)
-        .map((name) => caches.delete(name)),
+        .map(async (name) => {
+          const cache = name.startsWith(APP_PREFIX) ? await caches.open(name) : null;
+          // The build just replaced stays for the pages still running it.
+          if (cache && !(await cache.match(REPLACED))) return cache.put(REPLACED, new Response(''));
+          return caches.delete(name);
+        }),
     );
     await self.clients.claim();
   })());
@@ -106,8 +122,11 @@ async function appShell(request) {
 }
 
 async function fromCacheOrNetwork(request, where) {
+  // Another build's part comes from that build's files or not at all.
+  if (where.kept && !(await caches.has(where.cache))) return fetch(request);
   const kept = await fromCache(where.cache, request.url);
   if (kept) return kept;
+  if (where.kept) return fetch(request);
   const direct = where.fresh || request.mode === 'navigate';
   const response = await fetch(direct ? request : new Request(request, { cache: 'no-cache' }));
   if (storable(response)) await store(where.cache, request.url, response.clone());
@@ -126,19 +145,26 @@ self.addEventListener('fetch', (event) => {
 
 /// On the first visit the page loads before this worker exists, so it
 /// sends the list of files it loaded. The browser still holds them, so
-/// keeping them here costs no second download.
+/// keeping them here costs no second download. On every visit it also
+/// sends the parts of the app that are fetched when first used, so they
+/// are all here before the connection is gone. A few at a time: nothing
+/// is waiting for them.
 async function seed(urls) {
-  await Promise.all(urls.map(async (address) => {
-    try {
-      const url = new URL(address);
-      const where = plan(url);
-      if (!where || await fromCache(where.cache, url.href)) return;
-      const response = await fetch(new Request(url.href, { cache: where.fresh ? 'default' : 'no-cache' }));
-      if (storable(response)) await store(where.cache, url.href, response);
-    } catch (_) {
-      // It is stored when the app next asks for it.
+  const queue = [...urls];
+  const worker = async () => {
+    for (let address = queue.shift(); address; address = queue.shift()) {
+      try {
+        const url = new URL(address);
+        const where = plan(url);
+        if (!where || where.kept || await fromCache(where.cache, url.href)) continue;
+        const response = await fetch(new Request(url.href, { cache: where.fresh ? 'default' : 'no-cache' }));
+        if (storable(response)) await store(where.cache, url.href, response);
+      } catch (_) {
+        // It is stored when the app next asks for it.
+      }
     }
-  }));
+  };
+  await Promise.all(Array.from({ length: 6 }, worker));
 }
 
 self.addEventListener('message', (event) => {

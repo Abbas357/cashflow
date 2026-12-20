@@ -8,8 +8,10 @@ import '../../../core/utils/formatters.dart';
 import '../../../state/analytics.dart';
 import '../../../state/ledger_controller.dart';
 import '../../accounts/sharing_page.dart';
-import '../../reports/charts.dart';
+import '../../parts.dart';
+import '../../reports/charts.dart' show RankBar;
 import '../../widgets/common.dart';
+import '../../widgets/part.dart';
 
 class SummaryPanel extends StatelessWidget {
   const SummaryPanel({super.key});
@@ -125,7 +127,10 @@ class SummaryPanel extends StatelessWidget {
               onPressed: () => context.go(Routes.insights),
               child: const Text('Insights'),
             ),
-            child: InOutBarChart(buckets: months, height: 170),
+            child: SizedBox(
+              height: 170,
+              child: PartView(chartsPart, () => inOutBarChart(months, height: 170)),
+            ),
           ),
           if (top.isNotEmpty) ...[
             const SizedBox(height: 12),

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 
 import '../core/utils/days.dart';
+import '../data/models/models.dart';
 import '../data/repositories/ledger_repository.dart';
 import '../state/ledger_controller.dart';
 import '../state/settings_controller.dart';
@@ -40,7 +41,7 @@ typedef PlannedReminder = (int, DateTime, String, String);
 class Reminders with WidgetsBindingObserver {
   final LedgerController ledger;
   final SettingsController settings;
-  final List<DueSource> sources;
+  final Map<AccountType, DueSource> sources;
 
   Reminders(this.ledger, this.settings, this.sources);
 
@@ -93,8 +94,13 @@ class Reminders with WidgetsBindingObserver {
   Future<void> refresh() async {
     if (!Notifier.supported) return;
     try {
+      // A type with no account has nothing due, and on the web its code is not even fetched.
+      final types = {for (final a in ledger.accounts) a.type};
       final items = settings.remindMe
-          ? [for (final source in sources) ...await source(ledger.repo)]
+          ? [
+              for (final MapEntry(key: type, value: source) in sources.entries)
+                if (types.contains(type)) ...await source(ledger.repo),
+            ]
           : const <DueItem>[];
       final now = DateTime.now();
       if (Notifier.canSchedule) {
