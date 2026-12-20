@@ -10,10 +10,7 @@ int toCents(num v) => (v * 100).round();
 
 double fromCents(int cents) => cents / 100;
 
-/// Splits [total] cents in proportion to [weights] (whole numbers, not all
-/// zero). Each part gets its whole cents first; the cents left over go one
-/// each to the largest remainders, the earlier person first on a tie, so
-/// the parts always add up to [total].
+/// The cents left over go one each to the largest remainders, the earlier person first on a tie, so the parts add up to [total].
 List<int> apportion(int total, List<int> weights) {
   final sum = weights.fold<int>(0, (a, w) => a + w);
   if (sum <= 0 || weights.any((w) => w < 0)) throw ArgumentError.value(weights, 'weights');
@@ -34,18 +31,11 @@ List<int> apportion(int total, List<int> weights) {
   return parts;
 }
 
-/// A line of the split or payers form: who, and the value typed (an
-/// amount, a number of shares or a percentage; for an equal split, above
-/// zero when they are in it).
 typedef SplitInput = ({String personId, double value});
 
-/// The parts worked out from a form, in cents by person, or why they
-/// cannot be saved.
 class SplitResult {
-  /// Only the people with a part above nothing, in the order typed.
   final Map<String, int> parts;
 
-  /// The shares or percentage typed, by person, for the ways that have one.
   final Map<String, double> weights;
   final String? error;
 
@@ -56,8 +46,7 @@ class SplitResult {
   bool get ok => error == null;
 }
 
-/// Each person's part of [total] split [how]. Refused when the amounts do
-/// not add up to the total, the percentages to 100, or no one is in it.
+/// Refused when the amounts do not add up to the total, the percentages to 100, or no one is in it.
 SplitResult splitExpense(GroupSplit how, double total, List<SplitInput> inputs) {
   final cents = toCents(total);
   if (cents <= 0) return const SplitResult.refused('Enter the amount first');
@@ -95,8 +84,6 @@ SplitResult splitExpense(GroupSplit how, double total, List<SplitInput> inputs) 
   }
 }
 
-/// Amounts typed for each person that must add up to [total] cents: the
-/// split by exact amounts, and who paid.
 SplitResult exactParts(int total, List<SplitInput> inputs, {required String short, required String over}) {
   final parts = {
     for (final i in inputs)
@@ -109,17 +96,12 @@ SplitResult exactParts(int total, List<SplitInput> inputs, {required String shor
   return SplitResult(parts);
 }
 
-/// A payment that settles up: [from] pays [to].
 typedef SettleStep = ({String from, String to, int cents});
 
-/// Above this many people with a balance, the fewest payments are not
-/// searched for; the payments are still at most one fewer than them.
+/// Above this many people with a balance the fewest payments are not searched for; they are still at most one fewer than the people.
 const _exactUpTo = 16;
 
-/// The fewest payments that bring every balance (cents by person; above
-/// zero they get money back) to zero, never more than the people with a
-/// balance less one. People who owe each other exactly are kept apart, so
-/// each such group needs one payment fewer.
+/// People who owe each other exactly are kept apart, so each such group needs one payment fewer.
 List<SettleStep> fewestPayments(List<({String id, int cents})> balances) {
   final open = [
     for (final b in balances)
@@ -129,8 +111,6 @@ List<SettleStep> fewestPayments(List<({String id, int cents})> balances) {
   return [for (final g in groups) ..._settle(g)];
 }
 
-/// [open] split into the most groups that each add up to zero. A group
-/// that cannot be split further needs one payment fewer than its people.
 List<List<({String id, int cents})>> _zeroSumGroups(List<({String id, int cents})> open) {
   final n = open.length;
   if (n == 0) return const [];
@@ -190,14 +170,12 @@ List<SettleStep> _settle(List<({String id, int cents})> group) {
   return steps;
 }
 
-/// Someone in the group, or in its expenses after leaving the account.
 class GroupPerson {
   final Person person;
 
   /// Null for someone in an expense who is no longer in the group.
   final GroupMember? member;
 
-  /// Their place in the group, for a colour of their own.
   final int index;
   final bool isMe;
 
@@ -207,12 +185,9 @@ class GroupPerson {
   String get name => person.name;
   bool get left => member?.left ?? true;
 
-  /// "You" for me, else the name.
   String get label => isMe ? 'You' : name;
 }
 
-/// What a person paid, their parts and what they sent and got to settle
-/// up, in cents.
 class PersonBalance {
   final GroupPerson who;
   final int paid;
@@ -228,7 +203,6 @@ class PersonBalance {
   bool get settled => cents == 0;
 }
 
-/// A line of the group's history, newest first.
 sealed class GroupLine {
   DateTime get at;
   DateTime get made;
@@ -239,7 +213,6 @@ class ExpenseLine extends GroupLine {
   final Map<String, int> payers;
   final Map<String, int> shares;
 
-  /// The shares or percentage typed for each part, when split so.
   final Map<String, double> weights;
 
   ExpenseLine(this.expense, this.payers, this.shares, [this.weights = const {}]);
@@ -250,8 +223,7 @@ class ExpenseLine extends GroupLine {
   @override
   DateTime get made => expense.createdAt;
 
-  /// Both its payers and its parts are here and add up to its amount. Not
-  /// yet so while a change is still arriving from another device.
+  /// Not complete while a change is still arriving from another device.
   bool get complete {
     final total = toCents(expense.amount);
     return payers.values.fold<int>(0, (a, c) => a + c) == total && shares.values.fold<int>(0, (a, c) => a + c) == total;
@@ -275,18 +247,13 @@ class SettlementLine extends GroupLine {
   DateTime get made => settlement.createdAt;
 }
 
-/// A group with its people, expenses, balances and the payments that
-/// settle it, all worked out.
 class GroupBook {
-  /// The members in the order they joined, then anyone in an expense who
-  /// is no longer in the group.
   final List<GroupPerson> people;
   final GroupPerson? me;
   final List<GroupLine> lines;
   final Map<String, PersonBalance> balances;
   final List<SettleStep> suggestions;
 
-  /// What every complete expense came to, in cents.
   final int spent;
   final int expenseCount;
 
@@ -302,7 +269,6 @@ class GroupBook {
 
   static final empty = GroupBook.of(members: const [], people: const []);
 
-  /// [me] is the user whose side the group is seen from.
   factory GroupBook.of({
     required List<GroupMember> members,
     required List<Person> people,
@@ -399,13 +365,11 @@ class GroupBook {
 
   bool get setUp => people.isNotEmpty;
 
-  /// Members still in the group, for new expenses.
   List<GroupPerson> get active => [
     for (final p in people)
       if (!p.left) p,
   ];
 
-  /// Members, left or not.
   List<GroupPerson> get members => [
     for (final p in people)
       if (p.member != null) p,
@@ -425,11 +389,9 @@ class GroupBook {
     },
   );
 
-  /// The payment suggested from [from] to [to], or nothing.
   int suggested(String from, String to) =>
       suggestions.where((s) => s.from == from && s.to == to).firstOrNull?.cents ?? 0;
 
-  /// Earlier things bought, most used first, for the form.
   List<String> get titles {
     final count = <String, int>{};
     for (final l in lines) {
@@ -439,13 +401,10 @@ class GroupBook {
   }
 }
 
-/// "gets back Rs 500", "owes Rs 300", "settled up", in the third person.
 String balanceWords(PersonBalance b) => b.cents > 0
     ? 'gets back ${Fmt.money(b.amount)}'
     : (b.cents < 0 ? 'owes ${Fmt.money(-b.amount)}' : 'settled up');
 
-/// The whole group for people not on the app: totals, every balance and
-/// the payments that settle it.
 String groupSummary(String title, GroupBook book) {
   final count = book.expenseCount == 1 ? '1 expense' : '${book.expenseCount} expenses';
   String name(String id) => book.person(id)?.name ?? 'Someone';
@@ -467,7 +426,6 @@ String groupSummary(String title, GroupBook book) {
   ].join('\n');
 }
 
-/// A message asking the one who pays in [step] to pay.
 String settleReminder(String title, GroupBook book, SettleStep step) {
   final from = book.person(step.from)!, to = book.person(step.to)!;
   final whom = to.isMe ? 'me' : to.name;

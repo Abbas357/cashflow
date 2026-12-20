@@ -15,10 +15,6 @@ import '../shop/shop_widgets.dart' show categoryColors;
 import '../widgets/common.dart';
 import 'committee_widgets.dart';
 
-/// Opens the wheel for [round]: full screen on a phone, a large dialog on
-/// a wider screen, so it can be shown to the members in the room. With
-/// [redraw] Start draws the round again. With [watch] the draw was made on
-/// another device and the wheel spins to it.
 Future<void> showDrawWheel(BuildContext context, {required int round, bool redraw = false, CommitteeDraw? watch}) {
   final committee = context.read<CommitteeController>();
   final page = ChangeNotifierProvider.value(
@@ -79,8 +75,6 @@ class _DrawWheelPageState extends State<DrawWheelPage> with TickerProviderStateM
     }
   }
 
-  /// The slices for this round: one per share the wheel can pick, with a
-  /// member's second share away from their first.
   void _setUp() {
     final book = _c.book;
     final pool = book.pool(_round);
@@ -104,7 +98,6 @@ class _DrawWheelPageState extends State<DrawWheelPage> with TickerProviderStateM
     super.dispose();
   }
 
-  /// The turn of the wheel that puts slice [k] under the pointer.
   double _restingAngle(int k, {required double jitter}) {
     if (k < 0 || _slices.isEmpty) return 0;
     final a = 2 * math.pi / _slices.length;
@@ -345,7 +338,6 @@ class _DrawWheelPageState extends State<DrawWheelPage> with TickerProviderStateM
   }
 }
 
-/// A slice per share turned by [angle]; [win] is the slice under the pointer once stopped.
 class WheelPainter extends CustomPainter {
   final List<String> names;
   final List<Color> colors;
@@ -439,7 +431,6 @@ class WheelPainter extends CustomPainter {
       old.angle != angle || old.win != win || old.names != names || old.colors != colors || old.rim != rim;
 }
 
-/// A short shower of paper for the winner, [t] from 0 to 1.
 class ConfettiPainter extends CustomPainter {
   final double t;
 

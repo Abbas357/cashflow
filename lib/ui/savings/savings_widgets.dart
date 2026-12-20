@@ -8,7 +8,6 @@ import '../shop/shop_widgets.dart' show moneyStyle, tint, warnColor;
 
 export '../shop/shop_widgets.dart' show categoryColors, moneyStyle, tint, warnColor;
 
-/// The pictures a goal can carry, by the word saved for each.
 const goalIcons = <String, (IconData, String)>{
   'savings': (Icons.savings_outlined, 'Savings'),
   'phone': (Icons.smartphone_rounded, 'Phone'),
@@ -33,11 +32,9 @@ IconData goalIcon(String code) => (goalIcons[code] ?? goalIcons['savings']!).$1;
 const addIcon = Icons.add_rounded;
 const withdrawIcon = Icons.remove_rounded;
 
-/// Add is money in (green), Withdraw money out (red).
 ({Color add, Color withdraw}) savingsColors(BuildContext context) =>
     (add: context.cash.inButton, withdraw: context.cash.outButton);
 
-/// A goal's picture on a tile of its colour.
 class GoalBadge extends StatelessWidget {
   final SavingsGoal goal;
   final double size;
@@ -53,8 +50,6 @@ class GoalBadge extends StatelessWidget {
   );
 }
 
-/// Green on track, amber behind, the brand colour once reached, grey when
-/// finished.
 (Color, IconData, String) goalState(BuildContext context, GoalProgress g) {
   if (g.goal.finished) return (context.cash.muted, Icons.flag_outlined, 'Finished');
   return switch (g.status) {
@@ -64,7 +59,6 @@ class GoalBadge extends StatelessWidget {
   };
 }
 
-/// "On track", "Behind", "Reached" or "Finished": a small pill.
 class GoalStatusPill extends StatelessWidget {
   final GoalProgress goal;
 
@@ -91,8 +85,6 @@ class GoalStatusPill extends StatelessWidget {
   }
 }
 
-/// How full a goal is. Past 100% the bar stays full; a tick shows where
-/// the saving should be by now to keep pace.
 class GoalBar extends StatelessWidget {
   final GoalProgress goal;
   final double height;
@@ -143,8 +135,6 @@ class GoalBar extends StatelessWidget {
   }
 }
 
-/// "152 days left · Save Rs 15,000 a month", or how it ended: the line
-/// under a goal's bar.
 String goalPlanLine(GoalProgress g) {
   if (g.goal.finished) return 'Finished on ${Fmt.dayShort(g.goal.finishedAt!)}';
   if (g.reached) {
@@ -164,8 +154,6 @@ String goalPlanLine(GoalProgress g) {
   return g.monthsLeft == 1 ? '$left  ·  save ${Fmt.money(pace)}' : '$left  ·  save ${Fmt.money(pace)} a month';
 }
 
-/// One goal: picture, name, status, what is saved of the target, the bar,
-/// the percentage, what is left and the plan.
 class GoalCard extends StatelessWidget {
   final GoalProgress goal;
   final bool selected;

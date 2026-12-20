@@ -10,8 +10,6 @@ import '../../entry/entry_details.dart';
 import '../../widgets/common.dart';
 import '../../widgets/entry_tile.dart';
 
-/// The open account's entries in the chosen period. Grouped into one card
-/// per day when sorted by date; a single list when sorted by notes.
 class EntryList extends StatelessWidget {
   const EntryList({super.key});
 

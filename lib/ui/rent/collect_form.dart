@@ -15,9 +15,6 @@ import '../widgets/note_field.dart';
 import 'rent_receipt.dart';
 import 'rent_widgets.dart';
 
-/// Opens Collect rent. With [tenancyId] that tenant pays; without, the
-/// most overdue is chosen and another can be picked. Then shows the
-/// receipt, to print or send on the spot.
 Future<void> openCollectForm(BuildContext context, {String? tenancyId}) async {
   final rent = context.read<RentController>();
   final done = await openAdaptive<RentPayment>(
@@ -32,8 +29,6 @@ Future<void> openCollectForm(BuildContext context, {String? tenancyId}) async {
   await showRentReceipt(context, tenancyId: done.tenancyId, paymentId: done.id, fresh: true);
 }
 
-/// Rent from one tenant: how much (filled in with what is owed), when,
-/// and a note. Shows the months it pays as it is typed.
 class CollectFormPage extends StatefulWidget {
   final String? tenancyId;
 
@@ -252,7 +247,6 @@ class _CollectFormPageState extends State<CollectFormPage> {
   }
 }
 
-/// Who pays, for what, and what they owe now.
 class _OwedLine extends StatelessWidget {
   final TenancyState tenancy;
 
@@ -315,7 +309,6 @@ class _OwedLine extends StatelessWidget {
   }
 }
 
-/// The months [amount] would pay, oldest first, and what is left owed.
 class _Pays extends StatelessWidget {
   final TenancyState tenancy;
   final double amount;

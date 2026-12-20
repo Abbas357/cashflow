@@ -8,11 +8,6 @@ enum AccountSection {
   const AccountSection(this.label);
 }
 
-/// Every kind of account, in the order the Add account grid shows them.
-///
-/// The one place a type is described. A phase switches its type on by
-/// setting `ready: true` on its line, and adds its screen in
-/// `lib/ui/home/account_screen.dart`.
 enum AccountType {
   expense(
     'Expense Tracker',
@@ -100,10 +95,8 @@ enum AccountType {
   final AccountSection section;
   final Color color;
 
-  /// Built in this version of the app, so it can be created and opened.
   final bool ready;
 
-  /// Keeps Cash In and Cash Out entries, so reports and transfers include it.
   final bool cashBook;
 
   const AccountType(
@@ -120,8 +113,7 @@ enum AccountType {
 
   String get icon => 'assets/icons/types/$name.svg';
 
-  /// The type saved as [code], or null when this version does not know it
-  /// (made by a newer version of the app).
+  /// Null when this version does not know the type (made by a newer version of the app).
   static AccountType? fromCode(String? code) =>
       code == null ? expense : values.where((t) => t.code == code).firstOrNull;
 }

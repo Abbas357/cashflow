@@ -19,7 +19,6 @@ import 'fee_receipt.dart';
 import 'fee_widgets.dart';
 import 'member_form.dart';
 
-/// One member on a page of their own, on a phone.
 class MemberPage extends StatelessWidget {
   final String memberId;
 
@@ -35,13 +34,9 @@ class MemberPage extends StatelessWidget {
   }
 }
 
-/// Everything about one member: what they owe with Collect fee and Send a
-/// reminder, their charges, the month-by-month grid, every receipt and
-/// the changes to their fee.
 class MemberPane extends StatelessWidget {
   final String memberId;
 
-  /// Called after the member is deleted.
   final VoidCallback? onGone;
 
   const MemberPane({super.key, required this.memberId, this.onGone});
@@ -72,8 +67,6 @@ class MemberPane extends StatelessWidget {
   }
 }
 
-/// Who, what they owe or are paid up to, their terms, and Collect fee and
-/// Send a reminder.
 class _MemberCard extends StatelessWidget {
   final MemberState member;
   final VoidCallback? onGone;
@@ -251,7 +244,6 @@ class _MemberCard extends StatelessWidget {
   }
 }
 
-/// One-time charges: what each was for, and what is still owed on it.
 class _ChargesCard extends StatelessWidget {
   final MemberState member;
 
@@ -383,8 +375,6 @@ class _GridCard extends StatelessWidget {
   }
 }
 
-/// Every receipt, newest first, with the months and charges it paid; and
-/// the changes to the member's fee and group.
 class _History extends StatelessWidget {
   final MemberState member;
 

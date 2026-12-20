@@ -10,9 +10,6 @@ import 'staff.dart';
 export '../data/repositories/staff_repository.dart' show StaffPay;
 export 'staff.dart';
 
-/// The open Staff and Salary account: its employees and their pay. Screens
-/// listen to this; it reloads whenever the ledger changes, so payments
-/// from other devices show up too.
 class StaffController extends ChangeNotifier {
   final LedgerController ledger;
   final StaffRepository repo;
@@ -28,15 +25,10 @@ class StaffController extends ChangeNotifier {
 
   StaffBook book = StaffBook.empty;
 
-  /// The people of the account, employees now and before.
   List<Person> people = const [];
 
-  /// The Expense Trackers and Shops this person can write to: where a
-  /// payment or advance can also be recorded as Cash Out.
   List<Account> cashBooks = const [];
 
-  /// For each advance or payment that wrote a Cash Out line: the cash
-  /// book's name, whether the line was deleted there since, and its id.
   Map<String, (String, bool, String)> lines = const {};
 
   bool get canEdit => ledger.current?.id == accountId && (ledger.current?.canEdit ?? false);
@@ -104,7 +96,6 @@ class StaffController extends ChangeNotifier {
 
   Set<String> get _books => {for (final a in cashBooks) a.id};
 
-  /// People of the account who are not employed here now.
   List<Person> get free {
     final busy = {for (final m in book.members) if (!m.left) m.member.personId};
     return [for (final p in people) if (!busy.contains(p.id)) p];
@@ -179,8 +170,7 @@ class StaffController extends ChangeNotifier {
 
   Future<void> deleteAdjustment(StaffAdjustment a) => _write(() => repo.deleteAdjustment(a, cashBooks: _books));
 
-  /// Pays each of [pays]; each payment counts in the month given, or the
-  /// employee's last month once they left.
+  /// Each payment counts in the month given, or the employee's last month once they left.
   Future<List<StaffPayment>> pay(List<StaffPay> pays, {required DateTime at, String note = '', Account? cashBook}) =>
       _write(() {
         final kept = [
@@ -192,16 +182,11 @@ class StaffController extends ChangeNotifier {
 
   Future<void> deletePayment(StaffPayment p) => _write(() => repo.deletePayment(p, cashBooks: _books));
 
-  /// Whether taking back a row with [entryId] takes its Cash Out line away
-  /// too: the line is on this device, in a cash book this person can change.
   bool canTakeLine(String? entryId) {
     final line = entryId == null ? null : lines[entryId];
     return line != null && !line.$2 && cashBooks.any((a) => a.id == line.$3);
   }
 
-  /// The cash book to offer: where the last payment or advance was
-  /// recorded, when that is still one of [cashBooks]; null when it was not
-  /// recorded in one.
   Future<Account?> lastCashBook() async {
     final id = await repo.lastCashBook(accountId);
     return cashBooks.where((a) => a.id == id).firstOrNull;

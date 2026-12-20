@@ -16,7 +16,6 @@ Finder inSidebar(String text) => find.descendant(of: find.byType(AppSidebar), ma
 
 Finder get edge => find.byTooltip('Drag to resize, double-click to reset');
 
-/// Windows stands in for desktop and web here; both get the sidebar.
 final desktop = TargetPlatformVariant.only(TargetPlatform.windows);
 
 void main() {
@@ -60,11 +59,11 @@ void main() {
 
       await tester.drag(edge, const Offset(400, 0));
       await settle(tester);
-      expect(sidebarWidth(tester), 420); // capped
+      expect(sidebarWidth(tester), 420);
 
       await tester.drag(edge, const Offset(-320, 0));
       await settle(tester);
-      expect(sidebarWidth(tester), 60); // snapped to the rail
+      expect(sidebarWidth(tester), 60);
 
       await tester.tap(edge);
       await tester.pump(const Duration(milliseconds: 100));
@@ -92,7 +91,6 @@ void main() {
 
       await tester.enterText(find.byType(TextField).last, 'export');
       await settle(tester);
-      // Found by keyword: "export" belongs to Reports and Backup.
       expect(find.text('Reports: all accounts'), findsWidgets);
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
       await settle(tester);

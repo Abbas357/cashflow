@@ -20,7 +20,6 @@ import 'debt_form.dart';
 import 'debt_widgets.dart';
 import 'person_pane.dart';
 
-/// Which people the list shows.
 enum DebtFilter {
   all('All'),
   overdue('Overdue'),
@@ -43,11 +42,6 @@ enum DebtFilter {
   }
 }
 
-/// A Debt Tracker's main screen: its people, what each owes or is owed and
-/// when, and Give, Take and Settle with the totals at the bottom.
-///
-/// Phone: the list, and a person opens on a page of their own. Wider: the
-/// list on the left and the chosen person beside it.
 class DebtHome extends StatefulWidget {
   const DebtHome({super.key});
 
@@ -367,8 +361,6 @@ class _PeopleList extends StatelessWidget {
   }
 }
 
-/// The bottom of a Debt Tracker: Give, Take and Settle, then what I will
-/// get, what I will give, and the difference.
 class _DebtBar extends StatelessWidget {
   final DebtBook book;
   final bool canEdit;

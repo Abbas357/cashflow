@@ -9,18 +9,14 @@ export '../dues/due_widgets.dart';
 
 const addTenantIcon = Icons.person_add_alt_1_rounded;
 
-/// Collect rent as money in, Add tenant in the brand green.
 ({Color collect, Color add}) rentColors(BuildContext context) => dueColors(context);
 
-/// Where a tenant stands this month in a word or two: "Paid", "Overdue by
-/// 4 days", "Moves in 5 Jan"; "Empty" with no tenant.
 String rentStatusLabel(TenancyState? t) {
   if (t == null) return 'Empty';
   if (t.dues.status == DueStatus.notStarted) return 'Moves in ${dayMonth(t.tenancy.startOn)}';
   return t.dues.statusLabel;
 }
 
-/// "Paid", "Overdue by 4 days", "Empty": a small pill in the status colour.
 class RentStatusPill extends StatelessWidget {
   final TenancyState? tenancy;
 
@@ -30,8 +26,6 @@ class RentStatusPill extends StatelessWidget {
   Widget build(BuildContext context) => DueStatusPill(tenancy?.dues.status, rentStatusLabel(tenancy));
 }
 
-/// A picture for a unit from its name: a shop, a flat, an office or a
-/// house.
 IconData unitIcon(String name) {
   final n = name.toLowerCase();
   if (RegExp(r'shop|store|stall|dukan|market').hasMatch(n)) return Icons.storefront_outlined;
@@ -40,8 +34,6 @@ IconData unitIcon(String name) {
   return Icons.home_outlined;
 }
 
-/// A unit's picture on a tile in its tenant's status colour; grey when
-/// empty.
 class UnitBadge extends StatelessWidget {
   final RentUnit unit;
   final TenancyState? tenancy;

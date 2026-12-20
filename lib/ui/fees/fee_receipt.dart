@@ -23,8 +23,6 @@ MoneyReceipt? feeReceiptOf(BuildContext context, String memberId, String receipt
   );
 }
 
-/// Shows the receipt for one collection: print it, open it as a PDF to
-/// save or share, or send it to the member. [fresh] is one just collected.
 Future<void> showFeeReceipt(BuildContext context, {required String memberId, required String receiptId, bool fresh = false}) {
   final fees = context.read<FeeController>();
   final settings = context.read<SettingsController>();

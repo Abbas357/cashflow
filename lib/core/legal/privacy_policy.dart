@@ -1,7 +1,4 @@
-/// The privacy policy: one text for the app's page and the public web page.
-///
-/// After changing it, run `dart run tool/make_privacy_html.dart` to rewrite
-/// web/privacy/index.html. A test fails if the two differ.
+/// After changing it, run `dart run tool/make_privacy_html.dart`: a test fails if web/privacy/index.html differs.
 library;
 
 class PolicySection {

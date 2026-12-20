@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../../data/models/models.dart';
 import '../../services/contact_picker.dart';
 
-/// A person's initial in a circle, ringed in [ring] when given.
 class PersonAvatar extends StatelessWidget {
   final Person person;
   final Color? ring;
@@ -30,8 +29,6 @@ class PersonAvatar extends StatelessWidget {
   }
 }
 
-/// The name of a person: typed, picked from the people already in the
-/// account (shown as you type), or picked from the phone's contacts.
 class PersonNameField extends StatelessWidget {
   final TextEditingController controller;
   final FocusNode focusNode;
@@ -39,7 +36,6 @@ class PersonNameField extends StatelessWidget {
   final ValueChanged<Person> onPicked;
   final ValueChanged<String> onChanged;
 
-  /// Opens the contact picker; the button shows only where there is one.
   final VoidCallback onContacts;
   final String? error;
   final bool autofocus;
@@ -123,8 +119,6 @@ class PersonNameField extends StatelessWidget {
   }
 }
 
-/// Email and phone of a person, both optional. [emailHelp] says what the
-/// email is used for in this account type.
 class PersonContactFields extends StatelessWidget {
   final TextEditingController email;
   final TextEditingController phone;
@@ -132,7 +126,6 @@ class PersonContactFields extends StatelessWidget {
   final String? emailHelp;
   final VoidCallback onEmailChanged;
 
-  /// Picks an email from the phone's contacts.
   final VoidCallback onEmailContacts;
 
   const PersonContactFields({
@@ -189,8 +182,6 @@ class PersonContactFields extends StatelessWidget {
   }
 }
 
-/// Edits a person's name, email and phone. Returns the changed person, or
-/// null when cancelled.
 Future<Person?> editPerson(BuildContext context, Person person, {String? emailHelp}) =>
     showDialog<Person>(context: context, builder: (_) => _EditPerson(person: person, emailHelp: emailHelp));
 

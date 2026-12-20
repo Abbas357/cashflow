@@ -5,8 +5,6 @@ import '../../core/utils/formatters.dart';
 import '../../state/debts.dart';
 import '../people/person_fields.dart';
 
-/// Red when overdue, amber when due today or soon, green when settled,
-/// grey otherwise.
 Color debtStatusColor(BuildContext context, DebtStatus status) {
   final c = context.cash;
   final dark = Theme.of(context).brightness == Brightness.dark;
@@ -26,7 +24,6 @@ IconData debtStatusIcon(DebtStatus status) => switch (status) {
   DebtStatus.open => Icons.event_outlined,
 };
 
-/// "Overdue by 3 days", "Due today", "Settled": a small pill in the status colour.
 class DueChip extends StatelessWidget {
   final PersonDebt debt;
 
@@ -59,8 +56,6 @@ class DueChip extends StatelessWidget {
   }
 }
 
-/// The person's initial, ringed in the status colour when their debt is
-/// overdue or due today.
 class DebtAvatar extends StatelessWidget {
   final PersonDebt debt;
   final double radius;
@@ -75,8 +70,6 @@ class DebtAvatar extends StatelessWidget {
   }
 }
 
-/// What is owed, in words and colour: "You will get" in green, "You will
-/// give" in red.
 class OwedAmount extends StatelessWidget {
   final PersonDebt debt;
   final TextStyle? style;
@@ -110,7 +103,6 @@ class OwedAmount extends StatelessWidget {
   }
 }
 
-/// A big bright button: Give, Take or Settle.
 class DebtButton extends StatelessWidget {
   final String label;
   final IconData icon;
@@ -150,7 +142,6 @@ class DebtButton extends StatelessWidget {
   }
 }
 
-/// Give is money out (red), Take money in (green), Settle the brand green.
 ({Color give, Color take, Color settle}) debtColors(BuildContext context) {
   final c = context.cash;
   final dark = Theme.of(context).brightness == Brightness.dark;

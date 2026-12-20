@@ -11,7 +11,6 @@ import '../debt/debt_widgets.dart' show DebtButton;
 import '../widgets/common.dart';
 import 'committee_widgets.dart';
 
-/// Opens the order of taking the pot, to drag into a new order.
 Future<void> openOrder(BuildContext context) {
   final committee = context.read<CommitteeController>();
   return openAdaptive<void>(
@@ -21,7 +20,6 @@ Future<void> openOrder(BuildContext context) {
   );
 }
 
-/// Who takes the pot in which round; rounds not paid out can be dragged.
 class OrderPage extends StatefulWidget {
   const OrderPage({super.key});
 

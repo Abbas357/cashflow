@@ -12,20 +12,17 @@ import '../../state/settings_controller.dart';
 import '../navigation/app_menu.dart';
 import '../widgets/common.dart';
 
-/// Print, preview and export, shared by the home screen and report pages.
 class ReportActions {
   ReportActions._();
 
   static Uint8List? _logo;
 
-  /// Your profile plus the app icon, for report headers.
   static Future<ReportProfile> profileOf(BuildContext context) async {
     final s = context.read<SettingsController>();
     _logo ??= (await rootBundle.load(BrandMark.png)).buffer.asUint8List();
     return ReportProfile(name: s.name, address: s.address, phone: s.phone, logo: _logo);
   }
 
-  /// The open account, as filtered on screen.
   static Future<Uint8List> _accountPdf(BuildContext context) async {
     final ledger = context.read<LedgerController>();
     final profile = await profileOf(context);

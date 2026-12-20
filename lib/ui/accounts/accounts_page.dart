@@ -12,7 +12,6 @@ import 'new_account_page.dart';
 import 'sharing_page.dart';
 import 'type_icon.dart';
 
-/// Every account: open, rename, reorder, share or delete.
 class AccountsPage extends StatefulWidget {
   const AccountsPage({super.key});
 

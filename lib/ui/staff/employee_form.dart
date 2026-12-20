@@ -12,7 +12,6 @@ import '../people/person_fields.dart';
 import '../widgets/common.dart';
 import 'staff_widgets.dart';
 
-/// Opens Add employee, or with [memberId] edits that employee.
 Future<StaffMember?> openEmployeeForm(BuildContext context, {String? memberId}) {
   final staff = context.read<StaffController>();
   return openAdaptive<StaffMember>(
@@ -48,7 +47,6 @@ class _EmployeeFormPageState extends State<EmployeeFormPage> {
   late bool _daily = _editing?.daily ?? false;
   late DateTime _joined = _editing?.member.joinedOn ?? _staff.book.today;
 
-  /// The first month pay is counted for, when later than the month joined.
   late DateTime? _from = _editing?.member.payFrom;
   bool _fromSet = false;
   List<String> _roles = const [];
@@ -74,7 +72,6 @@ class _EmployeeFormPageState extends State<EmployeeFormPage> {
 
   DateTime get _joinMonth => monthOf(_joined);
 
-  /// Months pay can start from: the month joined up to the pay month.
   List<DateTime> get _fromMonths {
     final last = _staff.book.payMonth;
     if (!_joinMonth.isBefore(last)) return [_joinMonth];

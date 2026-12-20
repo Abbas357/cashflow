@@ -1,8 +1,4 @@
-// Renders key screens to PNG for a visual check.
-//
-//   flutter test test/screenshots_test.dart --dart-define=SHOTS=<dir>
-//
-// Skipped unless SHOTS is set.
+// Renders key screens to PNG: flutter test test/screenshots_test.dart --dart-define=SHOTS=<dir>. Skipped unless SHOTS is set.
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -97,7 +93,6 @@ Future<void> _loadFonts() async {
   await load('MaterialIcons', ['materialicons-regular.otf']);
 }
 
-/// Signed out, with sign-in on offer, for the welcome popup.
 class _Cloud extends CloudSync {
   _Cloud(super.ledger, super.settings);
 
@@ -107,33 +102,6 @@ class _Cloud extends CloudSync {
   bool get signedIn => false;
 }
 
-/// [typed] adds an account given a type by hand, and one with a type only a
-/// newer app knows. [fresh] is someone opening the app for the first time.
-/// [debts] opens on a Debt Tracker with people in it, shared with you to
-/// view only when [viewer]. [shop] opens on a Shop with stock, sales and
-/// credit. [savings] opens on a Savings Goal shared with Sara, with goals on
-/// track, behind, with no date, reached and finished. [committee] opens on a
-/// Committee of 10 shares in its fourth round, a few days late, with three
-/// rounds paid out and one of them redrawn. [bills] opens on Bills and
-/// Subscriptions with a year of payments: one overdue, one due today, one
-/// that varies with the season, a price rise, a skip, one paused and one
-/// ended; most paid from the Home Expenses cash book. [group] opens on Group
-/// Expenses: a trip of five with every way of splitting, two payers on one
-/// expense, a payment made and one who left. [rent] opens on Rent and
-/// Tenants: a flat paid up after a rent raise, one part paid, a shop
-/// overdue with arrears, an empty unit whose tenant left owing, and a
-/// tenant who moves in next week. [fees] opens on Fee Collection: three
-/// groups, one with a fee raise and one due on the day each joined; members
-/// paid, part paid on a discount, overdue with an exam fee, paid ahead, one
-/// who joins next week and two who left, one of them owing. [staff] opens
-/// on Staff and Salary, paid on the 5th: a cashier with a raise, an
-/// advance spread over months and a bonus; an accountant part paid; a
-/// driver with pay carried from last month and days absent; a helper on a
-/// daily wage; a cleaner who joined mid-month; a guard who left owed; and a
-/// baker who joins next week. Some pay is also Cash Out in the Bakery.
-/// [project] opens on a Project: a house renovation with a budget over
-/// four headings, materials over budget, two payments in and the price
-/// raised once for extra work.
 Future<(SettingsController, LedgerController)> _seed({
   bool dark = false,
   bool typed = false,
@@ -258,8 +226,6 @@ Future<(SettingsController, LedgerController)> _seed({
       [('Soap', 2.0), ('Detergent 1kg', 1.0)],
       [('Butter 200g', 1.0), ('Rusk', 1.0), ('Cake slice', 2.0)],
     ];
-    // Every sale to come, oldest first, so each product can start with what
-    // it sells plus what is left on the shelf today.
     final hours = [8, 9, 10, 10, 11, 12, 13, 13, 14, 16, 17, 18];
     final plan = <(DateTime, int)>[
       for (var d = 13; d >= 1; d--)
@@ -489,8 +455,6 @@ Future<(SettingsController, LedgerController)> _seed({
     final home = (await repo.accounts()).firstWhere((a) => a.name == 'Home Expenses');
     open = await repo.createAccount('Home bills', type: AccountType.bills);
     final br = BillsRepository(repo);
-    // [next] is the first due day still open; the [periods] before it are
-    // paid, at [amounts] when given, from Home Expenses unless [cash] is off.
     Future<Bill> bill(String name, String category, double amount,
         {required DateTime next,
         required int periods,
@@ -886,7 +850,6 @@ void main() {
     }
   }
 
-  // The Notes list, open on an empty field and narrowed by typing.
   for (final dark in [false, true]) {
     for (final entry in sizes.entries) {
       final tag = '${entry.key}_${dark ? 'dark' : 'light'}';
@@ -913,7 +876,6 @@ void main() {
     }
   }
 
-  // The logo at every size the app draws it, and the Help page that shows it.
   for (final dark in [false, true]) {
     for (final entry in sizes.entries) {
       final tag = '${entry.key}_${dark ? 'dark' : 'light'}';
@@ -939,8 +901,6 @@ void main() {
     }
   }
 
-  // Account types: the icons, Add account step by step, typed accounts in
-  // the lists, and the notice for a type this version cannot open.
   testWidgets('type icons', (tester) async {
     await _loadFonts();
     tester.view.physicalSize = const Size(1060, 330);
@@ -1007,8 +967,6 @@ void main() {
     }
   }
 
-  // The Debt Tracker: the people list, a person, Give, Settle, Send a
-  // reminder, and the same account shared to view only.
   for (final dark in [false, true]) {
     for (final entry in sizes.entries) {
       final tag = '${entry.key}_${dark ? 'dark' : 'light'}';
@@ -1058,8 +1016,6 @@ void main() {
     }
   }
 
-  // The Shop: the sell screen, a ticket filled by taps and a USB scanner,
-  // Charge, an unknown barcode, and every tab.
   for (final dark in [false, true]) {
     for (final entry in sizes.entries) {
       final tag = '${entry.key}_${dark ? 'dark' : 'light'}';
@@ -1131,8 +1087,6 @@ void main() {
     }
   }
 
-  // The Savings Goal: the cards, a goal with its chart and who added what,
-  // Add with the notice of a goal reached, a milestone, and New goal.
   for (final dark in [false, true]) {
     for (final entry in sizes.entries) {
       final tag = '${entry.key}_${dark ? 'dark' : 'light'}';
@@ -1210,9 +1164,6 @@ void main() {
     }
   }
 
-  // The Committee: the current round, a round, the wheel spinning and its
-  // result, Collect, the order, a member, the finished committee and a new
-  // one being set up.
   for (final dark in [false, true]) {
     for (final entry in sizes.entries) {
       final tag = '${entry.key}_${dark ? 'dark' : 'light'}';
@@ -1316,9 +1267,6 @@ void main() {
     }
   }
 
-  // Bills and Subscriptions: the bills by due day with the month view and
-  // what they cost, a bill with how its amount changed and every payment,
-  // Mark paid with its Cash Out line, Add bill, and a new account.
   for (final dark in [false, true]) {
     for (final entry in sizes.entries) {
       final tag = '${entry.key}_${dark ? 'dark' : 'light'}';
@@ -1384,10 +1332,6 @@ void main() {
     }
   }
 
-  // Rent and Tenants: this month per unit with the totals, a unit with its
-  // tenant, the month grid, the payments and what it earned, Collect rent
-  // with the months it pays, the receipt, Add tenant, an empty unit with the
-  // tenant who left owing, and a new account.
   for (final dark in [false, true]) {
     for (final entry in sizes.entries) {
       final tag = '${entry.key}_${dark ? 'dark' : 'light'}';
@@ -1453,11 +1397,6 @@ void main() {
     }
   }
 
-  // Fee Collection: this month for every member with the totals, a member
-  // with their charges, months and receipts, Collect fee for several months
-  // with an exam fee, the receipt, one group's overdue members, Send a
-  // reminder to each in turn, the groups, Add members from a pasted list,
-  // and a new account.
   for (final dark in [false, true]) {
     for (final entry in sizes.entries) {
       final tag = '${entry.key}_${dark ? 'dark' : 'light'}';
@@ -1559,11 +1498,6 @@ void main() {
     }
   }
 
-  // Staff and Salary: the month being paid for everyone with the totals,
-  // an employee's month line by line and their history, Pay salary in part
-  // and the slip, Give advance over months, Pay everyone, pay carried from
-  // last month with days absent, a daily wage, the Not paid and Left
-  // filters, Add employee and a new account.
   for (final dark in [false, true]) {
     for (final entry in sizes.entries) {
       final tag = '${entry.key}_${dark ? 'dark' : 'light'}';
@@ -1680,11 +1614,6 @@ void main() {
     }
   }
 
-  // Project: the price, received and still to come, profit, spent against
-  // the budget with a heading over, the history; the costs under one
-  // heading, Add cost going over, Receive payment and its receipt, a price
-  // change with its reason, the statement for the client, the details, a
-  // finished project and a new one being set up.
   for (final dark in [false, true]) {
     for (final entry in sizes.entries) {
       final tag = '${entry.key}_${dark ? 'dark' : 'light'}';
@@ -1793,10 +1722,6 @@ void main() {
     }
   }
 
-  // Group Expenses: balances, who owes whom and the expenses; an expense in
-  // full, Add expense split by shares and by a percentage that does not add
-  // up, Settle up from a suggestion, the summary, the people, picking which
-  // one you are, and a new group being set up.
   for (final dark in [false, true]) {
     for (final entry in sizes.entries) {
       final tag = '${entry.key}_${dark ? 'dark' : 'light'}';
@@ -1841,7 +1766,6 @@ void main() {
         await tester.tap(find.text('Shares'));
         await tester.pumpAndSettle();
         final formList = find.descendant(of: find.byType(ExpenseFormPage), matching: find.byType(Scrollable)).first;
-        // The field on someone's line of the split.
         Future<Finder> part(String name) async {
           final who = find.descendant(of: find.byType(ExpenseFormPage), matching: find.text(name)).last;
           await tester.scrollUntilVisible(who, 200, scrollable: formList);
@@ -1889,7 +1813,6 @@ void main() {
         await _shot(tester, 'group_${tag}_people');
         await close(GroupPeoplePage);
 
-        // Seen by someone it is shared with, before they pick themselves.
         await tester.runAsync(() async {
           await l.repo.db.update('group_members', {'user_id': null});
           await l.changed();
@@ -1922,7 +1845,6 @@ void main() {
     }
   }
 
-  // The first-open popup, with Google on offer.
   for (final dark in [false, true]) {
     for (final entry in sizes.entries) {
       final tag = '${entry.key}_${dark ? 'dark' : 'light'}';

@@ -102,7 +102,6 @@ class _Cloud extends CloudSync {
   bool get available => true;
 }
 
-/// The next due day after paying every due day up to [paid] of them.
 DateTime? nextAfter(Bill b, int paid, {DateTime? now}) {
   final payments = [for (var k = 0; k < paid; k++) pay(b, dueAt(b, k))];
   return BillState.of(b, payments, now: now ?? DateTime(2026, 1, 1)).nextDue;

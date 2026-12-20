@@ -5,8 +5,6 @@ import 'package:pdf/widgets.dart' as pw;
 import '../core/utils/formatters.dart';
 import '../state/project.dart';
 
-/// A Project's summary for its owner and its statement for the client, on
-/// A4 pages that run on as long as the lists do. Plain black on white.
 class ProjectPdf {
   ProjectPdf._();
 
@@ -90,7 +88,6 @@ class ProjectPdf {
     child: pw.Text(text, style: _heading),
   );
 
-  /// Rows of a day, what it was and an amount, with a total under them.
   static pw.Widget _table(
     List<String> headers,
     List<List<String>> rows, {
@@ -141,7 +138,6 @@ class ProjectPdf {
     ),
   );
 
-  /// The price first agreed, each change with its reason, and the price now.
   static List<pw.Widget> _price(double first, List<(DateTime, String, double)> changes, double agreed) => [
     _title('Price'),
     _table(
@@ -172,8 +168,6 @@ class ProjectPdf {
       ),
   ];
 
-  /// For the owner: the client, the price, payments, costs by heading and
-  /// the profit.
   static Future<Uint8List> summary(
     ProjectBook b, {
     required String name,
@@ -258,7 +252,6 @@ class ProjectPdf {
     return doc.save();
   }
 
-  /// For the client: the price, each payment and the balance due.
   static Future<Uint8List> statement(ProjectStatement s) async {
     final doc = _doc('Statement for ${s.project}', s.issuer);
     doc.addPage(

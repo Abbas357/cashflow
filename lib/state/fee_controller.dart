@@ -10,9 +10,6 @@ import 'ledger_controller.dart';
 export '../data/repositories/fee_repository.dart' show MemberPerson;
 export 'fees.dart';
 
-/// The open Fee Collection account: its groups, members and what each
-/// owes. Screens listen to this; it reloads whenever the ledger changes,
-/// so payments from other devices show up too.
 class FeeController extends ChangeNotifier {
   final LedgerController ledger;
   final FeeRepository repo;
@@ -28,7 +25,6 @@ class FeeController extends ChangeNotifier {
 
   FeeBook book = FeeBook.empty;
 
-  /// The people of the account, members now and before.
   List<Person> people = const [];
 
   bool get canEdit => ledger.current?.id == accountId && (ledger.current?.canEdit ?? false);
@@ -81,7 +77,6 @@ class FeeController extends ChangeNotifier {
 
   FeeGroup? group(String id) => book.group(id);
 
-  /// People of the account who are not a member anywhere now.
   List<Person> get free {
     final busy = {for (final m in book.members) if (!m.left) m.member.personId};
     return [for (final p in people) if (!busy.contains(p.id)) p];
@@ -146,7 +141,6 @@ class FeeController extends ChangeNotifier {
 
   Future<void> deleteCharge(FeeCharge c) => _write(() => repo.deleteCharge(c));
 
-  /// Returns the receipt's id.
   Future<String?> collect(
     FeeMember m, {
     required double months,

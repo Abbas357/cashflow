@@ -23,12 +23,6 @@ import 'project_forms.dart';
 import 'project_sheets.dart';
 import 'project_widgets.dart';
 
-/// A Project: what the job has cost, what the client has paid, and
-/// whether it is making money. Receive payment and Add cost at the bottom
-/// over the agreed price, received, still to come and spent.
-///
-/// Phone: the numbers first, the history under them. Wider: the history on
-/// the left, the numbers and a bar per heading on the right.
 class ProjectHome extends StatelessWidget {
   const ProjectHome({super.key});
 
@@ -50,8 +44,6 @@ class _ProjectView extends StatefulWidget {
   State<_ProjectView> createState() => _ProjectViewState();
 }
 
-/// What the history shows: everything, one kind of line, or the costs
-/// under one heading ('' for those under none).
 typedef _Filter = ({ProjectLineKind? kind, String? heading});
 
 class _ProjectViewState extends State<_ProjectView> {
@@ -271,7 +263,6 @@ class _ProjectViewState extends State<_ProjectView> {
   }
 }
 
-/// In place of the two buttons once the job is finished.
 class _FinishedBar extends StatelessWidget {
   final ProjectBook book;
   final bool canEdit;
@@ -313,7 +304,6 @@ class _FinishedBar extends StatelessWidget {
   }
 }
 
-/// The client, the days, and the price against what has come in.
 class _JobCard extends StatelessWidget {
   final ProjectBook book;
 
@@ -402,7 +392,6 @@ class _JobCard extends StatelessWidget {
   }
 }
 
-/// Profit so far, and what the job is expected to make.
 class _ProfitCard extends StatelessWidget {
   final ProjectBook book;
 
@@ -467,8 +456,6 @@ class _ProfitCard extends StatelessWidget {
   }
 }
 
-/// Spent against the budget, in total and a bar per heading; a heading
-/// that is over says so. Tapping one shows its costs.
 class _BudgetCard extends StatelessWidget {
   final ProjectBook book;
   final String? selected;
@@ -564,7 +551,6 @@ class _BudgetCard extends StatelessWidget {
   }
 }
 
-/// The history, newest first, with its filters.
 class _History {
   final ProjectBook book;
   final _Filter filter;

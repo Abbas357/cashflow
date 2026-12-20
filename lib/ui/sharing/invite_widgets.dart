@@ -16,24 +16,20 @@ import '../../services/notifier.dart';
 import '../../state/ledger_controller.dart';
 import '../widgets/common.dart';
 
-/// The invitation link a QR code holds.
 String inviteLink(String code) => '${CloudConfig.webAppUrl}join/$code';
 
 final _codeInLink = RegExp(r'/join/([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})');
 final _bareCode = RegExp(r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$');
 
-/// The code in a scanned link (or a bare code), or null if it is not one.
 String? inviteCodeFrom(String? text) {
   final t = text?.trim() ?? '';
   if (_bareCode.hasMatch(t)) return t.toLowerCase();
   return _codeInLink.firstMatch(t)?.group(1)?.toLowerCase();
 }
 
-/// Scanning works in the Android app; on the web, a phone's camera opens
-/// the link instead.
+/// Scanning works in the Android app; on the web, a phone's camera opens the link instead.
 bool get canScanInvites => !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
 
-/// Opens the camera, and the invitation in a scanned code.
 Future<void> scanInvite(BuildContext context) async {
   final code = await Navigator.of(context).push<String>(
     MaterialPageRoute(builder: (_) => const _ScanPage()),
@@ -41,7 +37,6 @@ Future<void> scanInvite(BuildContext context) async {
   if (code != null && context.mounted) context.go(Routes.join(code));
 }
 
-/// Shows the account and opens its ledger.
 Future<void> openAccount(BuildContext context, String id) async {
   final ledger = context.read<LedgerController>();
   final account = ledger.accounts.where((a) => a.id == id).firstOrNull;
@@ -79,7 +74,6 @@ Future<void> declineInvitation(BuildContext context, Invitation i) async {
   }
 }
 
-/// "Abbas shared Flat Expenditures with you", with Accept and Decline.
 class InvitationCard extends StatelessWidget {
   final Invitation invitation;
 
@@ -136,7 +130,6 @@ class InvitationCard extends StatelessWidget {
   }
 }
 
-/// Shows a QR code that lets whoever scans it join [account] as [role].
 Future<void> showInviteQr(BuildContext context, Account account, AccountRole role) => showDialog<void>(
   context: context,
   builder: (_) => _QrDialog(account: account, role: role),
@@ -306,8 +299,6 @@ class _ScanPageState extends State<_ScanPage> {
   }
 }
 
-/// At the top of the ledger while someone's invitation waits: the newest
-/// one with Accept and Decline, and a link to the rest.
 class InvitationBanner extends StatelessWidget {
   const InvitationBanner({super.key});
 

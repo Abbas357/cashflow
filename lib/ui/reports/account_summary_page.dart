@@ -10,7 +10,6 @@ import '../../state/ledger_controller.dart';
 import '../widgets/common.dart';
 import 'report_data.dart';
 
-/// Every account side by side: in, out, balance and last activity.
 class AccountSummaryPage extends StatelessWidget {
   const AccountSummaryPage({super.key});
 

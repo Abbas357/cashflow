@@ -11,8 +11,6 @@ import 'sales_view.dart';
 import 'sell_view.dart';
 import 'shop_widgets.dart';
 
-/// A Shop's screen: Sell, Products, Sales, Customers, Overview and its
-/// cash book, as tabs under the account's name.
 class ShopHome extends StatelessWidget {
   const ShopHome({super.key});
 
@@ -37,7 +35,6 @@ class _ShopTabs extends StatefulWidget {
 }
 
 class _ShopTabsState extends State<_ShopTabs> with SingleTickerProviderStateMixin {
-  /// The tab last open in each shop, while the app runs.
   static final _last = <String, int>{};
 
   late final TabController _tabs = TabController(

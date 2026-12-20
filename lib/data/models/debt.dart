@@ -1,14 +1,10 @@
 import 'models.dart';
 
-/// What a line in a Debt Tracker records.
 enum DebtKind {
-  /// I lent money: they owe me.
   give('Give', 'Gave'),
 
-  /// I borrowed money: I owe them.
   take('Take', 'Took'),
 
-  /// Money came back, either way.
   settle('Settle', 'Settled');
 
   final String label;
@@ -28,21 +24,18 @@ DateTime? parseDay(String? s) {
   return d == null ? null : DateTime(d.year, d.month, d.day);
 }
 
-/// One line with a person in a Debt Tracker.
 class DebtEntry {
   final String id;
   final String accountId;
   final String personId;
   final DebtKind kind;
 
-  /// The way the money moved: out when I gave or paid back, in when I took
-  /// or got paid back.
+  /// Out when I gave or paid back, in when I took or got paid back.
   final EntryType type;
   final double amount;
   final String note;
   final DateTime occurredAt;
 
-  /// The day the money is due back; only on give and take.
   final DateTime? dueOn;
   final DateTime createdAt;
   final DateTime updatedAt;
@@ -63,7 +56,6 @@ class DebtEntry {
 
   bool get isIn => type.isIn;
 
-  /// "Gave", "Took", "Got back" or "Paid back".
   String get label => switch (kind) {
     DebtKind.settle => isIn ? 'Got back' : 'Paid back',
     _ => kind.past,

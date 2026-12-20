@@ -11,7 +11,6 @@ extension type _DateFormatOptions._(JSObject _) implements JSObject {
 @JS('Intl.DateTimeFormat')
 external _DateFormat _dateFormat();
 
-/// A browser only knows its time zone, such as Asia/Karachi.
 Future<({String? sim, String? network, String? zone})> regionHints() async {
   try {
     return (sim: null, network: null, zone: _dateFormat().resolvedOptions().timeZone);

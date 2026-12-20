@@ -28,7 +28,6 @@ extension type _Param._(JSObject _) implements JSObject {
 
 _Audio? _audio;
 
-/// A short high beep for a known code, two low ones for an unknown code.
 void beep({required bool known}) {
   try {
     final a = _audio ??= _Audio();

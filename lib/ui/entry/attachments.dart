@@ -6,8 +6,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
-/// Receipt photos. Copied into the app's own folder so they survive the
-/// original being deleted from the gallery.
+/// Copied into the app's own folder so they survive the original being deleted from the gallery.
 class Attachments {
   Attachments._();
 
@@ -34,7 +33,6 @@ class Attachments {
     return dest;
   }
 
-  /// Removes every receipt photo on this device, when the account is deleted.
   static Future<void> deleteAll() async {
     if (!supported) return;
     try {

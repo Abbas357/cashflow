@@ -7,19 +7,16 @@ import '../core/utils/formatters.dart';
 import '../data/models/models.dart';
 import '../state/ledger_controller.dart';
 
-/// Who the report is for, printed in its header with the app icon.
 class ReportProfile {
   final String name;
   final String address;
   final String phone;
 
-  /// PNG bytes of the app icon, shown at the top left.
   final Uint8List? logo;
 
   const ReportProfile({this.name = '', this.address = '', this.phone = '', this.logo});
 }
 
-/// One account's part of a report.
 class ReportSection {
   final String accountName;
   final List<Entry> entries;
@@ -27,8 +24,6 @@ class ReportSection {
   const ReportSection(this.accountName, this.entries, {this.opening = 0});
 }
 
-/// Builds printable PDFs. Plain, black on white, so they print well and
-/// read the same on paper as on screen.
 class PdfReport {
   PdfReport._();
 
@@ -245,7 +240,6 @@ class PdfReport {
     );
   }
 
-  /// The same data as a CSV file for spreadsheets.
   static String csv(List<ReportSection> sections) {
     String q(String s) => '"${s.replaceAll('"', '""')}"';
     final b = StringBuffer('Account,Date,Time,Type,Amount,Notes\n');

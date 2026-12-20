@@ -3,7 +3,7 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import '../models/models.dart';
 import 'ledger_repository.dart';
 
-/// Every read and write of Group Expenses; nothing here writes to `entries`.
+/// Nothing here writes to `entries`.
 class GroupRepository {
   final LedgerRepository ledger;
 
@@ -25,12 +25,10 @@ class GroupRepository {
     orderBy: orderBy,
   );
 
-  /// In the order they were added. Pass [accountId] for one account.
   Future<List<GroupMember>> members({String? accountId}) async => [
     for (final r in await _rows('group_members', accountId, 'sort_order, created_at')) GroupMember.fromRow(r),
   ];
 
-  /// Newest first.
   Future<List<GroupExpense>> expenses({String? accountId}) async => [
     for (final r in await _rows('group_expenses', accountId, 'occurred_at DESC, created_at DESC'))
       GroupExpense.fromRow(r),
@@ -44,15 +42,11 @@ class GroupRepository {
     for (final r in await _rows('group_expense_shares', accountId, 'created_at, id')) GroupPart.fromRow(r),
   ];
 
-  /// Newest first.
   Future<List<GroupSettlement>> settlements({String? accountId}) async => [
     for (final r in await _rows('group_settlements', accountId, 'occurred_at DESC, created_at DESC'))
       GroupSettlement.fromRow(r),
   ];
 
-  /// Puts [people] in the group of [accountId] in one go, after the ones
-  /// already in it: those new to the account are added to it first.
-  /// [userId] ties a person to the Cash Flow user they are.
   Future<void> addPeople(String accountId, List<({Person person, bool isNew, String? userId})> people) =>
       db.transaction((txn) async {
         final top = await txn.rawQuery(
@@ -85,7 +79,6 @@ class GroupRepository {
         }
       });
 
-  /// Marks [m] as left on [on], or back in the group when null.
   Future<void> setLeft(GroupMember m, DateTime? on) => db.update(
     'group_members',
     {'left_on': on == null ? null : dayCode(on), 'updated_at': isoNow()},
@@ -93,7 +86,6 @@ class GroupRepository {
     whereArgs: [m.id],
   );
 
-  /// Ties [personId] to [userId], and no other person of the group.
   Future<void> link(String accountId, String personId, String userId) => db.transaction((txn) async {
     final now = isoNow();
     await txn.update(
@@ -105,16 +97,13 @@ class GroupRepository {
     await txn.update('group_members', {'user_id': userId, 'updated_at': now}, where: 'id = ?', whereArgs: [personId]);
   });
 
-  /// Takes [m] out of the group and the account. Only for someone with no
-  /// expenses or payments.
+  /// Only for someone with no expenses or payments.
   Future<void> remove(GroupMember m) => db.transaction((txn) async {
     await txn.update('group_members', _gone, where: 'id = ?', whereArgs: [m.id]);
     await txn.update('people', _gone, where: 'id = ?', whereArgs: [m.personId]);
   });
 
-  /// Saves [e], new or changed, with who paid what ([payers], in cents) and
-  /// each part ([shares], in cents, with the weight typed). An edit writes
-  /// the parts under a new rev and marks every older set deleted.
+  /// An edit writes the parts under a new rev and marks every older set deleted.
   Future<GroupExpense> saveExpense(
     GroupExpense e, {
     required Map<String, int> payers,
@@ -175,7 +164,6 @@ class GroupRepository {
     }
   });
 
-  /// Saves [s], new (an empty id) or changed.
   Future<GroupSettlement> settle(GroupSettlement s) async {
     final now = DateTime.now();
     final saved = GroupSettlement(

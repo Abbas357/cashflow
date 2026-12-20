@@ -26,7 +26,6 @@ import 'draw_wheel.dart';
 import 'order_page.dart';
 import 'round_page.dart';
 
-/// A Committee's screen: the current round, every round and the members.
 class CommitteeHome extends StatelessWidget {
   const CommitteeHome({super.key});
 
@@ -65,8 +64,6 @@ class _CommitteeViewState extends State<_CommitteeView> {
     super.dispose();
   }
 
-  /// A draw made on another device while this screen is in front: the
-  /// wheel shows it spinning.
   void _onChange() {
     final d = _c.live;
     if (d == null || !mounted) return;
@@ -260,7 +257,6 @@ class _CommitteeViewState extends State<_CommitteeView> {
   }
 }
 
-/// Collect and Pay out, then the pot, what has come in and the rounds done.
 class _CommitteeBar extends StatelessWidget {
   final VoidCallback onCollect;
   final VoidCallback onPayOut;

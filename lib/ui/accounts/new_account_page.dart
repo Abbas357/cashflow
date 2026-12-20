@@ -9,8 +9,6 @@ import '../../state/ledger_controller.dart';
 import '../widgets/common.dart';
 import 'type_icon.dart';
 
-/// Add account: pick a type from the grid, then name it. The new account
-/// is opened and returned; null when they back out.
 Future<Account?> addAccount(BuildContext context) =>
     openAdaptive<Account>(context, const NewAccountPage(), width: 720, height: 600);
 
@@ -22,11 +20,8 @@ class NewAccountPage extends StatefulWidget {
 }
 
 class _NewAccountPageState extends State<NewAccountPage> {
-  /// Null while the grid shows; the type being named after that.
   AccountType? _type;
 
-  /// What the line under the grid says: the pressed type, or a type that
-  /// is coming later.
   String? _note;
 
   final _name = TextEditingController();
@@ -131,7 +126,6 @@ class _NewAccountPageState extends State<NewAccountPage> {
                         crossAxisCount: columns,
                         mainAxisSpacing: 4,
                         crossAxisSpacing: 4,
-                        // Room for the icon and a label of two lines.
                         mainAxisExtent: 118,
                       ),
                       children: [
@@ -210,7 +204,6 @@ class _NewAccountPageState extends State<NewAccountPage> {
   }
 }
 
-/// One type in the grid, like an app on a phone's home screen.
 class _TypeTile extends StatelessWidget {
   final AccountType type;
   final bool tooltip;
@@ -296,8 +289,7 @@ class _SoonBadge extends StatelessWidget {
   }
 }
 
-/// The description of the type being pressed (phones have no hover), or
-/// word that a type is coming. Keeps its height so the grid does not jump.
+/// Keeps its height so the grid does not jump.
 class _NoteLine extends StatelessWidget {
   final String? text;
 

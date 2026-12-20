@@ -1,6 +1,5 @@
 typedef AuthPopupResult = ({String? code, String? error});
 
-/// Only the web app signs in through a small window.
 class AuthPopup {
   static const callbackPage = '';
 

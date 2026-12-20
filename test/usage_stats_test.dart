@@ -22,7 +22,6 @@ void main() {
     expect(find.text('Random ID'), findsOneWidget);
     expect(find.widgetWithText(Row, 'PK'), findsWidgets);
 
-    // Cancelling keeps everything.
     await tester.tap(delete);
     await settle(tester);
     expect(find.text('Delete this information?'), findsOneWidget);

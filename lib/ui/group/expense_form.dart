@@ -15,7 +15,6 @@ import '../widgets/common.dart';
 import '../widgets/note_field.dart';
 import 'group_widgets.dart';
 
-/// Opens Add expense, or the expense of [line] to change it.
 Future<void> openExpenseForm(BuildContext context, {ExpenseLine? line}) {
   final c = context.read<GroupController>();
   if (!c.canEdit) {
@@ -30,7 +29,6 @@ Future<void> openExpenseForm(BuildContext context, {ExpenseLine? line}) {
   );
 }
 
-/// What it was, the amount, the day, who paid and how it is split.
 class ExpenseFormPage extends StatefulWidget {
   final ExpenseLine? line;
 
@@ -45,7 +43,6 @@ class _ExpenseFormPageState extends State<ExpenseFormPage> {
   late final GroupBook _book = _c.book;
   late final GroupExpense? _old = widget.line?.expense;
 
-  /// Everyone still in the group, and anyone already in this expense.
   late final List<GroupPerson> _people = [
     for (final p in _book.people)
       if (!p.left || (widget.line?.payers.containsKey(p.id) ?? false) || (widget.line?.shares.containsKey(p.id) ?? false))
@@ -158,8 +155,7 @@ class _ExpenseFormPageState extends State<ExpenseFormPage> {
     photo: _photo,
   );
 
-  /// Today's expenses keep the time, so the newest is first; an earlier
-  /// day is its middle. An edit that keeps the day keeps its time.
+  /// Today's expenses keep the time, so the newest is first; an earlier day is its middle. An edit that keeps the day keeps its time.
   DateTime get _at {
     final old = _old;
     if (old != null && dayOf(old.occurredAt) == _day) return old.occurredAt;
@@ -167,8 +163,7 @@ class _ExpenseFormPageState extends State<ExpenseFormPage> {
     return _day.add(const Duration(hours: 12));
   }
 
-  /// Fills a way of splitting that is still empty with the equal split, so
-  /// it starts from something that adds up.
+  /// Fills a way of splitting that is still empty with the equal split, so it starts from something that adds up.
   void _setSplit(GroupSplit how) {
     setState(() => _split = how);
     final inIt = [

@@ -22,15 +22,11 @@ List<String> _issuerLines(BuildContext context) {
   return [s.name, s.address, s.phone];
 }
 
-/// Who the PDFs and receipts come from: the person's own name in
-/// Settings, else the project's name.
 String _issuer(BuildContext context, ProjectController p) {
   final name = context.read<SettingsController>().name.trim();
   return name.isEmpty ? p.name : name;
 }
 
-/// The receipt for one payment from the client: print it, open it as a
-/// PDF, or send it. [fresh] is a payment just saved.
 Future<void> showProjectReceipt(BuildContext context, ProjectController p, String receiptId, {bool fresh = false}) {
   final settings = context.read<SettingsController>();
   return showModalBottomSheet<void>(
@@ -131,7 +127,6 @@ class _ReceiptSheet extends StatelessWidget {
   }
 }
 
-/// A cost with its photo; Edit and Delete while the project is open.
 Future<void> showCostSheet(BuildContext context, ProjectLine line) {
   final p = context.read<ProjectController>();
   return showModalBottomSheet<void>(
@@ -233,8 +228,6 @@ class _CostSheet extends StatelessWidget {
   }
 }
 
-/// Opens the line: a cost or payment in its sheet, a price change in its
-/// form while it can be changed.
 void openLine(BuildContext context, ProjectLine line) {
   final p = context.read<ProjectController>();
   switch (line.kind) {
@@ -251,8 +244,6 @@ void openLine(BuildContext context, ProjectLine line) {
   }
 }
 
-/// The statement for the client as it prints: print it, open it as a PDF,
-/// or send it as text.
 Future<void> openStatement(BuildContext context) {
   final p = context.read<ProjectController>();
   final settings = context.read<SettingsController>();
@@ -425,14 +416,12 @@ class _StatementPage extends StatelessWidget {
   }
 }
 
-/// The summary for the owner as a PDF, to save, share or print.
 Future<void> openSummary(BuildContext context) async {
   final p = context.read<ProjectController>();
   final bytes = await ProjectPdf.summary(p.book, name: p.name, issuer: _issuer(context, p), issuerLines: _issuerLines(context));
   if (context.mounted) await ReportActions.previewPdf(context, bytes, '${p.name} summary');
 }
 
-/// Marks the project finished after saying what that means.
 Future<void> finishProject(BuildContext context) async {
   final p = context.read<ProjectController>();
   final b = p.book;

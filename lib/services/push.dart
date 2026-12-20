@@ -5,24 +5,11 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-/// Push notifications through Firebase Cloud Messaging, on Android, as in
-/// the HRM app.
-///
-/// When someone uploads a change to a shared account, the notify-changes
-/// Edge Function pushes it to every other member's phones, and Android
-/// shows it even while Cash Flow is closed. This registers the phone with
-/// Supabase (`push_devices`) for the signed-in person, and hands on what
-/// happens to a push: one arriving while the app is open (Android shows
-/// nothing then) and one tapped.
 class Push {
   static bool _available = false;
 
-  /// Whether Firebase started: on Android, with google-services.json in
-  /// the build and Google Play services on the phone.
   static bool get available => _available;
 
-  /// Starts Firebase, before the app opens. Without it the app works as
-  /// before, with notifications only while it is open.
   static Future<void> initialize() async {
     if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return;
     try {
@@ -42,9 +29,6 @@ class Push {
 
   bool get active => _subscriptions.isNotEmpty;
 
-  /// Registers this phone and listens for pushes. [onArrived] gets a push
-  /// that came while the app was open; [onOpened] the account a tapped
-  /// push is about, the one that opened the app included.
   Future<void> start({
     required void Function(String title, String body) onArrived,
     required void Function(String accountId) onOpened,
@@ -78,13 +62,10 @@ class Push {
       final id = opening?.data['account_id'];
       if (id is String) onOpened(id);
     } catch (error) {
-      // Offline, or Firebase out of reach: the next start tries again.
       if (kDebugMode) debugPrint('Push registration failed: $error');
     }
   }
 
-  /// Stops pushes to this phone: on signing out, or when notifications are
-  /// turned off in Settings.
   Future<void> stop() async {
     for (final s in _subscriptions) {
       unawaited(s.cancel());

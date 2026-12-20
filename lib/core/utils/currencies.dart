@@ -1,18 +1,12 @@
 import 'formatters.dart';
 
-/// A currency people can pick in Settings, with the symbol shown beside
-/// amounts and the way numbers are usually grouped where it is used.
-///
-/// Symbols in scripts the app's fonts (and printed reports) may lack, such
-/// as Arabic or Thai, use the letters people write instead (AED, THB).
+/// Symbols in scripts the fonts and printed reports may lack (Arabic, Thai) use the letters people write instead (AED, THB).
 class Currency {
   final String code;
   final String name;
   final String symbol;
   final NumberGrouping grouping;
 
-  /// ISO country codes where it is the usual currency, to pick a default
-  /// from the device's region.
   final List<String> countries;
 
   const Currency(this.code, this.name, this.symbol, this.grouping, this.countries);
@@ -29,7 +23,6 @@ const _dot = NumberGrouping.dotComma;
 const _space = NumberGrouping.spaceComma;
 const _apostrophe = NumberGrouping.apostrophe;
 
-/// Most used first in the regions the app started in, then by name.
 const currencies = <Currency>[
   Currency('PKR', 'Pakistani rupee', 'Rs', _lakh, ['PK']),
   Currency('INR', 'Indian rupee', '₹', _lakh, ['IN', 'BT']),

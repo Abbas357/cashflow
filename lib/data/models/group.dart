@@ -1,6 +1,5 @@
 import 'models.dart';
 
-/// How an expense is split between the people in it.
 enum GroupSplit {
   equal('equal', 'Equally'),
   exact('exact', 'Exact amounts'),
@@ -14,15 +13,13 @@ enum GroupSplit {
   static GroupSplit parse(String? v) => values.where((e) => e.code == v).firstOrNull ?? equal;
 }
 
-/// A person in a group: its id is the person's id.
+/// Its id is the person's id.
 class GroupMember {
   final String accountId;
   final String personId;
 
-  /// The Cash Flow user this person is, who sees the group from their side.
   final String? userId;
 
-  /// The day they left; they keep their expenses and balance.
   final DateTime? leftOn;
   final int sortOrder;
   final DateTime createdAt;
@@ -64,7 +61,6 @@ class GroupMember {
   };
 }
 
-/// Something paid for the group.
 class GroupExpense {
   final String id;
   final String accountId;
@@ -72,11 +68,11 @@ class GroupExpense {
   final double amount;
   final GroupSplit split;
 
-  /// Names the payers and shares that belong to this version of it.
+  /// Names the payers and shares that belong to this version of the expense.
   final String rev;
   final String note;
 
-  /// A photo of the bill, a file on the device it was taken on.
+  /// A file on the device it was taken on.
   final String? photo;
   final DateTime occurredAt;
   final String createdBy;
@@ -129,7 +125,6 @@ class GroupExpense {
   };
 }
 
-/// What one person paid of an expense, or their part of it.
 class GroupPart {
   final String id;
   final String accountId;
@@ -138,7 +133,6 @@ class GroupPart {
   final String personId;
   final double amount;
 
-  /// The shares or percentage typed for a part; null for a payer.
   final double? weight;
   final DateTime createdAt;
   final DateTime updatedAt;
@@ -167,7 +161,6 @@ class GroupPart {
     updatedAt: fromIso(r['updated_at'] as String),
   );
 
-  /// [share] for `group_expense_shares`, which also keeps the weight.
   Map<String, Object?> toRow({bool share = false}) => {
     'id': id,
     'account_id': accountId,
@@ -181,7 +174,6 @@ class GroupPart {
   };
 }
 
-/// Money paid from one person to another to settle up.
 class GroupSettlement {
   final String id;
   final String accountId;

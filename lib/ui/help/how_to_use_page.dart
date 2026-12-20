@@ -186,7 +186,6 @@ const _topics = [
   ]),
 ];
 
-/// The built-in guide.
 class HowToUsePage extends StatelessWidget {
   const HowToUsePage({super.key});
 

@@ -42,8 +42,7 @@ class SettingsPage extends StatelessWidget {
     );
     if (!ok) return;
     if (synced) {
-      // Marked deleted rather than erased, so the deletion syncs to the
-      // cloud and every other device signed in.
+      // Marked deleted rather than erased, so the deletion syncs to the cloud and every other device signed in.
       for (final a in ledger.accounts.where((a) => a.role.canManage)) {
         await ledger.repo.deleteAccount(a.id);
       }
@@ -319,7 +318,6 @@ class SettingsPage extends StatelessWidget {
   }
 }
 
-/// What this install sends to count users per country, and a way to delete it.
 class _UsageStats extends StatefulWidget {
   final SettingsController settings;
 

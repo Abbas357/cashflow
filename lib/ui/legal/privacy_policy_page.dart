@@ -4,8 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../core/legal/privacy_policy.dart';
 import '../widgets/common.dart';
 
-/// The privacy policy inside the app, readable offline. The public copy for
-/// Google Play is web/privacy/index.html, made from the same text.
+/// The public copy for Google Play is web/privacy/index.html, made from the same text.
 class PrivacyPolicyPage extends StatelessWidget {
   const PrivacyPolicyPage({super.key});
 

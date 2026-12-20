@@ -9,8 +9,6 @@ import '../dues/receipt_card.dart';
 import '../widgets/common.dart';
 import 'staff_widgets.dart';
 
-/// Shows one month's salary slip: print it, open it as a PDF to save or
-/// share, or send it to the employee. [paid] is the amount just paid.
 Future<void> showSalarySlip(BuildContext context, {required String memberId, required DateTime month, double? paid}) {
   final staff = context.read<StaffController>();
   final settings = context.read<SettingsController>();

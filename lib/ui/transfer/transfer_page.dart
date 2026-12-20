@@ -8,8 +8,7 @@ import '../../state/ledger_controller.dart';
 import '../accounts/new_account_page.dart';
 import '../widgets/common.dart';
 
-/// Moves money between two accounts. Writes a Cash Out in one and a
-/// matching Cash In in the other, linked so they edit and delete together.
+/// A Cash Out in one and a matching Cash In in the other, linked so they edit and delete together.
 class TransferPage extends StatefulWidget {
   const TransferPage({super.key});
 

@@ -23,8 +23,6 @@ import 'group_widgets.dart';
 import 'people_form.dart';
 import 'settle_form.dart';
 
-/// A Group Expenses account's screen: balances, who owes whom and every
-/// expense.
 class GroupHome extends StatelessWidget {
   const GroupHome({super.key});
 
@@ -68,7 +66,6 @@ class _GroupView extends StatelessWidget {
     }
   }
 
-  /// Which person in the group I am, chosen again.
   Future<void> _pickMe(BuildContext context) async {
     final c = context.read<GroupController>();
     final picked = await showDialog<GroupPerson>(
@@ -246,8 +243,6 @@ class _GroupView extends StatelessWidget {
   }
 }
 
-/// Add expense and Settle up, then the total, my share and the payments
-/// still to make.
 class _GroupBar extends StatelessWidget {
   final VoidCallback onAdd;
   final VoidCallback onSettle;

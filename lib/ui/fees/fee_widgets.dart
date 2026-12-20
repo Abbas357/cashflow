@@ -12,8 +12,6 @@ export '../dues/due_widgets.dart';
 const addMemberIcon = Icons.person_add_alt_1_rounded;
 const groupIcon = Icons.groups_2_outlined;
 
-/// Where a member stands this month in a word or two: "Paid", "Overdue by
-/// 4 days", "Joins 5 Jan", "Left".
 String feeStatusLabel(MemberState s) {
   final status = s.status;
   if (status == DueStatus.notStarted) return 'Joins ${dayMonth(s.member.joinedOn)}';
@@ -31,11 +29,9 @@ class FeeStatusPill extends StatelessWidget {
   Widget build(BuildContext context) => DueStatusPill(member.status, feeStatusLabel(member));
 }
 
-/// "Rs 3,000 a month, due on the 10th", or "on the day each joined".
 String groupTerms(FeeGroup g, double fee) =>
     '${Fmt.money(fee)} a month, due ${g.dueDay == FeeGroup.joiningDay ? 'on the day each joined' : 'on ${dueDayText(g.dueDay)}'}';
 
-/// The member's initial in a ring of their status colour once late.
 class MemberAvatar extends StatelessWidget {
   final MemberState member;
   final double radius;
@@ -54,7 +50,6 @@ class MemberAvatar extends StatelessWidget {
   }
 }
 
-/// A group's picture on a tile; [selected] in the brand colour.
 class GroupBadge extends StatelessWidget {
   final String name;
   final bool selected;
@@ -81,7 +76,6 @@ class GroupBadge extends StatelessWidget {
   }
 }
 
-/// A small rounded label, such as "Since 3 Jan 2026".
 class FactChip extends StatelessWidget {
   final String text;
   final Color? color;

@@ -6,15 +6,11 @@ import '../../../core/utils/formatters.dart';
 import '../../../core/utils/responsive.dart';
 import '../../../state/ledger_controller.dart';
 
-/// The bottom of the ledger: two big bright buttons, then the totals for
-/// what is on screen.
 class CashBar extends StatelessWidget {
   final VoidCallback onCashIn;
   final VoidCallback onCashOut;
 
-  /// Shown under the totals, the full width of the screen (the ad banner).
-  /// Below the totals rather than above the buttons, so a tap meant for
-  /// Cash In or Cash Out cannot land on it.
+  /// Below the totals rather than above the buttons, so a tap meant for Cash In or Cash Out cannot land on the ad.
   final Widget? footer;
 
   const CashBar({

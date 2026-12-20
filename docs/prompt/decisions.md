@@ -4,10 +4,9 @@ Read when a phase points here; not part of the standing rules.
 
 ## Decisions
 
-Decisions 1 to 8 were made by the user on 2026-12-19. Decisions 9 to 14 were written on
-2026-12-20 for phases 14 to 18 and wait for the user: each has a default, which holds if the
-user approves the phases without changing it. A phase follows them as written. To change one,
-edit it here before starting the phase it belongs to.
+Decisions 1 to 8 were made by the user on 2026-12-19. Decisions 9 to 14 were approved by the
+user on 2026-12-20, each with its default. A phase follows them as written. To change one, edit
+it here before starting the phase it belongs to.
 
 - [x] **1. The list of previous notes (Phase 1).**
   Not stored as its own table. Each note is already saved inside its entry, and entries already
@@ -44,7 +43,7 @@ edit it here before starting the phase it belongs to.
   `main`) shows no account types at all until the end: `account-types` is merged into `main`
   once, by the user, after the last phase is Done.
 
-- [ ] **9. How many comments go (Phase 14).**
+- [x] **9. How many comments go (Phase 14).**
   Comments do not make the app smaller: the compiler drops them, so the APK and the web
   download stay the same size. Removing them only makes the source leaner.
   Default: remove them, but keep a one-line comment where it records a trap, a reason the code
@@ -52,29 +51,29 @@ edit it here before starting the phase it belongs to.
   those lines are what stop it from repeating a mistake that was already fixed once.
   The other choice: remove every comment, keeping only the three `// ignore:` lines.
 
-- [ ] **10. The file that draws screens as pictures (Phase 14).**
+- [x] **10. The file that draws screens as pictures (Phase 14).**
   `test/screenshots_test.dart` (1,962 lines) is not a test: it is how a cloud session looks at
   a screen, and it is never part of the app.
   Default: keep it. Phases 16 to 18 are checked with it.
   The other choice: delete it, and every screen is checked only in a headless browser, which
   is slower and covers fewer screens.
 
-- [ ] **11. A WebAssembly build of the web app (Phase 15).**
+- [x] **11. A WebAssembly build of the web app (Phase 15).**
   Default: try it, measure it, and keep it only if everything works in it and it starts
   faster. Otherwise leave it out and report why.
 
-- [ ] **12. SVG compiled when the app is built (Phase 15).**
+- [x] **12. SVG compiled when the app is built (Phase 15).**
   Takes the SVG reader (about 0.12 MB) out of the web download. It needs `vector_graphics` as
   a direct package and `vector_graphics_compiler` as a build-time one; both are already in the
   project through `flutter_svg`, so nothing new is downloaded.
   Default: yes.
 
-- [ ] **13. The closed sidebar on a computer (Phase 16).**
+- [x] **13. The closed sidebar on a computer (Phase 16).**
   Default: closed, it stays as a narrow rail of icons with the logo at its top, and the
   pointer over the logo shows the button that opens it (as in ChatGPT and YouTube).
   The other choice: closed, it is gone altogether, and the button stands in the page's top bar.
 
-- [ ] **14. Reports for each account type (Phases 17 and 18).**
+- [x] **14. Reports for each account type (Phases 17 and 18).**
   Today only cash books have reports. The lists are in the two phase files: ten reports for the
   personal types and thirteen for the business types.
   Default: build them as listed, personal types first.

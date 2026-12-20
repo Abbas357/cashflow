@@ -9,9 +9,6 @@ import 'ledger_controller.dart';
 
 export 'bills.dart';
 
-/// The open Bills and Subscriptions account: its bills, what is due and
-/// what was paid. Screens listen to this; it reloads whenever the ledger
-/// changes, so payments from other devices show up too.
 class BillsController extends ChangeNotifier {
   final LedgerController ledger;
   final BillsRepository repo;
@@ -27,16 +24,11 @@ class BillsController extends ChangeNotifier {
 
   BillsBook book = BillsBook.empty;
 
-  /// The Expense Trackers this person can write to: where a payment can
-  /// also be recorded as Cash Out.
   List<Account> cashBooks = const [];
 
-  /// For each payment that wrote a Cash Out line: the cash book's name,
-  /// whether the line was deleted there since, and the cash book's id.
   /// Lines in a cash book not on this device are missing.
   Map<String, (String, bool, String)> lines = const {};
 
-  /// Names of the people in the account, by user id; mine is "You".
   Map<String, String> names = const {};
 
   bool get canEdit => ledger.current?.id == accountId && (ledger.current?.canEdit ?? false);
@@ -108,12 +100,9 @@ class BillsController extends ChangeNotifier {
 
   Future<void> deleteBill(Bill bill) => _write(() => repo.deleteBill(bill));
 
-  /// Pauses a bill, or starts it again from today without the due days in
-  /// between.
   Future<void> setPaused(BillState s, bool paused) =>
       paused ? _write(() => repo.updateBill(s.bill.copyWith(pausedOn: DateTime.now()))) : _restart(s);
 
-  /// Ends a bill, keeping its history, or starts it again from today.
   Future<void> setEnded(BillState s, bool ended) =>
       ended ? _write(() => repo.updateBill(s.bill.copyWith(endedOn: DateTime.now()))) : _restart(s);
 
@@ -134,19 +123,14 @@ class BillsController extends ChangeNotifier {
   Future<BillPayment> skip({required Bill bill, required DateTime period}) =>
       _write(() => repo.skip(bill: bill, period: period));
 
-  /// Takes back a payment or skip, and the Cash Out line it wrote.
   Future<void> undo(BillPayment payment) =>
       _write(() => repo.undo(payment, cashBooks: {for (final a in cashBooks) a.id}));
 
-  /// Whether undoing [payment] can take its Cash Out line away too: the
-  /// line is on this device, in a cash book this person can change.
   bool canTakeLine(BillPayment payment) {
     final line = payment.entryId == null ? null : lines[payment.entryId!];
     return line != null && !line.$2 && cashBooks.any((a) => a.id == line.$3);
   }
 
-  /// The cash book to offer for paying [billId]: where it was paid from
-  /// last, when that is still one of [cashBooks].
   Future<Account?> lastCashBook(String billId) async {
     final id = await repo.lastCashBook(accountId: accountId, billId: billId);
     return cashBooks.where((a) => a.id == id).firstOrNull;

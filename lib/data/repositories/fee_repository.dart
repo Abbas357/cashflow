@@ -3,11 +3,9 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import '../models/models.dart';
 import 'ledger_repository.dart';
 
-/// A new person, or one of the account already there.
 typedef MemberPerson = ({String? personId, String name, String phone});
 
-/// Every read and write of Fee Collection; nothing here writes to
-/// `entries`. Members are rows of `people` in the same account.
+/// Nothing here writes to `entries`.
 class FeeRepository {
   final LedgerRepository ledger;
 
@@ -29,7 +27,6 @@ class FeeRepository {
     orderBy: orderBy,
   );
 
-  /// Pass [accountId] for one account; without it, every live account.
   Future<List<FeeGroup>> groups({String? accountId}) async => [
     for (final r in await _rows('fee_groups', accountId, 'sort_order, name COLLATE NOCASE')) FeeGroup.fromRow(r),
   ];
@@ -77,7 +74,6 @@ class FeeRepository {
   Future<void> updateGroup(FeeGroup group) =>
       db.update('fee_groups', {...group.toRow(), 'updated_at': isoNow()}, where: 'id = ?', whereArgs: [group.id]);
 
-  /// Removes a group no member names, with its fee changes.
   Future<void> deleteGroup(FeeGroup group) => db.transaction((txn) async {
     final used = await txn.rawQuery(
       '''SELECT 1 FROM fee_members WHERE group_id = ? AND deleted_at IS NULL
@@ -89,19 +85,15 @@ class FeeRepository {
     await txn.update('fee_changes', _gone, where: 'group_id = ? AND member_id IS NULL AND deleted_at IS NULL', whereArgs: [group.id]);
   });
 
-  /// The group's fee is [amount] from [fromMonth] on, for everyone on it; a
-  /// change of the group from that month is replaced.
+  /// A change of the group from the same month is replaced.
   Future<FeeChange> changeGroupFee(FeeGroup group, {required double amount, required DateTime fromMonth}) =>
       _change(group.accountId, null, group.id, amount, fromMonth, 'member_id IS NULL AND group_id = ?', [group.id]);
 
-  /// From [fromMonth] the member pays [amount], or with null the group's
-  /// fee again; a fee change of theirs from that month is replaced.
+  /// A fee change of theirs from the same month is replaced.
   Future<FeeChange> changeFee(FeeMember m, {required double? amount, required DateTime fromMonth}) =>
       _change(m.accountId, m.id, null, amount, fromMonth, 'member_id = ? AND group_id IS NULL', [m.id]);
 
-  /// From [fromMonth] the member is in [groupId], paying its fee unless
-  /// they have one of their own; a move of theirs from that month is
-  /// replaced.
+  /// A move of theirs from the same month is replaced.
   Future<FeeChange> move(FeeMember m, {required String groupId, required DateTime fromMonth}) =>
       _change(m.accountId, m.id, groupId, null, fromMonth, 'member_id = ? AND group_id IS NOT NULL', [m.id]);
 
@@ -138,9 +130,6 @@ class FeeRepository {
 
   Future<void> deleteChange(FeeChange c) => db.update('fee_changes', _gone, where: 'id = ?', whereArgs: [c.id]);
 
-  /// Puts members in a group, in one transaction: a new group from
-  /// [newGroup] or [groupId], and a new person for each one without a
-  /// `personId`. [fee] is their own fee; null keeps them on the group's.
   Future<List<FeeMember>> addMembers({
     required String accountId,
     String? groupId,
@@ -190,8 +179,7 @@ class FeeRepository {
   Future<void> updateMember(FeeMember m) =>
       db.update('fee_members', {...m.toRow(), 'updated_at': isoNow()}, where: 'id = ?', whereArgs: [m.id]);
 
-  /// Removes a member entered by mistake, with their changes, charges and
-  /// payments, and the person when no other membership names them.
+  /// Also removes the person when no other membership names them.
   Future<void> deleteMember(FeeMember m) => db.transaction((txn) async {
     await txn.update('fee_members', _gone, where: 'id = ?', whereArgs: [m.id]);
     for (final table in ['fee_changes', 'fee_charges', 'fee_payments']) {
@@ -215,8 +203,6 @@ class FeeRepository {
   Future<FeeCharge> addCharge(FeeMember m, {required String what, required double amount, required DateTime dueOn}) async =>
       (await addCharges([m], what: what, amount: amount, dueOn: dueOn)).single;
 
-  /// The same charge for each of [members], such as an exam fee for a
-  /// whole class, in one transaction.
   Future<List<FeeCharge>> addCharges(
     List<FeeMember> members, {
     required String what,
@@ -243,15 +229,12 @@ class FeeRepository {
     return out;
   });
 
-  /// Removes the charge and what was paid towards it.
   Future<void> deleteCharge(FeeCharge c) => db.transaction((txn) async {
     await txn.update('fee_charges', _gone, where: 'id = ?', whereArgs: [c.id]);
     await txn.update('fee_payments', _gone, where: 'charge_id = ? AND deleted_at IS NULL', whereArgs: [c.id]);
   });
 
-  /// One collection from a member: [months] towards the monthly fees and an
-  /// amount for each charge, as rows of one receipt. The first row's id is
-  /// the receipt's.
+  /// The first row's id is the receipt's.
   Future<List<FeePayment>> collect(
     FeeMember m, {
     required double months,
@@ -285,14 +268,11 @@ class FeeRepository {
     return out;
   });
 
-  /// Takes back every row of one receipt.
   Future<void> deleteReceipt(String receiptId) =>
       db.update('fee_payments', _gone, where: 'receipt_id = ? AND deleted_at IS NULL', whereArgs: [receiptId]);
 
-  /// Notes used before with payments, most used first.
   Future<List<String>> noteSuggestions(String accountId) => _used('fee_payments', 'note', 'occurred_at', accountId);
 
-  /// What charges were for before, most used first.
   Future<List<String>> chargeSuggestions(String accountId) => _used('fee_charges', 'what', 'due_on', accountId);
 
   Future<List<String>> _used(String table, String column, String when, String accountId) async => [

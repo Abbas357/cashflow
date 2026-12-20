@@ -50,22 +50,15 @@ extension type _Result(JSObject _) implements JSObject {
   external String? get error;
 }
 
-/// What came back from the sign-in window. Both empty: it was closed first.
 typedef AuthPopupResult = ({String? code, String? error});
 
-/// The small window Google sign-in runs in on the web, so the app stays where
-/// it is underneath. It ends on `web/auth-callback.html`, which sends the
-/// result here and closes the window.
 class AuthPopup {
   static const _width = 500;
   static const _height = 640;
 
-  /// The page that ends sign-in, `web/auth-callback.html`, relative to the
-  /// app's folder.
   static const callbackPage = 'auth-callback.html';
 
-  /// How long to wait for the result after the window closes: the page sends
-  /// it just before closing, and the two can arrive in either order.
+  /// The page sends the result just before closing, and the two can arrive in either order.
   static const _lastCall = Duration(seconds: 2);
 
   final _Window _window;
@@ -85,9 +78,7 @@ class AuthPopup {
     });
   }
 
-  /// Opens an empty window centred over the page, or returns null when the
-  /// browser blocks it. Call straight from the tap: browsers only allow a
-  /// window that a person asked for.
+  /// Call straight from the tap: browsers only allow a window that a person asked for.
   static AuthPopup? open() {
     final left = _screenX + (_outerWidth - _width) ~/ 2;
     final top = _screenY + (_outerHeight - _height) ~/ 2;
@@ -106,7 +97,6 @@ class AuthPopup {
 
   void focus() => _window.focus();
 
-  /// Closes the window, when sign-in could not start.
   void close() {
     _window.close();
     _finish((code: null, error: null));

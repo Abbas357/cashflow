@@ -14,9 +14,6 @@ import '../widgets/common.dart';
 import '../widgets/note_field.dart';
 import 'savings_widgets.dart';
 
-/// Opens Add or Withdraw. With [goal] the goal is fixed; with [entry] it
-/// edits that line instead. Money that takes a goal past 25, 50 or 75
-/// percent, or to its target, says so when the form closes.
 Future<void> openSavingsForm(
   BuildContext context, {
   required SavingsKind kind,
@@ -86,8 +83,6 @@ Future<void> _celebrate(BuildContext context, SavingsController savings, String 
   if (finish == true && savings.canEdit) await savings.setFinished(g.goal, true);
 }
 
-/// Money put towards a goal, or taken back out: which goal, how much,
-/// when, and a note.
 class SavingsFormPage extends StatefulWidget {
   final SavingsKind kind;
   final SavingsGoal? goal;
@@ -137,17 +132,14 @@ class _SavingsFormPageState extends State<SavingsFormPage> {
 
   GoalProgress? get _goal => _goalId == null ? null : context.read<SavingsController>().goal(_goalId!);
 
-  /// What can be taken out: what is saved, plus this line when it is a
-  /// withdrawal being changed.
+  /// What is saved, plus this line when it is a withdrawal being changed.
   double _available(GoalProgress g) {
     final e = widget.entry;
     return g.saved + (e != null && !e.isAdd ? e.amount : 0);
   }
 
-  /// What the goal holds once this line reads [amount].
   double _after(GoalProgress g, double amount) => g.saved - (widget.entry?.signed ?? 0) + (_adding ? amount : -amount);
 
-  /// True when [amount] would take the goal below nothing.
   bool _short(GoalProgress g, double amount) {
     final after = _after(g, amount);
     return after < -0.005 && after < g.saved - 0.005;
@@ -387,7 +379,6 @@ class _SavingsFormPageState extends State<SavingsFormPage> {
   }
 }
 
-/// The goal, when it cannot be changed here.
 class _GoalLine extends StatelessWidget {
   final GoalProgress? goal;
 

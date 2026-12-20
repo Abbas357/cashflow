@@ -1,20 +1,14 @@
 import 'package:intl/intl.dart';
 
-/// How large numbers are grouped and which mark separates decimals.
 enum NumberGrouping {
-  /// South Asia: 4,78,940.50
   lakh('4,78,940.50', 'en_IN'),
 
-  /// Most English-speaking countries, China, Japan: 478,940.50
   million('478,940.50', 'en_US'),
 
-  /// Much of Europe and Latin America: 478.940,50
   dotComma('478.940,50', 'de'),
 
-  /// France, the Nordics, Eastern Europe: 478 940,50
   spaceComma('478 940,50', 'fr'),
 
-  /// Switzerland: 478'940.50
   apostrophe("478'940.50", 'de_CH');
 
   final String example;
@@ -22,7 +16,6 @@ enum NumberGrouping {
   const NumberGrouping(this.example, this._locale);
 }
 
-/// Turns amounts and dates into text, following the user's settings.
 class Fmt {
   Fmt._();
 
@@ -37,19 +30,15 @@ class Fmt {
     return NumberFormat('$pattern$fraction$optional', grouping._locale);
   }
 
-  /// 4,78,940 or 478.940,50 (no currency symbol), as grouping says.
-  /// French grouping uses a narrow space some fonts lack; a plain
-  /// no-break space looks the same and prints everywhere.
+  /// French grouping uses a narrow space some fonts lack; a plain no-break space looks the same and prints everywhere.
   static String number(num value) => _number.format(value).replaceAll(' ', ' ');
 
-  /// Rs 4,78,940 when a currency symbol is set.
   static String money(num value, {bool signed = false}) {
     final sign = value < 0 ? '-' : (signed && value > 0 ? '+' : '');
     final body = number(value.abs());
     return currency.isEmpty ? '$sign$body' : '$sign$currency $body';
   }
 
-  /// Short form for chart axes: 1.2K, 3.4L / 3.4M, 1.1Cr / 1.1B.
   static String compact(num value) {
     final v = value.abs();
     final sign = value < 0 ? '-' : '';
@@ -83,10 +72,8 @@ class Fmt {
   static String monthShort(DateTime d) => _monthShort.format(d);
   static String stamp(DateTime d) => _stamp.format(d);
 
-  /// "5 March": a day that comes every year.
   static String yearDay(DateTime d) => _yearDay.format(d);
 
-  /// "Today", "Yesterday" or the full day.
   static String relativeDay(DateTime d) {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);

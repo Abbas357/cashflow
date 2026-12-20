@@ -9,7 +9,6 @@ export '../core/utils/days.dart';
 /// Amounts closer than this are the same amount.
 const _cent = 0.005;
 
-/// Where a person's debt stands today.
 enum DebtStatus {
   overdue,
   dueToday,
@@ -17,16 +16,13 @@ enum DebtStatus {
   /// Due within the next three days.
   dueSoon,
 
-  /// Owed, with no due date or one further off.
   open,
   settled,
 }
 
-/// A give or take that has not fully come back, with its own due date.
 class DebtLot {
   final DebtEntry entry;
 
-  /// What is left of the entry's amount.
   final double remaining;
 
   const DebtLot(this.entry, this.remaining);
@@ -34,17 +30,14 @@ class DebtLot {
   DateTime? get dueOn => entry.dueOn;
 }
 
-/// One person in a Debt Tracker: every line with them, and what is owed.
 class PersonDebt {
   final Person person;
 
-  /// Oldest first.
   final List<DebtEntry> entries;
 
   /// Above zero they owe me; below zero I owe them.
   final double balance;
 
-  /// What has not come back yet, oldest first.
   final List<DebtLot> open;
 
   const PersonDebt({required this.person, required this.entries, required this.balance, required this.open});
@@ -53,7 +46,6 @@ class PersonDebt {
   bool get theyOwe => balance >= _cent;
   bool get iOwe => balance <= -_cent;
 
-  /// The nearest due date among what is still owed.
   DateTime? get nextDue {
     DateTime? first;
     for (final lot in open) {
@@ -63,7 +55,6 @@ class PersonDebt {
     return first;
   }
 
-  /// Days until [nextDue]: negative once it has passed, null with no date.
   int? daysLeft(DateTime now) {
     final due = nextDue;
     return due == null ? null : daysBetween(now, due);
@@ -78,7 +69,6 @@ class PersonDebt {
     return left <= 3 ? DebtStatus.dueSoon : DebtStatus.open;
   }
 
-  /// "Overdue by 3 days", "Due today", "Due in 5 days", "Settled".
   String dueLabel(DateTime now) {
     if (isSettled) return 'Settled';
     final left = daysLeft(now);
@@ -86,12 +76,9 @@ class PersonDebt {
     return dueIn(left);
   }
 
-  /// What is still owed on [entryId], or null when it is paid off or is
-  /// itself a payment.
   DebtLot? lotOf(String entryId) => open.where((l) => l.entry.id == entryId).firstOrNull;
 
-  /// Money given and taken nets off, and what came back pays off the
-  /// oldest debt first, so each debt keeps its own due date.
+  /// Given and taken net off, and what came back pays off the oldest debt first, so each debt keeps its own due date.
   static PersonDebt of(Person person, List<DebtEntry> entries) {
     var gave = 0.0, got = 0.0;
     for (final e in entries) {
@@ -119,7 +106,6 @@ class PersonDebt {
   }
 }
 
-/// "Overdue by 3 days", "Due today", "Due tomorrow", "Due in 5 days".
 String dueIn(int days) {
   if (days < 0) return 'Overdue by ${-days} ${days == -1 ? 'day' : 'days'}';
   if (days == 0) return 'Due today';
@@ -127,27 +113,21 @@ String dueIn(int days) {
   return 'Due in $days days';
 }
 
-/// A whole Debt Tracker: its people and the totals.
 class DebtBook {
-  /// Most urgent first: overdue, due today, due soon, the rest by due
-  /// date, then people with nothing owed.
   final List<PersonDebt> people;
 
   const DebtBook(this.people);
 
   static const empty = DebtBook([]);
 
-  /// What others owe me in all.
   double get toGet => people.fold(0, (s, p) => p.theyOwe ? s + p.balance : s);
 
-  /// What I owe others in all.
   double get toGive => people.fold(0, (s, p) => p.iOwe ? s - p.balance : s);
 
   double get net => toGet - toGive;
 
   PersonDebt? person(String personId) => people.where((p) => p.person.id == personId).firstOrNull;
 
-  /// [entries] oldest first.
   static DebtBook of(List<Person> people, List<DebtEntry> entries, {DateTime? now}) {
     final today = now ?? DateTime.now();
     final byPerson = <String, List<DebtEntry>>{};
@@ -171,8 +151,6 @@ class DebtBook {
   }
 }
 
-/// What a reminder says [days] before the due date (negative: after).
-/// [theyOwe] is whether the money is to be collected or returned.
 String debtReminderText({
   required String person,
   required String amount,
@@ -191,8 +169,6 @@ String debtReminderText({
   return '${dueIn(days)}: you owe $person $amount';
 }
 
-/// Every amount still owed with a due date, in the Debt Trackers this
-/// person can write to: the Debt Tracker's [DueSource].
 Future<List<DueItem>> debtsDue(LedgerRepository repo) async {
   final accounts = {
     for (final a in await repo.accounts())

@@ -4,7 +4,6 @@ import 'package:provider/provider.dart';
 import '../../state/settings_controller.dart';
 import '../widgets/common.dart';
 
-/// Your name, address and phone, printed at the top of reports.
 class ProfilePage extends StatefulWidget {
   const ProfilePage({super.key});
 

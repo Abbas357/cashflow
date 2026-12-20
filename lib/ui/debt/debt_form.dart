@@ -20,16 +20,11 @@ import '../widgets/common.dart';
 import '../widgets/note_field.dart';
 import 'debt_widgets.dart';
 
-/// What the email of a person in a Debt Tracker is for.
 const debtEmailHelp = 'If they use Cash Flow with this email, they get a notification of what is owed and when.';
 
-/// Opens Give, Take or Settle. With [person] the person is fixed; with
-/// [entry] it edits that line instead of adding one.
 Future<void> openDebtForm(BuildContext context, {required DebtKind kind, Person? person, DebtEntry? entry}) =>
     openAdaptive<void>(context, DebtFormPage(kind: kind, person: person, entry: entry), height: 780);
 
-/// Give and Take ask who, how much and when it is due back. Settle asks
-/// who and how much came back, starting from what is still owed.
 class DebtFormPage extends StatefulWidget {
   final DebtKind kind;
   final Person? person;
@@ -112,7 +107,6 @@ class _DebtFormPageState extends State<DebtFormPage> {
     });
   }
 
-  /// The person with exactly this name, when they are already in the account.
   Person? _known(String name) {
     final q = name.trim().toLowerCase();
     if (q.isEmpty) return null;
@@ -447,7 +441,6 @@ class _DebtFormPageState extends State<DebtFormPage> {
     );
   }
 
-  /// How things stand with the person before this line.
   String _standing(double owed, String who) {
     if (owed.abs() < 0.005) return _settling ? 'Nothing is owed either way.' : 'Nothing owed yet.';
     return owed > 0 ? '$who owes you ${Fmt.money(owed)}' : 'You owe $who ${Fmt.money(-owed)}';
@@ -462,7 +455,6 @@ class _DebtFormPageState extends State<DebtFormPage> {
   }
 }
 
-/// The person, when they cannot be changed here.
 class _PersonLine extends StatelessWidget {
   final Person? person;
   final String hint;
@@ -498,7 +490,6 @@ class _PersonLine extends StatelessWidget {
   }
 }
 
-/// Who to settle with: only people with something owed either way.
 class _SettleWho extends StatelessWidget {
   final Person? selected;
   final String? error;

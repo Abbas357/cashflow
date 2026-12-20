@@ -3,8 +3,7 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import '../models/models.dart';
 import 'ledger_repository.dart';
 
-/// Every read and write of a Savings Goal. Nothing here writes to
-/// `entries`: savings are not a cash book.
+/// Nothing here writes to `entries`: savings are not a cash book.
 class SavingsRepository {
   final LedgerRepository ledger;
 
@@ -19,7 +18,6 @@ class SavingsRepository {
     return {'deleted_at': now, 'updated_at': now};
   }
 
-  /// Goals not deleted, in their order. Pass [accountId] for one account.
   Future<List<SavingsGoal>> goals({String? accountId}) async => [
     for (final r in await db.query(
       'savings_goals',
@@ -30,7 +28,6 @@ class SavingsRepository {
       SavingsGoal.fromRow(r),
   ];
 
-  /// Saves [goal] as a new goal at the end of its account's list.
   Future<SavingsGoal> addGoal(SavingsGoal goal) async {
     final last = await db.rawQuery(
       'SELECT MAX(sort_order) AS n FROM savings_goals WHERE account_id = ? AND deleted_at IS NULL',
@@ -58,7 +55,6 @@ class SavingsRepository {
   Future<void> updateGoal(SavingsGoal goal) =>
       db.update('savings_goals', {...goal.toRow(), 'updated_at': isoNow()}, where: 'id = ?', whereArgs: [goal.id]);
 
-  /// Soft-deletes the goal and every line of it.
   Future<void> deleteGoal(SavingsGoal goal) async {
     await db.transaction((txn) async {
       await txn.update('savings_goals', _gone, where: 'id = ?', whereArgs: [goal.id]);
@@ -66,7 +62,6 @@ class SavingsRepository {
     });
   }
 
-  /// Lines not deleted, oldest first. Pass [accountId] for one account.
   Future<List<SavingsEntry>> entries({String? accountId}) async => [
     for (final r in await db.query(
       'savings_entries',
@@ -107,7 +102,6 @@ class SavingsRepository {
   Future<void> deleteEntry(SavingsEntry e) =>
       db.update('savings_entries', _gone, where: 'id = ?', whereArgs: [e.id]);
 
-  /// Notes used before with savings in an account, most used first.
   Future<List<String>> noteSuggestions(String accountId) async => [
     for (final r in await db.rawQuery(
       '''SELECT note, COUNT(*) AS n FROM savings_entries

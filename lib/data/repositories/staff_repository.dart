@@ -4,13 +4,8 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import '../models/models.dart';
 import 'ledger_repository.dart';
 
-/// One salary payment to write: who, for which month, how much.
 typedef StaffPay = ({StaffMember member, String name, DateTime month, double amount});
 
-/// Every read and write of Staff and Salary. Employees are rows of
-/// `people` in the same account. An advance or a salary payment can also
-/// write an ordinary Cash Out line in a cash book of my choice, and taking
-/// it back takes that line away again.
 class StaffRepository {
   final LedgerRepository ledger;
 
@@ -32,7 +27,6 @@ class StaffRepository {
     orderBy: orderBy,
   );
 
-  /// Pass [accountId] for one account; without it, every live account.
   Future<List<StaffSettings>> settings({String? accountId}) async => [
     for (final r in await _rows('staff_settings', accountId, 'created_at')) StaffSettings.fromRow(r),
   ];
@@ -53,8 +47,7 @@ class StaffRepository {
     for (final r in await _rows('staff_payments', accountId, 'month, occurred_at, created_at')) StaffPayment.fromRow(r),
   ];
 
-  /// Saves the pay day in the account's one settings row, whose id is the
-  /// account's, so two devices write the same row.
+  /// The settings row's id is the account's, so two devices write the same row.
   Future<void> setPayDay(String accountId, int payDay) => db.transaction((txn) async {
     final now = isoNow();
     final found = await txn.query('staff_settings', columns: ['id'], where: 'id = ?', whereArgs: [accountId]);
@@ -76,8 +69,6 @@ class StaffRepository {
     }
   });
 
-  /// A new employee, and a new person when [personId] is null, in one
-  /// transaction.
   Future<StaffMember> addMember({
     required String accountId,
     String? personId,
@@ -124,9 +115,7 @@ class StaffRepository {
   Future<void> updateMember(StaffMember m) =>
       db.update('staff_members', {...m.toRow(), 'updated_at': isoNow()}, where: 'id = ?', whereArgs: [m.id]);
 
-  /// Removes an employee entered by mistake, with their changes,
-  /// adjustments and payments, and the person when no other employee row
-  /// names them. Cash Out lines they wrote stay: that money was paid.
+  /// Cash Out lines they wrote stay: that money was paid.
   Future<void> deleteMember(StaffMember m) => db.transaction((txn) async {
     await txn.update('staff_members', _gone, where: 'id = ?', whereArgs: [m.id]);
     for (final table in ['staff_changes', 'staff_adjustments', 'staff_payments']) {
@@ -147,8 +136,7 @@ class StaffRepository {
 
   Future<void> stay(StaffMember m) => updateMember(m.copyWith(stay: true));
 
-  /// The salary (or daily rate) is [salary] from [fromMonth] on; a change
-  /// of theirs from that month is replaced.
+  /// A change of theirs from the same month is replaced.
   Future<StaffChange> changeSalary(StaffMember m, {required double salary, required DateTime fromMonth}) =>
       db.transaction((txn) async {
         final month = DateTime(fromMonth.year, fromMonth.month);
@@ -174,9 +162,6 @@ class StaffRepository {
 
   Future<void> deleteChange(StaffChange c) => db.update('staff_changes', _gone, where: 'id = ?', whereArgs: [c.id]);
 
-  /// Records an advance, deduction, bonus, days absent or days worked in
-  /// [month]. With [cashBook] (an account id) an advance is also a Cash Out
-  /// line there, in the same transaction; [name] is the employee's.
   Future<StaffAdjustment> addAdjustment(
     StaffMember m, {
     required String name,
@@ -221,15 +206,11 @@ class StaffRepository {
     return a;
   });
 
-  /// Takes an adjustment back, and the Cash Out line of an advance when it
-  /// is in one of [cashBooks], the ones this person can change.
   Future<void> deleteAdjustment(StaffAdjustment a, {required Set<String> cashBooks}) => db.transaction((txn) async {
     await txn.update('staff_adjustments', _gone, where: 'id = ?', whereArgs: [a.id]);
     await _takeLine(txn, a.entryId, cashBooks);
   });
 
-  /// Pays each of [pays] in one transaction, each with its own Cash Out
-  /// line in [cashBook] when one is given.
   Future<List<StaffPayment>> pay(List<StaffPay> pays, {required DateTime at, String note = '', String? cashBook}) =>
       db.transaction((txn) async {
         final now = DateTime.now();
@@ -267,15 +248,12 @@ class StaffRepository {
         return out;
       });
 
-  /// Takes a payment back, and its Cash Out line when it is in one of
-  /// [cashBooks].
   Future<void> deletePayment(StaffPayment p, {required Set<String> cashBooks}) => db.transaction((txn) async {
     await txn.update('staff_payments', _gone, where: 'id = ?', whereArgs: [p.id]);
     await _takeLine(txn, p.entryId, cashBooks);
   });
 
-  /// A line in a cash book not on this device, or one this person can only
-  /// view, stays.
+  /// A line in a cash book not on this device, or one this person can only view, stays.
   Future<void> _takeLine(Transaction txn, String? entryId, Set<String> cashBooks) async {
     if (entryId == null) return;
     final rows = await txn.query('entries', where: 'id = ? AND deleted_at IS NULL', whereArgs: [entryId]);
@@ -283,8 +261,6 @@ class StaffRepository {
     await ledger.deleteEntry(Entry.fromRow(rows.first), txn: txn);
   }
 
-  /// The cash book the last payment or advance of [accountId] was recorded
-  /// in; none when it was not recorded in one.
   Future<String?> lastCashBook(String accountId) async {
     final last = await db.rawQuery(
       '''SELECT e.account_id FROM (
@@ -299,7 +275,6 @@ class StaffRepository {
     return last.isEmpty ? null : last.first['account_id'] as String?;
   }
 
-  /// Reasons given before for [kind], most used first.
   Future<List<String>> reasonSuggestions(String accountId, StaffKind kind) async => [
     for (final r in await db.rawQuery(
       '''SELECT reason, COUNT(*) AS n FROM staff_adjustments
@@ -310,7 +285,6 @@ class StaffRepository {
       r['reason'] as String,
   ];
 
-  /// Roles given before, most used first.
   Future<List<String>> roleSuggestions(String accountId) async => [
     for (final r in await db.rawQuery(
       '''SELECT role, COUNT(*) AS n FROM staff_members

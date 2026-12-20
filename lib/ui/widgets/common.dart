@@ -4,7 +4,6 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/responsive.dart';
 
-/// An amount in the in / out colour, with an optional sign.
 class AmountText extends StatelessWidget {
   final double value;
   final bool isIn;
@@ -33,7 +32,6 @@ class AmountText extends StatelessWidget {
   }
 }
 
-/// A balance: green when positive, red when negative.
 class BalanceText extends StatelessWidget {
   final double value;
   final TextStyle? style;
@@ -53,7 +51,6 @@ class BalanceText extends StatelessWidget {
   }
 }
 
-/// The round in / out marker beside an entry.
 class EntryTypeIcon extends StatelessWidget {
   final bool isIn;
   final bool transfer;
@@ -87,7 +84,6 @@ class EntryTypeIcon extends StatelessWidget {
   }
 }
 
-/// A titled card section for settings, reports and details.
 class SectionCard extends StatelessWidget {
   final String? title;
   final Widget? trailing;
@@ -133,7 +129,6 @@ class SectionCard extends StatelessWidget {
   }
 }
 
-/// A label over a number, used in total strips and summary tiles.
 class StatTile extends StatelessWidget {
   final String label;
   final Widget value;
@@ -195,8 +190,7 @@ class EmptyState extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
-    // Scrolls when space is short (a phone on its side, or with the
-    // keyboard up) instead of overflowing.
+    // Scrolls when space is short (a phone on its side, or with the keyboard up) instead of overflowing.
     return Center(
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(32).clearOfSystemBars(context),
@@ -228,7 +222,6 @@ class EmptyState extends StatelessWidget {
   }
 }
 
-/// Asks a yes / no question. Returns true on yes.
 Future<bool> confirm(
   BuildContext context, {
   required String title,
@@ -263,7 +256,6 @@ Future<bool> confirm(
   return ok ?? false;
 }
 
-/// Asks for one line of text, such as an account name.
 Future<String?> promptText(
   BuildContext context, {
   required String title,
@@ -314,8 +306,6 @@ void toast(BuildContext context, String message) {
     ..showSnackBar(SnackBar(content: Text(message)));
 }
 
-/// Opens [page] full screen on a phone, or as a centred dialog on wider
-/// screens so a form does not stretch across a monitor.
 Future<T?> openAdaptive<T>(
   BuildContext context,
   Widget page, {
@@ -343,13 +333,7 @@ Future<T?> openAdaptive<T>(
 }
 
 extension ClearOfSystemBars on EdgeInsets {
-  /// This padding for a scrolling list, plus the room the system takes.
-  ///
-  /// Android draws the app behind its navigation bar, and a list given its
-  /// own padding no longer leaves room for it, so the end of the list stays
-  /// hidden. The room is what the phone reports right now: most with buttons,
-  /// little with gestures, none with the bar hidden or on the web. Under a
-  /// bar that handles this itself, leave the list's padding alone.
+  /// Android draws the app behind its navigation bar, and a list given its own padding no longer leaves room for it.
   EdgeInsets clearOfSystemBars(BuildContext context) {
     final system = MediaQuery.paddingOf(context);
     return copyWith(
@@ -360,7 +344,6 @@ extension ClearOfSystemBars on EdgeInsets {
   }
 }
 
-/// A standard page body: scrolls, and stays a readable width on desktop.
 class PageBody extends StatelessWidget {
   final List<Widget> children;
   final double maxWidth;

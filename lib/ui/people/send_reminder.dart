@@ -5,11 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../data/models/models.dart';
 
-/// "Send a reminder": a message already written, sent through an app the
-/// person already has (WhatsApp, text message, their own email app) or
-/// copied. Cash Flow sends nothing itself, so it needs no sign-in and no
-/// setup. The message can be changed before it goes. With no [person]
-/// (news for a whole group), the app asks who to send it to.
+/// Cash Flow sends nothing itself, so it needs no sign-in and no setup.
 Future<void> showSendReminder(
   BuildContext context, {
   Person? person,
@@ -30,11 +26,8 @@ Future<void> showSendReminder(
   ),
 );
 
-/// Someone to remind and the message written for them.
 typedef ReminderTo = ({Person? person, String name, String message});
 
-/// Send a reminder to each of [to], one after another: as soon as one is
-/// sent (or skipped) the next one's message comes up, until the last.
 Future<void> showSendReminders(
   BuildContext context, {
   required List<ReminderTo> to,
@@ -49,9 +42,7 @@ Future<void> showSendReminders(
   builder: (_) => _SendReminder(to: to, subject: subject, country: country),
 );
 
-/// [phone] as WhatsApp wants it: the country code and digits. Empty when
-/// it is written without a country code that this phone cannot supply,
-/// and WhatsApp then asks who to send it to.
+/// Empty when the number has no country code this phone can supply; WhatsApp then asks who to send it to.
 String whatsappNumber(String phone, {String? country}) {
   final digits = phone.replaceAll(RegExp(r'[^0-9+]'), '');
   if (digits.startsWith('+')) return digits.substring(1).replaceAll('+', '');
@@ -77,7 +68,6 @@ class _SendReminderState extends State<_SendReminder> {
   int _at = 0;
   int _sent = 0;
 
-  /// One after another, rather than one reminder.
   bool get _walk => widget.to.length > 1;
 
   @override

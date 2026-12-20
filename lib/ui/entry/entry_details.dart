@@ -11,8 +11,6 @@ import '../widgets/common.dart';
 import 'attachments.dart';
 import 'entry_form_page.dart';
 
-/// Shows one entry with its full change history. A bottom sheet on phones,
-/// a dialog on desktop.
 Future<void> showEntryDetails(BuildContext context, Entry entry, {bool readOnly = false}) {
   final body = EntryDetails(entry: entry, readOnly: readOnly);
   if (context.isPhone) {
@@ -44,8 +42,7 @@ class EntryDetails extends StatelessWidget {
   const EntryDetails({super.key, required this.entry, this.readOnly = false, this.scroll});
 
   Future<void> _edit(BuildContext context) async {
-    // This sheet closes first, so open the form from the navigator, whose
-    // context outlives it.
+    // This sheet closes first, so open the form from the navigator, whose context outlives it.
     final nav = Navigator.of(context);
     nav.pop();
     await openAdaptive(nav.context, EntryFormPage(entry: entry), height: 640);
@@ -175,8 +172,7 @@ class EntryDetails extends StatelessWidget {
   }
 }
 
-/// Edit and Delete, or for a line a Shop wrote (a sale, say), where to
-/// change it instead, so its stock and credit stay right.
+/// A line a Shop wrote (a sale, say) is changed in the Shop instead, so its stock and credit stay right.
 class _Actions extends StatefulWidget {
   final Entry entry;
   final VoidCallback onEdit;
@@ -306,8 +302,6 @@ String _fieldValue(String k, Object? v) {
   };
 }
 
-/// One step in an entry's history, as a timeline row: who, when, and each
-/// field's old value struck through beside the new one.
 class ChangeTile extends StatelessWidget {
   final EntryChange change;
   final bool last;

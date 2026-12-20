@@ -18,16 +18,13 @@ const paySalaryIcon = Icons.payments_outlined;
 const advanceIcon = Icons.north_east_rounded;
 const addStaffIcon = Icons.person_add_alt_1_rounded;
 
-/// Paying salary as money out; an advance in the brand green.
 ({Color pay, Color advance}) staffColors(BuildContext context) {
   final dark = Theme.of(context).brightness == Brightness.dark;
   return (pay: context.cash.outButton, advance: dark ? const Color(0xFF0E8A50) : AppTheme.brandColor);
 }
 
-/// "Rs 30,000 a month", "Rs 1,200 a day".
 String payText(bool daily, double amount) => '${Fmt.money(amount)} ${daily ? 'a day' : 'a month'}';
 
-/// "the last day of the month", "the 5th of the next month".
 String payDayText(int payDay) =>
     payDay == StaffSettings.lastDay ? 'the last day of the month' : '${dueDayText(payDay)} of the next month';
 
@@ -41,7 +38,6 @@ class StaffStatusPill extends StatelessWidget {
   Widget build(BuildContext context) => DueStatusPill(staff.statusIn(month), staff.statusLabelIn(month));
 }
 
-/// The employee's initial, ringed red once their pay is late.
 class StaffAvatar extends StatelessWidget {
   final StaffState staff;
   final DateTime month;
@@ -61,7 +57,6 @@ class StaffAvatar extends StatelessWidget {
   }
 }
 
-/// ‹ March 2027 › with the months around it in a menu.
 class MonthBar extends StatelessWidget {
   final DateTime month;
   final List<DateTime> months;
@@ -110,7 +105,6 @@ class MonthBar extends StatelessWidget {
   }
 }
 
-/// One line of a month's pay: what it is and its amount, signed.
 class PayLine extends StatelessWidget {
   final String label;
   final double amount;
@@ -152,7 +146,6 @@ class PayLine extends StatelessWidget {
   }
 }
 
-/// Also record as Cash Out, and the cash book to write it in.
 class CashOutChoice extends StatelessWidget {
   final bool record;
   final Account? book;
@@ -214,8 +207,7 @@ class CashOutChoice extends StatelessWidget {
   }
 }
 
-/// Remembers the Cash Out choice between forms: on with the cash book used
-/// last, off when the last one was not recorded.
+/// On with the cash book used last, off when the last one was not recorded.
 mixin CashOutMemory<T extends StatefulWidget> on State<T> {
   bool record = false;
   Account? chosenBook;
@@ -246,7 +238,6 @@ mixin CashOutMemory<T extends StatefulWidget> on State<T> {
   );
 }
 
-/// The day a form records: a date picker field.
 class DayField extends StatelessWidget {
   final String label;
   final DateTime value;
@@ -286,7 +277,6 @@ class DayField extends StatelessWidget {
   );
 }
 
-/// A month to choose from [months].
 class MonthField extends StatelessWidget {
   final String label;
   final DateTime value;
@@ -308,8 +298,6 @@ class MonthField extends StatelessWidget {
   );
 }
 
-/// The months a change can count in for [s]: from the first month they are
-/// paid for to the month after this one, or to their last month.
 List<DateTime> monthsFor(StaffState s) {
   final last = s.lastMonth;
   var end = monthAfter(s.thisMonth, 1);
@@ -318,7 +306,6 @@ List<DateTime> monthsFor(StaffState s) {
   return [for (var m = s.firstMonth; !m.isAfter(end); m = monthAfter(m, 1)) m];
 }
 
-/// A reason with the ones used before offered as you type.
 class ReasonField extends StatefulWidget {
   final TextEditingController controller;
   final StaffKind kind;
@@ -353,7 +340,6 @@ class _ReasonFieldState extends State<ReasonField> {
       NoteField(controller: widget.controller, focusNode: _focus, notes: _used, label: 'Reason (optional)', hint: widget.hint);
 }
 
-/// The business's name and lines for a slip.
 ({String issuer, List<String> lines}) slipIssuer(BuildContext context) {
   final staff = context.read<StaffController>();
   final settings = context.read<SettingsController>();

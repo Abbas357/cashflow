@@ -3,13 +3,6 @@ import 'package:flutter/painting.dart' show Color;
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/timezone.dart' as tz;
 
-/// Notifications on Android and in the browser: changes other people make
-/// to shared accounts, and reminders of money coming due (`Reminders`).
-///
-/// On the web they come from the app itself when a sync brings someone
-/// else's entry, so they show while the page is open. On Android, Firebase
-/// pushes them from the server (`Push`), even with the app closed; this
-/// shows the ones arriving while it is open, in the same channel.
 class Notifier {
   Notifier._();
 
@@ -54,8 +47,7 @@ class Notifier {
     }
   }();
 
-  /// Asks to show notifications. On the web the browser only shows its
-  /// question after a tap, so call this from one.
+  /// On the web the browser only shows its question after a tap, so call this from one.
   static Future<bool> requestPermission() async {
     if (!await _init()) return false;
     try {
@@ -77,8 +69,7 @@ class Notifier {
   static const channelId = 'shared_changes';
   static const _channelDescription = 'When someone you share an account with adds, edits or deletes an entry.';
 
-  /// Creates the notification channel at startup, so pushes that arrive
-  /// before anything else is shown land in it.
+  /// At startup, so pushes that arrive before anything else is shown land in the channel.
   static Future<void> prepare() => _init();
 
   /// Also the channel the notify-debts Edge Function pushes into.
@@ -111,7 +102,6 @@ class Notifier {
 
   static int _next = 1;
 
-  /// Shows a notification now; [reminder] puts it with the reminders.
   static Future<void> show(String title, String body, {bool reminder = false}) async {
     if (!await _init()) return;
     try {
@@ -126,13 +116,10 @@ class Notifier {
     }
   }
 
-  /// Whether a reminder can be set for later, to arrive with the app
-  /// closed. Only the phone can; a browser shows them while it is open.
+  /// Only the phone can set a reminder for later; a browser shows them while it is open.
   static bool get canSchedule => !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
 
-  /// Sets reminders for later, replacing every one set before with an id
-  /// from [firstId] up (those below are [show]'s). Each is (id, when,
-  /// title, text).
+  /// Replaces every reminder set before with an id from [firstId] up; those below are [show]'s.
   static Future<void> schedule(List<(int, DateTime, String, String)> reminders, {required int firstId}) async {
     if (!canSchedule || !await _init()) return;
     try {
@@ -147,8 +134,7 @@ class Notifier {
           // An exact moment, so the zone it is written in does not matter.
           scheduledDate: tz.TZDateTime.from(time.toUtc(), tz.UTC),
           notificationDetails: _reminders,
-          // Within a few minutes is close enough, and needs no permission
-          // the way exact alarms do.
+          // Within a few minutes is close enough, and needs no permission the way exact alarms do.
           androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
         );
       }

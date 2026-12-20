@@ -12,17 +12,12 @@ Color dayMarkColor(BuildContext context, DayMark mark) => switch (mark) {
   DayMark.due => warnColor(context),
 };
 
-/// A month as a calendar: the days bills fall on, each marked paid, still
-/// to come, late or skipped. Tapping a day picks it; tapping it again
-/// lets go.
 class MonthView extends StatelessWidget {
   final BillsBook book;
 
-  /// Any day of the month shown.
   final DateTime month;
   final DateTime? selected;
 
-  /// The weekday the rows start on (1 Monday to 7 Sunday).
   final int weekStart;
   final ValueChanged<DateTime?> onDay;
   final ValueChanged<DateTime> onMonth;

@@ -13,7 +13,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-/// The device database as version 2 of the app left it.
 Future<void> _createVersion2(String path) async {
   final db = await databaseFactoryFfi.openDatabase(
     path,
@@ -69,8 +68,7 @@ Future<void> _createVersion2(String path) async {
   await db.close();
 }
 
-/// The cloud's REST API as a project without migration 0009 answers it,
-/// until [migrated]. Keeps what was uploaded, by table.
+/// The cloud's REST API as a project without migration 0009 answers it, until [migrated].
 class _FakeCloud {
   final HttpServer server;
   final Database db;
@@ -101,7 +99,6 @@ class _FakeCloud {
       (uploads[table] ??= []).addAll(rows is List ? rows.cast() : [rows as Map<String, dynamic>]);
       res.statusCode = 201;
     } else if (table == 'account_members') {
-      // Everyone stays a member of what they have.
       res.write(jsonEncode([
         for (final m in await db.query('account_members')) {...m, 'updated_at': m['joined_at']},
       ]));
@@ -121,8 +118,7 @@ class _Cloud extends CloudSync {
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  // The test binding answers every request with 400; this suite talks to
-  // its own fake of the cloud.
+  // The test binding answers every request with 400; this suite talks to its own fake of the cloud.
   HttpOverrides.global = null;
   sqfliteFfiInit();
 

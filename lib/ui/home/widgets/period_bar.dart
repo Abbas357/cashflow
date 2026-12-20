@@ -4,8 +4,6 @@ import 'package:provider/provider.dart';
 import '../../../state/ledger_controller.dart';
 import '../../../state/period.dart';
 
-/// All / Daily / Weekly / Monthly / Yearly chips, and a row to step
-/// through the chosen period.
 class PeriodBar extends StatelessWidget {
   final VoidCallback onPickRange;
 

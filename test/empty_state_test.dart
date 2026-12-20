@@ -10,7 +10,6 @@ void main() {
         theme: AppTheme.lightTheme,
         home: const Scaffold(
           body: Center(
-            // The space the ledger had on the phone when it overflowed.
             child: SizedBox(
               width: 384,
               height: 97.6,

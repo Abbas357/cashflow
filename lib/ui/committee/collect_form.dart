@@ -13,8 +13,6 @@ import '../shop/shop_widgets.dart' show moneyStyle, warnColor;
 import '../widgets/common.dart';
 import 'committee_widgets.dart';
 
-/// Opens Collect for [round] (the current one when not given), with
-/// [member] chosen when given.
 Future<void> openCollect(BuildContext context, {int? round, CommitteeMember? member}) {
   final committee = context.read<CommitteeController>();
   return openAdaptive<void>(
@@ -27,7 +25,6 @@ Future<void> openCollect(BuildContext context, {int? round, CommitteeMember? mem
   );
 }
 
-/// Opens Pay out for [round], whose taker is set.
 Future<void> openPayOut(BuildContext context, int round) {
   final committee = context.read<CommitteeController>();
   return openAdaptive<void>(
@@ -42,7 +39,6 @@ Future<void> openPayOut(BuildContext context, int round) {
 
 String _plain(double v) => v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toStringAsFixed(2);
 
-/// The day a payment or payout happened: today, or one picked.
 class _DayChip extends StatelessWidget {
   final DateTime day;
   final ValueChanged<DateTime> onChanged;
@@ -82,13 +78,12 @@ class _DayChip extends StatelessWidget {
   }
 }
 
-/// The moment to save for [day]: now when it is today, else midday.
+/// Now when it is today, else midday.
 DateTime _at(DateTime day) {
   final now = DateTime.now();
   return day == dayOf(now) ? now : DateTime(day.year, day.month, day.day, 12);
 }
 
-/// Collect: marks a member paid for a round, in full or in part.
 class CollectPage extends StatefulWidget {
   final int round;
   final String? member;
@@ -288,7 +283,6 @@ class _CollectPageState extends State<CollectPage> {
   }
 }
 
-/// Pay out: records that the pot of a round was handed over, and when.
 class PayOutPage extends StatefulWidget {
   final int round;
 

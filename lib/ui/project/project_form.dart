@@ -14,8 +14,6 @@ import '../shop/shop_widgets.dart' show amountFormatter, moneyStyle;
 import '../widgets/common.dart';
 import 'project_widgets.dart';
 
-/// Opens the project's details: set it up when it is new, or change the
-/// client, the price first agreed, the days and the budget.
 Future<void> openProjectForm(BuildContext context) {
   final project = context.read<ProjectController>();
   if (!project.canEdit) {

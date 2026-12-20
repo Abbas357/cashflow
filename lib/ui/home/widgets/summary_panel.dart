@@ -11,7 +11,6 @@ import '../../accounts/sharing_page.dart';
 import '../../reports/charts.dart';
 import '../../widgets/common.dart';
 
-/// The right-hand panel on wide screens: where the open account stands.
 class SummaryPanel extends StatelessWidget {
   const SummaryPanel({super.key});
 

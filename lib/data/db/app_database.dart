@@ -2,35 +2,14 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import 'db_factory_io.dart' if (dart.library.js_interop) 'db_factory_web.dart';
 
-/// The local SQLite store.
-///
-/// The tables mirror the Supabase schema in `supabase/migrations`, column
-/// for column: text UUID ids, UTC ISO timestamps, soft deletes and a
-/// version number. That keeps the door open for an offline-first sync layer
-/// (PowerSync, which speaks SQLite on the device and Postgres on Supabase)
-/// without reshaping data later.
-///
-/// Version 2 adds the sync outbox: triggers note every insert, update and
-/// delete in [syncedTables], so changes made offline (or before signing
-/// in) upload once there is a connection. Rows arriving from the cloud are
-/// written while `sync_meta` holds an `applying` row, which the triggers
-/// skip, so downloads are not sent straight back up.
-///
-/// Version 3 adds `account_types`, version 4 `people` and `debt_entries`,
-/// version 5 the Shop's tables, version 6 the Savings Goal's, version 7
-/// the Committee's, version 8 Bills and Subscriptions', version 9 Group
-/// Expenses', version 10 Rent and Tenants', version 11 Fee Collection's,
-/// version 12 Staff and Salary's, version 13 Project's. Later versions only
-/// ever add tables.
+/// The tables mirror `supabase/migrations` column for column, and a later version only ever adds tables.
 class AppDatabase {
   static const fileName = 'cash_flow.db';
   static const version = 13;
 
-  /// The tables every cloud project has (migrations 0001 to 0008).
   static const baseTables = ['accounts', 'account_members', 'entries', 'entry_changes'];
 
-  /// The tables copied to the cloud, parents first. Each one after
-  /// [baseTables] comes with a migration that may not have been run yet.
+  /// Parents first. Each table after [baseTables] comes with a migration that may not have been run yet.
   static const syncedTables = [
     ...baseTables,
     'account_types',
@@ -47,7 +26,6 @@ class AppDatabase {
     ...projectTables,
   ];
 
-  /// Parents first, as [syncedTables] needs.
   static const shopTables = [
     'shop_settings',
     'shop_categories',
@@ -60,10 +38,8 @@ class AppDatabase {
     'shop_shifts',
   ];
 
-  /// Parents first, as [syncedTables] needs.
   static const savingsTables = ['savings_goals', 'savings_entries'];
 
-  /// Parents first, as [syncedTables] needs.
   static const committeeTables = [
     'committees',
     'committee_shares',
@@ -72,10 +48,8 @@ class AppDatabase {
     'committee_payouts',
   ];
 
-  /// Parents first, as [syncedTables] needs.
   static const billsTables = ['bills', 'bill_payments'];
 
-  /// Parents first, as [syncedTables] needs.
   static const groupTables = [
     'group_members',
     'group_expenses',
@@ -84,16 +58,12 @@ class AppDatabase {
     'group_settlements',
   ];
 
-  /// Parents first, as [syncedTables] needs.
   static const rentTables = ['rent_units', 'rent_tenancies', 'rent_changes', 'rent_payments', 'rent_costs'];
 
-  /// Parents first, as [syncedTables] needs.
   static const feeTables = ['fee_groups', 'fee_members', 'fee_changes', 'fee_charges', 'fee_payments'];
 
-  /// Parents first, as [syncedTables] needs.
   static const staffTables = ['staff_settings', 'staff_members', 'staff_changes', 'staff_adjustments', 'staff_payments'];
 
-  /// Parents first, as [syncedTables] needs.
   static const projectTables = ['projects', 'project_headings', 'project_price_changes', 'project_costs', 'project_receipts'];
 
   static Future<Database> open() async {
@@ -125,8 +95,7 @@ class AppDatabase {
         onUpgrade: (db, from, _) async {
           if (from < 2) {
             await _createSync(db);
-            // Everything written before the outbox existed still has to
-            // reach the cloud on the first sign-in.
+            // Everything written before the outbox existed still has to reach the cloud on the first sign-in.
             for (final t in baseTables) {
               await db.execute(
                 "INSERT OR REPLACE INTO sync_outbox (tbl, row_id, op) SELECT '$t', id, 'upsert' FROM $t",
@@ -256,8 +225,7 @@ class AppDatabase {
     }
   }
 
-  /// An account with no row here is an Expense Tracker, so every account
-  /// made before this table existed keeps its meaning with nothing written.
+  /// An account with no row here is an Expense Tracker, so accounts made before this table keep their meaning.
   static Future<void> _createAccountTypes(Database db) async {
     final batch = db.batch();
     batch.execute('''
@@ -273,11 +241,7 @@ class AppDatabase {
     await batch.commit(noResult: true);
   }
 
-  /// The people of an account (reused by later account types) and the
-  /// money given to, taken from and settled with them in a Debt Tracker.
-  /// `type` is the way the money moved, as in `entries`: give is out, take
-  /// is in, and a settle goes whichever way the money came back. `due_on`
-  /// is a calendar day, so it reads the same in every time zone.
+  /// `due_on` is a calendar day, so it reads the same in every time zone.
   static Future<void> _createDebts(Database db) async {
     final batch = db.batch();
     batch.execute('''
@@ -314,13 +278,7 @@ class AppDatabase {
     await batch.commit(noResult: true);
   }
 
-  /// A Shop. Stock is never stored as one number: it is the sum of
-  /// `shop_stock_moves` less the lines of sales not undone, so sales made
-  /// on two devices at once both count. A sale line copies the name, price
-  /// and cost at the time of sale. Money paid or received also writes an
-  /// ordinary line in `entries`, whose id is kept here as `entry_id`.
-  /// `shop_settings` has one row per shop whose id is the account's id, so
-  /// two devices saving it at once write the same row.
+  /// Stock is never stored as a number: it is the stock moves less the sale lines, so sales on two devices both count.
   static Future<void> _createShop(Database db) async {
     const account = 'account_id TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE';
     const stamps = 'created_at TEXT NOT NULL, updated_at TEXT NOT NULL, deleted_at TEXT';
@@ -367,10 +325,7 @@ class AppDatabase {
     await batch.commit(noResult: true);
   }
 
-  /// A Savings Goal: its goals, and money added to or taken out of each.
-  /// `target_on` and the reminder's day are calendar days, so they read the
-  /// same in every time zone. `remind` is '', 'weekly' or 'monthly', with no
-  /// check, so a kind added later by a newer app still syncs here.
+  /// `remind` has no check, so a kind added by a newer app still syncs.
   static Future<void> _createSavings(Database db) async {
     final batch = db.batch();
     batch.execute('''
@@ -412,13 +367,7 @@ class AppDatabase {
     await batch.commit(noResult: true);
   }
 
-  /// A Committee: everyone pays each round and one share takes the pot.
-  /// `committees` has one row per account whose id is the account's id, so
-  /// two devices setting it up at once write the same row. A share's
-  /// `position` is the round it takes the pot in, empty until drawn. A
-  /// payout's id comes from the account and the round, so a round is paid
-  /// out once even from two devices. `every`, `order_by` and the like have
-  /// no check, so a kind added later by a newer app still syncs here.
+  /// A payout's id comes from the account and the round, so a round is paid out once even from two devices.
   static Future<void> _createCommittee(Database db) async {
     const account = 'account_id TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE';
     const stamps = 'created_at TEXT NOT NULL, updated_at TEXT NOT NULL, deleted_at TEXT';
@@ -446,13 +395,7 @@ class AppDatabase {
     await batch.commit(noResult: true);
   }
 
-  /// Bills and Subscriptions. A bill's due days come from `starts_on`, the
-  /// first due day of its schedule, and `due_day`, the day of the month it
-  /// falls on (31 is the last day of a shorter month), so a schedule never
-  /// drifts. Changing the schedule moves `starts_on` past what is paid. A
-  /// payment names the due day it settles (`period`), paid or skipped, and
-  /// keeps the id of the Cash Out line it wrote in a cash book, if any.
-  /// `every` has no check, so a rule added later by a newer app still syncs.
+  /// Due days come from `starts_on` and `due_day` (31 is the last day of a shorter month), so a schedule never drifts.
   static Future<void> _createBills(Database db) async {
     const account = 'account_id TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE';
     const stamps = 'created_at TEXT NOT NULL, updated_at TEXT NOT NULL, deleted_at TEXT';
@@ -477,14 +420,7 @@ class AppDatabase {
     await batch.commit(noResult: true);
   }
 
-  /// Group Expenses. The people are rows of `people`; `group_members` has
-  /// one row per person whose id is the person's id, with the user it is
-  /// (who sees the group from that side) and the day they left. An
-  /// expense's payers and shares carry the `rev` of the expense they belong
-  /// to: an edit writes a new set under a new rev, so two devices editing
-  /// one expense offline never mix their parts. A share keeps the shares
-  /// or percentage typed (`weight`), so the form opens as it was saved.
-  /// `split` has no check, so a way added later by a newer app still syncs.
+  /// Payers and shares carry the expense's `rev`: an edit writes a new set, so two devices editing offline never mix parts.
   static Future<void> _createGroup(Database db) async {
     const account = 'account_id TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE';
     const stamps = 'created_at TEXT NOT NULL, updated_at TEXT NOT NULL, deleted_at TEXT';
@@ -513,14 +449,7 @@ class AppDatabase {
     await batch.commit(noResult: true);
   }
 
-  /// Rent and Tenants. A tenancy is one tenant (a row of `people`) in one
-  /// unit, from `start_on` to `end_on` (the day they left; they owe the
-  /// whole of that month). What each month is due is worked out from
-  /// `rent` and `rent_changes` (a new amount from `from_month`, the first
-  /// day of a month), and payments are never tied to a month: they pay off
-  /// the oldest month first, so two devices collecting offline both count.
-  /// `advance_back` is '' while the advance is held, then 'returned' or
-  /// 'kept', with no check, so a word added later still syncs.
+  /// Payments are never tied to a month: they pay off the oldest month first, so two devices collecting offline both count.
   static Future<void> _createRent(Database db) async {
     const account = 'account_id TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE';
     const stamps = 'created_at TEXT NOT NULL, updated_at TEXT NOT NULL, deleted_at TEXT';
@@ -548,16 +477,7 @@ class AppDatabase {
     await batch.commit(noResult: true);
   }
 
-  /// Fee Collection. A member is one person (a row of `people`) in one
-  /// group from `joined_on` to `left_on` (they owe the whole of that month
-  /// and nothing after). `fee` is null while they pay the group's fee. What
-  /// each month is due comes from the group's fee and `fee_changes`: a
-  /// group's new fee from `from_month` (no `member_id`), or for one member a
-  /// fee of their own, the group's fee again (no `amount`), or a move to
-  /// another group (`group_id`). A group's `due_day` of 0 is the day each
-  /// member joined. Payments name no month: they pay off the oldest month
-  /// first. A payment with `charge_id` pays that one-time charge instead;
-  /// the rows written together share `receipt_id`, the receipt they print on.
+  /// Payments name no month and pay off the oldest month first; one with `charge_id` pays that one-time charge.
   static Future<void> _createFees(Database db) async {
     const account = 'account_id TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE';
     const stamps = 'created_at TEXT NOT NULL, updated_at TEXT NOT NULL, deleted_at TEXT';
@@ -586,20 +506,7 @@ class AppDatabase {
     await batch.commit(noResult: true);
   }
 
-  /// Staff and Salary. An employee is one person (a row of `people`) from
-  /// `joined_on` to `left_on`, paid `salary` a month or, with `per` 'day',
-  /// that much for each day worked. Pay is counted from the month they
-  /// joined, or from `pay_from` (the first day of a later month) for
-  /// someone who worked there before the account was kept. `staff_changes` give a new salary from
-  /// `from_month` (the first day of a month). An adjustment counts in its
-  /// `month`: an advance (taken off pay, `per_month` at a time from that
-  /// month, or all of it with none), a deduction, a bonus, days absent or,
-  /// for daily wages, days worked (`days`). A payment names the month it
-  /// pays; what is left of a month carries into the next. An advance or
-  /// payment keeps the id of the Cash Out line it wrote, if any.
-  /// `staff_settings` has one row per account whose id is the account's id:
-  /// `pay_day` 0 is the last day of the month, 1 to 28 that day of the next.
-  /// `per` and `kind` have no check, so a word added later still syncs.
+  /// A payment names the month it pays, and what is left of a month carries into the next.
   static Future<void> _createStaff(Database db) async {
     const account = 'account_id TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE';
     const stamps = 'created_at TEXT NOT NULL, updated_at TEXT NOT NULL, deleted_at TEXT';
@@ -630,13 +537,7 @@ class AppDatabase {
     await batch.commit(noResult: true);
   }
 
-  /// Project: one job per account. `projects` has one row whose id is the
-  /// account's id, so two devices setting it up write the same row; the
-  /// client is a row of `people`. The agreed price is `price` plus every
-  /// `project_price_changes` amount (above zero for extra work, below for
-  /// work taken off), so changes made on two devices both count. A cost
-  /// counts under its heading; one whose heading is gone counts under none.
-  /// While `finished_on` is set nothing is added or changed.
+  /// The agreed price is `price` plus every price change, so changes made on two devices both count.
   static Future<void> _createProject(Database db) async {
     const account = 'account_id TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE';
     const stamps = 'created_at TEXT NOT NULL, updated_at TEXT NOT NULL, deleted_at TEXT';

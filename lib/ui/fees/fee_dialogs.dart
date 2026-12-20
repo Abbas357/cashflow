@@ -41,8 +41,6 @@ TextField feeAmountField(
   ),
 );
 
-/// The day fees fall due: the day each joined, a day of the month, or the
-/// last day.
 class DueDayField extends StatelessWidget {
   final int value;
   final ValueChanged<int> onChanged;
@@ -73,7 +71,6 @@ List<Widget> _actions(BuildContext context, String label, VoidCallback? onSave) 
   ),
 ];
 
-/// A year back to two years on, kept within [first] and [last].
 List<DateTime> _monthsAround(DateTime now, {DateTime? first, DateTime? last}) {
   var from = monthAfter(now, -12);
   if (first != null && from.isBefore(first)) from = first;
@@ -95,9 +92,7 @@ Widget _fromField(List<DateTime> months, DateTime value, ValueChanged<DateTime> 
   onChanged: (m) => onChanged(m ?? value),
 );
 
-/// Adds a group, or changes [group]'s name and due day. Its fee from the
-/// start can only change while nobody is in it; after that, Change the
-/// fee sets a new one from a month.
+/// Its fee from the start can only change while nobody is in it; after that, Change the fee sets a new one from a month.
 Future<FeeGroup?> openGroupForm(BuildContext context, {FeeGroup? group}) {
   final fees = context.read<FeeController>();
   return showDialog<FeeGroup>(context: context, builder: (_) => _GroupDialog(fees: fees, group: group));
@@ -199,9 +194,7 @@ class _GroupDialogState extends State<_GroupDialog> {
   }
 }
 
-/// A new fee for a group from a chosen month, for every member on the
-/// group's fee. Earlier months and members with a fee of their own keep
-/// theirs.
+/// Earlier months and members with a fee of their own keep theirs.
 Future<void> openGroupFee(BuildContext context, FeeGroup group) {
   final fees = context.read<FeeController>();
   return showDialog<void>(context: context, builder: (_) => _GroupFeeDialog(fees: fees, group: group));
@@ -291,8 +284,6 @@ class _GroupFeeDialogState extends State<_GroupFeeDialog> {
   }
 }
 
-/// A fee of the member's own from a chosen month, such as a discount or a
-/// scholarship, or back to the group's fee.
 Future<void> openMemberFee(BuildContext context, MemberState member) {
   final fees = context.read<FeeController>();
   return showDialog<void>(context: context, builder: (_) => _MemberFeeDialog(fees: fees, member: member));
@@ -411,8 +402,6 @@ class _MemberFeeDialogState extends State<_MemberFeeDialog> {
   }
 }
 
-/// Moves a member to another group from a chosen month: from then on they
-/// pay that group's fee, unless they have one of their own.
 Future<void> openMove(BuildContext context, MemberState member) {
   final fees = context.read<FeeController>();
   return showDialog<void>(context: context, builder: (_) => _MoveDialog(fees: fees, member: member));
@@ -509,8 +498,7 @@ class _MoveDialogState extends State<_MoveDialog> {
   }
 }
 
-/// The member's last day: the fee is owed to the end of that month and
-/// not after, and their history stays.
+/// The fee is owed to the end of that month and not after, and their history stays.
 Future<bool> openLeave(BuildContext context, MemberState member) async {
   final fees = context.read<FeeController>();
   return await showDialog<bool>(context: context, builder: (_) => _LeaveDialog(fees: fees, member: member)) ?? false;
@@ -531,7 +519,6 @@ class _LeaveDialogState extends State<_LeaveDialog> {
       ? widget.member.member.joinedOn
       : widget.member.today;
 
-  /// What will be owed once they leave on [_end].
   (MonthlyDues, double) get _after {
     final s = widget.member;
     final plan = DuePlan(start: s.plan.start, end: _end, dueDay: s.plan.dueDay, amount: s.plan.amount, changes: s.plan.changes);
@@ -601,8 +588,6 @@ class _LeaveDialogState extends State<_LeaveDialog> {
   }
 }
 
-/// A one-time charge, such as admission or an exam fee: for one member, or
-/// for everyone in [group] now.
 Future<void> openChargeForm(BuildContext context, {MemberState? member, FeeGroup? group}) {
   assert((member == null) != (group == null));
   final fees = context.read<FeeController>();

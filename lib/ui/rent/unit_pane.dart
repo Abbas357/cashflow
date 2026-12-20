@@ -19,7 +19,6 @@ import 'rent_receipt.dart';
 import 'rent_widgets.dart';
 import 'tenant_form.dart';
 
-/// One unit on a page of its own, on a phone.
 class UnitPage extends StatelessWidget {
   final String unitId;
 
@@ -35,7 +34,6 @@ class UnitPage extends StatelessWidget {
   }
 }
 
-/// A tenant who left, on a page of their own.
 class TenancyPage extends StatelessWidget {
   final String tenancyId;
 
@@ -64,13 +62,9 @@ class TenancyPage extends StatelessWidget {
   }
 }
 
-/// Everything about one unit: its tenant with Collect rent and Send a
-/// reminder, the month-by-month grid, the payments, what it earned in a
-/// year with its costs, and the tenants before.
 class UnitPane extends StatelessWidget {
   final String unitId;
 
-  /// Called after the unit is deleted.
   final VoidCallback? onGone;
 
   const UnitPane({super.key, required this.unitId, this.onGone});
@@ -181,7 +175,6 @@ class UnitPane extends StatelessWidget {
   }
 }
 
-/// A unit with nobody in it: Add tenant.
 class _EmptyCard extends StatelessWidget {
   final UnitState unit;
 
@@ -227,12 +220,9 @@ class _EmptyCard extends StatelessWidget {
   }
 }
 
-/// A tenant: who, what they owe or are paid up to, the terms, and Collect
-/// rent and Send a reminder.
 class TenancyCard extends StatelessWidget {
   final TenancyState tenancy;
 
-  /// Called after the tenancy is deleted.
   final VoidCallback? onGone;
 
   const TenancyCard({super.key, required this.tenancy, this.onGone});
@@ -449,8 +439,6 @@ class _GridCard extends StatelessWidget {
   }
 }
 
-/// Every payment, newest first, each with the months it paid; and the
-/// rent changes.
 class _History extends StatelessWidget {
   final TenancyState tenancy;
 
@@ -553,8 +541,6 @@ extension on String {
   String ifEmpty(String other) => isEmpty ? other : this;
 }
 
-/// What a unit earned in a year: rent collected less its costs, and the
-/// costs themselves.
 class _EarnsCard extends StatefulWidget {
   final UnitState unit;
 
@@ -673,7 +659,6 @@ class _EarnsCardState extends State<_EarnsCard> {
   }
 }
 
-/// A tenant who left: when, what they still owe, and the advance.
 class _EarlierTile extends StatelessWidget {
   final TenancyState tenancy;
 

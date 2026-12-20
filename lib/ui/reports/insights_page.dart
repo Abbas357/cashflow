@@ -13,8 +13,6 @@ import '../widgets/common.dart';
 import 'charts.dart';
 import 'report_data.dart';
 
-/// Trends and patterns: where money goes, how the balance moves, and
-/// which days cost the most. Replaces the old static reports.
 class InsightsPage extends StatefulWidget {
   const InsightsPage({super.key});
 

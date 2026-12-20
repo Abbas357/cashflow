@@ -9,8 +9,6 @@ import '../shop/shop_widgets.dart' show tint, warnColor;
 
 export '../shop/shop_widgets.dart' show moneyStyle, tint, warnColor;
 
-/// The kinds a bill can be, by the word saved for each: a picture, a name
-/// and a colour.
 const billCategories = <String, (IconData, String, int)>{
   'electricity': (Icons.bolt_rounded, 'Electricity', 0xFFCA8A04),
   'gas': (Icons.local_fire_department_outlined, 'Gas', 0xFFEA580C),
@@ -33,14 +31,11 @@ const markPaidIcon = Icons.task_alt_rounded;
 const addBillIcon = Icons.add_rounded;
 const skipIcon = Icons.redo_rounded;
 
-/// Add bill in the brand green, Mark paid as money out.
 ({Color add, Color pay}) billColors(BuildContext context) {
   final dark = Theme.of(context).brightness == Brightness.dark;
   return (add: dark ? const Color(0xFF0E8A50) : AppTheme.brandColor, pay: context.cash.outButton);
 }
 
-/// A bill's picture on a tile of its category's colour, greyed when it is
-/// paused or ended.
 class BillBadge extends StatelessWidget {
   final Bill bill;
   final double size;
@@ -62,8 +57,6 @@ class BillBadge extends StatelessWidget {
   }
 }
 
-/// Red when overdue, amber on the day or once the reminder is near, green
-/// when paid, grey otherwise.
 Color billStatusColor(BuildContext context, BillState s) {
   final c = context.cash;
   return switch (s.status) {
@@ -85,8 +78,6 @@ IconData billStatusIcon(BillStatus status) => switch (status) {
   BillStatus.ended => Icons.block_rounded,
 };
 
-/// "Overdue by 3 days", "Due today", "Paid": a small pill in the status
-/// colour.
 class BillStatusPill extends StatelessWidget {
   final BillState bill;
 
@@ -117,7 +108,6 @@ class BillStatusPill extends StatelessWidget {
   }
 }
 
-/// "Monthly", "Every 3 months", "Weekly", "Yearly", "Once".
 String everyShort(Bill b) => switch (b.every) {
   BillEvery.weekly => 'Weekly',
   BillEvery.monthly => b.everyN == 1 ? 'Monthly' : 'Every ${b.everyN} months',
@@ -125,8 +115,6 @@ String everyShort(Bill b) => switch (b.every) {
   BillEvery.once => 'Once',
 };
 
-/// "Every month on the 5th", "Every Friday", "Every year on 5 March",
-/// "Once, on 5 Mar 2027".
 String everyLabel(Bill b) {
   final s = b.startsOn;
   final day = b.dueDay >= 31 ? 'last day' : ordinal(b.dueDay);
@@ -138,7 +126,6 @@ String everyLabel(Bill b) {
   };
 }
 
-/// "3 days before", "The day before", "On the day".
 String remindLabel(int days) => switch (days) {
   0 => 'On the day',
   1 => 'The day before',
@@ -146,8 +133,6 @@ String remindLabel(int days) => switch (days) {
   _ => '$days days before',
 };
 
-/// What a bill costs, as it shows under its name: "Rs 2,500" or "Varies,
-/// about Rs 4,300".
 String billCostText(BillState s) {
   if (!s.bill.varies) return Fmt.money(s.expected);
   final v = s.expected;

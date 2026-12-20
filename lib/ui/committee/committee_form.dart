@@ -15,8 +15,6 @@ import '../people/person_fields.dart';
 import '../shop/shop_widgets.dart' show moneyStyle;
 import '../widgets/common.dart';
 
-/// Opens Set up the committee, or Edit the committee once it exists.
-/// Returns true when a committee was set up.
 Future<bool> openCommitteeForm(BuildContext context) async {
   final committee = context.read<CommitteeController>();
   final made = await openAdaptive<bool>(
@@ -28,7 +26,6 @@ Future<bool> openCommitteeForm(BuildContext context) async {
   return made ?? false;
 }
 
-/// A member in the form, before it is saved.
 class _Draft {
   final CommitteeMember? member;
   final Person? person;
@@ -42,7 +39,6 @@ class _Draft {
   NewMember get asNew => (name: name, phone: phone, email: email, shares: shares, person: person);
 }
 
-/// The amount, the schedule, how the order is decided, and the members.
 class CommitteeFormPage extends StatefulWidget {
   const CommitteeFormPage({super.key});
 
@@ -154,7 +150,6 @@ class _CommitteeFormPageState extends State<CommitteeFormPage> {
       accountId: context.read<CommitteeController>().accountId,
       amount: amount,
       every: _every,
-      // Kept from before unless the rounds come every N days.
       everyDays: _every == CommitteeEvery.days ? int.tryParse(_days.text.trim()) ?? 0 : _old?.everyDays ?? 15,
       startOn: _start,
       orderBy: _order,
@@ -174,8 +169,7 @@ class _CommitteeFormPageState extends State<CommitteeFormPage> {
       _membersError = _shareCount < 2 ? 'Add at least two members' : null;
     });
     if (draft == null || _amountError != null || _daysError != null || _membersError != null) return;
-    // Set up or started on another device while this was open: saving now
-    // would add the members twice, or change members who have paid.
+    // Set up or started on another device while this was open: saving now would add the members twice, or change members who have paid.
     if ((_old == null && c.book.setUp) || (!_locked && c.book.started)) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(

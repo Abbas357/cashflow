@@ -10,7 +10,6 @@ import 'debts.dart';
 /// Amounts closer than this are the same amount.
 const _cent = 0.005;
 
-/// One line of the ticket being rung up.
 class TicketLine {
   /// The product's id, or `quick:<n>` for a quick sale by category.
   final String key;
@@ -81,20 +80,16 @@ class TicketLine {
   );
 }
 
-/// The sale being rung up, before Charge. Kept on the device, so it
-/// survives a refresh or the app being closed.
+/// Kept on the device, so it survives a refresh or the app being closed.
 class Ticket {
   final List<TicketLine> lines;
 
-  /// An amount, or a percentage when [percent].
   final double discount;
   final bool percent;
 
-  /// Products are priced at their wholesale price where they have one.
   final bool wholesale;
   final String? customerId;
 
-  /// When it was put on hold.
   final DateTime? heldAt;
 
   const Ticket({
@@ -118,7 +113,7 @@ class Ticket {
 
   double get total => subtotal - discountAmount;
 
-  /// Pieces counted one by one; a line sold by weight counts as one item.
+  /// A line sold by weight counts as one item.
   double get itemCount => lines.fold(0, (s, l) => s + (l.unit.loose ? 1 : l.quantity));
 
   TicketLine? line(String key) => lines.where((l) => l.key == key).firstOrNull;
@@ -132,8 +127,7 @@ class Ticket {
     heldAt: heldAt,
   );
 
-  /// Adds [quantity] of [p]: one more on its line when it is already on
-  /// the ticket, so scanning twice makes one line of two.
+  /// Scanning twice makes one line of two.
   Ticket add(ShopProduct p, {double quantity = 1}) {
     final existing = line(p.id);
     if (existing != null) {
@@ -154,7 +148,6 @@ class Ticket {
     ]);
   }
 
-  /// A sale with no product: an amount under a category.
   Ticket addQuick(ShopCategory? c, double amount) {
     var n = lines.length + 1;
     while (line('quick:$n') != null) {
@@ -186,7 +179,6 @@ class Ticket {
     heldAt: heldAt,
   );
 
-  /// Switches wholesale on or off and prices each product line again.
   Ticket withWholesale(bool on, ShopProduct? Function(String id) product) => Ticket(
     lines: [
       for (final l in lines)
@@ -246,7 +238,6 @@ class Ticket {
 
 double _round(double q) => (q * 1000).roundToDouble() / 1000;
 
-/// How much of a loose product [amount] buys: "Rs 200 of sugar".
 double quantityFor(double amount, double price) => price <= 0 ? 0 : _round(amount / price);
 
 enum StockLevel {
@@ -265,31 +256,23 @@ enum StockLevel {
   }
 }
 
-/// A product sold well, in a period.
 typedef BestSeller = ({String name, String? productId, double quantity, ShopUnit unit, double revenue});
 
-/// The numbers of a set of sales: what the Overview and the strip of
-/// today's numbers show.
 class ShopStats {
-  /// Takings after discounts and refunds.
   final double sales;
   final int count;
   final double profit;
   final double discounts;
   final double refunds;
 
-  /// Sold on credit and not paid at the time of sale.
   final double onCredit;
   final Map<String?, double> byCategory;
   final List<BestSeller> best;
 
-  /// Paid at the time of sale, by method.
   final Map<PayMethod, double> byMethod;
 
-  /// Takings by hour of the day, 0 to 23.
   final List<double> byHour;
 
-  /// Sales and takings by who rang them up, by user id.
   final Map<String, (int, double)> byStaff;
 
   const ShopStats({
@@ -358,11 +341,7 @@ class ShopStats {
   }
 }
 
-/// What each customer owes the shop and what it owes each supplier, as a
-/// [DebtBook], so balances, due dates, reminders and Send a reminder work
-/// as in a Debt Tracker. Built from the shop's own rows; nothing is
-/// written to `debt_entries`. A sale on credit is a give (they owe), stock
-/// bought on credit a take (I owe), and payments and returns settle.
+/// Built from the shop's own rows; nothing is written to `debt_entries`. A credit sale is a give, stock bought on credit a take.
 DebtBook creditBook(List<Person> people, ShopCredit c, {DateTime? now}) {
   DebtEntry line(
     String id,
@@ -421,8 +400,7 @@ DebtBook creditBook(List<Person> people, ShopCredit c, {DateTime? now}) {
   return DebtBook.of(people, entries, now: now);
 }
 
-/// Units in stock that have an expiry date, taking the oldest stock as
-/// sold first: [lots] newest first, as [ShopRepository.lots] gives them.
+/// The oldest stock counts as sold first.
 List<({String productId, DateTime expiry, double quantity})> expiringStock(
   List<StockMove> lots,
   Map<String, double> stock,
@@ -440,8 +418,6 @@ List<({String productId, DateTime expiry, double quantity})> expiringStock(
   return out;
 }
 
-/// What customers owe Shops this person can write to, with a due date: the
-/// Shop's [DueSource]. Money owed to suppliers is reminded too.
 Future<List<DueItem>> shopDue(LedgerRepository repo) async {
   final shops = [
     for (final a in await repo.accounts())
@@ -467,8 +443,7 @@ Future<List<DueItem>> shopDue(LedgerRepository repo) async {
   ];
 }
 
-/// An in-store barcode for a product with none: EAN-13 starting with 2,
-/// the range kept for a shop's own use, so it never matches a maker's code.
+/// EAN-13 starting with 2, the range kept for a shop's own use, so it never matches a maker's code.
 String inStoreBarcode(int seed) {
   final body = '2${(seed % 100000000000).toString().padLeft(11, '0')}';
   return '$body${_eanCheck(body)}';
@@ -482,6 +457,5 @@ int _eanCheck(String twelve) {
   return (10 - sum % 10) % 10;
 }
 
-/// A 13-digit code whose last digit checks out, so it prints as EAN-13.
 bool isEan13(String code) =>
     RegExp(r'^\d{13}$').hasMatch(code) && _eanCheck(code.substring(0, 12)) == int.parse(code[12]);

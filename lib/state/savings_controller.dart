@@ -10,9 +10,6 @@ import 'savings.dart';
 
 export 'savings.dart';
 
-/// The open Savings Goal: its goals, what each has saved, and who added
-/// what. Screens listen to this; it reloads whenever the ledger changes,
-/// so lines from other devices show up too.
 class SavingsController extends ChangeNotifier {
   final LedgerController ledger;
   final SavingsRepository repo;
@@ -28,13 +25,10 @@ class SavingsController extends ChangeNotifier {
 
   SavingsBook book = SavingsBook.empty;
 
-  /// Names of the people in the account, by user id; mine is "You".
   Map<String, String> names = const {};
 
-  /// Goals and lines can be written: an owner or editor.
   bool get canEdit => ledger.current?.id == accountId && (ledger.current?.canEdit ?? false);
 
-  /// Shared with someone, so each line says who recorded it.
   bool get shared => ledger.current?.id == accountId && (ledger.current?.isShared ?? false);
 
   String get me => ledger.repo.actor.id;
@@ -89,12 +83,9 @@ class SavingsController extends ChangeNotifier {
 
   Future<void> deleteGoal(SavingsGoal goal) => _write(() => repo.deleteGoal(goal));
 
-  /// Marks a goal finished, or opens it again.
   Future<void> setFinished(SavingsGoal goal, bool finished) =>
       _write(() => repo.updateGoal(finished ? goal.copyWith(finishedAt: DateTime.now()) : goal.copyWith(reopen: true)));
 
-  /// Records money added to or withdrawn from [goal]. Returns the mark
-  /// (25, 50, 75 or 100 percent) it passed, when that is news to tell.
   Future<int?> addEntry({
     required SavingsGoal goal,
     required SavingsKind kind,

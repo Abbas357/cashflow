@@ -13,9 +13,6 @@ import '../widgets/common.dart';
 import 'fee_dialogs.dart';
 import 'fee_widgets.dart';
 
-/// Opens Add member: one member, or several by pasting their names, into
-/// [groupId] or a group chosen on the form. With [memberId] it edits that
-/// member instead.
 Future<List<FeeMember>?> openMemberForm(BuildContext context, {String? groupId, String? memberId}) {
   final fees = context.read<FeeController>();
   return openAdaptive<List<FeeMember>>(
@@ -32,7 +29,6 @@ class MemberFormPage extends StatefulWidget {
   final String? groupId;
   final String? memberId;
 
-  /// Opens on pasting a list of names.
   final bool list;
 
   const MemberFormPage({super.key, this.groupId, this.memberId, this.list = false});
@@ -47,7 +43,6 @@ class _MemberFormPageState extends State<MemberFormPage> {
   late final MemberState? _editing = widget.memberId == null ? null : _fees.member(widget.memberId!);
   late bool _list = widget.list && _editing == null;
 
-  /// The group chosen, or null for a new one.
   late String? _groupId = _editing?.member.groupId ?? widget.groupId ?? _fees.book.groups.firstOrNull?.id;
   late Person? _person = _editing?.person;
 
@@ -81,7 +76,6 @@ class _MemberFormPageState extends State<MemberFormPage> {
     super.dispose();
   }
 
-  /// The chosen group's fee now, or the new group's.
   double? get _groupFeeNow => _groupId == null ? feeMoney(_groupFee.text) : _fees.book.feeNow(_groupId!);
 
   void _fillFee() {

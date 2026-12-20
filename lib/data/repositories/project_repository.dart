@@ -4,7 +4,6 @@ import 'package:uuid/uuid.dart';
 import '../models/models.dart';
 import 'ledger_repository.dart';
 
-/// Thrown by a write to a project that is marked finished.
 class ProjectFinished implements Exception {
   const ProjectFinished();
 
@@ -12,12 +11,9 @@ class ProjectFinished implements Exception {
   String toString() => 'This project is finished. Reopen it to add or change anything.';
 }
 
-/// A heading of the budget as a form saves it: [id] is null for a new one.
 typedef HeadingDraft = ({String? id, String name, double planned});
 
-/// Every read and write of a Project; nothing here writes to `entries`.
-/// The client is a row of `people` in the same account. While the project
-/// is finished, every write but [reopen] is refused with [ProjectFinished].
+/// Nothing here writes to `entries`. While finished, every write but [reopen] is refused with [ProjectFinished].
 class ProjectRepository {
   final LedgerRepository ledger;
 
@@ -30,8 +26,7 @@ class ProjectRepository {
     return {'deleted_at': now, 'updated_at': now};
   }
 
-  /// The id of a heading the project starts with: the same on every
-  /// device, so two setting the project up at once write the same rows.
+  /// The same on every device, so two setting the project up at once write the same rows.
   static String headingId(String accountId, String code) =>
       const Uuid().v5(Namespace.url.value, 'cashflow:project:$accountId:heading:$code');
 
@@ -59,7 +54,6 @@ class ProjectRepository {
     for (final r in await _rows('project_receipts', accountId, 'occurred_at, created_at, id')) ProjectReceipt.fromRow(r),
   ];
 
-  /// Refuses a write unless the project is set up and not finished.
   Future<void> _open(DatabaseExecutor txn, String accountId) async {
     final rows = await txn.query(
       'projects',
@@ -71,17 +65,12 @@ class ProjectRepository {
     if (rows.first['finished_on'] != null) throw const ProjectFinished();
   }
 
-  /// Writes [row] over the row with its id, or adds it, alive either way.
   static Future<void> _put(DatabaseExecutor txn, String table, Map<String, Object?> row) async {
     final live = {...row, 'deleted_at': null};
     final changed = await txn.update(table, live, where: 'id = ?', whereArgs: [row['id']]);
     if (changed == 0) await txn.insert(table, live);
   }
 
-  /// Sets the project up, or saves its details: the client (one of the
-  /// account's people, or a new one from [newClient]), the price first
-  /// agreed, the days and the budget. Headings in [budget] are saved in
-  /// that order; those in [removed] are deleted.
   Future<Project> save({
     required String accountId,
     String? clientId,
@@ -143,7 +132,6 @@ class ProjectRepository {
     return project;
   });
 
-  /// A heading added from the cost form, after the others.
   Future<ProjectHeading> addHeading(String accountId, String name) => db.transaction((txn) async {
     await _open(txn, accountId);
     final top = await txn.rawQuery(
@@ -176,8 +164,6 @@ class ProjectRepository {
   Future<void> reopen(String accountId) =>
       db.update('projects', {'finished_on': null, 'updated_at': isoNow()}, where: 'id = ?', whereArgs: [accountId]);
 
-  /// Adds [row] to [table], or with [replace] writes it over the row it
-  /// changes, once the project is open.
   Future<void> _write(String accountId, String table, Map<String, Object?> row, {bool replace = false}) =>
       db.transaction((txn) async {
         await _open(txn, accountId);
@@ -247,7 +233,6 @@ class ProjectRepository {
 
   Future<void> deleteReceipt(ProjectReceipt r) => _delete(r.accountId, 'project_receipts', r.id);
 
-  /// The agreed price going up by [amount], or down when it is below zero.
   Future<ProjectPriceChange> changePrice({
     required String accountId,
     required double amount,
@@ -282,13 +267,10 @@ class ProjectRepository {
 
   Future<void> deletePriceChange(ProjectPriceChange c) => _delete(c.accountId, 'project_price_changes', c.id);
 
-  /// Notes used before on costs, most used first.
   Future<List<String>> costNotes(String accountId) => _used('project_costs', 'note', accountId);
 
-  /// Notes used before on payments, most used first.
   Future<List<String>> receiptNotes(String accountId) => _used('project_receipts', 'note', accountId);
 
-  /// Reasons given before for a price change, most used first.
   Future<List<String>> reasons(String accountId) => _used('project_price_changes', 'reason', accountId);
 
   Future<List<String>> _used(String table, String column, String accountId) async => [

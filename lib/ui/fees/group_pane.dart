@@ -11,7 +11,6 @@ import 'fee_dialogs.dart';
 import 'fee_widgets.dart';
 import 'member_form.dart';
 
-/// The groups on a page of their own, to add, change or remove them.
 Future<void> openGroups(BuildContext context) {
   final fees = context.read<FeeController>();
   return Navigator.of(context).push(
@@ -24,9 +23,6 @@ Future<void> openGroups(BuildContext context) {
   );
 }
 
-/// Every group with its fee, due day, members and how many paid this
-/// month. With [onGroup], tapping one shows its members; without, it opens
-/// the group to change.
 class GroupPane extends StatelessWidget {
   final String? groupId;
   final ValueChanged<String?>? onGroup;

@@ -1,8 +1,6 @@
 import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
 import 'package:flutter/material.dart';
 
-/// One theme's colours: the canvas, the cards, the words, and the greys
-/// between them. Same family as the HRM app so the two feel related.
 class _Palette {
   final Color primary;
   final Color background;
@@ -57,15 +55,11 @@ const _dark = _Palette(
   ],
 );
 
-/// Colours that mean money moving in or out. Read them with
-/// `context.cash` so they follow the theme.
 @immutable
 class CashColors extends ThemeExtension<CashColors> {
-  /// Words and numbers for money in / out.
   final Color inText;
   final Color outText;
 
-  /// The two big bright action buttons. Same in both themes.
   final Color inButton;
   final Color outButton;
 
@@ -73,7 +67,6 @@ class CashColors extends ThemeExtension<CashColors> {
   final Color inChart;
   final Color outChart;
 
-  /// Faint wash behind an in / out icon.
   final Color inSoft;
   final Color outSoft;
 
@@ -130,7 +123,6 @@ class AppTheme {
   static const Color accentColor = Color(0xFFFEDD00);
   static const Color errorColor = Color(0xFFD32F2F);
 
-  /// The bright action colours for the Cash In / Cash Out buttons.
   static const Color cashInButton = Color(0xFF16A34A);
   static const Color cashOutButton = Color(0xFFE53935);
 
@@ -195,7 +187,6 @@ class AppTheme {
             onError: Colors.white,
           ),
 
-      // Flat, borderless app bar that blends with the page.
       appBarTheme: AppBarTheme(
         backgroundColor: p.background,
         foregroundColor: text,
@@ -271,7 +262,6 @@ class AppTheme {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       ),
 
-      // Inputs: cards with a hairline border on the canvas.
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: p.surface,

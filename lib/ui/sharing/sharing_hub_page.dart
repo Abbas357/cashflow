@@ -10,10 +10,6 @@ import '../accounts/sharing_page.dart';
 import '../widgets/common.dart';
 import 'invite_widgets.dart';
 
-/// Everything about sharing in one place, for people signed in with
-/// Google: invitations waiting for an answer, accounts others shared with
-/// you, and the people you shared yours with: whether they accepted, their
-/// role, and how many entries they have made.
 class SharingHubPage extends StatelessWidget {
   const SharingHubPage({super.key});
 
@@ -73,7 +69,6 @@ class SharingHubPage extends StatelessWidget {
   }
 }
 
-/// One shared account and its people, read from this device's copy.
 class _Shared {
   final Account account;
   final List<AccountMember> members;

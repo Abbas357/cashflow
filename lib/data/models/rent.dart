@@ -1,6 +1,5 @@
 import 'models.dart';
 
-/// A house, flat or shop that is rented out.
 class RentUnit {
   final String id;
   final String accountId;
@@ -51,28 +50,23 @@ class RentUnit {
   };
 }
 
-/// One tenant in one unit, from the day they moved in to the day they
-/// left. They owe the whole of the month they leave in and nothing after.
+/// They owe the whole of the month they leave in and nothing after.
 class Tenancy {
   final String id;
   final String accountId;
   final String unitId;
   final String personId;
 
-  /// The monthly rent from the start; [RentChange]s change it later on.
   final double rent;
 
-  /// The day of the month rent is due; 31 is the last day of a shorter
-  /// month.
+  /// 31 is the last day of a shorter month.
   final int dueDay;
 
-  /// The advance or security held.
   final double advance;
   final DateTime startOn;
   final DateTime? endOn;
 
-  /// Empty while the advance is held, then `returned` or `kept`. A word
-  /// only a newer app knows is kept as it is.
+  /// Empty while the advance is held, then `returned` or `kept`; a word only a newer app knows is kept as it is.
   final String advanceBack;
   final String note;
   final DateTime createdAt;
@@ -156,7 +150,6 @@ class Tenancy {
   };
 }
 
-/// A new rent for a tenancy from [fromMonth] (its first day) on.
 class RentChange {
   final String id;
   final String accountId;
@@ -197,8 +190,7 @@ class RentChange {
   };
 }
 
-/// Rent collected from a tenancy. It names no month: payments pay off the
-/// oldest month still owed first.
+/// It names no month: payments pay off the oldest month still owed first.
 class RentPayment {
   final String id;
   final String accountId;
@@ -247,7 +239,6 @@ class RentPayment {
   };
 }
 
-/// Money spent on a unit, such as a repair or property tax.
 class RentCost {
   final String id;
   final String accountId;

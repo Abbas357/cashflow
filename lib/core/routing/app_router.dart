@@ -27,16 +27,6 @@ import '../../ui/sharing/sharing_hub_page.dart';
 import '../../ui/transfer/transfer_page.dart';
 import '../utils/responsive.dart';
 
-/// Every screen with its own address. On the web these are real paths
-/// (pushState), so refresh, Back and bookmarks land on the same screen.
-///
-/// The ledger lives at `/account/<uuid>`: the account is what is shown, so
-/// it is part of the path; period, date and search are how it is shown, so
-/// they ride in the query. `/` opens the current account.
-///
-/// Only pages and the Cash In / Cash Out popups have addresses. Other
-/// popups (entry details, edit, share, confirmations, pickers) are
-/// transient and close on refresh.
 class Routes {
   Routes._();
 
@@ -53,8 +43,7 @@ class Routes {
   static const backup = '/backup';
   static const settings = '/settings';
 
-  /// Not `/delete-account`: that is the public page in `web/delete-account`,
-  /// the address given to Google Play, which links here.
+  /// Not `/delete-account`: that is the public page in `web/delete-account`, the address given to Google Play.
   static const deleteAccount = '/settings/delete-account';
   static const help = '/help';
   static const howToUse = '/how-to-use';
@@ -63,31 +52,22 @@ class Routes {
   static const sharing = '/sharing';
   static const notifications = '/notifications';
 
-  /// An invitation to an account, as a link or QR code.
   static String join(String code) => '/join/$code';
 
-  /// The ledger of the account with [id].
   static String account(String id) => '/account/$id';
 
-  /// The Cash In or Cash Out popup over the account with [accountId].
   static String newEntry(EntryType type, String accountId) =>
       '${account(accountId)}/${type.isIn ? cashIn : cashOut}';
 
-  /// Whether [path] shows the ledger (directly or under a popup), and so
-  /// carries the ledger view in its address.
   static bool carriesView(String path) => path == home || path.startsWith('/account/');
 
-  /// Whether [path] is the ledger itself, with no popup over it.
   static bool isLedger(String path) =>
       path == home || (path.startsWith('/account/') && path.split('/').length == 3);
 
-  /// [path] with [query] appended, or [path] alone when [query] is empty.
   static String withQuery(String path, Map<String, String> query) =>
       query.isEmpty ? path : '$path?${Uri(queryParameters: query).query}';
 }
 
-/// Opens a page route as a centred dialog, so a popup can have an address
-/// and still look like a popup on desktop.
 class DialogPage<T> extends Page<T> {
   final Widget child;
   final double width;
@@ -124,13 +104,10 @@ GoRouter buildRouter(
   LedgerController ledger, {
   String initialLocation = Routes.home,
 }) {
-  // Pages live inside the shell (beside the desktop sidebar). The Cash In /
-  // Cash Out popups sit above it on the root navigator, so their backdrop
-  // covers the whole window.
+  // The Cash In and Cash Out popups sit on the root navigator, so their backdrop covers the whole window.
   final rootKey = GlobalKey<NavigatorState>(debugLabel: 'root');
 
-  // Both popups share a key, so switching Cash In <-> Cash Out inside the
-  // form updates the address without closing and reopening it.
+  // Both popups share a key, so switching Cash In and Cash Out updates the address without reopening the form.
   const entryKey = ValueKey('new-entry');
 
   Page<void> entryPage(
@@ -145,9 +122,7 @@ GoRouter buildRouter(
     return DialogPage(key: entryKey, name: state.uri.path, child: form);
   }
 
-  // Explicit MaterialPages: go_router's own MaterialApp detection can miss
-  // and fall back to pages with no transition. These animate exactly like
-  // Navigator.push did, using the theme's page transitions.
+  // Explicit MaterialPages: go_router's own detection can miss and give pages with no transition.
   Page<void> material(GoRouterState state, Widget child) =>
       MaterialPage(key: state.pageKey, name: state.uri.path, child: child);
 
@@ -156,14 +131,10 @@ GoRouter buildRouter(
     pageBuilder: (_, state) => material(state, build()),
   );
 
-  // The ledger is one page whatever account it shows: a fixed key, so
-  // switching accounts updates it in place instead of animating a new page.
-  // The account's type picks what that page shows.
+  // A fixed key, so switching accounts updates the page in place instead of animating a new one.
   Page<void> ledgerPage(GoRouterState state) =>
       MaterialPage(key: const ValueKey('ledger'), name: state.uri.path, child: const AccountScreen());
 
-  /// `/` and old `?account=<uuid>` links open the ledger of that account
-  /// (or the current one) at its own address.
   String? homeRedirect(GoRouterState state) {
     if (state.uri.path != Routes.home) return null;
     final query = {...state.uri.queryParameters};
@@ -172,8 +143,6 @@ GoRouter buildRouter(
     return id == null ? null : Routes.withQuery(Routes.account(id), query);
   }
 
-  /// Opening `/account/<uuid>` opens that account. An unknown or deleted
-  /// one falls back to the current account, keeping the rest of the address.
   Future<String?> accountRedirect(GoRouterState state) async {
     final id = state.pathParameters['id'];
     final account = ledger.accounts.where((a) => a.id == id).firstOrNull;
@@ -184,8 +153,6 @@ GoRouter buildRouter(
       return Routes.withQuery('${Routes.account(current.id)}$rest', state.uri.queryParameters);
     }
     if (account.id != ledger.current?.id) await ledger.selectAccount(account);
-    // An address that names a period, date or search (a refresh, a
-    // bookmark, a shared link) sets the view. A bare one keeps the view.
     final query = state.uri.queryParameters;
     final view = {for (final k in LedgerController.viewKeys) if (query.containsKey(k)) k: query[k]!};
     if (view.isNotEmpty && !mapEquals(view, ledger.viewQuery)) await ledger.applyQuery(query);
@@ -196,7 +163,6 @@ GoRouter buildRouter(
     navigatorKey: rootKey,
     initialLocation: initialLocation,
     redirect: (_, state) => homeRedirect(state),
-    // Unknown addresses go home rather than to an error screen.
     onException: (_, _, router) => router.go(Routes.home),
     routes: [
       ShellRoute(

@@ -172,8 +172,7 @@ void main() {
     );
     expect([for (final m in [march, april, may]) odd.at(m)!.advance], [4000, 4000, 2000]);
 
-    // Leaving in April: what is still owed comes off the last month, and is
-    // shown as owed by them.
+    // Leaving in April: what is still owed comes off the last month, and is shown as owed by them.
     final leaving = state(
       employee(joined: DateTime(2027, 3, 1), left: DateTime(2027, 4, 30)),
       adjustments: [adjust(StaffKind.advance, march, amount: 40000, perMonth: 4000)],

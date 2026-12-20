@@ -33,7 +33,6 @@ import 'state/shop.dart';
 import 'state/staff.dart';
 import 'ui/navigation/app_menu.dart';
 
-/// One step of starting up, and how far along the bar it takes us.
 class _Step {
   final String label;
   final double done;
@@ -46,16 +45,7 @@ const _signIn = _Step('Checking sign-in', 0.45);
 const _database = _Step('Opening your books', 0.65);
 const _accounts = _Step('Loading accounts', 0.9);
 
-/// Starts the app behind a loading screen: the icon and a progress bar that
-/// moves as each step finishes. If a step fails, it says which, shows the
-/// error, and offers to try again, instead of hanging on the launch logo.
-///
-/// On the web, the page's own loading screen (web/index.html) has the same
-/// layout and hands over to this one where it left off, so the bar carries
-/// on without a jump.
 class BootApp extends StatefulWidget {
-  /// Whether to connect to the cloud project. Off in tests, which have no
-  /// network or plugins.
   final bool cloud;
 
   const BootApp({super.key, this.cloud = true});
@@ -65,7 +55,6 @@ class BootApp extends StatefulWidget {
 }
 
 class _BootAppState extends State<BootApp> {
-  /// Where the web page's bar stood when Flutter took over.
   static const _webStart = 0.85;
 
   double _progress = kIsWeb ? _webStart : 0.05;
@@ -88,8 +77,6 @@ class _BootAppState extends State<BootApp> {
     super.dispose();
   }
 
-  /// Marks [step] as under way. If it takes a while, its name appears
-  /// under the bar, so a slow phone shows what it is waiting on.
   void _begin(_Step step) {
     _slowTimer?.cancel();
     _slowTimer = Timer(const Duration(seconds: 4), () {
@@ -102,7 +89,6 @@ class _BootAppState extends State<BootApp> {
   }
 
   void _finish(_Step step) {
-    // The web page already showed the first stretch; share out the rest.
     final share = kIsWeb ? _webStart + (1 - _webStart) * step.done : step.done;
     setState(() => _progress = share);
   }
@@ -122,14 +108,11 @@ class _BootAppState extends State<BootApp> {
     try {
       final prefs = await _run(_settings, SharedPreferences.getInstance);
       final settings = SettingsController(prefs);
-      // Once, so the first screen already shows this country's currency.
       if (widget.cloud && settings.country == null) {
         final country = await DeviceRegion.detect();
         if (country != null) await settings.setCountry(country);
       }
       await _run(_dates, () => initializeDateFormatting('en'));
-      // Reads the saved session (no network), or on the web finishes a
-      // Google sign-in the page was just sent back from.
       if (widget.cloud) {
         await Push.initialize();
         unawaited(Notifier.prepare());
@@ -156,21 +139,16 @@ class _BootAppState extends State<BootApp> {
       await _run(_accounts, ledger.load);
       _slowTimer?.cancel();
       final cloud = CloudSync(ledger, settings);
-      // In the background: the books are usable straight away, offline.
       if (widget.cloud) unawaited(cloud.start());
       if (widget.cloud && CloudConfig.enabled) InstallReport(settings).start();
-      // Each account type with due dates hands its own source to the reminders.
       if (widget.cloud) Reminders(ledger, settings, const [debtsDue, shopDue, savingsDue, committeeDue, billsDue, rentDue, feesDue, staffDue]).start();
       if (widget.cloud) GoalNotices(ledger, settings).start();
-      // In the background: asks for ad consent where the law needs it, then
-      // lets the home screen's banner load. Android only.
       if (widget.cloud) unawaited(Ads.start());
 
       setState(() {
         _progress = 1;
         _step = null;
       });
-      // Let the bar reach the end before the app fades in.
       await Future<void>.delayed(const Duration(milliseconds: 250));
       if (!mounted) return;
       setState(() {
@@ -185,7 +163,6 @@ class _BootAppState extends State<BootApp> {
       });
     } catch (error, stack) {
       _slowTimer?.cancel();
-      // Also to the device log (adb logcat), for a closer look.
       FlutterError.reportError(
         FlutterErrorDetails(
           exception: error,
@@ -232,11 +209,7 @@ class _BootAppState extends State<BootApp> {
   }
 }
 
-/// What the startup screen needs from an app (theme, localizations, a place
-/// for messages) without being one. A MaterialApp here would bring its own
-/// Navigator, which tells the browser it is at `/` on its first frame,
-/// overwriting the address (say `/insights` or `/account/<uuid>`) before
-/// the real app's router can read it. Only that router may touch the address.
+/// No MaterialApp here: its Navigator would tell the browser it is at `/` and overwrite the address before the real router reads it.
 class _BootShell extends StatelessWidget {
   final Widget child;
 
@@ -259,8 +232,6 @@ class _BootShell extends StatelessWidget {
   }
 }
 
-/// The icon with a progress bar under it. Same sizes and spacing as the web
-/// page's loading screen: a 96 px icon, a 28 px gap, a 140 x 4 px bar.
 class _Loading extends StatelessWidget {
   final double progress;
   final String? waitingOn;
@@ -310,8 +281,6 @@ class _Loading extends StatelessWidget {
                 ),
               ),
             ),
-            // Takes no room until a step is slow, so the layout matches
-            // the web page's exactly.
             SizedBox(
               height: 0,
               child: OverflowBox(
@@ -337,7 +306,6 @@ class _Loading extends StatelessWidget {
   }
 }
 
-/// What went wrong while starting, and a way to try again or share details.
 class _Failed extends StatelessWidget {
   final String? step;
   final Object error;

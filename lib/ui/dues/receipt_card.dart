@@ -9,8 +9,6 @@ import '../people/send_reminder.dart';
 import '../reports/report_actions.dart';
 import 'due_widgets.dart';
 
-/// Print the receipt, open it as a PDF to save or share, or send it to
-/// [person] as text.
 class ReceiptButtons extends StatelessWidget {
   final MoneyReceipt receipt;
   final Person? person;
@@ -68,7 +66,6 @@ class ReceiptButtons extends StatelessWidget {
   }
 }
 
-/// A receipt drawn as a slip of paper, as it prints.
 class ReceiptCard extends StatelessWidget {
   final MoneyReceipt receipt;
 

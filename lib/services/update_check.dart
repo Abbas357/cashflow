@@ -6,16 +6,7 @@ import 'package:http/http.dart' as http;
 
 import '../core/config/page_base_io.dart' if (dart.library.js_interop) '../core/config/page_base_web.dart';
 
-/// On the web: notices when a newer build has been published while the
-/// page is open, so it can offer to reload.
-///
-/// Each deploy stamps its build id into the app (`--dart-define=BUILD_ID`)
-/// and into `build_id.txt` beside it (tool/web_cache_bust.dart). When the
-/// file on the server says something else, a new version is out.
-///
-/// The page opens from the files kept on the device (web/sw.js), so the
-/// visit after a deploy starts on the old build. Hence the check soon
-/// after starting, not only every few minutes.
+/// The page opens from files kept on the device, so the visit after a deploy starts on the old build: check soon after starting too.
 class UpdateCheck {
   final VoidCallback onNewVersion;
 
@@ -33,7 +24,6 @@ class UpdateCheck {
     if (!enabled) return;
     _first = Timer(const Duration(seconds: 20), _check);
     _timer = Timer.periodic(const Duration(minutes: 5), (_) => _check());
-    // Also when coming back to the tab, the likeliest moment to have missed one.
     _lifecycle = AppLifecycleListener(onResume: _check);
   }
 

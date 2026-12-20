@@ -3,8 +3,6 @@ import 'package:flutter/services.dart';
 
 import 'scan_beep_io.dart' if (dart.library.js_interop) 'scan_beep_web.dart' as platform;
 
-/// A beep or a short vibration for each scan, so the shopkeeper knows it
-/// went in without looking.
 class ScanFeedback {
   ScanFeedback._();
 

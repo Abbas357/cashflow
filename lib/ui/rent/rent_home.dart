@@ -22,13 +22,6 @@ import 'rent_widgets.dart';
 import 'tenant_form.dart';
 import 'unit_pane.dart';
 
-/// A Rent and Tenants screen: every unit with how this month's rent
-/// stands, Collect rent and Add tenant at the bottom with what is
-/// expected, collected, outstanding and in arrears.
-///
-/// Phone: the list, and a unit opens on a page of its own. Wider: the
-/// units on the left and the chosen one's tenant, grid and history beside
-/// them.
 class RentHome extends StatelessWidget {
   const RentHome({super.key});
 
@@ -43,7 +36,6 @@ class RentHome extends StatelessWidget {
   }
 }
 
-/// Which units the list shows.
 enum _Show { all, late, unpaid, paid, empty }
 
 class _RentView extends StatefulWidget {
@@ -249,7 +241,6 @@ class _RentViewState extends State<_RentView> {
   }
 }
 
-/// This month at a glance, the filters, and the units.
 class _UnitList extends StatelessWidget {
   final RentBook book;
   final _Show show;
@@ -330,8 +321,6 @@ class _UnitList extends StatelessWidget {
   }
 }
 
-/// How much of this month's rent is in: a bar of collected against
-/// expected, and how many units are paid.
 class _MonthCard extends StatelessWidget {
   final RentBook book;
 
@@ -388,8 +377,6 @@ class _MonthCard extends StatelessWidget {
   }
 }
 
-/// One unit: its picture, name and tenant, where this month stands, and
-/// what is owed or the rent.
 class _UnitTile extends StatelessWidget {
   final UnitState unit;
   final bool selected;

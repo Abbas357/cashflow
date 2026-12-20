@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../core/utils/formatters.dart';
 
-/// The time windows the ledger can show.
 enum PeriodKind {
   all('All'),
   daily('Daily'),
@@ -15,7 +14,6 @@ enum PeriodKind {
   const PeriodKind(this.label);
 }
 
-/// A window of time: a kind plus the date it is anchored on.
 class Period {
   final PeriodKind kind;
   final DateTime anchor;

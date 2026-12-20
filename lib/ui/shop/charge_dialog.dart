@@ -15,8 +15,6 @@ import 'sales_view.dart';
 import 'sell_view.dart';
 import 'shop_widgets.dart';
 
-/// Charge: how the customer pays, the cash received and the change to give
-/// back, or what goes on their credit. Then the sale is saved.
 Future<void> openCharge(BuildContext context) async {
   final shop = shopOf(context);
   final messenger = ScaffoldMessenger.of(context);
@@ -72,7 +70,6 @@ class _ChargeState extends State<_Charge> {
 
   double get _total => context.read<ShopController>().ticket.total;
 
-  /// Notes a customer might hand over for [total]: the next round amounts.
   static List<double> _notes(double total) {
     final out = <double>{};
     for (final n in [10, 50, 100, 500, 1000, 5000]) {

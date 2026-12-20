@@ -4,8 +4,7 @@ import 'package:provider/provider.dart';
 import '../../data/models/models.dart';
 import '../../state/ledger_controller.dart';
 
-/// Every cash book and its live entries, reloaded whenever the ledger
-/// changes. Report pages build on this. Other account types are left out.
+/// Cash books only: other account types are left out.
 class AllData {
   final List<Account> accounts;
   final List<Entry> entries;
@@ -53,7 +52,6 @@ class _AllDataBuilderState extends State<AllDataBuilder> {
   }
 }
 
-/// "This account" or "All accounts", used at the top of report pages.
 class ScopePicker extends StatelessWidget {
   final bool allAccounts;
   final ValueChanged<bool> onChanged;

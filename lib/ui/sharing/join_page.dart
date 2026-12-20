@@ -11,11 +11,6 @@ import '../widgets/common.dart';
 import '../widgets/google_button.dart';
 import 'invite_widgets.dart';
 
-/// Where an invitation QR code or link lands (`/join/<code>`): says which
-/// account it is for and who shared it, and joins on Accept.
-///
-/// Signed out, it asks to sign in with Google first and keeps the code, so
-/// the invitation is offered again as soon as they are back.
 class JoinPage extends StatefulWidget {
   final String code;
 

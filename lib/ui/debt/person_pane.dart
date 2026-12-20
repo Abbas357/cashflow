@@ -14,7 +14,6 @@ import '../widgets/common.dart';
 import 'debt_form.dart';
 import 'debt_widgets.dart';
 
-/// One person on a page of their own, on a phone.
 class PersonPage extends StatelessWidget {
   final String personId;
 
@@ -30,7 +29,6 @@ class PersonPage extends StatelessWidget {
   }
 }
 
-/// The words of a reminder to someone who owes money.
 String debtReminderMessage(PersonDebt debt, String from) {
   final due = debt.nextDue;
   // Kept on one line where the message wraps.
@@ -47,12 +45,9 @@ String debtReminderMessage(PersonDebt debt, String from) {
   return 'Hi ${debt.person.name}, a friendly reminder that $sum $when. Thank you.$sign';
 }
 
-/// Everything with one person: what is owed and when, Give, Take, Settle
-/// and Send a reminder, and every line, newest first.
 class PersonPane extends StatelessWidget {
   final String personId;
 
-  /// Called after the person is deleted.
   final VoidCallback? onGone;
 
   const PersonPane({super.key, required this.personId, this.onGone});
@@ -235,8 +230,6 @@ class PersonPane extends StatelessWidget {
   }
 }
 
-/// One line of a person's history: what happened, when, how much, and
-/// for a debt still open, when it is due and what is left of it.
 class _Line extends StatelessWidget {
   final DebtEntry entry;
   final PersonDebt debt;
@@ -252,7 +245,6 @@ class _Line extends StatelessWidget {
     final lot = debt.lotOf(entry.id);
     final due = entry.dueOn;
     final now = DateTime.now();
-    // A give or take on the side that is owed, or anything once settled.
     final isDebt = entry.kind != DebtKind.settle && (debt.isSettled || entry.isIn != debt.theyOwe);
 
     String? status;

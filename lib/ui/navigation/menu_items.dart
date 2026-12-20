@@ -2,16 +2,13 @@ import 'package:flutter/material.dart';
 
 import '../../core/routing/app_router.dart';
 
-/// One place the menu can take you.
 class MenuItem {
   final IconData icon;
   final String label;
   final String path;
 
-  /// Extra words the menu search matches, beyond the label.
   final String keywords;
 
-  /// Shown only while signed in with Google.
   final bool signedInOnly;
 
   const MenuItem(
@@ -22,8 +19,6 @@ class MenuItem {
     this.signedInOnly = false,
   });
 
-  /// Whether this item is the screen at [location]. Home covers every
-  /// account's ledger (`/account/<uuid>`).
   bool isCurrent(String location) =>
       path == Routes.home ? Routes.isLedger(location) : location == path;
 }
@@ -34,8 +29,6 @@ class MenuSection {
   const MenuSection(this.title, this.items);
 }
 
-/// The whole menu, shared by the phone drawer and the desktop sidebar.
-/// Home is the logo and name at the top.
 const menuSections = <MenuSection>[
   MenuSection('Reports', [
     MenuItem(Icons.insights_outlined, 'Insights', Routes.insights, keywords: 'charts trends spending'),

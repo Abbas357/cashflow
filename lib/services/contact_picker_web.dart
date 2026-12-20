@@ -33,7 +33,6 @@ Future<PickedContact?> pickContact({required bool email}) async {
 
     return PickedContact(name: first('name'), phone: first('tel'), email: first('email').toLowerCase());
   } catch (_) {
-    // Closed without picking, or the browser refused.
     return null;
   }
 }

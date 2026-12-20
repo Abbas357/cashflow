@@ -13,7 +13,6 @@ import '../navigation/profile_footer.dart';
 import '../widgets/common.dart';
 import '../widgets/google_button.dart';
 
-/// Local backups to a file, and the cloud sync that is coming.
 class BackupPage extends StatefulWidget {
   const BackupPage({super.key});
 
@@ -135,7 +134,6 @@ class _BackupPageState extends State<BackupPage> {
   }
 }
 
-/// Whether the books are also kept online, and a way to turn it on.
 class _CloudCard extends StatelessWidget {
   const _CloudCard();
 

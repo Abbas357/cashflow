@@ -12,8 +12,6 @@ import '../sharing/invite_widgets.dart';
 import '../widgets/common.dart';
 import '../widgets/google_button.dart';
 
-/// Opens [account]'s share screen, or, when not signed in, says that
-/// sharing needs a Google sign-in and offers it.
 Future<void> openSharing(BuildContext context, Account account) async {
   final cloud = context.read<CloudSync?>();
   if (cloud != null && cloud.signedIn) {
@@ -57,11 +55,6 @@ Future<void> openSharing(BuildContext context, Account account) async {
   );
 }
 
-/// Who can see an account, and what they may do.
-///
-/// People sign in with Google, so they are invited by their Gmail address
-/// (they see the invitation when they open the app) or by a QR code they
-/// scan. Either way they choose to accept, and get Can edit or View only.
 class SharingPage extends StatefulWidget {
   final Account account;
 

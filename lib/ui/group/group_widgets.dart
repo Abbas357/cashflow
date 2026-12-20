@@ -9,33 +9,27 @@ import '../shop/shop_widgets.dart' show categoryColors, moneyStyle, tint;
 const addExpenseIcon = Icons.add_shopping_cart_rounded;
 const settleUpIcon = Icons.handshake_outlined;
 
-/// Add expense is money spent (red), Settle up the brand green.
 ({Color spend, Color settle}) groupColors(BuildContext context) {
   final dark = Theme.of(context).brightness == Brightness.dark;
   return (spend: context.cash.outButton, settle: dark ? const Color(0xFF0E8A50) : AppTheme.brandColor);
 }
 
-/// A person's own colour, the same everywhere in the group.
 Color personColor(BuildContext context, GroupPerson p) =>
     tint(context, categoryColors[p.index % categoryColors.length]);
 
-/// Green when they get money back, red when they owe, grey when even.
 Color balanceColor(BuildContext context, int cents) {
   final c = context.cash;
   return cents > 0 ? c.inText : (cents < 0 ? c.outText : c.muted);
 }
 
-/// "You are owed", "You owe", "Gets back", "Owes" or "Settled up".
 String balanceLabel(GroupPerson p, int cents) {
   if (cents == 0) return 'Settled up';
   if (p.isMe) return cents > 0 ? 'You are owed' : 'You owe';
   return cents > 0 ? 'Gets back' : 'Owes';
 }
 
-/// The money of [cents], always shown without a sign.
 String money(int cents) => Fmt.money(fromCents(cents.abs()));
 
-/// A person's initial on a circle of their colour; ringed when it is me.
 class GroupAvatar extends StatelessWidget {
   final GroupPerson person;
   final double radius;
@@ -61,7 +55,6 @@ class GroupAvatar extends StatelessWidget {
   }
 }
 
-/// A small word in a rounded box: "You", "Left".
 class GroupTag extends StatelessWidget {
   final String label;
   final Color? color;
@@ -79,8 +72,6 @@ class GroupTag extends StatelessWidget {
   }
 }
 
-/// A bar from the middle: to the right in green for what someone gets
-/// back, to the left in red for what they owe, against the largest balance.
 class BalanceBar extends StatelessWidget {
   final int cents;
   final int largest;
@@ -126,7 +117,6 @@ class BalanceBar extends StatelessWidget {
   }
 }
 
-/// An amount in its colour with what it means under it.
 class SignedAmount extends StatelessWidget {
   final int cents;
   final String label;
@@ -150,7 +140,6 @@ class SignedAmount extends StatelessWidget {
   }
 }
 
-/// The day of a line in a small block: the day's number and the month.
 class DayBlock extends StatelessWidget {
   final DateTime day;
   final Color? color;
@@ -180,7 +169,6 @@ class DayBlock extends StatelessWidget {
   }
 }
 
-/// "Sara paid", "You and Sara paid", "3 people paid".
 String paidByLine(GroupBook book, ExpenseLine l) {
   final who = [
     for (final id in l.payers.keys) book.person(id)?.label ?? 'Someone',
@@ -190,7 +178,6 @@ String paidByLine(GroupBook book, ExpenseLine l) {
   return '$names paid';
 }
 
-/// "Split equally between 3", "Split by shares between Sara and Ali".
 String splitLine(GroupBook book, ExpenseLine l) {
   final n = l.shares.length;
   final how = switch (l.expense.split) {
@@ -203,7 +190,6 @@ String splitLine(GroupBook book, ExpenseLine l) {
   return '$how between $n';
 }
 
-/// "2 shares", "25%" for a part split by shares or percentage, else null.
 String? weightLabel(GroupSplit split, double? weight) {
   if (weight == null) return null;
   final n = Fmt.number(weight);
@@ -214,7 +200,6 @@ String? weightLabel(GroupSplit split, double? weight) {
   };
 }
 
-/// [v] as typed back into a field: "1500", "12.5", "33.33".
 String plain(double v) {
   final s = v.toStringAsFixed(2);
   if (s.endsWith('.00')) return s.substring(0, s.length - 3);

@@ -1,7 +1,3 @@
-/// Evaluates simple arithmetic like `1200+350*2-50/5`.
-///
-/// Supports + - * / and decimals, with the usual precedence. Returns null
-/// for anything it cannot read, or for division by zero.
 double? evaluateExpression(String input) {
   final src = input
       .replaceAll('×', '*')
@@ -16,7 +12,6 @@ double? evaluateExpression(String input) {
   for (var i = 0; i < src.length; i++) {
     final c = src[i];
     final isOp = '+-*/'.contains(c);
-    // A leading minus, or one right after another operator, is a sign.
     final isSign =
         c == '-' && (i == 0 || '+-*/'.contains(src[i - 1])) && buf.isEmpty;
     if (isOp && !isSign) {
@@ -31,14 +26,13 @@ double? evaluateExpression(String input) {
     }
   }
   if (buf.isEmpty) {
-    // Trailing operator: ignore it so "120+" still shows 120.
+    // A trailing operator is ignored, so "120+" still shows 120.
     if (tokens.isNotEmpty) tokens.removeLast();
   } else {
     tokens.add(buf.toString());
   }
   if (tokens.isEmpty) return null;
 
-  // First pass: * and /.
   final pass = <Object>[];
   double? read(String s) => double.tryParse(s);
   var acc = read(tokens[0]);
@@ -61,7 +55,6 @@ double? evaluateExpression(String input) {
   }
   pass.add(acc!);
 
-  // Second pass: + and -.
   var total = pass[0] as double;
   for (var i = 1; i < pass.length; i += 2) {
     final v = pass[i + 1] as double;

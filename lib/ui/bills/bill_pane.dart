@@ -13,7 +13,6 @@ import 'bill_form.dart';
 import 'bills_widgets.dart';
 import 'pay_form.dart';
 
-/// One bill on a page of its own, on a phone.
 class BillPage extends StatelessWidget {
   final String billId;
 
@@ -29,7 +28,6 @@ class BillPage extends StatelessWidget {
   }
 }
 
-/// Where a bill stands, in a sentence.
 String billAdvice(BillState s) {
   final due = s.nextDue;
   switch (s.status) {
@@ -54,12 +52,9 @@ String billAdvice(BillState s) {
   }
 }
 
-/// Everything about one bill: where it stands, Mark paid and Skip, what it
-/// costs, how the amount changed, and every payment, newest first.
 class BillPane extends StatelessWidget {
   final String billId;
 
-  /// Called after the bill is deleted.
   final VoidCallback? onGone;
 
   const BillPane({super.key, required this.billId, this.onGone});
@@ -357,13 +352,11 @@ class BillPane extends StatelessWidget {
       );
   }
 
-  /// The payment before [p], to show how the amount moved.
   static BillPayment? _paidBefore(List<BillPayment> paid, BillPayment p) {
     final i = paid.indexOf(p);
     return i > 0 ? paid[i - 1] : null;
   }
 
-  /// "Rs 300 more than the payment before", "The same as the payment before".
   static String _changeText(List<BillPayment> paid) {
     final last = paid.last.amount, before = paid[paid.length - 2].amount;
     final low = paid.map((p) => p.amount).reduce((a, b) => a < b ? a : b);
@@ -451,13 +444,10 @@ class _Figure extends StatelessWidget {
   }
 }
 
-/// One line of a bill's history: the due day paid or skipped, when, where
-/// it was recorded, and the amount with how it moved from the one before.
 class _PaymentLine extends StatelessWidget {
   final BillPayment payment;
   final BillPayment? before;
 
-  /// The cash book it wrote a line in, and whether that line was deleted.
   final (String, bool, String)? line;
   final String? who;
   final VoidCallback? onTap;

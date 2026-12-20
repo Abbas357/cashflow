@@ -21,13 +21,6 @@ import 'employee_pane.dart';
 import 'staff_forms.dart';
 import 'staff_widgets.dart';
 
-/// A Staff and Salary screen: the month being paid for every employee
-/// (Paid, Part paid, Not paid), searched and filtered, with Pay salary and
-/// Give advance at the bottom over what is payable, paid, still to pay
-/// and out as advances.
-///
-/// Phone: the list, and an employee opens on a page of their own. Wider:
-/// the list with the chosen employee's month and history beside it.
 class StaffHome extends StatelessWidget {
   const StaffHome({super.key});
 
@@ -66,7 +59,6 @@ class _StaffViewState extends State<_StaffView> {
     super.dispose();
   }
 
-  /// The month shown: the one chosen, or the month being paid.
   DateTime _monthOf(StaffBook book) {
     final m = _month;
     return m != null && book.monthRange.contains(m) ? m : book.payMonth;
@@ -281,8 +273,6 @@ class _StaffViewState extends State<_StaffView> {
   }
 }
 
-/// The month, how much of it is paid, search, the status filters and the
-/// employees.
 class _StaffList extends StatelessWidget {
   final StaffBook book;
   final DateTime month;
@@ -406,8 +396,6 @@ class _StaffList extends StatelessWidget {
   }
 }
 
-/// How much of the month's pay is paid, how many are paid, and Pay
-/// everyone still owed.
 class _MonthCard extends StatelessWidget {
   final StaffBook book;
   final DateTime month;
@@ -480,8 +468,6 @@ class _MonthCard extends StatelessWidget {
   }
 }
 
-/// One employee: who, their role, where the month stands, and what is
-/// owed or paid.
 class _StaffTile extends StatelessWidget {
   final StaffState staff;
   final DateTime month;

@@ -9,9 +9,6 @@ import 'rent.dart';
 
 export 'rent.dart';
 
-/// The open Rent and Tenants account: its units, tenants and what each
-/// owes. Screens listen to this; it reloads whenever the ledger changes,
-/// so payments from other devices show up too.
 class RentController extends ChangeNotifier {
   final LedgerController ledger;
   final RentRepository repo;
@@ -27,7 +24,6 @@ class RentController extends ChangeNotifier {
 
   RentBook book = RentBook.empty;
 
-  /// The people of the account, tenants now and before.
   List<Person> people = const [];
 
   bool get canEdit => ledger.current?.id == accountId && (ledger.current?.canEdit ?? false);

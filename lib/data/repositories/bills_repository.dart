@@ -3,9 +3,6 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import '../models/models.dart';
 import 'ledger_repository.dart';
 
-/// Every read and write of Bills and Subscriptions. A payment can also
-/// write an ordinary Cash Out line in a cash book of my choice, and undoing
-/// the payment takes that line away again.
 class BillsRepository {
   final LedgerRepository ledger;
 
@@ -20,7 +17,6 @@ class BillsRepository {
     return {'deleted_at': now, 'updated_at': now};
   }
 
-  /// Bills not deleted, by name. Pass [accountId] for one account.
   Future<List<Bill>> bills({String? accountId}) async => [
     for (final r in await db.query(
       'bills',
@@ -31,8 +27,6 @@ class BillsRepository {
       Bill.fromRow(r),
   ];
 
-  /// Payments and skips not deleted, by the due day they settle. Pass
-  /// [accountId] for one account.
   Future<List<BillPayment>> payments({String? accountId}) async => [
     for (final r in await db.query(
       'bill_payments',
@@ -68,8 +62,7 @@ class BillsRepository {
   Future<void> updateBill(Bill bill) =>
       db.update('bills', {...bill.toRow(), 'updated_at': isoNow()}, where: 'id = ?', whereArgs: [bill.id]);
 
-  /// Soft-deletes the bill and its history. Cash Out lines it wrote stay
-  /// in their cash books: that money was spent.
+  /// Cash Out lines it wrote stay in their cash books: that money was spent.
   Future<void> deleteBill(Bill bill) async {
     await db.transaction((txn) async {
       await txn.update('bills', _gone, where: 'id = ?', whereArgs: [bill.id]);
@@ -77,8 +70,6 @@ class BillsRepository {
     });
   }
 
-  /// Records [period] of [bill] as paid. With [cashBook] (an account id)
-  /// the payment is also a Cash Out line there, in the same transaction.
   Future<BillPayment> pay({
     required Bill bill,
     required DateTime period,
@@ -104,15 +95,12 @@ class BillsRepository {
     });
   }
 
-  /// Records [period] of [bill] as skipped: not paid, and not due any more.
   Future<BillPayment> skip({required Bill bill, required DateTime period, String note = ''}) async {
     final payment = _payment(bill, BillPaymentKind.skipped, period, 0, DateTime.now(), note, null);
     await db.insert('bill_payments', payment.toRow());
     return payment;
   }
 
-  /// Saves [bill] running again, with [skipped] due days recorded as
-  /// skipped, in one transaction.
   Future<void> restart(Bill bill, List<DateTime> skipped) async {
     await db.transaction((txn) async {
       await txn.update('bills', {...bill.toRow(), 'updated_at': isoNow()}, where: 'id = ?', whereArgs: [bill.id]);
@@ -151,9 +139,7 @@ class BillsRepository {
     );
   }
 
-  /// Takes a payment or skip back, and the Cash Out line it wrote when
-  /// that line is in one of [cashBooks], the ones this person can change.
-  /// A line anywhere else stays.
+  /// The Cash Out line is taken back only when it is in one of [cashBooks], the ones this person can change.
   Future<void> undo(BillPayment payment, {required Set<String> cashBooks}) async {
     await db.transaction((txn) async {
       await txn.update('bill_payments', _gone, where: 'id = ?', whereArgs: [payment.id]);
@@ -165,10 +151,6 @@ class BillsRepository {
     });
   }
 
-  /// Where to record the next payment of [billId] as Cash Out: the cash
-  /// book its last payment went to, or none when that one was not
-  /// recorded. A bill never paid takes the last cash book of any bill in
-  /// [accountId].
   Future<String?> lastCashBook({required String accountId, required String billId}) async {
     final last = await db.rawQuery(
       '''SELECT e.account_id FROM bill_payments p LEFT JOIN entries e ON e.id = p.entry_id
@@ -188,7 +170,6 @@ class BillsRepository {
 
   Future<Map<String, (String, bool)>> entryAccounts(Iterable<String> entryIds) => ledger.entryAccounts(entryIds);
 
-  /// Notes used before with payments in an account, most used first.
   Future<List<String>> noteSuggestions(String accountId) async => [
     for (final r in await db.rawQuery(
       '''SELECT note, COUNT(*) AS n FROM bill_payments

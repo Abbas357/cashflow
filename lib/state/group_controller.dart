@@ -10,12 +10,8 @@ import 'ledger_controller.dart';
 
 export 'group.dart';
 
-/// Someone to put in the group: a name, an optional phone and email, and
-/// the person of the account they are, if picked from there.
 typedef NewGroupPerson = ({String name, String phone, String email, Person? person});
 
-/// An expense as the form has it: the parts are worked out from [payers]
-/// and [inputs] when it is saved, the same way the form shows them.
 class ExpenseDraft {
   final String what;
   final double amount;
@@ -47,8 +43,6 @@ class ExpenseDraft {
   SplitResult get parts => splitExpense(split, amount, inputs);
 }
 
-/// The open Group Expenses account; reloads when the ledger changes, so
-/// other devices' changes show.
 class GroupController extends ChangeNotifier {
   final LedgerController ledger;
   final GroupRepository repo;
@@ -70,7 +64,6 @@ class GroupController extends ChangeNotifier {
 
   String get title => ledger.current?.id == accountId ? ledger.current!.name : 'The group';
 
-  /// The name I go by in the group, as others see it.
   String get myName => ledger.settings.name.trim().isEmpty ? 'Me' : ledger.settings.name.trim();
 
   @override
@@ -137,7 +130,6 @@ class GroupController extends ChangeNotifier {
     );
   }
 
-  /// Starts the group with me first, then [others], all in one go.
   Future<void> setUp(List<NewGroupPerson> others) => _write(
     () => repo.addPeople(accountId, [
       _personOf((name: myName, phone: '', email: '', person: null), userId: me),
@@ -148,12 +140,10 @@ class GroupController extends ChangeNotifier {
   Future<void> addPeople(List<NewGroupPerson> people) =>
       _write(() => repo.addPeople(accountId, [for (final p in people) _personOf(p)]));
 
-  /// For someone the group is shared with who is not in it yet.
   Future<void> addMe() => _write(
     () => repo.addPeople(accountId, [_personOf((name: myName, phone: '', email: '', person: null), userId: me)]),
   );
 
-  /// Sees the group from [p]'s side on every device I sign in on.
   Future<void> linkMe(GroupPerson p) => _write(() => repo.link(accountId, p.id, me));
 
   Future<void> updatePerson(Person p) => _write(() => ledger.repo.updatePerson(p));
@@ -167,8 +157,7 @@ class GroupController extends ChangeNotifier {
     return _write(() => repo.remove(p.member!));
   }
 
-  /// Saves [d], new or in place of [old]. Throws when its payers or parts
-  /// do not add up, which the form shows before it lets anyone save.
+  /// Throws when its payers or parts do not add up, which the form shows before it lets anyone save.
   Future<GroupExpense> saveExpense(ExpenseDraft d, {GroupExpense? old}) {
     final paid = d.paid, parts = d.parts;
     if (!paid.ok || !parts.ok) throw StateError(paid.error ?? parts.error!);
@@ -201,7 +190,6 @@ class GroupController extends ChangeNotifier {
 
   Future<void> deleteExpense(GroupExpense e) => _write(() => repo.deleteExpense(e));
 
-  /// Records [from] paying [to], new or in place of [old].
   Future<GroupSettlement> settle({
     required String from,
     required String to,

@@ -6,12 +6,8 @@ import '../../core/utils/responsive.dart';
 import '../debt/debt_widgets.dart' show DebtButton;
 import 'due_widgets.dart';
 
-/// One of the two big buttons: its label, tooltip, icon and colour.
 typedef DuesAction = ({String label, String tip, IconData icon, Color color, VoidCallback onTap});
 
-/// The bottom of an account of monthly dues, such as rent or fees: its two
-/// main buttons, then this month's expected, collected and outstanding,
-/// and the arrears, or the four figures [labels] names.
 class DuesBar extends StatelessWidget {
   final bool canEdit;
   final DuesAction collect;
@@ -22,7 +18,6 @@ class DuesBar extends StatelessWidget {
   final double arrears;
   final (String, String, String, String) labels;
 
-  /// Shown in place of the two buttons, such as when nothing can be added.
   final Widget? instead;
   final Widget? footer;
 

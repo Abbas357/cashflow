@@ -24,12 +24,6 @@ import 'bills_widgets.dart';
 import 'month_view.dart';
 import 'pay_form.dart';
 
-/// A Bills and Subscriptions screen: every bill by its due day with where
-/// it stands, what they all cost, and Add bill and Mark paid at the bottom
-/// with what is overdue, due and paid this month.
-///
-/// Phone: the list, and a bill opens on a page of its own. Wider: the
-/// month view and the costs over the list, and the chosen bill beside it.
 class BillsHome extends StatelessWidget {
   const BillsHome({super.key});
 
@@ -260,8 +254,6 @@ class _BillsViewState extends State<_BillsView> {
   }
 }
 
-/// Every bill, by its due day; then the paused and ended ones. With [day]
-/// only the bills that fall on it.
 class _BillList extends StatelessWidget {
   final BillsBook book;
   final ValueChanged<BillState> onOpen;
@@ -343,8 +335,6 @@ class _BillList extends StatelessWidget {
   }
 }
 
-/// One bill in the list: its picture, name, where it stands, and what it
-/// costs each time.
 class _BillTile extends StatelessWidget {
   final BillState bill;
   final bool selected;
@@ -429,8 +419,6 @@ class _BillTile extends StatelessWidget {
   }
 }
 
-/// What all the bills cost, a month and a year, counted by how often each
-/// repeats; with [categories], by category too.
 class _CostCard extends StatelessWidget {
   final BillsBook book;
   final bool categories;
@@ -492,8 +480,6 @@ class _CostCard extends StatelessWidget {
   }
 }
 
-/// The month view on a phone, with the due days of the month listed
-/// under it.
 class _MonthPage extends StatefulWidget {
   final int weekStart;
 
@@ -580,8 +566,6 @@ class _MonthPageState extends State<_MonthPage> {
   }
 }
 
-/// The bottom of a Bills and Subscriptions account: Add bill and Mark
-/// paid, then what is overdue, still due this month and paid this month.
 class _BillsBar extends StatelessWidget {
   final BillsBook book;
   final bool canEdit;

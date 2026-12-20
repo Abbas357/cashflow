@@ -11,7 +11,6 @@ import '../people/person_fields.dart';
 import '../widgets/common.dart';
 import 'group_widgets.dart';
 
-/// Opens Set up the group, or the people of a group set up already.
 Future<void> openGroupPeople(BuildContext context) {
   final c = context.read<GroupController>();
   return openAdaptive<void>(
@@ -22,7 +21,6 @@ Future<void> openGroupPeople(BuildContext context) {
   );
 }
 
-/// Someone typed in while setting up, before it is saved.
 class _Draft {
   String name;
   String phone;
@@ -31,7 +29,6 @@ class _Draft {
   _Draft(this.name, {this.phone = ''});
 }
 
-/// The people in the group: me always, and everyone who shares the costs.
 /// Someone with expenses can only be marked as left.
 class GroupPeoplePage extends StatefulWidget {
   const GroupPeoplePage({super.key});

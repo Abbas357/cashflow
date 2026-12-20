@@ -10,9 +10,6 @@ import 'project.dart';
 export '../data/repositories/project_repository.dart' show HeadingDraft, ProjectFinished;
 export 'project.dart';
 
-/// The open Project account: the job, its budget, costs and payments.
-/// Screens listen to this; it reloads whenever the ledger changes, so
-/// entries from other devices show up too.
 class ProjectController extends ChangeNotifier {
   final LedgerController ledger;
   final ProjectRepository repo;
@@ -28,15 +25,13 @@ class ProjectController extends ChangeNotifier {
 
   ProjectBook book = ProjectBook.empty;
 
-  /// The people of the account, the client among them.
   List<Person> people = const [];
 
-  /// The project's name: its account's.
   String get name => ledger.accounts.where((a) => a.id == accountId).firstOrNull?.name ?? 'Project';
 
   bool get canEdit => ledger.current?.id == accountId && (ledger.current?.canEdit ?? false);
 
-  /// Entries can be added and changed: not view only, and not finished.
+  /// Not view only, and not finished.
   bool get canWrite => canEdit && book.setUp && !book.finished;
 
   @override
@@ -83,7 +78,6 @@ class ProjectController extends ChangeNotifier {
     }
   }
 
-  /// The headings a new project starts with, ids made from the account.
   List<HeadingDraft> get startingBudget => [
     for (final (code, name) in ProjectHeading.starting)
       (id: ProjectRepository.headingId(accountId, code), name: name, planned: 0.0),

@@ -5,7 +5,6 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/calculator.dart';
 import '../../core/utils/formatters.dart';
 
-/// A small calculator. Returns the result, or null when dismissed.
 Future<double?> showCalculator(BuildContext context, {String initial = ''}) {
   return showModalBottomSheet<double>(
     context: context,

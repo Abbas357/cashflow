@@ -43,7 +43,6 @@ List<Widget> _actions(BuildContext context, String label, VoidCallback? onSave) 
   ),
 ];
 
-/// Adds a unit with no tenant yet, or renames [unit].
 Future<void> openUnitForm(BuildContext context, {RentUnit? unit}) {
   final rent = context.read<RentController>();
   return showDialog<void>(context: context, builder: (_) => _UnitDialog(rent: rent, unit: unit));
@@ -129,7 +128,7 @@ class _UnitDialogState extends State<_UnitDialog> {
   }
 }
 
-/// A new rent from a chosen month on; the months before keep theirs.
+/// The months before keep theirs.
 Future<void> openChangeRent(BuildContext context, TenancyState tenancy) {
   final rent = context.read<RentController>();
   return showDialog<void>(context: context, builder: (_) => _ChangeRentDialog(rent: rent, tenancy: tenancy));
@@ -152,7 +151,6 @@ class _ChangeRentDialogState extends State<_ChangeRentDialog> {
       : _months.last;
   String? _error;
 
-  /// From the first month of the tenancy, or a year back, to two years on.
   List<DateTime> get _months {
     final s = widget.tenancy;
     final now = s.dues.thisMonth;
@@ -238,8 +236,7 @@ class _ChangeRentDialogState extends State<_ChangeRentDialog> {
   }
 }
 
-/// Closes a tenancy: the last day, and whether the advance was returned
-/// or kept. Kept, it can pay the rent still owed.
+/// Kept, the advance can pay the rent still owed.
 Future<bool> openLeave(BuildContext context, TenancyState tenancy) async {
   final rent = context.read<RentController>();
   return await showDialog<bool>(context: context, builder: (_) => _LeaveDialog(rent: rent, tenancy: tenancy)) ?? false;
@@ -260,7 +257,6 @@ class _LeaveDialogState extends State<_LeaveDialog> {
   String _back = 'returned';
   bool _forRent = true;
 
-  /// What will be owed once the tenancy ends on [_end].
   MonthlyDues get _after {
     final s = widget.tenancy;
     final plan = DuePlan(
@@ -361,7 +357,6 @@ class _LeaveDialogState extends State<_LeaveDialog> {
   }
 }
 
-/// A cost on a unit, such as a repair or property tax.
 Future<void> openCostForm(BuildContext context, RentUnit unit) {
   final rent = context.read<RentController>();
   return showDialog<void>(context: context, builder: (_) => _CostDialog(rent: rent, unit: unit));

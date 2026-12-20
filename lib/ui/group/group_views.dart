@@ -12,7 +12,6 @@ import 'expense_form.dart';
 import 'group_widgets.dart';
 import 'settle_form.dart';
 
-/// A section's title over its card.
 class GroupSection extends StatelessWidget {
   final String title;
   final Widget? trailing;
@@ -33,8 +32,6 @@ class GroupSection extends StatelessWidget {
   );
 }
 
-/// What I owe or am owed, and what the group spent; the total alone when
-/// no one in the group is me.
 class YourSideCard extends StatelessWidget {
   const YourSideCard({super.key});
 
@@ -150,8 +147,6 @@ class YourSideCard extends StatelessWidget {
   }
 }
 
-/// For someone the group is shared with: which person in it they are, so
-/// it shows what they owe and are owed.
 class WhoAreYouCard extends StatelessWidget {
   const WhoAreYouCard({super.key});
 
@@ -208,7 +203,6 @@ class WhoAreYouCard extends StatelessWidget {
   }
 }
 
-/// The fewest payments that settle the group, each with Record and Remind.
 class SettleCard extends StatelessWidget {
   const SettleCard({super.key});
 
@@ -288,8 +282,6 @@ class SettleCard extends StatelessWidget {
   }
 }
 
-/// Each person: what they paid against their share, and so what they get
-/// back or owe, with a bar from the middle.
 class BalanceList extends StatelessWidget {
   const BalanceList({super.key});
 
@@ -352,7 +344,6 @@ class BalanceList extends StatelessWidget {
   }
 }
 
-/// Every expense and payment, newest first, under the month it was in.
 class ActivityList extends StatelessWidget {
   const ActivityList({super.key});
 
@@ -552,8 +543,6 @@ class _SettlementTile extends StatelessWidget {
   }
 }
 
-/// An expense in full: who paid, each part, the note and the photo, with
-/// Edit and Delete for those who can change it.
 Future<void> showExpenseSheet(BuildContext context, ExpenseLine line) {
   final c = context.read<GroupController>();
   final host = context;

@@ -19,8 +19,6 @@ int _byMonth(FeeChange a, FeeChange b) {
   return m != 0 ? m : a.createdAt.compareTo(b.createdAt);
 }
 
-/// The groups of an account and their fee changes: the fee of a group in
-/// any month.
 class FeeRules {
   final Map<String, FeeGroup> groups;
   final Map<String, List<FeeChange>> _changes;
@@ -36,11 +34,8 @@ class FeeRules {
     }
   }
 
-  /// Oldest month first.
   List<FeeChange> changesOf(String groupId) => _changes[groupId] ?? const [];
 
-  /// The last change made from [month] or earlier, or the fee from the
-  /// start; nothing for a group not on this device.
   double feeIn(String groupId, DateTime month) {
     final m = monthOf(month);
     var v = groups[groupId]?.fee ?? 0;
@@ -52,8 +47,6 @@ class FeeRules {
   }
 }
 
-/// The member's group in [month]: the last move made from it or earlier,
-/// or the group they joined. [own] is oldest first.
 String groupIn(FeeMember m, List<FeeChange> own, DateTime month) {
   final mo = monthOf(month);
   var g = m.groupId;
@@ -64,9 +57,7 @@ String groupIn(FeeMember m, List<FeeChange> own, DateTime month) {
   return g;
 }
 
-/// What [m] owes for [month]: the last fee change of their own from then
-/// or earlier decides (a fee, or with none the group's fee); without one,
-/// their own fee from the start or else their group's. A move keeps it.
+/// The last fee change of their own from then or earlier decides; without one, their own fee from the start or else the group's.
 double memberFeeIn(FeeMember m, List<FeeChange> own, FeeRules rules, DateTime month) {
   final mo = monthOf(month);
   FeeChange? last;
@@ -79,8 +70,6 @@ double memberFeeIn(FeeMember m, List<FeeChange> own, FeeRules rules, DateTime mo
   return m.fee ?? rules.feeIn(group, mo);
 }
 
-/// Whether [m] pays their group's fee in [month], so a change of the
-/// group's fee counts for them.
 bool onGroupFee(FeeMember m, List<FeeChange> own, DateTime month) {
   final mo = monthOf(month);
   FeeChange? last;
@@ -91,9 +80,6 @@ bool onGroupFee(FeeMember m, List<FeeChange> own, DateTime month) {
   return last == null ? m.fee == null : last.amount == null;
 }
 
-/// The month plan of [m] for the shared monthly dues: the fee in the first
-/// month, then every month it can change in (their own changes and those
-/// of each group they are in).
 DuePlan feePlan(FeeMember m, List<FeeChange> own, FeeRules rules, DateTime today) {
   final first = monthOf(m.joinedOn);
   final groups = {m.groupId, for (final c in own) ?c.groupId};
@@ -113,14 +99,12 @@ DuePlan feePlan(FeeMember m, List<FeeChange> own, FeeRules rules, DateTime today
   );
 }
 
-/// [month] kept between the first month and the month of [end].
 DateTime _within(DateTime month, DateTime first, DateTime? end) {
   if (month.isBefore(first)) return first;
   if (end != null && month.isAfter(monthOf(end))) return monthOf(end).isBefore(first) ? first : monthOf(end);
   return month;
 }
 
-/// A one-time charge and what has been paid towards it.
 class ChargeState {
   final FeeCharge charge;
   final double paid;
@@ -132,37 +116,28 @@ class ChargeState {
   bool get settled => left < 0.005;
   bool get partPaid => paid >= 0.005 && !settled;
 
-  /// Owed by [day]: charged on it or earlier.
   bool owedBy(DateTime day) => !charge.dueOn.isAfter(dayOf(day));
 }
 
-/// The months and charges as they stood just after one receipt.
 typedef FeeAfter = ({MonthlyDues dues, List<ChargeState> charges});
 
-/// One member or student, with what they owe month by month and for each
-/// charge.
 class MemberState {
   final FeeMember member;
 
   /// Null while the person has not reached this device yet.
   final Person? person;
 
-  /// The group they are in this month, or in their nearest month.
   final FeeGroup? group;
 
-  /// Their own changes, oldest month first.
   final List<FeeChange> changes;
 
-  /// Every payment row, oldest first.
   final List<FeePayment> payments;
 
-  /// By the day charged.
   final List<ChargeState> charges;
   final MonthlyDues dues;
 
   const MemberState._(this.member, this.person, this.group, this.changes, this.payments, this.charges, this.dues);
 
-  /// [own] and [payments] are oldest first.
   factory MemberState.of(
     FeeMember m,
     Person? person,
@@ -196,28 +171,23 @@ class MemberState {
   DateTime get today => dues.today;
   DuePlan get plan => dues.plan;
 
-  /// Gone: the last day has passed.
   bool get left => member.leftOn != null && member.leftOn!.isBefore(today);
 
-  /// Leaving on a day still to come.
   bool get leaving => member.leftOn != null && !left;
 
   bool get started => !today.isBefore(member.joinedOn);
 
   ChargeState? charge(String id) => charges.where((c) => c.id == id).firstOrNull;
 
-  /// Charges owed by today and not paid in full.
   List<ChargeState> get chargesOwing => [for (final c in charges) if (!c.settled && c.owedBy(today)) c];
 
   double get chargesOwed => chargesOwing.fold(0, (s, c) => s + _cents(c.left)) / 100;
 
-  /// Owed by now: the months and the charges.
   double get owed => (_cents(dues.owed) + _cents(chargesOwed)) / 100;
 
   bool get owing => owed >= 0.005;
 
-  /// This month's fee paid, or paid up, with a charge still owed is part
-  /// paid; a member who left owing only a charge has not paid.
+  /// A fee paid with a charge still owed is part paid; a member who left owing only a charge has not paid.
   DueStatus get status {
     final s = dues.status;
     if (chargesOwed < 0.005) return s;
@@ -228,12 +198,10 @@ class MemberState {
     };
   }
 
-  /// The fee this month, or in the nearest month they have.
   double get feeNow => plan.amountIn(_within(dues.thisMonth, plan.firstMonth, member.leftOn));
 
   bool get onGroupFeeNow => onGroupFee(member, changes, _within(dues.thisMonth, plan.firstMonth, member.leftOn));
 
-  /// The next month the fee changes in, with the new fee.
   (DateTime, double)? get nextFee {
     final now = feeNow;
     for (final (m, a) in plan.changes) {
@@ -242,28 +210,21 @@ class MemberState {
     return null;
   }
 
-  /// What Collect fee fills in: everything owed now, or else next month's
-  /// fee.
+  /// Everything owed now, or else next month's fee.
   double get toCollect => owing ? owed : (dues.next?.left ?? 0);
 
-  /// What [n] months not yet paid come to, oldest first.
   double monthsAmount(int n) => dues.open.take(n).fold(0, (s, m) => s + _cents(m.left)) / 100;
 
   double get paidTotal => payments.fold(0, (s, p) => s + _cents(p.amount)) / 100;
 
-  /// Collected from [from] to before [to], by the day it was paid.
   double paidIn(DateTime from, DateTime to) =>
       payments.where((p) => !p.occurredAt.isBefore(from) && p.occurredAt.isBefore(to)).fold(0, (s, p) => s + _cents(p.amount)) /
       100;
 
-  /// The rows of one receipt.
   List<FeePayment> rowsOf(String receiptId) => [for (final p in payments) if (p.receiptId == receiptId) p];
 
-  /// Every receipt, newest first.
   List<String> get receipts => {for (final p in payments.reversed) p.receiptId}.toList();
 
-  /// The member as it stood just after [receiptId]: what each month and
-  /// charge was paid by then.
   FeeAfter? after(String receiptId) {
     final last = payments.lastIndexWhere((p) => p.receiptId == receiptId);
     if (last < 0) return null;
@@ -276,8 +237,6 @@ class MemberState {
   }
 }
 
-/// Expected, collected, outstanding and arrears this month, for some
-/// members.
 class FeeTotals {
   final double expected;
   final double collected;
@@ -308,11 +267,9 @@ class FeeTotals {
   }
 }
 
-/// A whole Fee Collection account: its groups and members.
 class FeeBook {
   final List<FeeGroup> groups;
 
-  /// By name.
   final List<MemberState> members;
   final DateTime today;
   final FeeRules rules;
@@ -321,10 +278,8 @@ class FeeBook {
 
   static final empty = FeeBook(const [], const [], DateTime(2000), FeeRules(const [], const []));
 
-  /// The group's fee this month.
   double feeNow(String groupId) => rules.feeIn(groupId, today);
 
-  /// A change of the group's fee from a month still to come.
   FeeChange? nextFee(String groupId) =>
       rules.changesOf(groupId).where((c) => c.fromMonth.isAfter(monthOf(today))).firstOrNull;
 
@@ -332,26 +287,21 @@ class FeeBook {
 
   MemberState? member(String id) => members.where((m) => m.id == id).firstOrNull;
 
-  /// On the list: everyone who has not left, and anyone who left owing.
+  /// Everyone who has not left, and anyone who left owing.
   List<MemberState> get active => [for (final m in members) if (!m.left || m.owing) m];
 
   List<MemberState> inGroup(String? groupId) =>
       groupId == null ? active : [for (final m in active) if (m.group?.id == groupId) m];
 
-  /// Members of [groupId] who have not left.
   int countIn(String groupId) => members.where((m) => !m.left && m.group?.id == groupId).length;
 
-  /// Whether any member is or was ever in [groupId].
   bool used(String groupId) =>
       members.any((m) => m.member.groupId == groupId || m.changes.any((c) => c.groupId == groupId));
 
-  /// This month's totals of [groupId], or of everyone; members who left
-  /// count for what they paid or still owe.
+  /// Members who left count for what they paid or still owe.
   FeeTotals totals([String? groupId]) =>
       FeeTotals.of(groupId == null ? members : members.where((m) => m.group?.id == groupId), today);
 
-  /// The list for a group (or every group), a status and a search by name
-  /// or phone.
   List<MemberState> list({String? groupId, FeeShow show = FeeShow.all, String query = ''}) {
     final q = query.trim().toLowerCase();
     final digits = q.replaceAll(RegExp(r'[^0-9]'), '');
@@ -366,8 +316,6 @@ class FeeBook {
     ];
   }
 
-  /// Everyone on [groupId]'s list who has joined and owes now, for Send a
-  /// reminder one after another.
   List<MemberState> toRemind([String? groupId]) => [for (final m in list(groupId: groupId)) if (m.owing && m.started) m];
 
   static Map<DueStatus, int> counts(Iterable<MemberState> of) {
@@ -430,8 +378,6 @@ class FeeBook {
   }
 }
 
-/// Names pasted one on each line, with a phone number after a name when
-/// there is one: "1. Ali Raza, 0300 1234567".
 List<({String name, String phone})> parseMemberList(String text) {
   final out = <({String name, String phone})>[];
   for (final raw in text.split(RegExp(r'[\r\n]+'))) {
@@ -448,7 +394,6 @@ List<({String name, String phone})> parseMemberList(String text) {
   return out;
 }
 
-/// What the member list can be narrowed to.
 enum FeeShow { all, paid, partPaid, notPaid, overdue, left }
 
 bool feeShows(MemberState m, FeeShow show) => switch (show) {
@@ -460,9 +405,7 @@ bool feeShows(MemberState m, FeeShow show) => switch (show) {
   FeeShow.left => m.left,
 };
 
-/// How [amount] is shared out when collected with the charges in
-/// [chargeIds]: the oldest first by due day, months and charges together.
-/// What is beyond them pays months ahead.
+/// The oldest first by due day, months and charges together. What is beyond them pays months ahead.
 ({double months, List<(String, double)> charges}) feeSplit(MemberState s, double amount, Set<String> chargeIds) {
   final total = _cents(amount);
   var left = total;
@@ -488,19 +431,14 @@ bool feeShows(MemberState m, FeeShow show) => switch (show) {
   return (months: (total - toCharges) / 100, charges: [for (final (id, c) in parts) (id, c / 100)]);
 }
 
-/// "A", "A and B", "A, B and C".
 String _and(List<String> items) =>
     items.length <= 1 ? items.join() : '${items.sublist(0, items.length - 1).join(', ')} and ${items.last}';
 
-/// What is owed, in words: "the fee for March and April 2027 and
-/// Admission".
 String owedFor(List<DueMonth> months, List<ChargeState> charges) => _and([
   if (months.isNotEmpty) 'the fee for ${monthsText([for (final m in months) m.month])}',
   for (final c in charges) c.charge.what,
 ]);
 
-/// The message Send a reminder writes to the member or their parent, from
-/// [from], the academy or gym.
 String feeAskText(MemberState s, {String from = ''}) {
   final hello = from.trim().isEmpty ? 'Hello' : 'Hello, this is ${from.trim()}';
   final unpaid = s.dues.unpaid;
@@ -519,8 +457,6 @@ String feeAskText(MemberState s, {String from = ''}) {
       'is due on ${Fmt.yearDay(next.dueOn)}. Thank you.';
 }
 
-/// The receipt for one collection: the months and charges it paid and
-/// what was still owed just after it.
 MoneyReceipt? feeReceipt(MemberState s, String receiptId, {required String issuer, List<String> issuerLines = const []}) {
   final rows = s.rowsOf(receiptId);
   final after = s.after(receiptId);
@@ -572,8 +508,6 @@ MoneyReceipt? feeReceipt(MemberState s, String receiptId, {required String issue
   );
 }
 
-/// "5 members have not paid the March fee, Rs 15,000 in all", or one by
-/// name.
 String feeDayText(List<(String, double)> unpaid, DateTime month) {
   final total = unpaid.fold(0, (s, x) => s + _cents(x.$2)) / 100;
   final fee = '${DateFormat('MMMM').format(month)} fee';
@@ -581,9 +515,6 @@ String feeDayText(List<(String, double)> unpaid, DateTime month) {
   return '${unpaid.length} members have not paid the $fee, ${Fmt.money(total)} in all';
 }
 
-/// On each due day this month and next, how many members of the Fee
-/// Collection accounts this person can write to have not paid that
-/// month: their [DueSource]. Each comes once, on the day.
 Future<List<DueItem>> feesDue(LedgerRepository repo) async {
   final accounts = {
     for (final a in await repo.accounts())

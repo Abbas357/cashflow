@@ -15,8 +15,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-/// The cloud's REST API: without migration 0011 until [migrated]. Rows put
-/// in [rows] (by another device) come down on the next download.
+/// The cloud's REST API: without migration 0011 until [migrated]. Rows put in [rows] come down on the next download.
 class _FakeCloud {
   final Database db;
   bool migrated = false;

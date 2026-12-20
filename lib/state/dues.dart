@@ -9,17 +9,12 @@ import 'debts.dart' show dueIn;
 export '../core/utils/days.dart';
 export 'debts.dart' show dueIn;
 
-/// The first day of [d]'s month.
 DateTime monthOf(DateTime d) => DateTime(d.year, d.month);
 
-/// [month] moved by [n] calendar months.
 DateTime monthAfter(DateTime month, int n) => DateTime(month.year, month.month + n);
 
-/// Calendar months from the month of [from] to that of [to]: 0 in the same month.
 int monthSpan(DateTime from, DateTime to) => (to.year - from.year) * 12 + to.month - from.month;
 
-/// The day of [month] something due on [day] falls on; 31 is the last day
-/// of a shorter month.
 DateTime dayInMonth(DateTime month, int day) {
   final last = DateTime(month.year, month.month + 1, 0).day;
   return DateTime(month.year, month.month, math.min(math.max(day, 1), last));
@@ -30,25 +25,19 @@ int _cents(num v) => (v * 100).round();
 /// The most months looked at past the last one due: 50 years paid ahead.
 const _most = 600;
 
-/// What one person owes every month, such as rent or a monthly fee: an
-/// amount from [start], changed from a month on by [changes], up to the
-/// month of [end].
 class DuePlan {
-  /// The first day owed; its month is owed in full.
+  /// Its month is owed in full.
   final DateTime start;
 
-  /// The last day; the whole month it falls in is owed, nothing after.
+  /// The whole month it falls in is owed, nothing after.
   final DateTime? end;
 
-  /// The day of the month it is due on; 31 is the last day of a shorter
-  /// month.
+  /// 31 is the last day of a shorter month.
   final int dueDay;
 
-  /// Owed each month from the start.
   final double amount;
 
-  /// A new amount from a month on. For two from the same month, the later
-  /// one in the list counts.
+  /// For two from the same month, the later one in the list counts.
   final List<(DateTime, double)> changes;
 
   DuePlan({required DateTime start, DateTime? end, required this.dueDay, required this.amount, List<(DateTime, double)> changes = const []})
@@ -58,7 +47,6 @@ class DuePlan {
 
   DateTime get firstMonth => monthOf(start);
 
-  /// The last month owed; null while it goes on.
   DateTime? get lastMonth {
     final e = end;
     if (e == null) return null;
@@ -72,8 +60,6 @@ class DuePlan {
     return !m.isBefore(firstMonth) && (last == null || !m.isAfter(last));
   }
 
-  /// What [month] is owed: the last change made from it or earlier, or
-  /// the amount from the start. Nothing outside the plan.
   double amountIn(DateTime month) {
     if (!covers(month)) return 0;
     final m = monthOf(month);
@@ -85,34 +71,26 @@ class DuePlan {
     return v;
   }
 
-  /// The day [month] is due: its due day, or the start in the first month
-  /// when that comes later.
+  /// Its due day, or the start in the first month when that comes later.
   DateTime dueOnIn(DateTime month) {
     final d = dayInMonth(monthOf(month), dueDay);
     return monthOf(month) == firstMonth && start.isAfter(d) ? start : d;
   }
 }
 
-/// How one month shows on the month grid.
 enum MonthMark {
   paid,
 
-  /// Some paid, the rest not late yet.
   part,
 
-  /// Not fully paid after its due day.
   late,
 
-  /// Not paid, due this month and not late yet.
   due,
 
-  /// A later month not paid yet.
   upcoming,
 }
 
-/// One month of a plan: what it is owed and what has been paid of it.
 class DueMonth {
-  /// Its first day.
   final DateTime month;
   final DateTime dueOn;
   final double amount;
@@ -132,45 +110,33 @@ class DueMonth {
   }
 }
 
-/// Where a plan stands this month.
 enum DueStatus {
   paid,
   partPaid,
   notPaid,
 
-  /// Something is owed after its due day.
   overdue,
 
-  /// It starts later.
   notStarted,
 
-  /// It ended and nothing is owed.
   settled,
 }
 
-/// A plan and its payments worked out month by month. Every payment pays
-/// off the oldest month still owed first, then the next; money beyond the
-/// months owed so far pays later months ahead.
+/// Every payment pays off the oldest month still owed first; money beyond the months owed so far pays later months ahead.
 class MonthlyDues {
   final DuePlan plan;
 
-  /// The start of the day this was worked out for.
   final DateTime today;
 
-  /// Every month from the first to this one (or to the last, once it
-  /// ended), then any later month paid ahead, oldest first.
   final List<DueMonth> months;
 
-  /// For each payment, by its id: the months it paid and how much of each.
   final Map<String, List<(DateTime, double)>> covers;
 
-  /// Paid beyond every month of a plan that ended.
   final double extra;
 
   const MonthlyDues._(this.plan, this.today, this.months, this.covers, this.extra);
 
-  /// [payments] are the id, the day paid and the amount; they pay off
-  /// months in the order of their day, then the order given.
+  /// Payments pay off months in the order of their day, then the order given.
   factory MonthlyDues.of(DuePlan plan, List<(String, DateTime, double)> payments, {DateTime? now}) {
     final today = dayOf(now ?? DateTime.now());
     final first = plan.firstMonth;
@@ -232,7 +198,6 @@ class MonthlyDues {
 
   DateTime get thisMonth => monthOf(today);
 
-  /// The months owed by now: up to and including this one.
   Iterable<DueMonth> get dueMonths => months.where((m) => !m.month.isAfter(thisMonth));
 
   DueMonth? month(DateTime m) {
@@ -240,29 +205,21 @@ class MonthlyDues {
     return months.where((d) => d.month == key).firstOrNull;
   }
 
-  /// This month, when the plan owes it.
   DueMonth? get current => plan.covers(thisMonth) ? month(thisMonth) : null;
 
-  /// Still owed from months before this one.
   double get arrears => _sum(dueMonths.where((m) => m.month.isBefore(thisMonth)));
 
-  /// Still owed for this month and every month before it.
   double get owed => _sum(dueMonths);
 
   static double _sum(Iterable<DueMonth> list) => list.fold(0, (s, m) => s + _cents(m.left)) / 100;
 
-  /// Months owed by now and not fully paid, oldest first.
   List<DueMonth> get unpaid => [for (final m in dueMonths) if (!m.settled) m];
 
-  /// Days since the due day of the oldest month still owed; 0 when nothing
-  /// owed is late.
   int get lateDays {
     final m = unpaid.firstOrNull;
     return m == null || !m.dueOn.isBefore(today) ? 0 : daysBetween(m.dueOn, today);
   }
 
-  /// The first month not fully paid, owed now or later; null once a plan
-  /// that ended is paid up.
   DueMonth? get next {
     for (final m in months) {
       if (!m.settled) return m;
@@ -272,8 +229,6 @@ class MonthlyDues {
     return DueMonth(after, plan.dueOnIn(after), plan.amountIn(after), 0);
   }
 
-  /// Every month not fully paid, oldest first: those owed by now, then the
-  /// months to come while the plan lasts, for paying several at once.
   Iterable<DueMonth> get open sync* {
     for (final m in months) {
       if (!m.settled) yield m;
@@ -284,8 +239,6 @@ class MonthlyDues {
     }
   }
 
-  /// The last month paid in full with every month before it; null when the
-  /// first is not paid yet.
   DateTime? get paidUpTo {
     DateTime? out;
     for (final m in months) {
@@ -304,7 +257,6 @@ class MonthlyDues {
     return c.partPaid ? DueStatus.partPaid : DueStatus.notPaid;
   }
 
-  /// "Paid", "Part paid", "Not paid", "Overdue by 4 days".
   String get statusLabel => switch (status) {
     DueStatus.paid => 'Paid',
     DueStatus.partPaid => 'Part paid',
@@ -315,8 +267,6 @@ class MonthlyDues {
   };
 }
 
-/// "March 2027", "March and April 2027", "January to April 2027",
-/// "December 2026 to February 2027", for months in a row.
 String monthsText(List<DateTime> months) {
   if (months.isEmpty) return '';
   final a = months.first, b = months.last;

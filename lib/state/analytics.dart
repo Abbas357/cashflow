@@ -1,6 +1,5 @@
 import '../data/models/models.dart';
 
-/// Money in and out over one stretch of time.
 class Bucket {
   final DateTime start;
   final String label;
@@ -25,12 +24,10 @@ class Bucket {
   }
 }
 
-/// Pure number crunching for insights and reports.
 class Analytics {
   Analytics._();
 
-  /// The last [months] calendar months ending with the current one, oldest
-  /// first, including empty months so a chart has no gaps.
+  /// Empty months are included, so a chart has no gaps.
   static List<Bucket> lastMonths(
     List<Entry> entries,
     int months,
@@ -65,8 +62,6 @@ class Analytics {
     return buckets;
   }
 
-  /// Where the money went: cash out grouped by note, largest first.
-  /// Notes are the categories people already type ("Milk", "Fare").
   static List<(String, double, int)> topSpending(List<Entry> entries, {int limit = 8}) {
     final map = <String, (String, double, int)>{};
     for (final e in entries) {
@@ -80,7 +75,6 @@ class Analytics {
     return list.take(limit).toList();
   }
 
-  /// Total cash out on each weekday, Monday first.
   static List<double> byWeekday(List<Entry> entries) {
     final out = List<double>.filled(7, 0);
     for (final e in entries) {

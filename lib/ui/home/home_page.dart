@@ -22,21 +22,13 @@ import 'widgets/entry_list.dart';
 import 'widgets/period_bar.dart';
 import 'widgets/summary_panel.dart';
 
-/// The main screen: one account's entries, newest first.
-///
-/// Phone: drawer menu, list, big Cash In / Cash Out buttons at the bottom.
-/// Desktop: the shell's sidebar sits on the left and, when there is room,
-/// a summary panel on the right.
 class HomePage extends StatelessWidget {
-  /// Under the top bar: a Shop's tabs, when this is its cash book tab.
   final PreferredSizeWidget? bottom;
 
   const HomePage({super.key, this.bottom});
 
   @override
   Widget build(BuildContext context) {
-    // The menu itself lives in AppShell: a sidebar on desktop and web, a
-    // drawer (opened from here) on phones.
     return LayoutBuilder(
       builder: (context, box) {
         final phone = MediaQuery.sizeOf(context).width < Breakpoints.desktop;
@@ -76,7 +68,6 @@ class _LedgerState extends State<_Ledger> {
   @override
   void initState() {
     super.initState();
-    // A search restored from the address shows its box straight away.
     final restored = context.read<LedgerController>().search;
     _searching = restored.isNotEmpty;
     _search = TextEditingController(text: restored);
@@ -216,7 +207,6 @@ class _LedgerState extends State<_Ledger> {
   }
 }
 
-/// The search box in the top bar: a pill that lights up green while typing.
 class _SearchBox extends StatefulWidget {
   final TextEditingController controller;
   final ValueChanged<String> onChanged;
@@ -290,8 +280,6 @@ class _SearchBoxState extends State<_SearchBox> {
   }
 }
 
-/// Makes the top bar's right-hand icon buttons a little smaller and closer
-/// together, keeping the colours the app bar gives them.
 class _BarActions extends StatelessWidget {
   static const iconSize = 22.0;
 
@@ -325,7 +313,6 @@ enum _MenuAction {
   profile,
 }
 
-/// The three-dot menu: sorting, date range, print, backup and profile.
 class _MoreMenu extends StatelessWidget {
   final VoidCallback onPickRange;
 

@@ -10,8 +10,6 @@ import '../shop/shop_widgets.dart' show amountFormatter, moneyStyle, readAmount;
 import '../widgets/common.dart';
 import 'group_widgets.dart';
 
-/// Opens Settle up: [from] paying [to], starting from the amount
-/// suggested; or the payment of [line] to change it.
 Future<void> openSettleForm(BuildContext context, {String? from, String? to, SettlementLine? line}) {
   final c = context.read<GroupController>();
   if (!c.canEdit) {
@@ -33,7 +31,6 @@ Future<void> openSettleForm(BuildContext context, {String? from, String? to, Set
   );
 }
 
-/// Who paid whom, how much and when.
 class SettleFormPage extends StatefulWidget {
   final String? from;
   final String? to;
@@ -85,8 +82,6 @@ class _SettleFormPageState extends State<SettleFormPage> {
     super.dispose();
   }
 
-  /// The payment suggested between the two, else the most that brings one
-  /// of them to even.
   int get _suggested {
     final s = _book.suggested(_from, _to);
     if (s > 0) return s;
@@ -163,7 +158,6 @@ class _SettleFormPageState extends State<SettleFormPage> {
     final amount = toCents(readAmount(_amount.text) ?? 0);
     final before = _old == null ? 0 : toCents(_old.amount);
 
-    // Balances as they will be once this is saved.
     String after(String id, int change) {
       final p = _book.person(id)!;
       final cents = _book.balanceOf(id).cents + change;

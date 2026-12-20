@@ -1,8 +1,6 @@
-/// A previous note that matches what was typed, and the parts of it to show in bold.
 class NoteMatch {
   final String note;
 
-  /// Start and end of each bold part, in order and not overlapping.
   final List<(int, int)> bold;
 
   const NoteMatch(this.note, [this.bold = const []]);
@@ -10,13 +8,6 @@ class NoteMatch {
 
 final _wordChar = RegExp(r'[\p{L}\p{N}]', unicode: true);
 
-/// The [notes] that contain every word of [query], in any order and ignoring capitals.
-///
-/// [notes] come most used first, then most recent. Notes where each typed
-/// word starts a word rank above notes where a word is only found inside
-/// another word; within a rank the order of [notes] is kept. An empty query
-/// returns every note. A note exactly equal to the query is left out, as
-/// there is nothing to pick.
 List<NoteMatch> matchNotes(List<String> notes, String query) {
   final words = query.toLowerCase().split(RegExp(r'\s+')).where((w) => w.isNotEmpty).toList();
   if (words.isEmpty) return [for (final n in notes) NoteMatch(n)];
@@ -36,7 +27,7 @@ List<NoteMatch> matchNotes(List<String> notes, String query) {
       if (!_startsWord(lower, at)) inside++;
       parts.add((at, at + w.length));
     }
-    // Lower-casing a few letters changes the length; the bold parts would land in the wrong place.
+    // Lower-casing a few letters changes the length, and the bold parts would land in the wrong place.
     final bold = lower.length == note.length ? _merge(parts) : const <(int, int)>[];
     found.add((inside, i, NoteMatch(note, bold)));
   }
@@ -46,7 +37,6 @@ List<NoteMatch> matchNotes(List<String> notes, String query) {
 
 bool _startsWord(String s, int i) => i == 0 || !_wordChar.hasMatch(s[i - 1]);
 
-/// Where [word] is in [s]: the first place it starts a word, else the first place at all.
 int _bestIndex(String s, String word) {
   final first = s.indexOf(word);
   for (var i = first; i >= 0; i = s.indexOf(word, i + 1)) {

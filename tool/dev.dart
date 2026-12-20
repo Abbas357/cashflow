@@ -1,11 +1,6 @@
 import 'dart:io';
 
-/// The debug build on the phone: `dart tool/dev.dart`.
-///
-/// Runs on the first phone adb sees, by USB or wireless debugging, unless one
-/// is named (`dart tool/dev.dart R5CT51XZF3H`). It installs as "Cash Flow
-/// Dev", beside the released app, with its own data. The keys are those of
-/// `flutter run`: r hot reload, R hot restart, q quit.
+/// `dart tool/dev.dart [device]`: the debug build on the phone, installed as "Cash Flow Dev" beside the released app, with its own data.
 Future<void> main(List<String> args) async {
   final device = args.isNotEmpty ? args.first : await _firstPhone();
   if (device == null) {
@@ -32,7 +27,6 @@ Future<void> main(List<String> args) async {
   exit(await flutter.exitCode);
 }
 
-/// The first device `adb devices` lists as ready, or null.
 Future<String?> _firstPhone() async {
   final ProcessResult result;
   try {

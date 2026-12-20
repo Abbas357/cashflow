@@ -5,13 +5,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../state/settings_controller.dart';
 
-/// Tells the cloud which country and currency this install uses, so people
-/// per country can be counted. Works signed out, and sends only a random id
-/// that is not tied to the person's account, never a name or an entry.
-///
-/// Waits until the welcome popup, which explains this, is finished. Sends
-/// again only when something changes. With no connection it tries again at
-/// the next change or the next launch, and the app never notices.
+/// Sends only a random id not tied to the person's account, never a name or an entry, and waits for the welcome popup.
 class InstallReport {
   final SettingsController settings;
   final Future<void> Function(Map<String, Object?> params) _send;
@@ -26,12 +20,9 @@ class InstallReport {
   static Future<void> _deleteFromCloud(String id) =>
       Supabase.instance.client.rpc('delete_install', params: {'p_id': id});
 
-  /// The device type reported, such as android or web.
   static String get platform => kIsWeb ? 'web' : defaultTargetPlatform.name.toLowerCase();
 
-  /// Removes what this install reported and stops it reporting again, or the
-  /// next launch would bring it back. Needs a connection only if something
-  /// was sent. Throws if that fails, and then nothing has changed.
+  /// Also stops it reporting again, or the next launch would bring it back.
   static Future<void> delete(SettingsController settings, {Future<void> Function(String id)? remove}) async {
     final sent = settings.installReported != null;
     await settings.setInstallStatsOff(true);

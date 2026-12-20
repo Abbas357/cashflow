@@ -16,9 +16,6 @@ import '../widgets/note_field.dart';
 import 'fee_receipt.dart';
 import 'fee_widgets.dart';
 
-/// Opens Collect fee. With [memberId] that member pays; without, the first
-/// who owes (in [groupId] when given) is chosen and another can be picked.
-/// Then shows the receipt, to print or send on the spot.
 Future<void> openFeeCollect(BuildContext context, {String? memberId, String? groupId}) async {
   final fees = context.read<FeeController>();
   final done = await openAdaptive<(String, String)>(
@@ -37,9 +34,6 @@ String _plain(double v) => v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toS
 
 int _cents(double v) => (v * 100).round();
 
-/// A fee from one member: how many months (the oldest not paid first),
-/// which charges, how much, when, and a note. Shows what it pays as it is
-/// typed.
 class FeeCollectPage extends StatefulWidget {
   final String? memberId;
   final String? groupId;
@@ -103,8 +97,6 @@ class _FeeCollectPageState extends State<FeeCollectPage> {
 
   double _chargesTicked(MemberState s) => s.charges.where((c) => _charges.contains(c.id)).fold(0, (sum, c) => sum + c.left);
 
-  /// The months a choice of [n] would pay, and what it comes to with the
-  /// charges ticked.
   double _forMonths(MemberState s, int n) => (_cents(s.monthsAmount(n)) + _cents(_chargesTicked(s))) / 100;
 
   void _setMonths(MemberState s, int n) => setState(() {
@@ -307,8 +299,6 @@ class _FeeCollectPageState extends State<FeeCollectPage> {
   }
 }
 
-/// Who pays, their group and fee, and what they owe now; [onChange] picks
-/// someone else.
 class _OwedLine extends StatelessWidget {
   final MemberState member;
   final VoidCallback? onChange;
@@ -380,8 +370,6 @@ class _OwedLine extends StatelessWidget {
   }
 }
 
-/// The months and charges [amount] would pay, oldest first, and what is
-/// left owed.
 class _Pays extends StatelessWidget {
   final MemberState member;
   final double amount;
@@ -453,8 +441,6 @@ class _Pays extends StatelessWidget {
   }
 }
 
-/// Choose who pays: those who owe first, then everyone, searched by name
-/// or phone.
 class _MemberPicker extends StatefulWidget {
   final String? groupId;
   final String? selected;

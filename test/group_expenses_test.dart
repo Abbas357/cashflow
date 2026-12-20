@@ -27,7 +27,6 @@ List<SplitInput> each(Map<String, double> values) => [
   for (final MapEntry(key: id, value: v) in values.entries) (personId: id, value: v),
 ];
 
-/// An expense saved as the repository saves it: parts under its rev.
 typedef Saved = ({GroupExpense expense, List<GroupPart> payers, List<GroupPart> shares});
 
 var _n = 0;
@@ -88,7 +87,6 @@ GroupBook bookOf(List<String> names, List<Saved> spent, {List<GroupSettlement> s
 
 Map<String, int> balancesOf(GroupBook b) => {for (final p in b.people) p.id: b.balanceOf(p.id).cents};
 
-/// [balances] after every payment of [steps] is made.
 Map<String, int> after(Map<String, int> balances, List<SettleStep> steps) {
   final out = Map.of(balances);
   for (final s in steps) {
@@ -250,8 +248,7 @@ void main() {
         expect(steps.every((s) => s.cents > 0 && s.from != s.to), isTrue);
       }
 
-      // Pairs that owe each other exactly settle on their own: 4 payments
-      // for 6 people, where paying the largest first would need 5.
+      // Pairs that owe each other exactly settle on their own: 4 payments for 6 people, where paying the largest first would need 5.
       final steps = fewestPayments([
         (id: 'a', cents: 300),
         (id: 'b', cents: 300),

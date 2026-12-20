@@ -9,10 +9,6 @@ import '../../state/settings_controller.dart';
 import 'app_menu.dart';
 import 'menu_search.dart';
 
-/// Wraps every screen. On desktop and web it keeps the sidebar beside the
-/// page, so only the content changes when moving between pages. Phones get
-/// the page alone (the menu is a drawer); Android and iOS tablets get a
-/// fixed menu.
 class AppShell extends StatelessWidget {
   final String location;
   final Widget child;
@@ -52,7 +48,6 @@ class _SidebaredState extends State<_Sidebared> {
   static const _railWidth = 60.0;
   static const _edgeWidth = 9.0;
 
-  /// Dragging narrower than this folds the sidebar into the rail.
   static const _snapToRail = 170.0;
 
   late final SettingsController _settings = context.read<SettingsController>();
@@ -76,8 +71,7 @@ class _SidebaredState extends State<_Sidebared> {
     super.dispose();
   }
 
-  /// Ctrl+K searches, Ctrl+B folds the sidebar. Listened to globally so
-  /// they work whatever has focus.
+  /// Listened to globally so the shortcuts work whatever has focus.
   bool _onKey(KeyEvent e) {
     if (e is! KeyDownEvent) return false;
     final ctrl =
@@ -110,7 +104,6 @@ class _SidebaredState extends State<_Sidebared> {
 
   void _dragUpdate(DragUpdateDetails d) => _follow(d.globalPosition);
 
-  /// Puts the edge under the pointer, so it never lags behind or jumps.
   void _follow(Offset global) {
     final box = context.findRenderObject()! as RenderBox;
     final x = box.globalToLocal(global).dx - _edgeWidth / 2;
@@ -150,7 +143,6 @@ class _SidebaredState extends State<_Sidebared> {
       child: Row(
         children: [
           AnimatedContainer(
-            // Follow the pointer exactly while dragging; glide otherwise.
             duration: _dragging
                 ? Duration.zero
                 : const Duration(milliseconds: 200),
@@ -165,7 +157,6 @@ class _SidebaredState extends State<_Sidebared> {
               ),
             ),
           ),
-          // The edge: drag to resize, double-click to reset.
           MouseRegion(
             cursor: SystemMouseCursors.resizeColumn,
             onEnter: (_) => setState(() => _hoverEdge = true),
@@ -202,8 +193,6 @@ class _SidebaredState extends State<_Sidebared> {
   }
 }
 
-/// The desktop and web sidebar: title with search and fold buttons, the
-/// menu, and your profile at the foot. Folded, it is a rail of icons.
 class AppSidebar extends StatelessWidget {
   final String location;
   final bool collapsed;
@@ -228,8 +217,7 @@ class AppSidebar extends StatelessWidget {
     );
     final fold = IconButton(
       tooltip: collapsed ? 'Open sidebar (Ctrl+B)' : 'Close sidebar (Ctrl+B)',
-      // The icon's panel sits on the right; mirror it so it reads as a
-      // left sidebar, like the window it controls.
+      // The icon's panel sits on the right; mirror it so it reads as a left sidebar.
       icon: Transform.flip(
         flipX: true,
         child: Icon(Icons.view_sidebar_outlined, color: muted),
@@ -237,8 +225,7 @@ class AppSidebar extends StatelessWidget {
       onPressed: onToggle,
     );
 
-    // While the width animates between rail and full, the full layout
-    // would overflow; switch layouts only when there is room.
+    // While the width animates between rail and full, the full layout would overflow; switch layouts only when there is room.
     return LayoutBuilder(
       builder: (context, box) {
         final rail = collapsed || box.maxWidth < 200;

@@ -12,10 +12,7 @@ import '../navigation/app_menu.dart';
 import '../widgets/currency_picker.dart';
 import '../widgets/google_button.dart';
 
-/// The popup someone new sees the first time the app opens: their name,
-/// address and currency, and what signing in with Google would add. Every
-/// field is optional; it can only be left through its buttons, which keep
-/// the currency showing, or the one picked before a half-typed search.
+/// It can only be left through its buttons, which keep the currency showing.
 Future<void> showWelcome(BuildContext context) {
   return showDialog(
     context: context,
@@ -80,8 +77,7 @@ class _WelcomeDialogState extends State<_WelcomeDialog> {
     await _close();
   }
 
-  /// Google's window must open straight from the tap, so the details are
-  /// saved alongside it rather than waited for.
+  /// Google's window must open straight from the tap, so the details are saved alongside it rather than waited for.
   void _continueWithGoogle() {
     unawaited(_save());
     signInWithGoogle(context, _cloud!);
@@ -122,7 +118,6 @@ class _WelcomeDialogState extends State<_WelcomeDialog> {
                         textCapitalization: TextCapitalization.words,
                         textInputAction: TextInputAction.next,
                         decoration: const InputDecoration(
-                          // Shrinks to fit a narrow phone rather than being cut off.
                           label: FittedBox(fit: BoxFit.scaleDown, child: Text('Name or business name (optional)')),
                           prefixIcon: Icon(Icons.person_outline_rounded),
                         ),
@@ -178,7 +173,6 @@ class _WelcomeDialogState extends State<_WelcomeDialog> {
   }
 }
 
-/// Says the app works offline, then what signing in would add, if it can.
 class _OfflineNote extends StatelessWidget {
   final List<String> benefits;
 

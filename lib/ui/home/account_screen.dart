@@ -21,8 +21,6 @@ import '../staff/staff_home.dart';
 import 'home_page.dart';
 import 'widgets/account_switcher.dart';
 
-/// The open account's screen, picked by its type. A phase that switches a
-/// type on adds its screen to the switch below.
 class AccountScreen extends StatelessWidget {
   const AccountScreen({super.key});
 
@@ -49,11 +47,8 @@ class AccountScreen extends StatelessWidget {
   }
 }
 
-/// For an account this version cannot open: not built yet, or made by a
-/// newer version. It offers nothing that writes, so no cash entry can land
-/// in an account of another type.
+/// It offers nothing that writes, so no cash entry can land in an account of another type.
 class UpdateNotice extends StatelessWidget {
-  /// Null when the type is unknown to this version.
   final AccountType? type;
 
   const UpdateNotice({super.key, required this.type});

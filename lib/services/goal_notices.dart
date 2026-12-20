@@ -9,10 +9,7 @@ import '../state/savings.dart';
 import '../state/settings_controller.dart';
 import 'notifier.dart';
 
-/// Tells me when a savings goal passes 25, 50 and 75 percent and when it
-/// is reached, once each and whoever added the money, so everyone saving
-/// together in a shared goal hears of it. Money added on this device is
-/// told on screen instead, and [claim]ed first so it is not told twice.
+/// Once each, whoever added the money. Money added on this device is told on screen and [claim]ed first, so it is not told twice.
 class GoalNotices {
   final LedgerController ledger;
   final SettingsController settings;
@@ -61,9 +58,6 @@ class GoalNotices {
     }
   }
 
-  /// Claims the mark money just added took a goal to, from [before] to
-  /// [after], under its [markKey]: true when it is news, to be told on
-  /// screen.
   static Future<bool> claim(SettingsController settings, String key, {required int before, required int after}) async {
     final marks = settings.goalMarks;
     if (after <= before || after <= (marks[key] ?? before)) return false;

@@ -3,10 +3,8 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import '../models/models.dart';
 import 'ledger_repository.dart';
 
-/// A change of stock in a product's history: a move, or a sale.
 typedef StockEvent = ({DateTime at, String label, double quantity, StockMove? move});
 
-/// What a Shop's customers and suppliers owe, or are owed, comes from these.
 typedef ShopCredit = ({
   List<ShopSale> sales,
   List<ShopPurchase> purchases,
@@ -14,9 +12,7 @@ typedef ShopCredit = ({
   List<(StockMove, String)> returnCredits,
 });
 
-/// Every read and write of a Shop. Money that changes hands also writes a
-/// line in the cash book through [ledger], in the same transaction, so
-/// the existing reports see every sale.
+/// Money that changes hands also writes a cash book line through [ledger] in the same transaction, so reports see every sale.
 class ShopRepository {
   final LedgerRepository ledger;
 
@@ -99,7 +95,6 @@ class ShopRepository {
       ShopProduct.fromRow(r),
   ];
 
-  /// Saves [draft] as a new product (its id is replaced) with [opening] in stock.
   Future<ShopProduct> addProduct(ShopProduct draft, {double opening = 0, DateTime? expiry}) async {
     final p = ShopProduct.fromRow({...draft.toRow(), 'id': _id()});
     await db.transaction((txn) async {
@@ -117,8 +112,7 @@ class ShopRepository {
   /// Old sales keep its name, price and cost.
   Future<void> deleteProduct(ShopProduct p) => db.update('shop_products', _gone, where: 'id = ?', whereArgs: [p.id]);
 
-  /// Stock of every product with any movement: moves (returns only while
-  /// their sale stands) less the lines of sales not undone.
+  /// Moves (returns only while their sale stands) less the lines of sales not undone.
   Future<Map<String, double>> stock(String accountId) async {
     final rows = await db.rawQuery(
       '''SELECT product_id, SUM(q) AS q FROM (
@@ -135,8 +129,6 @@ class ShopRepository {
     return {for (final r in rows) r['product_id'] as String: (r['q'] as num? ?? 0).toDouble()};
   }
 
-  /// Restocks and opening stock, newest first: where each unit in stock
-  /// came from, and when it expires.
   Future<List<StockMove>> lots(String accountId) async => [
     for (final r in await db.query(
       'shop_stock_moves',
@@ -175,12 +167,9 @@ class ShopRepository {
     return m;
   }
 
-  /// Sets the stock by hand: [change] is what is added (or, below zero,
-  /// taken away) so the count matches.
   Future<void> correct(ShopProduct p, {required double change, required String reason}) =>
       _move(db, p, StockKind.correction, change, cost: p.cost, reason: reason);
 
-  /// Every change to a product's stock, newest first.
   Future<List<StockEvent>> history(ShopProduct p, {int limit = 200}) async {
     final moves = await db.rawQuery(
       '''SELECT m.*, s.number AS sale_number FROM shop_stock_moves m
@@ -218,9 +207,7 @@ class ShopRepository {
     return events.take(limit).toList();
   }
 
-  /// Records a sale. [lines] are saved under new ids. What was [paid] goes
-  /// into the cash book as one Cash In line; the rest is owed by
-  /// [customerId].
+  /// What was [paid] is one Cash In line; the rest is owed by [customerId].
   Future<ShopSale> sell({
     required String accountId,
     required List<SaleLine> lines,
@@ -292,8 +279,7 @@ class ShopRepository {
     });
   }
 
-  /// Undoes a sale: its stock comes back, and its cash book lines (the
-  /// sale and any refund) go.
+  /// Its stock comes back, and its cash book lines (the sale and any refund) go.
   Future<void> undoSale(ShopSale sale) async {
     await db.transaction((txn) async {
       final returns = await txn.query(
@@ -318,22 +304,17 @@ class ShopRepository {
     }
   }
 
-  /// What one unit of [line] gave back, with the sale's discount spread
-  /// over every line.
+  /// The sale's discount is spread over every line.
   static double unitRefund(ShopSale sale, SaleLine line) =>
       sale.subtotal <= 0 ? 0 : line.price * sale.total / sale.subtotal;
 
-  /// What a return on [sale] can still take off what its customer owes:
-  /// the part left unpaid at the sale, less earlier returns taken off it.
   static double creditLeft(ShopSale sale) {
     if (sale.customerId == null) return 0;
     final left = sale.owed - sale.returns.fold(0.0, (s, m) => s + m.credited);
     return left < 0.005 ? 0 : left;
   }
 
-  /// Brings back [quantities] (by line id) of [sale]. The stock returns.
-  /// The [refund] first comes off what the customer owes on this sale, up
-  /// to [maxCredit]; the rest is paid back in cash, a Cash Out line.
+  /// The refund first comes off what the customer owes on this sale, up to [maxCredit]; the rest is a Cash Out line.
   Future<void> returnItems(
     ShopSale sale,
     Map<String, double> quantities, {
@@ -385,7 +366,6 @@ class ShopRepository {
     });
   }
 
-  /// Sales not undone, newest first, with their lines and returns.
   /// [from] is included and [to] is not.
   Future<List<ShopSale>> sales(String accountId, {DateTime? from, DateTime? to, String? customerId}) =>
       _sales('s.account_id = ?', [accountId], from: from, to: to, customerId: customerId);
@@ -439,7 +419,6 @@ class ShopRepository {
 
   Future<ShopSale?> sale(String id) async => (await _sales('s.id = ?', [id])).firstOrNull;
 
-  /// Products sold since [since]: their ids.
   Future<Set<String>> soldSince(String accountId, DateTime since) async => {
     for (final r in await db.rawQuery(
       '''SELECT DISTINCT l.product_id FROM shop_sale_lines l JOIN shop_sales s ON s.id = l.sale_id
@@ -450,9 +429,7 @@ class ShopRepository {
       r['product_id'] as String,
   };
 
-  /// Stock bought: each item adds to its product's stock and becomes the
-  /// product's cost. What was [paid] goes into the cash book as Cash Out;
-  /// the rest is owed to [supplier].
+  /// Each item becomes the product's cost. What was [paid] is a Cash Out line; the rest is owed to [supplier].
   Future<ShopPurchase> purchase({
     required String accountId,
     required List<({ShopProduct product, double quantity, double cost, DateTime? expiry})> items,
@@ -523,7 +500,6 @@ class ShopRepository {
       ShopPurchase.fromRow(r),
   ];
 
-  /// Takes the stock back out and removes the cash book line.
   Future<void> undoPurchase(String purchaseId) async {
     await db.transaction((txn) async {
       final rows = await txn.query('shop_purchases', where: 'id = ?', whereArgs: [purchaseId]);
@@ -540,8 +516,6 @@ class ShopRepository {
     });
   }
 
-  /// Money from a customer towards what they owe (in), or to a supplier
-  /// (out), with its cash book line.
   Future<ShopPayment> pay({
     required Person person,
     required EntryType type,
@@ -584,7 +558,6 @@ class ShopRepository {
     });
   }
 
-  /// Everything that makes up what people owe the shop, and it them.
   Future<ShopCredit> credit(String accountId) async {
     final sales = [
       for (final r in await db.query(
@@ -643,8 +616,7 @@ class ShopRepository {
     return s;
   }
 
-  /// The cash that should be in the till: what it opened with, plus every
-  /// cash book line written since, less those paid by card, bank or wallet.
+  /// What it opened with, plus every cash book line since, less those paid by card, bank or wallet.
   Future<double> expectedCash(ShopShift shift) async {
     final since = toIso(shift.openedAt);
     final rows = await db.rawQuery(
@@ -679,8 +651,6 @@ class ShopRepository {
     return closed;
   }
 
-  /// The shop line (sale, payment, purchase or refund) that wrote a cash
-  /// book line, as words, or null when the line was typed by hand.
   Future<String?> madeBy(String entryId) async {
     final sale = await db.query('shop_sales', columns: ['number'], where: 'entry_id = ?', whereArgs: [entryId]);
     if (sale.isNotEmpty) return 'sale ${sale.first['number']}';

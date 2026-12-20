@@ -1,6 +1,4 @@
-// Writes web/privacy/index.html from lib/core/legal/privacy_policy.dart:
-//
-//   dart run tool/make_privacy_html.dart
+// Writes web/privacy/index.html from lib/core/legal/privacy_policy.dart: `dart run tool/make_privacy_html.dart`.
 import 'dart:io';
 
 import 'package:cash_flow/core/legal/privacy_policy.dart';
@@ -9,7 +7,6 @@ import 'inline_logo.dart' show inlineLogo;
 
 String _escape(String s) => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 
-/// Plain text with its web and email addresses made into links.
 String _text(String s) => _escape(s).replaceAllMapped(
   RegExp(r'https://[^\s]*[^\s.,]|[\w.]+@[\w.]*\w'),
   (m) => '<a href="${m[0]!.startsWith('http') ? '' : 'mailto:'}${m[0]}">${m[0]}</a>',

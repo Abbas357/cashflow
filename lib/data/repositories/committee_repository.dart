@@ -4,7 +4,7 @@ import 'package:uuid/uuid.dart';
 import '../models/models.dart';
 import 'ledger_repository.dart';
 
-/// Every read and write of a Committee; nothing here writes to `entries`.
+/// Nothing here writes to `entries`.
 class CommitteeRepository {
   final LedgerRepository ledger;
 
@@ -26,7 +26,6 @@ class CommitteeRepository {
     orderBy: orderBy,
   );
 
-  /// Committees not deleted. Pass [accountId] for one account.
   Future<List<Committee>> committees({String? accountId}) async => [
     for (final r in await _rows('committees', accountId, 'created_at')) Committee.fromRow(r),
   ];
@@ -35,12 +34,10 @@ class CommitteeRepository {
     for (final r in await _rows('committee_shares', accountId, 'sort_order, created_at, id')) CommitteeShare.fromRow(r),
   ];
 
-  /// Oldest first.
   Future<List<CommitteeDraw>> draws({String? accountId}) async => [
     for (final r in await _rows('committee_draws', accountId, 'drawn_at, created_at')) CommitteeDraw.fromRow(r),
   ];
 
-  /// Oldest first.
   Future<List<CommitteePayment>> payments({String? accountId}) async => [
     for (final r in await _rows('committee_payments', accountId, 'occurred_at, created_at'))
       CommitteePayment.fromRow(r),
@@ -50,8 +47,7 @@ class CommitteeRepository {
     for (final r in await _rows('committee_payouts', accountId, 'round, updated_at')) CommitteePayout.fromRow(r),
   ];
 
-  /// Saves the account's committee, new or changed. Its id is the
-  /// account's, so a second device setting it up writes the same row.
+  /// Its id is the account's, so a second device setting it up writes the same row.
   Future<void> saveCommittee(Committee c) => _saveCommittee(db, c);
 
   static Future<void> _saveCommittee(DatabaseExecutor ex, Committee c) async {
@@ -60,10 +56,6 @@ class CommitteeRepository {
     if (changed == 0) await ex.insert('committees', row);
   }
 
-  /// Saves [committee] and its first members in one go, so a failure leaves
-  /// nothing half set up: the people to [add] and to [change], then each
-  /// person's shares. With [place] (the order by hand) shares take rounds in
-  /// order.
   Future<void> setUp(
     Committee committee, {
     required List<Person> add,
@@ -83,8 +75,6 @@ class CommitteeRepository {
     }
   });
 
-  /// Adds [count] shares of [personId]. With [place] (the order by hand)
-  /// each takes the first round no share holds yet.
   Future<List<CommitteeShare>> addShares(String accountId, String personId, int count, {required bool place}) =>
       db.transaction((txn) => _addShares(txn, accountId, personId, count, place: place));
 
@@ -132,10 +122,7 @@ class CommitteeRepository {
     return added;
   }
 
-  /// Removes [share]. Only done before any money is collected. With
-  /// [closeGap] (the order by hand) shares placed after it move up a round.
-  /// Otherwise drawn rounds stay as drawn: its round is left to draw again,
-  /// and a share placed past the new last round is too.
+  /// Only done before any money is collected.
   Future<void> removeShare(CommitteeShare share, {required bool closeGap}) => db.transaction((txn) async {
     final now = await txn.query('committee_shares', columns: ['position'], where: 'id = ?', whereArgs: [share.id]);
     await txn.update('committee_shares', _gone, where: 'id = ?', whereArgs: [share.id]);
@@ -156,7 +143,6 @@ class CommitteeRepository {
     }
   });
 
-  /// Sets the round each share takes the pot in (null: not drawn yet).
   Future<void> setPositions(Map<String, int?> positions) => db.transaction((txn) async {
     final now = isoNow();
     for (final MapEntry(key: id, value: position) in positions.entries) {
@@ -164,9 +150,7 @@ class CommitteeRepository {
     }
   });
 
-  /// Saves [picked] as the share that takes [round], before any wheel is
-  /// shown. The share that held the round takes the picked one's old place,
-  /// so a redraw swaps the two.
+  /// The share that held the round takes the picked one's old place, so a redraw swaps the two.
   Future<CommitteeDraw> draw({
     required int round,
     required CommitteeShare picked,

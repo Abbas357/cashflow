@@ -5,7 +5,6 @@ import '../../core/utils/formatters.dart';
 import '../../data/models/models.dart';
 import 'common.dart';
 
-/// One entry row: marker, note, time, amount and running balance.
 class EntryTile extends StatelessWidget {
   final Entry entry;
   final double? balance;

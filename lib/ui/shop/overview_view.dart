@@ -35,7 +35,6 @@ enum _Period {
   }
 }
 
-/// What came in, what sold best, what is running out and what is owed.
 class OverviewView extends StatefulWidget {
   final PreferredSizeWidget tabs;
   final VoidCallback onLowStock;
@@ -182,7 +181,6 @@ class _OverviewViewState extends State<OverviewView> {
   }
 }
 
-/// Lays [children] out in rows of [columns], each the height of its tallest.
 class _Grid extends StatelessWidget {
   final int columns;
   final double spacing;
@@ -264,7 +262,6 @@ class _Empty extends StatelessWidget {
   );
 }
 
-/// A label, an amount and a bar of its share.
 class _BarRow extends StatelessWidget {
   final Widget? leading;
   final String label;
@@ -731,8 +728,6 @@ class _Staff extends StatelessWidget {
   }
 }
 
-/// Opens the till with the cash in the drawer, or closes it: counts the
-/// cash and shows what was expected and the difference.
 Future<void> openTillDialog(BuildContext context) async {
   final shop = shopOf(context);
   final till = shop.till;

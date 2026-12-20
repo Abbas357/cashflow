@@ -29,12 +29,9 @@ enum _Filter {
   const _Filter(this.label);
 }
 
-/// The catalogue: every product with its price and stock, what to reorder,
-/// and what is about to expire.
 class ProductsView extends StatefulWidget {
   final PreferredSizeWidget tabs;
 
-  /// Changes each time the sell screen asks for the low stock list.
   final int lowStock;
 
   const ProductsView({super.key, required this.tabs, this.lowStock = 0});
@@ -410,7 +407,6 @@ class _ProductRow extends StatelessWidget {
   }
 }
 
-/// Adds a product, or edits [product]. A scanned [barcode] comes filled in.
 Future<ShopProduct?> openProductForm(BuildContext context, {String? barcode, ShopProduct? product}) {
   final shop = shopOf(context);
   return openAdaptive<ShopProduct>(
@@ -804,7 +800,6 @@ class _ProductFormState extends State<_ProductForm> {
   }
 }
 
-/// A product's page: price, stock, what changed it, and its buttons.
 Future<void> openProductDetail(BuildContext context, ShopProduct product) {
   final shop = shopOf(context);
   return openAdaptive<void>(
@@ -1029,7 +1024,6 @@ String expiryText(DateTime expiry) {
   return 'In $days ${days == 1 ? 'day' : 'days'}';
 }
 
-/// Sets the stock to what was counted on the shelf, with a reason.
 Future<void> countStock(BuildContext context, ShopProduct p) async {
   final shop = shopOf(context);
   final counted = TextEditingController(text: qtyText(shop.stockOf(p.id)));
@@ -1100,7 +1094,6 @@ Future<void> countStock(BuildContext context, ShopProduct p) async {
   );
 }
 
-/// Adds, renames, recolours and removes categories.
 Future<void> manageCategories(BuildContext context) {
   final shop = shopOf(context);
   return showDialog<void>(
@@ -1223,8 +1216,6 @@ class _Categories extends StatelessWidget {
   }
 }
 
-/// Stock that came in: several products at once, from a supplier or not,
-/// paid now (a Cash Out line) or owed to the supplier.
 Future<void> openRestock(BuildContext context, {List<ShopProduct> products = const []}) {
   final shop = shopOf(context);
   return openAdaptive<void>(
@@ -1530,7 +1521,6 @@ class _RestockState extends State<_Restock> {
   }
 }
 
-/// Chooses one product from the catalogue, by name or barcode.
 Future<ShopProduct?> pickProduct(BuildContext context) {
   final shop = shopOf(context);
   final query = TextEditingController();
@@ -1586,7 +1576,6 @@ Future<ShopProduct?> pickProduct(BuildContext context) {
   );
 }
 
-/// Price labels with barcodes, on A4, to stick on shelves or goods.
 Future<void> printLabels(BuildContext context, List<ShopProduct> products) async {
   final withCode = [
     for (final p in products)
@@ -1652,7 +1641,6 @@ Future<void> printLabels(BuildContext context, List<ShopProduct> products) async
   }
 }
 
-/// Stock that came in, newest first, with undo.
 Future<void> openPurchases(BuildContext context) {
   final shop = shopOf(context);
   return openAdaptive<void>(context, ChangeNotifierProvider.value(value: shop, child: const _Purchases()), width: 560);
@@ -1746,7 +1734,6 @@ const _csvHeader = ['name', 'category', 'barcode', 'unit', 'price', 'cost', 'who
 
 String _csvCell(String v) => RegExp(r'[",;\n\r]').hasMatch(v) ? '"${v.replaceAll('"', '""')}"' : v;
 
-/// The catalogue as CSV, to edit in a spreadsheet and import back.
 String productsCsv(ShopController shop) {
   final rows = [
     _csvHeader.join(','),
@@ -1766,8 +1753,7 @@ String productsCsv(ShopController shop) {
   return '${rows.join('\n')}\n';
 }
 
-/// Rows of a CSV file, quotes and all. Cells are split by commas, or by
-/// semicolons when the first line has more of those (some spreadsheets).
+/// Cells are split by commas, or by semicolons when the first line has more of those (some spreadsheets).
 List<List<String>> parseCsv(String text) {
   final first = text.split('\n').first;
   final sep = ';'.allMatches(first).length > ','.allMatches(first).length ? ';' : ',';
@@ -1806,8 +1792,7 @@ List<List<String>> parseCsv(String text) {
   return rows;
 }
 
-/// Adds the products of a CSV in the export's columns, or updates the one
-/// with the same barcode (or name). Stock in the file is set by a count.
+/// Updates the product with the same barcode (or name). Stock in the file is set by a count.
 Future<(int, int)> importProducts(ShopController shop, String text) async {
   final rows = parseCsv(text.replaceFirst('\uFEFF', ''));
   if (rows.isEmpty) throw const FormatException('The file is empty');

@@ -22,11 +22,6 @@ import 'goal_pane.dart';
 import 'savings_form.dart';
 import 'savings_widgets.dart';
 
-/// A Savings Goal's screen: a card for each goal, and the total saved with
-/// Add and Withdraw at the bottom.
-///
-/// Phone: the cards in a list, and a goal opens on a page of its own.
-/// Wider: the cards in a grid, and the chosen goal beside them.
 class SavingsHome extends StatelessWidget {
   const SavingsHome({super.key});
 
@@ -72,8 +67,6 @@ class _SavingsViewState extends State<_SavingsView> {
     }
   }
 
-  /// The goal Add and Withdraw start with: the one beside the cards, or
-  /// the only one open.
   SavingsGoal? get _current {
     final book = _savings.book;
     final chosen = _wide && _selected != null ? book.goal(_selected!) : null;
@@ -211,8 +204,6 @@ class _SavingsViewState extends State<_SavingsView> {
   }
 }
 
-/// The goals as cards, open ones first, then a New goal tile and the
-/// finished ones. [columns] side by side on a wide screen.
 class _GoalList extends StatelessWidget {
   final SavingsBook book;
   final bool canEdit;
@@ -298,8 +289,6 @@ class _NewGoalTile extends StatelessWidget {
   }
 }
 
-/// The bottom of a Savings Goal: Add and Withdraw, then the total saved,
-/// what is still to save and what came in this month.
 class _SavingsBar extends StatelessWidget {
   final SavingsBook book;
   final bool canEdit;

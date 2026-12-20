@@ -4,8 +4,6 @@ import 'package:flutter_svg/flutter_svg.dart';
 import '../../core/theme/app_theme.dart';
 import '../../data/models/models.dart';
 
-/// An account type's icon: a tile in the type's colour with a white glyph.
-/// A type this version does not know gets a grey tile with a question mark.
 class TypeIcon extends StatelessWidget {
   final AccountType? type;
   final double size;
@@ -33,5 +31,4 @@ class TypeIcon extends StatelessWidget {
   }
 }
 
-/// What a list says an account is, for any type but the Expense Tracker.
 String typeLabel(Account a) => a.type?.label ?? 'Needs a newer app';

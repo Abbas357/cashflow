@@ -1,14 +1,11 @@
 import 'models.dart';
 
-/// The job, one per account: its id is the account's id. Its name is the
-/// account's name.
+/// One per account: its id is the account's id.
 class Project {
   final String accountId;
 
-  /// A row of `people`.
   final String? clientId;
 
-  /// The price first agreed; [ProjectPriceChange]s move it from there.
   final double price;
   final DateTime startOn;
   final DateTime? endOn;
@@ -74,9 +71,7 @@ class Project {
   };
 }
 
-/// A line of the budget, such as materials, with the amount planned for it.
 class ProjectHeading {
-  /// The headings a project starts with: their code and name.
   static const starting = [('materials', 'Materials'), ('labour', 'Labour'), ('transport', 'Transport'), ('other', 'Other')];
 
   final String id;
@@ -128,8 +123,6 @@ class ProjectHeading {
   };
 }
 
-/// The agreed price going up by [amount] for extra work, or down when it
-/// is below zero.
 class ProjectPriceChange {
   final String id;
   final String accountId;
@@ -185,7 +178,6 @@ class ProjectPriceChange {
   };
 }
 
-/// Money spent on the job, under a heading.
 class ProjectCost {
   final String id;
   final String accountId;
@@ -196,7 +188,6 @@ class ProjectCost {
   final DateTime occurredAt;
   final String note;
 
-  /// A photo of the bill, a file on the device it was taken on.
   final String? photo;
   final String createdBy;
   final DateTime createdAt;
@@ -263,7 +254,6 @@ class ProjectCost {
   };
 }
 
-/// Money received from the client, against the agreed price.
 class ProjectReceipt {
   final String id;
   final String accountId;

@@ -1,7 +1,5 @@
 import 'models.dart';
 
-/// Someone an account deals with: a debtor or lender now, a tenant, member
-/// or employee in later account types. Every field but the name is optional.
 class Person {
   final String id;
   final String accountId;

@@ -11,7 +11,6 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
-/// Lets real database work finish between frames.
 Future<void> settle(WidgetTester tester) async {
   for (var i = 0; i < 6; i++) {
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 40)));
@@ -37,8 +36,6 @@ void main() {
         await l.load();
         return (s, l);
       }))!;
-      // sqflite reuses an open in-memory database by path; close it so the
-      // next test starts empty.
       addTearDown(() => tester.runAsync(() => ledger.repo.db.close()));
 
       await tester.pumpWidget(
@@ -54,7 +51,6 @@ void main() {
       expect(find.text('Personal'), findsWidgets);
       expect(find.text('No entries here yet'), findsOneWidget);
 
-      // New Cash Out of 100 for Milk.
       await tester.tap(find.text('Cash Out'));
       await settle(tester);
       await tester.enterText(find.byType(TextField).at(0), '60+40');
@@ -63,14 +59,12 @@ void main() {
       await settle(tester);
 
       expect(ledger.allEntries.single.amount, 100);
-      // On desktop the overview panel lists it under top spending too.
       final milkRow = find.descendant(of: find.byType(EntryTile), matching: find.text('Milk'));
       expect(milkRow, findsOneWidget);
       final row = find.byType(EntryTile);
       expect(find.descendant(of: row, matching: find.text('-Rs 100')), findsOneWidget);
       expect(find.text('Rs 100'), findsWidgets);
 
-      // Open it, edit to 120.
       await tester.tap(milkRow);
       await settle(tester);
       await tester.tap(find.text('Edit'));
@@ -83,7 +77,6 @@ void main() {
       expect(find.descendant(of: row, matching: find.text('-Rs 120')), findsOneWidget);
       expect(find.text('Edited'), findsOneWidget);
 
-      // History shows the old value beside the new one.
       await tester.tap(milkRow);
       await settle(tester);
       final sheet = find.byType(EntryDetails);
@@ -121,7 +114,6 @@ void main() {
     await tester.tap(find.text('Cash Out'));
     await settle(tester);
 
-    // A 300 px keyboard comes up.
     tester.view.viewInsets = const FakeViewPadding(bottom: 300);
     await tester.pumpAndSettle();
 

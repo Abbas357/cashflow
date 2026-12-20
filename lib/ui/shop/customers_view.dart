@@ -29,8 +29,6 @@ enum _Show {
   const _Show(this.label);
 }
 
-/// Customers and suppliers: who owes the shop, whom the shop owes, and
-/// every sale on credit, payment and restock with each.
 class CustomersView extends StatefulWidget {
   final PreferredSizeWidget tabs;
 
@@ -530,7 +528,6 @@ class _PersonPaneState extends State<_PersonPane> {
   }
 }
 
-/// Chooses a customer or supplier of this shop, or adds a new one.
 Future<Person?> pickPerson(BuildContext context, {String title = 'Customer'}) {
   final shop = shopOf(context);
   final query = TextEditingController();
@@ -596,7 +593,6 @@ Future<Person?> pickPerson(BuildContext context, {String title = 'Customer'}) {
   );
 }
 
-/// A new customer or supplier: a name and, for reminders, a phone.
 Future<Person?> addShopPerson(BuildContext context, {String name = '', ShopController? shop}) async {
   shop ??= shopOf(context);
   final nameField = TextEditingController(text: name);

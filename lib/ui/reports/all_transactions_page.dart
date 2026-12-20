@@ -11,7 +11,6 @@ import '../widgets/common.dart';
 import '../widgets/entry_tile.dart';
 import 'report_data.dart';
 
-/// Every entry from every account in one list, newest first.
 class AllTransactionsPage extends StatefulWidget {
   const AllTransactionsPage({super.key});
 

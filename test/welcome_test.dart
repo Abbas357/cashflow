@@ -13,7 +13,6 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import 'routing_test.dart' show settle;
 
-/// Signed out, with Google's part replaced by an instant sign-in.
 class _Cloud extends CloudSync {
   _Cloud(super.ledger, super.settings, {this.signed = false});
 

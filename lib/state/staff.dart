@@ -21,23 +21,18 @@ int daysInMonth(DateTime month) => DateTime(month.year, month.month + 1, 0).day;
 /// The most months an advance is spread over: 50 years.
 const _mostMonths = 600;
 
-/// One part of an advance taken off one month's pay.
 class AdvanceTake {
   final StaffAdjustment advance;
   final DateTime month;
   final double amount;
 
-  /// Counted from 1, of [parts].
   final int part;
   final int parts;
 
   const AdvanceTake(this.advance, this.month, this.amount, this.part, this.parts);
 }
 
-/// The months [a] is taken off and how much in each, in cents: from its
-/// month (kept within [first] and [last]) [StaffAdjustment.perMonth] at a
-/// time, or all at once. The last month someone works takes whatever is
-/// still owed.
+/// The last month someone works takes whatever is still owed.
 List<(DateTime, int)> advanceTakes(StaffAdjustment a, DateTime first, DateTime? last) {
   var m = monthOf(a.month);
   if (m.isBefore(first)) m = first;
@@ -55,34 +50,26 @@ List<(DateTime, int)> advanceTakes(StaffAdjustment a, DateTime first, DateTime? 
   return out;
 }
 
-/// One month of one employee's pay: what the month earns, what comes off
-/// it, what was carried in from the month before, and what was paid.
 class StaffMonth {
-  /// Its first day.
   final DateTime month;
 
-  /// The month's salary, or the day's rate for daily wages.
   final double rate;
   final bool daily;
 
-  /// Days paid for: days worked for daily wages, else the days employed.
+  /// Days worked for daily wages, else the days employed.
   final double days;
 
-  /// Employed every day of a month on a monthly salary.
   final bool whole;
   final double base;
   final List<StaffAdjustment> bonuses;
   final List<StaffAdjustment> deductions;
 
-  /// With what each cuts.
   final List<(StaffAdjustment, double)> absences;
 
-  /// Days worked, for daily wages.
   final List<StaffAdjustment> worked;
   final List<AdvanceTake> advances;
 
-  /// Left from the month before: below zero when more was paid or advanced
-  /// than earned.
+  /// Below zero when more was paid or advanced than earned.
   final double carried;
   final List<StaffPayment> payments;
   final DateTime payDay;
@@ -112,45 +99,35 @@ class StaffMonth {
   double get advance => _sum(advances.map((a) => _cents(a.amount)));
   double get absentDays => absences.fold(0, (s, a) => s + a.$1.days);
 
-  /// What the month itself comes to: its pay and bonuses less what is
-  /// taken off.
   double get earned =>
       (_cents(base) + _cents(bonus) - _cents(deduction) - _cents(absent) - _cents(advance)) / 100;
 
-  /// Payable for the month, with what was carried in.
   double get due => (_cents(carried) + _cents(earned)) / 100;
 
   double get paid => _sum(payments.map((p) => _cents(p.amount)));
 
-  /// Still owed once paid: carried into the next month. Below zero, the
-  /// employee owes it.
+  /// Carried into the next month. Below zero, the employee owes it.
   double get left => (_cents(due) - _cents(paid)) / 100;
 
   bool get hasChanges => bonuses.isNotEmpty || deductions.isNotEmpty || absences.isNotEmpty || advances.isNotEmpty;
 
-  /// The day of the last payment.
   DateTime? get paidOn => payments.isEmpty ? null : payments.map((p) => p.occurredAt).reduce((a, b) => a.isAfter(b) ? a : b);
 }
 
-/// One employee, with their pay month by month.
 class StaffState {
   final StaffMember member;
 
   /// Null while the person has not reached this device yet.
   final Person? person;
 
-  /// Oldest month first.
   final List<StaffChange> changes;
   final List<StaffAdjustment> adjustments;
   final List<StaffPayment> payments;
   final StaffSettings settings;
   final DateTime today;
 
-  /// The salary or rate month by month, from the start to the month they left.
   final DuePlan plan;
 
-  /// From the month they joined to this month, or to a later month with
-  /// something in it, ending with the month they left.
   final List<StaffMonth> months;
 
   const StaffState._(
@@ -284,15 +261,12 @@ class StaffState {
   DateTime get firstMonth => plan.firstMonth;
   DateTime? get lastMonth => plan.lastMonth;
 
-  /// Gone: the last day has passed.
   bool get left => member.leftOn != null && member.leftOn!.isBefore(today);
 
-  /// Leaving on a day still to come.
   bool get leaving => member.leftOn != null && !left;
 
   bool get started => !today.isBefore(member.joinedOn);
 
-  /// [m] kept within the months they work.
   DateTime within(DateTime m) {
     final mo = monthOf(m);
     if (mo.isBefore(firstMonth)) return firstMonth;
@@ -300,11 +274,9 @@ class StaffState {
     return last != null && mo.isAfter(last) ? last : mo;
   }
 
-  /// After the month they left.
   bool after(DateTime m) => lastMonth != null && monthOf(m).isAfter(lastMonth!);
 
-  /// The month [m], or their last month once they left; null before the
-  /// month they joined.
+  /// Their last month once they left; null before the month they joined.
   StaffMonth? at(DateTime m) {
     if (monthOf(m).isBefore(firstMonth)) return null;
     final key = within(m);
@@ -313,15 +285,12 @@ class StaffState {
     return _chain(member, plan, adjustments, payments, settings, key).last;
   }
 
-  /// The month a payment or change made while looking at [m] counts in.
   DateTime countsIn(DateTime m) => within(m);
 
-  /// The salary, or the daily rate, in [m] or their nearest month.
   double salaryIn(DateTime m) => plan.amountIn(within(m));
 
   double get salaryNow => salaryIn(thisMonth);
 
-  /// The next month the salary changes in, with the new amount.
   (DateTime, double)? get nextRaise {
     final now = salaryNow;
     for (final (m, a) in plan.changes) {
@@ -330,13 +299,11 @@ class StaffState {
     return null;
   }
 
-  /// What they are owed after [m]: below zero, what they owe.
   double balanceIn(DateTime m) => at(m)?.left ?? 0;
 
-  /// What they are owed now, through this month.
   double get owed => balanceIn(thisMonth);
 
-  /// Payable while looking at [m]: after they left, what is still owed.
+  /// After they left, what is still owed.
   double payableIn(DateTime m) {
     final mo = at(m);
     if (mo == null) return 0;
@@ -345,11 +312,8 @@ class StaffState {
 
   double paidIn(DateTime m) => after(m) ? 0 : (at(m)?.paid ?? 0);
 
-  /// Still to pay while looking at [m]: what Pay salary fills in.
   double toPayIn(DateTime m) => math.max(0, balanceIn(m));
 
-  /// Every advance given by the end of [m] less what was taken off pay by
-  /// then.
   double advanceOutIn(DateTime m) {
     final mo = monthOf(m);
     final end = monthAfter(mo, 1);
@@ -364,14 +328,12 @@ class StaffState {
     return out / 100;
   }
 
-  /// Every advance, newest first, with its parts.
   List<(StaffAdjustment, List<(DateTime, int)>)> get advances => [
     for (final a in adjustments.reversed)
       if (a.kind == StaffKind.advance) (a, advanceTakes(a, firstMonth, lastMonth)),
   ];
 
-  /// On the list for [m]: working in it, or owing or owed after leaving,
-  /// or, from this month on, joining later.
+  /// Working in it, or owing or owed after leaving, or, from this month on, joining later.
   bool listedIn(DateTime m) {
     final mo = monthOf(m);
     if (mo.isBefore(firstMonth)) return !mo.isBefore(thisMonth);
@@ -389,8 +351,6 @@ class StaffState {
     return today.isAfter(mo.payDay) ? DueStatus.overdue : DueStatus.notPaid;
   }
 
-  /// "Paid", "Part paid", "Not paid", "Not paid, 4 days late", "Joins 5 May",
-  /// "Nothing to pay", "Left".
   String statusLabelIn(DateTime m) {
     final status = statusIn(m);
     final mo = at(m);
@@ -410,14 +370,11 @@ class StaffState {
     };
   }
 
-  /// Every month to show in their history, newest first: up to this month,
-  /// and any later month with something in it.
   List<StaffMonth> get history => months.reversed.toList();
 
   double get paidTotal => _sum(payments.map((p) => _cents(p.amount)));
 }
 
-/// This month's money for some employees.
 class StaffTotals {
   final double payable;
   final double paid;
@@ -438,14 +395,11 @@ class StaffTotals {
   }
 }
 
-/// What the employee list can be narrowed to.
 enum StaffShow { all, notPaid, partPaid, paid, left }
 
-/// A whole Staff and Salary account.
 class StaffBook {
   final StaffSettings settings;
 
-  /// By name.
   final List<StaffState> members;
   final DateTime today;
 
@@ -457,16 +411,13 @@ class StaffBook {
 
   DateTime get thisMonth => monthOf(today);
 
-  /// The month whose pay is next: last month until its pay day in this
-  /// one has passed, then this month.
+  /// Last month until its pay day in this one has passed, then this month.
   DateTime get payMonth {
     final last = monthAfter(thisMonth, -1);
     final waiting = settings.payDay != StaffSettings.lastDay && !today.isAfter(settings.payDayOf(last));
     return waiting && members.any((m) => !m.firstMonth.isAfter(last)) ? last : thisMonth;
   }
 
-  /// The months the main screen can show: from the first anyone joined to
-  /// the month after this one.
   List<DateTime> get monthRange {
     var from = thisMonth;
     for (final m in members) {
@@ -483,8 +434,6 @@ class StaffBook {
     StaffShow.left => s.left && s.lastMonth != null && !s.lastMonth!.isAfter(month),
   };
 
-  /// The list for [month], narrowed by status and a search by name, role
-  /// or phone.
   List<StaffState> list(DateTime month, {StaffShow show = StaffShow.all, String query = ''}) {
     final q = query.trim().toLowerCase();
     final digits = q.replaceAll(RegExp(r'[^0-9]'), '');
@@ -499,7 +448,6 @@ class StaffBook {
     ];
   }
 
-  /// Everyone owed something while looking at [month], for Pay everyone.
   List<StaffState> toPay(DateTime month) => [for (final s in list(month)) if (s.toPayIn(month) >= 0.005) s];
 
   StaffTotals totals(DateTime month) => StaffTotals.of(list(month), month);
@@ -558,7 +506,6 @@ class StaffBook {
 
 String _days(double d) => '${Fmt.number(d)} ${d == 1 ? 'day' : 'days'}';
 
-/// "Salary", "Salary for 16 of 31 days", "22 days at Rs 1,000".
 String baseLabel(StaffMonth mo) {
   if (mo.daily) return '${_days(mo.days)} at ${Fmt.money(mo.rate)}';
   return mo.whole ? 'Salary' : 'Salary for ${Fmt.number(mo.days)} of ${mo.daysInIt} days';
@@ -566,15 +513,12 @@ String baseLabel(StaffMonth mo) {
 
 String _reason(String label, String reason) => reason.trim().isEmpty ? label : '$label: ${reason.trim()}';
 
-/// "Advance of Rs 12,000, 1 of 3", or "Advance" when taken at once.
 String advanceLabel(AdvanceTake t) {
   final a = t.advance;
   final what = t.parts == 1 && (t.amount - a.amount).abs() < 0.005 ? 'Advance' : 'Advance of ${Fmt.money(a.amount)}, ${t.part} of ${t.parts}';
   return _reason(what, a.reason);
 }
 
-/// Each line of a month's pay, signed: the pay, then what is added and
-/// taken off, then what was carried in.
 List<(String, double)> payLines(StaffMonth mo) => [
   (baseLabel(mo), mo.base),
   for (final b in mo.bonuses) (_reason('Bonus', b.reason), b.amount),
@@ -590,8 +534,6 @@ List<(String, double)> payLines(StaffMonth mo) => [
     ),
 ];
 
-/// The salary slip of one month: the pay, each addition and deduction,
-/// the net payable, what was paid and what carries on.
 MoneyReceipt? salarySlip(StaffState s, DateTime month, {required String issuer, List<String> issuerLines = const []}) {
   final mo = s.at(month);
   if (mo == null) return null;
@@ -625,7 +567,6 @@ MoneyReceipt? salarySlip(StaffState s, DateTime month, {required String issuer, 
   );
 }
 
-/// "Pay day: Ali Raza's salary for March, Rs 27,000 to pay", or for several.
 String staffDayText(List<(String, double)> owed, DateTime month) {
   final total = _sum(owed.map((x) => _cents(x.$2)));
   final name = DateFormat('MMMM').format(month);
@@ -633,9 +574,6 @@ String staffDayText(List<(String, double)> owed, DateTime month) {
   return 'Pay day: ${owed.length} staff to pay for $name, ${Fmt.money(total)} in all';
 }
 
-/// On each pay day still to come, from last month's to next month's, what
-/// the Staff and Salary accounts this person can write to still have to
-/// pay: their [DueSource]. Each comes once, on the day.
 Future<List<DueItem>> staffDue(LedgerRepository repo) async {
   final accounts = {
     for (final a in await repo.accounts())

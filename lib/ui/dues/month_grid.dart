@@ -5,7 +5,6 @@ import '../../core/utils/formatters.dart';
 import '../../state/dues.dart';
 import '../shop/shop_widgets.dart' show warnColor;
 
-/// What each mark on the grid means, in its colour.
 Color monthMarkColor(BuildContext context, MonthMark mark) {
   final c = context.cash;
   return switch (mark) {
@@ -25,9 +24,6 @@ String monthMarkLabel(MonthMark mark) => switch (mark) {
   MonthMark.upcoming => 'To come',
 };
 
-/// Every month of a plan, a year to a row, newest year first, so a missed
-/// month stands out in red. Part of a month paid fills that much of it.
-/// Tap or hover a month for what was due and paid.
 class MonthGrid extends StatelessWidget {
   final MonthlyDues dues;
 

@@ -17,7 +17,6 @@ import '../entry/calculator_sheet.dart';
 import '../widgets/common.dart';
 import 'savings_widgets.dart';
 
-/// Opens New goal, or Edit goal with [goal].
 Future<void> openGoalForm(BuildContext context, {SavingsGoal? goal}) {
   final savings = context.read<SavingsController>();
   return openAdaptive<void>(
@@ -30,7 +29,6 @@ Future<void> openGoalForm(BuildContext context, {SavingsGoal? goal}) {
   );
 }
 
-/// Quick starts for a new goal: a name, its picture and colour.
 const _starts = [
   ('Phone', 'phone', 0xFF2563EB),
   ('Hajj', 'hajj', 0xFF0F766E),
@@ -42,7 +40,6 @@ const _starts = [
   ('Travel', 'travel', 0xFF65A30D),
 ];
 
-/// A goal's name, target, optional date, picture, colour and reminder.
 class GoalFormPage extends StatefulWidget {
   final SavingsGoal? goal;
 
@@ -190,7 +187,6 @@ class _GoalFormPageState extends State<GoalFormPage> {
     if (mounted) Navigator.pop(context);
   }
 
-  /// "Save Rs 15,000 a month to reach it", for the amount and date typed.
   String? _planHelp() {
     final target = evaluateExpression(_target.text);
     final by = _by;

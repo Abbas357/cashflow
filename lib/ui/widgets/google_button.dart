@@ -5,8 +5,6 @@ import 'package:provider/provider.dart';
 
 import '../../services/cloud_sync.dart';
 
-/// Google's "G", drawn rather than shipped as an image so it stays sharp
-/// at any size.
 class GoogleLogo extends StatelessWidget {
   final double size;
 
@@ -42,7 +40,6 @@ class _GPainter extends CustomPainter {
     canvas.drawArc(rect, deg(45), deg(91), false, arc(_green));
     canvas.drawArc(rect, deg(135), deg(91), false, arc(_yellow));
     canvas.drawArc(rect, deg(225), deg(95), false, arc(_red));
-    // The bar, from the middle out to the right edge.
     canvas.drawRect(
       Rect.fromLTRB(s / 2, s / 2 - stroke / 2, s, s / 2 + stroke / 2),
       Paint()..color = _blue,
@@ -53,9 +50,6 @@ class _GPainter extends CustomPainter {
   bool shouldRepaint(_GPainter oldDelegate) => false;
 }
 
-/// "Continue with Google", in Google's own button style: white with a grey
-/// outline in light mode, near black in dark mode. A spinner takes the place
-/// of its text while Google's sign-in window is open.
 class GoogleButton extends StatelessWidget {
   final VoidCallback? onPressed;
   final String label;

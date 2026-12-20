@@ -7,11 +7,7 @@ import 'package:mobile_scanner/mobile_scanner.dart';
 import '../../core/theme/app_theme.dart';
 import '../widgets/common.dart';
 
-/// Catches a USB or Bluetooth barcode scanner on the sell screen. Such a
-/// scanner types the code and presses Enter. With no text field focused,
-/// the keys come here; in the search field, the field itself takes the
-/// code on Enter. Keys typed in a fast burst are kept from the sell
-/// screen's shortcuts. Off while a dialog is open over the screen.
+/// A scanner types the code and presses Enter. Keys in a fast burst are kept from the sell screen's shortcuts; off while a dialog is open.
 class ScanCatcher extends StatefulWidget {
   final ValueChanged<String> onScan;
   final bool enabled;
@@ -45,8 +41,7 @@ class _ScanCatcherState extends State<ScanCatcher> {
   static bool get _typingInField =>
       FocusManager.instance.primaryFocus?.context?.findAncestorStateOfType<EditableTextState>() != null;
 
-  /// True with no page or dialog over this screen. Dialogs open on the
-  /// root navigator, above the one this screen is in.
+  /// Dialogs open on the root navigator, above the one this screen is in.
   bool get _onTop {
     if (!(ModalRoute.of(context)?.isCurrent ?? true)) return false;
     var dialog = false;
@@ -90,10 +85,7 @@ class _ScanCatcherState extends State<ScanCatcher> {
   Widget build(BuildContext context) => widget.child;
 }
 
-/// Opens the camera and scans until closed, so several items go in one
-/// after another. [onCode] is called once for each code (the same code
-/// again after a short pause) and returns the words to show, or null to
-/// close the camera.
+/// [onCode] returns the words to show, or null to close the camera.
 Future<void> openCameraScanner(BuildContext context, {required Future<String?> Function(String code) onCode}) =>
     openAdaptive<void>(context, _CameraScanner(onCode: onCode), width: 520, height: 600);
 

@@ -9,8 +9,7 @@ import '../../core/utils/days.dart';
 import '../../core/utils/formatters.dart';
 import '../../state/analytics.dart';
 
-/// Legend chip: a small swatch and a name. Charts never rely on colour
-/// alone, so every two-series chart carries one.
+/// Charts never rely on colour alone, so every two-series chart carries a legend.
 class LegendDot extends StatelessWidget {
   final Color color;
   final String label;
@@ -37,8 +36,6 @@ class LegendDot extends StatelessWidget {
   }
 }
 
-/// A round step (1, 2, 2.5 or 5 times a power of ten) that splits [span]
-/// into about four gridlines.
 double _niceStep(double span) {
   final raw = span <= 0 ? 2.5 : span / 4;
   final mag = math.pow(10, (math.log(raw) / math.ln10).floor()).toDouble();
@@ -48,7 +45,6 @@ double _niceStep(double span) {
   return 10 * mag;
 }
 
-/// Rounds [v] up (or down, when negative) to a whole number of [step]s.
 double _snap(double v, double step) =>
     v >= 0 ? (v / step).ceil() * step : (v / step).floor() * step;
 
@@ -98,8 +94,6 @@ Color _tooltipBg(BuildContext context) =>
         ? const Color(0xFF2C3631)
         : const Color(0xFF212121);
 
-/// Money in beside money out for each month. Paired thin bars, legend
-/// above, value tooltip on hover or touch.
 class InOutBarChart extends StatelessWidget {
   final List<Bucket> buckets;
   final double height;
@@ -214,7 +208,6 @@ class InOutBarChart extends StatelessWidget {
   }
 }
 
-/// Balance at the end of each month: one line, so no legend.
 class BalanceLineChart extends StatelessWidget {
   final List<Bucket> buckets;
   final double height;
@@ -307,8 +300,6 @@ class BalanceLineChart extends StatelessWidget {
   }
 }
 
-/// A single-series horizontal bar, drawn as a plain row so labels stay
-/// readable at any width. Used for "where the money went".
 class RankBar extends StatelessWidget {
   final String label;
   final double value;
@@ -379,14 +370,10 @@ class RankBar extends StatelessWidget {
   }
 }
 
-/// A savings goal's balance over time: saved so far as a step line, the
-/// pace that reaches the target on its day, and the target itself.
 class GoalChart extends StatelessWidget {
-  /// Saved by the end of each day with a line, oldest first.
   final List<(DateTime, double)> balance;
   final DateTime start;
 
-  /// Where the pace line starts from nothing.
   final DateTime paceFrom;
   final double target;
   final DateTime? targetOn;
@@ -512,10 +499,7 @@ class GoalChart extends StatelessWidget {
   }
 }
 
-/// What a bill came to each time it was paid, oldest first, against what
-/// it is expected to be now: how the amount changed over time.
 class BillAmountChart extends StatelessWidget {
-  /// The due day each payment was for, and what was paid.
   final List<(DateTime, double)> paid;
   final double expected;
   final Color color;

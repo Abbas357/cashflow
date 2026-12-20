@@ -13,7 +13,6 @@ import '../entry/calculator_sheet.dart';
 import '../widgets/common.dart';
 import 'bills_widgets.dart';
 
-/// Opens Add bill, or Edit bill with [bill].
 Future<void> openBillForm(BuildContext context, {BillState? bill}) async {
   final bills = context.read<BillsController>();
   if (bill?.bill.newerEvery != null) {
@@ -30,8 +29,6 @@ Future<void> openBillForm(BuildContext context, {BillState? bill}) async {
   );
 }
 
-/// How often, as the form offers it: every few months is monthly with a
-/// number of months.
 enum _Repeat {
   weekly('Weekly'),
   monthly('Monthly'),
@@ -58,12 +55,9 @@ enum _Repeat {
 
   bool get byMonth => this == monthly || this == months;
 
-  /// Falls on a day of the month: by the month or the year.
   bool get byDay => byMonth || this == yearly;
 }
 
-/// Quick starts for a new bill: a name, its category and whether the
-/// amount varies.
 const _starts = [
   ('Electricity', 'electricity', true),
   ('Gas', 'gas', true),
@@ -78,8 +72,6 @@ const _starts = [
 
 const _remindChoices = [0, 1, 2, 3, 5, 7];
 
-/// A bill's name, amount, how often it comes, its due day, the reminder,
-/// a category and a note.
 class BillFormPage extends StatefulWidget {
   final String? billId;
 
@@ -100,8 +92,7 @@ class _BillFormPageState extends State<BillFormPage> {
   late _Repeat _repeat = _old == null ? _Repeat.monthly : _Repeat.of(_old.bill);
   late int _everyN = _old != null && _old.bill.everyN > 1 ? _old.bill.everyN : 3;
   late DateTime _date = _old == null ? dayOf(DateTime.now()) : (_old.nextDue ?? _old.bill.startsOn);
-  // The day of the month, kept apart from the date so a bill due on the
-  // 31st stays so while its next due day is the 30th.
+  // The day of the month, kept apart from the date so a bill due on the 31st stays so while its next due day is the 30th.
   late int _dueDay = _old != null && _Repeat.of(_old.bill).byDay ? _old.bill.dueDay : _date.day;
   late int _remindDays = _old?.bill.remindDays ?? 3;
   late String _category = _old?.bill.category ?? '';
@@ -159,7 +150,6 @@ class _BillFormPageState extends State<BillFormPage> {
     });
   }
 
-  /// The bill as the form stands, for the schedule wording.
   Bill _draft() {
     final now = DateTime.now();
     return Bill(

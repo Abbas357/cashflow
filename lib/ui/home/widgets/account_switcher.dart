@@ -9,8 +9,6 @@ import '../../accounts/sharing_page.dart';
 import '../../accounts/type_icon.dart';
 import '../../widgets/common.dart';
 
-/// The app bar title, as one button: the open account's type over its
-/// name, tap to switch, with a round button to add an account.
 class AccountTitle extends StatelessWidget {
   const AccountTitle({super.key});
 
@@ -28,7 +26,6 @@ class AccountTitle extends StatelessWidget {
       style: t.titleSmall?.copyWith(fontWeight: FontWeight.w700, height: 1.3),
     );
     return Padding(
-      // A long name stops short of the bar's buttons.
       padding: const EdgeInsetsDirectional.only(end: 8),
       child: Material(
         color: scheme.primary.withValues(alpha: 0.10),
@@ -104,7 +101,6 @@ class _AccountSwitcher extends StatefulWidget {
 }
 
 class _AccountSwitcherState extends State<_AccountSwitcher> {
-  /// Sets a row's action buttons closer together while keeping them easy to hit.
   static const _actionDensity = VisualDensity(horizontal: -4, vertical: -2);
 
   String _query = '';

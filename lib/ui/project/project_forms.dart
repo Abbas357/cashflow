@@ -18,7 +18,6 @@ import 'project_widgets.dart';
 
 String _plain(double v) => v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toStringAsFixed(2);
 
-/// Says why nothing can be written, or opens [page].
 Future<T?> _open<T>(BuildContext context, Widget page, {double height = 760}) {
   final p = context.read<ProjectController>();
   if (!p.canEdit) {
@@ -32,19 +31,15 @@ Future<T?> _open<T>(BuildContext context, Widget page, {double height = 760}) {
   return openAdaptive<T>(context, ChangeNotifierProvider.value(value: p, child: page), width: 560, height: height);
 }
 
-/// Opens Add cost, or [cost] to change it; [headingId] is chosen first.
 Future<void> openCostForm(BuildContext context, {ProjectCost? cost, String? headingId}) =>
     _open<void>(context, CostFormPage(cost: cost, headingId: headingId), height: 860);
 
-/// Opens Receive payment, or [receipt] to change it.
 Future<void> openReceiveForm(BuildContext context, {ProjectReceipt? receipt}) =>
     _open<void>(context, ReceiveFormPage(receipt: receipt), height: 640);
 
-/// Opens Change the price, or [change] to change it.
 Future<void> openPriceForm(BuildContext context, {ProjectPriceChange? change}) =>
     _open<void>(context, PriceFormPage(change: change), height: 720);
 
-/// The amount, with a calculator.
 class _AmountField extends StatelessWidget {
   final TextEditingController controller;
   final String label;
@@ -82,7 +77,6 @@ class _AmountField extends StatelessWidget {
   );
 }
 
-/// Today, Yesterday or another day.
 class _DayChips extends StatelessWidget {
   final DateTime day;
   final ValueChanged<DateTime> onChanged;
@@ -125,16 +119,13 @@ class _DayChips extends StatelessWidget {
   }
 }
 
-/// Today's lines keep the time, so the newest is first; an earlier day is
-/// its middle. An edit that keeps the day keeps its time.
+/// Today's lines keep the time, so the newest is first; an earlier day is its middle. An edit that keeps the day keeps its time.
 DateTime _at(DateTime day, DateTime? old) {
   if (old != null && dayOf(old) == day) return old;
   if (day == dayOf(DateTime.now())) return DateTime.now();
   return day.add(const Duration(hours: 12));
 }
 
-/// A form page: its title over the account's name, the fields, and the
-/// save button at the bottom.
 class _FormPage extends StatelessWidget {
   final String title;
   final VoidCallback? onDelete;
@@ -185,7 +176,6 @@ Widget _label(BuildContext context, String text) => Padding(
   child: Text(text, style: Theme.of(context).textTheme.labelLarge),
 );
 
-/// A line under a field that says what the entry does, in [color].
 Widget _effect(BuildContext context, IconData icon, String text, Color color) => Padding(
   padding: const EdgeInsets.only(top: 10),
   child: Row(
@@ -596,7 +586,6 @@ class _PriceFormPageState extends State<PriceFormPage> {
     return v == null || v <= 0 ? 0 : double.parse(v.toStringAsFixed(2));
   }
 
-  /// The agreed price without this change.
   double get _base => _c.book.agreed - (_old?.amount ?? 0);
 
   Future<void> _save() async {

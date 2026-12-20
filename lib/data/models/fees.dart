@@ -1,16 +1,13 @@
 import 'models.dart';
 
-/// A class, batch or membership plan, with the monthly fee its members pay.
 class FeeGroup {
   final String id;
   final String accountId;
   final String name;
 
-  /// From the start; [FeeChange]s of the group change it later on.
   final double fee;
 
-  /// The day of the month fees are due; 31 is the last day of a shorter
-  /// month, and [joiningDay] the day each member joined.
+  /// 31 is the last day of a shorter month, and [joiningDay] the day each member joined.
   final int dueDay;
   final int sortOrder;
   final DateTime createdAt;
@@ -63,18 +60,14 @@ class FeeGroup {
   };
 }
 
-/// One member or student in one group, from the day they joined to the day
-/// they left. They owe the whole of the month they leave in and nothing
-/// after.
+/// They owe the whole of the month they leave in and nothing after.
 class FeeMember {
   final String id;
   final String accountId;
   final String personId;
 
-  /// The group they joined; a [FeeChange] can move them later on.
   final String groupId;
 
-  /// Their own monthly fee from the start; null while they pay the group's.
   final double? fee;
   final DateTime joinedOn;
   final DateTime? leftOn;
@@ -135,20 +128,14 @@ class FeeMember {
   };
 }
 
-/// From [fromMonth] (its first day) on: a group's new fee, for everyone on
-/// it; or, for one member, a fee of their own, the group's fee again, or a
-/// move to another group.
 class FeeChange {
   final String id;
   final String accountId;
 
-  /// Null for a change of the whole group.
   final String? memberId;
 
-  /// The group whose fee changes; for a member, the group they move to.
   final String? groupId;
 
-  /// Null for a member back on their group's fee.
   final double? amount;
   final DateTime fromMonth;
   final DateTime createdAt;
@@ -167,7 +154,6 @@ class FeeChange {
 
   bool get ofGroup => memberId == null;
 
-  /// A member moving to another group.
   bool get move => memberId != null && groupId != null;
 
   factory FeeChange.fromRow(Map<String, Object?> r) => FeeChange(
@@ -193,8 +179,6 @@ class FeeChange {
   };
 }
 
-/// A one-time charge on a member, such as admission, an exam fee or a
-/// uniform, owed from [dueOn] until paid.
 class FeeCharge {
   final String id;
   final String accountId;
@@ -243,9 +227,7 @@ class FeeCharge {
   };
 }
 
-/// Money received from a member. Without [chargeId] it names no month and
-/// pays off the oldest month still owed first; with it, it pays that
-/// charge. The rows of one collection share [receiptId].
+/// Without [chargeId] it names no month and pays off the oldest month still owed first.
 class FeePayment {
   final String id;
   final String accountId;

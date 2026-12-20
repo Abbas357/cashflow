@@ -18,14 +18,10 @@ import '../widgets/note_field.dart';
 import 'attachments.dart';
 import 'calculator_sheet.dart';
 
-/// Adds a new entry, or edits [entry] when given.
 class EntryFormPage extends StatefulWidget {
   final EntryType type;
   final Entry? entry;
 
-  /// Opened from its own address (/cash-in, /cash-out). The form then keeps
-  /// its address in step with Cash In / Cash Out, and keeps a draft so a
-  /// browser refresh brings back what was typed.
   final bool routed;
 
   const EntryFormPage({
@@ -116,8 +112,7 @@ class _EntryFormPageState extends State<EntryFormPage> {
     setState(() => _type = type);
     _saveDraft();
     if (widget.routed) {
-      // Same popup, new address; neglect() replaces it rather than adding
-      // a history step.
+      // Same popup, new address; neglect() replaces it rather than adding a history step.
       final ledger = context.read<LedgerController>();
       Router.neglect(
         context,
@@ -136,8 +131,7 @@ class _EntryFormPageState extends State<EntryFormPage> {
 
   @override
   void dispose() {
-    // Closed on purpose (saved, Back, or the browser's Back button). A
-    // refresh never gets here, so its draft survives.
+    // Closed on purpose (saved, Back, or the browser's Back button). A refresh never gets here, so its draft survives.
     if (widget.routed) _settings.setEntryDraft(null);
     _amount.dispose();
     _note.dispose();
@@ -221,7 +215,6 @@ class _EntryFormPageState extends State<EntryFormPage> {
     }
   }
 
-  /// Saves, then either closes or clears the form for the next entry.
   Future<void> _save({required bool exit}) async {
     final v = _parsed;
     if (v == null || v <= 0) {
@@ -499,8 +492,7 @@ class _EntryFormPageState extends State<EntryFormPage> {
             ],
           ],
         ),
-        // Rides on top of the keyboard while it is open, so Save stays in
-        // reach; a bottom bar alone stays put behind it.
+        // Rides on top of the keyboard while it is open, so Save stays in reach; a bottom bar alone stays put behind it.
         bottomNavigationBar: SafeArea(
           child: Padding(
             padding: EdgeInsets.fromLTRB(16, 8, 16, 12 + MediaQuery.viewInsetsOf(context).bottom),
@@ -515,8 +507,6 @@ class _EntryFormPageState extends State<EntryFormPage> {
                       Expanded(
                         child: OutlinedButton(
                           onPressed: _saving ? null : () => _save(exit: true),
-                          // A soft tint of the entry's colour, so it reads as
-                          // a button beside the solid one.
                           style: OutlinedButton.styleFrom(
                             backgroundColor: button.withValues(alpha: 0.08),
                             foregroundColor: button,
@@ -550,7 +540,6 @@ class _EntryFormPageState extends State<EntryFormPage> {
   }
 }
 
-/// A box drawn like a text field, for the date and time pickers.
 class _FieldBox extends StatelessWidget {
   final Widget child;
 

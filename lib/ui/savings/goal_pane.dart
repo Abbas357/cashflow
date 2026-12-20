@@ -13,7 +13,6 @@ import 'goal_form.dart';
 import 'savings_form.dart';
 import 'savings_widgets.dart';
 
-/// One goal on a page of its own, on a phone.
 class GoalPage extends StatelessWidget {
   final String goalId;
 
@@ -29,8 +28,6 @@ class GoalPage extends StatelessWidget {
   }
 }
 
-/// What to do next, in a sentence: the monthly amount to reach the date,
-/// the pace so far with no date, or how it ended.
 String goalAdvice(GoalProgress g) {
   final by = g.goal.targetOn;
   if (g.goal.finished) return 'Finished on ${Fmt.day(g.goal.finishedAt!)} with ${Fmt.money(g.saved)} saved.';
@@ -55,12 +52,9 @@ String goalAdvice(GoalProgress g) {
   return short >= 0.005 ? '$plan You are ${Fmt.money(short)} behind the pace.' : plan;
 }
 
-/// Everything about one goal: how far it has come, what to save, Add and
-/// Withdraw, its chart, who added what, and every line, newest first.
 class GoalPane extends StatelessWidget {
   final String goalId;
 
-  /// Called after the goal is deleted.
   final VoidCallback? onGone;
 
   const GoalPane({super.key, required this.goalId, this.onGone});
@@ -351,7 +345,6 @@ class _Figure extends StatelessWidget {
   }
 }
 
-/// One person's share of a shared goal.
 class _Saver extends StatelessWidget {
   final String name;
   final double amount;
@@ -406,8 +399,6 @@ class _Saver extends StatelessWidget {
   }
 }
 
-/// One line of a goal's history: added or withdrawn, when, by whom in a
-/// shared goal, and how much.
 class _Line extends StatelessWidget {
   final SavingsEntry entry;
   final String? who;

@@ -8,23 +8,18 @@ import '../state/ledger_controller.dart';
 import '../state/settings_controller.dart';
 import 'notifier.dart';
 
-/// Something due on a day, as any account type hands it to [Reminders].
 class DueItem {
   /// Stays the same while the thing stays due, such as `debt:<entry id>`.
   final String key;
   final DateTime due;
 
-  /// The notification's title, usually the account's name.
   final String title;
 
-  /// What to say [days] before the day (negative: after it).
   final String Function(int days) say;
 
-  /// A nudge, such as a reminder to save, comes once on its day and is
-  /// never overdue.
+  /// A nudge comes once on its day and is never overdue.
   final bool nudge;
 
-  /// Days before the due day of the first reminder; 0 waits for the day.
   final int before;
 
   const DueItem({
@@ -37,20 +32,11 @@ class DueItem {
   });
 }
 
-/// Reads what is due across every account of one type.
 typedef DueSource = Future<List<DueItem>> Function(LedgerRepository repo);
 
-/// One reminder to set: its id, when, title and text.
 typedef PlannedReminder = (int, DateTime, String, String);
 
-/// Reminds me of what is coming due, for every account type that has a
-/// [DueSource].
-///
-/// On Android the reminders are set ahead of time, so they arrive with the
-/// app closed and offline. In a browser nothing can be set ahead, so the
-/// open app says what is due tomorrow, today or overdue, once a day for
-/// each. The whole set is rebuilt whenever the books change, so settling
-/// something or moving its date takes its reminders with it.
+/// The whole set is rebuilt whenever the books change, so settling something takes its reminders with it.
 class Reminders with WidgetsBindingObserver {
   final LedgerController ledger;
   final SettingsController settings;
@@ -64,7 +50,6 @@ class Reminders with WidgetsBindingObserver {
   /// Phones cap how many can wait at once; the soonest are what matter.
   static const most = 48;
 
-  /// Days after the due day on which an overdue reminder repeats.
   static final late = [1, 2, 3, 4, 5, 6, 7, 10, 14, 21, 30, for (var d = 60; d <= 720; d += 30) d];
 
   int _seen = -1;
@@ -126,8 +111,6 @@ class Reminders with WidgetsBindingObserver {
     }
   }
 
-  /// In the browser: what is due within its days before, today or
-  /// overdue, and the nudges of today, once a day for each.
   Future<void> _sayNow(List<DueItem> items, DateTime now) async {
     final today = '${now.year}-${now.month}-${now.day}';
     final said = {for (final s in settings.remindersSaid) if (s.endsWith('|$today')) s};
@@ -142,11 +125,7 @@ class Reminders with WidgetsBindingObserver {
     }
   }
 
-  /// When to remind about something due on [due]: [before] days before
-  /// (the day before unless told), three times on the day, every day for
-  /// the first week overdue, then less often. Each is the moment and the
-  /// days left then (negative: late). A nudge comes once, on the day at
-  /// 10:00.
+  /// The day before unless told, three times on the day, daily for the first week overdue, then less often. A nudge comes once, at 10:00.
   static List<(DateTime, int)> times(DateTime due, {bool nudge = false, int before = 1}) {
     if (nudge) return [(DateTime(due.year, due.month, due.day, 10), 0)];
     DateTime at(int offset, int hour) => DateTime(due.year, due.month, due.day + offset, hour);
@@ -159,7 +138,6 @@ class Reminders with WidgetsBindingObserver {
     ];
   }
 
-  /// The reminders to set after [now], soonest first, at most [most].
   /// Money that is due comes first; nudges take the places left.
   static List<PlannedReminder> plan(List<DueItem> items, DateTime now) {
     int soonest((DateTime, DueItem, int) a, (DateTime, DueItem, int) b) => a.$1.compareTo(b.$1);

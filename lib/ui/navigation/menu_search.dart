@@ -19,8 +19,6 @@ class _Result {
   const _Result(this.icon, this.title, this.kind, this.run);
 }
 
-/// Finds anything in the menu, any account, or a quick action, by typing.
-/// A centred box on desktop and web, full screen on phones.
 Future<void> showMenuSearch(BuildContext context) {
   // Opened from the drawer: close it first so the result lands on the page.
   final scaffold = Scaffold.maybeOf(context);
@@ -108,7 +106,6 @@ class _MenuSearchState extends State<_MenuSearch> {
         r.title.toLowerCase().contains(q) ||
         (keywords[r.title] ?? '').contains(q) ||
         r.kind.toLowerCase() == q;
-    // Titles that start with the query rank first.
     final found = all.where(hit).toList()
       ..sort((a, b) {
         final sa = a.title.toLowerCase().startsWith(q) ? 0 : 1;
@@ -119,8 +116,7 @@ class _MenuSearchState extends State<_MenuSearch> {
   }
 
   void _run(_Result r) {
-    // The search box is a route on the root navigator; capture the page
-    // context beneath it before closing.
+    // The search box is a route on the root navigator; capture the page context beneath it before closing.
     final nav = Navigator.of(context);
     final target = nav.context;
     nav.pop();

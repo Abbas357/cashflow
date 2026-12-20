@@ -7,8 +7,6 @@ import '../entry/entry_details.dart';
 import '../reports/report_data.dart';
 import '../widgets/common.dart';
 
-/// Every add, edit and delete, newest first, with old and new values.
-/// When accounts are shared this is where people see what others changed.
 class ActivityPage extends StatefulWidget {
   const ActivityPage({super.key});
 

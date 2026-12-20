@@ -10,22 +10,18 @@ const payOutIcon = Icons.north_east_rounded;
 const wheelIcon = Icons.casino_outlined;
 const potIcon = Icons.emoji_events_outlined;
 
-/// Collect is money in (green), Pay out money out (red).
 ({Color collect, Color payOut}) committeeColors(BuildContext context) =>
     (collect: context.cash.inButton, payOut: context.cash.outButton);
 
-/// A member's own colour, the same on the wheel, the grid and the list.
 Color memberColor(BuildContext context, CommitteeMember m) =>
     tint(context, categoryColors[m.index % categoryColors.length]);
 
-/// "Monthly", "Weekly", "Every 15 days".
 String everyLabel(Committee c) => switch (c.every) {
   CommitteeEvery.weekly => 'Weekly',
   CommitteeEvery.monthly => 'Monthly',
   CommitteeEvery.days => c.everyDays == 1 ? 'Every day' : 'Every ${c.everyDays} days',
 };
 
-/// "In 3 days", "Today", "2 days late".
 String dayLabel(DateTime day, DateTime today) {
   final d = daysBetween(today, day);
   if (d == 0) return 'Today';
@@ -34,7 +30,6 @@ String dayLabel(DateTime day, DateTime today) {
   return d == -1 ? '1 day ago' : '${-d} days ago';
 }
 
-/// The member's initial on a circle of their colour.
 class MemberAvatar extends StatelessWidget {
   final CommitteeMember member;
   final double radius;
@@ -56,7 +51,6 @@ class MemberAvatar extends StatelessWidget {
   }
 }
 
-/// Green when paid, amber when part paid, red when late, grey otherwise.
 Color payColor(BuildContext context, PayState state, {bool late = false}) {
   final c = context.cash;
   if (state == PayState.paid) return c.inText;
@@ -64,7 +58,6 @@ Color payColor(BuildContext context, PayState state, {bool late = false}) {
   return state == PayState.part ? warnColor(context) : c.muted;
 }
 
-/// "Paid", "Part paid", "Not paid" or "Late", in its colour.
 class PayPill extends StatelessWidget {
   final PayState state;
   final bool late;
@@ -98,7 +91,6 @@ class PayPill extends StatelessWidget {
   }
 }
 
-/// A round's number in a circle: filled when done, ringed when current.
 class RoundBadge extends StatelessWidget {
   final CommitteeRound round;
   final double size;
@@ -134,7 +126,6 @@ class RoundBadge extends StatelessWidget {
   }
 }
 
-/// A thin bar of what came in out of the full pot.
 class PotBar extends StatelessWidget {
   final double collected;
   final double pot;

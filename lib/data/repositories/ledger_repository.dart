@@ -4,19 +4,14 @@ import 'package:uuid/uuid.dart';
 import '../db/app_database.dart';
 import '../models/models.dart';
 
-/// Who is making changes on this device. A random id until the person
-/// signs in to the cloud, when it becomes their Supabase user id.
+/// A random id until the person signs in, when it becomes their Supabase user id.
 class Actor {
   final String id;
   final String name;
   const Actor(this.id, this.name);
 }
 
-/// Every read and write of accounts and entries goes through here.
-///
-/// Each write to an entry also records an [EntryChange] with the values
-/// before and after, inside the same transaction, so history can never
-/// drift from the data.
+/// Each write to an entry records an [EntryChange] in the same transaction, so history never drifts from the data.
 class LedgerRepository {
   final Database db;
   Actor actor;
@@ -29,11 +24,8 @@ class LedgerRepository {
   static int _firstInt(List<Map<String, Object?>> rows) =>
       rows.isEmpty ? 0 : (rows.first.values.first as num? ?? 0).toInt();
 
-  // ---------------------------------------------------------------- accounts
-
   Future<List<Account>> accounts() async {
-    // A type row is read even when marked deleted: the type never changes,
-    // and an account must never fall back to a cash book.
+    // A type row is read even when marked deleted: an account must never fall back to a cash book.
     final rows = await db.rawQuery('''
       SELECT a.*, t.type AS account_type FROM accounts a
       LEFT JOIN account_types t ON t.account_id = a.id
@@ -42,8 +34,7 @@ class LedgerRepository {
     return rows.map(Account.fromRow).toList();
   }
 
-  /// Makes an account of [type], owned by the actor. The type is fixed
-  /// from here on.
+  /// The type is fixed from here on.
   Future<Account> createAccount(
     String name, {
     String description = '',
@@ -102,8 +93,7 @@ class LedgerRepository {
     );
   }
 
-  /// Soft-deletes the account and its entries, so a sync layer can pass the
-  /// deletion on to other devices.
+  /// A soft delete, so sync can pass the deletion on to other devices.
   Future<void> deleteAccount(String id) async {
     final now = isoNow();
     await db.transaction((txn) async {
@@ -138,7 +128,6 @@ class LedgerRepository {
     });
   }
 
-  /// Money in, money out and entry count per account id.
   Future<Map<String, (double, double, int)>> accountTotals() async {
     final rows = await db.rawQuery('''
       SELECT account_id,
@@ -166,8 +155,6 @@ class LedgerRepository {
     return rows.map(AccountMember.fromRow).toList();
   }
 
-  /// Shares an account with someone by phone number. Saved as a pending
-  /// invite; the sync layer delivers it once cloud sync is on.
   Future<void> invite({
     required String accountId,
     required String name,
@@ -199,10 +186,6 @@ class LedgerRepository {
     });
   }
 
-  /// Shares an account with whoever signs in with the Google address
-  /// [email]. Saved as a pending invite; it uploads with everything else
-  /// and the person sees it when they open the app. Inviting an address
-  /// again (after a decline, say) asks again with the new role.
   Future<void> inviteByEmail({
     required String accountId,
     required String email,
@@ -250,8 +233,6 @@ class LedgerRepository {
     });
   }
 
-  /// Entries each person has added to [accountId], and when they last did,
-  /// by user id.
   Future<Map<String, (int, DateTime?)>> entriesBy(String accountId) async {
     final rows = await db.rawQuery(
       '''SELECT created_by, COUNT(*) AS n, MAX(created_at) AS last FROM entries
@@ -290,9 +271,6 @@ class LedgerRepository {
     });
   }
 
-  // ----------------------------------------------------------------- entries
-
-  /// Live entries, oldest first. Pass [accountId] for one account.
   Future<List<Entry>> entries({String? accountId}) async {
     final rows = await db.query(
       'entries',
@@ -348,9 +326,7 @@ class LedgerRepository {
     return entry;
   }
 
-  /// Saves [changed] over the stored entry and records what moved. When
-  /// the entry is half of a transfer, the other half follows its amount
-  /// and date.
+  /// When the entry is half of a transfer, the other half follows its amount and date.
   Future<void> updateEntry(Entry changed) async {
     await db.transaction((txn) async {
       final rows = await txn.query(
@@ -412,7 +388,7 @@ class LedgerRepository {
     }
   }
 
-  /// Soft-deletes an entry and, for a transfer, its other half.
+  /// For a transfer, its other half is deleted too.
   Future<void> deleteEntry(Entry entry, {Transaction? txn}) async {
     Future<void> write(Transaction txn) async {
       final targets = entry.transferId == null
@@ -446,9 +422,6 @@ class LedgerRepository {
     }
   }
 
-  /// The account of each of [entryIds] on this device, and whether the
-  /// line has since been deleted from its cash book: for lines another
-  /// account type wrote in a cash book.
   Future<Map<String, (String, bool)>> entryAccounts(Iterable<String> entryIds) async {
     final ids = entryIds.toSet().toList();
     final out = <String, (String, bool)>{};
@@ -467,7 +440,6 @@ class LedgerRepository {
     return out;
   }
 
-  /// Moves [amount] from one account to another as a linked pair.
   Future<void> transfer({
     required Account from,
     required Account to,
@@ -499,11 +471,8 @@ class LedgerRepository {
     });
   }
 
-  // -------------------------------------------------------- people and debts
-
   static const _liveAccount = 'account_id IN (SELECT id FROM accounts WHERE deleted_at IS NULL)';
 
-  /// People not deleted, by name. Pass [accountId] for one account.
   Future<List<Person>> people({String? accountId}) async {
     final rows = await db.query(
       'people',
@@ -539,7 +508,6 @@ class LedgerRepository {
     await db.update('people', row, where: 'id = ?', whereArgs: [p.id]);
   }
 
-  /// Soft-deletes the person and every line with them.
   Future<void> deletePerson(Person p) async {
     final now = isoNow();
     await db.transaction((txn) async {
@@ -553,7 +521,6 @@ class LedgerRepository {
     });
   }
 
-  /// Debt lines not deleted, oldest first. Pass [accountId] for one account.
   Future<List<DebtEntry>> debtEntries({String? accountId}) async {
     final rows = await db.query(
       'debt_entries',
@@ -601,7 +568,6 @@ class LedgerRepository {
     await db.update('debt_entries', {'deleted_at': now, 'updated_at': now}, where: 'id = ?', whereArgs: [e.id]);
   }
 
-  /// Notes used before with debts in an account, most used first.
   Future<List<String>> debtNoteSuggestions(String accountId) async {
     final rows = await db.rawQuery(
       '''SELECT note, COUNT(*) AS n FROM debt_entries
@@ -611,8 +577,6 @@ class LedgerRepository {
     );
     return rows.map((r) => r['note'] as String).toList();
   }
-
-  // ----------------------------------------------------------------- history
 
   Future<void> _log(
     DatabaseExecutor ex,
@@ -647,7 +611,6 @@ class LedgerRepository {
     return rows.map(EntryChange.fromRow).toList();
   }
 
-  /// Recent activity across one account, or every account.
   Future<List<EntryChange>> activity({String? accountId, int limit = 300}) async {
     final rows = await db.query(
       'entry_changes',
@@ -659,8 +622,6 @@ class LedgerRepository {
     return rows.map(EntryChange.fromRow).toList();
   }
 
-  /// Changes other people made, across every account, newest first: what
-  /// the notification bell lists.
   Future<List<EntryChange>> changesByOthers(String me, {int limit = 200}) async {
     final rows = await db.query(
       'entry_changes',
@@ -672,7 +633,6 @@ class LedgerRepository {
     return rows.map(EntryChange.fromRow).toList();
   }
 
-  /// Notes used before in an account, most used first, for suggestions.
   Future<List<String>> noteSuggestions(String accountId) async {
     final rows = await db.rawQuery(
       '''SELECT note, COUNT(*) AS n FROM entries
@@ -684,10 +644,7 @@ class LedgerRepository {
     return rows.map((r) => r['note'] as String).toList();
   }
 
-  // ------------------------------------------------------- backup / restore
-
-  /// A backup made before a table existed has no rows for it, and still
-  /// restores.
+  /// A backup made before a table existed has no rows for it, and still restores.
   static const _tables = [
     'accounts',
     'account_members',
@@ -707,7 +664,6 @@ class LedgerRepository {
     ...AppDatabase.projectTables,
   ];
 
-  /// Every row of every table, including soft-deleted ones.
   Future<Map<String, List<Map<String, Object?>>>> dump() async {
     final out = <String, List<Map<String, Object?>>>{};
     for (final t in _tables) {
@@ -716,7 +672,6 @@ class LedgerRepository {
     return out;
   }
 
-  /// Replaces all local data with [data], as produced by [dump].
   Future<void> restore(Map<String, List<Map<String, Object?>>> data) async {
     await db.transaction((txn) async {
       for (final t in _tables.reversed) {
@@ -732,8 +687,6 @@ class LedgerRepository {
     });
   }
 
-  /// The accounts this person owns and has shared with someone, who would
-  /// lose them if the account were deleted.
   Future<List<String>> sharedAccountNames() async => [
     for (final r in await db.rawQuery(
       '''SELECT a.name FROM accounts a

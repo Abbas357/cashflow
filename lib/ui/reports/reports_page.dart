@@ -10,7 +10,6 @@ import 'report_data.dart';
 
 enum _Range { thisMonth, lastMonth, thisYear, all, custom }
 
-/// Builds a PDF or CSV across chosen accounts and dates.
 class ReportsPage extends StatefulWidget {
   const ReportsPage({super.key});
 

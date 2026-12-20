@@ -3,8 +3,7 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import '../models/models.dart';
 import 'ledger_repository.dart';
 
-/// Every read and write of Rent and Tenants; nothing here writes to
-/// `entries`. Tenants are rows of `people` in the same account.
+/// Nothing here writes to `entries`.
 class RentRepository {
   final LedgerRepository ledger;
 
@@ -12,7 +11,6 @@ class RentRepository {
 
   Database get db => ledger.db;
 
-  /// The note on rent paid from the advance when a tenant leaves.
   static const _fromAdvance = 'From the advance';
 
   static const _liveAccount = 'account_id IN (SELECT id FROM accounts WHERE deleted_at IS NULL)';
@@ -29,7 +27,6 @@ class RentRepository {
     orderBy: orderBy,
   );
 
-  /// Pass [accountId] for one account; without it, every live account.
   Future<List<RentUnit>> units({String? accountId}) async => [
     for (final r in await _rows('rent_units', accountId, 'sort_order, name COLLATE NOCASE')) RentUnit.fromRow(r),
   ];
@@ -47,7 +44,6 @@ class RentRepository {
     for (final r in await _rows('rent_payments', accountId, 'occurred_at, created_at, id')) RentPayment.fromRow(r),
   ];
 
-  /// Newest first.
   Future<List<RentCost>> costs({String? accountId}) async => [
     for (final r in await _rows('rent_costs', accountId, 'occurred_at DESC, created_at DESC')) RentCost.fromRow(r),
   ];
@@ -77,8 +73,6 @@ class RentRepository {
   Future<void> updateUnit(RentUnit unit) =>
       db.update('rent_units', {...unit.toRow(), 'updated_at': isoNow()}, where: 'id = ?', whereArgs: [unit.id]);
 
-  /// Removes the unit with its costs and every tenancy in it, and the
-  /// tenants no other tenancy names.
   Future<void> deleteUnit(RentUnit unit) => db.transaction((txn) async {
     await txn.update('rent_units', _gone, where: 'id = ?', whereArgs: [unit.id]);
     await txn.update('rent_costs', _gone, where: 'unit_id = ? AND deleted_at IS NULL', whereArgs: [unit.id]);
@@ -91,9 +85,6 @@ class RentRepository {
     }
   });
 
-  /// Puts a tenant in a unit, in one transaction. A new unit is made from
-  /// [newUnit] (name, address) and a new tenant from [newPerson] (name,
-  /// phone); otherwise [unitId] and [personId] name ones already there.
   Future<Tenancy> addTenancy({
     required String accountId,
     String? unitId,
@@ -144,8 +135,7 @@ class RentRepository {
   Future<void> updateTenancy(Tenancy t) =>
       db.update('rent_tenancies', {...t.toRow(), 'updated_at': isoNow()}, where: 'id = ?', whereArgs: [t.id]);
 
-  /// Removes a tenancy entered by mistake, with its payments and rent
-  /// changes, and the tenant when no other tenancy names them.
+  /// Also removes the tenant when no other tenancy names them.
   Future<void> deleteTenancy(Tenancy t) => db.transaction((txn) => _deleteTenancy(txn, t));
 
   Future<void> _deleteTenancy(Transaction txn, Tenancy t) async {
@@ -163,8 +153,7 @@ class RentRepository {
     if (others.isEmpty) await txn.update('people', _gone, where: 'id = ?', whereArgs: [t.personId]);
   }
 
-  /// Closes a tenancy on [endOn] and says what became of the advance. With
-  /// [keptForRent] the advance kept also pays that much of the rent owed.
+  /// With [keptForRent] the advance kept also pays that much of the rent owed.
   Future<void> leave(Tenancy t, {required DateTime endOn, required String advanceBack, double keptForRent = 0}) =>
       db.transaction((txn) async {
         final left = t.copyWith(endOn: DateTime(endOn.year, endOn.month, endOn.day), advanceBack: advanceBack);
@@ -174,8 +163,7 @@ class RentRepository {
         }
       });
 
-  /// Opens a closed tenancy again, as if the tenant never left: the
-  /// advance is held again, so the rent [leave] paid from it is taken back.
+  /// The advance is held again, so the rent [leave] paid from it is taken back.
   Future<void> stay(Tenancy t) => db.transaction((txn) async {
     final back = t.copyWith(stay: true, advanceBack: '');
     await txn.update('rent_tenancies', {...back.toRow(), 'updated_at': isoNow()}, where: 'id = ?', whereArgs: [t.id]);
@@ -187,8 +175,7 @@ class RentRepository {
     );
   });
 
-  /// Rent of [amount] from [fromMonth] on; a change already made from that
-  /// month is replaced.
+  /// A change already made from the same month is replaced.
   Future<RentChange> changeRent(Tenancy t, {required double amount, required DateTime fromMonth}) =>
       db.transaction((txn) async {
         final month = DateTime(fromMonth.year, fromMonth.month);
@@ -256,10 +243,8 @@ class RentRepository {
 
   Future<void> deleteCost(RentCost c) => db.update('rent_costs', _gone, where: 'id = ?', whereArgs: [c.id]);
 
-  /// Notes used before with payments, most used first.
   Future<List<String>> noteSuggestions(String accountId) => _used('rent_payments', 'note', accountId);
 
-  /// What costs were for before, most used first.
   Future<List<String>> costSuggestions(String accountId) => _used('rent_costs', 'what', accountId);
 
   Future<List<String>> _used(String table, String column, String accountId) async => [

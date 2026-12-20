@@ -1,6 +1,5 @@
 import 'models.dart';
 
-/// How often a committee's rounds come.
 enum CommitteeEvery {
   weekly('weekly', 'Weekly'),
   monthly('monthly', 'Monthly'),
@@ -13,7 +12,6 @@ enum CommitteeEvery {
   static CommitteeEvery parse(String? v) => values.where((e) => e.code == v).firstOrNull ?? monthly;
 }
 
-/// How the order of taking the pot is decided.
 enum CommitteeOrder {
   hand('hand', 'By hand', 'Put the members in order yourself'),
   drawAll('draw_all', 'Draw it all now', 'Spin the wheel for every round now, one after another'),
@@ -29,16 +27,14 @@ enum CommitteeOrder {
   static CommitteeOrder parse(String? v) => values.where((e) => e.code == v).firstOrNull ?? hand;
 }
 
-/// A committee (BC), one per account: its id is the account's id.
+/// One per account: its id is the account's id.
 class Committee {
   final String accountId;
   final double amount;
   final CommitteeEvery every;
 
-  /// The days between rounds when [every] is [CommitteeEvery.days].
   final int everyDays;
 
-  /// The collection day of the first round.
   final DateTime startOn;
   final CommitteeOrder orderBy;
   final DateTime createdAt;
@@ -98,16 +94,13 @@ class Committee {
   };
 }
 
-/// One share of a member: pays each round and takes the pot once.
 class CommitteeShare {
   final String id;
   final String accountId;
   final String personId;
 
-  /// The round this share takes the pot in, or null until drawn.
   final int? position;
 
-  /// The order the shares were added in.
   final int sortOrder;
   final DateTime createdAt;
   final DateTime updatedAt;
@@ -143,14 +136,12 @@ class CommitteeShare {
   };
 }
 
-/// One spin of the wheel: the share picked for a round, when and by whom.
 class CommitteeDraw {
   final String id;
   final String accountId;
   final int round;
   final String shareId;
 
-  /// It replaced an earlier result for the same round.
   final bool redraw;
   final DateTime drawnAt;
   final String createdBy;
@@ -194,7 +185,6 @@ class CommitteeDraw {
   };
 }
 
-/// Money collected from a share for a round; a part payment is one of several.
 class CommitteePayment {
   final String id;
   final String accountId;
@@ -243,7 +233,6 @@ class CommitteePayment {
   };
 }
 
-/// The pot of a round handed over to the share that takes it.
 class CommitteePayout {
   final String id;
   final String accountId;

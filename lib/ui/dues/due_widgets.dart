@@ -9,14 +9,11 @@ export '../shop/shop_widgets.dart' show moneyStyle, tint, warnColor;
 
 const collectIcon = Icons.south_west_rounded;
 
-/// Collecting as money in; adding someone in the brand green.
 ({Color collect, Color add}) dueColors(BuildContext context) {
   final dark = Theme.of(context).brightness == Brightness.dark;
   return (collect: context.cash.inButton, add: dark ? const Color(0xFF0E8A50) : AppTheme.brandColor);
 }
 
-/// Red when overdue, amber when part paid, green when paid, grey when not
-/// paid yet or settled.
 Color dueStatusColor(BuildContext context, DueStatus? status) {
   final c = context.cash;
   return switch (status) {
@@ -38,10 +35,8 @@ IconData dueStatusIcon(DueStatus? status) => switch (status) {
   null => Icons.meeting_room_outlined,
 };
 
-/// "5 Jan".
 String dayMonth(DateTime d) => DateFormat('d MMM').format(d);
 
-/// "the 10th", "the last day".
 String dueDayText(int day) {
   if (day >= 31) return 'the last day';
   final tail = (day % 100 >= 11 && day % 100 <= 13)
@@ -55,7 +50,6 @@ String dueDayText(int day) {
   return 'the $day$tail';
 }
 
-/// "Paid", "Overdue by 4 days": a small pill in the status colour.
 class DueStatusPill extends StatelessWidget {
   final DueStatus? status;
   final String label;

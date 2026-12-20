@@ -44,8 +44,6 @@ enum _Range {
   }
 }
 
-/// Every sale, like a pile of receipts: search by product, customer or
-/// number, by day. Desktop shows the chosen receipt beside the list.
 class SalesView extends StatefulWidget {
   final PreferredSizeWidget tabs;
 
@@ -314,7 +312,6 @@ class _SaleList extends StatelessWidget {
   }
 }
 
-/// A sale's receipt: a page on a phone, a dialog on a computer.
 Future<void> openReceipt(BuildContext context, ShopSale sale, {ShopController? shop}) {
   shop ??= shopOf(context);
   return openAdaptive<void>(
@@ -328,7 +325,6 @@ Future<void> openReceipt(BuildContext context, ShopSale sale, {ShopController? s
   );
 }
 
-/// The last sale made today, if any.
 void openLastSale(BuildContext context) {
   final last = shopOf(context).today.firstOrNull;
   if (last == null) {
@@ -338,11 +334,9 @@ void openLastSale(BuildContext context) {
   }
 }
 
-/// One sale as a receipt, with print, PDF, send, return and undo.
 class ReceiptView extends StatefulWidget {
   final String saleId;
 
-  /// Beside the list on a computer: no app bar of its own.
   final bool embedded;
 
   const ReceiptView({super.key, required this.saleId, this.embedded = false});
@@ -636,8 +630,6 @@ class _Receipt extends StatelessWidget {
   }
 }
 
-/// Brings some items of [sale] back: stock returns, and the money comes
-/// off what the customer still owes on it, the rest back in cash.
 Future<void> openReturn(BuildContext context, ShopSale sale) async {
   final shop = shopOf(context);
   final lines = [
@@ -755,7 +747,6 @@ Future<void> openReturn(BuildContext context, ShopSale sale) async {
   );
 }
 
-/// The shop's address, phone and the line at the end of each receipt.
 Future<void> editShopDetails(BuildContext context) async {
   final shop = shopOf(context);
   final settings = context.read<SettingsController>();

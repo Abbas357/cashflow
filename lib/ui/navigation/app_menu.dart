@@ -12,7 +12,6 @@ import 'profile_footer.dart';
 
 export 'profile_footer.dart';
 
-/// The app logo, as shown in the menu, Help and anywhere else the brand appears.
 class BrandMark extends StatelessWidget {
   static const svg = 'assets/brand/logo.svg';
 
@@ -27,8 +26,6 @@ class BrandMark extends StatelessWidget {
       SvgPicture.asset(svg, width: size, height: size, semanticsLabel: 'Cash Flow');
 }
 
-/// One quiet menu row: icon and label, soft hover, filled when current.
-/// In [collapsed] form it is an icon with a tooltip.
 class MenuRow extends StatelessWidget {
   final IconData icon;
   final String label;
@@ -110,8 +107,6 @@ class MenuRow extends StatelessWidget {
   }
 }
 
-/// The logo and name at the top of the menu, which go home (the open
-/// account's ledger). With no [style], just the logo, for the folded rail.
 class HomeLink extends StatelessWidget {
   final TextStyle? style;
   final double size;
@@ -150,8 +145,6 @@ class HomeLink extends StatelessWidget {
   }
 }
 
-/// The sections and rows. [onOpen] runs before navigating (to close a
-/// drawer, for example).
 class MenuList extends StatelessWidget {
   final String location;
   final bool collapsed;
@@ -190,7 +183,6 @@ class MenuList extends StatelessWidget {
             MenuRow(
               icon: item.icon,
               label: item.label,
-              // Invitations waiting for you show on Sharing.
               badge: item.path == Routes.sharing && waiting > 0 ? '$waiting' : null,
               collapsed: collapsed,
               selected: item.isCurrent(location),
@@ -205,8 +197,6 @@ class MenuList extends StatelessWidget {
   }
 }
 
-/// The menu on phones (a drawer) and on Android or iOS tablets (fixed at
-/// the side). Desktop and web use [AppSidebar] instead.
 class AppMenu extends StatelessWidget {
   final bool permanent;
 

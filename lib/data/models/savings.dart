@@ -1,6 +1,5 @@
 import 'models.dart';
 
-/// What a line in a Savings Goal records.
 enum SavingsKind {
   add('Add', 'Added'),
   withdraw('Withdraw', 'Withdrew');
@@ -12,7 +11,6 @@ enum SavingsKind {
   static SavingsKind parse(String v) => v == 'withdraw' ? withdraw : add;
 }
 
-/// How often a goal reminds me to put money aside.
 enum RemindEvery {
   none(''),
   weekly('weekly'),
@@ -25,27 +23,21 @@ enum RemindEvery {
   static RemindEvery parse(String? v) => values.where((r) => r.code == v).firstOrNull ?? none;
 }
 
-/// Something saved towards, such as a phone, Hajj or an emergency fund.
 class SavingsGoal {
   final String id;
   final String accountId;
   final String name;
   final double target;
 
-  /// The day it should be reached by, if any.
   final DateTime? targetOn;
 
-  /// A word naming its picture, such as `phone` or `hajj`.
   final String icon;
   final int color;
   final RemindEvery remind;
 
-  /// The weekday (1 Monday to 7 Sunday) or the day of the month the
-  /// reminder falls on.
   final int remindDay;
   final int sortOrder;
 
-  /// Set once marked finished; a finished goal stays readable.
   final DateTime? finishedAt;
   final DateTime createdAt;
   final DateTime updatedAt;
@@ -129,7 +121,6 @@ class SavingsGoal {
   };
 }
 
-/// Money put towards a goal, or taken back out of it.
 class SavingsEntry {
   final String id;
   final String accountId;
@@ -139,7 +130,6 @@ class SavingsEntry {
   final String note;
   final DateTime occurredAt;
 
-  /// Who recorded it: a user id, shown as a name in a shared goal.
   final String createdBy;
   final DateTime createdAt;
   final DateTime updatedAt;
@@ -159,7 +149,6 @@ class SavingsEntry {
 
   bool get isAdd => kind == SavingsKind.add;
 
-  /// Added counts up, withdrawn counts down.
   double get signed => isAdd ? amount : -amount;
 
   SavingsEntry copyWith({double? amount, String? note, DateTime? occurredAt}) => SavingsEntry(

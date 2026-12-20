@@ -11,14 +11,11 @@ import 'shop.dart';
 
 export 'shop.dart';
 
-/// What a scan did.
 class ScanOutcome {
   final String code;
 
-  /// Null when no product has this code.
   final ShopProduct? product;
 
-  /// Set when instant sale recorded the scan as a sale of its own.
   final ShopSale? sale;
 
   const ScanOutcome(this.code, {this.product, this.sale});
@@ -26,9 +23,6 @@ class ScanOutcome {
   bool get unknown => product == null;
 }
 
-/// The open Shop: its catalogue, stock, credit, today's numbers and the
-/// ticket being rung up. Screens listen to this; it reloads whenever the
-/// ledger changes, so rows from other devices show up too.
 class ShopController extends ChangeNotifier {
   final LedgerController ledger;
   final ShopRepository repo;
@@ -63,7 +57,6 @@ class ShopController extends ChangeNotifier {
   String get _heldKey => 'shop_held_$accountId';
   String get _instantKey => 'shop_instant_$accountId';
 
-  /// Sales, stock and credit can be written: an owner or editor.
   bool get canEdit => ledger.current?.id == accountId && (ledger.current?.canEdit ?? false);
 
   @override
@@ -135,8 +128,6 @@ class ShopController extends ChangeNotifier {
     return c.isEmpty ? null : products.where((p) => p.barcode == c).firstOrNull;
   }
 
-  /// Products matching [query] by name or barcode, in [categoryId] when
-  /// given. Names starting with the query come first.
   List<ShopProduct> search(String query, {String? categoryId}) {
     final q = query.trim().toLowerCase();
     final list = [
@@ -152,7 +143,6 @@ class ShopController extends ChangeNotifier {
     return list;
   }
 
-  /// Low and out of stock, the emptiest first: what to reorder.
   List<ShopProduct> get reorder {
     final list = [
       for (final p in products)
@@ -162,7 +152,6 @@ class ShopController extends ChangeNotifier {
     return list;
   }
 
-  /// Stock that expires within [days] (or has expired), soonest first.
   List<({String productId, DateTime expiry, double quantity})> expiring({int days = 30}) {
     final limit = dayAfter(DateTime.now(), days);
     return [
@@ -171,7 +160,6 @@ class ShopController extends ChangeNotifier {
     ];
   }
 
-  /// What the stock on hand cost, and what it would sell for.
   ({double cost, double value}) get stockValue {
     var cost = 0.0, value = 0.0;
     for (final p in products) {
@@ -198,7 +186,6 @@ class ShopController extends ChangeNotifier {
 
   Future<void> deleteProduct(ShopProduct p) => _write(() => repo.deleteProduct(p));
 
-  /// Sets the stock of [p] to [counted].
   Future<void> correctStock(ShopProduct p, double counted, String reason) =>
       _write(() => repo.correct(p, change: counted - stockOf(p.id), reason: reason));
 
@@ -240,7 +227,6 @@ class ShopController extends ChangeNotifier {
 
   void _saveHeld() => unawaited(_prefs?.setStringList(_heldKey, [for (final t in held) t.encode()]));
 
-  /// Puts the ticket aside to serve someone else.
   void hold() {
     if (ticket.isEmpty) return;
     held = [...held, ticket.held(DateTime.now())];
@@ -248,7 +234,7 @@ class ShopController extends ChangeNotifier {
     _setTicket(Ticket.empty);
   }
 
-  /// Brings back a held ticket; one in progress is held in its place.
+  /// One in progress is held in its place.
   void resume(Ticket t) {
     held = [
       for (final h in held)
@@ -282,9 +268,6 @@ class ShopController extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// A barcode from the camera or a scanner. A known code goes onto the
-  /// ticket, or with instant sale on is sold at once; an unknown one is
-  /// reported, so the screen can offer to create the product.
   Future<ScanOutcome> scan(String code) async {
     final p = byBarcode(code);
     if (p == null) return ScanOutcome(code.trim());
@@ -299,8 +282,7 @@ class ShopController extends ChangeNotifier {
     return ScanOutcome(code, product: p);
   }
 
-  /// Records the ticket as a sale. [paid] defaults to the whole total; any
-  /// less is owed by the ticket's customer.
+  /// [paid] defaults to the whole total; any less is owed by the ticket's customer.
   Future<ShopSale> charge({
     PayMethod method = PayMethod.cash,
     double? paid,
@@ -342,13 +324,11 @@ class ShopController extends ChangeNotifier {
   /// Old sales keep the person's id, shown with no name.
   Future<void> deletePerson(Person p) => _write(() => ledger.repo.deletePerson(p));
 
-  /// Payments made with [personId], newest first.
   List<ShopPayment> paymentsOf(String personId) => [
     for (final p in _credit?.payments ?? const <ShopPayment>[])
       if (p.personId == personId) p,
   ].reversed.toList();
 
-  /// Stock bought from [personId], newest first.
   List<ShopPurchase> purchasesFrom(String personId) => [
     for (final p in _credit?.purchases ?? const <ShopPurchase>[])
       if (p.supplierId == personId) p,

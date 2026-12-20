@@ -9,8 +9,7 @@ const receiveIcon = Icons.south_west_rounded;
 const costIcon = Icons.north_east_rounded;
 const priceIcon = Icons.handshake_outlined;
 
-/// Runs [write], and says so when the project was finished in the
-/// meantime (on another device, say) rather than failing.
+/// Says so when the project was finished in the meantime (on another device, say) rather than failing.
 Future<void> guardFinished(BuildContext context, Future<void> Function() write) async {
   final messenger = ScaffoldMessenger.of(context);
   try {
@@ -22,12 +21,9 @@ Future<void> guardFinished(BuildContext context, Future<void> Function() write) 
   }
 }
 
-/// Receive payment is money in (green), Add cost money out (red).
 ({Color receive, Color cost}) projectColors(BuildContext context) =>
     (receive: context.cash.inButton, cost: context.cash.outButton);
 
-/// A heading's spending against its plan. Past the plan the bar is drawn
-/// to what was spent, with the plan marked and the part beyond it in red.
 class BudgetBar extends StatelessWidget {
   final HeadingState heading;
   final bool selected;
@@ -130,8 +126,6 @@ class BudgetBar extends StatelessWidget {
   }
 }
 
-/// One line of the history: a cost under its heading, a payment from the
-/// client, or the agreed price changing.
 class ProjectLineTile extends StatelessWidget {
   final ProjectLine line;
   final VoidCallback? onTap;
@@ -211,7 +205,6 @@ class ProjectLineTile extends StatelessWidget {
   }
 }
 
-/// "Started 1 Mar 2027  ·  Ends in 12 days", or when it finished.
 String projectDates(ProjectBook b, DateTime now) {
   final p = b.project;
   if (p == null) return '';

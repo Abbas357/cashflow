@@ -19,9 +19,6 @@ import 'sales_view.dart';
 import 'scanner.dart';
 import 'shop_widgets.dart';
 
-/// The point of sale. Desktop: categories on the left, products in the
-/// middle, the ticket on the right and today's numbers on top. Phone: the
-/// products, with the ticket in a bar at the bottom.
 class SellView extends StatefulWidget {
   final PreferredSizeWidget tabs;
   final VoidCallback onLowStock;
@@ -49,7 +46,6 @@ class _SellViewState extends State<SellView> {
   static bool get _typing =>
       FocusManager.instance.primaryFocus?.context?.findAncestorStateOfType<EditableTextState>() != null;
 
-  /// A code from the camera, a scanner or the search box.
   Future<String?> _scanned(String code) async {
     final shop = shopOf(context);
     if (!shop.canEdit) {
@@ -138,8 +134,7 @@ class _SellViewState extends State<SellView> {
     shop.setQuantity(last.key, last.quantity + by);
   }
 
-  /// Keys of the sell screen. Those that type a character are left to a
-  /// focused text field.
+  /// Keys that type a character are left to a focused text field.
   KeyEventResult _onKey(FocusNode node, KeyEvent e) {
     if (e is KeyUpEvent) return KeyEventResult.ignored;
     final k = e.logicalKey;
@@ -338,7 +333,6 @@ class _SearchRow extends StatelessWidget {
   }
 }
 
-/// All products and each category, with how many products are in it.
 class _CategoryRail extends StatelessWidget {
   final String? selected;
   final ValueChanged<String?> onSelect;
@@ -706,7 +700,6 @@ class _ProductTile extends StatelessWidget {
   }
 }
 
-/// Keys for the desktop, under the products.
 class _KeyHints extends StatelessWidget {
   const _KeyHints();
 
@@ -758,7 +751,6 @@ class _KeyHints extends StatelessWidget {
   }
 }
 
-/// Today's numbers, along the top of the desktop sell screen.
 class TodayStrip extends StatelessWidget {
   final VoidCallback onLowStock;
 
@@ -872,7 +864,6 @@ class _StripTile extends StatelessWidget {
   }
 }
 
-/// The ticket: its lines, customer, discount, total and Charge.
 class TicketPanel extends StatelessWidget {
   final VoidCallback onCharge;
 
@@ -1188,7 +1179,6 @@ class _TicketLineRow extends StatelessWidget {
   }
 }
 
-/// The big bright button with the total on it.
 class ChargeButton extends StatelessWidget {
   final double total;
   final bool enabled;
@@ -1196,7 +1186,6 @@ class ChargeButton extends StatelessWidget {
   final double height;
   final String label;
 
-  /// Off where the total is shown beside the button.
   final bool showTotal;
 
   const ChargeButton({
@@ -1242,7 +1231,6 @@ class ChargeButton extends StatelessWidget {
   }
 }
 
-/// The phone's ticket: items and total, tap to open, and Charge.
 class _TicketBar extends StatelessWidget {
   final VoidCallback onCharge;
 
@@ -1389,7 +1377,6 @@ class _SellMenu extends StatelessWidget {
   );
 }
 
-/// Asks for an amount of money. Null when cancelled.
 Future<double?> askAmount(BuildContext context, {required String title, String label = 'Amount', double? initial}) {
   final ctrl = TextEditingController(text: initial == null ? '' : qtyText(initial));
   return showDialog<double>(
@@ -1415,8 +1402,6 @@ Future<double?> askAmount(BuildContext context, {required String title, String l
   );
 }
 
-/// How much of a product sold by weight or volume: typed as a quantity, or
-/// as the money's worth ("Rs 200 of sugar").
 Future<double?> askLooseQuantity(BuildContext context, ShopProduct p, bool wholesale, {double? initial}) {
   final price = p.priceFor(wholesale: wholesale);
   final qty = TextEditingController(text: initial == null ? '' : qtyText(initial));
@@ -1476,7 +1461,6 @@ Future<double?> askLooseQuantity(BuildContext context, ShopProduct p, bool whole
   );
 }
 
-/// Changes a line's quantity and price, or takes it off.
 Future<void> editTicketLine(BuildContext context, TicketLine line) async {
   final shop = shopOf(context);
   final qty = TextEditingController(text: qtyText(line.quantity));
@@ -1530,7 +1514,6 @@ Future<void> editTicketLine(BuildContext context, TicketLine line) async {
   );
 }
 
-/// A discount on the whole ticket, as an amount or a percentage.
 Future<void> askDiscount(BuildContext context) async {
   final shop = shopOf(context);
   final t = shop.ticket;
@@ -1597,7 +1580,6 @@ Future<void> askDiscount(BuildContext context) async {
   );
 }
 
-/// Tickets put on hold, to pick one up again.
 Future<void> showHeldTickets(BuildContext context) {
   final shop = shopOf(context);
   return showModalBottomSheet<void>(

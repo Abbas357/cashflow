@@ -14,7 +14,6 @@ export 'debts.dart' show dueIn;
 /// The most due days looked at for one bill: a weekly bill for 40 years.
 const _most = 2100;
 
-/// Money worked out by division, to the cent.
 double _cents(double v) => (v * 100).round() / 100;
 
 DateTime _inMonth(int year, int month, int day) {
@@ -23,9 +22,7 @@ DateTime _inMonth(int year, int month, int day) {
   return DateTime(first.year, first.month, math.min(day, last));
 }
 
-/// The [k]th due day of [bill]'s schedule; 0 is its start. Counted from
-/// the start each time, never from the day before, so a bill due on the
-/// 31st is back on the 31st after a shorter month.
+/// Counted from the start each time, never from the day before, so the 31st is back on the 31st after a shorter month.
 DateTime dueAt(Bill bill, int k) {
   final s = dayOf(bill.startsOn);
   if (k == 0) return s;
@@ -37,8 +34,7 @@ DateTime dueAt(Bill bill, int k) {
   };
 }
 
-/// How many times a year [bill] comes due. A bill that comes once is no
-/// repeating cost.
+/// A bill that comes once is no repeating cost.
 double timesAYear(Bill bill) => switch (bill.every) {
   BillEvery.weekly => 52,
   BillEvery.monthly => 12 / bill.everyN,
@@ -48,21 +44,16 @@ double timesAYear(Bill bill) => switch (bill.every) {
 
 enum BillStatus { overdue, dueToday, due, paid, paused, ended }
 
-/// How a due day shows in the month view.
 enum DayMark { paid, skipped, overdue, due }
 
-/// One bill with its payments, and everything worked out from them.
 class BillState {
   final Bill bill;
 
-  /// Payments and skips by the due day they settle, oldest first.
   final List<BillPayment> payments;
 
-  /// The start of today, when this was worked out.
   final DateTime today;
 
-  /// The first due day neither paid nor skipped; null once a bill that
-  /// comes once is settled.
+  /// The first due day neither paid nor skipped; null once a bill that comes once is settled.
   final DateTime? nextDue;
   final int _next;
   final Set<String> _settled;
@@ -86,22 +77,18 @@ class BillState {
 
   bool isSettled(DateTime day) => _settled.contains(dayCode(day));
 
-  /// Can be marked paid or skipped now.
   bool get payable => bill.active && nextDue != null;
 
-  /// Days from today to [nextDue]: 0 on the day, negative when late.
   int? get daysLeft => nextDue == null ? null : daysBetween(today, nextDue!);
 
   Iterable<BillPayment> get paid => payments.where((p) => !p.skipped);
 
   BillPayment? get lastPaid => paid.lastOrNull;
 
-  /// The last due day paid or skipped, of any schedule the bill had.
   DateTime? get lastSettled =>
       payments.isEmpty ? null : payments.map((p) => p.period).reduce((a, b) => a.isAfter(b) ? a : b);
 
-  /// What the next payment should be: the amount, or for a bill that
-  /// varies the average of its last three payments.
+  /// For a bill that varies, the average of its last three payments.
   double get expected {
     if (!bill.varies) return bill.amount;
     final last = paid.toList().reversed.take(3).toList();
@@ -109,15 +96,12 @@ class BillState {
     return _cents(last.fold(0.0, (s, p) => s + p.amount) / last.length);
   }
 
-  /// What it costs a year and a month, counted by how often it repeats.
   /// Nothing while paused or ended.
   double get perYear => bill.active ? expected * timesAYear(bill) : 0;
   double get perMonth => _cents(perYear / 12);
 
-  /// Paid in all, over its whole history.
   double get paidTotal => paid.fold(0, (s, p) => s + p.amount);
 
-  /// Due days not paid or skipped, from [nextDue] up to [until].
   List<DateTime> unpaid({required DateTime until}) {
     if (!payable) return const [];
     final out = <DateTime>[];
@@ -130,12 +114,10 @@ class BillState {
     return out;
   }
 
-  /// Due days already passed and still unpaid.
   List<DateTime> get overdueDays => unpaid(until: dayAfter(today, -1));
 
   double get overdueAmount => overdueDays.length * expected;
 
-  /// The due day before [nextDue] was paid, not skipped.
   bool get _paidUp {
     if (_next == 0) return false;
     final before = dayCode(dueAt(bill, _next - 1));
@@ -156,7 +138,6 @@ class BillState {
     return BillStatus.due;
   }
 
-  /// "Overdue by 3 days", "Due today", "Due in 5 days", "Paid".
   String get statusLabel => switch (status) {
     BillStatus.overdue || BillStatus.dueToday || BillStatus.due => dueIn(daysLeft!),
     BillStatus.paid => 'Paid',
@@ -164,9 +145,6 @@ class BillState {
     BillStatus.ended => 'Ended',
   };
 
-  /// Every due day from [from] to [to] with how it stands and the amount:
-  /// paid or skipped from the history, and the unpaid ones still to come
-  /// or late, at what is expected.
   List<(DateTime, DayMark, double)> marks(DateTime from, DateTime to) {
     final out = <(DateTime, DayMark, double)>[
       for (final p in payments)
@@ -179,15 +157,10 @@ class BillState {
     return out;
   }
 
-  /// Paid between [from] and before [to], by the day of paying.
   double paidIn(DateTime from, DateTime to) =>
       paid.where((p) => !p.occurredAt.isBefore(from) && p.occurredAt.isBefore(to)).fold(0, (s, p) => s + p.amount);
 
-  /// The bill running again from today, after a pause or once ended, and
-  /// the due days to record as skipped: the ones while it was stopped are
-  /// not owed. Due days left unpaid before it stopped stay owed, so then
-  /// the schedule keeps its start and the stopped ones are skipped;
-  /// otherwise it simply starts again from the first due day from today.
+  /// Due days while it was stopped are not owed; those left unpaid before it stopped stay owed.
   (Bill, List<DateTime>) restarted() {
     final b = bill.copyWith(resume: true, reopen: true);
     if (bill.every == BillEvery.once) return (b, const []);
@@ -204,9 +177,7 @@ class BillState {
     return (b, skip);
   }
 
-  /// [bill] with a new rule from [from] on, keeping every payment as it
-  /// was. With nothing changed the schedule stays as it is. The day of
-  /// the month counts only for bills by the month or year.
+  /// Every payment stays as it was. The day of the month counts only for bills by the month or year.
   Bill rescheduled({required BillEvery every, required int everyN, required DateTime from, required int dueDay}) {
     final n = every == BillEvery.monthly ? everyN : 1;
     final byDay = every == BillEvery.monthly || every == BillEvery.yearly;
@@ -220,10 +191,7 @@ class BillState {
   }
 }
 
-/// A whole Bills and Subscriptions account: its bills and the totals.
 class BillsBook {
-  /// Bills that come due, soonest first, then the ones settled, paused
-  /// and ended.
   final List<BillState> bills;
   final DateTime today;
 
@@ -241,20 +209,16 @@ class BillsBook {
   DateTime get _monthStart => DateTime(today.year, today.month);
   DateTime get _monthEnd => DateTime(today.year, today.month + 1, 0);
 
-  /// Owed on due days already passed.
   double get overdue => bills.fold(0, (s, b) => s + b.overdueAmount);
 
-  /// Still to pay from today to the end of the month.
   double get dueThisMonth =>
       bills.fold(0, (s, b) => s + b.unpaid(until: _monthEnd).where((d) => !d.isBefore(today)).length * b.expected);
 
-  /// Paid since the start of the month, by the day of paying.
   double get paidThisMonth => bills.fold(0, (s, b) => s + b.paidIn(_monthStart, DateTime(today.year, today.month + 1)));
 
   double get perYear => bills.fold(0, (s, b) => s + b.perYear);
   double get perMonth => _cents(perYear / 12);
 
-  /// What bills cost a month, by category, the largest first.
   List<(String, double)> get perMonthByCategory {
     final out = <String, double>{};
     for (final b in bills) {
@@ -263,7 +227,6 @@ class BillsBook {
     return [for (final e in out.entries) (e.key, e.value)]..sort((a, b) => b.$2.compareTo(a.$2));
   }
 
-  /// Every due day of every bill from [from] to [to].
   List<(BillState, DateTime, DayMark, double)> marks(DateTime from, DateTime to) => [
     for (final b in bills)
       for (final (day, mark, amount) in b.marks(from, to)) (b, day, mark, amount),
@@ -288,22 +251,17 @@ class BillsBook {
   }
 }
 
-/// "Rs 2,500", "about Rs 4,300", or nothing for a bill that varies and has
-/// no amount yet.
 String billAmountText(BillState s) {
   final v = s.expected;
   if (!s.bill.varies) return Fmt.money(v);
   return v < 0.005 ? '' : 'about ${Fmt.money(v)}';
 }
 
-/// "Due in 3 days: Internet, Rs 2,500".
 String billReminderText(BillState s, int days) {
   final amount = billAmountText(s);
   return '${dueIn(days)}: ${s.bill.name}${amount.isEmpty ? '' : ', $amount'}';
 }
 
-/// The next unpaid due day of every bill running, in the Bills and
-/// Subscriptions accounts this person can write to: their [DueSource].
 Future<List<DueItem>> billsDue(LedgerRepository repo) async {
   final accounts = {
     for (final a in await repo.accounts())

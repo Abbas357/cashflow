@@ -1,25 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-/// Gets a new deploy of the web app ready to load fast and to replace the
-/// last one: `dart tool/web_cache_bust.dart <build id>`, after
-/// `flutter build web`.
-///
-/// **A new deploy loads on a plain refresh.** GitHub Pages lets browsers
-/// keep every file for 10 minutes, and a plain refresh only re-checks the
-/// page itself. So the page asks for its scripts by version
-/// (`flutter_bootstrap.js?v=<id>`, `main.dart.js?v=<id>`) and the engine's
-/// files live in a folder named after the engine (`canvaskit-<rev>/`): a
-/// new build means new addresses, which no browser has cached.
-/// `build_id.txt` lets the running app notice a newer deploy.
-///
-/// **The first visit downloads everything at once.** Left alone, the page
-/// loads the bootstrap script, which loads the app and the engine, which
-/// load the fonts, and each waits for the one before. The page now names
-/// them all up front (`<link rel="preload">`).
-///
-/// **Later visits open from disk.** `sw.js` is stamped with this build and
-/// the page registers it (see web/sw.js).
+/// After `flutter build web`: `dart tool/web_cache_bust.dart <build id>` versions the scripts, names the engine folder, adds preloads and stamps sw.js.
 void main(List<String> args) {
   final id = args.isNotEmpty ? args.first : DateTime.now().millisecondsSinceEpoch.toRadixString(36);
   const dir = 'build/web';
@@ -76,7 +58,6 @@ void main(List<String> args) {
   stdout.writeln('Web build $id: scripts versioned, engine files in $canvasKit/, preloads and sw.js ready');
 }
 
-/// The addresses of the fonts the engine fetches before the first frame.
 List<String> fonts(String dir) {
   final manifest = jsonDecode(File('$dir/assets/FontManifest.json').readAsStringSync()) as List;
   return [
@@ -86,8 +67,6 @@ List<String> fonts(String dir) {
   ];
 }
 
-/// What goes in the page's `<head>`: the downloads to start straight away,
-/// and the script that registers the service worker.
 String fastStart(String id, String engineDir, List<String> fonts) {
   final preloads = [
     '<link rel="preload" href="main.dart.js?v=$id" as="script">',

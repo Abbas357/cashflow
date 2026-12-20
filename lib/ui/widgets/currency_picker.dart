@@ -3,8 +3,6 @@ import 'package:flutter/material.dart';
 import '../../core/utils/currencies.dart';
 import '../../state/settings_controller.dart';
 
-/// Every currency in a dropdown that filters as you type. Focusing it
-/// selects the current name, so typing replaces it and searches.
 class CurrencyPicker extends StatefulWidget {
   final SettingsController settings;
   final TextEditingController? controller;
@@ -21,7 +19,6 @@ class CurrencyPicker extends StatefulWidget {
     this.onPicked,
   });
 
-  /// The text the field shows once [c] is picked.
   static String labelOf(Currency c) => '${c.name} (${c.code})';
 
   @override

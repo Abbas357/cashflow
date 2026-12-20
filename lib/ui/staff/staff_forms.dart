@@ -17,7 +17,6 @@ List<Widget> _actions(BuildContext context, String label, VoidCallback? onSave) 
   FilledButton(style: FilledButton.styleFrom(minimumSize: const Size(88, 44)), onPressed: onSave, child: Text(label)),
 ];
 
-/// A big amount box in the colour of money going out.
 Widget _amountBox(
   BuildContext context,
   TextEditingController controller, {
@@ -52,7 +51,6 @@ Widget _amountBox(
   );
 }
 
-/// Who the form is for, and Change to pick another.
 class _Who extends StatelessWidget {
   final StaffState staff;
   final DateTime month;
@@ -115,8 +113,6 @@ class _Who extends StatelessWidget {
   }
 }
 
-/// Choose an employee: those still to be paid first, searched by name,
-/// role or phone.
 Future<String?> _pickStaff(BuildContext context, DateTime month, {String? selected, bool working = false}) {
   final staff = context.read<StaffController>();
   return showDialog<String>(
@@ -132,7 +128,6 @@ class _StaffPicker extends StatefulWidget {
   final DateTime month;
   final String? selected;
 
-  /// Only those still working.
   final bool working;
 
   const _StaffPicker({required this.month, this.selected, this.working = false});
@@ -227,8 +222,6 @@ class _StaffPickerState extends State<_StaffPicker> {
   }
 }
 
-/// Opens Pay salary for [month]: [memberId], or whoever is first still to
-/// be paid. Then shows the salary slip, to print or send on the spot.
 Future<void> openPaySalary(BuildContext context, {String? memberId, required DateTime month}) async {
   final staff = context.read<StaffController>();
   final done = await openAdaptive<StaffPay>(
@@ -403,7 +396,6 @@ class _PaySalaryPageState extends State<PaySalaryPage> with CashOutMemory {
   }
 }
 
-/// The month's pay line by line, to the net payable and what was paid.
 class _Lines extends StatelessWidget {
   final StaffMonth month;
 
@@ -433,7 +425,6 @@ class _Lines extends StatelessWidget {
   }
 }
 
-/// What paying [paying] leaves: paid in full, or what carries on.
 class _After extends StatelessWidget {
   final StaffMonth month;
   final double paying;
@@ -458,8 +449,6 @@ class _After extends StatelessWidget {
   }
 }
 
-/// Pays everyone still to be paid for [month] in one go: the full amount
-/// each, with any unticked.
 Future<void> openPayAll(BuildContext context, DateTime month) async {
   final staff = context.read<StaffController>();
   final n = await openAdaptive<int>(
@@ -591,8 +580,6 @@ class _PayAllPageState extends State<PayAllPage> with CashOutMemory {
   }
 }
 
-/// Opens Give advance: money given now and taken off pay, at once or a
-/// fixed amount each month.
 Future<void> openAdvance(BuildContext context, {String? memberId, required DateTime month}) {
   final staff = context.read<StaffController>();
   return openAdaptive<void>(
@@ -658,7 +645,6 @@ class _AdvancePageState extends State<AdvancePage> with CashOutMemory {
     if (id != null && mounted) setState(() => _choose(id));
   }
 
-  /// How the advance comes off pay, month by month.
   List<(DateTime, int)> _parts(StaffState s, double amount, double? each) {
     final now = DateTime.now();
     final a = StaffAdjustment(
@@ -824,8 +810,6 @@ class _AdvancePageState extends State<AdvancePage> with CashOutMemory {
   }
 }
 
-/// "Taken off the pay of March 2027." or "Rs 4,000 a month from April to
-/// June 2027, 3 months." with a smaller last part.
 String _spreadText(List<(DateTime, int)> parts) {
   if (parts.length == 1) return 'Taken off the pay of ${Fmt.month(parts.single.$1)}.';
   final first = parts.first, last = parts.last;
@@ -834,8 +818,6 @@ String _spreadText(List<(DateTime, int)> parts) {
       '${parts.length} months${odd ? ', the last ${Fmt.money(last.$2 / 100)}' : ''}.';
 }
 
-/// A bonus, deduction, days absent, or days worked for a daily wage, in
-/// one month's pay.
 Future<void> openAdjust(BuildContext context, StaffState staff, StaffKind kind, DateTime month) {
   final controller = context.read<StaffController>();
   return showDialog<void>(
@@ -984,8 +966,6 @@ class _AdjustDialogState extends State<_AdjustDialog> {
   }
 }
 
-/// A new salary or daily rate from a chosen month; earlier months keep the
-/// old one.
 Future<void> openRaise(BuildContext context, StaffState staff) {
   final controller = context.read<StaffController>();
   return showDialog<void>(
@@ -1088,7 +1068,6 @@ class _RaiseDialogState extends State<_RaiseDialog> {
   }
 }
 
-/// The employee's last day, and what is owed either way once they leave.
 Future<void> openStaffLeave(BuildContext context, StaffState staff) {
   final controller = context.read<StaffController>();
   return showDialog<void>(context: context, builder: (_) => _LeaveDialog(controller: controller, staff: staff));
@@ -1107,7 +1086,6 @@ class _LeaveDialog extends StatefulWidget {
 class _LeaveDialogState extends State<_LeaveDialog> {
   late DateTime _end = widget.staff.today.isBefore(widget.staff.member.joinedOn) ? widget.staff.member.joinedOn : widget.staff.today;
 
-  /// What is owed once they leave on [_end]: below zero, what they owe.
   double get _owed {
     final s = widget.staff;
     final after = StaffState.of(
@@ -1176,8 +1154,6 @@ class _LeaveDialogState extends State<_LeaveDialog> {
   }
 }
 
-/// The day salaries are paid: the last day of the month, or a day early
-/// in the next month.
 Future<void> openPayDay(BuildContext context) {
   final controller = context.read<StaffController>();
   return showDialog<void>(context: context, builder: (_) => _PayDayDialog(controller: controller));

@@ -4,50 +4,37 @@ import 'package:pdf/widgets.dart' as pw;
 
 import '../core/utils/formatters.dart';
 
-/// "R-1A2B3C4D": the same on every device, as it comes from the id.
+/// The same on every device, as it comes from the id.
 String receiptNumber(String id) => 'R-${id.replaceAll('-', '').substring(0, 8).toUpperCase()}';
 
-/// A receipt for money received from someone, such as rent or a monthly
-/// fee; with its labels changed, a salary slip for money paid.
 class MoneyReceipt {
-  /// "Rent receipt".
   final String title;
   final String number;
   final DateTime date;
 
-  /// Who gave the receipt: the account's name.
   final String issuer;
 
-  /// Under it: a name, address and phone, each on a line.
   final List<String> issuerLines;
 
-  /// "Received from", or "Paid to" on a salary slip.
   final String payerLabel;
   final String payer;
   final String payerPhone;
 
-  /// What it is for, such as the unit and its address.
   final String about;
 
-  /// What the money paid, such as each month, with how much of it.
   final List<(String, double)> lines;
 
-  /// Lines shown with + and -, as on a salary slip.
   final bool signed;
 
-  /// A total of the lines before [amount], such as the net payable.
   final (String, double)? net;
   final String amountLabel;
   final double amount;
   final String outstandingLabel;
 
-  /// Still owed just after this payment.
   final double outstanding;
 
-  /// What is still owed is for, such as "April 2027".
   final String outstandingFor;
 
-  /// With nothing outstanding: the last month paid, such as "May 2027".
   final String? paidUpTo;
   final String note;
 
@@ -73,16 +60,13 @@ class MoneyReceipt {
     this.note = '',
   });
 
-  /// "Rs 25,000 for April 2027", or "Nothing. Paid up to May 2027."
   String get outstandingText {
     if (outstanding < 0.005) return paidUpTo == null ? 'Nothing' : 'Nothing, paid up to $paidUpTo';
     return outstandingFor.isEmpty ? Fmt.money(outstanding) : '${Fmt.money(outstanding)} for $outstandingFor';
   }
 
-  /// A line's amount, with its sign on a slip.
   String money(double v) => Fmt.money(v, signed: signed);
 
-  /// The receipt as plain text, to send on WhatsApp or by message.
   String get text {
     final b = StringBuffer()
       ..writeln(issuer)
@@ -106,7 +90,6 @@ class MoneyReceipt {
   }
 }
 
-/// A receipt on an A5 page, plain black on white so it prints anywhere.
 class ReceiptPdf {
   ReceiptPdf._();
 

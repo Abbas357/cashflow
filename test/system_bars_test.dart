@@ -6,8 +6,6 @@ void main() {
   const screen = Size(400, 800);
   const pagePadding = 16.0;
 
-  /// A page too long for the screen, scrolled to its end. Returns how far
-  /// the end of its content stops from the bottom of the screen.
   Future<double> gapBelowContent(WidgetTester tester, EdgeInsets system) async {
     tester.view.physicalSize = screen;
     tester.view.devicePixelRatio = 1;

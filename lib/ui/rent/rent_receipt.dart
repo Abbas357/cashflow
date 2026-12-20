@@ -10,7 +10,6 @@ import '../dues/receipt_card.dart';
 import '../widgets/common.dart';
 import 'rent_widgets.dart';
 
-/// The receipt for one payment, with what it can be turned into.
 MoneyReceipt? receiptOf(BuildContext context, String tenancyId, String paymentId) {
   final rent = context.read<RentController>();
   final settings = context.read<SettingsController>();
@@ -26,8 +25,6 @@ MoneyReceipt? receiptOf(BuildContext context, String tenancyId, String paymentId
   );
 }
 
-/// Shows the receipt for a payment: print it, open it as a PDF to save or
-/// share, or send it to the tenant. [fresh] is a payment just collected.
 Future<void> showRentReceipt(
   BuildContext context, {
   required String tenancyId,

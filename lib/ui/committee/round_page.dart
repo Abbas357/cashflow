@@ -13,7 +13,6 @@ import 'committee_widgets.dart';
 import 'draw_wheel.dart';
 import 'order_page.dart';
 
-/// Opens one round: who paid, who takes the pot, its draws and payments.
 Future<void> openRound(BuildContext context, int round) {
   final committee = context.read<CommitteeController>();
   return openAdaptive<void>(
@@ -27,7 +26,6 @@ Future<void> openRound(BuildContext context, int round) {
   );
 }
 
-/// Spins the wheel for [round], after asking when it was drawn before.
 Future<void> drawRound(BuildContext context, int round) async {
   final c = context.read<CommitteeController>();
   final drawn = c.book.round(round).taker != null;
@@ -44,8 +42,6 @@ Future<void> drawRound(BuildContext context, int round) async {
   await showDrawWheel(context, round: round, redraw: drawn);
 }
 
-/// Pay out, or what has to happen first: a spin of the wheel, or a place
-/// in the order.
 Future<void> payOutRound(BuildContext context, int round) {
   final c = context.read<CommitteeController>();
   if (c.book.round(round).taker != null) return openPayOut(context, round);

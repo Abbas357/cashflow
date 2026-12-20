@@ -14,8 +14,6 @@ import '../people/person_fields.dart';
 import '../widgets/common.dart';
 import 'rent_widgets.dart';
 
-/// Opens Add tenant: into [unitId], or into an empty unit or a new one
-/// chosen on the form. With [tenancyId] it edits that tenant instead.
 Future<Tenancy?> openTenantForm(BuildContext context, {String? unitId, String? tenancyId}) {
   final rent = context.read<RentController>();
   return openAdaptive<Tenancy>(
@@ -43,7 +41,6 @@ class _TenantFormPageState extends State<TenantFormPage> {
 
   late final TenancyState? _editing = widget.tenancyId == null ? null : _rent.tenancy(widget.tenancyId!);
 
-  /// The unit chosen, or null for a new one.
   late String? _unitId = widget.unitId ?? _emptyUnits.firstOrNull?.unit.id;
   late Person? _person = _editing?.person;
 
@@ -67,7 +64,6 @@ class _TenantFormPageState extends State<TenantFormPage> {
 
   List<UnitState> get _emptyUnits => [for (final u in _rent.book.units) if (u.empty) u];
 
-  /// People of the account who are not a tenant anywhere now.
   List<Person> get _free {
     final busy = {for (final t in _rent.book.current) t.tenancy.personId};
     return [for (final p in _rent.people) if (!busy.contains(p.id)) p];

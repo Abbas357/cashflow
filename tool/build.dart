@@ -1,18 +1,6 @@
 import 'dart:io';
 
-/// Builds an APK to copy to a phone and install.
-///
-///   dart tool/build.dart       the signed production APK, "Cash Flow"
-///   dart tool/build.dart dev   the dev APK, "Cash Flow Dev", installed
-///                              beside the production app with its own data
-///
-/// Named for its version in `build/app/outputs/flutter-apk/`:
-/// `CashFlow-v<version>.apk` or `CashFlow-Dev-v<version>.apk`. Raise
-/// `version:` in pubspec.yaml before a release: the number after the + has
-/// to go up for phones to take the APK as an update.
-///
-/// Builds from the local Gradle cache (the same Gradle, Android plugin and
-/// Kotlin versions as the HRM app), so nothing needs downloading.
+/// `dart tool/build.dart [dev]`. Raise `version:` in pubspec.yaml before a release: the number after the + must go up for phones to take it.
 Future<void> main(List<String> args) async {
   final dev = args.contains('dev');
   if (args.any((a) => a != 'dev')) {

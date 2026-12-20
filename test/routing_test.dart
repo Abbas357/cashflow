@@ -24,8 +24,6 @@ Future<void> settle(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
-/// A fresh app on a fresh in-memory database. [prefs] carries over between
-/// calls, like a browser's storage across a refresh.
 Future<LedgerController> pumpApp(
   WidgetTester tester,
   String location, {
@@ -87,7 +85,6 @@ void main() {
     await pumpApp(tester, Routes.home);
     final router = GoRouter.of(tester.element(find.byType(HomePage)));
 
-    // Midway through opening, the page is still sliding in over home.
     router.go(Routes.insights);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 120));
@@ -96,7 +93,6 @@ void main() {
     expect(opening.animation!.value, inExclusiveRange(0, 1));
     await settle(tester);
 
-    // And closing animates out rather than vanishing.
     router.pop();
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 120));
@@ -128,7 +124,6 @@ void main() {
     expect(ledger.period.anchor.year, 2025);
     expect(ledger.search, 'milk');
     expect(find.text('2025'), findsOneWidget);
-    // The search box is open with the restored text.
     expect(find.widgetWithText(TextField, 'milk'), findsOneWidget);
   });
 
@@ -189,7 +184,6 @@ void main() {
     await tester.enterText(find.byType(TextField).at(1), 'Petrol');
     await settle(tester);
 
-    // "Refresh": same storage, new app, same address.
     final stored = (await tester.runAsync(SharedPreferences.getInstance))!;
     final prefs = {for (final k in stored.getKeys()) k: stored.get(k)!};
     expect(prefs['entry_draft'], isNotNull);

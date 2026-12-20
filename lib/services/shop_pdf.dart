@@ -6,14 +6,11 @@ import '../core/utils/formatters.dart';
 import '../data/models/models.dart';
 import '../state/shop.dart';
 
-/// Receipts and barcode labels for a Shop, plain black on white so they
-/// print on a receipt printer or on paper.
 class ShopPdf {
   ShopPdf._();
 
   static final _theme = pw.ThemeData.withFont(base: pw.Font.helvetica(), bold: pw.Font.helveticaBold());
 
-  /// A till roll receipt, 80 mm wide.
   static Future<Uint8List> receipt({
     required String shopName,
     required ShopDetails details,
@@ -102,8 +99,7 @@ class ShopPdf {
     return doc.save();
   }
 
-  /// Price labels with barcodes, three across an A4 page. A 13 digit code
-  /// prints as EAN-13, anything else as Code 128.
+  /// A 13 digit code prints as EAN-13, anything else as Code 128.
   static Future<Uint8List> labels(List<({ShopProduct product, int copies})> items) async {
     final doc = pw.Document(title: 'Price labels');
     final all = [
@@ -160,8 +156,6 @@ class ShopPdf {
   }
 }
 
-/// How [code] prints: EAN-13 when its check digit is right, Code 128 for
-/// other plain text, and as words only when neither can draw it.
 pw.Barcode? _barcode(String code) {
   if (code.isEmpty) return null;
   if (isEan13(code)) return pw.Barcode.ean13();
@@ -169,7 +163,6 @@ pw.Barcode? _barcode(String code) {
   return b.isValid(code) ? b : null;
 }
 
-/// A receipt as plain text, to send on WhatsApp or by message.
 String receiptText({required String shopName, required ShopDetails details, required ShopSale sale, String? customer}) {
   final b = StringBuffer()
     ..writeln(shopName)

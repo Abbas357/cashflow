@@ -10,13 +10,12 @@ enum ShopUnit {
   final String short;
   const ShopUnit(this.label, this.short);
 
-  /// Sold by weight or volume, in parts of a unit.
   bool get loose => this == kg || this == litre;
 
   static ShopUnit parse(String? v) => values.where((u) => u.name == v).firstOrNull ?? piece;
 }
 
-/// How money was paid. Credit is not a method: it is what was left unpaid.
+/// Credit is not a method: it is what was left unpaid.
 enum PayMethod {
   cash('Cash'),
   card('Card'),
@@ -29,7 +28,6 @@ enum PayMethod {
   static PayMethod parse(String? v) => values.where((m) => m.name == v).firstOrNull ?? cash;
 }
 
-/// A quantity without a trailing ".0": 2, 1.5, 0.25.
 String qtyText(double q) {
   final r = (q * 1000).roundToDouble() / 1000;
   return r == r.roundToDouble() ? r.toInt().toString() : r.toString();
@@ -42,7 +40,6 @@ class ShopDetails {
   final String address;
   final String phone;
 
-  /// The line at the bottom of a receipt, such as "Thank you for shopping".
   final String footer;
 
   const ShopDetails({required this.accountId, this.address = '', this.phone = '', this.footer = ''});
@@ -105,11 +102,9 @@ class ShopProduct {
   final double price;
   final double cost;
 
-  /// Zero when the product has no wholesale price.
   final double wholesale;
   final double minStock;
 
-  /// A file on this device, like an entry's receipt photo.
   final String? photo;
 
   const ShopProduct({
@@ -183,12 +178,10 @@ class ShopProduct {
   };
 }
 
-/// One line of a sale, as it was sold.
 class SaleLine {
   final String id;
   final String saleId;
 
-  /// Null for a quick sale by category, with no product.
   final String? productId;
   final String? categoryId;
   final String name;
@@ -248,10 +241,8 @@ class ShopSale {
   final double discount;
   final double total;
 
-  /// Paid at the time of sale; the rest is owed by the customer.
   final double paid;
 
-  /// Cash handed over, for the change.
   final double received;
   final PayMethod method;
   final DateTime? dueOn;
@@ -261,7 +252,6 @@ class ShopSale {
   final String createdBy;
   final List<SaleLine> lines;
 
-  /// Items brought back, with what was refunded.
   final List<StockMove> returns;
 
   const ShopSale({
@@ -292,7 +282,6 @@ class ShopSale {
   double get returnedCost => returns.fold(0, (s, m) => s + m.cost * m.quantity);
   double returnedOf(String lineId) => returns.where((m) => m.lineId == lineId).fold(0, (s, m) => s + m.quantity);
 
-  /// "Cash", "Credit" or "Card and credit".
   String get payLabel {
     if (paid < 0.005 && onCredit) return 'Credit';
     return onCredit ? '${method.label} and credit' : method.label;
@@ -370,7 +359,6 @@ enum StockKind {
       v == 'return' ? returned : values.firstWhere((k) => k.name == v, orElse: () => correction);
 }
 
-/// Stock added or taken away by anything but a sale.
 class StockMove {
   final String id;
   final String accountId;
@@ -380,16 +368,12 @@ class StockMove {
   /// Above zero adds stock, below zero takes it away.
   final double quantity;
 
-  /// What one unit cost.
   final double cost;
   final String? purchaseId;
 
-  /// For a return: the sale and the line brought back.
   final String? saleId;
   final String? lineId;
 
-  /// For a return: the money given back, and of that, what was taken off
-  /// what the customer owes; the rest was paid out in cash.
   final double refund;
   final double credited;
   final String? entryId;
@@ -456,7 +440,6 @@ class StockMove {
   };
 }
 
-/// Stock bought, from a supplier or not, paid now or owed.
 class ShopPurchase {
   final String id;
   final String accountId;
@@ -511,8 +494,6 @@ class ShopPurchase {
   };
 }
 
-/// Money a customer paid towards what they owe (in), or paid to a
-/// supplier (out).
 class ShopPayment {
   final String id;
   final String accountId;
@@ -567,7 +548,6 @@ class ShopPayment {
   };
 }
 
-/// The till from opening to closing, with the cash counted at the end.
 class ShopShift {
   final String id;
   final String accountId;

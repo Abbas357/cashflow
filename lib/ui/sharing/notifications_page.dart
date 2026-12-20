@@ -11,8 +11,6 @@ import '../../state/ledger_controller.dart';
 import '../widgets/common.dart';
 import 'invite_widgets.dart';
 
-/// The bell in the top bar, with how many things are unread: changes
-/// other people made to shared accounts, and invitations.
 class NotificationBell extends StatelessWidget {
   const NotificationBell({super.key});
 
@@ -32,9 +30,6 @@ class NotificationBell extends StatelessWidget {
   }
 }
 
-/// What other people did in shared accounts, newest first. Unread ones
-/// stand out; a tap marks one read and opens its account, and all can be
-/// marked read at once. Invitations waiting for an answer come first.
 class NotificationsPage extends StatefulWidget {
   const NotificationsPage({super.key});
 
@@ -51,7 +46,6 @@ class _NotificationsPageState extends State<NotificationsPage> {
     super.didChangeDependencies();
     final ledger = context.watch<LedgerController>();
     final me = context.read<CloudSync?>()?.user?.id;
-    // Reload when new changes arrive while the page is open.
     if (ledger.revision != _seen && me != null) {
       _seen = ledger.revision;
       _changes = ledger.repo.changesByOthers(me);
@@ -122,7 +116,6 @@ class _NotificationsPageState extends State<NotificationsPage> {
   }
 }
 
-/// Keeps the list a readable width on desktop.
 class MaxWidthColumn extends StatelessWidget {
   final List<Widget> children;
 

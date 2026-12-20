@@ -54,8 +54,7 @@ class _CashFlowAppState extends State<CashFlowApp> {
   void _queueMirror() {
     if (_mirrorQueued) return;
     _mirrorQueued = true;
-    // After the frame, so the router has finished its own navigation and
-    // reported its address before this one replaces it.
+    // After the frame, so the router has reported its own address before this one replaces it.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _mirrorQueued = false;
       _mirror();
@@ -63,14 +62,10 @@ class _CashFlowAppState extends State<CashFlowApp> {
     });
   }
 
-  /// The welcome popup, once ever, on the ledger of someone new. Signed in or
-  /// already named means they have been here before this popup existed. A
-  /// link to another page (an invitation, say) is left alone.
   void _welcomeOnFirstOpen() {
     if (_welcomeChecked || !mounted) return;
     final path = _router.routerDelegate.currentConfiguration.uri.path;
     final context = _router.routerDelegate.navigatorKey.currentContext;
-    // The router has not reported its first address yet.
     if (path.isEmpty || context == null) return;
     _welcomeChecked = true;
     if (_settings.onboarded) return;
@@ -81,16 +76,12 @@ class _CashFlowAppState extends State<CashFlowApp> {
     if (Routes.isLedger(path)) showWelcome(context);
   }
 
-  /// Keeps the address in step with the ledger: `/account/<uuid>` for the
-  /// open account, plus its period and search, on the screens that show
-  /// it. Uses replaceState, not pushState, so Back goes to the previous
-  /// page rather than stepping through every filter tap or account switch.
+  /// replaceState, not pushState, so Back leaves the page instead of stepping through every filter tap.
   void _mirror() {
     if (!mounted) return;
     final uri = _router.routerDelegate.currentConfiguration.uri;
     final id = _ledger.current?.id;
     if (id == null || !Routes.carriesView(uri.path)) return;
-    // Keep a popup (/cash-in, /cash-out) open; swap in the open account.
     final popup = uri.pathSegments.skip(2).map((s) => '/$s').join();
     final want = Routes.withQuery('${Routes.account(id)}$popup', _ledger.viewQuery);
     if (want == uri.toString()) return;
@@ -99,19 +90,15 @@ class _CashFlowAppState extends State<CashFlowApp> {
     Router.neglect(context, () => _router.go(want));
   }
 
-  /// A tapped push: the account it is about.
   Future<void> _openAccount(String id) async {
     final account = _ledger.accounts.where((a) => a.id == id).firstOrNull;
     if (account != null) await _ledger.selectAccount(account);
     _router.go(Routes.account(id));
   }
 
-  /// An invitation code scanned before signing in opens again once they
-  /// are signed in (on the web, the Google round trip lands on the start
-  /// page and the code would otherwise be lost).
+  /// On the web the Google round trip lands on the start page, so a scanned invitation opens again once signed in.
   void _offerPendingJoin() {
     if (!(_cloud?.signedIn ?? false)) return;
-    // The same round trip from the delete account page.
     if (_settings.pendingDeleteAccount) {
       _settings.setPendingDeleteAccount(false);
       _router.go(Routes.deleteAccount);
@@ -123,8 +110,6 @@ class _CashFlowAppState extends State<CashFlowApp> {
     _router.go(Routes.join(code));
   }
 
-  /// A newer build is live: say so until they reload. Nothing typed is
-  /// lost, since drafts and entries are saved as they go.
   void _offerReload() {
     _messenger.currentState?.showSnackBar(
       const SnackBar(

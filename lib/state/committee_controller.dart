@@ -11,11 +11,8 @@ import 'ledger_controller.dart';
 
 export 'committee.dart';
 
-/// A member to add: a name, an optional phone and email, how many shares,
-/// and the person of the account they are, if picked from there.
 typedef NewMember = ({String name, String phone, String email, int shares, Person? person});
 
-/// The open Committee; reloads when the ledger changes, so other devices' changes show.
 class CommitteeController extends ChangeNotifier {
   final LedgerController ledger;
   final CommitteeRepository repo;
@@ -35,14 +32,10 @@ class CommitteeController extends ChangeNotifier {
 
   CommitteeBook book = CommitteeBook.empty;
 
-  /// Everyone in the account, members or not.
   List<Person> people = const [];
 
-  /// Names of the people in the account, by user id; mine is "You".
   Map<String, String> names = const {};
 
-  /// A draw made on another device while this was open, for the wheel to
-  /// show spinning. Cleared once shown.
   CommitteeDraw? live;
   Set<String>? _drawsSeen;
 
@@ -115,8 +108,6 @@ class CommitteeController extends ChangeNotifier {
 
   void clearLive() => live = null;
 
-  /// Starts the committee with its members, in the order given, all in one
-  /// go so a failure leaves nothing half set up.
   Future<void> setUp(Committee committee, List<NewMember> members) => _write(() {
     final now = DateTime.now();
     final people = [for (final m in members) _personOf(m, now)];
@@ -135,7 +126,6 @@ class CommitteeController extends ChangeNotifier {
     );
   });
 
-  /// The person [m] is, as typed: new, or picked and maybe edited.
   ({Person person, bool isNew, bool changed}) _personOf(NewMember m, DateTime now) {
     final name = m.name.trim(), phone = m.phone.trim(), email = m.email.trim().toLowerCase();
     final p = m.person;
@@ -169,8 +159,7 @@ class CommitteeController extends ChangeNotifier {
     await repo.addShares(accountId, person.id, m.shares, place: place);
   }
 
-  /// Saves changes to the amount, schedule or order. Turning to the order
-  /// by hand puts every share not placed yet after the ones that are.
+  /// Turning to the order by hand puts every share not placed yet after the ones that are.
   Future<void> updateCommittee(Committee committee) => _write(() async {
     await repo.saveCommittee(committee);
     if (committee.orderBy != CommitteeOrder.hand) return;
@@ -196,8 +185,7 @@ class CommitteeController extends ChangeNotifier {
   Future<void> addMember(NewMember m) =>
       _write(() => _addMember(m, place: book.committee?.orderBy == CommitteeOrder.hand));
 
-  /// Gives [m] [count] shares, adding or removing at the end. Only before
-  /// any money is collected.
+  /// Only before any money is collected.
   Future<void> setShares(CommitteeMember m, int count) => _write(() async {
     if (count > m.shares.length) {
       await repo.addShares(
@@ -212,7 +200,7 @@ class CommitteeController extends ChangeNotifier {
     }
   });
 
-  /// Removes [m] and their shares. Only before any money is collected.
+  /// Only before any money is collected.
   Future<void> removeMember(CommitteeMember m) => _write(() async {
     for (final s in m.shares.reversed) {
       await repo.removeShare(s, closeGap: _byHand);
@@ -224,8 +212,7 @@ class CommitteeController extends ChangeNotifier {
 
   bool get _byHand => book.committee?.orderBy == CommitteeOrder.hand;
 
-  /// Puts each share of [order] into its round; a null leaves the round to
-  /// be drawn. Rounds paid out and shares that took the pot never move.
+  /// Rounds paid out and shares that took the pot never move.
   Future<void> setOrder(Map<int, CommitteeShare?> order) => _write(() async {
     final positions = <String, int?>{
       for (final s in book.shares)
@@ -243,9 +230,7 @@ class CommitteeController extends ChangeNotifier {
     await repo.setPositions(positions);
   });
 
-  /// Picks the share that takes [round], at random among those the wheel
-  /// shows, and saves it before any spin is shown. A round drawn before is
-  /// drawn again and marked so.
+  /// Saved before any spin is shown.
   Future<CommitteeDraw> draw(int round) {
     final pool = book.pool(round);
     if (pool.isEmpty) throw StateError('No share left to draw');
@@ -254,13 +239,11 @@ class CommitteeController extends ChangeNotifier {
     return _write(() => repo.draw(round: round, picked: picked, before: before, redraw: before != null));
   }
 
-  /// Records [amount] from [m] for [round].
   Future<void> collect(CommitteeMember m, int round, double amount, DateTime at) =>
       _write(() => repo.pay(book.split(m, round, amount), round: round, at: at));
 
   Future<void> deletePayment(CommitteePayment p) => _write(() => repo.deletePayment(p));
 
-  /// Records that the pot of [round] was handed to its taker.
   Future<void> payOut(int round, double amount, DateTime at) {
     final taker = book.round(round).taker;
     if (taker == null) throw StateError('Round $round has no one to take it');

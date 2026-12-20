@@ -89,11 +89,12 @@ https://abbas357.github.io/cashflow/. Real people have real data in it.
    cover", write the fewest tests that cover those cases. No tests for screens, layout, styling,
    simple getters and setters, or code that only passes values along. Check screens by looking
    at them (see "Looking at the app"), not with widget tests.
-10. **Few comments.** Names and types explain the code. Write a comment only for something
-    important that the code cannot say: a non-obvious reason, a trap, or a business rule. At
-    most one line on a class. No comment that repeats what the next line does, no banner
-    blocks, no commented-out code. This holds for new code even though older files in the
-    project carry more comments; do not strip the comments that are already there.
+10. **Few comments.** Names and types explain the code. A comment is written, and kept, only
+    where it records a trap, a reason the code cannot show, or a business rule, and it is one
+    line. No comment that says what a class or the next line does, no banner blocks, no
+    commented-out code. `// ignore:` lines stay: the analyzer reads them. Phase 14 brought
+    the whole source to this rule (decision 9): a comment that is there now is there for a
+    reason, so read it before changing the code under it.
 11. **Follow the code that exists.** Match the names and structure of sibling files, and reuse
     before writing.
 12. **One branch: `account-types`.** All work of every phase, and this prompt folder, is

@@ -1,6 +1,5 @@
 import 'models.dart';
 
-/// How often a bill comes back. Monthly covers every N months.
 enum BillEvery {
   weekly('weekly'),
   monthly('monthly'),
@@ -10,12 +9,10 @@ enum BillEvery {
   final String code;
   const BillEvery(this.code);
 
-  /// A rule this version does not know comes once, so it is never asked
-  /// for twice by mistake.
+  /// A rule this version does not know comes once, so it is never asked for twice by mistake.
   static BillEvery parse(String? v) => values.where((e) => e.code == v).firstOrNull ?? once;
 }
 
-/// What a line of a bill's history records.
 enum BillPaymentKind {
   paid,
   skipped;
@@ -23,36 +20,28 @@ enum BillPaymentKind {
   static BillPaymentKind parse(String? v) => v == 'skipped' ? skipped : paid;
 }
 
-/// A repeating bill or subscription, such as electricity or Netflix.
 class Bill {
   final String id;
   final String accountId;
   final String name;
 
-  /// The amount due each time; for a bill that varies, about how much.
   final double amount;
   final bool varies;
   final BillEvery every;
 
-  /// A repeat rule only a newer version knows, kept to be saved back as
-  /// it was; [every] reads it as once.
+  /// A repeat rule only a newer version knows, kept to be saved back as it was.
   final String? newerEvery;
 
-  /// Months between two due days when [every] is monthly.
   final int everyN;
 
-  /// The first due day of the schedule as it stands. Every due day is
-  /// worked out from here, so the 31st stays the 31st after February.
+  /// Every due day is worked out from here, so the 31st stays the 31st after February.
   final DateTime startsOn;
 
-  /// The day of the month it falls on, for monthly and yearly bills; 31 is
-  /// the last day of a shorter month.
+  /// 31 is the last day of a shorter month.
   final int dueDay;
 
-  /// Days before the due day of the first reminder; 0 reminds on the day.
   final int remindDays;
 
-  /// A word naming its kind, such as `electricity`, or empty.
   final String category;
   final String note;
   final DateTime? pausedOn;
@@ -159,22 +148,18 @@ class Bill {
   };
 }
 
-/// A due day of a bill paid, or skipped.
 class BillPayment {
   final String id;
   final String accountId;
   final String billId;
   final BillPaymentKind kind;
 
-  /// The due day this settles.
   final DateTime period;
 
-  /// What was paid; nothing for a skip.
   final double amount;
   final DateTime occurredAt;
   final String note;
 
-  /// The Cash Out line it wrote in a cash book, if any.
   final String? entryId;
   final String createdBy;
   final DateTime createdAt;

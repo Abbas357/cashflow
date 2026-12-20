@@ -13,11 +13,7 @@ import '../navigation/profile_footer.dart';
 import '../widgets/common.dart';
 import '../widgets/google_button.dart';
 
-/// Deletes the signed-in person's account, as Google Play requires. Reached
-/// from Settings, the menu's account popup and, on the web, the public page
-/// in `web/delete-account`, which works without the app installed.
-///
-/// Signed out, it asks to sign in with Google first and comes back here.
+/// As Google Play requires. Also reached from the public page in `web/delete-account`, which works without the app installed.
 class DeleteAccountPage extends StatefulWidget {
   const DeleteAccountPage({super.key});
 

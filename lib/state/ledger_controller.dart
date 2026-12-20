@@ -8,7 +8,6 @@ import 'settings_controller.dart';
 
 enum SortField { date, notes }
 
-/// Totals for a set of entries.
 class Totals {
   final double cashIn;
   final double cashOut;
@@ -32,8 +31,6 @@ class Totals {
   }
 }
 
-/// The open account, its entries, and how they are being looked at
-/// (period, search, sort). Screens listen to this.
 class LedgerController extends ChangeNotifier {
   final LedgerRepository repo;
   final SettingsController settings;
@@ -46,21 +43,17 @@ class LedgerController extends ChangeNotifier {
   List<Account> accounts = [];
   Account? current;
 
-  /// Entries of [current], oldest first.
   List<Entry> _entries = [];
 
-  /// Balance after each entry, across all time, keyed by entry id.
   Map<String, double> _running = {};
 
-  /// The people of [current] and what each owes, when it is a Debt Tracker.
   List<Person> _people = const [];
   DebtBook _debts = DebtBook.empty;
 
   List<Person> get people => _people;
   DebtBook get debts => _debts;
 
-  /// Bumped on every write so pages that load their own data (reports,
-  /// all-accounts views) know to reload.
+  /// Bumped on every write so pages that load their own data know to reload.
   int revision = 0;
 
   PeriodKind _kind = PeriodKind.all;
@@ -77,11 +70,9 @@ class LedgerController extends ChangeNotifier {
     weekStart: settings.weekStart,
   );
 
-  /// Entries can be added to the open account: a cash book this person may
-  /// write to. Other types open their own screens, or a notice to update.
+  /// A cash book this person may write to. Other types open their own screens, or a notice to update.
   bool get canEdit => (current?.canEdit ?? false) && (current?.isCashBook ?? false);
 
-  /// The open account is a Debt Tracker this person may write to.
   bool get canEditDebts => current?.type == AccountType.debt && (current?.canEdit ?? false);
 
   void _onSettings() {
@@ -94,8 +85,6 @@ class LedgerController extends ChangeNotifier {
     settings.removeListener(_onSettings);
     super.dispose();
   }
-
-  // ------------------------------------------------------------------ load
 
   Future<void> load() async {
     accounts = await repo.accounts();
@@ -140,7 +129,6 @@ class LedgerController extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Reloads everything, after a restore or a wipe.
   Future<void> reload() async {
     loading = true;
     notifyListeners();
@@ -149,8 +137,6 @@ class LedgerController extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Picks up rows that arrived from the cloud without a loading screen,
-  /// staying on the open account while it still exists.
   Future<void> syncArrived() async {
     accounts = await repo.accounts();
     if (accounts.isEmpty) {
@@ -164,8 +150,6 @@ class LedgerController extends ChangeNotifier {
     revision++;
     notifyListeners();
   }
-
-  // ------------------------------------------------------------- accounts
 
   Future<void> selectAccount(Account a) async {
     current = a;
@@ -216,8 +200,6 @@ class LedgerController extends ChangeNotifier {
     await _refresh();
   }
 
-  // -------------------------------------------------------------- entries
-
   Future<Entry> addEntry({
     required EntryType type,
     required double amount,
@@ -258,12 +240,8 @@ class LedgerController extends ChangeNotifier {
     await _refresh();
   }
 
-  /// Called after a write made elsewhere, such as a restore.
   Future<void> changed() => _refresh();
 
-  // ---------------------------------------------------------------- debts
-
-  /// Adds a person to the open account.
   Future<Person> addPerson({required String name, String phone = '', String email = ''}) async {
     final p = await repo.addPerson(accountId: current!.id, name: name, phone: phone, email: email);
     await _refresh();
@@ -280,8 +258,7 @@ class LedgerController extends ChangeNotifier {
     await _refresh();
   }
 
-  /// Records money given to, taken from or settled with [person]. A
-  /// settle comes in while they owe me and goes out while I owe them.
+  /// A settle comes in while they owe me and goes out while I owe them.
   Future<DebtEntry> addDebt({
     required Person person,
     required DebtKind kind,
@@ -317,8 +294,6 @@ class LedgerController extends ChangeNotifier {
     await repo.deleteDebtEntry(e);
     await _refresh();
   }
-
-  // ------------------------------------------------------------ the view
 
   void setPeriodKind(PeriodKind k) {
     _kind = k;
@@ -362,17 +337,12 @@ class LedgerController extends ChangeNotifier {
     notifyListeners();
   }
 
-  // ------------------------------------------------------- the address
-
   static String _ymd(DateTime d) =>
       '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 
-  /// The query parameters [viewQuery] writes and [applyQuery] reads.
   static const viewKeys = {'period', 'date', 'from', 'to', 'q', 'sort', 'order'};
 
-  /// How the account is being looked at, as address query parameters.
-  /// The account itself is in the path (`/account/<uuid>`). Defaults are
-  /// left out, so a plain view keeps a short address.
+  /// Defaults are left out, so a plain view keeps a short address.
   Map<String, String> get viewQuery {
     final r = _range;
     return {
@@ -389,9 +359,7 @@ class LedgerController extends ChangeNotifier {
     };
   }
 
-  /// Restores a view from address query parameters, such as after a
-  /// browser refresh. Anything unknown or malformed is ignored. An
-  /// `account` parameter (old-style links) opens that account.
+  /// Anything unknown or malformed is ignored.
   Future<void> applyQuery(Map<String, String> q) async {
     final account = accounts.where((a) => a.id == q['account']).firstOrNull;
     if (account != null && account.id != current?.id) await selectAccount(account);
@@ -419,10 +387,8 @@ class LedgerController extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// All entries of the open account, oldest first.
   List<Entry> get allEntries => _entries;
 
-  /// Entries in the period and matching the search, sorted as chosen.
   List<Entry> get visible {
     final p = period;
     final q = search.trim().toLowerCase();
@@ -448,7 +414,6 @@ class LedgerController extends ChangeNotifier {
 
   double? runningBalance(String entryId) => _running[entryId];
 
-  /// Balance before the period starts, for "opening balance" lines.
   double get openingBalance {
     final b = period.bounds;
     if (b == null) return 0;

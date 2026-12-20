@@ -23,14 +23,6 @@ import 'group_pane.dart';
 import 'member_form.dart';
 import 'member_pane.dart';
 
-/// A Fee Collection screen: this month for every member (Paid, Part paid,
-/// Not paid, Overdue), filtered by group and status and searched by name,
-/// with Collect fee and Add member at the bottom over what is expected,
-/// collected, outstanding and in arrears.
-///
-/// Phone: the list, and a member opens on a page of their own. Wider: the
-/// list with the chosen member beside it; wider still, the groups on the
-/// left too.
 class FeesHome extends StatelessWidget {
   const FeesHome({super.key});
 
@@ -62,7 +54,6 @@ class _FeesViewState extends State<_FeesView> {
   final _search = TextEditingController();
   bool _wide = false;
 
-  /// The groups have a pane of their own.
   bool _threePane = false;
 
   FeeController get _fees => context.read<FeeController>();
@@ -287,13 +278,10 @@ class _FeesViewState extends State<_FeesView> {
   }
 }
 
-/// This month at a glance, search, the group and status filters, and the
-/// members.
 class _MemberList extends StatelessWidget {
   final FeeBook book;
   final String? groupId;
 
-  /// Null when the groups have a pane of their own.
   final ValueChanged<String?>? onGroup;
   final FeeShow show;
   final ValueChanged<FeeShow> onShow;
@@ -431,8 +419,6 @@ class _MemberList extends StatelessWidget {
   }
 }
 
-/// How much of this month's fees is in, how many have paid, and Send a
-/// reminder to everyone who has not.
 class _MonthCard extends StatelessWidget {
   final FeeBook book;
   final String? groupId;
@@ -506,8 +492,6 @@ class _MonthCard extends StatelessWidget {
   }
 }
 
-/// One member: who, their group, where this month stands, and what is
-/// owed or their fee.
 class _MemberTile extends StatelessWidget {
   final MemberState member;
   final bool showGroup;

@@ -15,10 +15,6 @@ export 'savings.dart';
 export 'shop.dart';
 export 'staff.dart';
 
-/// What a person may do in an account.
-///
-/// The owner made it. Editors can add, change and delete entries. Viewers
-/// only read, but still see every entry and its change history.
 enum AccountRole {
   owner,
   editor,
@@ -50,29 +46,24 @@ enum EntryType {
   static EntryType parse(String v) => v == 'in' ? cashIn : cashOut;
 }
 
-/// Timestamps are stored as UTC ISO-8601 text. The same shape works in
-/// SQLite, in Postgres `timestamptz`, and in a sync layer such as PowerSync.
+/// UTC ISO-8601 text: the same shape works in SQLite and in Postgres `timestamptz`.
 String isoNow() => DateTime.now().toUtc().toIso8601String();
 String toIso(DateTime d) => d.toUtc().toIso8601String();
 DateTime fromIso(String s) => DateTime.parse(s).toLocal();
 
-/// A book of entries, such as "Flat Expenditures".
 class Account {
   final String id;
   final String name;
   final String description;
   final String ownerId;
 
-  /// The local user's role in this account. Always owner until the
-  /// account comes from someone else through sharing.
   final AccountRole role;
   final bool isShared;
   final int sortOrder;
   final DateTime createdAt;
   final DateTime updatedAt;
 
-  /// The word saved in `account_types`; null for an Expense Tracker. Kept
-  /// in its own table, never in `accounts`.
+  /// Kept in its own table, never in `accounts`; null for an Expense Tracker.
   final String? typeCode;
 
   const Account({
@@ -90,7 +81,6 @@ class Account {
 
   bool get canEdit => role.canEdit;
 
-  /// Null when the account was made by a newer version of the app.
   AccountType? get type => AccountType.fromCode(typeCode);
 
   bool get isCashBook => type?.cashBook ?? false;
@@ -109,7 +99,6 @@ class Account {
         typeCode: typeCode,
       );
 
-  /// Reads `account_type` when the query joined `account_types` in.
   factory Account.fromRow(Map<String, Object?> r) => Account(
     id: r['id'] as String,
     name: r['name'] as String,
@@ -136,7 +125,6 @@ class Account {
   };
 }
 
-/// One cash in or cash out line.
 class Entry {
   final String id;
   final String accountId;
@@ -146,14 +134,13 @@ class Entry {
   final DateTime occurredAt;
   final String? attachment;
 
-  /// Set on both halves of a transfer between two accounts.
   final String? transferId;
   final String createdBy;
   final String updatedBy;
   final DateTime createdAt;
   final DateTime updatedAt;
 
-  /// Bumped on every edit. Lets a sync layer spot conflicting edits.
+  /// Bumped on every edit, so a sync layer can spot conflicting edits.
   final int version;
 
   const Entry({
@@ -233,7 +220,6 @@ class Entry {
     'version': version,
   };
 
-  /// The fields a person cares about when comparing before and after.
   Map<String, Object?> snapshot() => {
     'type': type.code,
     'amount': amount,
@@ -251,9 +237,6 @@ enum ChangeAction {
       ChangeAction.values.firstWhere((a) => a.name == v, orElse: () => updated);
 }
 
-/// One line of an entry's history: who changed what, and the values
-/// before and after. This is what lets people sharing an account see that
-/// "Milk" went from 100 to 120.
 class EntryChange {
   final String id;
   final String accountId;
@@ -305,17 +288,13 @@ class EntryChange {
     'changed_at': toIso(changedAt),
   };
 
-  /// Field names whose value differs between [before] and [after].
   List<String> get changedFields {
     if (before == null || after == null) return const [];
     return after!.keys.where((k) => before![k] != after![k]).toList();
   }
 }
 
-/// Where an invite stands. Pending invites wait on this device until
-/// cloud sync is switched on, then go to whoever signs in with that mobile
-/// number. They see the invitation and accept or decline it; only after
-/// accepting do they see the account and its change history.
+/// Only after accepting an invite does a person see the account and its change history.
 enum MemberStatus {
   active,
   pending,
@@ -325,17 +304,11 @@ enum MemberStatus {
       MemberStatus.values.firstWhere((s) => s.name == v, orElse: () => active);
 }
 
-/// A person who can see an account: the owner, or someone it was shared
-/// with by email or QR code.
-///
-/// People are found by the Google address they sign in with (older
-/// invites by mobile number still work). The row's id stays a UUID.
 class AccountMember {
   final String id;
   final String accountId;
 
-  /// The person's user id once known; until then, `email:<address>` (or
-  /// `phone:<number>`).
+  /// Until the person's user id is known: `email:<address>` or `phone:<number>`.
   final String userId;
   final String displayName;
   final String email;
@@ -358,7 +331,6 @@ class AccountMember {
 
   bool get isPending => status == MemberStatus.pending;
 
-  /// The best way to name them: their name, else the address or number.
   String get label => displayName.isNotEmpty ? displayName : (email.isNotEmpty ? email : phone);
 
   factory AccountMember.fromRow(Map<String, Object?> r) => AccountMember(
@@ -386,8 +358,6 @@ class AccountMember {
   };
 }
 
-/// Phone numbers in one shape, digits only with a leading +, so the same
-/// person matches however they were saved ("0300 1234567", "+92 300...").
 String normalizePhone(String raw, {String defaultCountryCode = '92'}) {
   var d = raw.replaceAll(RegExp(r'[^0-9+]'), '');
   if (d.startsWith('00')) d = '+${d.substring(2)}';

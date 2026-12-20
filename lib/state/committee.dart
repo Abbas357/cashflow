@@ -12,19 +12,15 @@ export '../core/utils/days.dart';
 /// Amounts closer than this are the same amount.
 const _cent = 0.005;
 
-/// The collection day of [round] (from 1): the start day, then a week, a
-/// calendar month or N days apart. A month keeps the start's day, or the
-/// last day of a shorter month.
+/// A month keeps the start's day, or the last day of a shorter month.
 DateTime collectionDay(Committee c, int round) => switch (c.every) {
   CommitteeEvery.weekly => dayAfter(c.startOn, 7 * (round - 1)),
   CommitteeEvery.monthly => addMonths(dayOf(c.startOn), round - 1),
   CommitteeEvery.days => dayAfter(c.startOn, math.max(1, c.everyDays) * (round - 1)),
 };
 
-/// One share of [pool], each with the same chance.
 CommitteeShare pickShare(List<CommitteeShare> pool, math.Random random) => pool[random.nextInt(pool.length)];
 
-/// What a member has paid for one round.
 enum PayState {
   paid('Paid'),
   part('Part paid'),
@@ -34,15 +30,12 @@ enum PayState {
   const PayState(this.label);
 }
 
-/// Where a round stands.
 enum RoundState { done, current, toCome }
 
-/// A person in the committee with their shares, in the order they joined.
 class CommitteeMember {
   final Person person;
   final List<CommitteeShare> shares;
 
-  /// Their place among the members, for a colour of their own.
   final int index;
 
   const CommitteeMember(this.person, this.shares, this.index);
@@ -50,7 +43,6 @@ class CommitteeMember {
   String get id => person.id;
 }
 
-/// One round: its day, who takes the pot and what came in.
 class CommitteeRound {
   final int number;
   final DateTime day;
@@ -58,17 +50,13 @@ class CommitteeRound {
   final CommitteePayout? payout;
   final double collected;
 
-  /// What is still to come in, share by share.
   final double missing;
 
-  /// The shares that have paid all they owe this round.
   final int paidShares;
   final RoundState state;
 
-  /// The wheel's last result for this round, when it was drawn.
   final CommitteeDraw? draw;
 
-  /// The round was drawn more than once.
   final bool redrawn;
 
   const CommitteeRound({
@@ -87,24 +75,19 @@ class CommitteeRound {
   bool get paidOut => payout != null;
   bool get allPaid => missing < _cent;
 
-  /// Everyone has paid and the pot was handed over.
   bool get complete => allPaid && paidOut;
 }
 
-/// A committee with its members, rounds and money, all worked out.
 class CommitteeBook {
   final Committee? committee;
   final List<CommitteeShare> shares;
   final List<CommitteeMember> members;
 
-  /// Oldest first.
   final List<CommitteeDraw> draws;
 
-  /// Oldest first.
   final List<CommitteePayment> payments;
   final List<CommitteeRound> rounds;
 
-  /// The start of today, when this was worked out.
   final DateTime today;
 
   final Map<String, CommitteeShare> _share;
@@ -128,8 +111,7 @@ class CommitteeBook {
 
   static final empty = CommitteeBook.of(committee: null, people: const [], shares: const []);
 
-  /// [draws] and [payments] oldest first. Shares whose person is gone are
-  /// left out, with what they paid.
+  /// Shares whose person is gone are left out, with what they paid.
   factory CommitteeBook.of({
     required Committee? committee,
     required List<Person> people,
@@ -161,9 +143,7 @@ class CommitteeBook {
         for (final s in m.shares) s.id: m,
     };
 
-    // A round paid out is fixed. Each later round goes to the share placed
-    // in it; if two devices placed two shares there, the later change wins
-    // and the other waits to be placed again.
+    // A round paid out is fixed. If two devices placed two shares in a later round, the later change wins and the other waits.
     final payoutOf = <int, CommitteePayout>{};
     for (final p in payouts) {
       if (p.round < 1 || p.round > n || !share.containsKey(p.shareId)) continue;
@@ -251,16 +231,12 @@ class CommitteeBook {
   double get amount => committee?.amount ?? 0;
   int get roundCount => rounds.length;
 
-  /// What every round brings in when all have paid.
   double get pot => amount * shares.length;
 
-  /// The first round not paid out yet; null once finished.
   CommitteeRound? get current => rounds.where((r) => r.state == RoundState.current).firstOrNull;
 
-  /// Every share has taken the pot once.
   bool get finished => rounds.isNotEmpty && rounds.every((r) => r.paidOut);
 
-  /// The day of the last payout, once finished.
   DateTime? get finishedOn =>
       finished ? rounds.map((r) => r.payout!.occurredAt).reduce((a, b) => a.isAfter(b) ? a : b) : null;
 
@@ -276,7 +252,6 @@ class CommitteeBook {
   CommitteeMember? memberOf(CommitteeShare share) => _memberOf[share.id];
   CommitteeMember? member(String personId) => members.where((m) => m.id == personId).firstOrNull;
 
-  /// The round [share] takes the pot in, when set.
   int? takes(CommitteeShare share) => _takes[share.id];
 
   bool tookPot(CommitteeShare share) {
@@ -284,26 +259,21 @@ class CommitteeBook {
     return r != null && rounds[r - 1].paidOut;
   }
 
-  /// The shares the wheel can pick for [round]: those that have not taken
-  /// the pot and are not set for an earlier round.
+  /// Those that have not taken the pot and are not set for an earlier round.
   List<CommitteeShare> pool(int round) => [
     for (final s in shares)
       if (!tookPot(s) && (_takes[s.id] == null || _takes[s.id]! >= round)) s,
   ];
 
-  /// The wheel can be spun for [round]: it is not paid out and more than
-  /// one share could take it.
   bool canDraw(int round) => committee!.orderBy.draws && !rounds[round - 1].paidOut && pool(round).length > 1;
 
   double paidBy(CommitteeShare share, int round) => _paid[(share.id, round)] ?? 0;
 
-  /// What [m] owes each round: the amount for each of their shares.
   double owes(CommitteeMember m) => amount * m.shares.length;
 
   double paidIn(CommitteeMember m, int round) => m.shares.fold(0.0, (t, s) => t + paidBy(s, round));
 
-  /// Still to pay for [round], share by share, so one share paid twice
-  /// does not hide another not paid.
+  /// Share by share, so one share paid twice does not hide another not paid.
   double missingIn(CommitteeMember m, int round) =>
       m.shares.fold(0.0, (t, s) => t + math.max(0.0, amount - paidBy(s, round)));
 
@@ -312,10 +282,8 @@ class CommitteeBook {
     return paidIn(m, round) >= _cent ? PayState.part : PayState.unpaid;
   }
 
-  /// Not all paid after the collection day.
   bool lateIn(CommitteeMember m, int round) => missingIn(m, round) >= _cent && today.isAfter(rounds[round - 1].day);
 
-  /// Everything [m] still owes for rounds whose day has passed.
   double lateBy(CommitteeMember m) => [
     for (final r in rounds)
       if (today.isAfter(r.day)) missingIn(m, r.number),
@@ -323,22 +291,18 @@ class CommitteeBook {
 
   double totalPaid(CommitteeMember m) => [for (final r in rounds) paidIn(m, r.number)].fold(0.0, (t, v) => t + v);
 
-  /// The rounds [m] has not paid all of yet.
   int roundsLeft(CommitteeMember m) => rounds.where((r) => missingIn(m, r.number) >= _cent).length;
 
-  /// The rounds [m]'s shares take the pot in, in order.
   List<int> takesIn(CommitteeMember m) => [for (final s in m.shares) ?_takes[s.id]]..sort();
 
   int takenBy(CommitteeMember m) => m.shares.where(tookPot).length;
 
-  /// The members who have not paid all of [round].
   List<CommitteeMember> unpaidIn(int round) => [
     for (final m in members)
       if (missingIn(m, round) >= _cent) m,
   ];
 
-  /// [amount] from [m] for [round], spread over their shares: each share's
-  /// shortfall in turn, and anything over on the last.
+  /// Each share's shortfall in turn, and anything over on the last.
   List<(CommitteeShare, double)> split(CommitteeMember m, int round, double amount) {
     final parts = <(CommitteeShare, double)>[];
     var left = amount;
@@ -358,18 +322,14 @@ class CommitteeBook {
     return parts;
   }
 
-  /// The payments of [round], oldest first.
   List<CommitteePayment> paymentsIn(int round) => [
     for (final p in payments)
       if (p.round == round && _share.containsKey(p.shareId)) p,
   ];
 }
 
-/// "Round 3", with the day.
 String roundTitle(CommitteeRound r) => 'Round ${r.number}';
 
-/// The text of a reminder to me about [r], [days] before its day
-/// (negative: after it).
 String roundReminderText(CommitteeBook book, CommitteeRound r, int days) {
   final unpaid = book.unpaidIn(r.number);
   final who = unpaid.length <= 3
@@ -383,7 +343,6 @@ String roundReminderText(CommitteeBook book, CommitteeRound r, int days) {
   return 'Round ${r.number} was due $late ago. Not paid yet: $who ($missing).';
 }
 
-/// What to send a member who has not paid all of [round].
 String memberReminderText(CommitteeBook book, CommitteeMember m, int round, String committee) {
   final r = book.round(round);
   final missing = book.missingIn(m, round);
@@ -395,12 +354,10 @@ String memberReminderText(CommitteeBook book, CommitteeMember m, int round, Stri
   return 'Hi ${m.person.name}, a reminder from $committee: $what $when ${Fmt.day(r.day)}. Thank you.';
 }
 
-/// What to tell the member who takes the pot of [round].
 String turnText(CommitteeBook book, CommitteeMember m, int round, String committee) =>
     'Hi ${m.person.name}, good news from $committee: round $round is your turn. '
     'You take the pot of ${Fmt.money(book.pot)} on ${Fmt.day(book.round(round).day)}.';
 
-/// Who won [round], to send to the group.
 String resultText(CommitteeBook book, int round, String committee) {
   final r = book.round(round);
   final m = r.taker == null ? null : book.memberOf(r.taker!);
@@ -408,8 +365,6 @@ String resultText(CommitteeBook book, int round, String committee) {
       '${Fmt.money(book.pot)} on ${Fmt.day(r.day)}.';
 }
 
-/// The Committee's due items: each round not all paid whose day has come,
-/// and the next one coming. They stop once everyone has paid.
 Future<List<DueItem>> committeeDue(LedgerRepository repo) async {
   final accounts = {
     for (final a in await repo.accounts())

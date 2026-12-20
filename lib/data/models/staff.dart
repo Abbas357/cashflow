@@ -1,18 +1,15 @@
 import 'models.dart';
 
-/// An account's pay day: [lastDay], or a day of the next month.
 class StaffSettings {
   final String accountId;
 
-  /// [lastDay] for the last day of the month itself; 1 to 28 for that day
-  /// of the month after.
+  /// [lastDay] is the last day of the month itself; 1 to 28 is that day of the month after.
   final int payDay;
 
   static const lastDay = 0;
 
   const StaffSettings({required this.accountId, this.payDay = lastDay});
 
-  /// The day [month]'s salary is due.
   DateTime payDayOf(DateTime month) =>
       payDay == lastDay ? DateTime(month.year, month.month + 1, 0) : DateTime(month.year, month.month + 1, payDay);
 
@@ -20,27 +17,21 @@ class StaffSettings {
       StaffSettings(accountId: r['account_id'] as String, payDay: (r['pay_day'] as num?)?.toInt() ?? lastDay);
 }
 
-/// One employee, from the day they joined to the day they left. Paid a
-/// salary a month, or with [daily] a rate for each day worked.
 class StaffMember {
   final String id;
   final String accountId;
   final String personId;
   final String role;
 
-  /// 'month' or 'day', kept as saved so a word from a newer app is written
-  /// back unchanged.
+  /// Kept as saved, so a word from a newer app is written back unchanged.
   final String per;
 
-  /// A month's salary, or a day's rate; [StaffChange]s change it later on.
   final double salary;
   final DateTime joinedOn;
 
-  /// The first day of the first month pay is counted for, when that is
-  /// later than the month they joined; null counts from joining.
+  /// Pay counts from this month when it is later than the month they joined; null counts from joining.
   final DateTime? payFrom;
 
-  /// The last day worked.
   final DateTime? leftOn;
   final String note;
   final DateTime createdAt;
@@ -66,15 +57,12 @@ class StaffMember {
 
   bool get daily => per == perDay;
 
-  /// The first month pay is counted for.
   DateTime get firstPayMonth {
     final joined = DateTime(joinedOn.year, joinedOn.month);
     final from = payFrom;
     return from != null && from.isAfter(joined) ? DateTime(from.year, from.month) : joined;
   }
 
-  /// The first day pay is counted for: the day they joined, or the 1st of
-  /// a later [payFrom] month.
   DateTime get payStart {
     final first = firstPayMonth;
     return first.isAfter(joinedOn) ? first : joinedOn;
@@ -134,7 +122,6 @@ class StaffMember {
   };
 }
 
-/// A new salary or daily rate from [fromMonth] (its first day) on.
 class StaffChange {
   final String id;
   final String accountId;
@@ -176,52 +163,41 @@ class StaffChange {
 }
 
 enum StaffKind {
-  /// Money given before pay day and taken off pay.
   advance,
   deduction,
   bonus,
 
-  /// Days absent; pay is cut for them.
   absence,
 
-  /// For daily wages: days worked.
   days;
 
   bool get takesOff => this == advance || this == deduction || this == absence;
 
-  /// Null for a kind this version does not know.
   static StaffKind? fromCode(String code) => values.where((k) => k.name == code).firstOrNull;
 }
 
-/// Something that counts in one month's pay.
 class StaffAdjustment {
   final String id;
   final String accountId;
   final String memberId;
 
-  /// Null when a newer app wrote a kind this version does not know; it then
-  /// counts for nothing.
+  /// Null when a newer app wrote a kind this version does not know; it then counts for nothing.
   final StaffKind? kind;
   final String kindCode;
 
-  /// The first day of the month it counts in; for an advance, the first
-  /// month it is taken off.
+  /// For an advance, the first month it is taken off.
   final DateTime month;
 
-  /// An advance, deduction or bonus.
   final double amount;
 
-  /// Days absent or worked.
   final double days;
 
-  /// An advance taken off this much a month; null takes it all at once.
+  /// Null takes the whole advance off at once.
   final double? perMonth;
   final String reason;
 
-  /// When it was recorded; for an advance, the day the money was given.
   final DateTime occurredAt;
 
-  /// The Cash Out line an advance wrote in a cash book, if any.
   final String? entryId;
   final String createdBy;
   final DateTime createdAt;
@@ -284,20 +260,17 @@ class StaffAdjustment {
   };
 }
 
-/// Salary paid for one month. What is left of the month carries into the
-/// next.
+/// What is left of the month carries into the next.
 class StaffPayment {
   final String id;
   final String accountId;
   final String memberId;
 
-  /// The first day of the month it pays.
   final DateTime month;
   final double amount;
   final DateTime occurredAt;
   final String note;
 
-  /// The Cash Out line it wrote in a cash book, if any.
   final String? entryId;
   final String createdBy;
   final DateTime createdAt;

@@ -3,8 +3,6 @@ import 'package:flutter/services.dart';
 
 const _channel = MethodChannel('com.finance.cash_flow/region');
 
-/// What Android knows about where it is (see MainActivity.kt). Other
-/// platforms have nothing here and fall back to the language setting.
 Future<({String? sim, String? network, String? zone})> regionHints() async {
   if (defaultTargetPlatform != TargetPlatform.android) return (sim: null, network: null, zone: null);
   try {

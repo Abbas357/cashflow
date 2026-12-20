@@ -10,12 +10,6 @@ import '../../state/settings_controller.dart';
 import '../widgets/common.dart';
 import '../widgets/google_button.dart';
 
-/// The foot of the menu: who you are and where your books are.
-///
-/// Signed out, it reads "Offline, saved on this device" with a Continue
-/// with Google button under it. Signed in, it shows your Google name and
-/// photo and how syncing is going; tapping opens Sync now, Settings and
-/// Sign out.
 class ProfileFooter extends StatelessWidget {
   final bool collapsed;
   final VoidCallback? onOpen;
@@ -195,7 +189,6 @@ class ProfileFooter extends StatelessWidget {
   }
 }
 
-/// Your Google photo, or your initial while it loads or when offline.
 class _Avatar extends StatelessWidget {
   final String name;
   final String? photo;
@@ -216,7 +209,6 @@ class _Avatar extends StatelessWidget {
   );
 }
 
-/// A small mark for how syncing is going.
 class _SyncIcon extends StatelessWidget {
   final CloudSync cloud;
 
@@ -240,7 +232,6 @@ class _SyncIcon extends StatelessWidget {
   }
 }
 
-/// Starts Google sign-in, or says why it cannot here.
 Future<void> signInWithGoogle(BuildContext context, CloudSync cloud) async {
   if (!cloud.available) {
     toast(context, 'Cloud sign-in is not set up in this build yet');

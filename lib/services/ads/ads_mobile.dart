@@ -6,34 +6,24 @@ import 'package:google_mobile_ads/google_mobile_ads.dart';
 
 import '../../core/theme/app_theme.dart';
 
-/// Google AdMob on Android. The app ID is in AndroidManifest.xml.
-///
-/// Before any ad loads, Google's consent message is shown to people who
-/// must be asked (Europe, the UK and a few US states), as set up under
-/// Privacy & messaging in AdMob. Everyone else goes straight to ads.
+/// Google's consent message is shown first to people who must be asked (Europe, the UK and a few US states).
 class Ads {
   Ads._();
 
-  /// "Banner Ad 1" in AdMob. Debug and dev builds use Google's test banner
-  /// instead: tapping your own live ads can get the AdMob account closed.
+  /// Debug and dev builds use Google's test banner: tapping your own live ads can get the AdMob account closed.
   static const _bannerUnit = kReleaseMode
       ? 'ca-app-pub-9829076291341553/7567775387'
       : 'ca-app-pub-3940256099942544/9214589741';
 
   static bool get supported => defaultTargetPlatform == TargetPlatform.android;
 
-  /// True once the person has agreed (or did not need asking) and the SDK
-  /// is running. Banners wait for this.
   static final ready = ValueNotifier<bool>(false);
 
-  /// Whether Settings must offer "Ad privacy choices", so people who were
-  /// asked for consent can change their answer.
   static final privacyOptionsRequired = ValueNotifier<bool>(false);
 
   static bool _started = false;
 
-  /// Asks for consent if needed, then starts the ads SDK. Never throws:
-  /// without ads the app works exactly the same.
+  /// Never throws: without ads the app works exactly the same.
   static Future<void> start() async {
     if (!supported || _started) return;
     _started = true;
@@ -70,7 +60,6 @@ class Ads {
     }
   }
 
-  /// Opens Google's form for changing the ad consent answer.
   static Future<void> showPrivacyOptions() async {
     if (!supported) return;
     await ConsentForm.showPrivacyOptionsForm((error) {
@@ -85,8 +74,7 @@ class Ads {
   }
 }
 
-/// One adaptive banner, the full width of the screen. Takes no space until
-/// an ad has actually loaded, so offline the screen looks as it always did.
+/// Takes no space until an ad has loaded, so offline the screen looks as it always did.
 class AdBanner extends StatefulWidget {
   const AdBanner({super.key});
 
@@ -114,7 +102,6 @@ class _AdBannerState extends State<AdBanner> {
   void _onReady() {
     if (!Ads.supported || !Ads.ready.value || !mounted) return;
     final width = MediaQuery.sizeOf(context).width.truncate();
-    // Loaded already for this width (a rotation changes it).
     if (width == _width) return;
     _width = width;
     unawaited(_load(width));

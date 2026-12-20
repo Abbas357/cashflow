@@ -18,7 +18,6 @@ import '../navigation/app_menu.dart';
 import '../sharing/invite_widgets.dart';
 import '../sharing/notifications_page.dart';
 
-/// The colours a category can take: clear apart in light and dark.
 const categoryColors = [
   0xFF0F766E,
   0xFF2563EB,
@@ -32,7 +31,6 @@ const categoryColors = [
   0xFF57534E,
 ];
 
-/// The category's colour, a little lighter on a dark canvas.
 Color tint(BuildContext context, int? color) {
   final c = Color(color ?? 0xFF6B7280);
   if (Theme.of(context).brightness == Brightness.light) return c;
@@ -47,7 +45,6 @@ IconData payIcon(PayMethod? m) => switch (m) {
   null => Icons.schedule_rounded,
 };
 
-/// Amber, for low stock and things due soon.
 Color warnColor(BuildContext context) =>
     Theme.of(context).brightness == Brightness.dark ? const Color(0xFFFBBF24) : const Color(0xFFB45309);
 
@@ -57,10 +54,8 @@ Color levelColor(BuildContext context, StockLevel level) => switch (level) {
   StockLevel.out => context.cash.outText,
 };
 
-/// "12 pc", "1.5 kg".
 String stockText(double q, ShopUnit unit) => '${qtyText(q)} ${unit.short}';
 
-/// A product's photo, or its initials on its category's colour.
 class ProductThumb extends StatelessWidget {
   final ShopProduct? product;
   final String name;
@@ -107,7 +102,6 @@ class ProductThumb extends StatelessWidget {
   );
 }
 
-/// "12 left", "Low: 3", "Out": a small pill in the stock level's colour.
 class StockPill extends StatelessWidget {
   final double stock;
   final ShopUnit unit;
@@ -145,7 +139,6 @@ class StockPill extends StatelessWidget {
   }
 }
 
-/// A small label in a colour: "Cash", "Credit", "Returned".
 class Tag extends StatelessWidget {
   final String text;
   final Color color;
@@ -170,7 +163,6 @@ class Tag extends StatelessWidget {
   );
 }
 
-/// The words of money, in tabular figures.
 TextStyle moneyStyle(TextStyle? base, {Color? color, FontWeight weight = FontWeight.w700}) =>
     (base ?? const TextStyle()).copyWith(
       color: color,
@@ -178,13 +170,11 @@ TextStyle moneyStyle(TextStyle? base, {Color? color, FontWeight weight = FontWei
       fontFeatures: const [FontFeature.tabularFigures()],
     );
 
-/// An amount typed in, sums allowed ("120*3"). Null when it cannot be read.
 double? readAmount(String text) => text.trim().isEmpty ? null : evaluateExpression(text);
 
 final amountFormatter = FilteringTextInputFormatter.allow(RegExp(r'[0-9.+\-*/×÷−]'));
 final qtyFormatter = FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'));
 
-/// A money field: digits and simple sums.
 class AmountField extends StatelessWidget {
   final TextEditingController controller;
   final String label;
@@ -232,7 +222,6 @@ class AmountField extends StatelessWidget {
   );
 }
 
-/// The Shop's tabs, in order.
 enum ShopTab {
   sell('Sell', Icons.point_of_sale_rounded),
   products('Products', Icons.inventory_2_outlined),
@@ -246,7 +235,6 @@ enum ShopTab {
   const ShopTab(this.label, this.icon);
 }
 
-/// The bar of tabs under the account's name.
 class ShopTabBar extends StatelessWidget implements PreferredSizeWidget {
   final TabController controller;
 
@@ -293,8 +281,6 @@ class ShopTabBar extends StatelessWidget implements PreferredSizeWidget {
   }
 }
 
-/// One tab of a Shop: the account's name, the tabs, and the tab's own
-/// actions and body.
 class ShopScaffold extends StatelessWidget {
   final PreferredSizeWidget tabs;
   final List<Widget> actions;
@@ -354,8 +340,6 @@ class ShopScaffold extends StatelessWidget {
   }
 }
 
-/// Shown in place of a tab's buttons to someone the shop is shared with to
-/// view only.
 class ViewOnlyNote extends StatelessWidget {
   const ViewOnlyNote({super.key});
 
@@ -381,10 +365,8 @@ class ViewOnlyNote extends StatelessWidget {
   }
 }
 
-/// The open shop's controller, read once.
 ShopController shopOf(BuildContext context) => context.read<ShopController>();
 
-/// A number in a card, with what it is and a line under it.
 class Kpi extends StatelessWidget {
   final String label;
   final String value;

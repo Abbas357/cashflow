@@ -6,14 +6,11 @@ import 'package:flutter/services.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/note_search.dart';
 
-/// A notes text field that opens a list of the [notes] used before, narrowed as the user types.
-///
 /// Whatever is typed is the note: the list only fills it faster.
 class NoteField extends StatefulWidget {
   final TextEditingController controller;
   final FocusNode focusNode;
 
-  /// Notes used before, most used first, then most recent.
   final List<String> notes;
   final String label;
   final String hint;
@@ -153,7 +150,6 @@ class _NoteFieldState extends State<NoteField> {
     if (k == LogicalKeyboardKey.arrowDown) {
       _moveTo(math.min(_highlight + 1, _matches.length - 1));
     } else if (k == LogicalKeyboardKey.arrowUp) {
-      // From the first note, back to the text; from the text, the caret moves as usual.
       if (_highlight < 0) return KeyEventResult.ignored;
       _moveTo(_highlight - 1);
     } else if ((k == LogicalKeyboardKey.enter || k == LogicalKeyboardKey.numpadEnter) && _highlight >= 0) {

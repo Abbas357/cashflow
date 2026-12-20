@@ -8,20 +8,16 @@ import 'dues.dart';
 
 export 'dues.dart';
 
-/// Days before the due day of the first reminder about rent.
 const rentRemindDays = 3;
 
-/// One tenant in one unit, with what they owe month by month.
 class TenancyState {
   final Tenancy tenancy;
 
   /// Null while the person has not reached this device yet.
   final Person? person;
 
-  /// Oldest month first.
   final List<RentChange> changes;
 
-  /// Oldest first.
   final List<RentPayment> payments;
   final MonthlyDues dues;
 
@@ -55,41 +51,32 @@ class TenancyState {
   DateTime get today => dues.today;
   DuePlan get plan => dues.plan;
 
-  /// Moved out: the last day has passed.
   bool get left => tenancy.endOn != null && tenancy.endOn!.isBefore(today);
 
-  /// Moving out on a day still to come.
   bool get leaving => tenancy.endOn != null && !left;
 
   bool get started => !today.isBefore(tenancy.startOn);
 
   bool get owing => dues.owed >= 0.005;
 
-  /// The rent this month, or in the nearest month the tenancy has.
   double get rentNow {
     final first = plan.firstMonth, last = plan.lastMonth;
     final m = dues.thisMonth.isBefore(first) ? first : (last != null && dues.thisMonth.isAfter(last) ? last : dues.thisMonth);
     return plan.amountIn(m);
   }
 
-  /// A rent change from a month still to come.
   RentChange? get nextChange => changes.where((c) => c.fromMonth.isAfter(dues.thisMonth)).firstOrNull;
 
-  /// What Collect rent fills in: everything owed now, or else the next
-  /// month's rent.
   double get toCollect => owing ? dues.owed : (dues.next?.left ?? 0);
 
   double get paidTotal => payments.fold(0, (s, p) => s + p.amount);
 
-  /// Collected from [from] to before [to], by the day it was paid.
   double paidIn(DateTime from, DateTime to) => payments
       .where((p) => !p.occurredAt.isBefore(from) && p.occurredAt.isBefore(to))
       .fold(0, (s, p) => s + p.amount);
 
   RentPayment? payment(String id) => payments.where((p) => p.id == id).firstOrNull;
 
-  /// The tenancy as it stood just after [p]: the months it paid and what
-  /// was still owed then.
   MonthlyDues after(RentPayment p) {
     final i = payments.indexWhere((x) => x.id == p.id);
     final day = dayOf(p.occurredAt);
@@ -101,17 +88,13 @@ class TenancyState {
   }
 }
 
-/// A unit with its tenant now, the ones before, and its costs.
 class UnitState {
   final RentUnit unit;
 
-  /// There now or moving in; null when the unit is empty.
   final TenancyState? tenant;
 
-  /// Everyone else who rented it, the latest first.
   final List<TenancyState> others;
 
-  /// Newest first.
   final List<RentCost> costs;
 
   const UnitState(this.unit, this.tenant, this.others, this.costs);
@@ -120,7 +103,6 @@ class UnitState {
 
   List<TenancyState> get all => [?tenant, ...others];
 
-  /// Owed by tenants who left.
   double get owedByOthers => others.fold(0, (s, t) => s + t.dues.owed);
 
   double collectedIn(int year) =>
@@ -129,10 +111,8 @@ class UnitState {
   double costsIn(int year) =>
       costs.where((c) => c.occurredAt.year == year).fold(0, (s, c) => s + c.amount);
 
-  /// Rent collected less costs, in [year].
   double earnedIn(int year) => collectedIn(year) - costsIn(year);
 
-  /// Years with rent or costs, newest first, always with this one.
   List<int> get years {
     final out = {
       DateTime.now().year,
@@ -144,13 +124,11 @@ class UnitState {
   }
 }
 
-/// A whole Rent and Tenants account: its units and this month's totals.
 class RentBook {
   final List<UnitState> units;
   final DateTime today;
 
-  /// Tenancies whose unit is not on this device: kept so their money is
-  /// never lost from the totals.
+  /// Tenancies whose unit is not on this device: kept so their money is never lost from the totals.
   final List<TenancyState> unplaced;
 
   const RentBook(this.units, this.today, [this.unplaced = const []]);
@@ -159,7 +137,6 @@ class RentBook {
 
   Iterable<TenancyState> get tenancies => [for (final u in units) ...u.all, ...unplaced];
 
-  /// Tenants there now, unit by unit.
   Iterable<TenancyState> get current => [for (final u in units) ?u.tenant];
 
   UnitState? unit(String id) => units.where((u) => u.unit.id == id).firstOrNull;
@@ -170,21 +147,16 @@ class RentBook {
 
   DateTime get _month => DateTime(today.year, today.month);
 
-  /// Rent owed for this month in all.
   double get expected => tenancies.fold(0, (s, t) => s + t.plan.amountIn(_month));
 
-  /// Rent paid this month, by the day it was paid.
   double get collected =>
       tenancies.fold(0, (s, t) => s + t.paidIn(_month, DateTime(today.year, today.month + 1)));
 
-  /// What is left of this month's rent.
   double get outstanding => tenancies.fold(0, (s, t) => s + (t.dues.current?.left ?? 0));
 
-  /// Still owed from earlier months.
   double get arrears => tenancies.fold(0, (s, t) => s + t.dues.arrears);
 
-  /// Who can pay now: the tenants there and anyone who left owing, the
-  /// most overdue first.
+  /// The tenants there and anyone who left owing, the most overdue first.
   List<TenancyState> get payers {
     final out = [
       for (final t in tenancies)
@@ -198,7 +170,6 @@ class RentBook {
     return out;
   }
 
-  /// How many units are in each state this month.
   Map<DueStatus, int> get counts {
     final out = <DueStatus, int>{};
     for (final t in current) {
@@ -252,8 +223,7 @@ class RentBook {
       final mine = states.where((t) => t.tenancy.unitId == u.id).toList();
       final here = mine.where((t) => !t.left).toList()
         ..sort((a, b) => b.tenancy.startOn.compareTo(a.tenancy.startOn));
-      // Two devices offline can each put a tenant in; the one who moved in
-      // last shows, the other stays listed with the earlier tenants.
+      // Two devices offline can each put a tenant in; the one who moved in last shows, the other is listed with the earlier tenants.
       final tenant = here.firstOrNull;
       final others = mine.where((t) => t != tenant).toList()
         ..sort((a, b) => (b.tenancy.endOn ?? b.tenancy.startOn).compareTo(a.tenancy.endOn ?? a.tenancy.startOn));
@@ -263,11 +233,8 @@ class RentBook {
   }
 }
 
-/// "Flat 2", or "Flat 2, Ali Raza" with the tenant.
 String unitWithTenant(UnitState? u, TenancyState t) => u == null ? t.name : '${u.unit.name}, ${t.name}';
 
-/// "Due in 3 days: rent of Rs 25,000 from Ali Raza, Flat 2", or once late
-/// "Overdue by 4 days: Ali Raza owes Rs 50,000 rent, Flat 2".
 String rentReminderText(TenancyState t, String unit, int days) {
   final where = unit.isEmpty ? '' : ', $unit';
   if (days < 0) return '${dueIn(days)}: ${t.name} owes ${Fmt.money(t.dues.owed)} rent$where';
@@ -275,7 +242,6 @@ String rentReminderText(TenancyState t, String unit, int days) {
   return '${dueIn(days)}: rent of ${Fmt.money(t.owing ? t.dues.owed : (m?.left ?? 0))} from ${t.name}$where';
 }
 
-/// The message Send a reminder writes to the tenant.
 String rentAskText(TenancyState t, String unit) {
   final first = t.name.trim().split(RegExp(r'\s+')).first;
   final unpaid = t.dues.unpaid;
@@ -295,8 +261,6 @@ String rentAskText(TenancyState t, String unit) {
       'is due on ${Fmt.yearDay(next.dueOn)}. Thank you.';
 }
 
-/// The receipt for [p]: the months it paid and what was still owed just
-/// after it.
 MoneyReceipt rentReceipt(
   TenancyState t,
   RentPayment p, {
@@ -336,8 +300,6 @@ MoneyReceipt rentReceipt(
   );
 }
 
-/// The next rent due of every tenant, and anyone who left owing, in the
-/// Rent and Tenants accounts this person can write to: their [DueSource].
 Future<List<DueItem>> rentDue(LedgerRepository repo) async {
   final accounts = {
     for (final a in await repo.accounts())

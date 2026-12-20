@@ -12,7 +12,6 @@ import 'collect_form.dart';
 import 'committee_widgets.dart';
 import 'round_page.dart';
 
-/// Where the current round stands, in a word and a colour.
 (String, Color) roundStatus(BuildContext context, CommitteeBook book, CommitteeRound r) {
   final c = context.cash;
   if (r.paidOut) return ('Paid out', c.inText);
@@ -40,7 +39,6 @@ class _Pill extends StatelessWidget {
   );
 }
 
-/// The round being collected, or once every share has taken the pot, how it ended.
 class CurrentRoundCard extends StatelessWidget {
   const CurrentRoundCard({super.key});
 
@@ -244,7 +242,6 @@ class _UnpaidChip extends StatelessWidget {
   }
 }
 
-/// Every round in order: past (who took it), current, and to come.
 class RoundTimeline extends StatelessWidget {
   const RoundTimeline({super.key});
 
@@ -337,7 +334,6 @@ class RoundTimeline extends StatelessWidget {
   }
 }
 
-/// Each member's payments, pot taken and rounds left; tap for what to do.
 class MemberList extends StatelessWidget {
   const MemberList({super.key});
 
@@ -375,7 +371,6 @@ class MemberList extends StatelessWidget {
   static String _left(int n) => n == 0 ? 'all paid' : (n == 1 ? '1 round left' : '$n rounds left');
 }
 
-/// "Took the pot in round 2", "Takes it in rounds 4 and 9", "Not drawn yet".
 String takesLine(CommitteeBook book, CommitteeMember m) {
   final rounds = book.takesIn(m);
   final taken = book.takenBy(m);
@@ -388,8 +383,6 @@ String takesLine(CommitteeBook book, CommitteeMember m) {
   return 'Took ${taken == 1 ? 'one pot' : '$taken pots'}; ${rounds.length < m.shares.length ? 'more to draw' : 'pots in $list'}';
 }
 
-/// A member's figures, and Collect, Send a reminder, Tell them it is their
-/// turn and Edit.
 Future<void> showMemberSheet(BuildContext context, CommitteeMember member) {
   final c = context.read<CommitteeController>();
   return showModalBottomSheet<void>(
@@ -517,7 +510,6 @@ Future<void> showMemberSheet(BuildContext context, CommitteeMember member) {
   );
 }
 
-/// Members down, rounds across, paid or not in each cell, for a wide screen.
 class RoundGrid extends StatelessWidget {
   const RoundGrid({super.key});
 

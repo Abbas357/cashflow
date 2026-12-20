@@ -13,7 +13,6 @@ import 'salary_slip.dart';
 import 'staff_forms.dart';
 import 'staff_widgets.dart';
 
-/// One employee on a page of their own, on a phone.
 class EmployeePage extends StatefulWidget {
   final String memberId;
   final DateTime month;
@@ -42,15 +41,11 @@ class _EmployeePageState extends State<EmployeePage> {
   }
 }
 
-/// Everything about one employee: what is owed with Pay salary and Give
-/// advance, the chosen month line by line, their advances, and their
-/// history month by month.
 class EmployeePane extends StatelessWidget {
   final String memberId;
   final DateTime month;
   final ValueChanged<DateTime> onMonth;
 
-  /// Called after the employee is deleted.
   final VoidCallback? onGone;
 
   const EmployeePane({super.key, required this.memberId, required this.month, required this.onMonth, this.onGone});
@@ -81,8 +76,6 @@ class EmployeePane extends StatelessWidget {
   }
 }
 
-/// Who, what is owed for the month, their pay and dates, and Pay salary
-/// and Give advance.
 class _Header extends StatelessWidget {
   final StaffState staff;
   final DateTime month;
@@ -242,8 +235,6 @@ class _Header extends StatelessWidget {
   }
 }
 
-/// Takes back a bonus, deduction, absence, days worked or advance, and
-/// the Cash Out line an advance wrote.
 Future<void> _takeBack(BuildContext context, StaffAdjustment a, String what) async {
   final controller = context.read<StaffController>();
   final ok = await confirm(
@@ -255,7 +246,6 @@ Future<void> _takeBack(BuildContext context, StaffAdjustment a, String what) asy
   if (ok) await controller.deleteAdjustment(a);
 }
 
-/// What happens to the Cash Out line of a row being taken back.
 String _lineNote(StaffController controller, String? entryId) {
   final line = entryId == null ? null : controller.lines[entryId];
   if (line == null || line.$2) return '';
@@ -264,8 +254,6 @@ String _lineNote(StaffController controller, String? entryId) {
       : ' Its Cash Out line in ${line.$1} stays: you cannot change that cash book.';
 }
 
-/// One month line by line: the pay, what was added and taken off, what
-/// was carried in, the net payable, what was paid and what is left.
 class _MonthCard extends StatelessWidget {
   final StaffState staff;
   final DateTime month;
@@ -420,8 +408,6 @@ class _MonthCard extends StatelessWidget {
   }
 }
 
-/// Every advance, newest first: when given, how it comes off pay, and
-/// what is still to come off.
 class _Advances extends StatelessWidget {
   final StaffState staff;
 
@@ -499,8 +485,6 @@ class _Advances extends StatelessWidget {
   }
 }
 
-/// Month by month, newest first: payable, paid and where it stands. A tap
-/// shows that month above. Then the changes to their pay.
 class _History extends StatelessWidget {
   final StaffState staff;
   final DateTime month;
@@ -614,7 +598,6 @@ class _History extends StatelessWidget {
     );
   }
 
-  /// "Bonus, advance off".
   static String _changes(StaffMonth mo) {
     final parts = [
       if (mo.bonuses.isNotEmpty) 'bonus',

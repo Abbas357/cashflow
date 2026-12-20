@@ -1,6 +1,5 @@
 import 'package:flutter/widgets.dart';
 
-/// The web has no ads: everything here does nothing.
 class Ads {
   Ads._();
 

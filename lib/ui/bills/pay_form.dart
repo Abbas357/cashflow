@@ -14,9 +14,6 @@ import '../widgets/common.dart';
 import '../widgets/note_field.dart';
 import 'bills_widgets.dart';
 
-/// Opens Mark paid. With [bill] that bill is paid; without, the most urgent
-/// one is chosen and another can be picked. Says what happened after, with
-/// Undo.
 Future<void> openPayForm(BuildContext context, {BillState? bill}) async {
   final bills = context.read<BillsController>();
   final messenger = ScaffoldMessenger.of(context);
@@ -47,8 +44,6 @@ Future<void> openPayForm(BuildContext context, {BillState? bill}) async {
     );
 }
 
-/// Paying one due day of a bill: how much, when, a note, and whether to
-/// also write it as Cash Out in a cash book. Or skipping it.
 class PayFormPage extends StatefulWidget {
   final String? billId;
 
@@ -92,20 +87,17 @@ class _PayFormPageState extends State<PayFormPage> {
     super.dispose();
   }
 
-  /// The chosen bill while it can be paid: a sync can settle it meanwhile.
+  /// A sync can settle the chosen bill meanwhile.
   BillState? get _bill {
     final s = _billId == null ? null : _bills.bill(_billId!);
     return s != null && s.payable ? s : null;
   }
 
-  /// The cash book to record in: the chosen one while it is still allowed.
   Account? get _book {
     final books = _bills.cashBooks;
     return books.where((a) => a.id == _cashBook?.id).firstOrNull ?? books.firstOrNull;
   }
 
-  /// Picks a bill: its amount when fixed, and the cash book it was paid
-  /// from last time.
   void _choose(String? id) {
     _billId = id;
     _billError = null;
@@ -236,7 +228,6 @@ class _PayFormPageState extends State<PayFormPage> {
                       onSelected: (_) => setState(() => _choose(b.bill.id)),
                     ),
                 ];
-                // On a phone one row, soonest due first, so the form stays in view.
                 if (!context.isPhone) return Wrap(spacing: 8, runSpacing: 8, children: chips);
                 return SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
@@ -379,7 +370,6 @@ class _PayFormPageState extends State<PayFormPage> {
   }
 }
 
-/// The due day being paid, and what happens to the next one.
 class _DueLine extends StatelessWidget {
   final BillState bill;
 
@@ -440,7 +430,6 @@ class _DueLine extends StatelessWidget {
     );
   }
 
-  /// The payment about to be made, to see where the next due day lands.
   static BillPayment _pending(BillState s) => BillPayment(
     id: '',
     accountId: s.bill.accountId,
