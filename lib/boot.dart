@@ -218,8 +218,9 @@ class _BootAppState extends State<BootApp> {
     unawaited(Ads.start());
   }
 
-  /// Italic is drawn in one place, so pubspec.yaml lists it as a plain file and it is read here, after the first screen.
+  /// Italic is drawn in one place, so a deploy leaves it out of the fonts fetched before the first frame (tool/web_cache_bust.dart). Web only: a phone has it already, and there a font loaded this way would stand in for the whole family.
   static Future<void> _loadItalic() async {
+    if (!kIsWeb) return;
     try {
       final italic = FontLoader('Roboto')..addFont(rootBundle.load('assets/fonts/roboto-italic.ttf'));
       await italic.load();

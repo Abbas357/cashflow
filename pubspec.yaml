@@ -66,13 +66,14 @@ flutter:
       transformers:
         - package: vector_graphics_compiler
           args: ['--no-optimize-masks', '--no-optimize-clips', '--no-optimize-overdraw']
-    - assets/fonts/roboto-italic.ttf
 
-  # Italic is drawn in one place: it is a plain file above and lib/boot.dart reads it after the first screen.
+  # On the web italic is fetched after the first screen: tool/web_cache_bust.dart takes it off the list of fonts and lib/boot.dart reads it.
   fonts:
     - family: Roboto
       fonts:
         - asset: assets/fonts/roboto-regular.ttf
+        - asset: assets/fonts/roboto-italic.ttf
+          style: italic
         - asset: assets/fonts/roboto-medium.ttf
           weight: 500
         - asset: assets/fonts/roboto-bold.ttf

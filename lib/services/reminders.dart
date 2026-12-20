@@ -96,12 +96,18 @@ class Reminders with WidgetsBindingObserver {
     try {
       // A type with no account has nothing due, and on the web its code is not even fetched.
       final types = {for (final a in ledger.accounts) a.type};
-      final items = settings.remindMe
-          ? [
-              for (final MapEntry(key: type, value: source) in sources.entries)
-                if (types.contains(type)) ...await source(ledger.repo),
-            ]
-          : const <DueItem>[];
+      final items = <DueItem>[];
+      for (final MapEntry(key: type, value: source) in sources.entries) {
+        if (!settings.remindMe || !types.contains(type)) continue;
+        try {
+          items.addAll(await source(ledger.repo));
+        } catch (e) {
+          // On a phone the set is replaced whole, so a type that cannot be read leaves it as it was.
+          if (Notifier.canSchedule) rethrow;
+          // In a browser a type whose code could not be fetched must not silence the others.
+          debugPrint('Cash Flow: could not read what is due in ${type.name}: $e');
+        }
+      }
       final now = DateTime.now();
       if (Notifier.canSchedule) {
         final planned = plan(items, now);

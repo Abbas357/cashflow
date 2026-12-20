@@ -62,6 +62,14 @@ void main(List<String> args) {
     for (final name in parts) '$partsDir/$name',
   ]..sort();
 
+  // Italic is drawn in one place: the app reads it after the first screen (lib/boot.dart), so the engine must not fetch it before the first frame.
+  final fontList = File('$dir/assets/FontManifest.json');
+  final families = jsonDecode(fontList.readAsStringSync()) as List;
+  for (final family in families) {
+    ((family as Map)['fonts'] as List).removeWhere((font) => (font as Map)['asset'] == lateFont);
+  }
+  fontList.writeAsStringSync(jsonEncode(families));
+
   final worker = File('$dir/sw.js');
   var sw = worker.readAsStringSync();
   sw = edit(sw, "'__BUILD_ID__'", "'$id'", 'sw.js');
@@ -80,6 +88,8 @@ void main(List<String> args) {
     'Web build $id: scripts versioned, engine files in $canvasKit/, ${parts.length} parts in $partsDir/, preloads and sw.js ready',
   );
 }
+
+const lateFont = 'assets/fonts/roboto-italic.ttf';
 
 List<String> fonts(String dir) {
   final manifest = jsonDecode(File('$dir/assets/FontManifest.json').readAsStringSync()) as List;
@@ -179,11 +189,16 @@ const _script = r'''
       const firstVisit = !workers.controller;
       // The app marks the moment the ledger can be used (lib/boot.dart).
       const ledgerUp = new Promise((done) => {
-        new PerformanceObserver((list, observer) => {
-          if (!list.getEntriesByName('cashflow-ready').length) return;
-          observer.disconnect();
-          done();
-        }).observe({ type: 'mark', buffered: true });
+        try {
+          new PerformanceObserver((list, observer) => {
+            if (!list.getEntriesByName('cashflow-ready').length) return;
+            observer.disconnect();
+            done();
+          }).observe({ type: 'mark', buffered: true });
+        } catch (_) {
+          // A browser that cannot watch for marks: long enough for most starts.
+          setTimeout(done, 15000);
+        }
       });
       // After the first frame, so it does not compete with the app's code.
       window.addEventListener('flutter-first-frame', async () => {
