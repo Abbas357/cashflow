@@ -986,7 +986,7 @@ void main() {
           await _shot(tester, 'types_${tag}_hover');
           await mouse.moveTo(Offset.zero);
         }
-        await tester.tap(find.text('Expense Tracker'));
+        await tester.tap(find.descendant(of: find.byType(NewAccountPage), matching: find.text('Expense Tracker')));
         await _shot(tester, 'types_${tag}_name');
         await tester.enterText(find.widgetWithText(TextField, 'Account name'), 'Market');
         await tester.tap(find.text('Create'));

@@ -9,7 +9,8 @@ import '../../accounts/sharing_page.dart';
 import '../../accounts/type_icon.dart';
 import '../../widgets/common.dart';
 
-/// The app bar title: the open account's name, tap to switch.
+/// The app bar title: the open account's type over its name, tap to
+/// switch, with a round button to add an account.
 class AccountTitle extends StatelessWidget {
   const AccountTitle({super.key});
 
@@ -18,14 +19,16 @@ class AccountTitle extends StatelessWidget {
     final ledger = context.watch<LedgerController>();
     final acc = ledger.current;
     final t = Theme.of(context).textTheme;
+    final scheme = Theme.of(context).colorScheme;
+    final kind = acc == null ? null : '${typeLabel(acc)}${acc.canEdit ? '' : '  ·  View only'}';
     return Material(
-      color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.08),
-      borderRadius: BorderRadius.circular(10),
+      color: scheme.primary.withValues(alpha: 0.08),
+      borderRadius: BorderRadius.circular(14),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: () => showAccountSwitcher(context),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+          padding: const EdgeInsets.fromLTRB(12, 5, 6, 5),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -34,18 +37,50 @@ class AccountTitle extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(
-                      acc?.name ?? 'Cash Flow',
-                      style: t.titleLarge,
-                      overflow: TextOverflow.ellipsis,
+                    if (kind != null)
+                      Text(
+                        kind,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: t.labelSmall?.copyWith(
+                          color: scheme.primary,
+                          fontWeight: FontWeight.w600,
+                          height: 1.2,
+                        ),
+                      ),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Flexible(
+                          child: Text(
+                            acc?.name ?? 'Cash Flow',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: t.titleMedium?.copyWith(fontWeight: FontWeight.w700, height: 1.2),
+                          ),
+                        ),
+                        Icon(Icons.expand_more_rounded, size: 20, color: scheme.onSurfaceVariant),
+                      ],
                     ),
-                    if (acc != null && !acc.canEdit)
-                      Text('View only', style: t.labelSmall),
                   ],
                 ),
               ),
-              const SizedBox(width: 2),
-              const Icon(Icons.expand_more_rounded),
+              const SizedBox(width: 8),
+              Tooltip(
+                message: 'Add account',
+                child: Material(
+                  color: scheme.primary,
+                  shape: const CircleBorder(),
+                  clipBehavior: Clip.antiAlias,
+                  child: InkWell(
+                    onTap: () => addAccount(context),
+                    child: SizedBox.square(
+                      dimension: 32,
+                      child: Icon(Icons.add_rounded, size: 22, color: scheme.onPrimary),
+                    ),
+                  ),
+                ),
+              ),
             ],
           ),
         ),
