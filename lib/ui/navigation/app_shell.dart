@@ -31,6 +31,21 @@ class AppShell extends StatelessWidget {
   }
 }
 
+/// Also read by the frame drawn at start-up (lib/boot.dart) and by web/index.html, so the menu is already where it will be.
+class SidebarSize {
+  SidebarSize._();
+
+  static const normal = 272.0;
+  static const min = 220.0;
+  static const max = 420.0;
+  static const rail = 60.0;
+  static const edge = 9.0;
+
+  static double open(SettingsController s) => (s.sidebarWidth ?? normal).clamp(min, max);
+
+  static double of(SettingsController s) => s.sidebarCollapsed ? rail : open(s);
+}
+
 class _Sidebared extends StatefulWidget {
   final String location;
   final Widget child;
@@ -42,19 +57,10 @@ class _Sidebared extends StatefulWidget {
 }
 
 class _SidebaredState extends State<_Sidebared> {
-  static const _defaultWidth = 272.0;
-  static const _minWidth = 220.0;
-  static const _maxWidth = 420.0;
-  static const _railWidth = 60.0;
-  static const _edgeWidth = 9.0;
-
   static const _snapToRail = 170.0;
 
   late final SettingsController _settings = context.read<SettingsController>();
-  late double _width = (_settings.sidebarWidth ?? _defaultWidth).clamp(
-    _minWidth,
-    _maxWidth,
-  );
+  late double _width = SidebarSize.open(_settings);
   late bool _collapsed = _settings.sidebarCollapsed;
   bool _dragging = false;
   bool _hoverEdge = false;
@@ -106,13 +112,13 @@ class _SidebaredState extends State<_Sidebared> {
 
   void _follow(Offset global) {
     final box = context.findRenderObject()! as RenderBox;
-    final x = box.globalToLocal(global).dx - _edgeWidth / 2;
+    final x = box.globalToLocal(global).dx - SidebarSize.edge / 2;
     setState(() {
       if (x < _snapToRail) {
         _collapsed = true;
       } else {
         _collapsed = false;
-        _width = x.clamp(_minWidth, _maxWidth);
+        _width = x.clamp(SidebarSize.min, SidebarSize.max);
       }
     });
   }
@@ -124,7 +130,7 @@ class _SidebaredState extends State<_Sidebared> {
 
   void _reset() {
     setState(() {
-      _width = _defaultWidth;
+      _width = SidebarSize.normal;
       _collapsed = false;
     });
     _save();
@@ -134,7 +140,7 @@ class _SidebaredState extends State<_Sidebared> {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final c = context.cash;
-    final width = _collapsed ? _railWidth : _width;
+    final width = _collapsed ? SidebarSize.rail : _width;
     final edgeActive = _dragging || _hoverEdge;
 
     // Painted, so the resize edge never shows the bare window through.
@@ -172,7 +178,7 @@ class _SidebaredState extends State<_Sidebared> {
                 message: 'Drag to resize, double-click to reset',
                 waitDuration: const Duration(milliseconds: 800),
                 child: SizedBox(
-                  width: _edgeWidth,
+                  width: SidebarSize.edge,
                   child: Center(
                     child: AnimatedContainer(
                       duration: const Duration(milliseconds: 120),
@@ -198,11 +204,15 @@ class AppSidebar extends StatelessWidget {
   final bool collapsed;
   final VoidCallback onToggle;
 
+  /// Off in the frame drawn at start-up, where who is signed in is not known yet.
+  final bool footer;
+
   const AppSidebar({
     super.key,
     required this.location,
     required this.collapsed,
     required this.onToggle,
+    this.footer = true,
   });
 
   @override
@@ -244,7 +254,7 @@ class AppSidebar extends StatelessWidget {
                     child: MenuList(location: location, collapsed: true),
                   ),
                 ),
-                const ProfileFooter(collapsed: true),
+                if (footer) const ProfileFooter(collapsed: true),
                 const SizedBox(height: 8),
               ],
             ),
@@ -269,10 +279,11 @@ class AppSidebar extends StatelessWidget {
                   child: MenuList(location: location),
                 ),
               ),
-              const Padding(
-                padding: EdgeInsets.fromLTRB(8, 0, 8, 8),
-                child: ProfileFooter(),
-              ),
+              if (footer)
+                const Padding(
+                  padding: EdgeInsets.fromLTRB(8, 0, 8, 8),
+                  child: ProfileFooter(),
+                ),
             ],
           ),
         );

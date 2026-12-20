@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+import 'package:vector_graphics/vector_graphics_compat.dart';
 
 import '../../core/routing/app_router.dart';
 import '../../core/theme/app_theme.dart';
 import '../../services/cloud_sync.dart';
+import '../../state/settings_controller.dart';
 import 'menu_items.dart';
 import 'menu_search.dart';
 import 'profile_footer.dart';
@@ -13,17 +14,53 @@ import 'profile_footer.dart';
 export 'profile_footer.dart';
 
 class BrandMark extends StatelessWidget {
+  /// Compiled when the app is built (pubspec.yaml), so no SVG is read while it runs.
   static const svg = 'assets/brand/logo.svg';
 
   /// For what cannot draw SVG: the PDF report.
   static const png = 'assets/brand/app_icon.png';
 
+  static PictureInfo? _drawn;
+
+  /// Before the first frame: the page's own loading screen shows the logo, and it must not blink away while the file is read.
+  static Future<void> preload() async => _drawn ??= await vg.loadPicture(const AssetBytesLoader(svg), null);
+
   final double size;
   const BrandMark({super.key, this.size = 30});
 
   @override
-  Widget build(BuildContext context) =>
-      SvgPicture.asset(svg, width: size, height: size, semanticsLabel: 'Cash Flow');
+  Widget build(BuildContext context) {
+    final drawn = _drawn;
+    if (drawn == null) {
+      return createCompatVectorGraphic(
+        loader: const AssetBytesLoader(svg),
+        width: size,
+        height: size,
+        semanticsLabel: 'Cash Flow',
+      );
+    }
+    return Semantics(
+      label: 'Cash Flow',
+      image: true,
+      child: CustomPaint(size: Size.square(size), painter: _MarkPainter(drawn)),
+    );
+  }
+}
+
+class _MarkPainter extends CustomPainter {
+  final PictureInfo mark;
+
+  const _MarkPainter(this.mark);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas
+      ..scale(size.width / mark.size.width, size.height / mark.size.height)
+      ..drawPicture(mark.picture);
+  }
+
+  @override
+  bool shouldRepaint(_MarkPainter old) => old.mark != mark;
 }
 
 class MenuRow extends StatelessWidget {
@@ -156,7 +193,8 @@ class MenuList extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     final cloud = context.watch<CloudSync?>();
-    final signedIn = cloud?.signedIn ?? false;
+    // Before sync exists (the frame at start-up), whoever signed in last time is taken to be signed in still.
+    final signedIn = cloud?.signedIn ?? context.read<SettingsController>().cloudUserId != null;
     final waiting = cloud?.invitations.length ?? 0;
     final sections = [
       for (final s in menuSections)
@@ -200,13 +238,17 @@ class MenuList extends StatelessWidget {
 class AppMenu extends StatelessWidget {
   final bool permanent;
 
-  const AppMenu({super.key, this.permanent = false});
+  /// Given by the frame drawn at start-up, where there is no router to ask.
+  final String? location;
+  final bool footer;
+
+  const AppMenu({super.key, this.permanent = false, this.location, this.footer = true});
 
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
-    final location = GoRouterState.of(context).uri.path;
+    final location = this.location ?? GoRouterState.of(context).uri.path;
     void close() {
       if (!permanent) Navigator.of(context).pop();
     }
@@ -233,10 +275,11 @@ class AppMenu extends StatelessWidget {
               child: MenuList(location: location, onOpen: close),
             ),
           ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
-            child: ProfileFooter(onOpen: close),
-          ),
+          if (footer)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
+              child: ProfileFooter(onOpen: close),
+            ),
         ],
       ),
     );
