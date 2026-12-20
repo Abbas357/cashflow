@@ -93,6 +93,7 @@ enum AccountType {
   final String label;
   final String description;
   final AccountSection section;
+  /// The tile colour in [icon] is this same colour, written into the SVG file: change both together.
   final Color color;
 
   final bool ready;

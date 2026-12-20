@@ -39,7 +39,7 @@ dependencies:
   firebase_messaging: 17.0.0
   url_launcher: ^6.3.3
   google_mobile_ads: ^9.2.0
-  flutter_svg: ^2.5.1
+  vector_graphics: ^1.3.2
   timezone: ^0.11.2
 
 dev_dependencies:
@@ -49,22 +49,28 @@ dev_dependencies:
   flutter_lints: ^6.0.0
   flutter_launcher_icons: ^0.14.4
   image: ^4.12.0
+  vector_graphics_compiler: ^1.3.4
 
 flutter:
 
   uses-material-design: true
 
+  # The SVG files are compiled when the app is built, so the app carries no SVG reader.
   assets:
     - assets/brand/app_icon.png
-    - assets/brand/logo.svg
-    - assets/icons/types/
+    - path: assets/brand/logo.svg
+      transformers:
+        - package: vector_graphics_compiler
+    - path: assets/icons/types/
+      transformers:
+        - package: vector_graphics_compiler
+    - assets/fonts/roboto-italic.ttf
 
+  # Italic is drawn in one place: it is a plain file above and lib/boot.dart reads it after the first screen.
   fonts:
     - family: Roboto
       fonts:
         - asset: assets/fonts/roboto-regular.ttf
-        - asset: assets/fonts/roboto-italic.ttf
-          style: italic
         - asset: assets/fonts/roboto-medium.ttf
           weight: 500
         - asset: assets/fonts/roboto-bold.ttf

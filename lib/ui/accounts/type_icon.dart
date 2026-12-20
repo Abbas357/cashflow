@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import 'package:vector_graphics/vector_graphics_compat.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../data/models/models.dart';
@@ -21,11 +21,10 @@ class TypeIcon extends StatelessWidget {
         child: Icon(Icons.question_mark_rounded, size: size * 0.55, color: Colors.white),
       );
     }
-    return SvgPicture.asset(
-      t.icon,
+    return createCompatVectorGraphic(
+      loader: AssetBytesLoader(t.icon),
       width: size,
       height: size,
-      theme: SvgTheme(currentColor: t.color),
       excludeFromSemantics: true,
     );
   }
