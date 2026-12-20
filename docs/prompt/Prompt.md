@@ -1,7 +1,9 @@
 # Cash Flow: Master Build Prompt
 
-Status: phases 1 to 18 are Done; the roadmap is complete. Phases 14 to 18 and decisions 9 to 14 (`decisions.md`) were
-approved by the user on 2026-12-20. A phase is built when the start line below is pasted.
+Status: phases 1 to 18 are Done. Phases 14 to 18 and decisions 9 to 14 (`decisions.md`) were
+approved by the user on 2026-12-20. Phases 19 to 22, four more account types, are written and
+wait for the user's approval of decisions 15 to 19; none is started before that. A phase is
+built when the start line below is pasted.
 
 The one main file. You use it to start a phase; the agent uses it to find the current phase and
 to record progress. It never holds a phase's content: each phase is its own file, and the agent
@@ -74,11 +76,16 @@ the last finished part) or Done (with the date).
 | 16 The menu | `phase-16-menu.md` | Done (2026-12-20) | Tried in a release web build in a headless browser, not on a phone or a real tablet |
 | 17 Reports: personal types | `phase-17-reports-personal.md` | Done (2026-12-20) | Tried in a release web build in a headless browser, not on a phone; the print dialog was not opened. `main.dart.js` grew 6,209 bytes (the menu entries, the address and the Transfer move), not by any report page. Also asked: Transfer left the menu for the cash books |
 | 18 Reports: business types | `phase-18-reports-business.md` | Done (2026-12-20) | Tried in a release web build in a headless browser (the address and a refresh), not on a phone; the print dialog was not opened. `main.dart.js` grew 4,233 bytes (the 13 menu entries and the new More menu), not by any report page. Also asked: compact three dot menus that hold only the screen's own actions |
+| 19 Invoices | `phase-19-invoices.md` | Not started: waiting for approval | Decisions 15, 16, 17 |
+| 20 Grocery and Ration | `phase-20-grocery-ration.md` | Not started: waiting for approval | Decisions 15, 18 |
+| 21 Bookings and Rentals | `phase-21-bookings-rentals.md` | Not started: waiting for approval | Decisions 15, 16 |
+| 22 Clinic | `phase-22-clinic.md` | Not started: waiting for approval | Decisions 15, 16, 19 |
 
 Stages: quick wins (1 and 2), the base for types (3), the two types first asked for (4 and 5),
 personal types (6 to 9), business types (10 to 13), then the second round asked for on
 2026-12-20: a leaner source (14), a faster start (15), the new menu (16) and reports for every
-type (17 and 18).
+type (17 and 18). A third round, also asked for on 2026-12-20, adds four account types (19 to
+22).
 
 The order of phases 6 to 13 can be changed at any time by moving rows in this table; each of
 those phases needs only phases 3 and 4 before it.
@@ -86,6 +93,8 @@ those phases needs only phases 3 and 4 before it.
 Phases 14 to 18 are built in their order: 14 removes the screen tests that 15 and 16 would
 otherwise have to rewrite, 16 relies on the split download of 15, and 17 and 18 on the menu of
 16.
+
+Phases 19 to 22 can be built in any order: each needs only what is Done today.
 
 ## The account types
 
@@ -106,6 +115,10 @@ like apps on a phone, each with its own SVG icon; tapping one asks for the accou
 | Fee Collection | Business | An academy, tuition or gym with monthly fees | Collect fee, Add member | 11 |
 | Staff and Salary | Business | Employees, advances and monthly pay | Pay salary, Give advance | 12 |
 | Project | Business | One job with a budget, costs and client payments | Add cost, Receive payment | 13 |
+| Invoices | Business | Bills to customers, with payments and who is late | New invoice, Receive payment | 19 |
+| Grocery and Ration | Personal | The month's ration list, bought against a budget | Buy, Add item | 20 |
+| Bookings and Rentals | Business | A hall, tents or a car rented out by date | New booking, Receive payment | 21 |
+| Clinic | Business | Patients by day, fees collected and each doctor's share | New visit, Receive payment | 22 |
 
 ## Where the rules are
 

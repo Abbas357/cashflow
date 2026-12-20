@@ -116,6 +116,30 @@ https://abbas357.github.io/cashflow/. Real people have real data in it.
 13. **Ask first** before any step that cannot be undone, and before adding a package to
     `pubspec.yaml` that `decisions.md` has not already approved.
 
+## A phase that adds an account type
+
+Phases 19 onwards each add one type. Beside what its own file lists, such a phase does all of
+this, following the types already built (Rent and Tenants is the closest model):
+
+- **The type**: its line in `AccountType` (label, description, group, colour) with
+  `ready: false` until the last step, and its icon `assets/icons/types/<code>.svg` in the style
+  of the others. A type is added by its own phase; a later phase's type is not listed before
+  (the "Soon" tiles of rule 7 were for the first eleven).
+- **Tables**: new tables only, the local database version up by one, one numbered migration,
+  and sync, as rules 1 to 4 say.
+- **Its book**: the money logic in `lib/state/`, apart from the screens, with the phase's tests
+  written against it.
+- **Its screen**: under `lib/ui/<code>/`, loaded as its own part (`lib/ui/parts.dart`,
+  `AccountScreen`), so the first download does not grow by it.
+- **Its reports**: in the same phase, under Reports in the menu, built from `ReportView`,
+  `ReportDoc` and `PdfReport.doc`, each at `/report/<name>` (Phases 17 and 18).
+- **Its three dot menu**: only its own actions, as `MoreRow` rows.
+- **Help**: its topic in `lib/ui/help/how_to_use_page.dart`, marked with its type, naming its
+  reports.
+- **Privacy** (rule 8) when it stores people.
+- **Pictures**: its scenes and its reports in `test/screenshots_test.dart`.
+- **Last**: `ready: true`, and its row in the account types table of `Prompt.md`.
+
 ## Looking at the app
 
 Every phase is looked at, at phone width and at desktop width, in light and dark, before it is

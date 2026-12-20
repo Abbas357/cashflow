@@ -5,8 +5,9 @@ Read when a phase points here; not part of the standing rules.
 ## Decisions
 
 Decisions 1 to 8 were made by the user on 2026-12-19. Decisions 9 to 14 were approved by the
-user on 2026-12-20, each with its default. A phase follows them as written. To change one, edit
-it here before starting the phase it belongs to.
+user on 2026-12-20, each with its default. Decisions 15 to 19 are waiting for the user's yes:
+a phase that needs one is not started until it is ticked. A phase follows them as written. To
+change one, edit it here before starting the phase it belongs to.
 
 - [x] **1. The list of previous notes (Phase 1).**
   Not stored as its own table. Each note is already saved inside its entry, and entries already
@@ -80,6 +81,38 @@ it here before starting the phase it belongs to.
   Other choices: strike any report from the lists before its phase starts; or skip both phases,
   and then the menu shows Reports only for cash books.
 
+- [ ] **15. A third round: four more account types (Phases 19 to 22).**
+  Chosen by the user on 2026-12-20 from a list of suggestions: Invoices, Grocery and Ration,
+  Bookings and Rentals, and Clinic. Each is one phase and one new type.
+  Default: build them in that order.
+  Other choices: another order (each needs only what is built today); or strike one before its
+  phase starts.
+
+- [ ] **16. Money received in the new business types and the cash book (Phases 19, 21, 22).**
+  Default: each type keeps its own payments, as Rent and Fee Collection do, and a payment has
+  a tick "Also record in a cash book" that writes one Cash In line in a cash book the person
+  picks, the way paying a bill can write a Cash Out line. Off unless ticked.
+  Other choices: no tick at all; or always write the line.
+
+- [ ] **17. Tax and numbers on invoices (Phase 19).**
+  Default: one optional tax percent for the whole invoice, worked out after the discount, and
+  nothing about any country's tax law. Numbers run per account with an optional prefix, and a
+  cancelled invoice keeps its number.
+  Other choices: a tax percent on each line; or no tax at all.
+
+- [ ] **18. Prices and the cash book in Grocery and Ration (Phase 20).**
+  Default: prices are typed by the person, since no price list is fetched from anywhere, and a
+  shopping trip has the tick "Also record as Cash Out", off unless ticked.
+  The other choice: no link to a cash book.
+
+- [ ] **19. What a Clinic account stores about a patient (Phase 22).**
+  Default: money only. A patient is a name, a phone number and an optional age, with the dates,
+  services and amounts of their visits. No diagnosis, prescription or test result, because
+  health details are a far more sensitive kind of data, for the Play Store form and for the
+  people themselves.
+  The other choice: a free note on each visit. It would hold health details, and the privacy
+  policy and the Play Store data safety form would have to say so.
+
 ## Approved packages
 
 Already added to `pubspec.yaml` on 2026-12-19; both are pure Dart, with no Android or iOS code.
@@ -96,8 +129,8 @@ The agent cannot do these; each phase's hand-over says which apply.
   the cloud").
 - After a phase that ran in the cloud, pull `account-types` on your computer and try it in the
   local web server: a cloud session cannot show you the running app.
-- Run the phase's new SQL migration in Supabase (phases 3 to 13 each add one; phases 1 and 2
-  add none). They can all be run at the end, before the merge: the app works without them.
+- Run the phase's new SQL migration in Supabase (phases 3 to 13 and 19 to 22 each add one; the
+  others add none). They can all be run at the end, before the merge: the app works without them.
 - Deploy the new Edge Function that Phase 4 adds for push notifications to the other person.
   It uses the Firebase secret that is already set.
 - Update the Play Store data safety form before the release, for other people's names, phone
