@@ -62,6 +62,7 @@ import 'package:cash_flow/ui/staff/employee_form.dart' show EmployeeFormPage;
 import 'package:cash_flow/ui/staff/employee_pane.dart' show EmployeePane;
 import 'package:cash_flow/ui/staff/staff_forms.dart' show AdvancePage, PayAllPage, PaySalaryPage;
 import 'package:cash_flow/ui/shop/shop_widgets.dart';
+import 'package:cash_flow/ui/widgets/lazy_rows.dart' show LazyList;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -1418,7 +1419,9 @@ void main() {
           await tester.pumpAndSettle();
         }
 
-        await tester.ensureVisible(find.text('Omar Farooq').first);
+        // The member list builds its rows as they scroll into view, so one below the window is not there yet.
+        final members = find.descendant(of: find.byType(LazyList), matching: find.byType(Scrollable)).first;
+        await tester.scrollUntilVisible(find.text('Omar Farooq'), 300, scrollable: members);
         await tester.pumpAndSettle();
         await tester.tap(find.text('Omar Farooq').first);
         await _shot(tester, 'fees_${tag}_member');
