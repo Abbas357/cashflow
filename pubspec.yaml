@@ -55,15 +55,17 @@ flutter:
 
   uses-material-design: true
 
-  # The SVG files are compiled when the app is built, so the app carries no SVG reader.
+  # The SVG files are compiled when the app is built, so the app carries no SVG reader. Compiled plainly, as flutter_svg drew them: the optimisers shift the edges by a shade.
   assets:
     - assets/brand/app_icon.png
     - path: assets/brand/logo.svg
       transformers:
         - package: vector_graphics_compiler
+          args: ['--no-optimize-masks', '--no-optimize-clips', '--no-optimize-overdraw']
     - path: assets/icons/types/
       transformers:
         - package: vector_graphics_compiler
+          args: ['--no-optimize-masks', '--no-optimize-clips', '--no-optimize-overdraw']
     - assets/fonts/roboto-italic.ttf
 
   # Italic is drawn in one place: it is a plain file above and lib/boot.dart reads it after the first screen.

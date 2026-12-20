@@ -129,9 +129,11 @@ class SummaryPanel extends StatelessWidget {
               onPressed: () => context.go(Routes.insights),
               child: const Text('Insights'),
             ),
-            child: SizedBox(
-              height: 170,
-              child: PartView(chartsPart, () => inOutBarChart(months, height: 170)),
+            // The chart is 170 high with its legend under it: the loader keeps that room.
+            child: PartView(
+              chartsPart,
+              () => inOutBarChart(months, height: 170),
+              frame: (body) => SizedBox(height: 203, child: body),
             ),
           ),
           if (top.isNotEmpty) ...[

@@ -48,6 +48,7 @@ import 'package:cash_flow/ui/group/settle_form.dart';
 import 'package:cash_flow/ui/help/help_page.dart';
 import 'package:cash_flow/ui/home/widgets/account_switcher.dart';
 import 'package:cash_flow/ui/navigation/app_menu.dart';
+import 'package:cash_flow/ui/parts.dart';
 import 'package:cash_flow/ui/project/project_form.dart' show ProjectFormPage;
 import 'package:cash_flow/ui/project/project_forms.dart' show CostFormPage, PriceFormPage;
 import 'package:cash_flow/ui/rent/collect_form.dart';
@@ -826,6 +827,8 @@ Future<void> _shot(WidgetTester tester, String name, {bool settle = true}) async
 
 void main() {
   sqfliteFfiInit();
+  // As lib/boot.dart does on phones. Loaded inside a scene, a part would wait for ever on an earlier scene's fake clock.
+  setUpAll(warmParts);
 
   final sizes = {
     'phone': const Size(412, 900),
