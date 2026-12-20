@@ -17,3 +17,9 @@ void reloadPage() {
   if (viaWorker == null) return _reload();
   viaWorker.callAsFunction();
 }
+
+@JS('performance.mark')
+external void _mark(String name);
+
+/// Read by tool/measure_start.mjs, and by the page to know when to fetch the rest of the app (tool/web_cache_bust.dart).
+void pageMark(String name) => _mark(name);
