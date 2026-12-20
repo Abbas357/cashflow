@@ -104,6 +104,7 @@ class LedgerController extends ChangeNotifier {
 
   Future<void> _loadEntries() async {
     final acc = current;
+    if (acc != null) settings.saveLastType(acc.typeCode);
     _entries = acc == null ? [] : await repo.entries(accountId: acc.id);
     var bal = 0.0;
     _running = {

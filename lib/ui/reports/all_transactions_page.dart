@@ -53,6 +53,7 @@ class _AllTransactionsPageState extends State<AllTransactionsPage> {
                   padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
                   child: Column(
                     children: [
+                      const AllCashBooksNotice(),
                       TextField(
                         decoration: const InputDecoration(
                           prefixIcon: Icon(Icons.search_rounded),

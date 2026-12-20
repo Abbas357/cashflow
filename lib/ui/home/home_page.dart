@@ -125,15 +125,7 @@ class _LedgerState extends State<_Ledger> {
 
     final appBar = AppBar(
       automaticallyImplyLeading: false,
-      leading: widget.showMenuButton
-          ? Builder(
-              builder: (ctx) => IconButton(
-                tooltip: 'Menu',
-                icon: const Icon(Icons.menu_rounded),
-                onPressed: () => Scaffold.of(ctx).openDrawer(),
-              ),
-            )
-          : null,
+      leading: widget.showMenuButton ? const MenuButton() : null,
       titleSpacing: widget.showMenuButton ? 0 : 20,
       title: _searching
           ? _SearchBox(controller: _search, onChanged: (q) => context.read<LedgerController>().setSearch(q))

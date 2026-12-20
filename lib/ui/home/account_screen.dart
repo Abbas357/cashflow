@@ -45,15 +45,7 @@ class _TypeFrame extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: false,
-        leading: phone
-            ? Builder(
-                builder: (ctx) => IconButton(
-                  tooltip: 'Menu',
-                  icon: const Icon(Icons.menu_rounded),
-                  onPressed: () => Scaffold.of(ctx).openDrawer(),
-                ),
-              )
-            : null,
+        leading: phone ? const MenuButton() : null,
         titleSpacing: phone ? 0 : 20,
         title: const AccountTitle(),
       ),

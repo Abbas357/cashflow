@@ -238,6 +238,19 @@ class SettingsController extends ChangeNotifier {
     await _prefs.setBool(_kSidebarCollapsed, collapsed);
   }
 
+  static const _kMenuGroupOpen = 'menu_reports_open';
+  static const _kLastType = 'last_account_type';
+
+  bool get menuGroupOpen => _prefs.getBool(_kMenuGroupOpen) ?? true;
+  Future<void> saveMenuGroupOpen(bool open) => _prefs.setBool(_kMenuGroupOpen, open);
+
+  /// The type of the account open last time, so the menu drawn before the ledger is read is already that account's.
+  String? get lastTypeCode => _prefs.getString(_kLastType);
+  Future<void> saveLastType(String? code) async {
+    if (code == lastTypeCode) return;
+    code == null ? await _prefs.remove(_kLastType) : await _prefs.setString(_kLastType, code);
+  }
+
   static const _kEntryDraft = 'entry_draft';
 
   /// Not a preference, so it does not notify listeners.

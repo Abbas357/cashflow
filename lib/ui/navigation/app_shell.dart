@@ -218,21 +218,13 @@ class AppSidebar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
-    final muted = context.cash.muted;
+    final c = context.cash;
+    final line = Divider(height: 1, color: c.hairline);
 
     final search = IconButton(
       tooltip: 'Search (Ctrl+K)',
-      icon: Icon(Icons.search_rounded, color: muted),
+      icon: Icon(Icons.search_rounded, color: c.muted),
       onPressed: () => showMenuSearch(context),
-    );
-    final fold = IconButton(
-      tooltip: collapsed ? 'Open sidebar (Ctrl+B)' : 'Close sidebar (Ctrl+B)',
-      // The icon's panel sits on the right; mirror it so it reads as a left sidebar.
-      icon: Transform.flip(
-        flipX: true,
-        child: Icon(Icons.view_sidebar_outlined, color: muted),
-      ),
-      onPressed: onToggle,
     );
 
     // While the width animates between rail and full, the full layout would overflow; switch layouts only when there is room.
@@ -244,8 +236,7 @@ class AppSidebar extends StatelessWidget {
             child: Column(
               children: [
                 const SizedBox(height: 10),
-                const HomeLink(size: 26),
-                fold,
+                _LogoButton(onOpen: onToggle),
                 search,
                 const SizedBox(height: 6),
                 Expanded(
@@ -254,7 +245,11 @@ class AppSidebar extends StatelessWidget {
                     child: MenuList(location: location, collapsed: true),
                   ),
                 ),
-                if (footer) const ProfileFooter(collapsed: true),
+                if (footer) ...[
+                  SizedBox(width: 24, child: line),
+                  const SizedBox(height: 6),
+                  const ProfileFooter(collapsed: true),
+                ],
                 const SizedBox(height: 8),
               ],
             ),
@@ -269,7 +264,11 @@ class AppSidebar extends StatelessWidget {
                   children: [
                     Expanded(child: HomeLink(size: 26, style: t.titleMedium)),
                     search,
-                    fold,
+                    IconButton(
+                      tooltip: 'Close sidebar (Ctrl+B)',
+                      icon: SidebarIcon(color: c.muted),
+                      onPressed: onToggle,
+                    ),
                   ],
                 ),
               ),
@@ -279,15 +278,64 @@ class AppSidebar extends StatelessWidget {
                   child: MenuList(location: location),
                 ),
               ),
-              if (footer)
-                const Padding(
-                  padding: EdgeInsets.fromLTRB(8, 0, 8, 8),
-                  child: ProfileFooter(),
-                ),
+              if (footer) ...[
+                line,
+                const Padding(padding: EdgeInsets.all(8), child: ProfileFooter()),
+              ],
             ],
           ),
         );
       },
+    );
+  }
+}
+
+/// The top of the rail: the logo, which gives way to the sidebar button under the pointer or the keyboard.
+class _LogoButton extends StatefulWidget {
+  final VoidCallback onOpen;
+
+  const _LogoButton({required this.onOpen});
+
+  @override
+  State<_LogoButton> createState() => _LogoButtonState();
+}
+
+class _LogoButtonState extends State<_LogoButton> {
+  bool _hover = false;
+  bool _focus = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final button = _hover || _focus;
+    final time = MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 120);
+    return Tooltip(
+      message: 'Open sidebar (Ctrl+B)',
+      child: Semantics(
+        button: true,
+        label: 'Open sidebar',
+        onTap: widget.onOpen,
+        excludeSemantics: true,
+        child: InkWell(
+          customBorder: const CircleBorder(),
+          onTap: widget.onOpen,
+          onHover: (over) => setState(() => _hover = over),
+          onFocusChange: (on) => setState(() => _focus = on),
+          child: SizedBox.square(
+            dimension: 40,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                AnimatedOpacity(opacity: button ? 0 : 1, duration: time, child: const BrandMark(size: 26)),
+                AnimatedOpacity(
+                  opacity: button ? 1 : 0,
+                  duration: time,
+                  child: SidebarIcon(color: context.cash.muted),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

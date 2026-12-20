@@ -337,9 +337,11 @@ class _Frame extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final page = Scaffold(body: child);
+    // Where the router will start, so the menu already marks that page.
+    final location = Uri.parse(WidgetsBinding.instance.platformDispatcher.defaultRouteName).path;
     if (context.width < Breakpoints.desktop) {
       return Scaffold(
-        appBar: AppBar(automaticallyImplyLeading: false, leading: const Icon(Icons.menu_rounded)),
+        appBar: AppBar(automaticallyImplyLeading: false, leading: const Center(child: SidebarIcon())),
         body: child,
       );
     }
@@ -351,7 +353,7 @@ class _Frame extends StatelessWidget {
     if (!isDesktopLike) {
       return Row(
         children: [
-          SizedBox(width: 288, child: still(const AppMenu(permanent: true, location: '', footer: false))),
+          SizedBox(width: 288, child: still(AppMenu(permanent: true, location: location, footer: false))),
           VerticalDivider(width: 1, color: context.cash.hairline),
           Expanded(child: page),
         ],
@@ -366,7 +368,7 @@ class _Frame extends StatelessWidget {
             width: SidebarSize.of(settings),
             child: Material(
               color: scheme.surface,
-              child: still(AppSidebar(location: '', collapsed: collapsed, onToggle: () {}, footer: false)),
+              child: still(AppSidebar(location: location, collapsed: collapsed, onToggle: () {}, footer: false)),
             ),
           ),
           SizedBox(

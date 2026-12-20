@@ -227,8 +227,14 @@ Run these from this folder, in any terminal.
   478.940 / 478 940 / 478'940), which can be changed on its own.
 * **Responsive**: phone layout with a drawer and menu search. On desktop and
   web, a sidebar that stays beside every page: drag its edge to resize,
-  fold it to icons (`Ctrl+B`), search everything (`Ctrl+K`). Wide screens
-  add an overview panel. Shortcuts: `Ctrl+I` Cash In, `Ctrl+O` Cash Out,
+  fold it to icons (`Ctrl+B`), search everything (`Ctrl+K`). Folded, the
+  logo at its top turns into the button that opens it when the pointer is
+  over it. Wide screens add an overview panel.
+* **One menu that knows the account**: its first section is named after the
+  open account's type and holds that type's pages (Home, a Reports group,
+  the Activity log for cash books); Manage and App are the same everywhere.
+  A type's reports are declared in `lib/ui/navigation/menu_items.dart`
+  (`typeReports`: a label, an icon and an address each). Shortcuts: `Ctrl+I` Cash In, `Ctrl+O` Cash Out,
   `Ctrl+F` search, `Ctrl+Enter` save.
 
 ## Project layout

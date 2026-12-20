@@ -22,6 +22,7 @@ class _ActivityPageState extends State<ActivityPage> {
   @override
   Widget build(BuildContext context) {
     final (revision, current) = context.select<LedgerController, (int, String?)>((l) => (l.revision, l.current?.id));
+    final all = _all || !cashBookOpen(context);
     // PageBody's layout, one row at a time.
     Widget row(Widget child) => MaxWidth(
       maxWidth: 820,
@@ -33,8 +34,8 @@ class _ActivityPageState extends State<ActivityPage> {
         builder: (context, data) {
           final names = {for (final a in data.accounts) a.id: a.name};
           return FutureBuilder<List<EntryChange>>(
-            key: ValueKey('${_all}_$revision'),
-            future: context.read<LedgerController>().repo.activity(accountId: _all ? null : current),
+            key: ValueKey('${all}_$revision'),
+            future: context.read<LedgerController>().repo.activity(accountId: all ? null : current),
             builder: (context, snap) {
               final list = snap.data;
               return LazyList(
@@ -65,7 +66,7 @@ class _ActivityPageState extends State<ActivityPage> {
                     child: ChangeTile(
                       change: list[i],
                       last: i == list.length - 1,
-                      title: _all ? names[list[i].accountId] : null,
+                      title: all ? names[list[i].accountId] : null,
                     ),
                   ),
                 ),

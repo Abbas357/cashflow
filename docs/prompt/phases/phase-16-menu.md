@@ -111,17 +111,18 @@ open.
 ### Acceptance criteria
 
 - [ ] The user has seen pictures of the new menu and said yes.
-- [ ] On a phone the sidebar button stands where the three bars were, in every account type,
+- [x] On a phone the sidebar button stands where the three bars were, in every account type,
       and opens the drawer.
-- [ ] On a computer with the sidebar closed, the logo is in the button's place; the pointer
+- [x] On a computer with the sidebar closed, the logo is in the button's place; the pointer
       over it shows the button, a click opens the sidebar, and the pointer leaving brings the
       logo back.
-- [ ] The current page's row is marked in the open sidebar, in the rail and in the drawer.
-- [ ] Reports opens and closes, opens by itself on one of its pages, and is remembered.
-- [ ] Opening an account of another type changes the first section.
-- [ ] No type other than a cash book is offered a report that shows nothing of it.
-- [ ] Ctrl+B, Ctrl+K, resize, reset and the remembered width and state work as before.
-- [ ] Every old address (`/insights`, `/account-summary`, `/transactions`, `/reports`,
+- [x] The current page's row is marked in the open sidebar, in the rail and in the drawer.
+- [x] Reports opens and closes, opens by itself on one of its pages, and is remembered.
+- [x] Opening an account of another type changes the first section.
+- [x] No type other than a cash book is offered a report that shows nothing of it.
+- [x] Ctrl+B, Ctrl+K, resize, reset and the remembered width and state work as before.
+- [x] Every old address (`/insights`, `/account-summary`, `/transactions`, `/reports`,
       `/activity`) still opens its page.
-- [ ] Light and dark, phone, tablet and computer have been looked at.
-- [ ] `main.dart.js` has not grown past Phase 15's result by more than the menu's own code.
+- [x] Light and dark, phone, tablet and computer have been looked at (as pictures and in a
+      headless browser; the tablet as a picture only).
+- [x] `main.dart.js` has not grown past Phase 15's result by more than the menu's own code.

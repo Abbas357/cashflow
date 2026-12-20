@@ -3,6 +3,59 @@
 One short section per finished phase: what later phases can rely on, and what was left open. It
 records only what still stands; the full story is in `git log`. Phase status is in `Prompt.md`.
 
+## Phase 16: The menu (2026-12-20)
+
+No table, no migration, no package. Decision 13: closed, the sidebar is a rail of icons.
+
+- **The menu of a type** (`lib/ui/navigation/menu_items.dart`): `menuFor(type)` gives the three
+  sections. The first is named after the open account's type and holds Home, a Reports group
+  when the type has reports, and the Activity log for cash books; Manage and App are the same
+  everywhere. **`typeReports`** is the one place a type declares its reports: a `MenuItem`
+  each (outlined icon, filled icon, label, address, search words). Only Expense Tracker and
+  Shop are in it, with the four cash book pages (Insights, Account summary, Transactions, PDF
+  and CSV). Phases 17 and 18 add a type's line there and its route in `app_router.dart`;
+  nothing else in the menu changes. The file imports no screen, so a type's menu costs the
+  first download nothing. `menuItems(type)` is the flat list the search (Ctrl+K) uses.
+- **`MenuButton`** and **`SidebarIcon`** (`lib/ui/navigation/menu_button.dart`, also exported by
+  `app_menu.dart`): the sidebar button, drawn in code at the icon size and colour, and the
+  button that opens the drawer. All twelve top bars use `MenuButton`; a new account screen
+  does too.
+- **Rows** (`MenuRow` in `app_menu.dart`): 40 px, round ends, the current page filled with the
+  primary colour at low strength, its icon filled and green, its label heavier. `MenuList`
+  draws sections (a small capital label, a thin line between them), `_GroupRows` the Reports
+  group (arrow, its pages beside an upright line) and `_RailGroup` the same group in the rail
+  as a small menu beside its icon. The group opens by itself on arriving at one of its pages;
+  only what the person chose is saved (`SettingsController.menuGroupOpen`).
+- **The rail** (`AppSidebar` in `app_shell.dart`): `_LogoButton` at its top is the logo, which
+  gives way to the sidebar button under the pointer or keyboard focus (120 ms fade, none with
+  less motion) and opens the sidebar on a click or tap. The logo no longer goes home from the
+  rail, so Home is a row. Ctrl+B, Ctrl+K, resize, reset and the remembered width and state
+  are untouched (`_Sidebared`).
+- **Before the ledger is read**: `SettingsController.lastTypeCode` is the type of the account
+  open last time, saved by `LedgerController` whenever an account is loaded. `MenuList` uses
+  it while there is no account yet, and the frame at start-up (`_Frame` in `lib/boot.dart`)
+  marks the page of the address it starts on. `web/index.html` draws the sidebar button in
+  the phone top bar and the logo where the rail has it.
+- **A cash book report with another type open** (`lib/ui/reports/report_data.dart`):
+  `cashBookOpen(context)` and `AllCashBooksNotice`. Insights and the Activity log then show
+  every cash book in place of the open account, and all five pages say so in a notice. Their
+  addresses are unchanged.
+- `main.dart.js`: 4,404,673 bytes before (1,275,395 compressed), 4,414,325 after (1,278,168):
+  9,652 bytes more, the menu's own code.
+- Checked: `flutter test` (151 pass); pictures (`menu_*` in `test/screenshots_test.dart`:
+  computer open, group closed, on a report, rail, rail with the pointer on the logo, rail's
+  Reports menu, a Debt Tracker open and in the rail, Insights and Activity with it open;
+  phone bar and drawer; tablet; each light and dark); and a release web build in headless
+  Chromium: the same views, a Debt Tracker and a Shop made there, Ctrl+B, Ctrl+K, Tab to the
+  logo then Enter, drag to resize, two clicks to reset, width, rail and group kept over a
+  reload, `/insights`, `/account-summary`, `/transactions`, `/reports` and `/activity`
+  opening their pages, less motion, and the logo in the page's own loading frame on the same
+  pixels as in the app. `--dart-define=SCALE=2` now draws the pictures twice as sharp.
+- Open: not tried on a phone or a real tablet (the tablet menu was looked at as a picture).
+  From the keyboard the rail is reached only after tabbing through the page, as before. The
+  `frontend-design` skill is not available in a cloud session; the look follows the phase
+  file. The ten other types have Home alone in their section until Phases 17 and 18.
+
 ## Phase 15: Fast start (2026-12-20)
 
 No table, no migration. `flutter_svg` left `pubspec.yaml`; `vector_graphics` is a direct

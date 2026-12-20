@@ -305,15 +305,7 @@ class ShopScaffold extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: false,
-        leading: menuButton
-            ? Builder(
-                builder: (ctx) => IconButton(
-                  tooltip: 'Menu',
-                  icon: const Icon(Icons.menu_rounded),
-                  onPressed: () => Scaffold.of(ctx).openDrawer(),
-                ),
-              )
-            : null,
+        leading: menuButton ? const MenuButton() : null,
         titleSpacing: menuButton ? 0 : 20,
         title: title ?? const AccountTitle(),
         actions: [

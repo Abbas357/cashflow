@@ -48,6 +48,7 @@ import 'package:cash_flow/ui/group/settle_form.dart';
 import 'package:cash_flow/ui/help/help_page.dart';
 import 'package:cash_flow/ui/home/widgets/account_switcher.dart';
 import 'package:cash_flow/ui/navigation/app_menu.dart';
+import 'package:cash_flow/ui/navigation/app_shell.dart';
 import 'package:cash_flow/ui/parts.dart';
 import 'package:cash_flow/ui/project/project_form.dart' show ProjectFormPage;
 import 'package:cash_flow/ui/project/project_forms.dart' show CostFormPage, PriceFormPage;
@@ -64,16 +65,20 @@ import 'package:cash_flow/ui/staff/employee_pane.dart' show EmployeePane;
 import 'package:cash_flow/ui/staff/staff_forms.dart' show AdvancePage, PayAllPage, PaySalaryPage;
 import 'package:cash_flow/ui/shop/shop_widgets.dart';
 import 'package:cash_flow/ui/widgets/lazy_rows.dart' show LazyList;
+import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 const _out = String.fromEnvironment('SHOTS');
+// For pictures a person will look at: --dart-define=SCALE=2 draws them twice as sharp.
+const _scale = int.fromEnvironment('SCALE', defaultValue: 1);
 const _fonts = String.fromEnvironment('FONTS', defaultValue: 'E:/dev/flutter/bin/cache/artifacts/material_fonts');
 
 Future<void> _loadFonts() async {
@@ -102,6 +107,40 @@ class _Cloud extends CloudSync {
   bool get available => true;
   @override
   bool get signedIn => false;
+}
+
+class _SignedIn extends _Cloud {
+  _SignedIn(super.ledger, super.settings) {
+    status = SyncState.synced;
+    invitations = [_Invite('Family budget', 'Sara Ahmed'), _Invite('Office kitty', 'Ali Raza')];
+  }
+
+  @override
+  bool get signedIn => true;
+  @override
+  String get name => 'Abbas Khan';
+  @override
+  String? get email => 'abbas@example.com';
+  @override
+  String? get avatarUrl => null;
+}
+
+class _Invite implements Invitation {
+  @override
+  final String accountName;
+  @override
+  final String invitedBy;
+
+  _Invite(this.accountName, this.invitedBy);
+
+  @override
+  String get memberId => accountName;
+  @override
+  String get accountId => accountName;
+  @override
+  AccountRole get role => AccountRole.editor;
+  @override
+  DateTime get invitedAt => DateTime.now();
 }
 
 Future<(SettingsController, LedgerController)> _seed({
@@ -817,7 +856,7 @@ Future<void> _shot(WidgetTester tester, String name, {bool settle = true}) async
   if (settle) await tester.pumpAndSettle();
   final boundary = _frame.currentContext!.findRenderObject()! as RenderRepaintBoundary;
   await tester.runAsync(() async {
-    final image = await boundary.toImage(pixelRatio: 1);
+    final image = await boundary.toImage(pixelRatio: _scale.toDouble());
     final png = await image.toByteData(format: ui.ImageByteFormat.png);
     final f = File('$_out/$name.png');
     await f.create(recursive: true);
@@ -1866,6 +1905,99 @@ void main() {
         debugDisableShadows = true;
       }, skip: _out.isEmpty);
     }
+  }
+
+  for (final dark in [false, true]) {
+    final look = dark ? 'dark' : 'light';
+    Future<(SettingsController, LedgerController, Account)> seeded(WidgetTester tester) async {
+      final (s, l) = (await tester.runAsync(() => _seed(dark: dark, debts: true)))!;
+      final debt = l.current!;
+      await tester.runAsync(() => l.selectAccount(l.accounts.firstWhere((a) => a.name == 'Flat Expenditures')));
+      return (s, l, debt);
+    }
+
+    testWidgets('menu desktop $look', (tester) async {
+      await _loadFonts();
+      debugDisableShadows = false;
+      // A computer: in a test the app otherwise takes itself for an Android tablet, which has no rail.
+      debugDefaultTargetPlatformOverride = TargetPlatform.linux;
+      tester.view.physicalSize = const Size(1280, 860);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final (s, l, debt) = await seeded(tester);
+      await tester.pumpWidget(_app(s, l, cloud: _SignedIn(l, s)));
+      final name = 'menu_desktop_$look';
+      void go(String path) => GoRouter.of(tester.element(find.byType(AppSidebar))).go(path);
+      await _shot(tester, '${name}_open');
+      await tester.tap(find.text('Reports'));
+      await _shot(tester, '${name}_group_closed');
+      await tester.tap(find.text('Reports'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Insights'));
+      await _shot(tester, '${name}_report');
+      await tester.tap(find.byTooltip('Close sidebar (Ctrl+B)'));
+      await _shot(tester, '${name}_rail');
+      await tester.tap(find.byTooltip('Reports'));
+      await _shot(tester, '${name}_rail_reports');
+      await tester.tapAt(const Offset(900, 600));
+      await tester.pumpAndSettle();
+      go('/');
+      await tester.pumpAndSettle();
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      await mouse.addPointer(location: const Offset(700, 500));
+      addTearDown(mouse.removePointer);
+      await mouse.moveTo(tester.getCenter(find.byTooltip('Open sidebar (Ctrl+B)')));
+      await tester.pump(const Duration(seconds: 1));
+      await _shot(tester, '${name}_rail_hover');
+      await mouse.moveTo(const Offset(700, 500));
+      await tester.pumpAndSettle();
+      await _shot(tester, '${name}_rail_home');
+      await tester.runAsync(() => l.selectAccount(debt));
+      await _shot(tester, '${name}_debt_rail');
+      await tester.tap(find.byTooltip('Open sidebar (Ctrl+B)'));
+      await _shot(tester, '${name}_debt_open');
+      go('/insights');
+      await _shot(tester, '${name}_debt_insights');
+      go('/activity');
+      await _shot(tester, '${name}_debt_activity');
+      debugDefaultTargetPlatformOverride = null;
+      debugDisableShadows = true;
+    }, skip: _out.isEmpty);
+
+    testWidgets('menu phone $look', (tester) async {
+      await _loadFonts();
+      debugDisableShadows = false;
+      tester.view.physicalSize = const Size(412, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final (s, l, debt) = await seeded(tester);
+      await tester.pumpWidget(_app(s, l, cloud: _SignedIn(l, s)));
+      final name = 'menu_phone_$look';
+      await _shot(tester, '${name}_home');
+      await tester.tap(find.byTooltip('Menu'));
+      await _shot(tester, '${name}_drawer');
+      await tester.tap(find.text('Reports'));
+      await _shot(tester, '${name}_drawer_closed');
+      await tester.tap(find.byTooltip('Close menu'));
+      await tester.pumpAndSettle();
+      await tester.runAsync(() => l.selectAccount(debt));
+      await _shot(tester, '${name}_debt_home');
+      await tester.tap(find.byTooltip('Menu'));
+      await _shot(tester, '${name}_debt_drawer');
+      debugDisableShadows = true;
+    }, skip: _out.isEmpty);
+
+    testWidgets('menu tablet $look', (tester) async {
+      await _loadFonts();
+      tester.view.physicalSize = const Size(1180, 820);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final (s, l, debt) = await seeded(tester);
+      await tester.pumpWidget(_app(s, l));
+      await _shot(tester, 'menu_tablet_$look');
+      await tester.runAsync(() => l.selectAccount(debt));
+      await _shot(tester, 'menu_tablet_${look}_debt');
+    }, skip: _out.isEmpty);
   }
 
   testWidgets('insights desktop', (tester) async {

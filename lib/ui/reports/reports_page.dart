@@ -118,6 +118,7 @@ class _ReportsPageState extends State<ReportsPage> {
           };
           return PageBody(
             children: [
+              const AllCashBooksNotice(),
               SectionCard(
                 title: 'Dates',
                 child: Column(

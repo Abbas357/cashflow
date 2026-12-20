@@ -28,6 +28,7 @@ class AccountSummaryPage extends StatelessWidget {
           return PageBody(
             maxWidth: 980,
             children: [
+              const AllCashBooksNotice(),
               Card(
                 color: AppTheme.brandColor,
                 child: Padding(

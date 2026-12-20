@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/theme/app_theme.dart';
 import '../../data/models/models.dart';
 import '../../state/ledger_controller.dart';
 
@@ -52,6 +53,50 @@ class _AllDataBuilderState extends State<AllDataBuilder> {
   }
 }
 
+/// False while an account of another type is open: a cash book report has nothing of that account, so it shows every cash book.
+bool cashBookOpen(BuildContext context) =>
+    context.select<LedgerController, bool>((l) => l.current?.isCashBook ?? true);
+
+/// Says so on a cash book report opened, by its address, while an account of another type is open.
+class AllCashBooksNotice extends StatelessWidget {
+  const AllCashBooksNotice({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final other = context.select<LedgerController, (String, String?)?>((l) {
+      final a = l.current;
+      return a == null || a.isCashBook ? null : (a.name, a.type?.label);
+    });
+    if (other == null) return const SizedBox.shrink();
+    final (name, type) = other;
+    final t = Theme.of(context).textTheme;
+    final scheme = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        decoration: BoxDecoration(
+          color: scheme.primary.withValues(alpha: 0.08),
+          borderRadius: BorderRadius.circular(AppTheme.radius),
+        ),
+        child: Row(
+          children: [
+            Icon(Icons.info_outline_rounded, size: 20, color: scheme.primary),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                'Showing all cash books. This page has nothing of $name, '
+                'which is ${type == null ? 'not a cash book' : 'a $type account'}.',
+                style: t.bodyMedium,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class ScopePicker extends StatelessWidget {
   final bool allAccounts;
   final ValueChanged<bool> onChanged;
@@ -60,6 +105,7 @@ class ScopePicker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (!cashBookOpen(context)) return const AllCashBooksNotice();
     final name = context.select<LedgerController, String>((l) => l.current?.name ?? 'This account');
     return SegmentedButton<bool>(
       showSelectedIcon: false,

@@ -16,7 +16,8 @@ class _Result {
   final String title;
   final String kind;
   final void Function(BuildContext context) run;
-  const _Result(this.icon, this.title, this.kind, this.run);
+  final String keywords;
+  const _Result(this.icon, this.title, this.kind, this.run, {this.keywords = ''});
 }
 
 Future<void> showMenuSearch(BuildContext context) {
@@ -75,8 +76,8 @@ class _MenuSearchState extends State<_MenuSearch> {
     void go(BuildContext ctx, String path) => GoRouter.of(ctx).go(path);
 
     final all = <_Result>[
-      for (final item in allMenuItems)
-        _Result(item.icon, item.label, 'Page', (ctx) => go(ctx, item.path)),
+      for (final item in menuItems(ledger.current == null ? AccountType.expense : ledger.current!.type))
+        _Result(item.icon, item.label, 'Page', (ctx) => go(ctx, item.path), keywords: item.keywords),
       if (ledger.canEdit) ...[
         for (final type in EntryType.values)
           _Result(
@@ -101,10 +102,9 @@ class _MenuSearchState extends State<_MenuSearch> {
 
     final q = _query.text.trim().toLowerCase();
     if (q.isEmpty) return all;
-    final keywords = {for (final i in allMenuItems) i.label: i.keywords};
     bool hit(_Result r) =>
         r.title.toLowerCase().contains(q) ||
-        (keywords[r.title] ?? '').contains(q) ||
+        r.keywords.contains(q) ||
         r.kind.toLowerCase() == q;
     final found = all.where(hit).toList()
       ..sort((a, b) {

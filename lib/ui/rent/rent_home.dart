@@ -113,15 +113,7 @@ class _RentViewState extends State<_RentView> {
 
     final appBar = AppBar(
       automaticallyImplyLeading: false,
-      leading: menuButton
-          ? Builder(
-              builder: (ctx) => IconButton(
-                tooltip: 'Menu',
-                icon: const Icon(Icons.menu_rounded),
-                onPressed: () => Scaffold.of(ctx).openDrawer(),
-              ),
-            )
-          : null,
+      leading: menuButton ? const MenuButton() : null,
       titleSpacing: menuButton ? 0 : 20,
       title: const AccountTitle(),
       actions: [

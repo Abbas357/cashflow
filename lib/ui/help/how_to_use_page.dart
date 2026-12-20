@@ -38,7 +38,7 @@ const _topics = [
   _Topic(Icons.insights_outlined, 'Reports', [
     'Insights shows monthly charts, your balance trend, where the money went and the biggest expenses.',
     'Account summary compares all accounts at a glance.',
-    'Reports: all accounts builds a PDF or CSV for any dates, and Print sends the current view to a printer.',
+    'Reports in the menu opens these pages. PDF and CSV builds a PDF or CSV for any dates, and Print sends the current view to a printer.',
     'Set your name and address in Settings so they appear on printed reports.',
   ]),
   _Topic(Icons.swap_horiz_rounded, 'Transfers', [
