@@ -72,14 +72,14 @@ class AccountTitle extends StatelessWidget {
                 Tooltip(
                   message: 'Add account',
                   child: Material(
-                    color: scheme.primary,
-                    shape: const CircleBorder(),
+                    color: Colors.transparent,
+                    shape: CircleBorder(side: BorderSide(color: scheme.primary, width: 1.5)),
                     clipBehavior: Clip.antiAlias,
                     child: InkWell(
                       onTap: () => addAccount(context),
                       child: SizedBox.square(
                         dimension: 34,
-                        child: Icon(Icons.add_rounded, size: 22, color: scheme.onPrimary),
+                        child: Icon(Icons.add_rounded, size: 22, color: scheme.primary),
                       ),
                     ),
                   ),

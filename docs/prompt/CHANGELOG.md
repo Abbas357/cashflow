@@ -6,6 +6,9 @@ records only what still stands; the full story is in `git log`. Phase status is 
 ## Phase 16: The menu (2026-12-20)
 
 No table, no migration, no package. Decision 13: closed, the sidebar is a rail of icons.
+The user saw the pictures and said yes, and asked for one change: the plus in the account
+title (`AccountTitle` in `lib/ui/home/widgets/account_switcher.dart`, Add account) is now an
+outlined circle with a green plus, no longer a filled one.
 
 - **The menu of a type** (`lib/ui/navigation/menu_items.dart`): `menuFor(type)` gives the three
   sections. The first is named after the open account's type and holds Home, a Reports group

@@ -110,7 +110,7 @@ open.
 
 ### Acceptance criteria
 
-- [ ] The user has seen pictures of the new menu and said yes.
+- [x] The user has seen pictures of the new menu and said yes (2026-12-20).
 - [x] On a phone the sidebar button stands where the three bars were, in every account type,
       and opens the drawer.
 - [x] On a computer with the sidebar closed, the logo is in the button's place; the pointer
