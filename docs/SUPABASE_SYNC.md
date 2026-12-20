@@ -258,6 +258,22 @@ overdue and the age of each unpaid invoice are worked out on each device.
 Members read; owners and editors write; nothing is ever hard-deleted. Until
 0020 is run, invoices stay on the device and wait to upload, without an error.
 
+**Grocery and Ration** (`grocery_items`, `grocery_months`, `grocery_lines`,
+`grocery_purchases`, migration 0021). An item is one thing on the household
+list, with its unit, usual quantity a month, category and the price last typed
+(`priced_at` says when). A month's id is made from the account and the month
+(`grocery_month_id`), and an item's line in it from the month and the item
+(`grocery_line_id`), so two devices starting the same month write the same
+rows; something bought that is not on the list is a line with no item. A
+purchase names a line and a trip; each is its own row, so two people ticking
+the same item offline both count, and the month shows more bought than
+planned. `entry_id` is the trip's one Cash Out line, when asked. A line taken
+off the list on one device while bought on another still counts, as an
+extra. Spending, what is left of the budget and price changes are worked out
+on each device. Members read; owners and editors write; nothing is ever
+hard-deleted. Until 0021 is run, the list stays on the device and waits to
+upload, without an error.
+
 Two people editing the same entry offline: the last upload wins, and both
 edits stay in the entry's history with their before and after values.
 
@@ -268,7 +284,7 @@ Steps 1, 2 and 6 are done: the project is **cashflow**
 the app points at it. `0009_account_types.sql` (Phase 3) and
 `0010_debt_tracker.sql` (Phase 4), `0011_shop.sql` (Phase 5),
 `0012_savings_goal.sql` (Phase 6), `0013_committee.sql` (Phase 7),
-`0014_bills.sql` (Phase 8), `0015_group_expenses.sql` (Phase 9), `0016_rent.sql` (Phase 10), `0017_fees.sql` (Phase 11), `0018_staff.sql` (Phase 12), `0019_project.sql` (Phase 13) and `0020_invoices.sql` (Phase 19) are still to be run, and the
+`0014_bills.sql` (Phase 8), `0015_group_expenses.sql` (Phase 9), `0016_rent.sql` (Phase 10), `0017_fees.sql` (Phase 11), `0018_staff.sql` (Phase 12), `0019_project.sql` (Phase 13), `0020_invoices.sql` (Phase 19) and `0021_grocery.sql` (Phase 20) are still to be run, and the
 `notify-debts` function is still to be deployed.
 
 1. **Create a Supabase project** at https://supabase.com (free tier is fine).
@@ -280,7 +296,7 @@ the app points at it. `0009_account_types.sql` (Phase 3) and
    `0010_debt_tracker.sql`, `0011_shop.sql`, `0012_savings_goal.sql`,
    `0013_committee.sql`, `0014_bills.sql`, `0015_group_expenses.sql`,
    `0016_rent.sql`, `0017_fees.sql`, `0018_staff.sql`, `0019_project.sql`,
-   `0020_invoices.sql`. Deploy `supabase/functions/notify-changes` and
+   `0020_invoices.sql`, `0021_grocery.sql`. Deploy `supabase/functions/notify-changes` and
    `supabase/functions/notify-debts` (both with JWT verification off: they
    check the caller themselves). Both use the `FIREBASE_SERVICE_ACCOUNT`
    secret; without it they send nothing and nothing fails.

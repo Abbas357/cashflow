@@ -11,6 +11,7 @@ import 'package:cash_flow/data/repositories/committee_repository.dart';
 import 'package:cash_flow/data/repositories/fee_repository.dart';
 import 'package:cash_flow/data/repositories/group_repository.dart';
 import 'package:cash_flow/data/repositories/ledger_repository.dart';
+import 'package:cash_flow/data/repositories/grocery_repository.dart';
 import 'package:cash_flow/data/repositories/invoice_repository.dart';
 import 'package:cash_flow/data/repositories/project_repository.dart';
 import 'package:cash_flow/data/repositories/rent_repository.dart';
@@ -47,6 +48,8 @@ import 'package:cash_flow/ui/group/expense_form.dart';
 import 'package:cash_flow/ui/group/group_views.dart';
 import 'package:cash_flow/ui/group/people_form.dart';
 import 'package:cash_flow/ui/group/settle_form.dart';
+import 'package:cash_flow/ui/grocery/grocery_forms.dart' show AddToMonthPage, BuyFormPage;
+import 'package:cash_flow/ui/grocery/shopping_page.dart' show ShoppingPage;
 import 'package:cash_flow/ui/help/help_page.dart';
 import 'package:cash_flow/ui/home/widgets/account_switcher.dart';
 import 'package:cash_flow/ui/navigation/app_menu.dart';
@@ -163,6 +166,7 @@ Future<(SettingsController, LedgerController)> _seed({
   bool staff = false,
   bool project = false,
   bool invoices = false,
+  bool grocery = false,
 }) async {
   SharedPreferences.setMockInitialValues({
     'theme_mode': dark ? 'dark' : 'light',
@@ -895,6 +899,81 @@ Future<(SettingsController, LedgerController)> _seed({
     );
     await ir.receive(accountId: open.id, customer: 'Ali Raza', parts: [(ali, 20000)], at: ago(40), method: PayMethod.bank, note: 'First part');
     await ir.receive(accountId: open.id, customer: 'Ali Raza', parts: [(paid, 7000)], at: ago(5));
+  }
+
+  if (grocery) {
+    open = await repo.createAccount('Ration', type: AccountType.grocery);
+    final gr = GroceryRepository(repo);
+    final items = await gr.addItems(open.id, [
+      (name: 'Flour', unit: ShopUnit.kg, usual: 20, category: GroceryCategory.staples, price: 115),
+      (name: 'Rice', unit: ShopUnit.kg, usual: 5, category: GroceryCategory.staples, price: 320),
+      (name: 'Sugar', unit: ShopUnit.kg, usual: 3, category: GroceryCategory.staples, price: 150),
+      (name: 'Cooking oil', unit: ShopUnit.litre, usual: 5, category: GroceryCategory.staples, price: 560),
+      (name: 'Lentils', unit: ShopUnit.kg, usual: 2, category: GroceryCategory.staples, price: 300),
+      (name: 'Tea', unit: ShopUnit.pack, usual: 2, category: GroceryCategory.staples, price: 450),
+      (name: 'Onions', unit: ShopUnit.kg, usual: 5, category: GroceryCategory.produce, price: 90),
+      (name: 'Potatoes', unit: ShopUnit.kg, usual: 5, category: GroceryCategory.produce, price: 70),
+      (name: 'Tomatoes', unit: ShopUnit.kg, usual: 4, category: GroceryCategory.produce, price: 120),
+      (name: 'Milk', unit: ShopUnit.litre, usual: 30, category: GroceryCategory.dairy, price: 200),
+      (name: 'Yogurt', unit: ShopUnit.kg, usual: 4, category: GroceryCategory.dairy, price: 220),
+      (name: 'Eggs', unit: ShopUnit.piece, usual: 30, category: GroceryCategory.dairy, price: 28),
+      (name: 'Chicken', unit: ShopUnit.kg, usual: 4, category: GroceryCategory.meat, price: 650),
+      (name: 'Washing powder', unit: ShopUnit.pack, usual: 2, category: GroceryCategory.cleaning, price: 380),
+      (name: 'Dish soap', unit: ShopUnit.piece, usual: 2, category: GroceryCategory.cleaning, price: 150),
+    ]);
+    final byName = {for (final i in items) i.name: i};
+    const shops = ['Imtiaz', 'Al Fatah', 'Corner shop'];
+    // Prices a little higher each month, some cheaper at one shop.
+    for (final (back, budget, rise) in [(3, 27000.0, 0.0), (2, 28000.0, 0.03), (1, 29000.0, 0.05)]) {
+      final m = DateTime(today.year, today.month - back);
+      final month = await gr.startMonth(open.id, m, budget: budget, plan: [
+        for (final i in items) (item: i, quantity: i.usual, price: i.price),
+      ]);
+      for (final (n, i) in items.indexed) {
+        final shop = shops[n % 3];
+        final price = (i.price * (1 + rise + (shop == 'Al Fatah' ? -0.02 : 0)) * 100).round() / 100;
+        await gr.buy(
+          accountId: open.id,
+          monthId: month.id,
+          item: i,
+          quantity: back == 1 && i.name == 'Chicken' ? 5 : i.usual,
+          price: price,
+          on: DateTime(m.year, m.month, 3 + n % 20),
+          shop: shop,
+        );
+      }
+    }
+    final now = await gr.startMonth(open.id, DateTime(today.year, today.month), budget: 30000, plan: [
+      for (final i in items)
+        (item: i, quantity: i.usual, price: (i.price * 1.05 * 100).round() / 100),
+    ]);
+    final first = DateTime(today.year, today.month);
+    Future<void> got(String name, double q, double price, {String shop = 'Imtiaz', DateTime? on}) => gr.buy(
+      accountId: open.id,
+      monthId: now.id,
+      item: byName[name],
+      quantity: q,
+      price: price,
+      on: on ?? today,
+      shop: shop,
+    );
+    await got('Flour', 10, 130, on: first);
+    await got('Rice', 5, 340, on: first);
+    await got('Cooking oil', 5, 590, on: first);
+    await got('Milk', 15, 210, shop: 'Corner shop', on: first);
+    await got('Milk', 10, 215, shop: 'Corner shop');
+    await got('Eggs', 30, 30);
+    await got('Onions', 5, 85, shop: 'Al Fatah');
+    await got('Chicken', 4, 700, shop: 'Al Fatah');
+    await gr.buy(
+      accountId: open.id,
+      monthId: now.id,
+      extra: (name: 'Candles', unit: ShopUnit.piece, category: GroceryCategory.other),
+      quantity: 6,
+      price: 40,
+      on: today,
+      shop: 'Corner shop',
+    );
   }
 
   final ledger = LedgerController(repo, settings);
@@ -2183,6 +2262,97 @@ void main() {
     }
   }
 
+  // Phase 20: Grocery and Ration.
+  for (final dark in [false, true]) {
+    for (final entry in sizes.entries) {
+      final tag = '${entry.key}_${dark ? 'dark' : 'light'}';
+      final phone = entry.key == 'phone';
+      testWidgets('grocery $tag', (tester) async {
+        await _loadFonts();
+        debugDisableShadows = false;
+        tester.view.physicalSize = entry.value;
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        final (s, l) = (await tester.runAsync(() => _seed(dark: dark, grocery: true)))!;
+        await tester.pumpWidget(_app(s, l));
+        await _shot(tester, 'grocery_${tag}_home');
+        if (phone) {
+          await tester.drag(find.byType(Scrollable).first, const Offset(0, -700));
+          await _shot(tester, 'grocery_${tag}_list');
+          await tester.drag(find.byType(Scrollable).first, const Offset(0, -1400));
+          await _shot(tester, 'grocery_${tag}_bought');
+          await tester.drag(find.byType(Scrollable).first, const Offset(0, 4000));
+          await tester.pumpAndSettle();
+        }
+
+        await tester.tap(find.text('Flour').first);
+        await tester.pumpAndSettle();
+        await _shot(tester, 'grocery_${tag}_line');
+        Navigator.of(tester.element(find.text('Not this month'))).pop();
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.widgetWithText(DebtButton, 'Buy').last);
+        await tester.pumpAndSettle();
+        await _shot(tester, 'grocery_${tag}_shopping');
+        await tester.tap(find.descendant(of: find.byType(ShoppingPage), matching: find.text('Sugar')).first);
+        await tester.pumpAndSettle();
+        await _shot(tester, 'grocery_${tag}_shopping_buy');
+        await tester.tap(find.widgetWithText(DebtButton, 'Bought').last);
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
+        await tester.pumpAndSettle();
+        await _shot(tester, 'grocery_${tag}_shopping_after');
+        await tester.scrollUntilVisible(
+          find.text('Something not on the list'),
+          300,
+          scrollable: find.descendant(of: find.byType(ShoppingPage), matching: find.byType(Scrollable)).first,
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Something not on the list'));
+        await tester.pumpAndSettle();
+        await tester.enterText(find.descendant(of: find.byType(BuyFormPage), matching: find.byType(TextField)).first, 'Matches');
+        await tester.pumpAndSettle();
+        await _shot(tester, 'grocery_${tag}_extra');
+        Navigator.of(tester.element(find.byType(BuyFormPage))).pop();
+        await tester.pumpAndSettle();
+        Navigator.of(tester.element(find.byType(ShoppingPage))).pop();
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.widgetWithText(DebtButton, 'Add item').last);
+        await tester.pumpAndSettle();
+        await _shot(tester, 'grocery_${tag}_add');
+        Navigator.of(tester.element(find.byType(AddToMonthPage))).pop();
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.byTooltip('More'));
+        await tester.pumpAndSettle();
+        await _shot(tester, 'grocery_${tag}_menu');
+        await tester.tap(find.text('Household items'));
+        await tester.pumpAndSettle();
+        await _shot(tester, 'grocery_${tag}_items');
+        await tester.tap(find.text('Cooking oil').first);
+        await tester.pumpAndSettle();
+        await _shot(tester, 'grocery_${tag}_item');
+        await tester.pageBack();
+        await tester.pumpAndSettle();
+        await tester.pageBack();
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.byIcon(Icons.chevron_left_rounded).first);
+        await tester.pumpAndSettle();
+        await _shot(tester, 'grocery_${tag}_earlier');
+
+        await tester.runAsync(() async {
+          await l.selectAccount(await l.createAccount('Ration at the flat', type: AccountType.grocery));
+        });
+        await _shot(tester, 'grocery_${tag}_empty');
+        await tester.tap(find.text('Set up the list'));
+        await tester.pumpAndSettle();
+        await _shot(tester, 'grocery_${tag}_setup');
+        debugDisableShadows = true;
+      }, skip: _out.isEmpty);
+    }
+  }
+
   // Phases 17 and 18: every report of a type, through its address, and its PDF beside it.
   final typeReports = <String, (Future<(SettingsController, LedgerController)> Function(bool dark), List<String>)>{
     'debt': ((dark) => _seed(dark: dark, debts: true), ['debt-balances', 'debt-due-dates']),
@@ -2196,6 +2366,7 @@ void main() {
     'staff': ((dark) => _seed(dark: dark, staff: true), ['staff-payroll', 'staff-advances']),
     'project': ((dark) => _seed(dark: dark, project: true), ['project-budget', 'project-profit']),
     'invoices': ((dark) => _seed(dark: dark, invoices: true), ['invoices-sales', 'invoices-outstanding', 'invoices-by-customer', 'invoices-tax']),
+    'grocery': ((dark) => _seed(dark: dark, grocery: true), ['grocery-this-month', 'grocery-prices', 'grocery-by-month']),
   };
   for (final dark in [false, true]) {
     for (final entry in sizes.entries) {

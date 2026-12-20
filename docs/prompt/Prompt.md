@@ -1,6 +1,6 @@
 # Cash Flow: Master Build Prompt
 
-Status: phases 1 to 19 are Done. Phases 14 to 18 and decisions 9 to 14 (`decisions.md`) were
+Status: phases 1 to 20 are Done. Phases 14 to 18 and decisions 9 to 14 (`decisions.md`) were
 approved by the user on 2026-12-20. Phases 19 to 22, four more account types, and decisions 15
 to 19 were approved by the user on 2026-12-20. A phase is
 built when the start line below is pasted.
@@ -77,8 +77,8 @@ the last finished part) or Done (with the date).
 | 17 Reports: personal types | `phase-17-reports-personal.md` | Done (2026-12-20) | Tried in a release web build in a headless browser, not on a phone; the print dialog was not opened. `main.dart.js` grew 6,209 bytes (the menu entries, the address and the Transfer move), not by any report page. Also asked: Transfer left the menu for the cash books |
 | 18 Reports: business types | `phase-18-reports-business.md` | Done (2026-12-20) | Tried in a release web build in a headless browser (the address and a refresh), not on a phone; the print dialog was not opened. `main.dart.js` grew 4,233 bytes (the 13 menu entries and the new More menu), not by any report page. Also asked: compact three dot menus that hold only the screen's own actions |
 | 19 Invoices | `phase-19-invoices.md` | Done (2026-12-20) | Tried in a release web build in a headless browser, not on a phone (printing, the PDF share sheet, contact picker, WhatsApp); migration 0020 not yet run in Supabase |
-| 20 Grocery and Ration | `phase-20-grocery-ration.md` | Next | Decisions 15, 18 |
-| 21 Bookings and Rentals | `phase-21-bookings-rentals.md` | Not started | Decisions 15, 16 |
+| 20 Grocery and Ration | `phase-20-grocery-ration.md` | Done (2026-12-20) | Tried in a release web build in a headless browser, not on a phone (Send the list, the PDF share sheet, printing); migration 0021 not yet run in Supabase; two devices starting the same month offline: the later upload wins |
+| 21 Bookings and Rentals | `phase-21-bookings-rentals.md` | Next | Decisions 15, 16 |
 | 22 Clinic | `phase-22-clinic.md` | Not started | Decisions 15, 16, 19 |
 
 Stages: quick wins (1 and 2), the base for types (3), the two types first asked for (4 and 5),

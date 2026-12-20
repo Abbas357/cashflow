@@ -67,7 +67,7 @@ Run these from this folder, in any terminal.
 * **Accounts**: switch, search, add, rename, reorder and delete. Adding one
   starts from a grid of account types under Personal and Business, each with
   its own icon. Expense Tracker (the cash book), Debt Tracker, Shop,
-  Savings Goal, Committee, Bills and Subscriptions, Group Expenses, Rent and Tenants, Fee Collection, Staff and Salary, Project and Invoices are all ready. An account made by a
+  Savings Goal, Committee, Bills and Subscriptions, Group Expenses, Rent and Tenants, Fee Collection, Staff and Salary, Project, Invoices and Grocery and Ration are all ready. An account made by a
   newer version of the app opens to a notice asking for an update, and its
   data is left as it is.
 * **Debt Tracker**: money given and taken, person by person. Give, Take and
@@ -217,6 +217,18 @@ Run these from this folder, in any terminal.
   the same number offline are told, with one tap to renumber. The list
   filters by Unpaid, Overdue, Paid and Estimates and searches by customer or
   number; from 900 px the chosen invoice is beside it.
+* **Grocery and Ration**: the month's ration list, bought against a budget.
+  A household list of items (name, unit, usual quantity a month, category,
+  price), set up from a starter list of common items that can be changed,
+  trimmed or skipped. Each month starts from the usual quantities at the
+  latest prices with nothing ticked, and a budget (last month's, or what the
+  list costs). Buy ticks an item as it goes in the basket, in parts across
+  trips; something not on the list counts as an extra. The shopping view
+  shows what is still to buy by category, with the trip's total, the month's
+  spending and what is left of the budget, and writes one Cash Out line for
+  the trip when asked. Each item keeps its price history: the latest price,
+  the change since last month and three months ago, the cheapest shop. The
+  list can be sent as text. Earlier months are kept and can be looked at.
 * **Transfers** between cash book accounts as a linked pair, from where money
   moves: Transfer money in a cash book's More menu, in a cash book's Options
   in Accounts, and on a shop's Sales tab. Other account types have none.
@@ -231,7 +243,8 @@ Run these from this folder, in any terminal.
   reports for its cash book), Rent and Tenants (Collection, Arrears, Units),
   Fee Collection (Collection, Unpaid, By group), Staff and Salary (Payroll,
   Advances), Project (Budget, Profit) and Invoices (Sales, Outstanding by
-  age, By customer, Tax). Each is a title, the period where
+  age, By customer, Tax). Grocery and Ration has This month (by category,
+  and what was not on the list), Price changes and By month. Each is a title, the period where
   one makes sense, a row of totals and a table or chart (a list on a phone),
   with Save as PDF and Print, and the same figures as the account's own
   screen. Where the type already shows a thing, the report links to it: a
@@ -446,7 +459,7 @@ flutter test test/screenshots_test.dart --dart-define=SHOTS=build/shots
 
 renders the main screen, Notes, the logo, account types, the Debt Tracker
 (`debts_*`), the Shop (`shop_*`), the Savings Goal (`savings_*`), the Committee (`committee_*`), Bills and
-Subscriptions (`bills_*`), Group Expenses (`group_*`), Rent and Tenants (`rent_*`), Fee Collection (`fees_*`), Staff and Salary (`staff_*`), Project (`project_*`), Invoices (`invoices_*`) and the welcome popup (phone and desktop, light and dark) and
+Subscriptions (`bills_*`), Group Expenses (`group_*`), Rent and Tenants (`rent_*`), Fee Collection (`fees_*`), Staff and Salary (`staff_*`), Project (`project_*`), Invoices (`invoices_*`), Grocery and Ration (`grocery_*`) and the welcome popup (phone and desktop, light and dark) and
 Insights to PNG. Pass `--dart-define=FONTS=<flutter>/bin/cache/artifacts/material_fonts`
 on Linux.
 

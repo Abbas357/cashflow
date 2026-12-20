@@ -5,7 +5,7 @@ import 'db_factory_io.dart' if (dart.library.js_interop) 'db_factory_web.dart';
 /// The tables mirror `supabase/migrations` column for column, and a later version only ever adds tables.
 class AppDatabase {
   static const fileName = 'cash_flow.db';
-  static const version = 14;
+  static const version = 15;
 
   static const baseTables = ['accounts', 'account_members', 'entries', 'entry_changes'];
 
@@ -25,6 +25,7 @@ class AppDatabase {
     ...staffTables,
     ...projectTables,
     ...invoiceTables,
+    ...groceryTables,
   ];
 
   static const shopTables = [
@@ -69,6 +70,8 @@ class AppDatabase {
 
   static const invoiceTables = ['invoice_settings', 'invoice_items', 'invoices', 'invoice_lines', 'invoice_payments'];
 
+  static const groceryTables = ['grocery_items', 'grocery_months', 'grocery_lines', 'grocery_purchases'];
+
   static Future<Database> open() async {
     final (factory, path) = await openFactory(fileName);
     return openWith(factory, path);
@@ -95,6 +98,7 @@ class AppDatabase {
           await _createStaff(db);
           await _createProject(db);
           await _createInvoices(db);
+          await _createGrocery(db);
         },
         onUpgrade: (db, from, _) async {
           if (from < 2) {
@@ -118,6 +122,7 @@ class AppDatabase {
           if (from < 12) await _createStaff(db);
           if (from < 13) await _createProject(db);
           if (from < 14) await _createInvoices(db);
+          if (from < 15) await _createGrocery(db);
         },
       ),
     );
@@ -604,6 +609,36 @@ class AppDatabase {
     }
     batch.execute('CREATE INDEX idx_invoice_lines_invoice ON invoice_lines(invoice_id)');
     batch.execute('CREATE INDEX idx_invoice_payments_invoice ON invoice_payments(invoice_id)');
+    await batch.commit(noResult: true);
+  }
+
+  /// A month's id comes from its account and month, and an item's line from its month and item, so two devices starting one month offline write the same rows.
+  static Future<void> _createGrocery(Database db) async {
+    const account = 'account_id TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE';
+    const stamps = 'created_at TEXT NOT NULL, updated_at TEXT NOT NULL, deleted_at TEXT';
+    const tables = {
+      'grocery_items':
+          "name TEXT NOT NULL, unit TEXT NOT NULL DEFAULT 'piece', usual REAL NOT NULL DEFAULT 0 CHECK (usual >= 0), "
+          "category TEXT NOT NULL DEFAULT 'other', sort_order INTEGER NOT NULL DEFAULT 0, "
+          'price REAL NOT NULL DEFAULT 0 CHECK (price >= 0), priced_at TEXT',
+      'grocery_months': 'month TEXT NOT NULL, budget REAL NOT NULL DEFAULT 0 CHECK (budget >= 0)',
+      'grocery_lines':
+          "month_id TEXT NOT NULL, item_id TEXT, name TEXT NOT NULL DEFAULT '', unit TEXT NOT NULL DEFAULT 'piece', "
+          "category TEXT NOT NULL DEFAULT 'other', planned REAL NOT NULL DEFAULT 0 CHECK (planned >= 0), "
+          'price REAL NOT NULL DEFAULT 0 CHECK (price >= 0)',
+      'grocery_purchases':
+          'line_id TEXT NOT NULL, trip_id TEXT NOT NULL, quantity REAL NOT NULL CHECK (quantity > 0), '
+          "price REAL NOT NULL CHECK (price >= 0), bought_on TEXT NOT NULL, shop TEXT NOT NULL DEFAULT '', "
+          'entry_id TEXT, created_by TEXT NOT NULL',
+    };
+    final batch = db.batch();
+    for (final t in groceryTables) {
+      batch.execute('CREATE TABLE $t (id TEXT PRIMARY KEY, $account, ${tables[t]}, $stamps)');
+      batch.execute('CREATE INDEX idx_${t}_account ON $t(account_id)');
+      _outboxTriggers(batch, t);
+    }
+    batch.execute('CREATE INDEX idx_grocery_lines_month ON grocery_lines(month_id)');
+    batch.execute('CREATE INDEX idx_grocery_purchases_line ON grocery_purchases(line_id)');
     await batch.commit(noResult: true);
   }
 }

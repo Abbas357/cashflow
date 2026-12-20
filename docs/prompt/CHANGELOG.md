@@ -3,6 +3,72 @@
 One short section per finished phase: what later phases can rely on, and what was left open. It
 records only what still stands; the full story is in `git log`. Phase status is in `Prompt.md`.
 
+## Phase 20: Grocery and Ration (2026-12-20)
+
+Database version 15: new tables `grocery_items`, `grocery_months`, `grocery_lines` and
+`grocery_purchases` (device and cloud, `AppDatabase.groceryTables`). Cloud migration
+`supabase/migrations/0021_grocery.sql`, tried on Postgres 16 with Supabase's auth stubbed: it
+runs after 0001 to 0020, runs twice, gives the same month and line ids as the app, and its rules
+refuse a month id that is not its account's and month, a month not on the 1st, an item line id
+made for another month or item, a purchase of nothing, a line or purchase naming another
+account's month or line, and writes by a viewer or a non-member. The Grocery and Ration type
+(code `grocery`) is `ready`. Nothing is written outside its own tables, except the Cash Out line
+a trip is asked to write.
+
+- **Stable ids**: `GroceryRepository.monthId(account, month)` and `lineId(month, item)` (uuid v5;
+  `grocery_month_id` and `grocery_line_id` in SQL give the same), so a month started on two
+  devices is one month and an item has one line in it. The starter list's items take
+  `starterId(account, name)`, so setting up on two devices before a sync gives one list. A line
+  with no item is something bought that was not on the list. Money is kept to the cent and
+  quantities to a thousandth.
+- **Purchases**: each is its own row with a `trip_id`, so two people ticking one item offline
+  both count (more bought than planned shows as over). A trip writes at most one Cash Out line
+  (`finishTrip`, note "Grocery at <shop>: a, b, c and N more"), also when the shopping view is
+  left by Back or by closing it; taking a purchase back deletes that line and writes it again
+  for the rest of the trip, when the cash book can be changed, and says so when it cannot. A
+  line removed on one device while bought on another still counts, as an extra. A line planned
+  with no price takes the first price paid.
+- **Prices** (`lib/state/grocery.dart`): `GroceryBook` (`latestPrice`: the last paid, or a price
+  typed after it; `priceAt` the end of a month; `changeSinceLastMonth`, `changeSince`,
+  `cheapestShop`, `plan` for a new month at the usual quantities and latest prices,
+  `suggestedBudget`, `shops`), `GroceryMonthState` (budget, planned, spent, left, over budget,
+  to buy, bought, extras, by category), `GroceryLineState` (done, partly, over, extra, the
+  change). Each line keeps its own unit; prices bought in another unit are never compared with
+  today's. `priceChangeText` gives "up 8%", "down 5%" or "no change".
+- **Repository and controller**: `GroceryRepository` (items, `startMonth`, `setBudget`,
+  `addToMonth`, `setPlanned`, `removeLine`, `buy`, `finishTrip`, `undo`, `lastCashBook`) and
+  `GroceryController`, with the cash books for the tick, the trip and the Cash Out lines.
+- **Screens** (`lib/ui/grocery/`): `GroceryHome` (the month's numbers, still to buy and bought
+  by category, earlier months with the arrows; from 900 px the list on the left and the numbers
+  and categories on the right; Buy and Add item with Ctrl+O and Ctrl+N; the menu has Household
+  items, Send the list, Change the budget and Start the new month), `GrocerySetupPage` (the
+  starter list, editable, or Skip), `ShoppingPage` (still to buy first, large rows, the trip's
+  total, spent and left of the budget always in sight, the date kept inside the month, the Cash
+  Out tick), `BuyFormPage`, `AddToMonthPage`, `ItemsPage`, `ItemPage` (latest price, changes,
+  cheapest shop, a price line, every purchase) and the line sheet.
+- **Reports** (`grocery_reports.dart`): This month (by category, and what was not on the list),
+  Price changes (since three months ago and since last month; a row opens the item), By month
+  for a year.
+- Tests: `test/grocery_test.dart` (the 2,400 and 1,300 and up 8% example, over budget by 1,500
+  with an extra, two trips and two people over the plan, price changes and the cheapest shop, a
+  new month and starting it twice, a trip's Cash Out line and taking one back, the starter list
+  twice, a line removed while bought elsewhere, a new unit, upgrade from version 14 and old
+  backups, sync waiting for 0021 and a purchase coming down). `test/screenshots_test.dart`
+  renders Grocery (`grocery_*`) and its reports. The older upgrade tests drop the grocery
+  tables too.
+- `main.dart.js`: 4,430,722 bytes before (1,293,733 with `gzip -c`), 4,438,280 after
+  (1,296,663): 7,558 bytes more: the tables' SQL, the type and its three menu entries. No grocery
+  screen or report is in it.
+- Open: tried in a release web build in headless Chromium (a Grocery account made, the starter
+  list used, December started with a budget, flour bought in the shopping view with the Cash Out
+  tick and the view left by Back, the line's Cash Out shown, This month opened by its address),
+  not on a phone; Send the list, the PDF share sheet and printing are not tried. Migration 0021
+  is not run in Supabase: until then the list waits on the device. Two devices that both start
+  the same month offline write the same rows, and the later upload wins for the budget and the
+  quantities. A purchase is filed under the latest month started and dated inside it. The
+  privacy policy now lists a Grocery account's items, prices and shop names; the Play data
+  safety form needs no new data type, but check it.
+
 ## Phase 19: Invoices (2026-12-20)
 
 Database version 14: new tables `invoice_settings`, `invoice_items`, `invoices`, `invoice_lines`

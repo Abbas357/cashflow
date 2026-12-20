@@ -95,6 +95,13 @@ enum AccountType {
     AccountSection.business,
     Color(0xFF1D4ED8),
     ready: true,
+  ),
+  grocery(
+    'Grocery and Ration',
+    "The month's ration list, bought against a budget",
+    AccountSection.personal,
+    Color(0xFFB91C1C),
+    ready: true,
   );
 
   final String label;

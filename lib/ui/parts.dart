@@ -6,6 +6,7 @@ import 'bills/bills_home.dart' deferred as bills;
 import 'committee/committee_home.dart' deferred as committee;
 import 'debt/debt_home.dart' deferred as debt;
 import 'fees/fees_home.dart' deferred as fees;
+import 'grocery/grocery_home.dart' deferred as grocery;
 import 'group/group_home.dart' deferred as group;
 import 'help/help_page.dart' deferred as help;
 import 'invoices/invoices_home.dart' deferred as invoices;
@@ -38,6 +39,7 @@ final typeParts = <AccountType, Part>{
   AccountType.staff: Part(staff.loadLibrary),
   AccountType.project: Part(project.loadLibrary),
   AccountType.invoices: Part(invoices.loadLibrary),
+  AccountType.grocery: Part(grocery.loadLibrary),
 };
 
 /// The Expense Tracker is not here: it opens with the app.
@@ -53,6 +55,7 @@ Widget typeHome(AccountType type) => switch (type) {
   AccountType.staff => staff.StaffHome(),
   AccountType.project => project.ProjectHome(),
   AccountType.invoices => invoices.InvoicesHome(),
+  AccountType.grocery => grocery.GroceryHome(),
   AccountType.expense => throw ArgumentError.value(type),
 };
 
@@ -69,6 +72,7 @@ Widget typeReport(AccountType type, String name) => switch (type) {
   AccountType.staff => staff.staffReport(name),
   AccountType.project => project.projectReport(name),
   AccountType.invoices => invoices.invoiceReport(name),
+  AccountType.grocery => grocery.groceryReport(name),
   AccountType.expense => throw ArgumentError.value(type),
 };
 

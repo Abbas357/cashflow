@@ -82,13 +82,13 @@ book line if any).
 
 ### Acceptance criteria
 
-- [ ] 20 kg of flour planned at 120 is 2,400 planned. Buying 10 kg at 130 shows 1,300 spent,
+- [x] 20 kg of flour planned at 120 is 2,400 planned. Buying 10 kg at 130 shows 1,300 spent,
       10 kg still to buy, and the price up 8%.
-- [ ] A budget of 30,000 with 31,500 bought shows over by 1,500.
-- [ ] A new month has the usual quantities and the latest prices, and nothing ticked.
-- [ ] An item bought that was not on the list counts in spent and shows as extra.
-- [ ] An item bought in two trips shows both, and is done when the planned quantity is reached.
-- [ ] Two people sharing the account see each other's ticks after a sync.
-- [ ] Tests cover planned and spent, parts, extras, the price change and the new month, and the
+- [x] A budget of 30,000 with 31,500 bought shows over by 1,500.
+- [x] A new month has the usual quantities and the latest prices, and nothing ticked.
+- [x] An item bought that was not on the list counts in spent and shows as extra.
+- [x] An item bought in two trips shows both, and is done when the planned quantity is reached.
+- [x] Two people sharing the account see each other's ticks after a sync.
+- [x] Tests cover planned and spent, parts, extras, the price change and the new month, and the
       database upgrade.
-- [ ] Existing accounts and the Expense Tracker are unchanged (rule 1).
+- [x] Existing accounts and the Expense Tracker are unchanged (rule 1).
