@@ -16,6 +16,7 @@ import '../navigation/app_menu.dart';
 import '../sharing/invite_widgets.dart';
 import '../sharing/notifications_page.dart';
 import '../widgets/common.dart';
+import '../widgets/lazy_rows.dart';
 import 'collect_form.dart';
 import 'rent_dialogs.dart';
 import 'rent_widgets.dart';
@@ -275,9 +276,9 @@ class _UnitList extends StatelessWidget {
       if (empty > 0) (_Show.empty, 'Empty $empty'),
     ];
 
-    return ListView(
+    return LazyList(
       padding: EdgeInsets.fromLTRB(side, 14, side, 16).clearOfSystemBars(context),
-      children: [
+      head: [
         _MonthCard(book: book),
         const SizedBox(height: 12),
         SingleChildScrollView(
@@ -302,21 +303,18 @@ class _UnitList extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 24),
             child: Text('No units here.', style: t.bodyMedium?.copyWith(color: c.muted), textAlign: TextAlign.center),
-          )
-        else
-          Card(
-            margin: EdgeInsets.zero,
-            clipBehavior: Clip.antiAlias,
-            child: Column(
-              children: [
-                for (final (i, u) in shown.indexed) ...[
-                  if (i > 0) Divider(height: 1, indent: 68, color: c.hairline),
-                  _UnitTile(unit: u, selected: u.unit.id == selected, onTap: () => onOpen(u)),
-                ],
-              ],
-            ),
           ),
       ],
+      count: shown.length,
+      row: (context, i) {
+        final u = shown[i];
+        return CardRow(
+          index: i,
+          count: shown.length,
+          divider: Divider(height: 1, indent: 68, color: c.hairline),
+          child: _UnitTile(unit: u, selected: u.unit.id == selected, onTap: () => onOpen(u)),
+        );
+      },
     );
   }
 }

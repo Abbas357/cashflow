@@ -79,9 +79,9 @@ class _LedgerState extends State<_Ledger> {
     super.dispose();
   }
 
-  void _closeSearch(LedgerController ledger) {
+  void _closeSearch() {
     _search.clear();
-    ledger.setSearch('');
+    context.read<LedgerController>().setSearch('');
     setState(() => _searching = false);
   }
 
@@ -100,7 +100,8 @@ class _LedgerState extends State<_Ledger> {
     );
   }
 
-  Future<void> _pickRange(LedgerController ledger) async {
+  Future<void> _pickRange() async {
+    final ledger = context.read<LedgerController>();
     final now = DateTime.now();
     final r = await showDateRangePicker(
       context: context,
@@ -118,7 +119,7 @@ class _LedgerState extends State<_Ledger> {
 
   @override
   Widget build(BuildContext context) {
-    final ledger = context.watch<LedgerController>();
+    final loading = context.select<LedgerController, bool>((l) => l.loading);
     final settings = context.watch<SettingsController>();
     final dark = settings.isDark(context);
 
@@ -135,7 +136,7 @@ class _LedgerState extends State<_Ledger> {
           : null,
       titleSpacing: widget.showMenuButton ? 0 : 20,
       title: _searching
-          ? _SearchBox(controller: _search, onChanged: ledger.setSearch)
+          ? _SearchBox(controller: _search, onChanged: (q) => context.read<LedgerController>().setSearch(q))
           : const AccountTitle(),
       actions: [
         _BarActions(
@@ -144,7 +145,7 @@ class _LedgerState extends State<_Ledger> {
               IconButton(
                 tooltip: 'Close search',
                 icon: const Icon(Icons.close_rounded),
-                onPressed: () => _closeSearch(ledger),
+                onPressed: _closeSearch,
               )
             else ...[
               if (context.watch<CloudSync?>()?.signedIn ?? false)
@@ -162,7 +163,7 @@ class _LedgerState extends State<_Ledger> {
                 onPressed: () => setState(() => _searching = true),
               ),
             ],
-            _MoreMenu(onPickRange: () => _pickRange(ledger)),
+            _MoreMenu(onPickRange: _pickRange),
           ],
         ),
         const SizedBox(width: 4),
@@ -170,12 +171,12 @@ class _LedgerState extends State<_Ledger> {
       bottom: widget.bottom,
     );
 
-    final body = ledger.loading
+    final body = loading
         ? const Center(child: CircularProgressIndicator())
         : Column(
             children: [
               const InvitationBanner(),
-              PeriodBar(onPickRange: () => _pickRange(ledger)),
+              PeriodBar(onPickRange: _pickRange),
               const Expanded(child: EntryList()),
               CashBar(
                 onCashIn: () => _newEntry(EntryType.cashIn),
@@ -320,7 +321,9 @@ class _MoreMenu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ledger = context.watch<LedgerController>();
+    final (sortField, ascending) = context.select<LedgerController, (SortField, bool)>(
+      (l) => (l.sortField, l.ascending),
+    );
     PopupMenuItem<_MenuAction> item(
       _MenuAction a,
       IconData icon,
@@ -347,6 +350,7 @@ class _MoreMenu extends StatelessWidget {
       icon: const Icon(Icons.more_vert_rounded),
       position: PopupMenuPosition.under,
       onSelected: (a) {
+        final ledger = context.read<LedgerController>();
         switch (a) {
           case _MenuAction.sortNotes:
             ledger.setSort(SortField.notes, ascending: true);
@@ -370,17 +374,17 @@ class _MoreMenu extends StatelessWidget {
         check(
           _MenuAction.sortNotes,
           'Sort by notes',
-          ledger.sortField == SortField.notes,
+          sortField == SortField.notes,
         ),
         check(
           _MenuAction.sortDate,
           'Sort by date',
-          ledger.sortField == SortField.date,
+          sortField == SortField.date,
         ),
         const PopupMenuDivider(),
         item(_MenuAction.range, Icons.date_range_outlined, 'Select date range'),
-        check(_MenuAction.ascending, 'Ascending', ledger.ascending),
-        check(_MenuAction.descending, 'Descending', !ledger.ascending),
+        check(_MenuAction.ascending, 'Ascending', ascending),
+        check(_MenuAction.descending, 'Descending', !ascending),
         const PopupMenuDivider(),
         item(_MenuAction.print, Icons.print_outlined, 'Print'),
         item(

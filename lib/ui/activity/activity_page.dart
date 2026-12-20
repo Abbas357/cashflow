@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/utils/responsive.dart';
 import '../../data/models/models.dart';
 import '../../state/ledger_controller.dart';
 import '../entry/entry_details.dart';
 import '../reports/report_data.dart';
 import '../widgets/common.dart';
+import '../widgets/lazy_rows.dart';
 
 class ActivityPage extends StatefulWidget {
   const ActivityPage({super.key});
@@ -19,43 +21,54 @@ class _ActivityPageState extends State<ActivityPage> {
 
   @override
   Widget build(BuildContext context) {
-    final ledger = context.watch<LedgerController>();
+    final (revision, current) = context.select<LedgerController, (int, String?)>((l) => (l.revision, l.current?.id));
+    // PageBody's layout, one row at a time.
+    Widget row(Widget child) => MaxWidth(
+      maxWidth: 820,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [child]),
+    );
     return Scaffold(
       appBar: AppBar(title: const Text('Activity log')),
       body: AllDataBuilder(
         builder: (context, data) {
           final names = {for (final a in data.accounts) a.id: a.name};
           return FutureBuilder<List<EntryChange>>(
-            key: ValueKey('${_all}_${ledger.revision}'),
-            future: ledger.repo.activity(accountId: _all ? null : ledger.current?.id),
+            key: ValueKey('${_all}_$revision'),
+            future: context.read<LedgerController>().repo.activity(accountId: _all ? null : current),
             builder: (context, snap) {
               final list = snap.data;
-              return PageBody(
-                children: [
-                  ScopePicker(allAccounts: _all, onChanged: (v) => setState(() => _all = v)),
-                  const SizedBox(height: 16),
+              return LazyList(
+                padding: EdgeInsets.symmetric(
+                  horizontal: context.isPhone ? 16 : 24,
+                  vertical: 16,
+                ).clearOfSystemBars(context),
+                head: [
+                  row(ScopePicker(allAccounts: _all, onChanged: (v) => setState(() => _all = v))),
+                  row(const SizedBox(height: 16)),
                   if (list == null)
-                    const Center(child: CircularProgressIndicator())
+                    row(const Center(child: CircularProgressIndicator()))
                   else if (list.isEmpty)
-                    const EmptyState(
-                      icon: Icons.history_rounded,
-                      title: 'No activity yet',
-                      message: 'Adds, edits and deletes will be listed here.',
-                    )
-                  else
-                    SectionCard(
-                      child: Column(
-                        children: [
-                          for (var i = 0; i < list.length; i++)
-                            ChangeTile(
-                              change: list[i],
-                              last: i == list.length - 1,
-                              title: _all ? names[list[i].accountId] : null,
-                            ),
-                        ],
+                    row(
+                      const EmptyState(
+                        icon: Icons.history_rounded,
+                        title: 'No activity yet',
+                        message: 'Adds, edits and deletes will be listed here.',
                       ),
                     ),
                 ],
+                count: list?.length ?? 0,
+                row: (_, i) => row(
+                  CardRow(
+                    index: i,
+                    count: list!.length,
+                    padding: const EdgeInsets.all(16),
+                    child: ChangeTile(
+                      change: list[i],
+                      last: i == list.length - 1,
+                      title: _all ? names[list[i].accountId] : null,
+                    ),
+                  ),
+                ),
               );
             },
           );

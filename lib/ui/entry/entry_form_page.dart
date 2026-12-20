@@ -283,7 +283,7 @@ class _EntryFormPageState extends State<EntryFormPage> {
 
   @override
   Widget build(BuildContext context) {
-    final ledger = context.watch<LedgerController>();
+    final account = context.select<LedgerController, String>((l) => l.current?.name ?? '');
     final t = Theme.of(context).textTheme;
     final c = context.cash;
     final color = _type.isIn ? c.inText : c.outText;
@@ -307,7 +307,7 @@ class _EntryFormPageState extends State<EntryFormPage> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(_editing ? 'Edit entry' : _type.label),
-              Text(ledger.current?.name ?? '', style: t.labelSmall),
+              Text(account, style: t.labelSmall),
             ],
           ),
           actions: [

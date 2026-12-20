@@ -91,11 +91,12 @@ class _DebtHomeState extends State<DebtHome> {
 
   @override
   Widget build(BuildContext context) {
-    final ledger = context.watch<LedgerController>();
+    final (book, loading, canEdit) = context.select<LedgerController, (DebtBook, bool, bool)>(
+      (l) => (l.debts, l.loading, l.canEditDebts),
+    );
     final settings = context.watch<SettingsController>();
     final dark = settings.isDark(context);
     final menuButton = MediaQuery.sizeOf(context).width < Breakpoints.desktop;
-    final book = ledger.debts;
     final now = DateTime.now();
     final q = _search.text.trim().toLowerCase();
     final people = [
@@ -155,7 +156,7 @@ class _DebtHomeState extends State<DebtHome> {
       ],
     );
 
-    final body = ledger.loading
+    final body = loading
         ? const Center(child: CircularProgressIndicator())
         : Column(
             children: [
@@ -175,7 +176,7 @@ class _DebtHomeState extends State<DebtHome> {
                       selected: chosen?.person.id,
                       onOpen: (p) => _open(p, beside: beside),
                       searching: q.isNotEmpty,
-                      canEdit: ledger.canEditDebts,
+                      canEdit: canEdit,
                       onGive: () => _add(DebtKind.give),
                       onTake: () => _add(DebtKind.take),
                     );
@@ -207,7 +208,7 @@ class _DebtHomeState extends State<DebtHome> {
               ),
               _DebtBar(
                 book: book,
-                canEdit: ledger.canEditDebts,
+                canEdit: canEdit,
                 onGive: () => _add(DebtKind.give),
                 onTake: () => _add(DebtKind.take),
                 onSettle: () => _add(DebtKind.settle),

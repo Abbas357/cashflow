@@ -9,6 +9,7 @@ import '../../state/bills_controller.dart';
 import '../debt/debt_widgets.dart' show DebtButton;
 import '../reports/charts.dart';
 import '../widgets/common.dart';
+import '../widgets/lazy_rows.dart';
 import 'bill_form.dart';
 import 'bills_widgets.dart';
 import 'pay_form.dart';
@@ -117,9 +118,9 @@ class BillPane extends StatelessWidget {
     final history = s.payments.reversed.toList();
     final who = bills.shared || {for (final p in s.payments) p.createdBy}.length > 1;
 
-    return ListView(
+    return LazyList(
       padding: EdgeInsets.fromLTRB(side, 16, side, 24).clearOfSystemBars(context),
-      children: [
+      head: [
         Card(
           child: Padding(
             padding: const EdgeInsets.all(16),
@@ -304,26 +305,24 @@ class BillPane extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.all(24),
             child: Text('Nothing paid yet.', style: t.bodyMedium, textAlign: TextAlign.center),
-          )
-        else
-          Card(
-            clipBehavior: Clip.antiAlias,
-            child: Column(
-              children: [
-                for (final (i, p) in history.indexed) ...[
-                  if (i > 0) Divider(height: 1, color: c.hairline),
-                  _PaymentLine(
-                    payment: p,
-                    before: _paidBefore(paid, p),
-                    line: p.entryId == null ? null : bills.lines[p.entryId!],
-                    who: who ? bills.nameOf(p.createdBy) : null,
-                    onTap: canEdit ? () => _openPayment(context, s, p) : null,
-                  ),
-                ],
-              ],
-            ),
           ),
       ],
+      count: history.length,
+      row: (_, i) {
+        final p = history[i];
+        return CardRow(
+          index: i,
+          count: history.length,
+          divider: Divider(height: 1, color: c.hairline),
+          child: _PaymentLine(
+            payment: p,
+            before: _paidBefore(paid, p),
+            line: p.entryId == null ? null : bills.lines[p.entryId!],
+            who: who ? bills.nameOf(p.createdBy) : null,
+            onTap: canEdit ? () => _openPayment(context, s, p) : null,
+          ),
+        );
+      },
     );
   }
 

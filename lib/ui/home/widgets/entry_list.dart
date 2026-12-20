@@ -9,6 +9,7 @@ import '../../../state/ledger_controller.dart';
 import '../../entry/entry_details.dart';
 import '../../widgets/common.dart';
 import '../../widgets/entry_tile.dart';
+import '../../widgets/lazy_rows.dart';
 
 class EntryList extends StatelessWidget {
   const EntryList({super.key});
@@ -43,24 +44,27 @@ class EntryList extends StatelessWidget {
     );
 
     if (ledger.sortField == SortField.notes) {
-      return ListView(
+      final hairline = context.cash.hairline;
+      return ListView.builder(
         padding: pad,
-        children: [
-          MaxWidth(
+        itemCount: entries.length,
+        itemBuilder: (context, i) {
+          final e = entries[i];
+          return MaxWidth(
             maxWidth: 900,
-            child: _GroupCard(
-              children: [
-                for (final e in entries)
-                  EntryTile(
-                    entry: e,
-                    showDate: true,
-                    balance: ledger.runningBalance(e.id),
-                    onTap: () => open(e),
-                  ),
-              ],
+            child: CardRow(
+              index: i,
+              count: entries.length,
+              divider: Divider(height: 1, indent: 70, color: hairline),
+              child: EntryTile(
+                entry: e,
+                showDate: true,
+                balance: ledger.runningBalance(e.id),
+                onTap: () => open(e),
+              ),
             ),
-          ),
-        ],
+          );
+        },
       );
     }
 

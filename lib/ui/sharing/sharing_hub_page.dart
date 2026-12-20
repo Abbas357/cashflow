@@ -16,7 +16,7 @@ class SharingHubPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cloud = context.watch<CloudSync?>();
-    final ledger = context.watch<LedgerController>();
+    final revision = context.select<LedgerController, int>((l) => l.revision);
     final t = Theme.of(context).textTheme;
     final invitations = cloud?.invitations ?? const <Invitation>[];
 
@@ -62,7 +62,7 @@ class SharingHubPage extends StatelessWidget {
             ),
           ],
           const SizedBox(height: 24),
-          _Overview(key: ValueKey(ledger.revision), uid: cloud?.user?.id),
+          _Overview(key: ValueKey(revision), uid: cloud?.user?.id),
         ],
       ),
     );

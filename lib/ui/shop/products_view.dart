@@ -1594,30 +1594,31 @@ Future<void> printLabels(BuildContext context, List<ShopProduct> products) async
         content: SizedBox(
           width: 400,
           height: withCode.length > 5 ? 380 : null,
-          child: ListView(
+          child: ListView.builder(
             shrinkWrap: true,
-            children: [
-              for (final p in withCode)
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(p.name),
-                  subtitle: Text(p.barcode),
-                  trailing: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      IconButton(
-                        onPressed: copies[p.id]! == 0 ? null : () => setState(() => copies[p.id] = copies[p.id]! - 1),
-                        icon: const Icon(Icons.remove_circle_outline_rounded),
-                      ),
-                      SizedBox(width: 28, child: Text('${copies[p.id]}', textAlign: TextAlign.center)),
-                      IconButton(
-                        onPressed: () => setState(() => copies[p.id] = copies[p.id]! + 1),
-                        icon: const Icon(Icons.add_circle_outline_rounded),
-                      ),
-                    ],
-                  ),
+            itemCount: withCode.length,
+            itemBuilder: (_, i) {
+              final p = withCode[i];
+              return ListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(p.name),
+                subtitle: Text(p.barcode),
+                trailing: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    IconButton(
+                      onPressed: copies[p.id]! == 0 ? null : () => setState(() => copies[p.id] = copies[p.id]! - 1),
+                      icon: const Icon(Icons.remove_circle_outline_rounded),
+                    ),
+                    SizedBox(width: 28, child: Text('${copies[p.id]}', textAlign: TextAlign.center)),
+                    IconButton(
+                      onPressed: () => setState(() => copies[p.id] = copies[p.id]! + 1),
+                      icon: const Icon(Icons.add_circle_outline_rounded),
+                    ),
+                  ],
                 ),
-            ],
+              );
+            },
           ),
         ),
         actions: [

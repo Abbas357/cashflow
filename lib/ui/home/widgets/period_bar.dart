@@ -25,8 +25,10 @@ class PeriodBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ledger = context.watch<LedgerController>();
-    final p = ledger.period;
+    final p = context.select<LedgerController, ({PeriodKind kind, bool canStep, String label})>(
+      (l) => (kind: l.period.kind, canStep: l.period.canStep, label: l.period.label),
+    );
+    final ledger = context.read<LedgerController>();
     final t = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     final kinds = [

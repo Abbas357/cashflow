@@ -16,6 +16,7 @@ import '../navigation/app_menu.dart';
 import '../sharing/invite_widgets.dart';
 import '../sharing/notifications_page.dart';
 import '../widgets/common.dart';
+import '../widgets/lazy_rows.dart';
 import 'employee_form.dart';
 import 'employee_pane.dart';
 import 'staff_forms.dart';
@@ -321,9 +322,9 @@ class _StaffList extends StatelessWidget {
       if (left > 0 || show == StaffShow.left) (StaffShow.left, 'Left $left'),
     ];
 
-    return ListView(
+    return LazyList(
       padding: EdgeInsets.fromLTRB(side, 6, side, 16).clearOfSystemBars(context),
-      children: [
+      head: [
         MonthBar(month: month, months: book.monthRange, onChanged: onMonth),
         _MonthCard(book: book, month: month, onPayAll: onPayAll),
         const SizedBox(height: 12),
@@ -367,20 +368,19 @@ class _StaffList extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 24),
             child: Text('No employees here.', style: t.bodyMedium?.copyWith(color: c.muted), textAlign: TextAlign.center),
-          )
-        else
-          Card(
-            margin: EdgeInsets.zero,
-            clipBehavior: Clip.antiAlias,
-            child: Column(
-              children: [
-                for (final (i, s) in shown.indexed) ...[
-                  if (i > 0) Divider(height: 1, indent: 66, color: c.hairline),
-                  _StaffTile(staff: s, month: month, selected: s.id == selected, onTap: () => onOpen(s)),
-                ],
-              ],
-            ),
           ),
+      ],
+      count: shown.length,
+      row: (context, i) {
+        final s = shown[i];
+        return CardRow(
+          index: i,
+          count: shown.length,
+          divider: Divider(height: 1, indent: 66, color: c.hairline),
+          child: _StaffTile(staff: s, month: month, selected: s.id == selected, onTap: () => onOpen(s)),
+        );
+      },
+      tail: [
         if (onAdd != null)
           Padding(
             padding: const EdgeInsets.only(top: 8),

@@ -67,10 +67,10 @@ class _TransferPageState extends State<TransferPage> {
 
   @override
   Widget build(BuildContext context) {
-    final ledger = context.watch<LedgerController>();
+    final all = context.select((LedgerController l) => l.accounts);
     final t = Theme.of(context).textTheme;
     // Only cash books keep Cash In and Cash Out entries.
-    final accounts = ledger.accounts.where((a) => a.canEdit && a.isCashBook).toList();
+    final accounts = all.where((a) => a.canEdit && a.isCashBook).toList();
 
     DropdownButtonFormField<String> picker(String label, String? value, ValueChanged<String?> on) =>
         DropdownButtonFormField<String>(

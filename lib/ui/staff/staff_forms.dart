@@ -9,6 +9,7 @@ import '../../data/models/models.dart';
 import '../../state/staff_controller.dart';
 import '../debt/debt_widgets.dart' show DebtButton;
 import '../widgets/common.dart';
+import '../widgets/lazy_rows.dart';
 import 'salary_slip.dart';
 import 'staff_widgets.dart';
 
@@ -520,9 +521,9 @@ class _PayAllPageState extends State<PayAllPage> with CashOutMemory {
           children: [const Text('Pay everyone'), Text(Fmt.month(m), style: t.labelSmall)],
         ),
       ),
-      body: ListView(
+      body: LazyList(
         padding: EdgeInsets.fromLTRB(side, 12, side, 16),
-        children: [
+        head: [
           Text(
             _all.isEmpty
                 ? 'Everyone is paid for ${Fmt.month(m)}.'
@@ -530,30 +531,29 @@ class _PayAllPageState extends State<PayAllPage> with CashOutMemory {
             style: t.bodyMedium?.copyWith(color: c.muted),
           ),
           const SizedBox(height: 10),
-          if (_all.isNotEmpty)
-            Card(
-              margin: EdgeInsets.zero,
-              clipBehavior: Clip.antiAlias,
-              child: Column(
-                children: [
-                  for (final (i, s) in _all.indexed) ...[
-                    if (i > 0) Divider(height: 1, indent: 16, color: c.hairline),
-                    CheckboxListTile(
-                      value: _on.contains(s.id),
-                      onChanged: (v) => setState(() => v == true ? _on.add(s.id) : _on.remove(s.id)),
-                      controlAffinity: ListTileControlAffinity.leading,
-                      title: Text(s.name, maxLines: 1, overflow: TextOverflow.ellipsis),
-                      subtitle: Text(
-                        [if (s.member.role.isNotEmpty) s.member.role, s.statusLabelIn(m)].join('  ·  '),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      secondary: Text(Fmt.money(s.toPayIn(m)), style: moneyStyle(t.titleSmall)),
-                    ),
-                  ],
-                ],
+        ],
+        count: _all.length,
+        row: (_, i) {
+          final s = _all[i];
+          return CardRow(
+            index: i,
+            count: _all.length,
+            divider: Divider(height: 1, indent: 16, color: c.hairline),
+            child: CheckboxListTile(
+              value: _on.contains(s.id),
+              onChanged: (v) => setState(() => v == true ? _on.add(s.id) : _on.remove(s.id)),
+              controlAffinity: ListTileControlAffinity.leading,
+              title: Text(s.name, maxLines: 1, overflow: TextOverflow.ellipsis),
+              subtitle: Text(
+                [if (s.member.role.isNotEmpty) s.member.role, s.statusLabelIn(m)].join('  ·  '),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
+              secondary: Text(Fmt.money(s.toPayIn(m)), style: moneyStyle(t.titleSmall)),
             ),
+          );
+        },
+        tail: [
           const SizedBox(height: 16),
           DayField(label: 'Paid on', value: _date, last: DateTime.now(), onChanged: (d) => setState(() => _date = d)),
           const SizedBox(height: 14),

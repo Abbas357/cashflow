@@ -26,12 +26,12 @@ class _InsightsPageState extends State<InsightsPage> {
 
   @override
   Widget build(BuildContext context) {
-    final ledger = context.watch<LedgerController>();
+    final current = context.select<LedgerController, String?>((l) => l.current?.id);
     return Scaffold(
       appBar: AppBar(title: const Text('Insights')),
       body: AllDataBuilder(
         builder: (context, data) {
-          final entries = data.of(_all ? null : ledger.current?.id);
+          final entries = data.of(_all ? null : current);
           return PageBody(
             maxWidth: 1100,
             children: [

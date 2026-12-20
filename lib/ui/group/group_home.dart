@@ -17,6 +17,7 @@ import '../people/send_reminder.dart';
 import '../sharing/invite_widgets.dart';
 import '../sharing/notifications_page.dart';
 import '../widgets/common.dart';
+import '../widgets/lazy_rows.dart';
 import 'expense_form.dart';
 import 'group_views.dart';
 import 'group_widgets.dart';
@@ -177,10 +178,11 @@ class _GroupView extends StatelessWidget {
                     : LayoutBuilder(
                         builder: (context, box) {
                           final side = context.isPhone ? 12.0 : 20.0;
+                          final activity = ActivityRows(book);
                           if (box.maxWidth < _beside) {
-                            return ListView(
+                            return LazyList(
                               padding: EdgeInsets.fromLTRB(side, 14, side, 16).clearOfSystemBars(context),
-                              children: [
+                              head: [
                                 if (askMe) ...[const WhoAreYouCard(), const SizedBox(height: 8)],
                                 const YourSideCard(),
                                 const GroupSection('Who owes whom'),
@@ -188,17 +190,24 @@ class _GroupView extends StatelessWidget {
                                 const GroupSection('Balances'),
                                 const BalanceList(),
                                 const GroupSection('Expenses and payments'),
-                                const ActivityList(),
+                                if (activity.count == 0) const NoExpensesCard(),
                               ],
+                              count: activity.count,
+                              row: activity.row,
                             );
                           }
                           return Row(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
                               Expanded(
-                                child: ListView(
+                                child: LazyList(
                                   padding: EdgeInsets.fromLTRB(side, 0, 12, 16),
-                                  children: const [GroupSection('Expenses and payments'), ActivityList()],
+                                  head: [
+                                    const GroupSection('Expenses and payments'),
+                                    if (activity.count == 0) const NoExpensesCard(),
+                                  ],
+                                  count: activity.count,
+                                  row: activity.row,
                                 ),
                               ),
                               VerticalDivider(width: 1, color: Theme.of(context).dividerTheme.color),

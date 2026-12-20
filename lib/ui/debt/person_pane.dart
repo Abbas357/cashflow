@@ -11,6 +11,7 @@ import '../../state/settings_controller.dart';
 import '../people/person_fields.dart';
 import '../people/send_reminder.dart';
 import '../widgets/common.dart';
+import '../widgets/lazy_rows.dart';
 import 'debt_form.dart';
 import 'debt_widgets.dart';
 
@@ -75,8 +76,8 @@ class PersonPane extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ledger = context.watch<LedgerController>();
-    final debt = ledger.debts.person(personId);
+    final (book, canEdit) = context.select<LedgerController, (DebtBook, bool)>((l) => (l.debts, l.canEditDebts));
+    final debt = book.person(personId);
     if (debt == null) {
       return const EmptyState(
         icon: Icons.person_off_outlined,
@@ -88,14 +89,13 @@ class PersonPane extends StatelessWidget {
     final c = context.cash;
     final colors = debtColors(context);
     final person = debt.person;
-    final canEdit = ledger.canEditDebts;
     final lines = debt.entries.reversed.toList();
     final side = context.isPhone ? 16.0 : 24.0;
     final contact = [person.phone, person.email].where((s) => s.isNotEmpty).join('  ·  ');
 
-    return ListView(
+    return LazyList(
       padding: EdgeInsets.fromLTRB(side, 16, side, 24).clearOfSystemBars(context),
-      children: [
+      head: [
         Card(
           child: Padding(
             padding: const EdgeInsets.all(16),
@@ -208,24 +208,22 @@ class PersonPane extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.all(24),
             child: Text('Nothing recorded yet.', style: t.bodyMedium, textAlign: TextAlign.center),
-          )
-        else
-          Card(
-            clipBehavior: Clip.antiAlias,
-            child: Column(
-              children: [
-                for (final (i, e) in lines.indexed) ...[
-                  if (i > 0) Divider(height: 1, color: c.hairline),
-                  _Line(
-                    entry: e,
-                    debt: debt,
-                    onTap: canEdit ? () => openDebtForm(context, kind: e.kind, person: person, entry: e) : null,
-                  ),
-                ],
-              ],
-            ),
           ),
       ],
+      count: lines.length,
+      row: (_, i) {
+        final e = lines[i];
+        return CardRow(
+          index: i,
+          count: lines.length,
+          divider: Divider(height: 1, color: c.hairline),
+          child: _Line(
+            entry: e,
+            debt: debt,
+            onTap: canEdit ? () => openDebtForm(context, kind: e.kind, person: person, entry: e) : null,
+          ),
+        );
+      },
     );
   }
 }

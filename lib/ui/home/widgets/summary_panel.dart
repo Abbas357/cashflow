@@ -18,25 +18,27 @@ class SummaryPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ledger = context.watch<LedgerController>();
-    final acc = ledger.current;
+    // The money format is part of what is watched: a new currency has to redraw the amounts.
+    final (acc, entries, _, _, _) = context.select(
+      (LedgerController l) => (l.current, l.allEntries, Fmt.currency, Fmt.grouping, Fmt.decimals),
+    );
     if (acc == null) return const SizedBox.shrink();
     final t = Theme.of(context).textTheme;
     final c = context.cash;
-    final all = ledger.accountTotals;
+    final all = Totals.of(entries);
     final now = DateTime.now();
     final month = Totals.of(
-      ledger.allEntries.where(
+      entries.where(
         (e) => e.occurredAt.year == now.year && e.occurredAt.month == now.month,
       ),
     );
     final months = Analytics.lastMonths(
-      ledger.allEntries,
+      entries,
       6,
       (d) => Fmt.monthShort(d).split(' ').first,
     );
     final top = Analytics.topSpending(
-      ledger.allEntries
+      entries
           .where(
             (e) =>
                 e.occurredAt.year == now.year &&

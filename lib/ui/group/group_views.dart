@@ -8,6 +8,7 @@ import '../entry/attachments.dart';
 import '../people/send_reminder.dart';
 import '../shop/shop_widgets.dart' show moneyStyle;
 import '../widgets/common.dart';
+import '../widgets/lazy_rows.dart';
 import 'expense_form.dart';
 import 'group_widgets.dart';
 import 'settle_form.dart';
@@ -344,66 +345,76 @@ class BalanceList extends StatelessWidget {
   }
 }
 
-class ActivityList extends StatelessWidget {
-  const ActivityList({super.key});
+class NoExpensesCard extends StatelessWidget {
+  const NoExpensesCard({super.key});
 
   @override
   Widget build(BuildContext context) {
     final c = context.watch<GroupController>();
-    final book = c.book;
     final t = Theme.of(context).textTheme;
-    if (book.lines.isEmpty) {
-      return Card(
-        child: Padding(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            children: [
-              Icon(Icons.receipt_long_outlined, size: 32, color: context.cash.muted),
-              const SizedBox(height: 8),
-              Text('No expenses yet', style: t.titleSmall),
-              const SizedBox(height: 4),
-              Text(
-                c.canEdit
-                    ? 'Add the first one with Add expense: what it was, who paid and who it is for.'
-                    : 'Expenses show here once someone adds them.',
-                style: t.bodySmall,
-                textAlign: TextAlign.center,
-              ),
-            ],
-          ),
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          children: [
+            Icon(Icons.receipt_long_outlined, size: 32, color: context.cash.muted),
+            const SizedBox(height: 8),
+            Text('No expenses yet', style: t.titleSmall),
+            const SizedBox(height: 4),
+            Text(
+              c.canEdit
+                  ? 'Add the first one with Add expense: what it was, who paid and who it is for.'
+                  : 'Expenses show here once someone adds them.',
+              style: t.bodySmall,
+              textAlign: TextAlign.center,
+            ),
+          ],
         ),
-      );
-    }
-    final children = <Widget>[];
-    String? month;
-    var run = <Widget>[];
-    void close() {
-      if (run.isEmpty) return;
-      children.add(Card(clipBehavior: Clip.antiAlias, child: Column(children: run)));
-      run = [];
-    }
+      ),
+    );
+  }
+}
 
+/// Expenses and payments, a card a month, as rows a list builds while it scrolls.
+class ActivityRows {
+  /// A month's name and whether it is the first, or a line with its place in its month's card and that card's length.
+  final _items = <Object>[];
+
+  ActivityRows(GroupBook book) {
+    final months = <(String, List<GroupLine>)>[];
     for (final l in book.lines) {
       final m = Fmt.month(l.at);
-      if (m != month) {
-        close();
-        children.add(
-          Padding(
-            padding: EdgeInsets.fromLTRB(4, children.isEmpty ? 0 : 14, 4, 6),
-            child: Text(m, style: t.labelMedium?.copyWith(color: context.cash.muted)),
-          ),
-        );
-        month = m;
-      } else {
-        run.add(Divider(height: 1, indent: 72, color: context.cash.hairline));
-      }
-      run.add(switch (l) {
-        ExpenseLine() => _ExpenseTile(l),
-        SettlementLine() => _SettlementTile(l),
-      });
+      if (months.isEmpty || months.last.$1 != m) months.add((m, []));
+      months.last.$2.add(l);
     }
-    close();
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children);
+    for (final (m, lines) in months) {
+      _items.add((m, _items.isEmpty));
+      for (final (i, l) in lines.indexed) {
+        _items.add((l, i, lines.length));
+      }
+    }
+  }
+
+  int get count => _items.length;
+
+  Widget row(BuildContext context, int i) {
+    final item = _items[i];
+    if (item is (String, bool)) {
+      return Padding(
+        padding: EdgeInsets.fromLTRB(4, item.$2 ? 0 : 14, 4, 6),
+        child: Text(item.$1, style: Theme.of(context).textTheme.labelMedium?.copyWith(color: context.cash.muted)),
+      );
+    }
+    final (line, index, count) = item as (GroupLine, int, int);
+    return CardRow(
+      index: index,
+      count: count,
+      divider: Divider(height: 1, indent: 72, color: context.cash.hairline),
+      child: switch (line) {
+        ExpenseLine() => _ExpenseTile(line),
+        SettlementLine() => _SettlementTile(line),
+      },
+    );
   }
 }
 

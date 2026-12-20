@@ -14,13 +14,17 @@ class AccountTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ledger = context.watch<LedgerController>();
-    final acc = ledger.current;
+    final (title, kind) = context.select<LedgerController, (String, String?)>((l) {
+      final acc = l.current;
+      return (
+        acc?.name ?? 'Cash Flow',
+        acc == null ? null : '${typeLabel(acc)}${acc.canEdit ? '' : '  ·  View only'}',
+      );
+    });
     final t = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
-    final kind = acc == null ? null : '${typeLabel(acc)}${acc.canEdit ? '' : '  ·  View only'}';
     final name = Text(
-      acc?.name ?? 'Cash Flow',
+      title,
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
       style: t.titleSmall?.copyWith(fontWeight: FontWeight.w700, height: 1.3),
@@ -147,11 +151,14 @@ class _AccountSwitcherState extends State<_AccountSwitcher> {
 
   @override
   Widget build(BuildContext context) {
-    final ledger = context.watch<LedgerController>();
+    final (accounts, current) = context.select<LedgerController, (List<Account>, String?)>(
+      (l) => (l.accounts, l.current?.id),
+    );
+    final ledger = context.read<LedgerController>();
     final t = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     final q = _query.trim().toLowerCase();
-    final list = ledger.accounts
+    final list = accounts
         .where((a) => q.isEmpty || a.name.toLowerCase().contains(q))
         .toList();
 
@@ -201,7 +208,7 @@ class _AccountSwitcherState extends State<_AccountSwitcher> {
                       itemBuilder: (_, i) {
                         final a = list[i];
                         final tot = _totals[a.id];
-                        final selected = a.id == ledger.current?.id;
+                        final selected = a.id == current;
                         final balance = tot == null ? 0.0 : tot.$1 - tot.$2;
                         final count = tot?.$3 ?? 0;
                         return ListTile(

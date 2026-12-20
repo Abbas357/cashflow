@@ -89,26 +89,35 @@ class _NotificationsPageState extends State<NotificationsPage> {
               message: 'When someone you share an account with adds, edits or deletes an entry, it shows here.',
             );
           }
-          return ListView(
+          return ListView.builder(
             padding: const EdgeInsets.all(16).clearOfSystemBars(context),
-            children: [
-              MaxWidthColumn(
-                children: [
-                  for (final i in invitations)
-                    Padding(padding: const EdgeInsets.only(bottom: 8), child: InvitationCard(invitation: i)),
-                  for (final c in changes)
+            itemCount: invitations.length + changes.length,
+            itemBuilder: (_, i) {
+              if (i < invitations.length) {
+                return MaxWidthColumn(
+                  children: [
                     Padding(
                       padding: const EdgeInsets.only(bottom: 8),
-                      child: _ChangeTile(
-                        change: c,
-                        account: names[c.accountId] ?? 'A shared account',
-                        unread: cloud?.isUnread(c.id) ?? false,
-                        onTap: () => _open(c),
-                      ),
+                      child: InvitationCard(invitation: invitations[i]),
                     ),
+                  ],
+                );
+              }
+              final c = changes[i - invitations.length];
+              return MaxWidthColumn(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: _ChangeTile(
+                      change: c,
+                      account: names[c.accountId] ?? 'A shared account',
+                      unread: cloud?.isUnread(c.id) ?? false,
+                      onTap: () => _open(c),
+                    ),
+                  ),
                 ],
-              ),
-            ],
+              );
+            },
           );
         },
       ),

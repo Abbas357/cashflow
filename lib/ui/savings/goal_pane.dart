@@ -9,6 +9,7 @@ import '../../state/savings_controller.dart';
 import '../debt/debt_widgets.dart' show DebtButton;
 import '../reports/charts.dart';
 import '../widgets/common.dart';
+import '../widgets/lazy_rows.dart';
 import 'goal_form.dart';
 import 'savings_form.dart';
 import 'savings_widgets.dart';
@@ -105,9 +106,9 @@ class GoalPane extends StatelessWidget {
     final lines = g.entries.reversed.toList();
     final (stateColor, stateIcon, _) = goalState(context, g);
 
-    return ListView(
+    return LazyList(
       padding: EdgeInsets.fromLTRB(side, 16, side, 24).clearOfSystemBars(context),
-      children: [
+      head: [
         Card(
           child: Padding(
             padding: const EdgeInsets.all(16),
@@ -295,24 +296,22 @@ class GoalPane extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.all(24),
             child: Text('Nothing added yet.', style: t.bodyMedium, textAlign: TextAlign.center),
-          )
-        else
-          Card(
-            clipBehavior: Clip.antiAlias,
-            child: Column(
-              children: [
-                for (final (i, e) in lines.indexed) ...[
-                  if (i > 0) Divider(height: 1, color: c.hairline),
-                  _Line(
-                    entry: e,
-                    who: savings.shared || who.length > 1 ? savings.nameOf(e.createdBy) : null,
-                    onTap: canEdit ? () => openSavingsForm(context, kind: e.kind, goal: g.goal, entry: e) : null,
-                  ),
-                ],
-              ],
-            ),
           ),
       ],
+      count: lines.length,
+      row: (_, i) {
+        final e = lines[i];
+        return CardRow(
+          index: i,
+          count: lines.length,
+          divider: Divider(height: 1, color: c.hairline),
+          child: _Line(
+            entry: e,
+            who: savings.shared || who.length > 1 ? savings.nameOf(e.createdBy) : null,
+            onTap: canEdit ? () => openSavingsForm(context, kind: e.kind, goal: g.goal, entry: e) : null,
+          ),
+        );
+      },
     );
   }
 }

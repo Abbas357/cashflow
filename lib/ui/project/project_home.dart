@@ -18,6 +18,7 @@ import '../sharing/invite_widgets.dart';
 import '../sharing/notifications_page.dart';
 import '../shop/shop_widgets.dart' show moneyStyle, warnColor;
 import '../widgets/common.dart';
+import '../widgets/lazy_rows.dart';
 import 'project_form.dart';
 import 'project_forms.dart';
 import 'project_sheets.dart';
@@ -189,9 +190,11 @@ class _ProjectViewState extends State<_ProjectView> {
             onFilter: (f) => setState(() => _filter = f),
           );
           if (!wide) {
-            return ListView(
+            return LazyList(
               padding: EdgeInsets.fromLTRB(side, 8, side, 16).clearOfSystemBars(context),
-              children: [...numbers, const SizedBox(height: 20), ...history.children(context)],
+              head: [...numbers, const SizedBox(height: 20), ...history.head(context)],
+              count: history.lines.length,
+              row: history.row,
             );
           }
           final divider = VerticalDivider(width: 1, color: Theme.of(context).dividerTheme.color);
@@ -205,7 +208,12 @@ class _ProjectViewState extends State<_ProjectView> {
                     alignment: Alignment.topCenter,
                     child: ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 760),
-                      child: ListView(padding: const EdgeInsets.fromLTRB(20, 12, 20, 16), children: history.children(context)),
+                      child: LazyList(
+                        padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
+                        head: history.head(context),
+                        count: history.lines.length,
+                        row: history.row,
+                      ),
                     ),
                   ),
                 ),
@@ -556,12 +564,14 @@ class _History {
   final _Filter filter;
   final ValueChanged<_Filter> onFilter;
 
-  const _History({required this.book, required this.filter, required this.onFilter});
+  final List<ProjectLine> lines;
 
-  List<Widget> children(BuildContext context) {
+  _History({required this.book, required this.filter, required this.onFilter})
+    : lines = book.lines(kind: filter.kind, heading: filter.heading);
+
+  List<Widget> head(BuildContext context) {
     final t = Theme.of(context).textTheme;
     final c = context.cash;
-    final lines = book.lines(kind: filter.kind, heading: filter.heading);
     final all = book.lines().length;
     const none = (kind: null, heading: null);
     final chips = <(_Filter, String)>[
@@ -599,22 +609,16 @@ class _History {
             style: t.bodyMedium?.copyWith(color: c.muted),
             textAlign: TextAlign.center,
           ),
-        )
-      else
-        Card(
-          margin: EdgeInsets.zero,
-          clipBehavior: Clip.antiAlias,
-          child: Column(
-            children: [
-              for (final (i, l) in lines.indexed) ...[
-                if (i > 0) Divider(height: 1, indent: 64, color: c.hairline),
-                ProjectLineTile(line: l, onTap: () => openLine(context, l)),
-              ],
-            ],
-          ),
         ),
     ];
   }
+
+  Widget row(BuildContext context, int i) => CardRow(
+    index: i,
+    count: lines.length,
+    divider: Divider(height: 1, indent: 64, color: context.cash.hairline),
+    child: ProjectLineTile(line: lines[i], onTap: () => openLine(context, lines[i])),
+  );
 }
 
 class _Figure extends StatelessWidget {

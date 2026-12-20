@@ -245,7 +245,9 @@ class _DebtFormPageState extends State<DebtFormPage> {
 
   @override
   Widget build(BuildContext context) {
-    final ledger = context.watch<LedgerController>();
+    final (account, canEdit, people) = context.select<LedgerController, (String, bool, List<Person>)>(
+      (l) => (l.current?.name ?? '', l.canEditDebts, l.people),
+    );
     final t = Theme.of(context).textTheme;
     final c = context.cash;
     final colors = debtColors(context);
@@ -276,10 +278,10 @@ class _DebtFormPageState extends State<DebtFormPage> {
       appBar: AppBar(
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          children: [Text(title), Text(ledger.current?.name ?? '', style: t.labelSmall)],
+          children: [Text(title), Text(account, style: t.labelSmall)],
         ),
         actions: [
-          if (_editing && ledger.canEditDebts)
+          if (_editing && canEdit)
             IconButton(
               tooltip: 'Delete',
               icon: const Icon(Icons.delete_outline_rounded),
@@ -317,7 +319,7 @@ class _DebtFormPageState extends State<DebtFormPage> {
             PersonNameField(
               controller: _name,
               focusNode: _nameFocus,
-              people: ledger.people,
+              people: people,
               autofocus: true,
               error: _nameError,
               onPicked: _choose,
@@ -434,7 +436,7 @@ class _DebtFormPageState extends State<DebtFormPage> {
               DebtKind.settle => settleIcon,
             },
             color: button,
-            onTap: _saving || !ledger.canEditDebts ? null : _save,
+            onTap: _saving || !canEdit ? null : _save,
           ),
         ),
       ),
@@ -499,7 +501,8 @@ class _SettleWho extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final open = context.watch<LedgerController>().debts.people.where((p) => !p.isSettled).toList();
+    final book = context.select<LedgerController, DebtBook>((l) => l.debts);
+    final open = book.people.where((p) => !p.isSettled).toList();
     return DropdownButtonFormField<String>(
       initialValue: selected?.id,
       isExpanded: true,

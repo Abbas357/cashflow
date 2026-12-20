@@ -228,23 +228,32 @@ class _SaleList extends StatelessWidget {
     final t = Theme.of(context).textTheme;
     final c = context.cash;
     final scheme = Theme.of(context).colorScheme;
-    final rows = <Widget>[];
+    // A day's name where a day starts, a sale everywhere else.
+    final items = <Object>[];
     String? day;
     for (final s in sales) {
       final d = Fmt.relativeDay(s.occurredAt);
       if (d != day) {
         day = d;
-        rows.add(
-          Padding(
-            padding: const EdgeInsets.fromLTRB(18, 14, 18, 6),
-            child: Text(d.toUpperCase(), style: t.labelSmall?.copyWith(letterSpacing: 1, color: c.muted)),
-          ),
-        );
+        items.add(d);
       }
-      final names = s.lines.map((l) => l.name).toList();
-      final customer = shop.person(s.customerId);
-      rows.add(
-        Material(
+      items.add(s);
+    }
+    return ListView.builder(
+      padding: const EdgeInsets.only(bottom: 16).clearOfSystemBars(context),
+      itemCount: items.length,
+      itemBuilder: (context, i) {
+        final item = items[i];
+        if (item is! ShopSale) {
+          return Padding(
+            padding: const EdgeInsets.fromLTRB(18, 14, 18, 6),
+            child: Text('$item'.toUpperCase(), style: t.labelSmall?.copyWith(letterSpacing: 1, color: c.muted)),
+          );
+        }
+        final s = item;
+        final names = s.lines.map((l) => l.name).toList();
+        final customer = shop.person(s.customerId);
+        return Material(
           color: s.id == selected ? scheme.primary.withValues(alpha: 0.08) : Colors.transparent,
           child: InkWell(
             onTap: () => onOpen(s),
@@ -303,10 +312,9 @@ class _SaleList extends StatelessWidget {
               ),
             ),
           ),
-        ),
-      );
-    }
-    return ListView(padding: const EdgeInsets.only(bottom: 16).clearOfSystemBars(context), children: rows);
+        );
+      },
+    );
   }
 }
 

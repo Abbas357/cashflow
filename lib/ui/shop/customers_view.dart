@@ -16,6 +16,7 @@ import '../debt/person_pane.dart';
 import '../people/person_fields.dart';
 import '../people/send_reminder.dart';
 import '../widgets/common.dart';
+import '../widgets/lazy_rows.dart';
 import 'sales_view.dart';
 import 'shop_widgets.dart';
 
@@ -340,10 +341,11 @@ class _PersonPaneState extends State<_PersonPane> {
     final colors = debtColors(context);
     final person = d.person;
     final payments = {for (final p in shop.paymentsOf(person.id)) p.id: p};
+    final entries = d.entries.reversed.toList();
 
-    return ListView(
+    return LazyList(
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 32).clearOfSystemBars(context),
-      children: [
+      head: [
         Row(
           children: [
             PersonAvatar(person, radius: 28),
@@ -440,58 +442,63 @@ class _PersonPaneState extends State<_PersonPane> {
           ),
         ],
         const SizedBox(height: 22),
-        if (d.entries.isNotEmpty) ...[
+        if (entries.isNotEmpty) ...[
           Text('Credit', style: t.titleSmall),
           const SizedBox(height: 4),
-          for (final e in d.entries.reversed)
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              dense: true,
-              leading: CircleAvatar(
-                radius: 16,
-                backgroundColor: e.type == EntryType.cashIn ? c.inSoft : c.outSoft,
-                child: Icon(
-                  switch (e.kind) {
-                    DebtKind.give => giveIcon,
-                    DebtKind.take => takeIcon,
-                    DebtKind.settle => settleIcon,
-                  },
-                  size: 16,
-                  color: e.type == EntryType.cashIn ? c.inText : c.outText,
-                ),
-              ),
-              title: Text(switch (e.kind) {
-                DebtKind.give => '${e.note} on credit',
-                DebtKind.take => 'Stock bought on credit',
-                DebtKind.settle when e.note == 'Returned' => 'Items returned',
-                DebtKind.settle =>
-                  e.type == EntryType.cashIn
-                      ? 'Paid you (${e.note.toLowerCase()})'
-                      : 'You paid (${e.note.toLowerCase()})',
-              }),
-              subtitle: Text(
-                [Fmt.stamp(e.occurredAt), if (e.dueOn != null) 'due ${Fmt.dayShort(e.dueOn!)}'].join('  ·  '),
-              ),
-              trailing: Text(Fmt.money(e.amount), style: moneyStyle(t.bodyLarge)),
-              onTap: e.kind == DebtKind.give
-                  ? () async {
-                      final s = await shop.repo.sale(e.id);
-                      if (s != null && context.mounted) await openReceipt(context, s);
-                    }
-                  : payments.containsKey(e.id) && shop.canEdit
-                  ? () async {
-                      final ok = await confirm(
-                        context,
-                        title: 'Remove this payment?',
-                        message: 'Its line in the cash book is removed too.',
-                        confirmLabel: 'Remove',
-                      );
-                      if (ok) await shop.deletePayment(payments[e.id]!);
-                    }
-                  : null,
-            ),
-          const SizedBox(height: 18),
         ],
+      ],
+      count: entries.length,
+      row: (_, i) {
+        final e = entries[i];
+        return ListTile(
+          contentPadding: EdgeInsets.zero,
+          dense: true,
+          leading: CircleAvatar(
+            radius: 16,
+            backgroundColor: e.type == EntryType.cashIn ? c.inSoft : c.outSoft,
+            child: Icon(
+              switch (e.kind) {
+                DebtKind.give => giveIcon,
+                DebtKind.take => takeIcon,
+                DebtKind.settle => settleIcon,
+              },
+              size: 16,
+              color: e.type == EntryType.cashIn ? c.inText : c.outText,
+            ),
+          ),
+          title: Text(switch (e.kind) {
+            DebtKind.give => '${e.note} on credit',
+            DebtKind.take => 'Stock bought on credit',
+            DebtKind.settle when e.note == 'Returned' => 'Items returned',
+            DebtKind.settle =>
+              e.type == EntryType.cashIn
+                  ? 'Paid you (${e.note.toLowerCase()})'
+                  : 'You paid (${e.note.toLowerCase()})',
+          }),
+          subtitle: Text(
+            [Fmt.stamp(e.occurredAt), if (e.dueOn != null) 'due ${Fmt.dayShort(e.dueOn!)}'].join('  ·  '),
+          ),
+          trailing: Text(Fmt.money(e.amount), style: moneyStyle(t.bodyLarge)),
+          onTap: e.kind == DebtKind.give
+              ? () async {
+                  final s = await shop.repo.sale(e.id);
+                  if (s != null && context.mounted) await openReceipt(context, s);
+                }
+              : payments.containsKey(e.id) && shop.canEdit
+              ? () async {
+                  final ok = await confirm(
+                    context,
+                    title: 'Remove this payment?',
+                    message: 'Its line in the cash book is removed too.',
+                    confirmLabel: 'Remove',
+                  );
+                  if (ok) await shop.deletePayment(payments[e.id]!);
+                }
+              : null,
+        );
+      },
+      tail: [
+        if (entries.isNotEmpty) const SizedBox(height: 18),
         FutureBuilder<List<ShopSale>>(
           future: _sales,
           builder: (context, snap) {
@@ -570,17 +577,18 @@ Future<Person?> pickPerson(BuildContext context, {String title = 'Customer'}) {
                     },
                   ),
                 Expanded(
-                  child: ListView(
-                    children: [
-                      for (final d in list)
-                        ListTile(
-                          leading: DebtAvatar(d),
-                          title: Text(d.person.name),
-                          subtitle: d.person.phone.isEmpty ? null : Text(d.person.phone),
-                          trailing: d.isSettled ? null : OwedAmount(d),
-                          onTap: () => Navigator.pop(ctx, d.person),
-                        ),
-                    ],
+                  child: ListView.builder(
+                    itemCount: list.length,
+                    itemBuilder: (_, i) {
+                      final d = list[i];
+                      return ListTile(
+                        leading: DebtAvatar(d),
+                        title: Text(d.person.name),
+                        subtitle: d.person.phone.isEmpty ? null : Text(d.person.phone),
+                        trailing: d.isSettled ? null : OwedAmount(d),
+                        onTap: () => Navigator.pop(ctx, d.person),
+                      );
+                    },
                   ),
                 ),
               ],

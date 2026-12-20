@@ -41,10 +41,10 @@ class _AllDataBuilderState extends State<AllDataBuilder> {
 
   @override
   Widget build(BuildContext context) {
-    final ledger = context.watch<LedgerController>();
-    if (_seen != ledger.revision) {
-      _seen = ledger.revision;
-      _load(ledger);
+    final revision = context.select<LedgerController, int>((l) => l.revision);
+    if (_seen != revision) {
+      _seen = revision;
+      _load(context.read<LedgerController>());
     }
     final d = _data;
     if (d == null) return const Center(child: CircularProgressIndicator());
@@ -60,7 +60,7 @@ class ScopePicker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final name = context.watch<LedgerController>().current?.name ?? 'This account';
+    final name = context.select<LedgerController, String>((l) => l.current?.name ?? 'This account');
     return SegmentedButton<bool>(
       showSelectedIcon: false,
       segments: [
