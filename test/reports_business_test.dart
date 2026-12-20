@@ -1,5 +1,4 @@
 import 'package:cash_flow/data/models/models.dart';
-import 'package:cash_flow/data/models/shop.dart';
 import 'package:cash_flow/state/fees.dart';
 import 'package:cash_flow/state/rent.dart';
 import 'package:cash_flow/state/shop.dart';

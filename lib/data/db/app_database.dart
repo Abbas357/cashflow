@@ -5,7 +5,7 @@ import 'db_factory_io.dart' if (dart.library.js_interop) 'db_factory_web.dart';
 /// The tables mirror `supabase/migrations` column for column, and a later version only ever adds tables.
 class AppDatabase {
   static const fileName = 'cash_flow.db';
-  static const version = 13;
+  static const version = 14;
 
   static const baseTables = ['accounts', 'account_members', 'entries', 'entry_changes'];
 
@@ -24,6 +24,7 @@ class AppDatabase {
     ...feeTables,
     ...staffTables,
     ...projectTables,
+    ...invoiceTables,
   ];
 
   static const shopTables = [
@@ -66,6 +67,8 @@ class AppDatabase {
 
   static const projectTables = ['projects', 'project_headings', 'project_price_changes', 'project_costs', 'project_receipts'];
 
+  static const invoiceTables = ['invoice_settings', 'invoice_items', 'invoices', 'invoice_lines', 'invoice_payments'];
+
   static Future<Database> open() async {
     final (factory, path) = await openFactory(fileName);
     return openWith(factory, path);
@@ -91,6 +94,7 @@ class AppDatabase {
           await _createFees(db);
           await _createStaff(db);
           await _createProject(db);
+          await _createInvoices(db);
         },
         onUpgrade: (db, from, _) async {
           if (from < 2) {
@@ -113,6 +117,7 @@ class AppDatabase {
           if (from < 11) await _createFees(db);
           if (from < 12) await _createStaff(db);
           if (from < 13) await _createProject(db);
+          if (from < 14) await _createInvoices(db);
         },
       ),
     );
@@ -562,6 +567,43 @@ class AppDatabase {
       batch.execute('CREATE INDEX idx_${t}_account ON $t(account_id)');
       _outboxTriggers(batch, t);
     }
+    await batch.commit(noResult: true);
+  }
+
+  /// No stored counter: the next number is worked out from the numbers used, so two devices never fight over one row.
+  static Future<void> _createInvoices(Database db) async {
+    const account = 'account_id TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE';
+    const stamps = 'created_at TEXT NOT NULL, updated_at TEXT NOT NULL, deleted_at TEXT';
+    const tables = {
+      'invoice_settings':
+          "name TEXT NOT NULL DEFAULT '', address TEXT NOT NULL DEFAULT '', phone TEXT NOT NULL DEFAULT '', "
+          "tax_number TEXT NOT NULL DEFAULT '', footer TEXT NOT NULL DEFAULT '', prefix TEXT NOT NULL DEFAULT '', "
+          'start_number INTEGER NOT NULL DEFAULT 1 CHECK (start_number >= 1), '
+          'due_days INTEGER NOT NULL DEFAULT 0 CHECK (due_days >= 0), '
+          'tax_percent REAL NOT NULL DEFAULT 0 CHECK (tax_percent >= 0 AND tax_percent <= 100)',
+      'invoice_items': 'name TEXT NOT NULL, price REAL NOT NULL DEFAULT 0 CHECK (price >= 0)',
+      'invoices':
+          "person_id TEXT NOT NULL, prefix TEXT NOT NULL DEFAULT '', number INTEGER CHECK (number IS NULL OR number >= 1), "
+          'issued_on TEXT NOT NULL, due_on TEXT NOT NULL, discount REAL NOT NULL DEFAULT 0 CHECK (discount >= 0), '
+          "discount_kind TEXT NOT NULL DEFAULT 'amount' CHECK (discount_kind IN ('amount', 'percent')), "
+          'tax_percent REAL NOT NULL DEFAULT 0 CHECK (tax_percent >= 0 AND tax_percent <= 100), '
+          "note TEXT NOT NULL DEFAULT '', issued_at TEXT, cancelled_at TEXT, created_by TEXT NOT NULL",
+      'invoice_lines':
+          'invoice_id TEXT NOT NULL, what TEXT NOT NULL, quantity REAL NOT NULL CHECK (quantity > 0), '
+          'price REAL NOT NULL CHECK (price >= 0), sort_order INTEGER NOT NULL DEFAULT 0',
+      'invoice_payments':
+          'invoice_id TEXT NOT NULL, receipt_id TEXT NOT NULL, amount REAL NOT NULL CHECK (amount > 0), '
+          "occurred_at TEXT NOT NULL, method TEXT NOT NULL DEFAULT 'cash', note TEXT NOT NULL DEFAULT '', "
+          'entry_id TEXT, created_by TEXT NOT NULL',
+    };
+    final batch = db.batch();
+    for (final t in invoiceTables) {
+      batch.execute('CREATE TABLE $t (id TEXT PRIMARY KEY, $account, ${tables[t]}, $stamps)');
+      batch.execute('CREATE INDEX idx_${t}_account ON $t(account_id)');
+      _outboxTriggers(batch, t);
+    }
+    batch.execute('CREATE INDEX idx_invoice_lines_invoice ON invoice_lines(invoice_id)');
+    batch.execute('CREATE INDEX idx_invoice_payments_invoice ON invoice_payments(invoice_id)');
     await batch.commit(noResult: true);
   }
 }

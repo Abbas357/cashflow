@@ -403,7 +403,7 @@ void main() {
       await repo.addEntry(accountId: home.id, type: EntryType.cashOut, amount: 120, note: 'Milk', occurredAt: today);
       final before = await repo.dump();
       // Back to version 8: without this phase's tables, or any later.
-      for (final t in [...AppDatabase.groupTables, ...AppDatabase.rentTables, ...AppDatabase.feeTables, ...AppDatabase.staffTables, ...AppDatabase.projectTables]) {
+      for (final t in [...AppDatabase.groupTables, ...AppDatabase.rentTables, ...AppDatabase.feeTables, ...AppDatabase.staffTables, ...AppDatabase.projectTables, ...AppDatabase.invoiceTables]) {
         before.remove(t);
         await repo.db.execute('DROP TABLE $t');
       }

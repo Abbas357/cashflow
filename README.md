@@ -67,7 +67,7 @@ Run these from this folder, in any terminal.
 * **Accounts**: switch, search, add, rename, reorder and delete. Adding one
   starts from a grid of account types under Personal and Business, each with
   its own icon. Expense Tracker (the cash book), Debt Tracker, Shop,
-  Savings Goal, Committee, Bills and Subscriptions, Group Expenses, Rent and Tenants, Fee Collection, Staff and Salary and Project are all ready. An account made by a
+  Savings Goal, Committee, Bills and Subscriptions, Group Expenses, Rent and Tenants, Fee Collection, Staff and Salary, Project and Invoices are all ready. An account made by a
   newer version of the app opens to a notice asking for an update, and its
   data is left as it is.
 * **Debt Tracker**: money given and taken, person by person. Give, Take and
@@ -200,6 +200,23 @@ Run these from this folder, in any terminal.
   by heading, profit) and a statement for the client (price, payments,
   balance due). The numbers first and the history under them on a phone;
   the history on the left and the numbers on the right on a computer.
+* **Invoices**: bills to customers, with payments and who is late. Business
+  details (name, address, phone, tax number, a footer), a prefix and the
+  next number, days until due and a tax percent for new invoices, and saved
+  items. An invoice has a customer, a date and due date, lines (what,
+  quantity, unit price; saved items and anything billed before are offered
+  as you type), a discount as an amount or a percent, one tax percent worked
+  out after the discount, and a note. It starts as an estimate with no
+  number and is issued with the next one; it can be changed until money is
+  received on it, and cancelling keeps its number out of every total.
+  Receive payment on an invoice, or from a customer, paying their oldest
+  invoice first and never more than they owe, with a receipt and an
+  optional Cash In line in a cash book. The invoice as a PDF, printed or
+  sent as text; a customer's page with a statement PDF; Send a reminder,
+  and a reminder to you while an invoice is overdue. Two phones that issued
+  the same number offline are told, with one tap to renumber. The list
+  filters by Unpaid, Overdue, Paid and Estimates and searches by customer or
+  number; from 900 px the chosen invoice is beside it.
 * **Transfers** between cash book accounts as a linked pair, from where money
   moves: Transfer money in a cash book's More menu, in a cash book's Options
   in Accounts, and on a shop's Sales tab. Other account types have none.
@@ -213,7 +230,8 @@ Run these from this folder, in any terminal.
   business types: Shop (Sales, Stock, Customer dues, and the cash book
   reports for its cash book), Rent and Tenants (Collection, Arrears, Units),
   Fee Collection (Collection, Unpaid, By group), Staff and Salary (Payroll,
-  Advances) and Project (Budget, Profit). Each is a title, the period where
+  Advances), Project (Budget, Profit) and Invoices (Sales, Outstanding by
+  age, By customer, Tax). Each is a title, the period where
   one makes sense, a row of totals and a table or chart (a list on a phone),
   with Save as PDF and Print, and the same figures as the account's own
   screen. Where the type already shows a thing, the report links to it: a
@@ -428,7 +446,7 @@ flutter test test/screenshots_test.dart --dart-define=SHOTS=build/shots
 
 renders the main screen, Notes, the logo, account types, the Debt Tracker
 (`debts_*`), the Shop (`shop_*`), the Savings Goal (`savings_*`), the Committee (`committee_*`), Bills and
-Subscriptions (`bills_*`), Group Expenses (`group_*`), Rent and Tenants (`rent_*`), Fee Collection (`fees_*`), Staff and Salary (`staff_*`), Project (`project_*`) and the welcome popup (phone and desktop, light and dark) and
+Subscriptions (`bills_*`), Group Expenses (`group_*`), Rent and Tenants (`rent_*`), Fee Collection (`fees_*`), Staff and Salary (`staff_*`), Project (`project_*`), Invoices (`invoices_*`) and the welcome popup (phone and desktop, light and dark) and
 Insights to PNG. Pass `--dart-define=FONTS=<flutter>/bin/cache/artifacts/material_fonts`
 on Linux.
 

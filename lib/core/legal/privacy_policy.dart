@@ -15,7 +15,7 @@ class PolicySection {
   });
 }
 
-const privacyUpdated = '19 December 2026';
+const privacyUpdated = '20 December 2026';
 const privacyEmails = ['abbaskhan357@gmail.com', 'azaz.hussain619@gmail.com'];
 const privacyUrl = 'https://abbas357.github.io/cashflow/privacy/';
 const deleteAccountUrl = 'https://abbas357.github.io/cashflow/delete-account/';
@@ -47,8 +47,9 @@ const privacySections = <PolicySection>[
       "A Fee Collection account's groups with their fees, the members with the phone number you enter for them (theirs or a parent's), the day each joined or left, their fees, one-time charges and the fees collected, until you sign in.",
       "A Staff and Salary account's employees with the phone number and role you enter for them, their salary or daily wage and any raise, the day each joined or left, their advances, bonuses, deductions, days absent or worked and the salaries paid, until you sign in.",
       "A Project account's client with the phone number you enter for them, the price agreed and every change to it with its reason, the start, end and finish days, the budget under each heading, each cost and each payment from the client, until you sign in.",
+      "An Invoices account's business details, its customers with the phone number and email you enter for them, the saved items, every estimate and invoice with its lines, discount, tax, dates and note, and each payment received, until you sign in.",
       'Receipt photos you attach, bill photos on a group expense or a project cost, and product photos you add to a Shop. They are not uploaded, even when you are signed in.',
-      'Your address and phone number, which are printed on the reports, rent receipts, fee receipts, salary slips and project statements you create, and a Shop\'s address and phone, printed on its receipts.',
+      'Your address and phone number, which are printed on the reports, rent receipts, fee receipts, salary slips, project statements and payment receipts you create, and a Shop\'s address and phone, printed on its receipts.',
       'Your name, which is also printed on reports. If you sign in, it is stored with the changes you make, as described below.',
       'Your settings, such as currency and theme.',
     ],
@@ -86,6 +87,7 @@ const privacySections = <PolicySection>[
       "A Fee Collection account's groups and their fees, its members (their name, and the phone number if you enter it), the day each joined or left, their own fees and any change to them, one-time charges and the fees collected.",
       "A Staff and Salary account's pay day, its employees (their name, and the phone number and role if you enter them), each one's salary or daily wage and raises, the day each joined or left, every advance, bonus, deduction and day absent or worked with its reason, and the salaries paid.",
       "A Project account's client (their name, and the phone number if you enter it), the price agreed and each change to it with its reason, the start, end and finish days, the budget under each heading, and each cost and payment from the client. A photo of a bill on a cost stays on your device.",
+      "An Invoices account's business details (name, address, phone, tax number and footer), its customers (their name, and the phone number and email if you enter them), the saved items with their prices, every estimate and invoice with its number, lines, discount, tax, dates and note, and each payment received with how it was paid.",
     ],
   ),
   PolicySection(
@@ -103,7 +105,8 @@ const privacySections = <PolicySection>[
         'A Debt Tracker keeps the people you lend money to or borrow it from, a Shop the customers and '
         'suppliers you record, a Committee its members, a Group Expenses account the people who share '
         'the costs, a Rent and Tenants account your tenants, a Fee Collection account your members or '
-        'students, a Staff and Salary account your employees, and a Project account your client. Only add people who would expect you to keep such a record.',
+        'students, a Staff and Salary account your employees, a Project account your client, and an Invoices '
+        'account your customers. Only add people who would expect you to keep such a record.',
     bullets: [
       'You choose what to enter: a name, and if you wish a phone number and an email address.',
       "Picking someone from your contacts uses your phone's own contact picker. It hands Cash Flow only the one person you tap, so the app cannot read the rest of your contacts and asks for no permission to.",
@@ -117,6 +120,7 @@ const privacySections = <PolicySection>[
       'Members of a Fee Collection account, and their parents, are never notified by Cash Flow either. A fee receipt or reminder you send them goes from your own WhatsApp, text messages or email app, one at a time, even when you remind everyone who has not paid.',
       'Employees are never notified by Cash Flow either. A salary slip you send them goes from your own WhatsApp, text messages or email app. Their pay is kept only for your own record; Cash Flow does no payroll, tax or bank transfer.',
       'The client of a Project is never notified by Cash Flow either. A payment receipt or statement you send them goes from your own WhatsApp, text messages or email app.',
+      'The customers of an Invoices account are never notified by Cash Flow either. An invoice, receipt, statement or reminder you send them goes from your own WhatsApp, text messages or email app.',
     ],
   ),
   PolicySection(

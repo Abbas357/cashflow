@@ -3,6 +3,82 @@
 One short section per finished phase: what later phases can rely on, and what was left open. It
 records only what still stands; the full story is in `git log`. Phase status is in `Prompt.md`.
 
+## Phase 19: Invoices (2026-12-20)
+
+Database version 14: new tables `invoice_settings`, `invoice_items`, `invoices`, `invoice_lines`
+and `invoice_payments` (device and cloud, `AppDatabase.invoiceTables`). Cloud migration
+`supabase/migrations/0020_invoices.sql`, tried on Postgres 16 with Supabase's auth stubbed: it
+runs after 0001 to 0019, runs twice, and its rules refuse settings whose id is not its account's,
+an invoice for another account's person, an estimate with a number, a line or payment on another
+account's invoice, a line id made for another invoice, a payment of nothing and writes by a
+viewer. The Invoices type (code `invoices`) is `ready`. Nothing is written outside its own tables
+and `people`, except the Cash In lines the user asks for.
+
+- **Rules for a new type**: `rules.md` has "A phase that adds an account type": names from the
+  type's code, one table set and migration, the book apart from the screens, its own part,
+  reports in the same phase, Help, privacy, pictures, then `ready: true`. Phases 20 to 22 follow
+  it.
+- **Numbers without a counter**: the next number is the larger of `start_number` and one past the
+  highest number given, cancelled ones included (`InvoiceRepository._nextNumber`,
+  `InvoiceBook.nextNumber`), so devices only add invoices. Two devices issuing offline can give
+  one number twice: `InvoiceState.clash` marks the one issued later, `renumber` gives it the next.
+- **Lines with stable ids**: `InvoiceRepository.lineId(invoice, n)` (uuid v5, and
+  `invoice_line_id` in SQL gives the same), so two devices changing one invoice offline write
+  the same rows. Money is kept to the cent and quantities to a thousandth when saved, as the
+  cloud keeps them. `InvoiceState.overpaid` shows when a change on another device left more paid
+  than the total.
+- **Money rules** (`lib/state/invoices.dart`, `lib/state/invoice_paper.dart`, whole cents):
+  `InvoiceSums` (each line, then the discount, never past the subtotal, then tax on what is
+  left), `InvoiceState` (total, paid, balance, `lateDays`, `InvoiceStatus`: estimate, unpaid,
+  part paid, paid, overdue, cancelled; only issued and not cancelled ones count), `InvoiceBook`
+  (this month's invoiced and received, outstanding, overdue, `allocate` paying a customer's
+  oldest invoice first and refusing more than they owe, `receipts` grouped by `receipt_id`,
+  `byAge` in `InvoiceAge` groups, `monthSales`), `CustomerState`, `invoicePaper`,
+  `customerStatement`, `invoiceText`, `invoiceReceipt`, `invoiceAskText` and the `invoicesDue`
+  reminder source (on the due day and while overdue).
+- **Repository and controller**: `InvoiceRepository.save` (an estimate or invoice with a new or
+  known customer; refused with `InvoiceLocked` once money is on it or it is cancelled), `issue`,
+  `renumber`, `cancel` (not with money on it), `deleteEstimate`, `receive` (one receipt id, one
+  Cash In line), `deleteReceipt` (takes the line back), saved items and settings.
+  `InvoiceController` wraps it, with the cash books for the tick.
+- **Shared**: `CashBookChoice` (`lib/ui/dues/cash_book_choice.dart`) is "Also record as Cash In
+  or Cash Out"; Staff's `CashOutChoice` now uses it. `MoneyReceipt` and `ReceiptCard` are reused
+  for payment receipts.
+- **PDFs** (`lib/services/invoice_pdf.dart` through `Pdf.invoice` and `Pdf.invoiceStatement`):
+  the invoice or estimate (business, Bill to, number and dates, lines, subtotal, discount, tax,
+  total, paid, balance due, note, footer) and a customer's statement (invoices and payments in
+  date order with what is owed after each).
+- **Screens** (`lib/ui/invoices/`): `InvoicesHome` (what is owed and overdue, search, filters
+  All, Unpaid, Overdue, Paid, Estimates; from 900 px the chosen invoice beside the list; Receive
+  payment and New invoice with Invoiced, Received, Outstanding and Overdue, Ctrl+I and Ctrl+N;
+  the menu has Customers, Business details and Saved items), `InvoicePane` and `InvoicePage`
+  (Issue, Edit, PDF, Print, Send, Send a reminder, Cancel or Delete, the payments),
+  `openInvoiceForm` (customer, date and due date with On receipt, 7, 15 and 30 days, lines with
+  suggestions, discount, tax, note, totals as you type, Save as estimate or Issue),
+  `openReceiveForm` (one invoice or a customer's oldest first, the split shown as you type, how
+  it was paid, the Cash In tick) then `showInvoiceReceipt`, `CustomersPage`, `CustomerPage`
+  (billed, paid, owed, statement, reminder), `InvoiceSettingsPage` and `SavedItemsPage`.
+- **Reports** (`invoice_reports.dart`): Sales and Tax month by month for a year, Outstanding in
+  age groups, By customer; a row opens the invoice or the customer.
+- Tests: `test/invoices_test.dart` (the 4,725 example with part paid and paid, cents, overdue by
+  N days and the age groups, oldest first and never more than owed, estimates and cancelled
+  numbers, a number given twice, month sales and tax, the paper, statement, receipt and PDFs,
+  numbers and payments with the Cash In line on the device, stable line ids and rounding, paid
+  past the total, the reminder, upgrade from version 13 and old backups, sync waiting for 0020).
+  `test/screenshots_test.dart` renders Invoices (`invoices_*`) and its reports. The older
+  upgrade tests drop the invoice tables too.
+- `main.dart.js`: 4,422,137 bytes before (1,292,069 with `gzip -c`), 4,430,722 after
+  (1,293,733): 8,585 bytes more: the tables' SQL, which the app needs on start, the type, its four menu entries and
+  the reminder hook. No invoice screen or report is in it.
+- Open: tried in a release web build in headless Chromium (an Invoices account made, an invoice
+  issued, a part payment and its receipt, the Sales report opened and refreshed), not on a
+  phone; printing, the PDF share sheet, the contact picker and WhatsApp are not tried. Migration
+  0020 is not run in Supabase: until then invoices wait on the device. The Tax report is always
+  in the menu (the menu is the same for every account of a type) and says when no invoice has
+  tax yet. An invoice cannot be dated after today. The privacy policy now lists an Invoices
+  account's customers and invoices; the Play data safety form needs no new data type, but check
+  it.
+
 ## Phase 18: Reports for the business types (2026-12-20)
 
 No table, no database version, no migration, no package: a report only reads.

@@ -6,6 +6,7 @@ import '../../data/models/models.dart';
 import '../../services/receipt.dart';
 import '../../services/report.dart';
 import '../../services/report_table.dart';
+import '../../state/invoice_paper.dart';
 import '../../state/project.dart';
 import '../widgets/part.dart';
 import 'pdf_room.dart' deferred as room;
@@ -73,4 +74,8 @@ class Pdf {
   }) => () => room.ProjectPdf.summary(book, name: name, issuer: issuer, issuerLines: issuerLines);
 
   static PdfMaker projectStatement(ProjectStatement statement) => () => room.ProjectPdf.statement(statement);
+
+  static PdfMaker invoice(InvoicePaper paper) => () => room.InvoicePdf.invoice(paper);
+
+  static PdfMaker invoiceStatement(CustomerStatement statement) => () => room.InvoicePdf.statement(statement);
 }

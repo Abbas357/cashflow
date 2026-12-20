@@ -93,20 +93,20 @@ amount, date, method, note, the cash book line if any). People come from `people
 
 ### Acceptance criteria
 
-- [ ] Lines of 2 at 1,500 and 1 at 2,000, a 10% discount and 5% tax give a subtotal of 5,000, a
+- [x] Lines of 2 at 1,500 and 1 at 2,000, a 10% discount and 5% tax give a subtotal of 5,000, a
       discount of 500, tax of 225 and a total of 4,725.
-- [ ] A payment of 2,000 on it leaves 2,725 and shows Part paid; the rest paid shows Paid.
-- [ ] An invoice past its due date shows Overdue by N days and I am reminded.
-- [ ] A customer owing 4,725 on an older invoice and 3,000 on a newer one pays 6,000: the older
+- [x] A payment of 2,000 on it leaves 2,725 and shows Part paid; the rest paid shows Paid.
+- [x] An invoice past its due date shows Overdue by N days and I am reminded.
+- [x] A customer owing 4,725 on an older invoice and 3,000 on a newer one pays 6,000: the older
       is paid, the newer has 1,725 left.
-- [ ] An estimate has no number and is in no total; issuing it gives it the next number.
-- [ ] A cancelled invoice keeps its number, is in no total, and the next invoice takes the next
+- [x] An estimate has no number and is in no total; issuing it gives it the next number.
+- [x] A cancelled invoice keeps its number, is in no total, and the next invoice takes the next
       number.
-- [ ] Two invoices issued offline on two devices with the same number are both kept after the
+- [x] Two invoices issued offline on two devices with the same number are both kept after the
       sync, the later one is marked, and one tap gives it the next number.
-- [ ] The invoice PDF shows the business, the customer, the lines, discount, tax, total, paid
+- [x] The invoice PDF shows the business, the customer, the lines, discount, tax, total, paid
       and balance due.
-- [ ] The Outstanding report puts each unpaid invoice in the right age group.
-- [ ] Tests cover the totals, discount and tax, part payments, oldest first, the states and the
+- [x] The Outstanding report puts each unpaid invoice in the right age group.
+- [x] Tests cover the totals, discount and tax, part payments, oldest first, the states and the
       age groups, and the database upgrade.
-- [ ] Existing accounts and the Expense Tracker are unchanged (rule 1).
+- [x] Existing accounts and the Expense Tracker are unchanged (rule 1).

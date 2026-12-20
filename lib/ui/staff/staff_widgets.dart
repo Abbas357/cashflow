@@ -9,6 +9,7 @@ import '../../state/settings_controller.dart';
 import '../dues/due_widgets.dart';
 import '../people/person_fields.dart';
 import '../widgets/note_field.dart';
+import '../dues/cash_book_choice.dart';
 
 export '../dues/due_widgets.dart';
 export '../fees/fee_dialogs.dart' show feeAmountField, feeMoney, plainMoney;
@@ -163,48 +164,14 @@ class CashOutChoice extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
-    final t = Theme.of(context).textTheme;
-    final c = context.cash;
-    final on = record && books.isNotEmpty;
-    return Container(
-      decoration: BoxDecoration(
-        border: Border.all(color: on ? c.outText.withValues(alpha: 0.5) : c.hairline),
-        borderRadius: BorderRadius.circular(AppTheme.radius),
-      ),
-      child: Column(
-        children: [
-          SwitchListTile(
-            value: on,
-            onChanged: books.isEmpty ? null : onRecord,
-            secondary: Icon(Icons.menu_book_outlined, color: on ? c.outText : c.muted),
-            title: const Text('Also record as Cash Out'),
-            subtitle: Text(
-              books.isEmpty
-                  ? 'Add an Expense Tracker or a Shop to keep salaries in a cash book too.'
-                  : 'An ordinary line in a cash book. Taking it back here takes the line away too.',
-              style: t.bodySmall,
-            ),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppTheme.radius)),
-          ),
-          if (on)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
-              child: DropdownButtonFormField<String>(
-                key: ValueKey(book?.id),
-                initialValue: book?.id,
-                isExpanded: true,
-                decoration: const InputDecoration(labelText: 'In the cash book'),
-                items: [
-                  for (final a in books) DropdownMenuItem(value: a.id, child: Text(a.name, overflow: TextOverflow.ellipsis)),
-                ],
-                onChanged: (id) => onBook(books.firstWhere((a) => a.id == id)),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => CashBookChoice(
+    record: record,
+    book: book,
+    books: books,
+    onRecord: onRecord,
+    onBook: onBook,
+    none: 'Add an Expense Tracker or a Shop to keep salaries in a cash book too.',
+  );
 }
 
 /// On with the cash book used last, off when the last one was not recorded.

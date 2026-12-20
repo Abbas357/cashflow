@@ -237,6 +237,27 @@ a cost added offline on one device while another marks the job finished both
 stand once they sync. Until 0019 is run, projects stay on the device and wait
 to upload, without an error.
 
+**Invoices** (`invoice_settings`, `invoice_items`, `invoices`,
+`invoice_lines`, `invoice_payments`, migration 0020). The settings row has the
+account's id as its own and holds the business printed on an invoice, the
+prefix, the number to start from, the days until a new invoice is due and its
+tax percent. There is no counter row: an invoice takes the larger of that start
+and one past the highest number given, so two devices only ever add invoices.
+Two devices issuing offline can give one number twice; both rows stay, the app
+marks the one issued later and one tap gives it the next number. An invoice
+names a customer (a `people` row of the account), has its date, due date, a
+discount as an amount or a percent, one tax percent worked out after the
+discount, and a note; `issued_at` is null for an estimate, which has no number
+(the cloud checks this), and `cancelled_at` keeps a cancelled invoice and its
+number out of every total. A line's id is made from its invoice and place
+(`invoice_line_id`), so two devices changing one invoice offline write the same
+rows instead of two sets of lines. A payment names an invoice; one payment that
+pays several invoices, oldest first, is one row each under one `receipt_id`, and
+`entry_id` is the Cash In line it also wrote, when asked. Totals, what is owed,
+overdue and the age of each unpaid invoice are worked out on each device.
+Members read; owners and editors write; nothing is ever hard-deleted. Until
+0020 is run, invoices stay on the device and wait to upload, without an error.
+
 Two people editing the same entry offline: the last upload wins, and both
 edits stay in the entry's history with their before and after values.
 
@@ -247,7 +268,7 @@ Steps 1, 2 and 6 are done: the project is **cashflow**
 the app points at it. `0009_account_types.sql` (Phase 3) and
 `0010_debt_tracker.sql` (Phase 4), `0011_shop.sql` (Phase 5),
 `0012_savings_goal.sql` (Phase 6), `0013_committee.sql` (Phase 7),
-`0014_bills.sql` (Phase 8), `0015_group_expenses.sql` (Phase 9), `0016_rent.sql` (Phase 10), `0017_fees.sql` (Phase 11), `0018_staff.sql` (Phase 12) and `0019_project.sql` (Phase 13) are still to be run, and the
+`0014_bills.sql` (Phase 8), `0015_group_expenses.sql` (Phase 9), `0016_rent.sql` (Phase 10), `0017_fees.sql` (Phase 11), `0018_staff.sql` (Phase 12), `0019_project.sql` (Phase 13) and `0020_invoices.sql` (Phase 19) are still to be run, and the
 `notify-debts` function is still to be deployed.
 
 1. **Create a Supabase project** at https://supabase.com (free tier is fine).
@@ -258,7 +279,8 @@ the app points at it. `0009_account_types.sql` (Phase 3) and
    `0008_delete_install.sql`, `0009_account_types.sql`,
    `0010_debt_tracker.sql`, `0011_shop.sql`, `0012_savings_goal.sql`,
    `0013_committee.sql`, `0014_bills.sql`, `0015_group_expenses.sql`,
-   `0016_rent.sql`, `0017_fees.sql`, `0018_staff.sql`, `0019_project.sql`. Deploy `supabase/functions/notify-changes` and
+   `0016_rent.sql`, `0017_fees.sql`, `0018_staff.sql`, `0019_project.sql`,
+   `0020_invoices.sql`. Deploy `supabase/functions/notify-changes` and
    `supabase/functions/notify-debts` (both with JWT verification off: they
    check the caller themselves). Both use the `FIREBASE_SERVICE_ACCOUNT`
    secret; without it they send nothing and nothing fails.

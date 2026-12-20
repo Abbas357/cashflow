@@ -282,6 +282,37 @@ const _projectReports = [
   ),
 ];
 
+const _invoiceReports = [
+  MenuItem(
+    Icons.point_of_sale_outlined,
+    Icons.point_of_sale_rounded,
+    'Sales',
+    '/report/invoices-sales',
+    keywords: 'reports month invoiced received owed',
+  ),
+  MenuItem(
+    Icons.hourglass_bottom_outlined,
+    Icons.hourglass_bottom_rounded,
+    'Outstanding',
+    '/report/invoices-outstanding',
+    keywords: 'reports unpaid overdue late age',
+  ),
+  MenuItem(
+    Icons.people_alt_outlined,
+    Icons.people_alt_rounded,
+    'By customer',
+    '/report/invoices-by-customer',
+    keywords: 'reports customers billed paid owed',
+  ),
+  MenuItem(
+    Icons.percent_outlined,
+    Icons.percent_rounded,
+    'Tax',
+    '/report/invoices-tax',
+    keywords: 'reports tax month',
+  ),
+];
+
 /// A type's reports: labels, icons and addresses only, so no type's screens come with the first download. A type not here has no Reports group.
 const typeReports = <AccountType, List<MenuItem>>{
   AccountType.expense: _cashBookReports,
@@ -295,6 +326,7 @@ const typeReports = <AccountType, List<MenuItem>>{
   AccountType.fees: _feeReports,
   AccountType.staff: _staffReports,
   AccountType.project: _projectReports,
+  AccountType.invoices: _invoiceReports,
 };
 
 const _manage = MenuSection('Manage', [

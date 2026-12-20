@@ -88,6 +88,13 @@ enum AccountType {
     AccountSection.business,
     Color(0xFF854D0E),
     ready: true,
+  ),
+  invoices(
+    'Invoices',
+    'Bills for work or goods, with payments and who is late',
+    AccountSection.business,
+    Color(0xFF1D4ED8),
+    ready: true,
   );
 
   final String label;

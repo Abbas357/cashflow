@@ -3,6 +3,7 @@ import '../state/bills.dart' deferred as bills;
 import '../state/committee.dart' deferred as committee;
 import '../state/debts.dart' deferred as debts;
 import '../state/fees.dart' deferred as fees;
+import '../state/invoices.dart' deferred as invoices;
 import '../state/rent.dart' deferred as rent;
 import '../state/savings.dart' deferred as savings;
 import '../state/shop.dart' deferred as shop;
@@ -42,5 +43,9 @@ final dueSources = <AccountType, DueSource>{
   AccountType.staff: (repo) async {
     await staff.loadLibrary();
     return staff.staffDue(repo);
+  },
+  AccountType.invoices: (repo) async {
+    await invoices.loadLibrary();
+    return invoices.invoicesDue(repo);
   },
 };

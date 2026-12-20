@@ -11,6 +11,7 @@ import 'package:cash_flow/data/repositories/committee_repository.dart';
 import 'package:cash_flow/data/repositories/fee_repository.dart';
 import 'package:cash_flow/data/repositories/group_repository.dart';
 import 'package:cash_flow/data/repositories/ledger_repository.dart';
+import 'package:cash_flow/data/repositories/invoice_repository.dart';
 import 'package:cash_flow/data/repositories/project_repository.dart';
 import 'package:cash_flow/data/repositories/rent_repository.dart';
 import 'package:cash_flow/data/repositories/savings_repository.dart';
@@ -51,6 +52,7 @@ import 'package:cash_flow/ui/home/widgets/account_switcher.dart';
 import 'package:cash_flow/ui/navigation/app_menu.dart';
 import 'package:cash_flow/ui/navigation/app_shell.dart';
 import 'package:cash_flow/ui/parts.dart';
+import 'package:cash_flow/ui/invoices/invoice_form.dart' show InvoiceFormPage;
 import 'package:cash_flow/ui/project/project_form.dart' show ProjectFormPage;
 import 'package:cash_flow/ui/project/project_forms.dart' show CostFormPage, PriceFormPage;
 import 'package:cash_flow/ui/rent/collect_form.dart';
@@ -160,6 +162,7 @@ Future<(SettingsController, LedgerController)> _seed({
   bool fees = false,
   bool staff = false,
   bool project = false,
+  bool invoices = false,
 }) async {
   SharedPreferences.setMockInitialValues({
     'theme_mode': dark ? 'dark' : 'light',
@@ -822,6 +825,78 @@ Future<(SettingsController, LedgerController)> _seed({
     await cost('', 2500, 2, 'Tea and lunch for the team');
   }
 
+  if (invoices) {
+    open = await repo.createAccount('Studio bills', type: AccountType.invoices);
+    final ir = InvoiceRepository(repo);
+    DateTime ago(int days) => today.subtract(Duration(days: days));
+    await ir.saveSettings(InvoiceSettings(
+      accountId: open.id,
+      name: 'Abbas Design Studio',
+      address: '12 Mall Road, Lahore',
+      phone: '0300 1112223',
+      prefix: 'INV-',
+      startNumber: 1001,
+      dueDays: 15,
+      footer: 'Bank transfer to Meezan Bank, account 0101 2345 6789. Thank you for your business.',
+    ));
+    await ir.saveItem(accountId: open.id, name: 'Logo design', price: 15000);
+    await ir.saveItem(accountId: open.id, name: 'Business cards, 500', price: 3500);
+    final ali = await ir.save(
+      accountId: open.id,
+      newPerson: (name: 'Ali Raza', phone: '0300 1234567', email: 'ali@example.com'),
+      issuedOn: ago(60),
+      dueOn: ago(45),
+      lines: [(what: 'Logo design', quantity: 1, price: 15000), (what: 'Website, five pages', quantity: 1, price: 30000)],
+      issue: true,
+    );
+    final sara = await ir.save(
+      accountId: open.id,
+      newPerson: (name: 'Sara Ahmed', phone: '0321 7654321', email: ''),
+      issuedOn: ago(30),
+      dueOn: ago(15),
+      lines: [(what: 'Brochure design', quantity: 1, price: 12000), (what: 'Printing, 500 copies', quantity: 500, price: 13)],
+      issue: true,
+    );
+    final hamid = await ir.save(
+      accountId: open.id,
+      newPerson: (name: 'Hamid Traders', phone: '042 3578 9900', email: ''),
+      issuedOn: ago(12),
+      dueOn: today.add(const Duration(days: 3)),
+      lines: [(what: 'Design', quantity: 2, price: 1500), (what: 'Printing', quantity: 1, price: 2000)],
+      discount: 10,
+      discountKind: DiscountKind.percent,
+      taxPercent: 5,
+      note: 'Thank you for choosing us.',
+      issue: true,
+    );
+    final paid = await ir.save(
+      accountId: open.id,
+      personId: ali.personId,
+      issuedOn: ago(8),
+      dueOn: today.add(const Duration(days: 7)),
+      lines: [(what: 'Business cards, 500', quantity: 2, price: 3500)],
+      issue: true,
+    );
+    final gone = await ir.save(
+      accountId: open.id,
+      personId: hamid.personId,
+      issuedOn: ago(6),
+      dueOn: today.add(const Duration(days: 9)),
+      lines: [(what: 'Banner', quantity: 1, price: 6000)],
+      issue: true,
+    );
+    await ir.cancel(gone);
+    await ir.save(
+      accountId: open.id,
+      personId: sara.personId,
+      issuedOn: ago(2),
+      dueOn: today.add(const Duration(days: 13)),
+      lines: [(what: 'Social media posts', quantity: 12, price: 1500)],
+    );
+    await ir.receive(accountId: open.id, customer: 'Ali Raza', parts: [(ali, 20000)], at: ago(40), method: PayMethod.bank, note: 'First part');
+    await ir.receive(accountId: open.id, customer: 'Ali Raza', parts: [(paid, 7000)], at: ago(5));
+  }
+
   final ledger = LedgerController(repo, settings);
   await ledger.load();
   await ledger.selectAccount(ledger.accounts.firstWhere((a) => a.id == open.id));
@@ -948,7 +1023,7 @@ void main() {
 
   testWidgets('type icons', (tester) async {
     await _loadFonts();
-    tester.view.physicalSize = const Size(1060, 330);
+    tester.view.physicalSize = const Size(1160, 330);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final (s, l) = (await tester.runAsync(() => _seed()))!;
@@ -2002,6 +2077,112 @@ void main() {
     }, skip: _out.isEmpty);
   }
 
+  // Phase 19: Invoices.
+  for (final dark in [false, true]) {
+    for (final entry in sizes.entries) {
+      final tag = '${entry.key}_${dark ? 'dark' : 'light'}';
+      final phone = entry.key == 'phone';
+      testWidgets('invoices $tag', (tester) async {
+        await _loadFonts();
+        debugDisableShadows = false;
+        tester.view.physicalSize = entry.value;
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        final (s, l) = (await tester.runAsync(() => _seed(dark: dark, invoices: true)))!;
+        await tester.pumpWidget(_app(s, l));
+        await _shot(tester, 'invoices_${tag}_home');
+        if (phone) {
+          await tester.drag(find.byType(Scrollable).first, const Offset(0, -600));
+          await _shot(tester, 'invoices_${tag}_list');
+          await tester.drag(find.byType(Scrollable).first, const Offset(0, 3000));
+          await tester.pumpAndSettle();
+        }
+        await tester.tap(find.textContaining('INV-1003').first);
+        await tester.pumpAndSettle();
+        await _shot(tester, 'invoices_${tag}_invoice');
+        if (phone) {
+          await tester.pageBack();
+          await tester.pumpAndSettle();
+        }
+
+        final invoiceList = find.ancestor(of: find.text('Search by customer or number'), matching: find.byType(Scrollable)).first;
+        await tester.scrollUntilVisible(find.textContaining('INV-1001'), 200, scrollable: invoiceList);
+        await tester.tap(find.textContaining('INV-1001').first);
+        await tester.pumpAndSettle();
+        await _shot(tester, 'invoices_${tag}_overdue');
+        if (phone) {
+          await tester.pageBack();
+          await tester.pumpAndSettle();
+        }
+
+        await tester.tap(find.widgetWithText(DebtButton, 'New invoice').last);
+        await tester.pumpAndSettle();
+        await tester.enterText(find.byType(TextField).first, 'Sana Textiles');
+        await tester.pumpAndSettle();
+        await tester.enterText(find.widgetWithText(TextField, 'Line 1: what'), 'Logo');
+        await tester.pumpAndSettle();
+        await _shot(tester, 'invoices_${tag}_form_item');
+        await tester.tap(find.text('Logo design').last);
+        await tester.pumpAndSettle();
+        await tester.scrollUntilVisible(
+          find.widgetWithText(TextField, 'Discount'),
+          300,
+          scrollable: find.descendant(of: find.byType(InvoiceFormPage), matching: find.byType(Scrollable)).first,
+        );
+        await tester.enterText(find.widgetWithText(TextField, 'Discount'), '5');
+        await tester.tap(find.text('%').first);
+        await tester.pumpAndSettle();
+        await _shot(tester, 'invoices_${tag}_form');
+        Navigator.of(tester.element(find.byType(InvoiceFormPage))).pop();
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.widgetWithText(DebtButton, 'Receive payment').last);
+        await tester.pumpAndSettle();
+        await tester.enterText(find.widgetWithText(TextField, 'Amount received'), '20000');
+        await tester.pumpAndSettle();
+        await _shot(tester, 'invoices_${tag}_receive');
+        await tester.tap(find.widgetWithText(DebtButton, 'Receive payment').last);
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
+        await tester.pumpAndSettle();
+        await _shot(tester, 'invoices_${tag}_receipt');
+        await tester.tapAt(Offset(entry.value.width - 200, 60));
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.byTooltip('More'));
+        await tester.pumpAndSettle();
+        await _shot(tester, 'invoices_${tag}_menu');
+        await tester.tap(find.text('Customers'));
+        await tester.pumpAndSettle();
+        await _shot(tester, 'invoices_${tag}_customers');
+        await tester.tap(find.text('Sara Ahmed').first);
+        await tester.pumpAndSettle();
+        await _shot(tester, 'invoices_${tag}_customer');
+        await tester.pageBack();
+        await tester.pumpAndSettle();
+        await tester.pageBack();
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.byTooltip('More'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Business details'));
+        await tester.pumpAndSettle();
+        await _shot(tester, 'invoices_${tag}_details');
+        if (phone) {
+          await tester.pageBack();
+        } else {
+          Navigator.of(tester.element(find.text('Business details').last)).pop();
+        }
+        await tester.pumpAndSettle();
+
+        await tester.runAsync(() async {
+          await l.selectAccount(await l.createAccount('Shop invoices', type: AccountType.invoices));
+        });
+        await _shot(tester, 'invoices_${tag}_empty');
+        debugDisableShadows = true;
+      }, skip: _out.isEmpty);
+    }
+  }
+
   // Phases 17 and 18: every report of a type, through its address, and its PDF beside it.
   final typeReports = <String, (Future<(SettingsController, LedgerController)> Function(bool dark), List<String>)>{
     'debt': ((dark) => _seed(dark: dark, debts: true), ['debt-balances', 'debt-due-dates']),
@@ -2014,6 +2195,7 @@ void main() {
     'fees': ((dark) => _seed(dark: dark, fees: true), ['fees-collection', 'fees-unpaid', 'fees-by-group']),
     'staff': ((dark) => _seed(dark: dark, staff: true), ['staff-payroll', 'staff-advances']),
     'project': ((dark) => _seed(dark: dark, project: true), ['project-budget', 'project-profit']),
+    'invoices': ((dark) => _seed(dark: dark, invoices: true), ['invoices-sales', 'invoices-outstanding', 'invoices-by-customer', 'invoices-tax']),
   };
   for (final dark in [false, true]) {
     for (final entry in sizes.entries) {
