@@ -83,11 +83,23 @@ that refusal.
 
 ### Acceptance criteria
 
-- [ ] No `///` or `//` comment is left in `lib/`, `test/` or `tool/` beyond what decision 9
+- [x] No `///` or `//` comment is left in `lib/`, `test/` or `tool/` beyond what decision 9
       keeps and the three `// ignore:` lines.
-- [ ] A release web build made before the comment commit and one made after give the same
+- [x] A release web build made before the comment commit and one made after give the same
       `main.dart.js`, byte for byte. If they differ, the hand-over says why.
-- [ ] The nine files above are gone, the two are trimmed, and the fifteen kept files pass
+- [x] The nine files above are gone, the two are trimmed, and the fifteen kept files pass
       unchanged.
-- [ ] `rules.md` rule 10 says what now holds.
-- [ ] `flutter analyze` is clean and `flutter test` passes.
+- [x] `rules.md` rule 10 says what now holds.
+- [x] `flutter analyze` is clean and `flutter test` passes.
+
+### As built (2026-12-20)
+
+- 1,948 comments were read one by one: 536 stay, each as one line, and 1,408 went (the other
+  four are the three `// ignore:` lines and one bare `//`).
+- `main.dart.js` before and after: 6,716,986 bytes, the same SHA-256
+  (`6f90727e...e64847e2`).
+- `routing_test.dart` is gone, but its viewer check stays, as the one test in
+  `test/viewer_test.dart`: on the device nothing below the screen refuses an entry from a
+  viewer (only the cloud does, on upload), so the address has to. It is a screen test; a plain
+  test would need `LedgerController.addEntry` to refuse a viewer, which is a change of code and
+  so not part of this phase.

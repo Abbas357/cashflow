@@ -3,6 +3,35 @@
 One short section per finished phase: what later phases can rely on, and what was left open. It
 records only what still stands; the full story is in `git log`. Phase status is in `Prompt.md`.
 
+## Phase 14: Clean-up (2026-12-20)
+
+No code changed and nothing a person can see changed: a release web build gives the same
+`main.dart.js` before and after (6,716,986 bytes, the same SHA-256). No table, migration or
+package.
+
+- **Comments** (decision 9): every comment in `lib/`, `test/` and `tool/` was read. 536 stay,
+  each one line, where it records a trap, a reason the code cannot show or a business rule;
+  1,408 went, with every class description, banner and "what the next line does". The three
+  `// ignore:` lines stay. `lib/` went from 62,874 lines (2,264 KB) to 60,448 (2,127 KB).
+  Flutter's template comments left `pubspec.yaml`, `analysis_options.yaml` and
+  `web/index.html` (6,440 to 5,585 bytes, the only one of these that is downloaded).
+- **Rule 10** in `rules.md` now says this: a comment that is in the code is there for a reason,
+  so read it before changing the code under it. The long explanations that went (how each
+  type's tables work, the money rules) are still in this file, phase by phase.
+- **Tests**: nine screen-test files went (`boot`, `empty_state`, `flow`, `google_button`,
+  `routing`, `sidebar`, `system_bars`, `usage_stats`, `welcome`), and the screen tests inside
+  `privacy_policy_test` and `delete_account_test`. `flutter test` now runs 151 tests in 18
+  files, plus `screenshots_test.dart`, which decision 10 keeps as the way to look at screens.
+- **`test/viewer_test.dart`** is new and holds the one screen test that stays: a viewer cannot
+  open Cash In by its address. Nothing below the screen refuses a viewer's entry on the device
+  (`LedgerController.addEntry` and the repository do not check the role; the cloud refuses it
+  on upload).
+- Open: making `LedgerController.addEntry`, `updateEntry` and `deleteEntry` refuse a viewer
+  would let that last screen test become a plain one. It is a code change, so it was left for
+  the user to ask for. Phase 15 rebuilds the start-up screen: the trap its deleted test
+  guarded (no Navigator before the real router, or the web address is overwritten) is now a
+  one-line comment on `_BootShell` in `lib/boot.dart` and a line in `phase-15-fast-start.md`.
+
 ## Phase 13: Project (2026-12-19)
 
 Database version 13: new tables `projects`, `project_headings`, `project_price_changes`,

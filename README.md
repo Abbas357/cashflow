@@ -243,7 +243,7 @@ assets/brand/  the logo (logo.svg), the app icon and its generated variants
 supabase/      cloud schema with RLS, sync stamps, contact matching
 docs/          SUPABASE_SYNC.md: how sync works and how to turn it on
 tool/          build.dart, dev.dart, make_icons.dart, inline_logo.dart, serve_web.py
-test/          unit, routing, sidebar and flow tests, screenshot harness
+test/          money, data, sync and privacy tests, screenshot harness
 ```
 
 ## Web

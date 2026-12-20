@@ -69,8 +69,8 @@ the last finished part) or Done (with the date).
 | 11 Fee Collection | `phase-11-fee-collection.md` | Done (2026-12-19) | Not yet tried in a browser or on a phone (printing, the PDF share sheet, contact picker, sending reminders one after another on WhatsApp); migration 0017 not yet run in Supabase |
 | 12 Staff and Salary | `phase-12-staff-salary.md` | Done (2026-12-19) | Tried in a release web build in a headless browser, not on a phone (printing, the PDF share sheet, contact picker, WhatsApp); migration 0018 not yet run in Supabase |
 | 13 Project | `phase-13-project.md` | Done (2026-12-19) | Tried in a release web build in a headless browser, not on a phone (printing, the PDF share sheet, contact picker, WhatsApp, bill photos); migration 0019 not yet run in Supabase. This was the last phase of the first round |
-| 14 Clean-up | `phase-14-clean-up.md` | In progress | Decisions 9 and 10 |
-| 15 Fast start | `phase-15-fast-start.md` | Not started | Decisions 11 and 12 |
+| 14 Clean-up | `phase-14-clean-up.md` | Done (2026-12-20) | Nothing to try: the web build is the same to the byte. `LedgerController.addEntry` does not refuse a viewer on the device; one screen test still guards the address |
+| 15 Fast start | `phase-15-fast-start.md` | Next | Decisions 11 and 12 |
 | 16 The menu | `phase-16-menu.md` | Not started | Decision 13 |
 | 17 Reports: personal types | `phase-17-reports-personal.md` | Not started | Decision 14 |
 | 18 Reports: business types | `phase-18-reports-business.md` | Not started | Decision 14 |
