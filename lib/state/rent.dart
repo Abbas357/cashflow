@@ -124,6 +124,8 @@ class UnitState {
   }
 }
 
+typedef RentMonth = ({DateTime month, double expected, double collected, double outstanding});
+
 class RentBook {
   final List<UnitState> units;
   final DateTime today;
@@ -147,12 +149,22 @@ class RentBook {
 
   DateTime get _month => DateTime(today.year, today.month);
 
-  double get expected => tenancies.fold(0, (s, t) => s + t.plan.amountIn(_month));
+  double get expected => monthTotals(_month).expected;
 
-  double get collected =>
-      tenancies.fold(0, (s, t) => s + t.paidIn(_month, DateTime(today.year, today.month + 1)));
+  double get collected => monthTotals(_month).collected;
 
-  double get outstanding => tenancies.fold(0, (s, t) => s + (t.dues.current?.left ?? 0));
+  double get outstanding => monthTotals(_month).outstanding;
+
+  /// Paid counts by the day the money came; outstanding is what of that month's rent is still owed today.
+  RentMonth monthTotals(DateTime month) {
+    final m = monthOf(month), next = monthAfter(m, 1);
+    return (
+      month: m,
+      expected: tenancies.fold(0.0, (s, t) => s + t.plan.amountIn(m)),
+      collected: tenancies.fold(0.0, (s, t) => s + t.paidIn(m, next)),
+      outstanding: tenancies.fold(0.0, (s, t) => s + (t.plan.covers(m) ? t.dues.month(m)?.left ?? 0 : 0)),
+    );
+  }
 
   double get arrears => tenancies.fold(0, (s, t) => s + t.dues.arrears);
 

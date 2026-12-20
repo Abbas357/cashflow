@@ -24,6 +24,9 @@ import 'group_pane.dart';
 import 'member_form.dart';
 import 'member_pane.dart';
 
+// Its reports come in the same download as the type (lib/ui/parts.dart).
+export 'fee_reports.dart' show feeReport;
+
 class FeesHome extends StatelessWidget {
   const FeesHome({super.key});
 

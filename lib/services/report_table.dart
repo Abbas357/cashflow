@@ -25,12 +25,16 @@ class ReportTable {
   final List<ReportCell>? total;
   final String empty;
 
+  /// On screen only: a tap on a row opens what it stands for. The PDF ignores it.
+  final void Function(int row)? onTap;
+
   const ReportTable({
     this.title = '',
     required this.columns,
     required this.rows,
     this.total,
     this.empty = 'Nothing to show yet.',
+    this.onTap,
   });
 }
 

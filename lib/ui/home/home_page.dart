@@ -12,7 +12,6 @@ import '../../state/ledger_controller.dart';
 import '../../state/settings_controller.dart';
 import '../navigation/app_menu.dart';
 import '../reports/report_actions.dart';
-import '../settings/profile_page.dart';
 import '../sharing/invite_widgets.dart';
 import '../sharing/notifications_page.dart';
 import '../widgets/common.dart';
@@ -295,18 +294,9 @@ class _BarActions extends StatelessWidget {
   }
 }
 
-enum _MenuAction {
-  sortNotes,
-  sortDate,
-  range,
-  ascending,
-  descending,
-  print,
-  transfer,
-  backup,
-  profile,
-}
+enum _MenuAction { range, print, transfer }
 
+/// The cash book's own actions only; backup and your name and address are in the side menu and Settings.
 class _MoreMenu extends StatelessWidget {
   final VoidCallback onPickRange;
 
@@ -314,86 +304,105 @@ class _MoreMenu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (sortField, ascending, canEdit) = context.select<LedgerController, (SortField, bool, bool)>(
-      (l) => (l.sortField, l.ascending, l.canEdit),
-    );
-    PopupMenuItem<_MenuAction> item(
-      _MenuAction a,
-      IconData icon,
-      String label,
-    ) => PopupMenuItem(
+    final canEdit = context.select<LedgerController, bool>((l) => l.canEdit);
+    PopupMenuItem<_MenuAction> item(_MenuAction a, IconData icon, String label) => PopupMenuItem(
       value: a,
-      child: Row(
-        children: [
-          Icon(icon, size: 20),
-          const SizedBox(width: 12),
-          Text(label),
-        ],
-      ),
+      height: menuRowHeight,
+      child: MoreRow(leading: Icon(icon), title: Text(label)),
     );
-    CheckedPopupMenuItem<_MenuAction> check(
-      _MenuAction a,
-      String label,
-      bool on,
-    ) => CheckedPopupMenuItem(value: a, checked: on, child: Text(label));
-
     return PopupMenuButton<_MenuAction>(
       tooltip: 'More',
       iconSize: _BarActions.iconSize,
       icon: const Icon(Icons.more_vert_rounded),
       position: PopupMenuPosition.under,
-      onSelected: (a) {
-        final ledger = context.read<LedgerController>();
-        switch (a) {
-          case _MenuAction.sortNotes:
-            ledger.setSort(SortField.notes, ascending: true);
-          case _MenuAction.sortDate:
-            ledger.setSort(SortField.date, ascending: false);
-          case _MenuAction.range:
-            onPickRange();
-          case _MenuAction.ascending:
-            ledger.setAscending(true);
-          case _MenuAction.descending:
-            ledger.setAscending(false);
-          case _MenuAction.print:
-            ReportActions.printAccount(context);
-          case _MenuAction.transfer:
-            context.go(Routes.transfer);
-          case _MenuAction.backup:
-            context.go(Routes.backup);
-          case _MenuAction.profile:
-            openAdaptive(context, const ProfilePage(), height: 560);
-        }
+      onSelected: (a) => switch (a) {
+        _MenuAction.range => onPickRange(),
+        _MenuAction.print => ReportActions.printAccount(context),
+        _MenuAction.transfer => context.go(Routes.transfer),
       },
       itemBuilder: (_) => [
-        check(
-          _MenuAction.sortNotes,
-          'Sort by notes',
-          sortField == SortField.notes,
-        ),
-        check(
-          _MenuAction.sortDate,
-          'Sort by date',
-          sortField == SortField.date,
-        ),
-        const PopupMenuDivider(),
+        const _SortChoice(),
+        const PopupMenuDivider(height: 8),
         item(_MenuAction.range, Icons.date_range_outlined, 'Select date range'),
-        check(_MenuAction.ascending, 'Ascending', ascending),
-        check(_MenuAction.descending, 'Descending', !ascending),
-        const PopupMenuDivider(),
         item(_MenuAction.print, Icons.print_outlined, 'Print'),
         if (canEdit) item(_MenuAction.transfer, Icons.swap_horiz_rounded, 'Transfer money'),
-        item(
-          _MenuAction.backup,
-          Icons.cloud_sync_outlined,
-          'Backup and restore',
-        ),
-        item(
-          _MenuAction.profile,
-          Icons.badge_outlined,
-          'Your name and address',
-        ),
       ],
+    );
+  }
+}
+
+/// Sort and order as two short rows of choices, so a change is one tap and the menu stays small.
+class _SortChoice extends PopupMenuEntry<_MenuAction> {
+  const _SortChoice();
+
+  @override
+  double get height => 96;
+
+  @override
+  bool represents(_MenuAction? value) => false;
+
+  @override
+  State<_SortChoice> createState() => _SortChoiceState();
+}
+
+class _SortChoiceState extends State<_SortChoice> {
+  @override
+  Widget build(BuildContext context) {
+    final ledger = context.watch<LedgerController>();
+    final byDate = ledger.sortField == SortField.date;
+    final t = Theme.of(context).textTheme;
+    final scheme = Theme.of(context).colorScheme;
+    Widget pill(String text, bool on, VoidCallback tap) => Expanded(
+      child: Material(
+        color: on ? scheme.primary.withValues(alpha: 0.14) : Colors.transparent,
+        shape: StadiumBorder(side: BorderSide(color: on ? scheme.primary.withValues(alpha: 0.5) : scheme.outlineVariant)),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: tap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 6),
+            child: Text(
+              text,
+              textAlign: TextAlign.center,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: t.labelLarge?.copyWith(color: on ? scheme.primary : null),
+            ),
+          ),
+        ),
+      ),
+    );
+    Widget line(String label, List<(String, bool, VoidCallback)> choices) => SizedBox(
+      height: 44,
+      child: Row(
+        children: [
+          SizedBox(width: 56, child: Text(label, style: t.bodySmall)),
+          for (final (i, (text, on, tap)) in choices.indexed) ...[
+            if (i > 0) const SizedBox(width: 6),
+            pill(text, on, tap),
+          ],
+        ],
+      ),
+    );
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 4, 12, 4),
+      // The menu takes its width from its rows; this one asks for a fixed width so the pills share it.
+      child: SizedBox(
+        width: 236,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            line('Sort by', [
+              ('Date', byDate, () => ledger.setSort(SortField.date, ascending: false)),
+              ('Notes', !byDate, () => ledger.setSort(SortField.notes, ascending: true)),
+            ]),
+            line('Order', [
+              (byDate ? 'Newest' : 'A to Z', byDate ? !ledger.ascending : ledger.ascending, () => ledger.setAscending(!byDate)),
+              (byDate ? 'Oldest' : 'Z to A', byDate ? ledger.ascending : !ledger.ascending, () => ledger.setAscending(byDate)),
+            ]),
+          ],
+        ),
+      ),
     );
   }
 }

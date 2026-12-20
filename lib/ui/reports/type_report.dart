@@ -32,9 +32,20 @@ class ReportView extends StatelessWidget {
   /// Under the chart, where a figure needs saying in words.
   final Widget? below;
 
+  /// Buttons to what the type already shows elsewhere, such as a statement or a slip, so it is not built twice.
+  final List<Widget> links;
+
   final String title;
 
-  const ReportView({super.key, required this.title, required this.doc, this.period, this.chart, this.below});
+  const ReportView({
+    super.key,
+    required this.title,
+    required this.doc,
+    this.period,
+    this.chart,
+    this.below,
+    this.links = const [],
+  });
 
   Future<void> _pdf(BuildContext context, {required bool print}) async {
     final d = doc!;
@@ -85,6 +96,10 @@ class ReportView extends StatelessWidget {
                   if (below != null) ...[const SizedBox(height: 12), below!],
                 ] else
                   for (final table in d.tables) ...[ReportTableView(table), const SizedBox(height: 16)],
+                if (links.isNotEmpty) ...[
+                  if (chart != null) const SizedBox(height: 16),
+                  Wrap(spacing: 10, runSpacing: 10, children: links),
+                ],
               ],
             ),
     );
@@ -197,10 +212,13 @@ class _Grid extends StatelessWidget {
               cell(ReportCell(col.label), i, style: t.labelMedium?.copyWith(fontWeight: FontWeight.w600)),
           ],
         ),
-        for (final row in table.rows)
+        for (final (r, row) in table.rows.indexed)
           TableRow(
             decoration: BoxDecoration(border: Border(top: BorderSide(color: c.hairline))),
-            children: [for (final (i, v) in row.indexed) cell(v, i)],
+            children: [
+              for (final (i, v) in row.indexed)
+                if (table.onTap case final tap?) TableRowInkWell(onTap: () => tap(r), child: cell(v, i)) else cell(v, i),
+            ],
           ),
         if (table.total case final total?)
           TableRow(
@@ -232,7 +250,10 @@ class _List extends StatelessWidget {
       children: [
         for (final (i, row) in rows.indexed) ...[
           if (i > 0) Divider(height: 1, color: context.cash.hairline),
-          _Line(table.columns, row, total: table.total != null && i == rows.length - 1),
+          if (table.onTap case final tap? when i < table.rows.length)
+            InkWell(onTap: () => tap(i), child: _Line(table.columns, row, total: false))
+          else
+            _Line(table.columns, row, total: table.total != null && i == rows.length - 1),
         ],
       ],
     );

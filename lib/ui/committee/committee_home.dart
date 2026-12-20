@@ -151,18 +151,18 @@ class _CommitteeViewState extends State<_CommitteeView> {
               if (c.canEdit)
                 const PopupMenuItem(
                   value: 'edit',
-                  child: ListTile(leading: Icon(Icons.tune_rounded), title: Text('Edit the committee')),
+                  height: menuRowHeight,
+                  child: MoreRow(leading: Icon(Icons.tune_rounded), title: Text('Edit the committee')),
                 ),
               const PopupMenuItem(
                 value: 'order',
-                child: ListTile(
-                  leading: Icon(Icons.format_list_numbered_rounded),
-                  title: Text('Order of taking the pot'),
-                ),
+                height: menuRowHeight,
+                child: MoreRow(leading: Icon(Icons.format_list_numbered_rounded), title: Text('Order of taking the pot')),
               ),
               const PopupMenuItem(
                 value: 'send',
-                child: ListTile(leading: Icon(Icons.send_rounded), title: Text('Send the order')),
+                height: menuRowHeight,
+                child: MoreRow(leading: Icon(Icons.send_rounded), title: Text('Send the order')),
               ),
             ],
           ),

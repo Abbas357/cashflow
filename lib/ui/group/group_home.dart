@@ -124,21 +124,25 @@ class _GroupView extends StatelessWidget {
             itemBuilder: (_) => [
               const PopupMenuItem(
                 value: 'people',
-                child: ListTile(leading: Icon(Icons.group_outlined), title: Text('People in the group')),
+                height: menuRowHeight,
+                child: MoreRow(leading: Icon(Icons.group_outlined), title: Text('People in the group')),
               ),
               if (owner)
                 const PopupMenuItem(
                   value: 'share',
-                  child: ListTile(leading: Icon(Icons.group_add_outlined), title: Text('Share with the group')),
+                  height: menuRowHeight,
+                  child: MoreRow(leading: Icon(Icons.group_add_outlined), title: Text('Share with the group')),
                 ),
               const PopupMenuItem(
                 value: 'summary',
-                child: ListTile(leading: Icon(Icons.send_rounded), title: Text('Send a summary')),
+                height: menuRowHeight,
+                child: MoreRow(leading: Icon(Icons.send_rounded), title: Text('Send a summary')),
               ),
               if (c.canEdit && book.me != null)
                 const PopupMenuItem(
                   value: 'me',
-                  child: ListTile(leading: Icon(Icons.person_search_outlined), title: Text('Which one are you?')),
+                  height: menuRowHeight,
+                  child: MoreRow(leading: Icon(Icons.person_search_outlined), title: Text('Which one are you?')),
                 ),
             ],
           ),

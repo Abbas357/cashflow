@@ -187,6 +187,20 @@ class MemberState {
 
   bool get owing => owed >= 0.005;
 
+  String groupIdIn(DateTime month) => groupIn(member, changes, _within(monthOf(month), plan.firstMonth, member.leftOn));
+
+  /// Joined by the end of [month] and had not left before it began.
+  bool memberIn(DateTime month) {
+    final m = monthOf(month);
+    return !monthOf(member.joinedOn).isAfter(m) && (member.leftOn == null || !monthOf(member.leftOn!).isBefore(m));
+  }
+
+  /// The due day of the oldest fee or charge still owed.
+  DateTime? get owingSince {
+    final days = [?dues.unpaid.firstOrNull?.dueOn, for (final c in chargesOwing) c.charge.dueOn]..sort();
+    return days.firstOrNull;
+  }
+
   /// A fee paid with a charge still owed is part paid; a member who left owing only a charge has not paid.
   DueStatus get status {
     final s = dues.status;
@@ -245,22 +259,22 @@ class FeeTotals {
 
   const FeeTotals(this.expected, this.collected, this.outstanding, this.arrears);
 
-  factory FeeTotals.of(Iterable<MemberState> members, DateTime today) {
-    final month = monthOf(today), next = monthAfter(month, 1);
+  /// Expected, collected and outstanding for [month], this month by default; arrears are always as of today.
+  factory FeeTotals.of(Iterable<MemberState> members, DateTime today, {DateTime? month}) {
+    final now = monthOf(today), m0 = monthOf(month ?? today), next = monthAfter(m0, 1);
     var expected = 0, collected = 0, outstanding = 0, arrears = 0;
     for (final m in members) {
-      expected += _cents(m.plan.amountIn(month));
-      collected += _cents(m.paidIn(month, next));
-      outstanding += _cents(m.dues.current?.left ?? 0);
+      expected += _cents(m.plan.amountIn(m0));
+      collected += _cents(m.paidIn(m0, next));
+      outstanding += _cents(m.plan.covers(m0) ? m.dues.month(m0)?.left ?? 0 : 0);
       arrears += _cents(m.dues.arrears);
       for (final c in m.charges) {
         final day = c.charge.dueOn;
-        if (monthOf(day) == month) {
+        if (monthOf(day) == m0) {
           expected += _cents(c.charge.amount);
           outstanding += _cents(c.left);
-        } else if (day.isBefore(month)) {
-          arrears += _cents(c.left);
         }
+        if (day.isBefore(now)) arrears += _cents(c.left);
       }
     }
     return FeeTotals(expected / 100, collected / 100, outstanding / 100, arrears / 100);
@@ -293,14 +307,23 @@ class FeeBook {
   List<MemberState> inGroup(String? groupId) =>
       groupId == null ? active : [for (final m in active) if (m.group?.id == groupId) m];
 
+  /// By the group each member was in that month; a null [groupId] is those whose group is no longer here.
+  List<MemberState> inGroupAt(String? groupId, DateTime month) {
+    final known = {for (final g in groups) g.id};
+    return [
+      for (final m in members)
+        if (groupId == null ? !known.contains(m.groupIdIn(month)) : m.groupIdIn(month) == groupId) m,
+    ];
+  }
+
   int countIn(String groupId) => members.where((m) => !m.left && m.group?.id == groupId).length;
 
   bool used(String groupId) =>
       members.any((m) => m.member.groupId == groupId || m.changes.any((c) => c.groupId == groupId));
 
   /// Members who left count for what they paid or still owe.
-  FeeTotals totals([String? groupId]) =>
-      FeeTotals.of(groupId == null ? members : members.where((m) => m.group?.id == groupId), today);
+  FeeTotals totals([String? groupId, DateTime? month]) =>
+      FeeTotals.of(groupId == null ? members : members.where((m) => m.group?.id == groupId), today, month: month);
 
   List<MemberState> list({String? groupId, FeeShow show = FeeShow.all, String query = ''}) {
     final q = query.trim().toLowerCase();

@@ -3,6 +3,48 @@
 One short section per finished phase: what later phases can rely on, and what was left open. It
 records only what still stands; the full story is in `git log`. Phase status is in `Prompt.md`.
 
+## Phase 18: Reports for the business types (2026-12-20)
+
+No table, no database version, no migration, no package: a report only reads.
+
+- **The reports**, each at `/report/<name>` with Phase 17's `ReportView`, `ReportDoc` and
+  `PdfReport.doc`: Shop Sales (by day or by month, `shop_reports.dart`), Stock and Customer
+  dues, with the five cash book reports after them in the menu; Rent and Tenants Collection,
+  Arrears and Units (`rent_reports.dart`); Fee Collection Collection, Unpaid and By group
+  (`fee_reports.dart`); Staff and Salary Payroll and Advances (`staff_reports.dart`); Project
+  Budget and Profit (`project_reports.dart`). Each home file exports its reports, and
+  `typeReport` in `parts.dart` names them, so they come with the type's download.
+- **Collection** (`lib/ui/dues/collection_report.dart`): one page for any type with monthly
+  dues, a year month by month: expected, collected (by the day the money came) and still owed.
+  Rent and fees both use it.
+- **Links, not copies**: `ReportView.links` holds buttons to what the type already has (a
+  shop's tab through `openShopTab`, a project's statement and summary PDF), and
+  `ReportTable.onTap` makes a row open something on screen only (a Payroll row opens that
+  month's salary slip). The PDF ignores both.
+- **Added to the books** (tested in `test/reports_business_test.dart`):
+  `RentBook.monthTotals(month)` (`RentMonth`; `expected`, `collected` and `outstanding` now read
+  it), `FeeTotals.of(..., month:)` and `FeeBook.totals(groupId, month)`,
+  `FeeBook.inGroupAt(groupId, month)` with `MemberState.groupIdIn` and `memberIn` (a member who
+  moved counts in the group of that month), `MemberState.owingSince`, `ShopStats.uncosted` (sold
+  with no cost price, all counted as profit) and `statsBy(sales, months:)`,
+  `StaffState.advancesGivenIn(month)`, `ProjectBook.budgetLeft`.
+- A PDF with eight or more columns is printed on its side (it was more than eight).
+- **Three dot menus** (asked for during the phase): every menu row that was a `ListTile` is now
+  `MoreRow` at `menuRowHeight` (44), in `lib/ui/widgets/common.dart`. The cash book's More menu
+  has Sort by (Date, Notes) and Order (Newest, Oldest, or A to Z, Z to A) as two rows of
+  choices, then Select date range, Print and Transfer money; Backup and restore and Your name
+  and address left it (they are in the side menu and Settings).
+- Help: each business type's topic names its reports.
+- `main.dart.js`: 4,417,898 bytes before (1,290,370 with `gzip -c`), 4,422,131 after
+  (1,291,956): 4,233 bytes more. No report page is in it; what grew is the 13 menu entries and
+  the new More menu.
+- Checked: `flutter test` (162 pass); pictures (`reports_*` for every report at phone and
+  computer width in light and dark, with each report's PDF; `transfer_*` and `group_*_more` for
+  the menus); a release web build in headless Chromium: `/report/rent-collection` opened and
+  refreshed. The code review's six findings were fixed.
+- Open: not tried on a phone; the print dialog was not opened; the reports were not opened in a
+  browser with real data of each type (the pictures were).
+
 ## Phase 17: Reports for the personal types (2026-12-20)
 
 No table, no database version, no migration, no package: a report only reads.

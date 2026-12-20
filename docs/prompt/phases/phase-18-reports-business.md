@@ -32,11 +32,14 @@ to the local database version, no migration.
 
 ### Acceptance criteria
 
-- [ ] Each of the five types shows its reports under Reports, and only its own.
-- [ ] Every total on a report equals the same total on the account's own screen. Tests cover
+- [x] Each of the five types shows its reports under Reports, and only its own.
+- [x] Every total on a report equals the same total on the account's own screen. Tests cover
       any figure added to a book.
-- [ ] Every report saves as a PDF and prints, and fits a phone and a computer, light and dark.
-- [ ] A refresh on a report's address reopens it.
-- [ ] No table, database version or migration was added, and an account made before this phase
+- [x] Every report saves as a PDF and prints, and fits a phone and a computer, light and dark.
+- [x] A refresh on a report's address reopens it.
+- [x] No table, database version or migration was added, and an account made before this phase
       opens and syncs as before.
 - [ ] `main.dart.js` has not grown: the reports load with their type.
+      Open: every report page is in its type's part (none of their text is in `main.dart.js`),
+      but `main.dart.js` grew 4,233 bytes: the 13 menu entries, which the menu needs before a
+      type is loaded, and the compact More menu asked for during the phase.

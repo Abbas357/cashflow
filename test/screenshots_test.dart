@@ -1848,7 +1848,7 @@ void main() {
         await close(SettleFormPage);
 
         await tester.tap(find.byTooltip('More'));
-        await tester.pumpAndSettle();
+        await _shot(tester, 'group_${tag}_more');
         await tester.tap(find.text('Send a summary'));
         await _shot(tester, 'group_${tag}_summary');
         await tester.tapAt(Offset(entry.value.width / 2, 5));
@@ -2002,13 +2002,18 @@ void main() {
     }, skip: _out.isEmpty);
   }
 
-  // Phase 17: every report of the five personal types, through its address, and its PDF beside it.
+  // Phases 17 and 18: every report of a type, through its address, and its PDF beside it.
   final typeReports = <String, (Future<(SettingsController, LedgerController)> Function(bool dark), List<String>)>{
     'debt': ((dark) => _seed(dark: dark, debts: true), ['debt-balances', 'debt-due-dates']),
     'savings': ((dark) => _seed(dark: dark, savings: true), ['savings-progress', 'savings-by-month']),
     'committee': ((dark) => _seed(dark: dark, committee: true), ['committee-rounds', 'committee-payments']),
     'bills': ((dark) => _seed(dark: dark, bills: true), ['bills-this-month', 'bills-cost-per-year']),
     'group': ((dark) => _seed(dark: dark, group: true), ['group-balances', 'group-spending']),
+    'shop': ((dark) => _seed(dark: dark, shop: true), ['shop-sales', 'shop-stock', 'shop-dues']),
+    'rent': ((dark) => _seed(dark: dark, rent: true), ['rent-collection', 'rent-arrears', 'rent-units']),
+    'fees': ((dark) => _seed(dark: dark, fees: true), ['fees-collection', 'fees-unpaid', 'fees-by-group']),
+    'staff': ((dark) => _seed(dark: dark, staff: true), ['staff-payroll', 'staff-advances']),
+    'project': ((dark) => _seed(dark: dark, project: true), ['project-budget', 'project-profit']),
   };
   for (final dark in [false, true]) {
     for (final entry in sizes.entries) {

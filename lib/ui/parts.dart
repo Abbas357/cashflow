@@ -60,7 +60,12 @@ Widget typeReport(AccountType type, String name) => switch (type) {
   AccountType.committee => committee.committeeReport(name),
   AccountType.bills => bills.billsReport(name),
   AccountType.group => group.groupReport(name),
-  _ => throw ArgumentError.value(type),
+  AccountType.shop => shop.shopReport(name),
+  AccountType.rent => rent.rentReport(name),
+  AccountType.fees => fees.feeReport(name),
+  AccountType.staff => staff.staffReport(name),
+  AccountType.project => project.projectReport(name),
+  AccountType.expense => throw ArgumentError.value(type),
 };
 
 final typeReportPart = Part(type_report.loadLibrary);

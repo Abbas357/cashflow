@@ -77,7 +77,7 @@ class PdfReport {
       pw.MultiPage(
         theme: pw.ThemeData.withFont(base: pw.Font.helvetica(), bold: pw.Font.helveticaBold()),
         // A table of many rounds or columns needs the page on its side.
-        pageFormat: report.tables.any((t) => t.columns.length > 8) ? PdfPageFormat.a4.landscape : PdfPageFormat.a4,
+        pageFormat: report.tables.any((t) => t.columns.length >= 8) ? PdfPageFormat.a4.landscape : PdfPageFormat.a4,
         margin: const pw.EdgeInsets.fromLTRB(32, 32, 32, 36),
         header: (ctx) => ctx.pageNumber == 1 ? _header(report.title, subtitle, profile) : pw.SizedBox(),
         footer: (ctx) => pw.Container(

@@ -23,6 +23,9 @@ import 'rent_widgets.dart';
 import 'tenant_form.dart';
 import 'unit_pane.dart';
 
+// Its reports come in the same download as the type (lib/ui/parts.dart).
+export 'rent_reports.dart' show rentReport;
+
 class RentHome extends StatelessWidget {
   const RentHome({super.key});
 

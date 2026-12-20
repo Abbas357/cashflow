@@ -22,6 +22,9 @@ import 'employee_pane.dart';
 import 'staff_forms.dart';
 import 'staff_widgets.dart';
 
+// Its reports come in the same download as the type (lib/ui/parts.dart).
+export 'staff_reports.dart' show staffReport;
+
 class StaffHome extends StatelessWidget {
   const StaffHome({super.key});
 

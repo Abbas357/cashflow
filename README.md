@@ -209,10 +209,20 @@ Run these from this folder, in any terminal.
   and the app icon in the header. The personal types have their own:
   Debt Tracker (Balances, Due dates), Savings Goal (Progress, Saved by
   month), Committee (Rounds, Payments), Bills and Subscriptions (This month,
-  Cost per year) and Group Expenses (Balances, Spending). Each is a title,
-  the period where one makes sense, a row of totals and a table or chart (a
-  list on a phone), with Save as PDF and Print, and the same figures as the
-  account's own screen.
+  Cost per year) and Group Expenses (Balances, Spending). So have the
+  business types: Shop (Sales, Stock, Customer dues, and the cash book
+  reports for its cash book), Rent and Tenants (Collection, Arrears, Units),
+  Fee Collection (Collection, Unpaid, By group), Staff and Salary (Payroll,
+  Advances) and Project (Budget, Profit). Each is a title, the period where
+  one makes sense, a row of totals and a table or chart (a list on a phone),
+  with Save as PDF and Print, and the same figures as the account's own
+  screen. Where the type already shows a thing, the report links to it: a
+  shop's tabs, a salary slip (tap an employee in Payroll), a project's
+  statement and summary PDF.
+* **Three dot menus** hold only the open screen's own actions, in short
+  rows (`MoreRow` in `lib/ui/widgets/common.dart`). A cash book's has sort
+  and order as two rows of choices, the date range, Print and Transfer
+  money; backup and your name and address are in the side menu and Settings.
 * **Sharing** (signed in): invite someone by their Gmail address or show a
   QR code, as Can edit or View only. They accept in the app and see every
   entry from then on. The Sharing page shows who accepted and how many

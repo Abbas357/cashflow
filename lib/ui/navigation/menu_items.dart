@@ -176,6 +176,112 @@ const _groupReports = [
   ),
 ];
 
+const _shopReports = [
+  MenuItem(
+    Icons.point_of_sale_outlined,
+    Icons.point_of_sale_rounded,
+    'Sales',
+    '/report/shop-sales',
+    keywords: 'reports by day by month discounts profit',
+  ),
+  MenuItem(
+    Icons.inventory_2_outlined,
+    Icons.inventory_2_rounded,
+    'Stock',
+    '/report/shop-stock',
+    keywords: 'reports low out value products',
+  ),
+  MenuItem(
+    Icons.people_alt_outlined,
+    Icons.people_alt_rounded,
+    'Customer dues',
+    '/report/shop-dues',
+    keywords: 'reports credit owe customers suppliers',
+  ),
+];
+
+const _rentReports = [
+  MenuItem(
+    Icons.event_available_outlined,
+    Icons.event_available_rounded,
+    'Collection',
+    '/report/rent-collection',
+    keywords: 'reports month expected collected outstanding',
+  ),
+  MenuItem(
+    Icons.warning_amber_outlined,
+    Icons.warning_amber_rounded,
+    'Arrears',
+    '/report/rent-arrears',
+    keywords: 'reports tenants owe overdue late',
+  ),
+  MenuItem(
+    Icons.home_work_outlined,
+    Icons.home_work_rounded,
+    'Units',
+    '/report/rent-units',
+    keywords: 'reports let empty vacant rent',
+  ),
+];
+
+const _feeReports = [
+  MenuItem(
+    Icons.event_available_outlined,
+    Icons.event_available_rounded,
+    'Collection',
+    '/report/fees-collection',
+    keywords: 'reports month expected collected outstanding',
+  ),
+  MenuItem(
+    Icons.warning_amber_outlined,
+    Icons.warning_amber_rounded,
+    'Unpaid',
+    '/report/fees-unpaid',
+    keywords: 'reports members owe overdue late',
+  ),
+  MenuItem(
+    Icons.groups_outlined,
+    Icons.groups_rounded,
+    'By group',
+    '/report/fees-by-group',
+    keywords: 'reports class batch members due paid',
+  ),
+];
+
+const _staffReports = [
+  MenuItem(
+    Icons.payments_outlined,
+    Icons.payments_rounded,
+    'Payroll',
+    '/report/staff-payroll',
+    keywords: 'reports salary month earned bonus deduction paid',
+  ),
+  MenuItem(
+    Icons.request_quote_outlined,
+    Icons.request_quote_rounded,
+    'Advances',
+    '/report/staff-advances',
+    keywords: 'reports loans owed back',
+  ),
+];
+
+const _projectReports = [
+  MenuItem(
+    Icons.pie_chart_outline_rounded,
+    Icons.pie_chart_rounded,
+    'Budget',
+    '/report/project-budget',
+    keywords: 'reports headings planned spent over',
+  ),
+  MenuItem(
+    Icons.trending_up_rounded,
+    Icons.trending_up_rounded,
+    'Profit',
+    '/report/project-profit',
+    keywords: 'reports agreed received spent expected',
+  ),
+];
+
 /// A type's reports: labels, icons and addresses only, so no type's screens come with the first download. A type not here has no Reports group.
 const typeReports = <AccountType, List<MenuItem>>{
   AccountType.expense: _cashBookReports,
@@ -184,7 +290,11 @@ const typeReports = <AccountType, List<MenuItem>>{
   AccountType.committee: _committeeReports,
   AccountType.bills: _billsReports,
   AccountType.group: _groupReports,
-  AccountType.shop: _cashBookReports,
+  AccountType.shop: [..._shopReports, ..._cashBookReports],
+  AccountType.rent: _rentReports,
+  AccountType.fees: _feeReports,
+  AccountType.staff: _staffReports,
+  AccountType.project: _projectReports,
 };
 
 const _manage = MenuSection('Manage', [

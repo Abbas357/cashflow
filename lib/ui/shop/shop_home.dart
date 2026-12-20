@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+
+import '../../core/routing/app_router.dart';
 
 import '../../state/ledger_controller.dart';
 import '../../state/shop_controller.dart';
@@ -10,6 +13,17 @@ import 'products_view.dart';
 import 'sales_view.dart';
 import 'sell_view.dart';
 import 'shop_widgets.dart';
+
+// Its reports come in the same download as the type (lib/ui/parts.dart).
+export 'shop_reports.dart' show shopReport;
+
+/// Goes to the shop on [tab], from a page outside it such as a report.
+void openShopTab(BuildContext context, String accountId, ShopTab tab) {
+  _ShopTabsState._last[accountId] = tab.index;
+  final w = _ShopTabsState._wanted.value;
+  _ShopTabsState._wanted.value = (accountId, tab.index, (w?.$3 ?? 0) + 1);
+  context.go(Routes.home);
+}
 
 class ShopHome extends StatelessWidget {
   const ShopHome({super.key});
@@ -37,6 +51,9 @@ class _ShopTabs extends StatefulWidget {
 class _ShopTabsState extends State<_ShopTabs> with SingleTickerProviderStateMixin {
   static final _last = <String, int>{};
 
+  // The shop may still be open under the page that asks, so it is told as well as remembered; the count makes a repeat ask a change.
+  static final _wanted = ValueNotifier<(String, int, int)?>(null);
+
   late final TabController _tabs = TabController(
     length: ShopTab.values.length,
     initialIndex: _last[widget.accountId] ?? 0,
@@ -44,6 +61,17 @@ class _ShopTabsState extends State<_ShopTabs> with SingleTickerProviderStateMixi
   )..addListener(_changed);
 
   int _lowStock = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _wanted.addListener(_want);
+  }
+
+  void _want() {
+    final w = _wanted.value;
+    if (w != null && w.$1 == widget.accountId && w.$2 != _tabs.index) _tabs.animateTo(w.$2);
+  }
 
   void _changed() {
     _last[widget.accountId] = _tabs.index;
@@ -57,6 +85,7 @@ class _ShopTabsState extends State<_ShopTabs> with SingleTickerProviderStateMixi
 
   @override
   void dispose() {
+    _wanted.removeListener(_want);
     _tabs.dispose();
     super.dispose();
   }

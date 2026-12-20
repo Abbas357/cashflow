@@ -66,7 +66,7 @@ class _OtherType extends StatelessWidget {
     final o = open;
     final what = o == null
         ? ''
-        : ' ${o.name} is ${o.type == null ? 'a type this version cannot open' : 'a ${o.type!.label} account'}.';
+        : ' ${o.name} is ${o.type == null ? 'a type this version cannot open' : '${'AEIOU'.contains(o.type!.label[0]) ? 'an' : 'a'} ${o.type!.label} account'}.';
     return Scaffold(
       appBar: AppBar(title: Text(label)),
       body: PageBody(

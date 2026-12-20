@@ -328,6 +328,15 @@ class StaffState {
     return out / 100;
   }
 
+  /// Given up to the end of [m], the same advances [advanceOutIn] counts.
+  double advancesGivenIn(DateTime m) {
+    final end = monthAfter(monthOf(m), 1);
+    return _sum([
+      for (final a in adjustments)
+        if (a.kind == StaffKind.advance && a.occurredAt.isBefore(end)) _cents(a.amount),
+    ]);
+  }
+
   List<(StaffAdjustment, List<(DateTime, int)>)> get advances => [
     for (final a in adjustments.reversed)
       if (a.kind == StaffKind.advance) (a, advanceTakes(a, firstMonth, lastMonth)),

@@ -79,6 +79,7 @@ const _topics = [
     'Customers: who owes the shop and whom it owes. Got paid and Paid them record money, and Send a reminder writes the message.',
     'Overview: sales, profit, best sellers, payment methods, low stock and what is expiring. Open and close the till from the Sell menu to count the cash.',
     'Every sale, payment and restock also writes a line in the Cash book tab, where rent and other costs go too.',
+    'Reports in the menu has Sales, by day or by month with the profit, Stock, what is low or out and what the stock is worth, and Customer dues, who owes the shop and since when. The cash book reports are there too.',
   ], {AccountType.shop}),
   HelpTopic(Icons.savings_outlined, 'Savings Goal', [
     'Add account, then Savings Goal, keeps money put aside for things you want, goal by goal.',
@@ -140,6 +141,7 @@ const _topics = [
     'Tenant leaving closes the tenancy on the last day, with the advance returned or kept, or used for rent still owed. They owe nothing after that month, their history stays, and the unit can take a new tenant.',
     'Add a cost to a unit, such as repairs or tax. What it earns shows a year\'s rent collected less its costs.',
     'Send a reminder writes the tenant a message with what is owed, for WhatsApp, a text or email. Cash Flow sends nothing itself.',
+    'Reports in the menu has Collection, month by month what was due, collected and still owed, Arrears, the tenants who owe, and Units, which are let or empty and their rent.',
   ], {AccountType.rent}),
   HelpTopic(Icons.school_outlined, 'Fee Collection', [
     'Add account, then Fee Collection, keeps the monthly fees of an academy, tuition centre or gym: the groups (classes, batches or plans) and the members in each.',
@@ -152,6 +154,7 @@ const _topics = [
     'Change the fee gives one member a discount or a fee of their own from a chosen month. Changing a group\'s fee from a month changes it for everyone on the group\'s fee; the months before keep theirs.',
     'Move a member to another group from a month. Member leaving keeps their history, and they owe nothing after that month.',
     'Send a reminder to all who owe walks through each one in turn, with their name and amount written in, for WhatsApp, a text or email. Cash Flow sends nothing itself.',
+    'Reports in the menu has Collection, month by month what was due, collected and still owed, Unpaid, the members who owe, and By group, each group\'s fees due and paid in a month.',
   ], {AccountType.fees}),
   HelpTopic(Icons.badge_outlined, 'Staff and Salary', [
     'Add account, then Staff and Salary, keeps what you pay the people who work for you: on a monthly salary, or a daily wage for the days worked.',
@@ -164,6 +167,7 @@ const _topics = [
     'The salary slip shows the salary, each addition and deduction, the net payable and what was paid. Print it, open it as a PDF or send it.',
     'Raise salary changes the pay from a chosen month; earlier months keep the old amount. Employee leaving keeps their history and shows what is owed either way.',
     'The pay day icon at the top sets when a month is paid: the last day of the month, or a day early in the next.',
+    'Reports in the menu has Payroll, a month of each employee\'s salary, bonus, deductions, advance, paid and left (tap a name for the salary slip), and Advances, what each employee still owes back.',
   ], {AccountType.staff}),
   HelpTopic(Icons.construction_outlined, 'Project', [
     'Add account, then Project, keeps one job from start to finish: what it costs, what the client pays, and whether it makes money. Open one account for each job.',
@@ -176,6 +180,7 @@ const _topics = [
     'The history lists every cost, payment and price change, newest first. Tap a heading or a chip to see only those. Tap any line to change or delete it.',
     'The statement icon at the top shows the client the price, each payment and the balance due, to print, open as a PDF or send. The summary PDF in the menu adds the costs under each heading and the profit.',
     'Mark finished when the job is done. It shows the final profit, and nothing can be added or changed until you reopen it.',
+    'Reports in the menu has Budget, each heading\'s plan, spending and what is left or over, and Profit, from the agreed price to the expected profit. Both link to the statement and the summary PDF.',
   ], {AccountType.project}),
   HelpTopic(Icons.alarm_outlined, 'Reminders', [
     'With a due date you are reminded the day before, three times on the day, and while it is overdue.',

@@ -265,6 +265,9 @@ class ShopStats {
   final double discounts;
   final double refunds;
 
+  /// Sold with no cost price, so all of it counts as profit.
+  final double uncosted;
+
   final double onCredit;
   final Map<String?, double> byCategory;
   final List<BestSeller> best;
@@ -281,6 +284,7 @@ class ShopStats {
     this.profit = 0,
     this.discounts = 0,
     this.refunds = 0,
+    this.uncosted = 0,
     this.onCredit = 0,
     this.byCategory = const {},
     this.best = const [],
@@ -292,7 +296,7 @@ class ShopStats {
   double get average => count == 0 ? 0 : sales / count;
 
   static ShopStats of(List<ShopSale> sales) {
-    var total = 0.0, profit = 0.0, discounts = 0.0, refunds = 0.0, credit = 0.0;
+    var total = 0.0, profit = 0.0, discounts = 0.0, refunds = 0.0, credit = 0.0, uncosted = 0.0;
     final byCategory = <String?, double>{};
     final best = <String, BestSeller>{};
     final byMethod = <PayMethod, double>{};
@@ -312,6 +316,7 @@ class ShopStats {
       final share = s.subtotal <= 0 ? 0.0 : s.total / s.subtotal;
       for (final l in s.lines) {
         final revenue = l.total * share;
+        if (l.cost < _cent) uncosted += revenue;
         byCategory[l.categoryId] = (byCategory[l.categoryId] ?? 0) + revenue;
         final key = l.productId ?? 'name:${l.name}';
         final b = best[key];
@@ -331,6 +336,7 @@ class ShopStats {
       profit: profit,
       discounts: discounts,
       refunds: refunds,
+      uncosted: uncosted,
       onCredit: credit,
       byCategory: byCategory,
       best: ranked,
@@ -339,6 +345,17 @@ class ShopStats {
       byStaff: byStaff,
     );
   }
+}
+
+/// Sales by day, or by month when [months]; a day or month with no sale is left out.
+Map<DateTime, ShopStats> statsBy(List<ShopSale> sales, {bool months = false}) {
+  final groups = <DateTime, List<ShopSale>>{};
+  for (final s in sales) {
+    final d = s.occurredAt;
+    (groups[months ? DateTime(d.year, d.month) : DateTime(d.year, d.month, d.day)] ??= []).add(s);
+  }
+  final keys = groups.keys.toList()..sort();
+  return {for (final k in keys) k: ShopStats.of(groups[k]!)};
 }
 
 /// Built from the shop's own rows; nothing is written to `debt_entries`. A credit sale is a give, stock bought on credit a take.

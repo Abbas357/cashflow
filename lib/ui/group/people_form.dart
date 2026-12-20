@@ -210,19 +210,19 @@ class _GroupPeoplePageState extends State<GroupPeoplePage> {
                     itemBuilder: (_) => [
                       const PopupMenuItem(
                         value: 'edit',
-                        child: ListTile(leading: Icon(Icons.edit_outlined), title: Text('Edit')),
+                        height: menuRowHeight,
+                        child: MoreRow(leading: Icon(Icons.edit_outlined), title: Text('Edit')),
                       ),
                       PopupMenuItem(
                         value: 'left',
-                        child: ListTile(
-                          leading: Icon(p.left ? Icons.undo_rounded : Icons.logout_rounded),
-                          title: Text(p.left ? 'Back in the group' : 'Mark as left'),
-                        ),
+                        height: menuRowHeight,
+                        child: MoreRow(leading: Icon(p.left ? Icons.undo_rounded : Icons.logout_rounded), title: Text(p.left ? 'Back in the group' : 'Mark as left')),
                       ),
                       if (!book.busy(p.id) && !p.isMe)
                         const PopupMenuItem(
                           value: 'remove',
-                          child: ListTile(leading: Icon(Icons.person_remove_outlined), title: Text('Remove')),
+                          height: menuRowHeight,
+                          child: MoreRow(leading: Icon(Icons.person_remove_outlined), title: Text('Remove')),
                         ),
                     ],
                   )

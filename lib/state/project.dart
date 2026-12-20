@@ -120,6 +120,9 @@ class ProjectBook {
   double get budget => fromCents(_cents(headings.map((h) => h.planned)));
   bool get budgeted => budget >= 0.005;
 
+  /// Below zero when over budget.
+  double get budgetLeft => fromCents(toCents(budget) - toCents(spent));
+
   double get overBudget => budgeted && spent - budget >= 0.005 ? fromCents(toCents(spent) - toCents(budget)) : 0;
 
   double get profit => fromCents(toCents(received) - toCents(spent));

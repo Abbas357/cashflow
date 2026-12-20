@@ -24,6 +24,9 @@ import 'project_forms.dart';
 import 'project_sheets.dart';
 import 'project_widgets.dart';
 
+// Its reports come in the same download as the type (lib/ui/parts.dart).
+export 'project_reports.dart' show projectReport;
+
 class ProjectHome extends StatelessWidget {
   const ProjectHome({super.key});
 
@@ -119,19 +122,33 @@ class _ProjectViewState extends State<_ProjectView> {
             },
             itemBuilder: (_) => [
               if (p.canWrite) ...[
-                const PopupMenuItem(value: 'details', child: ListTile(leading: Icon(Icons.edit_outlined), title: Text('Project details'))),
-                const PopupMenuItem(value: 'price', child: ListTile(leading: Icon(priceIcon), title: Text('Change the price'))),
+                const PopupMenuItem(
+                  value: 'details',
+                  height: menuRowHeight,
+                  child: MoreRow(leading: Icon(Icons.edit_outlined), title: Text('Project details')),
+                ),
+                const PopupMenuItem(
+                  value: 'price',
+                  height: menuRowHeight,
+                  child: MoreRow(leading: Icon(priceIcon), title: Text('Change the price')),
+                ),
               ],
               const PopupMenuItem(
                 value: 'summary',
-                child: ListTile(leading: Icon(Icons.picture_as_pdf_outlined), title: Text('Summary as PDF')),
+                height: menuRowHeight,
+                child: MoreRow(leading: Icon(Icons.picture_as_pdf_outlined), title: Text('Summary as PDF')),
               ),
               if (p.canEdit)
                 book.finished
-                    ? const PopupMenuItem(value: 'reopen', child: ListTile(leading: Icon(Icons.lock_open_rounded), title: Text('Reopen')))
+                    ? const PopupMenuItem(
+                        value: 'reopen',
+                        height: menuRowHeight,
+                        child: MoreRow(leading: Icon(Icons.lock_open_rounded), title: Text('Reopen')),
+                      )
                     : const PopupMenuItem(
                         value: 'finish',
-                        child: ListTile(leading: Icon(Icons.task_alt_rounded), title: Text('Mark finished')),
+                        height: menuRowHeight,
+                        child: MoreRow(leading: Icon(Icons.task_alt_rounded), title: Text('Mark finished')),
                       ),
             ],
           ),

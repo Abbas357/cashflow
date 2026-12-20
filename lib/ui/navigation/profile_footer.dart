@@ -140,22 +140,25 @@ class ProfileFooter extends StatelessWidget {
         const PopupMenuDivider(),
         const PopupMenuItem(
           value: 'sync',
-          child: ListTile(leading: Icon(Icons.sync_rounded), title: Text('Sync now'), contentPadding: EdgeInsets.zero),
+          height: menuRowHeight,
+          child: MoreRow(leading: Icon(Icons.sync_rounded), title: Text('Sync now')),
         ),
         const PopupMenuItem(
           value: 'settings',
-          child: ListTile(leading: Icon(Icons.settings_outlined), title: Text('Settings'), contentPadding: EdgeInsets.zero),
+          height: menuRowHeight,
+          child: MoreRow(leading: Icon(Icons.settings_outlined), title: Text('Settings')),
         ),
         const PopupMenuItem(
           value: 'out',
-          child: ListTile(leading: Icon(Icons.logout_rounded), title: Text('Sign out'), contentPadding: EdgeInsets.zero),
+          height: menuRowHeight,
+          child: MoreRow(leading: Icon(Icons.logout_rounded), title: Text('Sign out')),
         ),
         const PopupMenuItem(
           value: 'delete',
-          child: ListTile(
+          height: menuRowHeight,
+          child: MoreRow(
             leading: Icon(Icons.person_remove_outlined, color: AppTheme.errorColor),
             title: Text('Delete account', style: TextStyle(color: AppTheme.errorColor)),
-            contentPadding: EdgeInsets.zero,
           ),
         ),
       ],
