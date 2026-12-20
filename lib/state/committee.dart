@@ -289,6 +289,9 @@ class CommitteeBook {
       if (today.isAfter(r.day)) missingIn(m, r.number),
   ].fold(0.0, (t, v) => t + v);
 
+  /// What every member owes for rounds whose day has passed.
+  double get behind => members.fold(0.0, (t, m) => t + lateBy(m));
+
   double totalPaid(CommitteeMember m) => [for (final r in rounds) paidIn(m, r.number)].fold(0.0, (t, v) => t + v);
 
   int roundsLeft(CommitteeMember m) => rounds.where((r) => missingIn(m, r.number) >= _cent).length;

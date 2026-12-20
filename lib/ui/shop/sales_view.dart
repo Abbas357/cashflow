@@ -2,9 +2,11 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../core/routing/app_router.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/days.dart';
 import '../../core/utils/formatters.dart';
@@ -211,7 +213,19 @@ class _SalesViewState extends State<SalesView> {
       },
     );
 
-    return ShopScaffold(tabs: widget.tabs, body: list);
+    final canMove = context.select<LedgerController, bool>((l) => l.canEdit);
+    return ShopScaffold(
+      tabs: widget.tabs,
+      actions: [
+        if (canMove)
+          IconButton(
+            tooltip: 'Transfer money',
+            icon: const Icon(Icons.swap_horiz_rounded),
+            onPressed: () => context.go(Routes.transfer),
+          ),
+      ],
+      body: list,
+    );
   }
 }
 

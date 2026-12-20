@@ -6,8 +6,10 @@ import 'package:pdf/widgets.dart' as pw;
 import '../core/utils/formatters.dart';
 import '../state/ledger_controller.dart';
 import 'report.dart';
+import 'report_table.dart';
 
 export 'report.dart';
+export 'report_table.dart';
 
 class PdfReport {
   PdfReport._();
@@ -55,6 +57,107 @@ class PdfReport {
       ),
     );
     return doc.save();
+  }
+
+  static const _amber = PdfColor.fromInt(0xFFB45309);
+
+  static PdfColor? _tone(ReportTone tone) => switch (tone) {
+    ReportTone.plain => null,
+    ReportTone.good => _green,
+    ReportTone.bad => _red,
+    ReportTone.warn => _amber,
+    ReportTone.muted => _muted,
+  };
+
+  /// Every account type's report: a title, totals and tables.
+  static Future<Uint8List> doc(ReportDoc report, ReportProfile profile) async {
+    final doc = pw.Document(title: report.title, author: profile.name);
+    final subtitle = [report.account, report.period].where((s) => s.isNotEmpty).join('  |  ');
+    doc.addPage(
+      pw.MultiPage(
+        theme: pw.ThemeData.withFont(base: pw.Font.helvetica(), bold: pw.Font.helveticaBold()),
+        // A table of many rounds or columns needs the page on its side.
+        pageFormat: report.tables.any((t) => t.columns.length > 8) ? PdfPageFormat.a4.landscape : PdfPageFormat.a4,
+        margin: const pw.EdgeInsets.fromLTRB(32, 32, 32, 36),
+        header: (ctx) => ctx.pageNumber == 1 ? _header(report.title, subtitle, profile) : pw.SizedBox(),
+        footer: (ctx) => pw.Container(
+          alignment: pw.Alignment.centerRight,
+          margin: const pw.EdgeInsets.only(top: 12),
+          child: pw.Text(
+            'Cash Flow  |  Generated ${Fmt.stamp(DateTime.now())}  |  Page ${ctx.pageNumber} of ${ctx.pagesCount}',
+            style: const pw.TextStyle(fontSize: 8, color: _muted),
+          ),
+        ),
+        build: (ctx) => [
+          for (var i = 0; i < report.totals.length; i += 4) ...[
+            pw.Row(
+              children: [
+                for (var j = i; j < i + 4; j++) ...[
+                  if (j > i) pw.SizedBox(width: 8),
+                  if (j < report.totals.length)
+                    _stat(report.totals[j].label, report.totals[j].value, _tone(report.totals[j].tone) ?? PdfColors.black)
+                  else
+                    pw.Expanded(child: pw.SizedBox()),
+                ],
+              ],
+            ),
+            pw.SizedBox(height: 8),
+          ],
+          pw.SizedBox(height: 6),
+          for (final t in report.tables) ..._table(t),
+        ],
+      ),
+    );
+    return doc.save();
+  }
+
+  static List<pw.Widget> _table(ReportTable t) {
+    final bold = pw.TextStyle(fontSize: 9, fontWeight: pw.FontWeight.bold);
+    const plain = pw.TextStyle(fontSize: 9);
+    pw.Widget cell(ReportCell c, int col, {bool total = false}) => pw.Padding(
+      padding: const pw.EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+      child: pw.Text(
+        c.text,
+        textAlign: t.columns[col].number ? pw.TextAlign.right : pw.TextAlign.left,
+        style: (total ? bold : plain).copyWith(color: _tone(c.tone)),
+      ),
+    );
+    return [
+      if (t.title.isNotEmpty)
+        pw.Padding(
+          padding: const pw.EdgeInsets.only(top: 4, bottom: 6),
+          child: pw.Text(t.title, style: pw.TextStyle(fontSize: 12, fontWeight: pw.FontWeight.bold)),
+        ),
+      if (t.rows.isEmpty)
+        pw.Text(t.empty, style: const pw.TextStyle(fontSize: 10, color: _muted))
+      else
+        pw.Table(
+          border: const pw.TableBorder(horizontalInside: pw.BorderSide(color: _line, width: 0.5)),
+          columnWidths: {0: const pw.IntrinsicColumnWidth(flex: 2)},
+          defaultColumnWidth: const pw.IntrinsicColumnWidth(flex: 1),
+          children: [
+            pw.TableRow(
+              repeat: true,
+              decoration: const pw.BoxDecoration(color: PdfColor.fromInt(0xFFF1F4F2)),
+              children: [
+                for (final c in t.columns)
+                  pw.Padding(
+                    padding: const pw.EdgeInsets.symmetric(horizontal: 4, vertical: 5),
+                    child: pw.Text(c.label, textAlign: c.number ? pw.TextAlign.right : pw.TextAlign.left, style: bold),
+                  ),
+              ],
+            ),
+            for (final row in t.rows)
+              pw.TableRow(children: [for (final (i, c) in row.indexed) cell(c, i)]),
+            if (t.total case final total?)
+              pw.TableRow(
+                decoration: const pw.BoxDecoration(border: pw.Border(top: pw.BorderSide(color: _brand, width: 0.8))),
+                children: [for (final (i, c) in total.indexed) cell(c, i, total: true)],
+              ),
+          ],
+        ),
+      pw.SizedBox(height: 18),
+    ];
   }
 
   static pw.Widget _header(String title, String period, ReportProfile p) {

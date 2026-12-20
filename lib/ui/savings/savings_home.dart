@@ -22,6 +22,9 @@ import 'goal_pane.dart';
 import 'savings_form.dart';
 import 'savings_widgets.dart';
 
+// Its reports come in the same download as the type (lib/ui/parts.dart).
+export 'savings_reports.dart' show savingsReport;
+
 class SavingsHome extends StatelessWidget {
   const SavingsHome({super.key});
 

@@ -247,6 +247,18 @@ class SettlementLine extends GroupLine {
   DateTime get made => settlement.createdAt;
 }
 
+class GroupSpending {
+  final int spent;
+  final int count;
+  final Map<String, int> paid;
+  final Map<String, int> share;
+
+  /// Largest first.
+  final List<({String what, int cents, int count})> titles;
+
+  const GroupSpending(this.spent, this.count, this.paid, this.share, this.titles);
+}
+
 class GroupBook {
   final List<GroupPerson> people;
   final GroupPerson? me;
@@ -391,6 +403,32 @@ class GroupBook {
 
   int suggested(String from, String to) =>
       suggestions.where((s) => s.from == from && s.to == to).firstOrNull?.cents ?? 0;
+
+  /// Counted as [spent] is, from [from] up to [to]; settlements are not spending.
+  GroupSpending spending({DateTime? from, DateTime? to}) {
+    var spent = 0, count = 0;
+    final paid = <String, int>{}, share = <String, int>{};
+    final byTitle = <String, ({int cents, int count})>{};
+    for (final l in lines) {
+      if (l is! ExpenseLine || !l.complete) continue;
+      final at = l.expense.occurredAt;
+      if ((from != null && at.isBefore(from)) || (to != null && !at.isBefore(to))) continue;
+      final cents = toCents(l.expense.amount);
+      spent += cents;
+      count++;
+      for (final MapEntry(key: id, value: c) in l.payers.entries) {
+        paid[id] = (paid[id] ?? 0) + c;
+      }
+      for (final MapEntry(key: id, value: c) in l.shares.entries) {
+        share[id] = (share[id] ?? 0) + c;
+      }
+      final had = byTitle[l.expense.what];
+      byTitle[l.expense.what] = (cents: (had?.cents ?? 0) + cents, count: (had?.count ?? 0) + 1);
+    }
+    final titles = [for (final MapEntry(key: what, value: v) in byTitle.entries) (what: what, cents: v.cents, count: v.count)]
+      ..sort((a, b) => b.cents.compareTo(a.cents));
+    return GroupSpending(spent, count, paid, share, titles);
+  }
 
   List<String> get titles {
     final count = <String, int>{};

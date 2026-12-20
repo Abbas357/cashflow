@@ -15,6 +15,7 @@ import 'rent/rent_home.dart' deferred as rent;
 import 'reports/charts.dart' deferred as charts;
 import 'reports/pdf_door.dart';
 import 'reports/report_pages.dart' deferred as reports;
+import 'reports/type_report_page.dart' deferred as type_report;
 import 'savings/savings_home.dart' deferred as savings;
 import 'sharing/invite_qr.dart' deferred as invite_qr;
 import 'sharing/invite_scan.dart' deferred as invite_scan;
@@ -52,6 +53,19 @@ Widget typeHome(AccountType type) => switch (type) {
   AccountType.expense => throw ArgumentError.value(type),
 };
 
+/// A type's own report pages come with its part, in [typeParts]; [typeReportPart] only finds the page for an address.
+Widget typeReport(AccountType type, String name) => switch (type) {
+  AccountType.debt => debt.debtReport(name),
+  AccountType.savings => savings.savingsReport(name),
+  AccountType.committee => committee.committeeReport(name),
+  AccountType.bills => bills.billsReport(name),
+  AccountType.group => group.groupReport(name),
+  _ => throw ArgumentError.value(type),
+};
+
+final typeReportPart = Part(type_report.loadLibrary);
+Widget typeReportPage(String name) => type_report.TypeReportPage(name: name);
+
 final reportsPart = Part(reports.loadLibrary);
 Widget insightsPage() => reports.InsightsPage();
 Widget accountSummaryPage() => reports.AccountSummaryPage();
@@ -85,6 +99,7 @@ Future<void> warmParts() => Future.wait([
   for (final part in [
     ...typeParts.values,
     reportsPart,
+    typeReportPart,
     chartsPart,
     helpPart,
     howToPart,

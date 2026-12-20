@@ -137,6 +137,8 @@ class _AccountsPageState extends State<AccountsPage> {
                               context.go(Routes.home);
                             case 'share':
                               openSharing(context, a);
+                            case 'transfer':
+                              context.go(Routes.transferFrom(a.id));
                             case 'rename':
                               _rename(a);
                             case 'delete':
@@ -146,6 +148,9 @@ class _AccountsPageState extends State<AccountsPage> {
                         itemBuilder: (_) => [
                           const PopupMenuItem(value: 'open', child: Text('Open')),
                           const PopupMenuItem(value: 'share', child: Text('Share')),
+                          // Only cash books keep Cash In and Cash Out, so only they move money.
+                          if (a.isCashBook && a.canEdit)
+                            const PopupMenuItem(value: 'transfer', child: Text('Transfer money')),
                           const PopupMenuItem(value: 'rename', child: Text('Rename')),
                           const PopupMenuItem(
                             value: 'delete',

@@ -17,6 +17,7 @@ import 'package:cash_flow/data/repositories/savings_repository.dart';
 import 'package:cash_flow/data/repositories/shop_repository.dart';
 import 'package:cash_flow/data/repositories/staff_repository.dart';
 import 'package:cash_flow/services/cloud_sync.dart';
+import 'package:cash_flow/services/pdf_report.dart' show PdfReport, ReportProfile;
 import 'package:cash_flow/state/bills.dart';
 import 'package:cash_flow/state/committee_controller.dart';
 import 'package:cash_flow/state/group.dart' show splitExpense, toCents;
@@ -56,6 +57,7 @@ import 'package:cash_flow/ui/rent/collect_form.dart';
 import 'package:cash_flow/ui/rent/tenant_form.dart';
 import 'package:cash_flow/ui/rent/unit_pane.dart';
 import 'package:cash_flow/ui/reports/insights_page.dart';
+import 'package:cash_flow/ui/reports/type_report.dart' show ReportView;
 import 'package:cash_flow/ui/savings/goal_form.dart';
 import 'package:cash_flow/ui/savings/goal_pane.dart';
 import 'package:cash_flow/ui/savings/savings_form.dart';
@@ -1997,6 +1999,93 @@ void main() {
       await _shot(tester, 'menu_tablet_$look');
       await tester.runAsync(() => l.selectAccount(debt));
       await _shot(tester, 'menu_tablet_${look}_debt');
+    }, skip: _out.isEmpty);
+  }
+
+  // Phase 17: every report of the five personal types, through its address, and its PDF beside it.
+  final typeReports = <String, (Future<(SettingsController, LedgerController)> Function(bool dark), List<String>)>{
+    'debt': ((dark) => _seed(dark: dark, debts: true), ['debt-balances', 'debt-due-dates']),
+    'savings': ((dark) => _seed(dark: dark, savings: true), ['savings-progress', 'savings-by-month']),
+    'committee': ((dark) => _seed(dark: dark, committee: true), ['committee-rounds', 'committee-payments']),
+    'bills': ((dark) => _seed(dark: dark, bills: true), ['bills-this-month', 'bills-cost-per-year']),
+    'group': ((dark) => _seed(dark: dark, group: true), ['group-balances', 'group-spending']),
+  };
+  for (final dark in [false, true]) {
+    for (final entry in sizes.entries) {
+      final tag = '${entry.key}_${dark ? 'dark' : 'light'}';
+      for (final MapEntry(key: type, value: (seed, names)) in typeReports.entries) {
+        testWidgets('reports $type $tag', (tester) async {
+          await _loadFonts();
+          tester.view.physicalSize = Size(entry.value.width, entry.key == 'phone' ? 1400 : 1100);
+          tester.view.devicePixelRatio = 1;
+          addTearDown(tester.view.reset);
+          final (s, l) = (await tester.runAsync(() => seed(dark)))!;
+          await tester.pumpWidget(_app(s, l));
+          await tester.pump();
+          void go(String path) => GoRouter.of(tester.element(find.byType(Scaffold).first)).go(path);
+          for (final name in names) {
+            go('/report/$name');
+            await _shot(tester, 'reports_${name}_$tag');
+            if (entry.key == 'desktop' && !dark) {
+              final doc = tester.widget<ReportView>(find.byType(ReportView)).doc!;
+              final bytes = (await tester.runAsync(() => PdfReport.doc(doc, const ReportProfile(name: 'Abbas Khan'))))!;
+              await tester.runAsync(() => File('$_out/reports_$name.pdf').writeAsBytes(bytes));
+            }
+          }
+          if (type == 'debt') {
+            go('/report/savings-progress');
+            await _shot(tester, 'reports_other_type_$tag');
+            await tester.runAsync(() async {
+              await l.repo.createAccount('Holiday fund', type: AccountType.savings);
+              await l.changed();
+            });
+            await _shot(tester, 'reports_other_type_switch_$tag');
+            await tester.tap(find.text('Holiday fund').last);
+            await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200)));
+            await _shot(tester, 'reports_other_type_switched_$tag');
+            go('/report/no-such-report');
+            await _shot(tester, 'reports_unknown_$tag');
+            go('/');
+            await _shot(tester, 'reports_home_$tag');
+            if (entry.key == 'phone') {
+              await tester.tap(find.byTooltip('Menu'));
+            }
+            await _shot(tester, 'reports_menu_$tag');
+          }
+        }, skip: _out.isEmpty);
+      }
+    }
+  }
+
+  // Transfer money is only where money moves: a cash book's More menu, its Options in Accounts, a shop's Sales.
+  for (final (size, dark) in [('phone', false), ('desktop', true)]) {
+    testWidgets('transfer $size', (tester) async {
+      await _loadFonts();
+      tester.view.physicalSize = sizes[size]!;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final (s, l) = (await tester.runAsync(() => _seed(dark: dark)))!;
+      await tester.pumpWidget(_app(s, l));
+      await tester.pump();
+      final name = 'transfer_${size}_${dark ? 'dark' : 'light'}';
+      if (size == 'phone') {
+        await tester.tap(find.byTooltip('Menu'));
+        await _shot(tester, '${name}_menu');
+        await tester.tap(find.byTooltip('Close menu'));
+        await tester.pumpAndSettle();
+      } else {
+        await _shot(tester, '${name}_menu');
+      }
+      await tester.tap(find.byTooltip('More'));
+      await _shot(tester, '${name}_more');
+      await tester.tap(find.text('Transfer money'));
+      await _shot(tester, '${name}_page');
+      GoRouter.of(tester.element(find.byType(Scaffold).first)).go('/accounts');
+      await _shot(tester, '${name}_accounts');
+      await tester.tap(find.byTooltip('Options').at(1));
+      await _shot(tester, '${name}_options');
+      await tester.tap(find.text('Transfer money'));
+      await _shot(tester, '${name}_from');
     }, skip: _out.isEmpty);
   }
 

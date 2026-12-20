@@ -24,6 +24,9 @@ import 'bills_widgets.dart';
 import 'month_view.dart';
 import 'pay_form.dart';
 
+// Its reports come in the same download as the type (lib/ui/parts.dart).
+export 'bills_reports.dart' show billsReport;
+
 class BillsHome extends StatelessWidget {
   const BillsHome({super.key});
 

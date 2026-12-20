@@ -20,6 +20,9 @@ import 'debt_form.dart';
 import 'debt_widgets.dart';
 import 'person_pane.dart';
 
+// Its reports come in the same download as the type (lib/ui/parts.dart).
+export 'debt_reports.dart' show debtReport;
+
 enum DebtFilter {
   all('All'),
   overdue('Overdue'),

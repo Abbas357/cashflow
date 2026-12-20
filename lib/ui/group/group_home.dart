@@ -24,6 +24,9 @@ import 'group_widgets.dart';
 import 'people_form.dart';
 import 'settle_form.dart';
 
+// Its reports come in the same download as the type (lib/ui/parts.dart).
+export 'group_reports.dart' show groupReport;
+
 class GroupHome extends StatelessWidget {
   const GroupHome({super.key});
 

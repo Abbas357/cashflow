@@ -78,6 +78,14 @@ class PersonDebt {
 
   DebtLot? lotOf(String entryId) => open.where((l) => l.entry.id == entryId).firstOrNull;
 
+  double get given => _sum(DebtKind.give);
+  double get taken => _sum(DebtKind.take);
+
+  /// Paid back either way.
+  double get settled => _sum(DebtKind.settle);
+
+  double _sum(DebtKind kind) => entries.fold(0, (s, e) => e.kind == kind ? s + e.amount : s);
+
   /// Given and taken net off, and what came back pays off the oldest debt first, so each debt keeps its own due date.
   static PersonDebt of(Person person, List<DebtEntry> entries) {
     var gave = 0.0, got = 0.0;
@@ -113,6 +121,19 @@ String dueIn(int days) {
   return 'Due in $days days';
 }
 
+enum DueWhen {
+  overdue('Overdue'),
+
+  /// Today and the six days after it.
+  thisWeek('Due this week'),
+  later('Due later');
+
+  final String label;
+  const DueWhen(this.label);
+}
+
+typedef DueLot = ({PersonDebt person, DebtLot lot, DueWhen when});
+
 class DebtBook {
   final List<PersonDebt> people;
 
@@ -127,6 +148,28 @@ class DebtBook {
   double get net => toGet - toGive;
 
   PersonDebt? person(String personId) => people.where((p) => p.person.id == personId).firstOrNull;
+
+  /// Every open debt with a due date, earliest first; one without a date is in no group.
+  List<DueLot> dueLots(DateTime now) {
+    final lots = <DueLot>[
+      for (final p in people)
+        for (final lot in p.open)
+          if (lot.dueOn != null)
+            (
+              person: p,
+              lot: lot,
+              when: switch (daysBetween(now, lot.dueOn!)) {
+                < 0 => DueWhen.overdue,
+                < 7 => DueWhen.thisWeek,
+                _ => DueWhen.later,
+              },
+            ),
+    ];
+    return lots..sort((a, b) {
+      final c = a.lot.dueOn!.compareTo(b.lot.dueOn!);
+      return c != 0 ? c : a.person.person.name.toLowerCase().compareTo(b.person.person.name.toLowerCase());
+    });
+  }
 
   static DebtBook of(List<Person> people, List<DebtEntry> entries, {DateTime? now}) {
     final today = now ?? DateTime.now();

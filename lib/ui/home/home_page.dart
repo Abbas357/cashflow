@@ -302,6 +302,7 @@ enum _MenuAction {
   ascending,
   descending,
   print,
+  transfer,
   backup,
   profile,
 }
@@ -313,8 +314,8 @@ class _MoreMenu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (sortField, ascending) = context.select<LedgerController, (SortField, bool)>(
-      (l) => (l.sortField, l.ascending),
+    final (sortField, ascending, canEdit) = context.select<LedgerController, (SortField, bool, bool)>(
+      (l) => (l.sortField, l.ascending, l.canEdit),
     );
     PopupMenuItem<_MenuAction> item(
       _MenuAction a,
@@ -356,6 +357,8 @@ class _MoreMenu extends StatelessWidget {
             ledger.setAscending(false);
           case _MenuAction.print:
             ReportActions.printAccount(context);
+          case _MenuAction.transfer:
+            context.go(Routes.transfer);
           case _MenuAction.backup:
             context.go(Routes.backup);
           case _MenuAction.profile:
@@ -379,6 +382,7 @@ class _MoreMenu extends StatelessWidget {
         check(_MenuAction.descending, 'Descending', !ascending),
         const PopupMenuDivider(),
         item(_MenuAction.print, Icons.print_outlined, 'Print'),
+        if (canEdit) item(_MenuAction.transfer, Icons.swap_horiz_rounded, 'Transfer money'),
         item(
           _MenuAction.backup,
           Icons.cloud_sync_outlined,

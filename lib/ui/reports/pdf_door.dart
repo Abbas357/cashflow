@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../data/models/models.dart';
 import '../../services/receipt.dart';
 import '../../services/report.dart';
+import '../../services/report_table.dart';
 import '../../state/project.dart';
 import '../widgets/part.dart';
 import 'pdf_room.dart' deferred as room;
@@ -50,6 +51,8 @@ class Pdf {
     sections: sections,
     includeSummary: includeSummary,
   );
+
+  static PdfMaker doc(ReportDoc report, ReportProfile profile) => () => room.PdfReport.doc(report, profile);
 
   static PdfMaker receipt(MoneyReceipt receipt) => () => room.ReceiptPdf.build(receipt);
 

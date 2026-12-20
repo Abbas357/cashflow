@@ -90,9 +90,100 @@ const _cashBookReports = [
   ),
 ];
 
+// Addresses are written out, not built with Routes.report, so these stay constants.
+const _debtReports = [
+  MenuItem(
+    Icons.account_balance_wallet_outlined,
+    Icons.account_balance_wallet_rounded,
+    'Balances',
+    '/report/debt-balances',
+    keywords: 'reports people owe given taken settled',
+  ),
+  MenuItem(
+    Icons.event_outlined,
+    Icons.event_rounded,
+    'Due dates',
+    '/report/debt-due-dates',
+    keywords: 'reports overdue this week later',
+  ),
+];
+
+const _savingsReports = [
+  MenuItem(
+    Icons.flag_outlined,
+    Icons.flag_rounded,
+    'Progress',
+    '/report/savings-progress',
+    keywords: 'reports goals target pace',
+  ),
+  MenuItem(
+    Icons.bar_chart_outlined,
+    Icons.bar_chart_rounded,
+    'Saved by month',
+    '/report/savings-by-month',
+    keywords: 'reports months added withdrawn chart',
+  ),
+];
+
+const _committeeReports = [
+  MenuItem(
+    Icons.donut_large_outlined,
+    Icons.donut_large_rounded,
+    'Rounds',
+    '/report/committee-rounds',
+    keywords: 'reports pot collected taken',
+  ),
+  MenuItem(
+    Icons.fact_check_outlined,
+    Icons.fact_check_rounded,
+    'Payments',
+    '/report/committee-payments',
+    keywords: 'reports members paid behind late',
+  ),
+];
+
+const _billsReports = [
+  MenuItem(
+    Icons.today_outlined,
+    Icons.today_rounded,
+    'This month',
+    '/report/bills-this-month',
+    keywords: 'reports due paid overdue',
+  ),
+  MenuItem(
+    Icons.calendar_month_outlined,
+    Icons.calendar_month_rounded,
+    'Cost per year',
+    '/report/bills-cost-per-year',
+    keywords: 'reports yearly monthly subscriptions total',
+  ),
+];
+
+const _groupReports = [
+  MenuItem(
+    Icons.balance_outlined,
+    Icons.balance_rounded,
+    'Balances',
+    '/report/group-balances',
+    keywords: 'reports paid share settle who pays whom',
+  ),
+  MenuItem(
+    Icons.pie_chart_outline_rounded,
+    Icons.pie_chart_rounded,
+    'Spending',
+    '/report/group-spending',
+    keywords: 'reports by person by title',
+  ),
+];
+
 /// A type's reports: labels, icons and addresses only, so no type's screens come with the first download. A type not here has no Reports group.
 const typeReports = <AccountType, List<MenuItem>>{
   AccountType.expense: _cashBookReports,
+  AccountType.debt: _debtReports,
+  AccountType.savings: _savingsReports,
+  AccountType.committee: _committeeReports,
+  AccountType.bills: _billsReports,
+  AccountType.group: _groupReports,
   AccountType.shop: _cashBookReports,
 };
 
@@ -112,7 +203,6 @@ const _manage = MenuSection('Manage', [
     keywords: 'invitations invite people members shared with me qr email',
     signedInOnly: true,
   ),
-  MenuItem(Icons.swap_horiz_rounded, Icons.swap_horiz_rounded, 'Transfer', Routes.transfer, keywords: 'move money'),
   MenuItem(
     Icons.cloud_sync_outlined,
     Icons.cloud_sync_rounded,

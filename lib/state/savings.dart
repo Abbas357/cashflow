@@ -159,6 +159,19 @@ class GoalProgress {
   }
 }
 
+class SavedMonth {
+  final DateTime month;
+  double added = 0;
+  double withdrawn = 0;
+
+  /// Added less withdrawn, by the user who wrote each line.
+  final Map<String, double> byWho = {};
+
+  SavedMonth(this.month);
+
+  double get net => added - withdrawn;
+}
+
 class SavingsBook {
   final List<GoalProgress> goals;
 
@@ -182,6 +195,27 @@ class SavingsBook {
   }
 
   GoalProgress? goal(String id) => goals.where((g) => g.goal.id == id).firstOrNull;
+
+  /// Every month from the first line to [now]'s, empty ones too; nothing before the first line.
+  List<SavedMonth> byMonth(DateTime now) {
+    final lines = [for (final g in goals) ...g.entries];
+    if (lines.isEmpty) return const [];
+    final first = lines.map((e) => e.occurredAt).reduce((a, b) => a.isBefore(b) ? a : b);
+    final last = lines.map((e) => e.occurredAt).fold(now, (a, b) => a.isAfter(b) ? a : b);
+    final months = [
+      for (var m = DateTime(first.year, first.month); !m.isAfter(last); m = DateTime(m.year, m.month + 1)) SavedMonth(m),
+    ];
+    for (final e in lines) {
+      final m = months[(e.occurredAt.year - first.year) * 12 + e.occurredAt.month - first.month];
+      if (e.isAdd) {
+        m.added += e.amount;
+      } else {
+        m.withdrawn += e.amount;
+      }
+      m.byWho[e.createdBy] = (m.byWho[e.createdBy] ?? 0) + e.signed;
+    }
+    return months;
+  }
 
   static SavingsBook of(List<SavingsGoal> goals, List<SavingsEntry> entries, {DateTime? now}) {
     final byGoal = <(String, String), List<SavingsEntry>>{};

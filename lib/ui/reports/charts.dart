@@ -208,6 +208,105 @@ class InOutBarChart extends StatelessWidget {
   }
 }
 
+/// One bar for each label: above the line in the colour of money in, below it in the colour of money out.
+class NetBarChart extends StatelessWidget {
+  final List<(String, double)> bars;
+  final String upLabel;
+  final String downLabel;
+  final double height;
+
+  const NetBarChart({super.key, required this.bars, required this.upLabel, required this.downLabel, this.height = 240});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.cash;
+    final style = Theme.of(context).textTheme.labelSmall;
+    final hi = bars.fold<double>(0, (m, b) => math.max(m, b.$2));
+    final lo = bars.fold<double>(0, (m, b) => math.min(m, b.$2));
+    if (hi == 0 && lo == 0) {
+      return SizedBox(
+        height: height * 0.5,
+        child: Center(child: Text('Nothing saved in these months', style: Theme.of(context).textTheme.bodySmall)),
+      );
+    }
+    final interval = _niceStep(hi - lo);
+    final maxY = math.max(interval, _snap(hi, interval));
+    final minY = lo >= 0 ? 0.0 : _snap(lo, interval);
+    final barWidth = bars.length > 18 ? 6.0 : (bars.length > 8 ? 12.0 : 18.0);
+    final every = (bars.length / 12).ceil();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Wrap(
+          spacing: 16,
+          children: [
+            LegendDot(color: c.inChart, label: upLabel),
+            LegendDot(color: c.outChart, label: downLabel),
+          ],
+        ),
+        const SizedBox(height: 16),
+        SizedBox(
+          height: height,
+          child: BarChart(
+            BarChartData(
+              maxY: maxY,
+              minY: minY,
+              alignment: BarChartAlignment.spaceAround,
+              gridData: _grid(context, interval),
+              borderData: FlBorderData(show: true, border: Border(bottom: BorderSide(color: c.hairline))),
+              titlesData: _titles(
+                context,
+                interval: interval,
+                bottom: (v, meta) {
+                  final i = v.toInt();
+                  if (i < 0 || i >= bars.length) return const SizedBox.shrink();
+                  if (i % every != 0 && i != bars.length - 1) return const SizedBox.shrink();
+                  return Padding(padding: const EdgeInsets.only(top: 6), child: Text(bars[i].$1, style: style));
+                },
+              ),
+              extraLinesData: ExtraLinesData(
+                horizontalLines: [if (minY < 0) HorizontalLine(y: 0, color: c.muted, strokeWidth: 1)],
+              ),
+              barTouchData: BarTouchData(
+                touchTooltipData: BarTouchTooltipData(
+                  getTooltipColor: (_) => _tooltipBg(context),
+                  tooltipBorderRadius: BorderRadius.circular(8),
+                  getTooltipItem: (group, gi, rod, ri) => BarTooltipItem(
+                    '${bars[gi].$1}\n',
+                    const TextStyle(color: Colors.white70, fontSize: 11),
+                    children: [
+                      TextSpan(
+                        text: Fmt.money(rod.toY, signed: true),
+                        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 13),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              barGroups: [
+                for (final (i, b) in bars.indexed)
+                  BarChartGroupData(
+                    x: i,
+                    barRods: [
+                      BarChartRodData(
+                        toY: b.$2,
+                        color: b.$2 < 0 ? c.outChart : c.inChart,
+                        width: barWidth,
+                        borderRadius: b.$2 < 0
+                            ? const BorderRadius.vertical(bottom: Radius.circular(4))
+                            : const BorderRadius.vertical(top: Radius.circular(4)),
+                      ),
+                    ],
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 class BalanceLineChart extends StatelessWidget {
   final List<Bucket> buckets;
   final double height;

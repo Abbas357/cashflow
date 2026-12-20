@@ -10,7 +10,10 @@ import '../widgets/common.dart';
 
 /// A Cash Out in one and a matching Cash In in the other, linked so they edit and delete together.
 class TransferPage extends StatefulWidget {
-  const TransferPage({super.key});
+  /// The account money leaves; the open one when not given.
+  final String? from;
+
+  const TransferPage({super.key, this.from});
 
   @override
   State<TransferPage> createState() => _TransferPageState();
@@ -29,7 +32,8 @@ class _TransferPageState extends State<TransferPage> {
     super.initState();
     final ledger = context.read<LedgerController>();
     final editable = ledger.accounts.where((a) => a.canEdit && a.isCashBook).toList();
-    _from = ledger.canEdit ? ledger.current!.id : editable.firstOrNull?.id;
+    final asked = editable.where((a) => a.id == widget.from).firstOrNull?.id;
+    _from = asked ?? (ledger.canEdit && ledger.current!.isCashBook ? ledger.current!.id : editable.firstOrNull?.id);
     _to = editable.where((a) => a.id != _from).firstOrNull?.id;
   }
 

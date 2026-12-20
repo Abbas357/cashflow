@@ -191,6 +191,17 @@ class BillState {
   }
 }
 
+enum BillLineKind {
+  overdue('Overdue'),
+  due('Due'),
+  paid('Paid');
+
+  final String label;
+  const BillLineKind(this.label);
+}
+
+typedef BillLine = ({BillState bill, DateTime day, BillLineKind kind, double amount});
+
 class BillsBook {
   final List<BillState> bills;
   final DateTime today;
@@ -215,6 +226,21 @@ class BillsBook {
       bills.fold(0, (s, b) => s + b.unpaid(until: _monthEnd).where((d) => !d.isBefore(today)).length * b.expected);
 
   double get paidThisMonth => bills.fold(0, (s, b) => s + b.paidIn(_monthStart, DateTime(today.year, today.month + 1)));
+
+  /// Line by line, the same days and amounts as [overdue], [dueThisMonth] and [paidThisMonth], by day.
+  List<BillLine> get monthLines {
+    final next = DateTime(today.year, today.month + 1);
+    return [
+      for (final b in bills) ...[
+        for (final d in b.overdueDays) (bill: b, day: d, kind: BillLineKind.overdue, amount: b.expected),
+        for (final d in b.unpaid(until: _monthEnd))
+          if (!d.isBefore(today)) (bill: b, day: d, kind: BillLineKind.due, amount: b.expected),
+        for (final p in b.paid)
+          if (!p.occurredAt.isBefore(_monthStart) && p.occurredAt.isBefore(next))
+            (bill: b, day: dayOf(p.occurredAt), kind: BillLineKind.paid, amount: p.amount),
+      ],
+    ]..sort((a, b) => a.day.compareTo(b.day));
+  }
 
   double get perYear => bills.fold(0, (s, b) => s + b.perYear);
   double get perMonth => _cents(perYear / 12);

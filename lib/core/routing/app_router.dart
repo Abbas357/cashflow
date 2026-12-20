@@ -35,6 +35,8 @@ class Routes {
   static const activity = '/activity';
   static const accounts = '/accounts';
   static const transfer = '/transfer';
+
+  static String transferFrom(String accountId) => '$transfer?from=$accountId';
   static const backup = '/backup';
   static const settings = '/settings';
 
@@ -50,6 +52,9 @@ class Routes {
   static String join(String code) => '/join/$code';
 
   static String account(String id) => '/account/$id';
+
+  /// A report of an account type other than the cash book, as `typeReports` lists them.
+  static String report(String name) => '/report/$name';
 
   static String newEntry(EntryType type, String accountId) =>
       '${account(accountId)}/${type.isIn ? cashIn : cashOut}';
@@ -177,9 +182,26 @@ GoRouter buildRouter(
               later(Routes.accountSummary, reportsPart, accountSummaryPage),
               later(Routes.transactions, reportsPart, allTransactionsPage),
               later(Routes.reports, reportsPart, reportsPage),
+              GoRoute(
+                path: 'report/:name',
+                pageBuilder: (_, state) {
+                  final name = state.pathParameters['name']!;
+                  return material(
+                    state,
+                    PartView(
+                      typeReportPart,
+                      () => typeReportPage(name),
+                      frame: (body) => Scaffold(appBar: AppBar(), body: body),
+                    ),
+                  );
+                },
+              ),
               page(Routes.activity, () => const ActivityPage()),
               page(Routes.accounts, () => const AccountsPage()),
-              page(Routes.transfer, () => const TransferPage()),
+              GoRoute(
+                path: Routes.transfer.substring(1),
+                pageBuilder: (_, state) => material(state, TransferPage(from: state.uri.queryParameters['from'])),
+              ),
               page(Routes.backup, () => const BackupPage()),
               page(Routes.settings, () => const SettingsPage()),
               page(Routes.deleteAccount, () => const DeleteAccountPage()),

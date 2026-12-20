@@ -42,7 +42,7 @@ const _topics = [
     'Set your name and address in Settings so they appear on printed reports.',
   ]),
   _Topic(Icons.swap_horiz_rounded, 'Transfers', [
-    'Transfer moves money from one account to another.',
+    'Transfer money, in the More menu of a cash book or in its Options in Accounts, moves money from one cash book to another.',
     'It writes a Cash Out and a matching Cash In. Changing one side changes both.',
   ]),
   _Topic(Icons.group_outlined, 'Sharing', [

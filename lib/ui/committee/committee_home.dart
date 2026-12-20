@@ -26,6 +26,9 @@ import 'draw_wheel.dart';
 import 'order_page.dart';
 import 'round_page.dart';
 
+// Its reports come in the same download as the type (lib/ui/parts.dart).
+export 'committee_reports.dart' show committeeReport;
+
 class CommitteeHome extends StatelessWidget {
   const CommitteeHome({super.key});
 
