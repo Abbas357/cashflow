@@ -200,11 +200,19 @@ Run these from this folder, in any terminal.
   by heading, profit) and a statement for the client (price, payments,
   balance due). The numbers first and the history under them on a phone;
   the history on the left and the numbers on the right on a computer.
-* **Transfers** between cash book accounts as a linked pair.
+* **Transfers** between cash book accounts as a linked pair, from where money
+  moves: Transfer money in a cash book's More menu, in a cash book's Options
+  in Accounts, and on a shop's Sales tab. Other account types have none.
 * **Reports**: Insights (monthly in/out chart, balance trend, where the money
   went, spending by weekday, largest expenses), Account summary, Transactions
   across all accounts, PDF and CSV export, printing with your name, address
-  and the app icon in the header.
+  and the app icon in the header. The personal types have their own:
+  Debt Tracker (Balances, Due dates), Savings Goal (Progress, Saved by
+  month), Committee (Rounds, Payments), Bills and Subscriptions (This month,
+  Cost per year) and Group Expenses (Balances, Spending). Each is a title,
+  the period where one makes sense, a row of totals and a table or chart (a
+  list on a phone), with Save as PDF and Print, and the same figures as the
+  account's own screen.
 * **Sharing** (signed in): invite someone by their Gmail address or show a
   QR code, as Can edit or View only. They accept in the app and see every
   entry from then on. The Sharing page shows who accepted and how many
@@ -303,7 +311,9 @@ to `http://<this computer's IP>:8080` (find it with `ipconfig`). Windows may
 ask to allow it through the firewall.
 
 **Addresses.** Every page has a real address (`/insights`, `/reports`,
-`/settings`, ...). The ledger lives at `/account/<uuid>`, with the Cash In
+`/settings`, ...). A report of another account type is at `/report/<name>`
+(`/report/debt-balances`, ...); opened while an account of another type is
+open, it says which type it is for and offers to switch. The ledger lives at `/account/<uuid>`, with the Cash In
 and Cash Out popups at `/account/<uuid>/cash-in` and `/account/<uuid>/cash-out`.
 How the account is being viewed rides in the query, for example
 `/account/<uuid>?period=monthly&date=2026-10-01&q=milk`, so a refresh, Back

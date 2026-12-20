@@ -130,34 +130,49 @@ class _Payments extends StatelessWidget {
           ReportTotal('Rounds paid out', '${book.roundsDone} of ${book.roundCount}'),
         ],
         tables: [
-          ReportTable(
-            columns: [
-              const ReportColumn('Member'),
-              for (final r in book.rounds) ReportColumn('R${r.number}'),
-              const ReportColumn('Paid', number: true),
-              const ReportColumn('Behind', number: true),
-            ],
-            rows: [
-              for (final m in book.members)
-                [
-                  ReportCell(m.shares.length == 1 ? m.person.name : '${m.person.name} (${m.shares.length} shares)'),
-                  for (final r in book.rounds) state(m, r),
-                  ReportCell(Fmt.money(book.totalPaid(m))),
-                  book.lateBy(m) >= 0.005
-                      ? ReportCell(Fmt.money(book.lateBy(m)), ReportTone.bad)
-                      : const ReportCell('Up to date', ReportTone.good),
-                ],
-            ],
-            total: [
-              const ReportCell('Total'),
-              for (final _ in book.rounds) ReportCell.blank,
-              ReportCell(Fmt.money(book.collected)),
-              ReportCell(Fmt.money(book.behind), book.behind >= 0.005 ? ReportTone.bad : ReportTone.plain),
-            ],
-            empty: 'No members yet.',
-          ),
+          // Twelve rounds to a table, so a long committee fits a computer and a page.
+          for (var from = 0; from < book.rounds.length || from == 0; from += 12)
+            _table(book, book.rounds.skip(from).take(12).toList(), last: from + 12 >= book.rounds.length, state: state),
         ],
       ),
     );
   }
 }
+
+ReportTable _table(
+  CommitteeBook book,
+  List<CommitteeRound> rounds, {
+  required bool last,
+  required ReportCell Function(CommitteeMember, CommitteeRound) state,
+}) => ReportTable(
+  title: rounds.length == book.rounds.length || rounds.isEmpty
+      ? ''
+      : 'Rounds ${rounds.first.number} to ${rounds.last.number}',
+  columns: [
+    const ReportColumn('Member'),
+    for (final r in rounds) ReportColumn('R${r.number}'),
+    if (last) ...const [ReportColumn('Paid', number: true), ReportColumn('Behind', number: true)],
+  ],
+  rows: [
+    for (final m in book.members)
+      [
+        ReportCell(m.shares.length == 1 ? m.person.name : '${m.person.name} (${m.shares.length} shares)'),
+        for (final r in rounds) state(m, r),
+        if (last) ...[
+          ReportCell(Fmt.money(book.totalPaid(m))),
+          book.lateBy(m) >= 0.005
+              ? ReportCell(Fmt.money(book.lateBy(m)), ReportTone.bad)
+              : const ReportCell('Up to date', ReportTone.good),
+        ],
+      ],
+  ],
+  total: last
+      ? [
+          const ReportCell('Total'),
+          for (final _ in rounds) ReportCell.blank,
+          ReportCell(Fmt.money(book.collected)),
+          ReportCell(Fmt.money(book.behind), book.behind >= 0.005 ? ReportTone.bad : ReportTone.plain),
+        ]
+      : null,
+  empty: 'No members yet.',
+);

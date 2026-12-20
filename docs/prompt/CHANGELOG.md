@@ -3,6 +3,59 @@
 One short section per finished phase: what later phases can rely on, and what was left open. It
 records only what still stands; the full story is in `git log`. Phase status is in `Prompt.md`.
 
+## Phase 17: Reports for the personal types (2026-12-20)
+
+No table, no database version, no migration, no package: a report only reads.
+
+- **One report shape** (`lib/ui/reports/type_report.dart`): `ReportView` takes a `ReportDoc`
+  (title, account, period, `ReportTotal`s, `ReportTable`s; `lib/services/report_table.dart`)
+  and shows the totals as tiles, then the tables, or a chart in their place (`chart`, with
+  `below` under it). Each table is a grid on a computer (the first column takes what is left,
+  the others their text's width, scrolling sideways when too wide) and a list on a phone, where
+  the first cell is the line's title and the last its figure. `ReportTone` colours a figure
+  (good, bad, warn, muted). `ReportPeriodBar` chooses and steps a `Period`. Save as PDF and
+  Print are in the top bar. Phase 18 builds its reports from these.
+- **One PDF builder**: `PdfReport.doc` (`lib/services/pdf_report.dart`) through
+  `Pdf.doc(doc, profile)`: the header with your name, totals four to a row, then the tables;
+  on its side when a table has more than eight columns.
+- **Addresses**: `/report/<name>` (`Routes.report`). `typeReports` in `menu_items.dart` holds
+  each report's label, icon and address, written out. The route loads `typeReportPart`
+  (`type_report_page.dart`), which finds the type from `typeReports`, shows "No such report"
+  for an unknown name, and for an account of another type says which type the report is for
+  and lists those accounts to switch to. Otherwise it shows `typeReport(type, name)`
+  (`parts.dart`) from the type's own part: each type's home file exports its
+  `<type>_reports.dart`, so the pages come in that type's download. A Phase 18 type adds its
+  line to `typeReports` and to `typeReport`, and a `<type>Report(name)` beside its home.
+- **The reports**: Debt Tracker Balances and Due dates (`debt_reports.dart`), Savings Goal
+  Progress and Saved by month (`savings_reports.dart`, `NetBarChart` in `charts.dart`, by
+  person in a shared account), Committee Rounds and Payments (`committee_reports.dart`,
+  twelve rounds to a table), Bills and Subscriptions This month and Cost per year
+  (`bills_reports.dart`), Group Expenses Balances (with who pays whom) and Spending (by
+  person and by title, all time, a month or a year; `group_reports.dart`). Each reads its
+  type's controller as its home does, so the totals are the home's own.
+- **Added to the books** (tested in `test/reports_test.dart`): `PersonDebt.given`, `taken`,
+  `settled`; `DebtBook.dueLots` with `DueWhen` (overdue, this week = today and six days on,
+  later); `SavingsBook.byMonth` (`SavedMonth`, with `byWho`); `BillsBook.monthLines`
+  (`BillLine`: the same days and amounts as Overdue, Due this month and Paid this month);
+  `GroupBook.spending` (`GroupSpending`, a period or all time); `CommitteeBook.behind`.
+- **Transfer** (asked for during the phase): it left the Manage menu. Transfer money is in a
+  cash book's More menu, in a cash book's Options in Accounts (`/transfer?from=<id>`,
+  `Routes.transferFrom`) and on a shop's Sales tab; other types have none. `/transfer` still
+  opens it.
+- `main.dart.js`: 4,412,401 bytes before (1,288,172 with `gzip -c`), 4,418,610 after
+  (1,290,765): 6,209 bytes more. No report page is in it: what grew is the ten menu entries,
+  which the menu shows before any type is loaded, the `/report/<name>` route, the loader of
+  `typeReportPart`, and the Transfer move in screens that were already there.
+- Checked: `flutter test` (157 pass); pictures (`reports_*` and `transfer_*` in
+  `test/screenshots_test.dart`, every report at phone and computer width in light and dark,
+  a report of another type with and without such an account, an unknown address, and each
+  report's PDF drawn from the same `ReportDoc`); a release web build in headless Chromium: a
+  Debt Tracker made there, `/report/debt-due-dates` opened and refreshed.
+- Open: not tried on a phone; the print dialog and the on-screen PDF preview were not opened
+  in a browser (the preview still needs unpkg.com the first time, as since Phase 15). The
+  `frontend-design` skill is not available in a cloud session; the look follows the
+  existing report pages.
+
 ## Phase 16: The menu (2026-12-20)
 
 No table, no migration, no package. Decision 13: closed, the sidebar is a rail of icons.

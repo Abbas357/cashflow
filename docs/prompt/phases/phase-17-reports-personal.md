@@ -40,11 +40,14 @@ local database version, no migration: a report only reads.
 
 ### Acceptance criteria
 
-- [ ] Each of the five types shows its reports under Reports, and only its own.
-- [ ] Every total on a report equals the same total on the account's own screen. Tests cover
+- [x] Each of the five types shows its reports under Reports, and only its own.
+- [x] Every total on a report equals the same total on the account's own screen. Tests cover
       any figure added to a book.
-- [ ] Every report saves as a PDF and prints, and fits a phone and a computer, light and dark.
-- [ ] A refresh on a report's address reopens it.
-- [ ] No table, database version or migration was added, and an account made before this phase
+- [x] Every report saves as a PDF and prints, and fits a phone and a computer, light and dark.
+      (The PDFs were made and looked at; the print dialog was not opened in a browser.)
+- [x] A refresh on a report's address reopens it. (Tried in a release web build in headless Chromium.)
+- [x] No table, database version or migration was added, and an account made before this phase
       opens and syncs as before.
-- [ ] `main.dart.js` has not grown: the reports load with their type.
+- [ ] `main.dart.js` has not grown: the reports load with their type. Open: every report page
+      loads with its type, but the menu entries, the address and Transfer's move add 6,209
+      bytes (see `CHANGELOG.md`).

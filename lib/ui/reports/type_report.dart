@@ -184,9 +184,9 @@ class _Grid extends StatelessWidget {
             ?.copyWith(color: toneColor(context, v.tone)),
       ),
     );
-    return Table(
+    final grid = Table(
       // Flex beside intrinsic widths can squeeze a column below its text; only the first column takes what is left.
-      columnWidths: const {0: FlexColumnWidth()},
+      columnWidths: const {0: MaxColumnWidth(IntrinsicColumnWidth(), FlexColumnWidth())},
       defaultColumnWidth: const IntrinsicColumnWidth(),
       defaultVerticalAlignment: TableCellVerticalAlignment.middle,
       children: [
@@ -210,6 +210,12 @@ class _Grid extends StatelessWidget {
             ],
           ),
       ],
+    );
+    return LayoutBuilder(
+      builder: (context, box) => SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: ConstrainedBox(constraints: BoxConstraints(minWidth: box.maxWidth), child: grid),
+      ),
     );
   }
 }
