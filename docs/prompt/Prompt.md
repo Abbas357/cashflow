@@ -1,7 +1,8 @@
 # Cash Flow: Master Build Prompt
 
-Status: decisions made on 2026-12-19 (`decisions.md`). Nothing is built until the start line
-below is pasted.
+Status: phases 1 to 13 are Done. Phases 14 to 18 were written on 2026-12-20 and wait for the
+user's approval, with decisions 9 to 14 in `decisions.md`. Nothing is built until the start
+line below is pasted.
 
 The one main file. You use it to start a phase; the agent uses it to find the current phase and
 to record progress. It never holds a phase's content: each phase is its own file, and the agent
@@ -68,13 +69,27 @@ the last finished part) or Done (with the date).
 | 10 Rent and Tenants | `phase-10-rent-tenants.md` | Done (2026-12-19) | Not yet tried in a browser or on a phone (printing, the PDF share sheet, contact picker, WhatsApp); migration 0016 not yet run in Supabase |
 | 11 Fee Collection | `phase-11-fee-collection.md` | Done (2026-12-19) | Not yet tried in a browser or on a phone (printing, the PDF share sheet, contact picker, sending reminders one after another on WhatsApp); migration 0017 not yet run in Supabase |
 | 12 Staff and Salary | `phase-12-staff-salary.md` | Done (2026-12-19) | Tried in a release web build in a headless browser, not on a phone (printing, the PDF share sheet, contact picker, WhatsApp); migration 0018 not yet run in Supabase |
-| 13 Project | `phase-13-project.md` | Done (2026-12-19) | Tried in a release web build in a headless browser, not on a phone (printing, the PDF share sheet, contact picker, WhatsApp, bill photos); migration 0019 not yet run in Supabase. This was the last phase: the roadmap is complete |
+| 13 Project | `phase-13-project.md` | Done (2026-12-19) | Tried in a release web build in a headless browser, not on a phone (printing, the PDF share sheet, contact picker, WhatsApp, bill photos); migration 0019 not yet run in Supabase. This was the last phase of the first round |
+| 14 Clean-up | `phase-14-clean-up.md` | Waiting for approval | Decisions 9 and 10 |
+| 15 Fast start | `phase-15-fast-start.md` | Waiting for approval | Decisions 11 and 12 |
+| 16 The menu | `phase-16-menu.md` | Waiting for approval | Decision 13 |
+| 17 Reports: personal types | `phase-17-reports-personal.md` | Waiting for approval | Decision 14 |
+| 18 Reports: business types | `phase-18-reports-business.md` | Waiting for approval | Decision 14 |
 
 Stages: quick wins (1 and 2), the base for types (3), the two types first asked for (4 and 5),
-personal types (6 to 9), business types (10 to 13).
+personal types (6 to 9), business types (10 to 13), then the second round asked for on
+2026-12-20: a leaner source (14), a faster start (15), the new menu (16) and reports for every
+type (17 and 18).
+
+A phase marked Waiting for approval is not built, even when the start line is pasted. When the
+user approves, its status becomes Next (the first one) or Not started.
 
 The order of phases 6 to 13 can be changed at any time by moving rows in this table; each of
 those phases needs only phases 3 and 4 before it.
+
+Phases 14 to 18 are built in their order: 14 removes the screen tests that 15 and 16 would
+otherwise have to rewrite, 16 relies on the split download of 15, and 17 and 18 on the menu of
+16.
 
 ## The account types
 
