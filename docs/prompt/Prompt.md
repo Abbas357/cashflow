@@ -1,6 +1,6 @@
 # Cash Flow: Master Build Prompt
 
-Status: phases 1 to 13 are Done. Phases 14 to 18 and decisions 9 to 14 (`decisions.md`) were
+Status: phases 1 to 15 are Done. Phases 14 to 18 and decisions 9 to 14 (`decisions.md`) were
 approved by the user on 2026-12-20. A phase is built when the start line below is pasted.
 
 The one main file. You use it to start a phase; the agent uses it to find the current phase and
@@ -70,8 +70,8 @@ the last finished part) or Done (with the date).
 | 12 Staff and Salary | `phase-12-staff-salary.md` | Done (2026-12-19) | Tried in a release web build in a headless browser, not on a phone (printing, the PDF share sheet, contact picker, WhatsApp); migration 0018 not yet run in Supabase |
 | 13 Project | `phase-13-project.md` | Done (2026-12-19) | Tried in a release web build in a headless browser, not on a phone (printing, the PDF share sheet, contact picker, WhatsApp, bill photos); migration 0019 not yet run in Supabase. This was the last phase of the first round |
 | 14 Clean-up | `phase-14-clean-up.md` | Done (2026-12-20) | Nothing to try: the web build is the same to the byte. `LedgerController.addEntry` does not refuse a viewer on the device; one screen test still guards the address |
-| 15 Fast start | `phase-15-fast-start.md` | Next | Decisions 11 and 12 |
-| 16 The menu | `phase-16-menu.md` | Not started | Decision 13 |
+| 15 Fast start | `phase-15-fast-start.md` | Done (2026-12-20) | Tried in release web builds in a headless browser, not on a phone: the APK was not built, so its size and the start on a real phone are yours to check. The on-screen PDF preview still needs unpkg.com the first time. WebAssembly left out (decision 11) |
+| 16 The menu | `phase-16-menu.md` | Next | Decision 13 |
 | 17 Reports: personal types | `phase-17-reports-personal.md` | Not started | Decision 14 |
 | 18 Reports: business types | `phase-18-reports-business.md` | Not started | Decision 14 |
 

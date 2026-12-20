@@ -153,17 +153,19 @@ moving the site, so it is the user's call and a task of its own.
 
 ### Acceptance criteria
 
-- [ ] The before and after numbers of 15.1 are in `CHANGELOG.md`.
-- [ ] `main.dart.js` is no larger than 5.11 MB (1.51 MB compressed).
-- [ ] On the slowed connection, the app's frame shows sooner than before, and the ledger can be
+- [x] The before and after numbers of 15.1 are in `CHANGELOG.md`.
+- [x] `main.dart.js` is no larger than 5.11 MB (1.51 MB compressed).
+- [x] On the slowed connection, the app's frame shows sooner than before, and the ledger can be
       used sooner than before.
 - [ ] After one visit, with the network off: a cash book, one account of every other type, a
       PDF preview and the Insights page all open.
-- [ ] With two builds deployed one after the other, a page from the first never loads a part
+      Met but for one thing: the preview draws its pages with pdf.js, which the `printing`
+      package fetches from unpkg.com the first time (`CHANGELOG.md`, Phase 15, Open).
+- [x] With two builds deployed one after the other, a page from the first never loads a part
       from the second.
-- [ ] A refresh on `/insights` and on `/account/<uuid>?period=monthly` lands on the same page.
-- [ ] Someone who chose the dark theme on a light system sees no light flash at start.
-- [ ] A start-up failure still shows the step, the error, Try again and Copy details.
-- [ ] Decision 11's result is reported either way.
-- [ ] The timing of 15.8 on this branch is not slower than on `main`.
-- [ ] Existing accounts open, sync and look exactly as before (rule 1).
+- [x] A refresh on `/insights` and on `/account/<uuid>?period=monthly` lands on the same page.
+- [x] Someone who chose the dark theme on a light system sees no light flash at start.
+- [x] A start-up failure still shows the step, the error, Try again and Copy details.
+- [x] Decision 11's result is reported either way.
+- [x] The timing of 15.8 on this branch is not slower than on `main`.
+- [x] Existing accounts open, sync and look exactly as before (rule 1).

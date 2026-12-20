@@ -402,7 +402,9 @@ session can no longer be refreshed.
 GitHub Pages lets browsers keep files for 10 minutes. After each build,
 `tool/web_cache_bust.dart` gives the scripts versioned addresses
 (`main.dart.js?v=<commit>`, `canvaskit-<engine>/`), so a plain refresh
-loads the new version.
+loads the new version. The parts of the app that are fetched when first
+used go into `parts-<commit>/`: a page of another build gets "not found"
+for them, never another build's file.
 
 A service worker (`web/sw.js`, stamped with the build by the same tool)
 keeps the app's files on the device, so a visit opens from disk and works
@@ -412,9 +414,11 @@ kept:
 1. The browser sees that `sw.js` changed, and the new worker fetches the
    new `index.html` in the background. If the server still answers with
    the last build, it gives up and tries again on the next visit.
-2. It takes over and removes the last build's files. The engine's files
-   are kept from build to build, until a Flutter upgrade renames their
-   folder.
+2. It takes over. The last build's files stay until the build after this
+   one, because the page that is open still runs the last build and may
+   ask for a part of it that it has not used yet; anything older is
+   removed. The engine's files are kept from build to build, until a
+   Flutter upgrade renames their folder.
 3. The running app checks `build_id.txt` 20 seconds after starting, every
    few minutes, and when the tab comes back to the front, and offers
    **Reload** when a newer build is live. Reload waits for the new worker

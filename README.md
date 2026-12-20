@@ -19,15 +19,16 @@ Run these from this folder, in any terminal.
 |---|---|
 | `dart tool/dev.dart` | Runs the debug build on whichever phone is connected (USB or wireless debugging). Hot reload: `r` reload, `R` restart, `q` quit. |
 | `dart tool/dev.dart R5CT51XZF3H` | The same, on a phone you name (the id from `adb devices`). |
-| `dart tool/build.dart` | Builds the signed production APK and saves it as `build/app/outputs/flutter-apk/CashFlow-v<version>.apk`, next to `app-release.apk`. |
+| `dart tool/build.dart` | Builds the signed production APKs, one per processor type, and saves them as `build/app/outputs/flutter-apk/CashFlow-v<version>-<type>.apk`. `arm64-v8a` is the one nearly every phone takes. A phone that has one of these takes only these from then on (their build number is 1000 or more higher), never a single APK for all processors again. |
 | `dart tool/build.dart dev` | Builds the dev APK as `build/app/outputs/flutter-apk/CashFlow-Dev-v<version>.apk`, to copy to a phone without a cable. |
-| `adb install -r build/app/outputs/flutter-apk/CashFlow-v<version>.apk` | Installs the production APK you already built on the connected phone, no rebuild. `-r` updates it in place and keeps its data. |
+| `adb install -r build/app/outputs/flutter-apk/CashFlow-v<version>-arm64-v8a.apk` | Installs the production APK you already built on the connected phone, no rebuild. `-r` updates it in place and keeps its data. |
 | `adb install -r build/app/outputs/flutter-apk/CashFlow-Dev-v<version>.apk` | The same for the dev APK (**Cash Flow Dev**). |
 | `flutter run -d chrome` | Runs the web app live in Chrome, with hot reload. |
 | `flutter run -d web-server --web-port 8080` | The same, for any browser: open http://localhost:8080. |
 | `flutter build web --release --no-web-resources-cdn` then `python tool/serve_web.py` | Builds the release web app and serves it on http://127.0.0.1:8080. See [Open the web app](#open-the-web-app). |
 | `python tool/serve_web.py` | Opens the web app you already built (in `build/web`) on http://127.0.0.1:8080, no rebuild. |
 | `flutter test` | Runs the tests. |
+| `node tool/measure_start.mjs` | Measures how fast the web app in `build/web` starts, on a fast and on a slowed connection. See [Fast loading](#web). Needs Node and Playwright. |
 
 - The dev build installs as **Cash Flow Dev** (`com.finance.cash_flow.dev`)
   and the production build as **Cash Flow** (`com.finance.cash_flow`). Both
@@ -242,7 +243,8 @@ lib/
 assets/brand/  the logo (logo.svg), the app icon and its generated variants
 supabase/      cloud schema with RLS, sync stamps, contact matching
 docs/          SUPABASE_SYNC.md: how sync works and how to turn it on
-tool/          build.dart, dev.dart, make_icons.dart, inline_logo.dart, serve_web.py
+tool/          build.dart, dev.dart, make_icons.dart, inline_logo.dart, serve_web.py,
+               web_cache_bust.dart, measure_start.mjs
 test/          money, data, sync and privacy tests, screenshot harness
 ```
 
@@ -310,22 +312,50 @@ to `index.html`:
 * Nginx: `try_files $uri $uri/ /index.html;`
 * Netlify: a `_redirects` file with `/* /index.html 200`
 
-**Loading screen.** While the app starts, `web/index.html` shows the logo
-with a progress bar. The logo is written into the page as SVG, so it shows
-with the page's first bytes and no image is downloaded. `web/flutter_bootstrap.js` moves the bar at each
-startup stage (code downloaded, engine started, app running) and it fades
-out on the first frame.
+**Loading screen.** While the app starts, `web/index.html` shows the app's
+own frame, in the theme the person chose: the menu where it will be (or the
+top bar on a phone), with the logo and a progress bar where the page will
+be. The logo is written into the page as SVG, so it shows with the page's
+first bytes and no image is downloaded. `web/flutter_bootstrap.js` moves the
+bar at each startup stage (code downloaded, engine started, app running).
+The app's first frame (`lib/boot.dart`) is the same frame in the same
+place, so nothing jumps; the ledger replaces the bar once the database is
+open. The sizes in the page are those of `SidebarSize` and `AppSidebar`
+(`lib/ui/navigation/app_shell.dart`): change them together.
 
-**Fast loading.** The published app (not a local build) does two things,
-both set up by `tool/web_cache_bust.dart` after the build:
+**Fast loading.** The first download holds only what a cash book needs.
+Every other account type, PDFs, charts and report pages, the scanner, QR
+codes, Help, How to use and the privacy policy are parts fetched when first
+used (`lib/ui/parts.dart` lists them; `PartView` and `loadPart` in
+`lib/ui/widgets/part.dart` show a loader, and Try again if a part cannot
+arrive). Phones and desktops have every part inside the app. Anything from
+`pdf` or `printing` goes through `Pdf` in `lib/ui/reports/pdf_door.dart`
+and is imported nowhere else.
+
+The published app (not a local build) also does this, set up by
+`tool/web_cache_bust.dart` after the build:
 
 * On a first visit the page names its big files up front (the app's code,
-  the engine, the fonts, the database), so the browser downloads them all
-  at once instead of one after another.
-* A service worker (`web/sw.js`) keeps those files on the device. Later
-  visits open from disk without waiting on the network, and the app opens
-  offline. After a new deploy the kept build opens first, the new one is
-  fetched in the background, and the app offers **Reload**.
+  the engine, the fonts), so the browser downloads them all at once instead
+  of one after another. The database's files follow once those are in.
+* The parts go into a folder named after the build (`parts-<build>/`), and
+  the app asks for them there, so a page never gets another build's part.
+* A service worker (`web/sw.js`) keeps the files on the device. Once the
+  ledger is up it also fetches every part and every file that is only
+  needed later, so from the second visit any account type opens with no
+  connection. Later visits open from disk without waiting on the network.
+  After a new deploy the kept build opens first, the new one is fetched in
+  the background, and the app offers **Reload**.
+
+One thing still needs the internet the first time: the on-screen PDF
+preview. The `printing` package draws its pages with pdf.js, which it
+fetches from unpkg.com; the browser keeps it after that.
+
+`node tool/measure_start.mjs` opens `build/web` in headless Chromium and
+prints, for a first and a repeat visit on a fast and on a slowed
+connection, the bytes downloaded and the time to the loading screen, the
+app's frame and a ledger that can be used. Run it before and after a change
+that could slow the start.
 
 **Storage.** The web build keeps its data in SQLite compiled to WebAssembly
 (`web/sqlite3.wasm`, `web/sqflite_sw.js`). If the `sqflite_common_ffi_web`

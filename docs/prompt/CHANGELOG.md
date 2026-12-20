@@ -3,6 +3,103 @@
 One short section per finished phase: what later phases can rely on, and what was left open. It
 records only what still stands; the full story is in `git log`. Phase status is in `Prompt.md`.
 
+## Phase 15: Fast start (2026-12-20)
+
+No table, no migration. `flutter_svg` left `pubspec.yaml`; `vector_graphics` is a direct
+package and `vector_graphics_compiler` a build-time one (decision 12).
+
+**Measured** with `node tool/measure_start.mjs` (headless Chromium, release builds made as the
+deploy makes them, five runs, the middle one). Slowed is 1.6 Mbps down, 750 kbps up, 150 ms
+delay, processor slowed four times, at phone width. Before is the branch as Phase 14 left it.
+
+| | Before | After |
+| --- | --- | --- |
+| `main.dart.js` | 6.72 MB, 1.96 MB compressed | 4.40 MB, 1.28 MB compressed |
+| Downloaded to open, first visit | 5.26 MB | 4.58 MB (5.41 MB once the rest is fetched in the background) |
+| Fast, first visit: frame, ledger | 1.29 s, 1.29 s | 0.41 s, 1.03 s |
+| Fast, repeat visit: frame, ledger | 1.16 s, 1.16 s | 0.37 s, 0.78 s |
+| Slowed, first visit: frame, ledger | 28.29 s, 28.29 s | 20.30 s, 22.85 s |
+| Slowed, repeat visit: frame, ledger | 2.99 s, 2.99 s | 1.30 s, 2.17 s |
+
+The page's own loading screen shows as early as before (0.03 s fast, 0.26 s slowed). The
+released app's `main.dart.js` is 5.11 MB, 1.51 MB compressed.
+
+- **Parts** (`lib/ui/parts.dart`): every `import ... deferred as` of the screens is in this
+  one file, with a `Part` and a builder for each: the ten account types (`typeParts`,
+  `typeHome`), report pages, charts, Help, How to use, the privacy policy, the invitation QR
+  code, the invitation scanner and the shop's camera scanner. `Part`, `PartView` (a loader in
+  the centre, Try again if it cannot arrive, an optional `frame` around them) and `loadPart`
+  (for a button) are in `lib/ui/widgets/part.dart`. A new screen that should not be in the
+  first download gets its line in `parts.dart` and in `warmParts`, which makes every part ready
+  at start on phones and desktops, where they are inside the app. 154 part files, 2.28 MB.
+- **PDF doorway** (`lib/ui/reports/pdf_door.dart`): `Pdf.print` and `Pdf.preview` take a
+  `PdfMaker` from `Pdf.report`, `Pdf.receipt`, `Pdf.shopReceipt`, `Pdf.shopLabels`,
+  `Pdf.projectSummary` or `Pdf.projectStatement`. Nothing else imports `pdf` or `printing`
+  (`pdf_room.dart` is the library behind the door). A new PDF gets a maker there.
+  `MoneyReceipt` and `receiptNumber` moved to `lib/services/receipt.dart`, `ReportProfile`,
+  `ReportSection` and `reportCsv` to `lib/services/report.dart`, `receiptText` to
+  `lib/state/shop.dart`; `ReportActions.previewPdf` is now `Pdf.preview`.
+- **Reminders**: `Reminders` takes `dueSources` (`lib/services/due_sources.dart`), a map from
+  account type to its source, and reads only the types that have an account. A phase with a
+  new due source adds its line there. The delay that restarts on each change was already
+  there (2 seconds). `GoalNotices` starts when there is a Savings Goal account.
+- **Start-up** (`lib/boot.dart`): the database opens beside dates and sign-in; the country
+  gets 0.8 seconds on the first run and still lands when it comes later; the 250 ms pause is
+  gone. After the first screen: the italic font (web), Firebase, then sync, notifications,
+  reminders, ads. The first frame waits for the settings and the logo, then draws `_Frame`:
+  the real `AppSidebar` (or the top bar under 1080 px) in the chosen theme, not pressable,
+  with the loading bar or the failure notice where the page will be. `AppSidebar` and
+  `AppMenu` take `footer: false` for it, `MenuList` takes whoever signed in last time as
+  signed in until sync exists, and `SidebarSize` holds the sidebar's sizes.
+  `web/index.html` draws the same frame from `localStorage` (theme, sidebar width, rail).
+  Phase 16 changes the menu: keep `_Frame` and the page's CSS in step with it.
+- **SVG**: `pubspec.yaml` compiles `assets/brand/logo.svg` and `assets/icons/types/` when
+  the app is built, with the optimisers off, so they are drawn pixel for pixel as before.
+  Each type icon file now holds its type's colour (no `currentColor`): change it together
+  with `AccountType.color`. `BrandMark.preload` decodes the logo before the first frame.
+- **Fonts**: on the web italic is taken off the list of fonts fetched before the first frame
+  (`lateFont` in `tool/web_cache_bust.dart`) and read after the first screen. Phones are
+  unchanged. The three other weights are all drawn on the first screen, so they stay.
+- **Deploy** (`tool/web_cache_bust.dart`, `web/sw.js`): parts move to `parts-<build>/` and
+  are asked for through `dartDeferredLibraryLoader`. Once the ledger is up the page sends
+  the service worker every part and every asset; it keeps them, six at a time. A new
+  worker keeps the build it replaces until the build after, for the page still running it.
+  The database's files are fetched once the app's code and the engine are in. Tried with
+  two builds on a local server: a page of the first asked only for `parts-<first>/`, got them
+  from the device with the worker, and "not found" with Try again without it.
+- **Lists and rebuilds**: `LazyList` and `CardRow` (`lib/ui/widgets/lazy_rows.dart`) build
+  rows as they scroll, with widgets above and below, and draw rows that look like one Card.
+  16 lists use them (entries by notes, activity, notifications, debt, goal, bill and project
+  history, fee members, rent units, employees, Pay everyone, group expenses, shop sales,
+  credit lines, the customer picker, labels). 17 of the 23
+  `context.watch<LedgerController>()` are now `context.select`; six stay (the filtered
+  entries, their totals, a history that reloads on every change).
+- **APK**: `dart tool/build.dart` builds one APK per processor type.
+- **WebAssembly (decision 11): left out.** It builds, and the database and PDFs work in it,
+  but it does not split into parts: the app is one file of 2.11 MB compressed against
+  1.28 MB, so a first visit downloads 4.91 MB against 4.58 MB and its ledger comes at 23.97 s
+  against 22.85 s on the slowed connection. Repeat visits are faster (slowed: 0.86 s and
+  1.50 s against 1.30 s and 2.17 s). Google sign-in and the scanner could not be tried here.
+- `LedgerController.load` with 10,000 entries: 83.5 ms here, 84.1 ms on `main` (the middle
+  of 31 runs each, a timing that is not kept as a test).
+- Checked in headless Chromium on release builds: after one visit and with the network off,
+  a cash book, an account of each of the ten other types, Insights and a PDF preview open; a
+  refresh on `/insights` and on `/account/<uuid>?period=monthly` stays there; with dark
+  chosen on a light system no frame is light; a database that cannot open shows the step,
+  the error, Try again and Copy details inside the frame. `flutter test`: 151 pass, and the
+  523 pictures render (the picture run calls `warmParts` first: inside a scene a part would
+  wait for ever on an earlier scene's fake clock).
+- Open: the on-screen PDF preview on the web draws pages with pdf.js, which `printing`
+  fetches from unpkg.com the first time, as in the released app. Offline it opens only after
+  it was opened once online (here it was tried with the same two files served in unpkg's
+  place). Hosting them with the app would fix that: 0.5 MB compressed, fetched in the
+  background, and it needs the user's yes as a new file to ship. Not built or measured here:
+  the APK (no Android SDK), so its size and the start on a real phone are for the user.
+  A phone that installs a per-processor APK takes only those afterwards. A type opens with
+  30 to 55 small part files; the compiler offers no way to merge them from `flutter build`.
+  In 32 pictures one or two pixels on a card's side border differ by at most 6 in 255 from
+  before (rows drawn one by one). Not tried against the live Supabase project.
+
 ## Phase 14: Clean-up (2026-12-20)
 
 No code changed and nothing a person can see changed: a release web build gives the same
