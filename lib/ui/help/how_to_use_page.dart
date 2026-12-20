@@ -200,7 +200,7 @@ class HowToUsePage extends StatelessWidget {
         maxWidth: 760,
         children: [
           Text(
-            'Cash Flow is a simple cash book. Everything is saved on this device and works without internet.',
+            'Cash Flow is an all in one finance and expense management solution. Everything is saved on this device and works without internet.',
             style: t.bodyMedium,
           ),
           const SizedBox(height: 16),

@@ -1,5 +1,7 @@
 # Cash Flow
 
+All in one finance and expense management solution.
+
 An offline-first cash book for Android, iOS, Windows, macOS, Linux and the web.
 Record money in and money out across separate accounts, see where it goes,
 print reports, and sign in with Google to keep the same books on every phone

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/config/brand.dart';
 import '../../core/routing/app_router.dart';
 import '../navigation/app_menu.dart';
 import '../widgets/common.dart';
@@ -51,6 +52,9 @@ class HelpPage extends StatelessWidget {
                 const BrandMark(size: 72),
                 const SizedBox(height: 12),
                 Text('Cash Flow', style: t.headlineSmall),
+                const SizedBox(height: 2),
+                Text(appTagline, style: t.bodyMedium, textAlign: TextAlign.center),
+                const SizedBox(height: 4),
                 Text('Version 1.0.2', style: t.bodySmall),
               ],
             ),

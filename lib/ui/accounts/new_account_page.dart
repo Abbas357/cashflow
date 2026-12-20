@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/config/brand.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/responsive.dart';
 import '../../data/models/models.dart';
@@ -109,7 +110,14 @@ class _NewAccountPageState extends State<NewAccountPage> {
                 children: [
                   Padding(
                     padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
-                    child: Text('Select which type of account you want to open.', style: t.bodyMedium),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(appTagline, style: t.titleMedium),
+                        const SizedBox(height: 4),
+                        Text('Select which type of account you want to open.', style: t.bodyMedium),
+                      ],
+                    ),
                   ),
                   for (final section in AccountSection.values) ...[
                     Padding(

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/config/brand.dart';
 import '../../core/config/cloud_config.dart';
 import '../../services/cloud_sync.dart';
 import '../../state/settings_controller.dart';
@@ -113,6 +114,8 @@ class _WelcomeDialogState extends State<_WelcomeDialog> {
                       const Center(child: BrandMark(size: 44)),
                       const SizedBox(height: 10),
                       Text('Welcome to Cash Flow', style: t.titleLarge, textAlign: TextAlign.center),
+                      const SizedBox(height: 4),
+                      Text(appTagline, style: t.bodyMedium, textAlign: TextAlign.center),
                       const SizedBox(height: 18),
                       TextField(
                         controller: _name,
