@@ -144,19 +144,7 @@ class _LedgerState extends State<_Ledger> {
           : null,
       titleSpacing: widget.showMenuButton ? 0 : 20,
       title: _searching
-          ? TextField(
-              controller: _search,
-              autofocus: true,
-              decoration: const InputDecoration(
-                hintText: 'Search notes or amounts',
-                border: InputBorder.none,
-                enabledBorder: InputBorder.none,
-                focusedBorder: InputBorder.none,
-                filled: false,
-                contentPadding: EdgeInsets.zero,
-              ),
-              onChanged: ledger.setSearch,
-            )
+          ? _SearchBox(controller: _search, onChanged: ledger.setSearch)
           : const AccountTitle(),
       actions: [
         _BarActions(
@@ -177,12 +165,6 @@ class _LedgerState extends State<_Ledger> {
                 ),
                 onPressed: () => settings.toggleDark(context),
               ),
-              if (!context.isPhone)
-                IconButton(
-                  tooltip: 'Account report',
-                  icon: const Icon(Icons.picture_as_pdf_outlined),
-                  onPressed: () => ReportActions.accountReport(context),
-                ),
               IconButton(
                 tooltip: 'Search',
                 icon: const Icon(Icons.search_rounded),
@@ -234,6 +216,80 @@ class _LedgerState extends State<_Ledger> {
   }
 }
 
+/// The search box in the top bar: a pill that lights up green while typing.
+class _SearchBox extends StatefulWidget {
+  final TextEditingController controller;
+  final ValueChanged<String> onChanged;
+
+  const _SearchBox({required this.controller, required this.onChanged});
+
+  @override
+  State<_SearchBox> createState() => _SearchBoxState();
+}
+
+class _SearchBoxState extends State<_SearchBox> {
+  final _focus = FocusNode();
+
+  @override
+  void initState() {
+    super.initState();
+    _focus.addListener(() => setState(() {}));
+  }
+
+  @override
+  void dispose() {
+    _focus.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final on = _focus.hasFocus;
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 160),
+      height: 42,
+      margin: const EdgeInsets.symmetric(horizontal: 4),
+      padding: const EdgeInsets.only(left: 14, right: 16),
+      decoration: BoxDecoration(
+        color: scheme.surface,
+        borderRadius: BorderRadius.circular(21),
+        border: Border.all(color: on ? scheme.primary : scheme.outlineVariant, width: 1.5),
+        boxShadow: [
+          BoxShadow(color: scheme.primary.withValues(alpha: on ? 0.18 : 0), spreadRadius: 3),
+        ],
+      ),
+      child: Row(
+        children: [
+          Icon(Icons.search_rounded, size: 20, color: on ? scheme.primary : scheme.onSurfaceVariant),
+          const SizedBox(width: 10),
+          Expanded(
+            child: TextField(
+              controller: widget.controller,
+              focusNode: _focus,
+              autofocus: true,
+              textInputAction: TextInputAction.search,
+              style: theme.textTheme.bodyLarge,
+              cursorColor: scheme.primary,
+              decoration: const InputDecoration(
+                hintText: 'Search notes or amounts',
+                border: InputBorder.none,
+                enabledBorder: InputBorder.none,
+                focusedBorder: InputBorder.none,
+                filled: false,
+                isDense: true,
+                contentPadding: EdgeInsets.zero,
+              ),
+              onChanged: widget.onChanged,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 /// Makes the top bar's right-hand icon buttons a little smaller and closer
 /// together, keeping the colours the app bar gives them.
 class _BarActions extends StatelessWidget {
@@ -259,7 +315,6 @@ class _BarActions extends StatelessWidget {
 }
 
 enum _MenuAction {
-  report,
   sortNotes,
   sortDate,
   range,
@@ -306,8 +361,6 @@ class _MoreMenu extends StatelessWidget {
       position: PopupMenuPosition.under,
       onSelected: (a) {
         switch (a) {
-          case _MenuAction.report:
-            ReportActions.accountReport(context);
           case _MenuAction.sortNotes:
             ledger.setSort(SortField.notes, ascending: true);
           case _MenuAction.sortDate:
@@ -327,14 +380,6 @@ class _MoreMenu extends StatelessWidget {
         }
       },
       itemBuilder: (_) => [
-        if (context.isPhone) ...[
-          item(
-            _MenuAction.report,
-            Icons.picture_as_pdf_outlined,
-            'Account report (PDF)',
-          ),
-          const PopupMenuDivider(),
-        ],
         check(
           _MenuAction.sortNotes,
           'Sort by notes',

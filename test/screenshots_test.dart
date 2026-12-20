@@ -878,6 +878,10 @@ void main() {
         final (s, l) = (await tester.runAsync(() => _seed(dark: dark)))!;
         await tester.pumpWidget(_app(s, l));
         await _shot(tester, 'home_$tag');
+        await tester.tap(find.byTooltip('Search'));
+        await tester.pumpAndSettle();
+        await tester.enterText(find.byType(TextField), 'rent');
+        await _shot(tester, 'home_${tag}_search');
       }, skip: _out.isEmpty);
     }
   }

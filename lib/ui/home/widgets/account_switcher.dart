@@ -14,9 +14,6 @@ import '../../widgets/common.dart';
 class AccountTitle extends StatelessWidget {
   const AccountTitle({super.key});
 
-  /// Room for a name under a short type such as "Shop".
-  static const _minWidth = 104.0;
-
   @override
   Widget build(BuildContext context) {
     final ledger = context.watch<LedgerController>();
@@ -24,79 +21,74 @@ class AccountTitle extends StatelessWidget {
     final t = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     final kind = acc == null ? null : '${typeLabel(acc)}${acc.canEdit ? '' : '  ·  View only'}';
-    final kindStyle = DefaultTextStyle.of(context).style.merge(
-      t.labelSmall?.copyWith(color: scheme.primary, fontWeight: FontWeight.w700, height: 1.25),
-    );
     final name = Text(
       acc?.name ?? 'Cash Flow',
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
       style: t.titleSmall?.copyWith(fontWeight: FontWeight.w700, height: 1.3),
     );
-    return Material(
-      color: scheme.primary.withValues(alpha: 0.10),
-      shape: StadiumBorder(side: BorderSide(color: scheme.primary.withValues(alpha: 0.28))),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: () => showAccountSwitcher(context),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 5, 5, 5),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Flexible(
-                child: kind == null
-                    ? name
-                    // As wide as the type, which is never cut: the name is.
-                    : SizedBox(
-                        width: _kindWidth(context, kind, kindStyle),
-                        child: Column(
+    return Padding(
+      // A long name stops short of the bar's buttons.
+      padding: const EdgeInsetsDirectional.only(end: 8),
+      child: Material(
+        color: scheme.primary.withValues(alpha: 0.10),
+        shape: StadiumBorder(side: BorderSide(color: scheme.primary.withValues(alpha: 0.28))),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () => showAccountSwitcher(context),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 5, 5, 5),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Flexible(
+                  child: kind == null
+                      ? name
+                      // In a narrow bar the name is cut; the type never is.
+                      : Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             FittedBox(
                               fit: BoxFit.scaleDown,
                               alignment: AlignmentDirectional.centerStart,
-                              child: Text(kind, maxLines: 1, softWrap: false, style: kindStyle),
+                              child: Text(
+                                kind,
+                                maxLines: 1,
+                                softWrap: false,
+                                style: t.labelSmall?.copyWith(
+                                  color: scheme.primary,
+                                  fontWeight: FontWeight.w700,
+                                  height: 1.25,
+                                ),
+                              ),
                             ),
                             name,
                           ],
                         ),
+                ),
+                const SizedBox(width: 10),
+                Tooltip(
+                  message: 'Add account',
+                  child: Material(
+                    color: scheme.primary,
+                    shape: const CircleBorder(),
+                    clipBehavior: Clip.antiAlias,
+                    child: InkWell(
+                      onTap: () => addAccount(context),
+                      child: SizedBox.square(
+                        dimension: 34,
+                        child: Icon(Icons.add_rounded, size: 22, color: scheme.onPrimary),
                       ),
-              ),
-              const SizedBox(width: 10),
-              Tooltip(
-                message: 'Add account',
-                child: Material(
-                  color: scheme.primary,
-                  shape: const CircleBorder(),
-                  clipBehavior: Clip.antiAlias,
-                  child: InkWell(
-                    onTap: () => addAccount(context),
-                    child: SizedBox.square(
-                      dimension: 34,
-                      child: Icon(Icons.add_rounded, size: 22, color: scheme.onPrimary),
                     ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
     );
-  }
-
-  double _kindWidth(BuildContext context, String kind, TextStyle style) {
-    final painter = TextPainter(
-      text: TextSpan(text: kind, style: style),
-      textDirection: Directionality.of(context),
-      textScaler: MediaQuery.textScalerOf(context),
-      maxLines: 1,
-    )..layout();
-    final width = painter.width.ceilToDouble();
-    painter.dispose();
-    return width < _minWidth ? _minWidth : width;
   }
 }
 
