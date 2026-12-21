@@ -368,6 +368,37 @@ const _bookingReports = [
   ),
 ];
 
+const _clinicReports = [
+  MenuItem(
+    Icons.calendar_view_day_outlined,
+    Icons.calendar_view_day_rounded,
+    'Daily summary',
+    '/report/clinic-daily',
+    keywords: 'reports day month patients charged discounts collected owed',
+  ),
+  MenuItem(
+    Icons.medical_services_outlined,
+    Icons.medical_services_rounded,
+    'By doctor',
+    '/report/clinic-doctors',
+    keywords: 'reports doctors share paid owed patients',
+  ),
+  MenuItem(
+    Icons.list_alt_outlined,
+    Icons.list_alt_rounded,
+    'By service',
+    '/report/clinic-services',
+    keywords: 'reports services fees consultation test times',
+  ),
+  MenuItem(
+    Icons.hourglass_bottom_outlined,
+    Icons.hourglass_bottom_rounded,
+    'Patient dues',
+    '/report/clinic-dues',
+    keywords: 'reports patients owe unpaid balance since',
+  ),
+];
+
 /// A type's reports: labels, icons and addresses only, so no type's screens come with the first download. A type not here has no Reports group.
 const typeReports = <AccountType, List<MenuItem>>{
   AccountType.expense: _cashBookReports,
@@ -384,6 +415,7 @@ const typeReports = <AccountType, List<MenuItem>>{
   AccountType.invoices: _invoiceReports,
   AccountType.grocery: _groceryReports,
   AccountType.bookings: _bookingReports,
+  AccountType.clinic: _clinicReports,
 };
 
 const _manage = MenuSection('Manage', [

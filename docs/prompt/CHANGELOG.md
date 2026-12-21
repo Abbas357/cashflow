@@ -3,6 +3,76 @@
 One short section per finished phase: what later phases can rely on, and what was left open. It
 records only what still stands; the full story is in `git log`. Phase status is in `Prompt.md`.
 
+## Phase 22: Clinic (2026-12-21)
+
+Database version 17: new tables `clinic_details`, `clinic_doctors`, `clinic_services`,
+`clinic_visits`, `clinic_visit_lines`, `clinic_payments`, `clinic_costs` and `clinic_payouts`
+(device and cloud, `AppDatabase.clinicTables`). Cloud migration
+`supabase/migrations/0023_clinic.sql`, tried on Postgres 16 with Supabase's auth stubbed: it
+runs after 0001 to 0022, runs twice, gives the same line ids as the app, and its rules refuse a
+visit for another account's doctor, a line with a made up version 5 id, a flag other than 0 or
+1, a payment to another account's doctor, and reads of another user's rows. The
+Clinic type (code `clinic`) is `ready`. Nothing is written outside its own tables and
+`people`, except the Cash In lines the user asks for. Decision 19 holds: no column, screen,
+report or PDF has a diagnosis, a prescription or a test result.
+
+- **Shares** (`lib/state/clinic.dart`): `ShareKind` percent, fixed (per patient) or none. A
+  visit keeps the doctor's rule as it was when taken (`share_kind`, `share_value`) and each line
+  whether the share applied, so a later change to a doctor or a service does not alter what was
+  earned. `VisitSums` in whole cents: a discount is spread over the services by their fees, and
+  the share is on the shareable services after their part of it; `shareCents` never gives more
+  than that base; a free visit charges nothing and earns no share. A doctor's owed amount is
+  everything earned on visits up to now less everything paid to them, whatever the period.
+- **Tokens**: never stored. `ClinicBook.of` numbers each doctor's visits of a day by time, then
+  when they were made, then id, so visits taken offline on two phones take their place.
+- **Money**: `VisitState` (charged, paid, owed, overpaid after an edit), `ClinicDay` (patients,
+  per doctor, charged, discounts, owed, collected by `PayMethod`, and `drawer` = cash collected
+  less costs and doctor payments marked as from the cash), `PatientDue`, `DoctorShare`,
+  `ClinicReceipt` (one receipt over several visits). `allocate` pays the oldest visit first and
+  refuses more than is owed. `followUp` is true when the patient was seen within
+  `follow_up_days` before this visit (0 turns it off).
+- **Repository and controller**: `ClinicRepository` (`setUp`, `saveDetails`, `saveDoctor`,
+  `setDoctorLeft`, `deleteDoctor`, `saveService`, `deleteService`, `saveVisit`, `setSeen`,
+  `setNext`, `deleteVisit`, `receive`, `deleteReceipt`, `addCost`, `deleteCost`, `payDoctor`,
+  `deletePayout`, `partId`, `starterId`) and `ClinicController`. A visit with payments cannot be
+  deleted, nor edited below what was paid (`ClinicLocked`); a doctor with visits or payments is
+  marked left instead of deleted. Age is kept on the visit (`people` is not changed); `ageOf`
+  gives the last.
+- **Receipts**: `visitReceipt` and `paymentReceipt` give a `MoneyReceipt`, so the PDF door is
+  unchanged.
+- **Reminders** (`clinicDue`): the morning of a patient's next visit date (nudge at 10:00), from
+  their latest visit only, so it stops once they come. Key `clinic:next:<visit id>`.
+- **Screens** (`lib/ui/clinic/`): `ClinicHome` (setup first; a day bar to open another day; the
+  day's numbers; doctor chips; due back today; the tokens with a tick to mark seen; from 900 px
+  the tokens on the left and `VisitPane` with the patient's earlier visits on the right; Receive
+  payment and New visit with Ctrl+I and Ctrl+N). `VisitFormPage` (patient by name or phone, the
+  follow up offer, services with fees for that visit, free visit, discount and reason, next
+  visit, paid now with a cash book choice). The receive form and receipt sheets, setup and the
+  details, doctor and service forms, and `money_pages.dart`: Doctors and shares with Pay doctor,
+  Costs, Close the day and Patients who owe. `PersonNameField` takes `byPhone`.
+- **Reports** (`clinic_reports.dart`): Daily summary (each day of a month with a visit or money,
+  up to today), By doctor (patients, charged, share, paid to them in the period, owed to them
+  now), By service (times and fees before discount), Patient dues.
+- Tests: `test/clinic_test.dart` (12 visits at 40% give 4,800 and 3,000 paid leaves 1,800; 1,800
+  less 300 with 1,000 paid is 1,500 charged and 500 owed, the share 333.33; fixed and no share
+  and the cap; tokens per doctor per day; a free visit; a day closing at 7,800; the follow up
+  offer; dues oldest first; the visit receipt; on the device: a part paid visit with its Cash In
+  line, a payment over two visits, taking it back, the refusals, seen, a share kept after a
+  rule change, Pay doctor and the drawer; reminders; upgrade from version 16 and old backups;
+  sync waiting for 0023 and a visit from another phone taking token 1).
+  `test/screenshots_test.dart` renders Clinic (`clinic_*`) and its reports. The older upgrade
+  tests drop the clinic tables too.
+- `main.dart.js`: 4,447,707 bytes before (1,298,772 with `gzip -c`), 4,457,259 after
+  (1,301,273): 9,552 bytes more: the tables' SQL, the type, its four menu entries, its due
+  source, the Help topic and the privacy lines. No clinic screen or report is in it.
+- Open: tried in a release web build in headless Chromium (a Clinic account made and set up, a
+  visit owed, a payment with Ctrl+I and its receipt, the Daily summary by its address), not on a
+  phone; printing, the PDF share sheet and WhatsApp are not tried. Migration 0023 is not run in
+  Supabase: until then the clinic waits on the device. Costs and doctor payments are not written
+  in a cash book. The privacy policy now lists a Clinic account's patients' names, phone numbers
+  and optional age; the Play data safety form may need "Name" and "Phone number" under personal
+  info if they are not already declared: check it.
+
 ## Phase 21: Bookings and Rentals (2026-12-20)
 
 Database version 16: new tables `booking_items`, `bookings`, `booking_lines`, `booking_charges`

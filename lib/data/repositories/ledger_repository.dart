@@ -120,6 +120,7 @@ class LedgerRepository {
         ...AppDatabase.invoiceTables,
         ...AppDatabase.groceryTables,
         ...AppDatabase.bookingTables,
+        ...AppDatabase.clinicTables,
       ]) {
         await txn.update(
           t,
@@ -668,6 +669,7 @@ class LedgerRepository {
     ...AppDatabase.invoiceTables,
     ...AppDatabase.groceryTables,
     ...AppDatabase.bookingTables,
+    ...AppDatabase.clinicTables,
   ];
 
   Future<Map<String, List<Map<String, Object?>>>> dump() async {

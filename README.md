@@ -67,7 +67,7 @@ Run these from this folder, in any terminal.
 * **Accounts**: switch, search, add, rename, reorder and delete. Adding one
   starts from a grid of account types under Personal and Business, each with
   its own icon. Expense Tracker (the cash book), Debt Tracker, Shop,
-  Savings Goal, Committee, Bills and Subscriptions, Group Expenses, Rent and Tenants, Fee Collection, Staff and Salary, Project, Invoices, Grocery and Ration and Bookings and Rentals are all ready. An account made by a
+  Savings Goal, Committee, Bills and Subscriptions, Group Expenses, Rent and Tenants, Fee Collection, Staff and Salary, Project, Invoices, Grocery and Ration, Bookings and Rentals and Clinic are all ready. An account made by a
   newer version of the app opens to a notice asking for an update, and its
   data is left as it is.
 * **Debt Tracker**: money given and taken, person by person. Give, Take and
@@ -247,6 +247,24 @@ Run these from this folder, in any terminal.
   on the right. A booking slip and a final bill as PDF, printed or sent, and
   reminders the day before, on the day things are due back and while money
   is owed after the return.
+* **Clinic**: the money side of a clinic, with no medical records: patients
+  by day, the fees collected and each doctor's share. Set up once with the
+  clinic's name, address and phone for receipts, each doctor's share (a
+  percent of what their patients are charged, a fixed amount per patient,
+  or none for the owner) and each service with its fee and whether the
+  doctor's share applies. New visit takes the patient (found by name or
+  phone, with an optional age), the doctor, the services with fees that can
+  change for that visit, a discount or a free visit with its reason, and
+  what is paid now. Tokens run from 1 each day for each doctor, worked out
+  from the order patients came, and a tap marks a patient seen. A patient
+  seen within the follow up days is offered the follow up fee. Receive
+  payment pays the oldest visit first, with a receipt each time and an
+  optional Cash In line. Doctors and shares shows each doctor's share for a
+  period and what is still owed to them, with Pay doctor; Costs keeps rent,
+  staff and supplies; Close the day gives the cash that should be in the
+  drawer. The main screen shows a day's numbers and tokens; from 900 px the
+  tokens are on the left and the chosen visit and the patient's earlier
+  visits on the right. A next visit date reminds you that morning.
 * **Transfers** between cash book accounts as a linked pair, from where money
   moves: Transfer money in a cash book's More menu, in a cash book's Options
   in Accounts, and on a shop's Sales tab. Other account types have none.
@@ -264,7 +282,9 @@ Run these from this folder, in any terminal.
   age, By customer, Tax). Grocery and Ration has This month (by category,
   and what was not on the list), Price changes and By month. Bookings and
   Rentals has Bookings (month by month), Use (each thing's days booked and
-  what it earned), Dues and Deposits. Each is a title, the period where
+  what it earned), Dues and Deposits. Clinic has Daily summary
+  (each day of a month), By doctor (share, paid and owed), By service and
+  Patient dues. Each is a title, the period where
   one makes sense, a row of totals and a table or chart (a list on a phone),
   with Save as PDF and Print, and the same figures as the account's own
   screen. Where the type already shows a thing, the report links to it: a
@@ -479,7 +499,7 @@ flutter test test/screenshots_test.dart --dart-define=SHOTS=build/shots
 
 renders the main screen, Notes, the logo, account types, the Debt Tracker
 (`debts_*`), the Shop (`shop_*`), the Savings Goal (`savings_*`), the Committee (`committee_*`), Bills and
-Subscriptions (`bills_*`), Group Expenses (`group_*`), Rent and Tenants (`rent_*`), Fee Collection (`fees_*`), Staff and Salary (`staff_*`), Project (`project_*`), Invoices (`invoices_*`), Grocery and Ration (`grocery_*`), Bookings and Rentals (`bookings_*`) and the welcome popup (phone and desktop, light and dark) and
+Subscriptions (`bills_*`), Group Expenses (`group_*`), Rent and Tenants (`rent_*`), Fee Collection (`fees_*`), Staff and Salary (`staff_*`), Project (`project_*`), Invoices (`invoices_*`), Grocery and Ration (`grocery_*`), Bookings and Rentals (`bookings_*`), Clinic (`clinic_*`) and the welcome popup (phone and desktop, light and dark) and
 Insights to PNG. Pass `--dart-define=FONTS=<flutter>/bin/cache/artifacts/material_fonts`
 on Linux.
 

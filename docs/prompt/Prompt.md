@@ -1,6 +1,6 @@
 # Cash Flow: Master Build Prompt
 
-Status: phases 1 to 21 are Done. Phases 14 to 18 and decisions 9 to 14 (`decisions.md`) were
+Status: phases 1 to 22 are Done. Phases 14 to 18 and decisions 9 to 14 (`decisions.md`) were
 approved by the user on 2026-12-20. Phases 19 to 22, four more account types, and decisions 15
 to 19 were approved by the user on 2026-12-20. A phase is
 built when the start line below is pasted.
@@ -79,7 +79,7 @@ the last finished part) or Done (with the date).
 | 19 Invoices | `phase-19-invoices.md` | Done (2026-12-20) | Tried in a release web build in a headless browser, not on a phone (printing, the PDF share sheet, contact picker, WhatsApp); migration 0020 not yet run in Supabase |
 | 20 Grocery and Ration | `phase-20-grocery-ration.md` | Done (2026-12-20) | Tried in a release web build in a headless browser, not on a phone (Send the list, the PDF share sheet, printing); migration 0021 not yet run in Supabase; two devices starting the same month offline: the later upload wins |
 | 21 Bookings and Rentals | `phase-21-bookings-rentals.md` | Done (2026-12-20) | Tried in a release web build in headless Chromium, not on a phone (printing, the PDF share sheet, WhatsApp); migration 0022 not yet run in Supabase; a deposit is never written in a cash book, and a deposit kept counts as income without a Cash In line |
-| 22 Clinic | `phase-22-clinic.md` | Next | Decisions 15, 16, 19 |
+| 22 Clinic | `phase-22-clinic.md` | Done (2026-12-21) | Tried in a release web build in headless Chromium, not on a phone (printing, the PDF share sheet, WhatsApp); migration 0023 not yet run in Supabase; costs and doctor payments are not written in a cash book |
 
 Stages: quick wins (1 and 2), the base for types (3), the two types first asked for (4 and 5),
 personal types (6 to 9), business types (10 to 13), then the second round asked for on

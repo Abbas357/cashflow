@@ -1,6 +1,7 @@
 import '../data/models/models.dart';
 import '../state/bills.dart' deferred as bills;
 import '../state/bookings.dart' deferred as bookings;
+import '../state/clinic.dart' deferred as clinic;
 import '../state/committee.dart' deferred as committee;
 import '../state/debts.dart' deferred as debts;
 import '../state/fees.dart' deferred as fees;
@@ -52,5 +53,9 @@ final dueSources = <AccountType, DueSource>{
   AccountType.bookings: (repo) async {
     await bookings.loadLibrary();
     return bookings.bookingsDue(repo);
+  },
+  AccountType.clinic: (repo) async {
+    await clinic.loadLibrary();
+    return clinic.clinicDue(repo);
   },
 };

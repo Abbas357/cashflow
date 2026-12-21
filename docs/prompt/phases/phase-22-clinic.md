@@ -91,16 +91,16 @@ method, the cash book line if any), `clinic_costs` (what, amount, date, from the
 
 ### Acceptance criteria
 
-- [ ] 12 visits charged 1,000 each for a doctor on 40% give that doctor a share of 4,800.
-- [ ] A visit with a consultation of 1,000 and a test of 800, a discount of 300 and 1,000 paid
+- [x] 12 visits charged 1,000 each for a doctor on 40% give that doctor a share of 4,800.
+- [x] A visit with a consultation of 1,000 and a test of 800, a discount of 300 and 1,000 paid
       shows 1,500 charged and 500 owed.
-- [ ] Token numbers start again at 1 each day, for each doctor.
-- [ ] A free visit counts as a patient, adds nothing to what was charged, and gives no share.
-- [ ] A doctor owed 4,800 and paid 3,000 is owed 1,800.
-- [ ] A day with 9,000 collected in cash and 1,200 of costs paid from the cash closes at 7,800.
-- [ ] A patient seen within the follow up days is offered the follow up fee.
-- [ ] No screen, table or PDF holds a diagnosis, a prescription or a test result, and the
+- [x] Token numbers start again at 1 each day, for each doctor.
+- [x] A free visit counts as a patient, adds nothing to what was charged, and gives no share.
+- [x] A doctor owed 4,800 and paid 3,000 is owed 1,800.
+- [x] A day with 9,000 collected in cash and 1,200 of costs paid from the cash closes at 7,800.
+- [x] A patient seen within the follow up days is offered the follow up fee.
+- [x] No screen, table or PDF holds a diagnosis, a prescription or a test result, and the
       privacy policy lists patients' names and phone numbers.
-- [ ] Tests cover the totals, discounts, dues, each share rule, payouts and the day's closing,
+- [x] Tests cover the totals, discounts, dues, each share rule, payouts and the day's closing,
       and the database upgrade.
-- [ ] Existing accounts and the Expense Tracker are unchanged (rule 1).
+- [x] Existing accounts and the Expense Tracker are unchanged (rule 1).

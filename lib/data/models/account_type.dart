@@ -109,6 +109,13 @@ enum AccountType {
     AccountSection.business,
     Color(0xFF0E7490),
     ready: true,
+  ),
+  clinic(
+    'Clinic',
+    "Patients by day, fees collected and each doctor's share",
+    AccountSection.business,
+    Color(0xFFA21CAF),
+    ready: true,
   );
 
   final String label;

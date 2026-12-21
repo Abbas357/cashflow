@@ -4,6 +4,7 @@ import '../data/models/models.dart';
 import '../state/analytics.dart';
 import 'bills/bills_home.dart' deferred as bills;
 import 'bookings/bookings_home.dart' deferred as bookings;
+import 'clinic/clinic_home.dart' deferred as clinic;
 import 'committee/committee_home.dart' deferred as committee;
 import 'debt/debt_home.dart' deferred as debt;
 import 'fees/fees_home.dart' deferred as fees;
@@ -42,6 +43,7 @@ final typeParts = <AccountType, Part>{
   AccountType.invoices: Part(invoices.loadLibrary),
   AccountType.grocery: Part(grocery.loadLibrary),
   AccountType.bookings: Part(bookings.loadLibrary),
+  AccountType.clinic: Part(clinic.loadLibrary),
 };
 
 /// The Expense Tracker is not here: it opens with the app.
@@ -59,6 +61,7 @@ Widget typeHome(AccountType type) => switch (type) {
   AccountType.invoices => invoices.InvoicesHome(),
   AccountType.grocery => grocery.GroceryHome(),
   AccountType.bookings => bookings.BookingsHome(),
+  AccountType.clinic => clinic.ClinicHome(),
   AccountType.expense => throw ArgumentError.value(type),
 };
 
@@ -77,6 +80,7 @@ Widget typeReport(AccountType type, String name) => switch (type) {
   AccountType.invoices => invoices.invoiceReport(name),
   AccountType.grocery => grocery.groceryReport(name),
   AccountType.bookings => bookings.bookingReport(name),
+  AccountType.clinic => clinic.clinicReport(name),
   AccountType.expense => throw ArgumentError.value(type),
 };
 

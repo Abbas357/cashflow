@@ -292,6 +292,25 @@ as overbooked. Members read; owners and editors write; nothing is ever
 hard-deleted. Until 0022 is run, bookings stay on the device and wait to
 upload, without an error.
 
+**Clinic** (`clinic_details`, `clinic_doctors`, `clinic_services`,
+`clinic_visits`, `clinic_visit_lines`, `clinic_payments`, `clinic_costs`,
+`clinic_payouts`, migration 0023). It keeps money only: no diagnosis,
+prescription or test result has a column. The details row has the account's
+own id. A doctor has a share rule (`percent`, `fixed` or `none`) and a
+`left_at`; a service has its fee, whether the share applies and whether it is
+the consultation or the follow up. A visit names a person in `people` and a
+doctor of the same account, its moment, an optional age, discount or `free`
+(0 or 1) with a reason, the doctor's share rule as it was then, when the
+patient was seen and the next visit day. The token is never stored: it is
+worked out on each device from the order of the day's visits for that
+doctor, so visits taken offline on two phones take their place by time.
+Visit lines take ids made from the visit and their place (`clinic_part_id`).
+A payment belongs to a visit; one receipt can cover several visits under one
+`receipt_id`, and `entry_id` is the Cash In line it also wrote. Costs and
+payments to doctors say whether they came from the cash drawer. Members
+read; owners and editors write; nothing is ever hard-deleted. Until 0023 is
+run, the clinic stays on the device and waits to upload, without an error.
+
 Two people editing the same entry offline: the last upload wins, and both
 edits stay in the entry's history with their before and after values.
 
@@ -302,7 +321,7 @@ Steps 1, 2 and 6 are done: the project is **cashflow**
 the app points at it. `0009_account_types.sql` (Phase 3) and
 `0010_debt_tracker.sql` (Phase 4), `0011_shop.sql` (Phase 5),
 `0012_savings_goal.sql` (Phase 6), `0013_committee.sql` (Phase 7),
-`0014_bills.sql` (Phase 8), `0015_group_expenses.sql` (Phase 9), `0016_rent.sql` (Phase 10), `0017_fees.sql` (Phase 11), `0018_staff.sql` (Phase 12), `0019_project.sql` (Phase 13), `0020_invoices.sql` (Phase 19), `0021_grocery.sql` (Phase 20) and `0022_bookings.sql` (Phase 21) are still to be run, and the
+`0014_bills.sql` (Phase 8), `0015_group_expenses.sql` (Phase 9), `0016_rent.sql` (Phase 10), `0017_fees.sql` (Phase 11), `0018_staff.sql` (Phase 12), `0019_project.sql` (Phase 13), `0020_invoices.sql` (Phase 19), `0021_grocery.sql` (Phase 20), `0022_bookings.sql` (Phase 21) and `0023_clinic.sql` (Phase 22) are still to be run, and the
 `notify-debts` function is still to be deployed.
 
 1. **Create a Supabase project** at https://supabase.com (free tier is fine).
@@ -314,7 +333,7 @@ the app points at it. `0009_account_types.sql` (Phase 3) and
    `0010_debt_tracker.sql`, `0011_shop.sql`, `0012_savings_goal.sql`,
    `0013_committee.sql`, `0014_bills.sql`, `0015_group_expenses.sql`,
    `0016_rent.sql`, `0017_fees.sql`, `0018_staff.sql`, `0019_project.sql`,
-   `0020_invoices.sql`, `0021_grocery.sql`, `0022_bookings.sql`. Deploy `supabase/functions/notify-changes` and
+   `0020_invoices.sql`, `0021_grocery.sql`, `0022_bookings.sql`, `0023_clinic.sql`. Deploy `supabase/functions/notify-changes` and
    `supabase/functions/notify-debts` (both with JWT verification off: they
    check the caller themselves). Both use the `FIREBASE_SERVICE_ACCOUNT`
    secret; without it they send nothing and nothing fails.

@@ -12,6 +12,8 @@ import 'package:cash_flow/data/repositories/fee_repository.dart';
 import 'package:cash_flow/data/repositories/group_repository.dart';
 import 'package:cash_flow/data/repositories/ledger_repository.dart';
 import 'package:cash_flow/data/repositories/booking_repository.dart';
+import 'package:cash_flow/data/repositories/clinic_repository.dart';
+import 'package:cash_flow/state/clinic.dart' show ServiceDraft;
 import 'package:cash_flow/state/bookings.dart' show LineDraft;
 import 'package:cash_flow/data/repositories/grocery_repository.dart';
 import 'package:cash_flow/data/repositories/invoice_repository.dart';
@@ -52,6 +54,7 @@ import 'package:cash_flow/ui/group/people_form.dart';
 import 'package:cash_flow/ui/group/settle_form.dart';
 import 'package:cash_flow/ui/bookings/booking_form.dart' show BookingFormPage;
 import 'package:cash_flow/ui/bookings/booking_widgets.dart' show BookingCalendar;
+import 'package:cash_flow/ui/clinic/visit_form.dart' show VisitFormPage;
 import 'package:cash_flow/ui/grocery/grocery_forms.dart' show AddToMonthPage, BuyFormPage;
 import 'package:cash_flow/ui/grocery/shopping_page.dart' show ShoppingPage;
 import 'package:cash_flow/ui/help/help_page.dart';
@@ -172,6 +175,7 @@ Future<(SettingsController, LedgerController)> _seed({
   bool invoices = false,
   bool grocery = false,
   bool bookings = false,
+  bool clinic = false,
 }) async {
   SharedPreferences.setMockInitialValues({
     'theme_mode': dark ? 'dark' : 'light',
@@ -1085,6 +1089,100 @@ Future<(SettingsController, LedgerController)> _seed({
     // As if a second phone had booked these days offline: its booking arrives by sync, past the check.
     String day(DateTime d) => DateTime.utc(d.year, d.month, d.day).toIso8601String();
     await repo.db.update('bookings', {'starts_at': day(on(6)), 'ends_at': day(on(7))}, where: 'id = ?', whereArgs: [kamran.id]);
+  }
+
+  if (clinic) {
+    open = await repo.createAccount('City Care Clinic', type: AccountType.clinic);
+    final cr = ClinicRepository(repo);
+    await cr.setUp(
+      open.id,
+      ClinicDetails(accountId: open.id, name: 'City Care Clinic', address: '12 Main Boulevard, Gulberg, Lahore', phone: '042 3571 2345'),
+      [
+        (name: 'Dr Ayesha Khan', kind: ShareKind.percent, value: 40),
+        (name: 'Dr Bilal Ahmed', kind: ShareKind.fixed, value: 300),
+        (name: 'Dr Abbas (owner)', kind: ShareKind.none, value: 0),
+      ],
+      [
+        (name: 'Consultation', fee: 1000, shareApplies: true, kind: ServiceKind.consultation),
+        (name: 'Follow up', fee: 500, shareApplies: true, kind: ServiceKind.followUp),
+        (name: 'Blood test', fee: 800, shareApplies: false, kind: ServiceKind.other),
+        (name: 'Dressing', fee: 300, shareApplies: false, kind: ServiceKind.other),
+        (name: 'Injection', fee: 200, shareApplies: false, kind: ServiceKind.other),
+      ],
+    );
+    final book = await cr.book(open.id);
+    final ayesha = book.doctors.firstWhere((d) => d.name.startsWith('Dr Ayesha'));
+    final bilal = book.doctors.firstWhere((d) => d.name.startsWith('Dr Bilal'));
+    final owner = book.doctors.firstWhere((d) => d.name.startsWith('Dr Abbas'));
+    ServiceDraft of(String name) {
+      final x = book.services.firstWhere((s) => s.name == name);
+      return (serviceId: x.id, name: x.name, fee: x.fee, shareApplies: x.shareApplies);
+    }
+    DateTime on(int days, int h, [int m = 0]) => today.add(Duration(days: days, hours: h, minutes: m));
+    final ids = <String, String>{};
+    Future<ClinicVisit> visit(
+      String name,
+      ClinicDoctor d,
+      DateTime at,
+      List<String> services, {
+      String phone = '',
+      int? age,
+      double discount = 0,
+      bool free = false,
+      String reason = '',
+      double? paid,
+      PayMethod method = PayMethod.cash,
+      DateTime? next,
+      bool seen = true,
+    }) async {
+      final v = await cr.saveVisit(
+        accountId: open.id,
+        personId: ids[name],
+        newPerson: ids[name] == null ? (name: name, phone: phone, email: '') : null,
+        doctorId: d.id,
+        at: at,
+        age: age,
+        lines: [for (final s in services) of(s)],
+        discount: discount,
+        free: free,
+        reason: reason,
+        nextOn: next,
+        paidNow: paid ?? 0,
+        method: method,
+      );
+      ids[name] = v.personId;
+      if (seen) await cr.setSeen(v, seen: true);
+      return v;
+    }
+
+    // Earlier days, so the reports and the patients' history have something to show.
+    final names = ['Hamza Iqbal', 'Rabia Anwar', 'Kashif Mehmood', 'Mehwish Tariq', 'Tahir Hussain', 'Saima Javed', 'Imran Qureshi', 'Nida Farooq'];
+    for (var d = 24; d >= 1; d--) {
+      if (on(-d, 0).weekday == DateTime.sunday) continue;
+      for (var i = 0; i < 3 + d % 4; i++) {
+        final who = names[(d + i) % names.length];
+        final doc = [ayesha, bilal, ayesha, owner][i % 4];
+        final services = i % 3 == 0 ? ['Consultation', 'Blood test'] : ['Consultation'];
+        final charge = services.length == 2 ? 1800.0 : 1000.0;
+        await visit(who, doc, on(-d, 9 + i, 10 * i), services, phone: '0300 55${(d * 7 + i) % 10}${i}12${d % 10}', paid: (d + i) % 7 == 0 ? charge / 2 : charge);
+      }
+    }
+    await visit('Ali Raza', ayesha, on(-5, 10), ['Consultation'], phone: '0300 1234567', age: 42, paid: 1000, next: today);
+    await visit('Zara Sheikh', bilal, on(-3, 11), ['Consultation', 'Blood test'], phone: '0321 7654321', age: 29, paid: 800);
+
+    // Today.
+    await visit('Sara Ahmed', ayesha, on(0, 9, 5), ['Consultation', 'Blood test'], phone: '0333 4445556', age: 36, discount: 300, reason: 'Staff family', paid: 1000);
+    await visit('Bilal Khan', ayesha, on(0, 9, 20), ['Consultation'], phone: '0345 1112223', age: 58, paid: 1000, method: PayMethod.wallet);
+    await visit('Fatima Noor', bilal, on(0, 9, 30), ['Consultation', 'Injection'], phone: '0301 9998887', age: 24, paid: 1200);
+    await visit('Hamza Iqbal', ayesha, on(0, 10), ['Follow up'], paid: 500, next: today.add(const Duration(days: 7)));
+    await visit('Usman Ghani', owner, on(0, 10, 15), ['Consultation'], phone: '0312 5556667', age: 67, free: true, reason: 'Poor patient');
+    await visit('Nadia Hussain', bilal, on(0, 10, 40), ['Consultation', 'Dressing'], phone: '0322 8889990', age: 31, paid: 1000, method: PayMethod.card, seen: false);
+    await visit('Kamran Ali', ayesha, on(0, 11), ['Consultation'], phone: '0302 3334445', age: 45, seen: false);
+    await visit('Rabia Anwar', ayesha, on(0, 11, 20), ['Follow up'], paid: 500, seen: false);
+    await cr.addCost(accountId: open.id, what: 'Supplies', amount: 1200, at: on(0, 12));
+    await cr.addCost(accountId: open.id, what: 'Rent', amount: 45000, at: on(-today.day + 1, 10), fromCash: false);
+    await cr.addCost(accountId: open.id, what: 'Staff', amount: 30000, at: on(-2, 17), fromCash: false);
+    await cr.payDoctor(accountId: open.id, doctorId: ayesha.id, amount: 10000, at: on(-1, 18), note: 'For last week');
   }
 
   final ledger = LedgerController(repo, settings);
@@ -2554,6 +2652,95 @@ void main() {
     }
   }
 
+  // Phase 22: Clinic.
+  for (final dark in [false, true]) {
+    for (final entry in sizes.entries) {
+      final tag = '${entry.key}_${dark ? 'dark' : 'light'}';
+      final phone = entry.key == 'phone';
+      testWidgets('clinic $tag', (tester) async {
+        await _loadFonts();
+        debugDisableShadows = false;
+        tester.view.physicalSize = entry.value;
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        final (s, l) = (await tester.runAsync(() => _seed(dark: dark, clinic: true)))!;
+        await tester.pumpWidget(_app(s, l));
+        await _shot(tester, 'clinic_${tag}_home');
+        if (phone) {
+          await tester.drag(find.byType(Scrollable).first, const Offset(0, -700));
+          await _shot(tester, 'clinic_${tag}_tokens');
+          await tester.drag(find.byType(Scrollable).first, const Offset(0, 3000));
+          await tester.pumpAndSettle();
+        }
+
+        Future<void> open(String name, String shot) async {
+          if (phone) {
+            await tester.scrollUntilVisible(find.textContaining(name), 200, scrollable: find.byType(Scrollable).first);
+            await tester.runAsync(() => Scrollable.ensureVisible(tester.element(find.textContaining(name).first), alignment: 0.3));
+            await tester.pumpAndSettle();
+          }
+          await tester.tap(find.textContaining(name).first);
+          await tester.pumpAndSettle();
+          await _shot(tester, 'clinic_${tag}_$shot');
+          if (phone) {
+            await tester.pageBack();
+            await tester.pumpAndSettle();
+          }
+        }
+
+        await open('Sara Ahmed', 'visit');
+        await open('Hamza Iqbal', 'follow_up');
+
+        await tester.tap(find.widgetWithText(DebtButton, 'New visit').last);
+        await tester.pumpAndSettle();
+        await tester.enterText(find.byType(TextField).first, 'Hamza');
+        await tester.pumpAndSettle();
+        await _shot(tester, 'clinic_${tag}_form_search');
+        await tester.tap(find.text('Hamza Iqbal').last);
+        await tester.pumpAndSettle();
+        await _shot(tester, 'clinic_${tag}_form');
+        Navigator.of(tester.element(find.byType(VisitFormPage))).pop();
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.widgetWithText(DebtButton, 'Receive payment').last);
+        await tester.pumpAndSettle();
+        await _shot(tester, 'clinic_${tag}_receive');
+        Navigator.of(tester.element(find.text('From').last)).pop();
+        await tester.pumpAndSettle();
+
+        Future<void> menu(String item, String shot, {bool sheet = false}) async {
+          await tester.tap(find.byTooltip('More'));
+          await tester.pumpAndSettle();
+          if (shot == 'close_day') await _shot(tester, 'clinic_${tag}_menu');
+          await tester.tap(find.text(item).last);
+          await tester.pumpAndSettle();
+          await _shot(tester, 'clinic_${tag}_$shot');
+          if (sheet) {
+            Navigator.of(tester.element(find.text('Cash in the drawer'))).pop();
+          } else {
+            await tester.pageBack();
+          }
+          await tester.pumpAndSettle();
+        }
+
+        await menu('Close the day', 'close_day', sheet: true);
+        await menu('Doctors and shares', 'doctors');
+        await menu('Patients who owe', 'dues');
+        await menu('Costs', 'costs');
+        await menu('Services and fees', 'services');
+
+        await tester.runAsync(() async {
+          await l.selectAccount(await l.createAccount('Night clinic', type: AccountType.clinic));
+        });
+        await _shot(tester, 'clinic_${tag}_empty');
+        await tester.tap(find.text('Set up the clinic'));
+        await tester.pumpAndSettle();
+        await _shot(tester, 'clinic_${tag}_setup');
+        debugDisableShadows = true;
+      }, skip: _out.isEmpty);
+    }
+  }
+
   // Phases 17 and 18: every report of a type, through its address, and its PDF beside it.
   final typeReports = <String, (Future<(SettingsController, LedgerController)> Function(bool dark), List<String>)>{
     'debt': ((dark) => _seed(dark: dark, debts: true), ['debt-balances', 'debt-due-dates']),
@@ -2569,6 +2756,7 @@ void main() {
     'invoices': ((dark) => _seed(dark: dark, invoices: true), ['invoices-sales', 'invoices-outstanding', 'invoices-by-customer', 'invoices-tax']),
     'grocery': ((dark) => _seed(dark: dark, grocery: true), ['grocery-this-month', 'grocery-prices', 'grocery-by-month']),
     'bookings': ((dark) => _seed(dark: dark, bookings: true), ['bookings-by-month', 'bookings-use', 'bookings-dues', 'bookings-deposits']),
+    'clinic': ((dark) => _seed(dark: dark, clinic: true), ['clinic-daily', 'clinic-doctors', 'clinic-services', 'clinic-dues']),
   };
   for (final dark in [false, true]) {
     for (final entry in sizes.entries) {

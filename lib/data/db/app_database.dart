@@ -5,7 +5,7 @@ import 'db_factory_io.dart' if (dart.library.js_interop) 'db_factory_web.dart';
 /// The tables mirror `supabase/migrations` column for column, and a later version only ever adds tables.
 class AppDatabase {
   static const fileName = 'cash_flow.db';
-  static const version = 16;
+  static const version = 17;
 
   static const baseTables = ['accounts', 'account_members', 'entries', 'entry_changes'];
 
@@ -27,6 +27,7 @@ class AppDatabase {
     ...invoiceTables,
     ...groceryTables,
     ...bookingTables,
+    ...clinicTables,
   ];
 
   static const shopTables = [
@@ -75,6 +76,17 @@ class AppDatabase {
 
   static const bookingTables = ['booking_items', 'bookings', 'booking_lines', 'booking_charges', 'booking_payments'];
 
+  static const clinicTables = [
+    'clinic_details',
+    'clinic_doctors',
+    'clinic_services',
+    'clinic_visits',
+    'clinic_visit_lines',
+    'clinic_payments',
+    'clinic_costs',
+    'clinic_payouts',
+  ];
+
   static Future<Database> open() async {
     final (factory, path) = await openFactory(fileName);
     return openWith(factory, path);
@@ -103,6 +115,7 @@ class AppDatabase {
           await _createInvoices(db);
           await _createGrocery(db);
           await _createBookings(db);
+          await _createClinic(db);
         },
         onUpgrade: (db, from, _) async {
           if (from < 2) {
@@ -128,6 +141,7 @@ class AppDatabase {
           if (from < 14) await _createInvoices(db);
           if (from < 15) await _createGrocery(db);
           if (from < 16) await _createBookings(db);
+          if (from < 17) await _createClinic(db);
         },
       ),
     );
@@ -682,6 +696,48 @@ class AppDatabase {
     batch.execute('CREATE INDEX idx_booking_lines_booking ON booking_lines(booking_id)');
     batch.execute('CREATE INDEX idx_booking_charges_booking ON booking_charges(booking_id)');
     batch.execute('CREATE INDEX idx_booking_payments_booking ON booking_payments(booking_id)');
+    await batch.commit(noResult: true);
+  }
+
+  static Future<void> _createClinic(Database db) async {
+    const account = 'account_id TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE';
+    const stamps = 'created_at TEXT NOT NULL, updated_at TEXT NOT NULL, deleted_at TEXT';
+    const share = "share_kind TEXT NOT NULL DEFAULT 'none' CHECK (share_kind IN ('percent', 'fixed', 'none')), "
+        'share_value REAL NOT NULL DEFAULT 0 CHECK (share_value >= 0)';
+    const tables = {
+      'clinic_details':
+          "name TEXT NOT NULL DEFAULT '', address TEXT NOT NULL DEFAULT '', phone TEXT NOT NULL DEFAULT '', "
+          'follow_up_days INTEGER NOT NULL DEFAULT 7 CHECK (follow_up_days >= 0)',
+      'clinic_doctors': 'name TEXT NOT NULL, $share, left_at TEXT',
+      'clinic_services':
+          'name TEXT NOT NULL, fee REAL NOT NULL DEFAULT 0 CHECK (fee >= 0), share_applies INTEGER NOT NULL DEFAULT 1, '
+          "kind TEXT NOT NULL DEFAULT 'other' CHECK (kind IN ('consultation', 'follow_up', 'other')), sort_order INTEGER NOT NULL DEFAULT 0",
+      'clinic_visits':
+          'person_id TEXT NOT NULL, doctor_id TEXT NOT NULL, occurred_at TEXT NOT NULL, age INTEGER CHECK (age >= 0), '
+          'discount REAL NOT NULL DEFAULT 0 CHECK (discount >= 0), free INTEGER NOT NULL DEFAULT 0, '
+          "reason TEXT NOT NULL DEFAULT '', $share, seen_at TEXT, next_on TEXT, created_by TEXT NOT NULL",
+      'clinic_visit_lines':
+          "visit_id TEXT NOT NULL, service_id TEXT NOT NULL, name TEXT NOT NULL DEFAULT '', "
+          'fee REAL NOT NULL DEFAULT 0 CHECK (fee >= 0), share_applies INTEGER NOT NULL DEFAULT 1, sort_order INTEGER NOT NULL DEFAULT 0',
+      'clinic_payments':
+          'visit_id TEXT NOT NULL, receipt_id TEXT NOT NULL, amount REAL NOT NULL CHECK (amount > 0), occurred_at TEXT NOT NULL, '
+          "method TEXT NOT NULL DEFAULT 'cash', note TEXT NOT NULL DEFAULT '', entry_id TEXT, created_by TEXT NOT NULL",
+      'clinic_costs':
+          "what TEXT NOT NULL DEFAULT '', amount REAL NOT NULL CHECK (amount > 0), occurred_at TEXT NOT NULL, "
+          'from_cash INTEGER NOT NULL DEFAULT 1, created_by TEXT NOT NULL',
+      'clinic_payouts':
+          'doctor_id TEXT NOT NULL, amount REAL NOT NULL CHECK (amount > 0), occurred_at TEXT NOT NULL, '
+          "from_cash INTEGER NOT NULL DEFAULT 1, note TEXT NOT NULL DEFAULT '', created_by TEXT NOT NULL",
+    };
+    final batch = db.batch();
+    for (final t in clinicTables) {
+      batch.execute('CREATE TABLE $t (id TEXT PRIMARY KEY, $account, ${tables[t]}, $stamps)');
+      batch.execute('CREATE INDEX idx_${t}_account ON $t(account_id)');
+      _outboxTriggers(batch, t);
+    }
+    batch.execute('CREATE INDEX idx_clinic_visits_person ON clinic_visits(person_id)');
+    batch.execute('CREATE INDEX idx_clinic_visit_lines_visit ON clinic_visit_lines(visit_id)');
+    batch.execute('CREATE INDEX idx_clinic_payments_visit ON clinic_payments(visit_id)');
     await batch.commit(noResult: true);
   }
 }

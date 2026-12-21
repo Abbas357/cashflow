@@ -40,6 +40,9 @@ class PersonNameField extends StatelessWidget {
   final String? error;
   final bool autofocus;
 
+  /// Also finds a person by the digits of their phone number.
+  final bool byPhone;
+
   const PersonNameField({
     super.key,
     required this.controller,
@@ -50,7 +53,10 @@ class PersonNameField extends StatelessWidget {
     required this.onContacts,
     this.error,
     this.autofocus = false,
+    this.byPhone = false,
   });
+
+  static String _digits(String s) => s.replaceAll(RegExp(r'[^0-9]'), '');
 
   @override
   Widget build(BuildContext context) {
@@ -62,7 +68,10 @@ class PersonNameField extends StatelessWidget {
         final q = v.text.trim().toLowerCase();
         // Only once typing starts: a list on an empty field covers the form.
         if (q.isEmpty) return const [];
-        final matches = people.where((p) => p.name.toLowerCase().contains(q));
+        final digits = byPhone ? _digits(q) : '';
+        final matches = people.where(
+          (p) => p.name.toLowerCase().contains(q) || (digits.length >= 3 && _digits(p.phone).contains(digits)),
+        );
         // The one typed exactly is already chosen; no list for it.
         if (matches.length == 1 && matches.first.name.toLowerCase() == q) return const [];
         return matches.take(6);
@@ -77,7 +86,7 @@ class PersonNameField extends StatelessWidget {
         textInputAction: TextInputAction.next,
         onChanged: onChanged,
         decoration: InputDecoration(
-          labelText: 'Name',
+          labelText: byPhone ? 'Name or phone' : 'Name',
           counterText: '',
           errorText: error,
           prefixIcon: const Icon(Icons.person_outline_rounded),
