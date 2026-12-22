@@ -17,7 +17,7 @@ Open a new conversation in the project (or type `/clear`) and paste one line:
 Implement the next phase in docs/prompt/Prompt.md
 ```
 
-The agent switches to the `account-types` branch, takes the first phase below that is not
+The agent works on the `main` branch, takes the first phase below that is not
 Done, reads only that phase's file, builds it, looks at its screens, updates the table, commits
 and pushes that branch, and stops. Its last message gives you the
 exact line to paste into a new conversation for the phase after it.
@@ -35,12 +35,12 @@ One-time setup:
    script. It installs Flutter, which the cloud does not have. Leave network access on Limited.
 
 For each phase:
-1. Choose the branch `account-types` in the branch selector.
+1. Choose the branch `main` in the branch selector.
 2. Paste the start line above.
 3. Watch or steer it from claude.ai/code or the Code tab of the Claude phone app.
 
 From the terminal the same thing is `/web-setup` once, then, in the project on the
-`account-types` branch: `claude --cloud "Implement the next phase in docs/prompt/Prompt.md"`.
+`main` branch: `claude --cloud "Implement the next phase in docs/prompt/Prompt.md"`.
 `claude --teleport` brings a cloud session back to the terminal.
 
 A cloud session starts from what is on GitHub and remembers nothing from earlier
@@ -48,8 +48,9 @@ conversations: everything it needs is in this folder and in `CLAUDE.md`. It cann
 running app, so it checks screens as pictures and you try each phase on your own computer
 (`rules.md`, "Looking at the app").
 
-Everything is built on the branch `account-types`. Nothing reaches `main`, the live web app or
-the APK until you merge that branch yourself, once, at the end, after the last phase.
+Everything is built on `main` (since 2026-12-22, when the 22 phases built on the branch
+`account-types` were merged and that branch was removed). A push to `main` publishes the web
+app; the APK changes only when you build and upload one.
 
 ## Phases
 

@@ -97,20 +97,16 @@ https://abbas357.github.io/cashflow/. Real people have real data in it.
     reason, so read it before changing the code under it.
 11. **Follow the code that exists.** Match the names and structure of sibling files, and reuse
     before writing.
-12. **One branch: `account-types`.** All work of every phase, and this prompt folder, is
-    committed to the branch `account-types`, never to `main`.
-    - At the start of a phase, switch to `account-types`; if it does not exist, create it from
-      `main`. Never build a phase on `main`.
-    - Commit each finished part to `account-types`, and push that branch to `origin` when the
-      phase is done. Pushing this branch does not publish anything: only `main` is deployed.
-    - A cloud session also pushes straight to `account-types`, not to a new `claude/` branch,
-      and opens no pull request. Only if that push is refused, push to
-      `claude/account-types-phase-NN` and say so first in the hand-over, so the user can merge
-      it into `account-types` before the next phase.
-    - Never push to `main`, never merge into `main`, and never force-push. Merging
-      `account-types` into `main` is the release. The user does it once, at the end, after the
-      last phase is Done. Until then the released app (the APK and the live web app) has no
-      account types and none of this work in it.
+12. **One branch: `main`.** All work, and this prompt folder, is committed to `main`. The
+    user said so on 2026-12-22, once the 22 phases were merged; the branch `account-types`
+    that they were built on is gone and is not made again.
+    - A push to `main` builds and publishes the web app, so a push is a release. Push only
+      work that is finished and checked: `flutter analyze` clean, `flutter test` passing, the
+      screens looked at. Commit finished parts as you go, and push when the phase is done.
+    - A cloud session also pushes straight to `main`, not to a new `claude/` branch, and opens
+      no pull request. Only if that push is refused, push to `claude/phase-NN` and say so first
+      in the hand-over, so the user can merge it.
+    - Never force-push.
     - Commit messages are plain: a short subject and, if needed, a few lines of why. No
       `Co-Authored-By` line and no other attribution line.
 13. **Ask first** before any step that cannot be undone, and before adding a package to
@@ -178,7 +174,7 @@ handed over. How depends on where the session runs.
 A phase is one file in `docs/prompt/phases/`. Never load or build more than one. This file
 and everything it names are under `docs/prompt/` in the project.
 
-1. **Get on the branch, then find the phase.** Switch to `account-types` (rule 12). Read
+1. **Get on the branch, then find the phase.** Be on `main` (rule 12). Read
    `docs/prompt/Prompt.md` (the main file). The phase is the file the task names;
    if none is named, the first phase in its table that is not Done.
 2. **Load only what it needs.** Read this file, that one phase file and `CHANGELOG.md`. Do not
@@ -196,7 +192,7 @@ and everything it names are under `docs/prompt/` in the project.
    following phase Next when this one is Done). Add the phase's section to `CHANGELOG.md`: what
    it built that later phases can reuse, and what it left open. Update `README.md` and
    `docs/SUPABASE_SYNC.md` in the project, including any setup step. Commit, and push
-   `account-types` to `origin` (rule 12).
+   `main` to `origin` (rule 12).
 7. **Finish, then hand over.** Keep building until the whole phase is done. Then report what was
    built, what was checked and how, what could not be checked here (for example in a browser from a cloud
    session, on a real phone, or against the live Supabase project), and what the user must do themselves
@@ -212,4 +208,4 @@ The phase's acceptance criteria are met or reported as open; `flutter analyze` i
 code and `flutter test` passes; rule 1 holds (an account made before the phase looks and syncs
 exactly as before; in a phase that adds tables, one test upgrades an old database); the phase was looked at, at phone
 and desktop width in light and dark; progress is recorded; the phase is committed and pushed
-to `account-types`, and nothing was pushed or merged to `main`.
+to `main`.
