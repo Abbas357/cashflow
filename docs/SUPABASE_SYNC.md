@@ -317,12 +317,10 @@ edits stay in the entry's history with their before and after values.
 ## Turning it on
 
 Steps 1, 2 and 6 are done: the project is **cashflow**
-(`arkeaalomelhupqrkfec`, Mumbai), all five migrations and the notify-changes function are in place, and
-the app points at it. `0009_account_types.sql` (Phase 3) and
-`0010_debt_tracker.sql` (Phase 4), `0011_shop.sql` (Phase 5),
-`0012_savings_goal.sql` (Phase 6), `0013_committee.sql` (Phase 7),
-`0014_bills.sql` (Phase 8), `0015_group_expenses.sql` (Phase 9), `0016_rent.sql` (Phase 10), `0017_fees.sql` (Phase 11), `0018_staff.sql` (Phase 12), `0019_project.sql` (Phase 13), `0020_invoices.sql` (Phase 19), `0021_grocery.sql` (Phase 20), `0022_bookings.sql` (Phase 21) and `0023_clinic.sql` (Phase 22) are still to be run, and the
-`notify-debts` function is still to be deployed.
+(`arkeaalomelhupqrkfec`, Mumbai), every migration from `0001_init.sql` to
+`0023_clinic.sql` has been run (`0009` to `0023` on 2026-12-22), the
+`notify-changes` and `notify-debts` functions are deployed, and the app points
+at it.
 
 1. **Create a Supabase project** at https://supabase.com (free tier is fine).
 2. **Run the migrations** in order, in the SQL editor (or `supabase db push`):
