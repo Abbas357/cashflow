@@ -12,6 +12,9 @@ and people have real data in it.
   2026-12-22); make no other branch. A push to `main` publishes the web app, so push only work
   that is finished and checked.
 - **Commit messages are plain.** No `Co-Authored-By` line and no other attribution line.
+- **Commits carry the owner's name, not Claude's.** Before the first commit, set `user.name` and
+  `user.email` for this repository to the author of the last commit on `main`, and
+  `commit.gpgsign` to `false` (a cloud session's signing key is not the owner's).
 - **Look:** green palette, no gradients, bright in and out buttons, light and dark themes. No em
   dashes in any text, in the app or in the docs.
 - **Flutter version:** the one in `.github/workflows/pages.yml`. If `flutter` is not installed
