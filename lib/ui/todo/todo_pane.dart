@@ -326,7 +326,7 @@ class TodoPane extends StatelessWidget {
             spacing: 8,
             runSpacing: 8,
             children: [
-              for (final (label, day, time) in laterChoices(DateTime.now()))
+              for (final (label, day, time) in laterChoices(i, DateTime.now()))
                 ActionChip(
                   avatar: Icon(time == null ? Icons.event_outlined : Icons.nights_stay_outlined, size: 18),
                   label: Text(label),

@@ -107,10 +107,10 @@ void toastUndo(BuildContext context, String message, Future<void> Function() und
 
 String nextText(DateTime? next, DateTime today) => next == null ? '' : ' The next one is ${dayWord(next, today)}.';
 
-/// An amount, with its sums worked out as everywhere in the app.
 /// What an amount is typed with: a sum too, such as 200+50.
 final moneyTyping = [FilteringTextInputFormatter.allow(RegExp(r'[0-9.+\-*/×÷−]'))];
 
+/// An amount, with its sums worked out as everywhere in the app.
 class TodoMoneyField extends StatelessWidget {
   final TextEditingController controller;
   final String label;
@@ -386,9 +386,9 @@ Color overColor(BuildContext context, TodoState s) {
 
 const _evening = 18 * 60;
 
-/// Where "Later" can put it: the day, and the time when that changes too.
-List<(String, DateTime, int?)> laterChoices(DateTime now) => [
-  if (now.hour < 18) ('This evening', dayOf(now), _evening),
+/// Where "Later" can put it: the day, and the time when that changes too. Not this evening when it is set for later than that today.
+List<(String, DateTime, int?)> laterChoices(TodoItem i, DateTime now) => [
+  if (now.hour < 18 && !(i.dueOn == dayOf(now) && (i.dueTime ?? 0) >= _evening)) ('This evening', dayOf(now), _evening),
   ('Tomorrow', dayAfter(now, 1), null),
   ('Next week', dayAfter(now, 7), null),
 ];
@@ -429,7 +429,7 @@ Future<void> showLater(BuildContext context, TodoState s) async {
             title: Text('Put off: ${s.item.title}', maxLines: 1, overflow: TextOverflow.ellipsis),
             subtitle: s.item.repeats == TodoRepeat.never ? null : const Text('Only this one. The ones after it keep their days.'),
           ),
-          for (final (label, day, time) in laterChoices(DateTime.now()))
+          for (final (label, day, time) in laterChoices(s.item, DateTime.now()))
             ListTile(
               leading: Icon(time == null ? Icons.event_outlined : Icons.nights_stay_outlined),
               title: Text(label),

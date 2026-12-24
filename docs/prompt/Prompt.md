@@ -86,7 +86,7 @@ the last finished part) or Done (with the date).
 | 23 Bus Fare | `phase-23-bus-fare.md` | Done (2026-12-24) | Tried in a release web build in headless Chromium, not on a phone (the camera scan, the share sheet with WhatsApp, a receipt printer, the photo picker); the print dialog was not opened; migration 0024 not yet run in Supabase |
 | 24 Tailor | `phase-24-tailor.md` | Done (2026-12-24) | Tried in a release web build in headless Chromium, not on a phone (the camera, the share sheet with WhatsApp, a receipt printer, the reminder itself); the print dialog was not opened; migration 0025 not yet run in Supabase |
 | 25 Financial To-do | `phase-25-financial-to-do.md` | Done (2026-12-24) | Tried in a release web build in headless Chromium, not on a phone (the reminder itself and tapping it, the contact picker); two real devices finishing one offline is tried only in a test; migration 0026 not yet run in Supabase |
-| 26 Instalment Plans | `phase-26-instalment-plans.md` | Next: waiting for approval | Decision 29 |
+| 26 Instalment Plans | `phase-26-instalment-plans.md` | In progress: built on the branch `claude/gallant-ptolemy-f6rb00`, not on `main` | Do not build it again: merge that branch, as database version 21 and migration 0027 (`CHANGELOG.md`, Phase 25) |
 | 27 Guided start | `phase-27-guided-start.md` | Done (2026-12-24) | Tried in a release web build in headless Chromium, not on a phone (the real keyboard, Back, TalkBack, the ad banner); the first sync of a real account is not tried |
 
 Stages: quick wins (1 and 2), the base for types (3), the two types first asked for (4 and 5),

@@ -43,7 +43,13 @@ asks for. No new package and no server function.
   from Settings and from another thing, at phone and desktop width.
 - Open: not tried on a phone (the reminder itself, tapping it with the app closed, the contact
   picker), and migration 0026 is not yet run in Supabase. Android may show a reminder some minutes
-  after its time: an exact alarm needs a permission this app does not ask for.
+  after its time: an exact alarm needs a permission this app does not ask for. Read in the code, not
+  tried: if one person finishes a repeating thing and undoes it while another, offline, finishes it
+  too, the cloud keeps the next one deleted, and it has to be added again by hand.
+- **Phase 26 was built beside this one**, from the same `main`, on the branch
+  `claude/gallant-ptolemy-f6rb00`. It also took database version 20 and migration 0026. Merged as it
+  is, a device already on version 20 would never get its tables: it must become version 21
+  (`if (from < 21)`) and `0027_instalments.sql`.
 
 ## Phase 24: Tailor (2026-12-24)
 
