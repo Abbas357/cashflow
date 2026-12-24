@@ -6,7 +6,8 @@ Read when a phase points here; not part of the standing rules.
 
 Decisions 1 to 8 were made by the user on 2026-12-19. Decisions 9 to 14 were approved by the
 user on 2026-12-20, each with its default. Decisions 15 to 19 were approved by the user on
-2026-12-20, each with its default. Decisions 20 to 27 are waiting for the user's yes: a phase
+2026-12-20, each with its default. Decisions 21, 22 and 24 were made by the user on 2026-12-24.
+Decisions 20, 23, 25, 26, 27 and 29 are waiting for the user's yes: a phase
 that needs one is not started until it is ticked. Decision 28 is a list to choose from and holds
 up nothing. A phase follows them as written. To
 change one, edit it here before starting the phase it belongs to.
@@ -115,42 +116,39 @@ change one, edit it here before starting the phase it belongs to.
   The other choice: a free note on each visit. It would hold health details, and the privacy
   policy and the Play Store data safety form would have to say so.
 
-- [ ] **20. A fourth round: three more account types (Phases 23 to 25).**
-  Asked for by the user on 2026-12-24: Bus Fare, Tailor and Financial To-do. Each is one phase
-  and one new type. Money received or paid in Tailor and Financial To-do follows decision 16.
+- [ ] **20. A fourth round: four more account types (Phases 23 to 26).**
+  Asked for by the user on 2026-12-24: Bus Fare, Tailor, Financial To-do and Instalment Plans.
+  Each is one phase and one new type. Money received or paid in the last three follows decision
+  16.
   Default: build them in that order.
   Other choices: another order (each needs only what is built today); another name for one; or
   strike one before its phase starts.
 
-- [ ] **21. How the seats are drawn in 3D (Phase 23).**
-  Default: the app draws them itself in a 3D look: the bus seen from above and a little behind,
-  with cushions, backs and arms in flat shades of one colour, and a seat that lifts when it is
-  chosen. It adds no package and almost no size, works offline, stays quick on a cheap phone,
-  and keeps the "no gradients" rule.
-  The other choice: a true 3D model that turns under the finger. It needs a 3D engine, makes the
-  app several MB larger, is slow on cheap phones, and makes a small seat harder to tap.
+- [x] **21. How the seats look (Phase 23).**
+  The user's choice: not a true 3D model. The seats look raised, and the bus reads like a heat
+  map by their colours: green is available (every seat at first), orange is chosen or reserved
+  and not confirmed, red is booked. The app draws them itself, in flat shades, so there is no
+  new package and no gradient.
 
-- [ ] **22. Identity card numbers (Phases 23 and 24).**
+- [x] **22. Identity card numbers (Phases 23 and 24).**
   A new and sensitive kind of data for this app.
-  Default: always optional, any country's number. It is kept only on the ticket or the
+  Always optional, any country's number. It is kept only on the ticket or the
   customer, seen in full by the people the account is shared with, and printed in full only on
   the bus passenger list. A ticket shows the last four characters, because tickets are sent and
   forwarded on WhatsApp. No other paper, message or QR code has it. The privacy policy says
-  so, and the Play Store data safety form needs a new line, which you add.
-  The other choice: the full number on the ticket too.
+  so, and the Play Store data safety form needs a new line, which you add. Phase 26 follows the
+  same, but for its agreement (decision 29).
 
 - [ ] **23. Man or woman on a bus seat (Phase 23).**
   Default: an optional mark. The seat shows it, and when a seat beside a woman on another
   ticket is being sold to a man, the app says so and lets the seller decide. It never refuses.
   Other choices: leave it out; or refuse such a sale.
 
-- [ ] **24. Sending a paper as a picture (Phases 23 and 24).**
+- [x] **24. Sending a paper as a picture (Phases 23, 24 and 26).**
   Today the app shares a PDF or a text, and cannot share a picture. This needs one new package,
   `share_plus`: the phone's own share sheet, and the browser's where it has one. It asks for no
-  permission.
-  Default: add it, and use it for bus tickets and the tailor's papers.
-  Other choices: add it, and give every receipt in the app the same button in Phase 23; or no
-  package, and the picture is only saved for you to attach by hand.
+  permission. The user said yes to it: it is used for bus tickets, the tailor's papers and the
+  papers of instalment plans.
 
 - [ ] **25. The photo of a bus (Phase 23).**
   Photos in this app stay on the phone that took them and cannot be added on the web, so a
@@ -175,12 +173,11 @@ change one, edit it here before starting the phase it belongs to.
 - [ ] **28. The next types, to choose from.**
   Suggested on 2026-12-24, close to daily life, a shop or personal management. None is written
   as a phase yet. Name the ones you want, and their prompts are written for your approval.
-  Suggested first: Instalment Sales, Milk and Daily Deliveries, Wedding and Events, and Vehicle.
+  Instalments were chosen on 2026-12-24 and are Phase 26.
+  Suggested next: Milk and Daily Deliveries, Wedding and Events, and Vehicle.
 
   Shop and work:
 
-  - **Instalment Sales**: goods sold on monthly instalments (qist): the customer and their
-    guarantor, the advance, each month's due, who is late, a receipt each time.
   - **Milk and Daily Deliveries**: milk, water bottles or newspapers: each customer's usual
     quantity a day, days off and extras, and the month's bill by itself.
   - **Repair Shop**: mobiles, appliances or motorbikes: a job card with a number, the fault, the
@@ -202,13 +199,25 @@ change one, edit it here before starting the phase it belongs to.
   - **Papers and Warranties**: things owned with their bill and the end of the warranty, and the
     dates an identity card, a passport or a licence runs out, with a reminder.
 
+- [ ] **29. Instalment plans (Phase 26).**
+  Default: one account holds what I collect (goods I sold) and what I pay (goods I bought), with
+  their totals apart. The person types the instalment price; the app works out no interest and
+  adds no late charge by itself. The signed agreement shows the identity card numbers in full,
+  because that is what it is for; no other paper of a plan does.
+  Other choices: only what I collect; or a percent that the app adds to the cash price.
+
 ## Approved packages
 
 Already added to `pubspec.yaml` on 2026-12-19; both are pure Dart, with no Android or iOS code.
-Any other new package still needs the user's yes (rule 13). `share_plus` waits for decision 24.
+Any other new package still needs the user's yes (rule 13).
 
 - `flutter_svg`: draws the SVG logo and account type icons (Phases 2 and 3).
 - `timezone`: needed to set reminders for later on the phone (Phase 4).
+
+Approved on 2026-12-24 and not added yet; it has Android and iOS code. The first phase that needs
+it adds it.
+
+- `share_plus`: sends a picture or a PDF through the phone's share sheet (decision 24).
 
 ## What you do yourself
 
@@ -218,7 +227,7 @@ The agent cannot do these; each phase's hand-over says which apply.
   the cloud").
 - After a phase that ran in the cloud, pull `account-types` on your computer and try it in the
   local web server: a cloud session cannot show you the running app.
-- Run the phase's new SQL migration in Supabase (phases 3 to 13 and 19 to 25 each add one; the
+- Run the phase's new SQL migration in Supabase (phases 3 to 13 and 19 to 26 each add one; the
   others add none). They can all be run at the end, before the merge: the app works without them.
 - Deploy the new Edge Function that Phase 4 adds for push notifications to the other person.
   It uses the Firebase secret that is already set.
