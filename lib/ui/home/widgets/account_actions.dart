@@ -11,9 +11,6 @@ import '../../sharing/notifications_page.dart';
 class AccountActions extends StatelessWidget {
   static const iconSize = 22.0;
 
-  /// Below this the account's name would lose its room, so light or dark is left to Settings.
-  static const _crowded = 380.0;
-
   final List<Widget> children;
 
   const AccountActions({super.key, this.children = const []});
@@ -32,12 +29,11 @@ class AccountActions extends StatelessWidget {
           icon: const Icon(Icons.help_outline_rounded),
           onPressed: () => context.go(Routes.help),
         ),
-        if (!signedIn || MediaQuery.sizeOf(context).width >= _crowded)
-          IconButton(
-            tooltip: dark ? 'Light mode' : 'Dark mode',
-            icon: Icon(dark ? Icons.light_mode_outlined : Icons.dark_mode_outlined),
-            onPressed: () => settings.toggleDark(context),
-          ),
+        IconButton(
+          tooltip: dark ? 'Light mode' : 'Dark mode',
+          icon: Icon(dark ? Icons.light_mode_outlined : Icons.dark_mode_outlined),
+          onPressed: () => settings.toggleDark(context),
+        ),
         ...children,
       ]),
     );

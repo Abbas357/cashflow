@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -10,14 +11,27 @@ import '../../accounts/type_icon.dart';
 import '../../widgets/common.dart';
 
 class AccountTitle extends StatelessWidget {
-  /// The user's choice: a phone's bar is full of buttons, so a longer name shows its start. The switcher has it whole.
-  static const _letters = 7;
+  static const _most = 7, _fewest = 2;
 
   const AccountTitle({super.key});
 
-  static String shortName(String name) {
+  /// On a phone the bar's buttons come first: as many letters as fit, seven at most, or null when there is no room.
+  static String? _fitted(BuildContext context, String name, TextStyle? style, double room) {
     final letters = name.characters;
-    return letters.length <= _letters ? name : '${letters.take(_letters).string.trimRight()}...';
+    for (var n = _most; n >= _fewest; n--) {
+      // The dots are as wide as a letter, so they never stand for only one.
+      final text = letters.length <= n + 1 ? name : '${letters.take(n).string.trimRight()}...';
+      final painter = TextPainter(
+        text: TextSpan(text: text, style: DefaultTextStyle.of(context).style.merge(style)),
+        textDirection: Directionality.of(context),
+        textScaler: MediaQuery.textScalerOf(context),
+        maxLines: 1,
+      )..layout();
+      final width = painter.width;
+      painter.dispose();
+      if (width < room) return text;
+    }
+    return null;
   }
 
   @override
@@ -29,67 +43,117 @@ class AccountTitle extends StatelessWidget {
     final t = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     final phone = MediaQuery.sizeOf(context).width < 600;
-    final pill = Material(
-      color: scheme.primary.withValues(alpha: 0.10),
-      shape: StadiumBorder(side: BorderSide(color: scheme.primary.withValues(alpha: 0.28))),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: () => showAccountSwitcher(context),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(14, 5, 5, 5),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (viewOnly) ...[
-                Icon(Icons.visibility_outlined, size: 16, color: scheme.primary, semanticLabel: 'View only'),
-                const SizedBox(width: 5),
-              ],
-              Flexible(
-                child: Text(
-                  phone ? shortName(title) : title,
-                  semanticsLabel: title,
-                  maxLines: 1,
-                  softWrap: false,
-                  overflow: TextOverflow.ellipsis,
-                  style: t.titleSmall?.copyWith(fontWeight: FontWeight.w700),
-                ),
-              ),
-              SizedBox(width: phone ? 4 : 10),
-              Tooltip(
-                message: 'Add account',
-                child: Material(
-                  color: Colors.transparent,
-                  shape: const CircleBorder(),
-                  clipBehavior: Clip.antiAlias,
-                  child: InkWell(
-                    onTap: () => addAccount(context),
-                    // The circle is drawn smaller than the area that can be tapped.
-                    child: Padding(
-                      padding: const EdgeInsets.all(3),
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          border: Border.all(color: scheme.primary, width: 1.5),
-                        ),
-                        child: SizedBox.square(
-                          dimension: 28,
-                          child: Icon(Icons.add_rounded, size: 18, color: scheme.primary),
-                        ),
-                      ),
+    // The user's choice: the type is shown on the web where there is room, never in the Android app.
+    final typed = kIsWeb && !phone && kind != null;
+    final style = t.titleSmall?.copyWith(fontWeight: FontWeight.w700, height: 1.25);
+    return Padding(
+      padding: EdgeInsetsDirectional.only(end: phone ? 4 : 8),
+      child: LayoutBuilder(
+        builder: (context, box) {
+          const eye = 16.0, eyeGap = 5.0;
+          final (start, edge) = typed ? (15.0, 3.0) : (12.0, 1.0);
+          final around = start + (viewOnly ? eye + eyeGap : 0) + _Plus.size + edge * 2;
+          final shown = phone ? _fitted(context, title, style, box.maxWidth - around) : title;
+          if (shown == null) return const _Plus(switches: true);
+          final name = Text(
+            shown,
+            semanticsLabel: title,
+            maxLines: 1,
+            softWrap: false,
+            overflow: TextOverflow.ellipsis,
+            style: style,
+          );
+          final pill = Material(
+            color: scheme.primary.withValues(alpha: 0.10),
+            shape: StadiumBorder(side: BorderSide(color: scheme.primary.withValues(alpha: 0.28))),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: () => showAccountSwitcher(context),
+              child: Padding(
+                padding: EdgeInsetsDirectional.fromSTEB(start, edge, edge, edge),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (viewOnly) ...[
+                      Icon(Icons.visibility_outlined, size: eye, color: scheme.primary, semanticLabel: 'View only'),
+                      const SizedBox(width: eyeGap),
+                    ],
+                    Flexible(
+                      child: !typed
+                          ? name
+                          : Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  kind,
+                                  maxLines: 1,
+                                  softWrap: false,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: t.labelSmall?.copyWith(
+                                    color: scheme.primary,
+                                    fontWeight: FontWeight.w700,
+                                    height: 1.2,
+                                  ),
+                                ),
+                                name,
+                              ],
+                            ),
                     ),
-                  ),
+                    SizedBox(width: phone ? edge : 6),
+                    const _Plus(),
+                  ],
                 ),
               ),
-            ],
+            ),
+          );
+          if (kind == null) return pill;
+          return Tooltip(message: '$title\n$kind${viewOnly ? ', view only' : ''}', child: pill);
+        },
+      ),
+    );
+  }
+}
+
+class _Plus extends StatelessWidget {
+  static const _drawn = 24.0;
+
+  /// What can be tapped, larger than the circle that is drawn.
+  static const size = _drawn + 8;
+
+  /// Alone in the bar, without the name to tap, it opens the switcher, which has Add account too.
+  final bool switches;
+
+  const _Plus({this.switches = false});
+
+  @override
+  Widget build(BuildContext context) {
+    final color = Theme.of(context).colorScheme.primary;
+    return Tooltip(
+      message: switches ? 'Switch or add account' : 'Add account',
+      child: Material(
+        color: Colors.transparent,
+        shape: const CircleBorder(),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () => switches ? showAccountSwitcher(context) : addAccount(context),
+          child: SizedBox.square(
+            dimension: size,
+            child: Center(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(color: color, width: 1.5),
+                ),
+                child: SizedBox.square(
+                  dimension: _drawn,
+                  child: Icon(Icons.add_rounded, size: 16, color: color),
+                ),
+              ),
+            ),
           ),
         ),
       ),
-    );
-    return Padding(
-      padding: EdgeInsetsDirectional.only(end: phone ? 4 : 8),
-      child: kind == null
-          ? pill
-          : Tooltip(message: '$title\n$kind${viewOnly ? ', view only' : ''}', child: pill),
     );
   }
 }

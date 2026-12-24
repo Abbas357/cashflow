@@ -9,8 +9,8 @@ and its topics (Phase 17), `EmptyState`, and `AccountActions`; see `CHANGELOG.md
 
 Already done on 2026-12-24, when the user asked for this phase: the **?** button beside the bell
 on every account's main screen, which opens Help with the open type's own topics first; the
-account's name in the bar cut to 7 letters on a phone, without its type; and the search box that
-takes the focus.
+account's name in the bar cut to 7 letters or fewer on a phone, without its type; and the search
+box that takes the focus.
 
 ### 27.1 The empty screen
 

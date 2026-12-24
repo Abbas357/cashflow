@@ -7,17 +7,20 @@ records only what still stands; the full story is in `git log`. Phase status is 
 
 - **`AccountActions`** (`lib/ui/home/widgets/account_actions.dart`): the right of every account's
   top bar, written once: the bell, **?** (Help, the open type's topics first), light or dark,
-  then the screen's own buttons as `children`. A new type's main screen uses it. Signed in on a
-  phone under 380 px, light or dark is left to Settings, so that the name keeps its room.
-- **`AccountTitle`**: the name alone, without the account's type, cut to 7 letters and three dots
-  under 600 px and whole above it. The type and the whole name are in its tooltip and in the
-  switcher. An account that can only be viewed has an eye before its name, since the line that
-  said "View only" is gone. The plus of Add account is drawn at 28 px, its tap area still 34.
+  then the screen's own buttons as `children`. A new type's main screen uses it. The buttons
+  come first: they are all shown at every width, and the name gives way.
+- **`AccountTitle`**: under 600 px the name alone, without the account's type: as many letters as
+  fit, 7 at most, then three dots (a name of 8 is whole). Under 2 letters it goes and only the
+  plus stays (the cash book, signed in, at 320 px), which then opens the account switcher; Add
+  account is in there.
+  From 600 px the whole name, and on the web the type above it; never in the Android app. An
+  account that can only be viewed has an eye before its name. The pill is 34 px high, 38 with the
+  type, and its plus is drawn at 24 px with a tap area of 32.
 - **Search** in the cash book and the Debt Tracker now takes the focus, and the keyboard opens.
   The trap: `autofocus` does nothing where a `Focus(autofocus: true)` around the page already has
   the focus. A field that appears later on such a page must be given it with `requestFocus`.
-- Checked: `flutter test`; pictures of every type's bar at 360, 384 and 1280 px, light, and the
-  cash book and Bills in dark; a release web build in headless Chromium at phone size (search
+- Checked: `flutter test`; pictures of every type's bar at 320, 340, 360 and 384 px, light, and
+  the cash book and Bills in dark; a release web build in headless Chromium at phone size (search
   tapped and typed into, ? opens Help). Not tried on a phone.
 - Open: with two invitations waiting and a window 700 px high, one pane at 1280 px width overflows
   by 57 px. It did before these changes too.
