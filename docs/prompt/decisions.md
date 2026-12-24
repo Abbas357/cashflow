@@ -7,7 +7,7 @@ Read when a phase points here; not part of the standing rules.
 Decisions 1 to 8 were made by the user on 2026-12-19. Decisions 9 to 14 were approved by the
 user on 2026-12-20, each with its default. Decisions 15 to 19 were approved by the user on
 2026-12-20, each with its default. Decisions 21, 22 and 24 were made by the user on 2026-12-24.
-Decisions 20, 23, 25, 26, 27 and 29 are waiting for the user's yes: a phase
+Decisions 20, 23, 25, 26, 27, 29 and 30 are waiting for the user's yes: a phase
 that needs one is not started until it is ticked. Decision 28 is a list to choose from and holds
 up nothing. A phase follows them as written. To
 change one, edit it here before starting the phase it belongs to.
@@ -205,6 +205,14 @@ change one, edit it here before starting the phase it belongs to.
   adds no late charge by itself. The signed agreement shows the identity card numbers in full,
   because that is what it is for; no other paper of a plan does.
   Other choices: only what I collect; or a percent that the app adds to the cash price.
+
+- [ ] **30. When the walkthrough starts by itself (Phase 27).**
+  Asked for by the user on 2026-12-24: it starts by itself in a new account, with a Skip button.
+  Default: in the first new account of each type on a device. Someone who opens a fifth cash
+  book has seen it, and can start it from Help. It leads through a real first entry, which is
+  kept. Accounts that exist already never start it.
+  Other choices: in every new account, also of a type already seen; or an example entry that is
+  taken away at the end.
 
 ## Approved packages
 
