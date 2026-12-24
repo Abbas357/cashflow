@@ -46,7 +46,9 @@ class SheetPdf {
         doc.addPage(
           pw.MultiPage(
             theme: _theme,
-            pageFormat: PdfPageFormat.a5.copyWith(marginLeft: 28, marginRight: 28, marginTop: 26, marginBottom: 26),
+            pageFormat: s.wide
+                ? PdfPageFormat.a4.copyWith(marginLeft: 40, marginRight: 40, marginTop: 36, marginBottom: 36)
+                : PdfPageFormat.a5.copyWith(marginLeft: 28, marginRight: 28, marginTop: 26, marginBottom: 26),
             build: (_) => [
               pw.Container(
                 padding: const pw.EdgeInsets.fromLTRB(10, 8, 12, 8),
@@ -76,7 +78,7 @@ class SheetPdf {
     return doc.save();
   }
 
-  /// Boxes go row by row and a note line by line, so that a long one can go on to the next page.
+  /// Boxes and tables go row by row and a note line by line, so that a long one can go on to the next page.
   static List<pw.Widget> _parts(SheetPart p) => switch (p) {
     SheetFigures(:final cells) => [for (var i = 0; i < cells.length; i += 2) _figures(cells.skip(i).take(2).toList(), roll: false)],
     SheetNote(:final text, :final strong) => [
@@ -84,8 +86,31 @@ class SheetPdf {
       for (final line in text.split('\n')) pw.Text(line.isEmpty ? ' ' : line, style: _note(strong, roll: false)),
       pw.SizedBox(height: 3),
     ],
+    SheetTable(:final columns, :final rows) => [
+      _row(columns, [for (final c in columns) c.label], _bold(9, _grey), _grey),
+      for (final r in rows) _row(columns, r, _plain(10), _rule),
+      pw.SizedBox(height: 4),
+    ],
     _ => [_part(p, roll: false)],
   };
+
+  static pw.Widget _row(List<SheetColumn> columns, List<String> cells, pw.TextStyle style, PdfColor under) => pw.Container(
+    padding: const pw.EdgeInsets.symmetric(vertical: 3.2),
+    decoration: pw.BoxDecoration(border: pw.Border(bottom: pw.BorderSide(color: under, width: 0.5))),
+    child: pw.Row(
+      crossAxisAlignment: pw.CrossAxisAlignment.start,
+      children: [
+        for (final (i, c) in columns.indexed)
+          pw.Expanded(
+            flex: c.flex,
+            child: pw.Padding(
+              padding: pw.EdgeInsets.only(right: i == columns.length - 1 ? 0 : 8),
+              child: pw.Text(cells[i], style: style, textAlign: c.end ? pw.TextAlign.right : pw.TextAlign.left),
+            ),
+          ),
+      ],
+    ),
+  );
 
   static pw.TextStyle _note(bool strong, {required bool roll}) =>
       strong ? _bold(roll ? 10 : 12.5) : _plain(roll ? 8 : 9, roll ? null : _grey);
@@ -199,6 +224,45 @@ class SheetPdf {
       SheetNote(:final text, :final strong) => pw.Padding(
         padding: const pw.EdgeInsets.symmetric(vertical: 3),
         child: pw.Text(text, style: _note(strong, roll: roll)),
+      ),
+      SheetBeside(:final blocks) => pw.Row(
+        crossAxisAlignment: pw.CrossAxisAlignment.start,
+        children: [
+          for (final (i, b) in blocks.indexed) ...[
+            if (i > 0) pw.SizedBox(width: 20),
+            pw.Expanded(
+              child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.stretch, children: [for (final p in b) _part(p, roll: roll)]),
+            ),
+          ],
+        ],
+      ),
+      SheetTable() => pw.Column(children: _parts(part)),
+      SheetSign(:final people) => pw.Column(
+        children: [
+          for (var i = 0; i < people.length; i += 2)
+            pw.Row(
+              crossAxisAlignment: pw.CrossAxisAlignment.start,
+              children: [
+                for (final (j, p) in [people[i], people.elementAtOrNull(i + 1)].indexed) ...[
+                  if (j > 0) pw.SizedBox(width: 28),
+                  pw.Expanded(
+                    child: p == null
+                        ? pw.SizedBox()
+                        : pw.Column(
+                            crossAxisAlignment: pw.CrossAxisAlignment.stretch,
+                            children: [
+                              pw.SizedBox(height: 34),
+                              pw.Divider(height: 1, thickness: 0.8, color: PdfColors.black),
+                              pw.SizedBox(height: 3),
+                              pw.Text('${p.role}: ${p.name}', style: _bold(small)),
+                              pw.Text('Signature and date', style: _plain(small, grey)),
+                            ],
+                          ),
+                  ),
+                ],
+              ],
+            ),
+        ],
       ),
       SheetRule() => pw.Padding(
         padding: pw.EdgeInsets.symmetric(vertical: roll ? 4 : 7),

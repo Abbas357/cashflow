@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import '../core/utils/formatters.dart';
+import '../core/utils/phone_search.dart';
 import '../data/models/models.dart';
 import '../data/repositories/ledger_repository.dart';
 import '../data/repositories/tailor_repository.dart';
@@ -429,17 +430,10 @@ bool _finds(String search, String name, String phone, List<String> numbers) {
   if (q.isEmpty || name.toLowerCase().contains(q) || numbers.contains(q.replaceFirst('#', ''))) return true;
   final digits = q.replaceAll(RegExp(r'\D'), '');
   // Three digits or more, so that a customer's number is not lost among the phones.
-  return digits.length >= 3 && digits.length == q.replaceAll(RegExp(r'[\s+()-]'), '').length && _hasPhone(phone, digits);
+  return digits.length >= 3 && digits.length == q.replaceAll(RegExp(r'[\s+()-]'), '').length && phoneHas(phone, digits);
 }
 
 /// 0300 1234567 and +92 300 1234567 are one number.
-bool _hasPhone(String phone, String digits) {
-  String bare(String s) => s.replaceFirst(RegExp('^0+'), '');
-  final own = phone.replaceAll(RegExp(r'\D'), '');
-  if (own.contains(digits) || (digits.startsWith('0') && bare(digits).isNotEmpty && own.contains(bare(digits)))) return true;
-  return bare(own).length >= 7 && digits.endsWith(bare(own));
-}
-
 String _hello(OrderState o) => 'Hello ${o.name.trim().split(RegExp(r'\s+')).first}';
 
 String _from(String shop) => shop.trim().isEmpty ? '' : ' at ${shop.trim()}';

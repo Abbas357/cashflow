@@ -361,8 +361,8 @@ void main() {
     test('a database from before the to-do upgrades with nothing changed, and old backups restore', () async {
       await repo.addEntry(accountId: home.id, type: EntryType.cashOut, amount: 120, note: 'Milk', occurredAt: today);
       final before = await repo.dump();
-      // Back to version 19: without this phase's tables.
-      for (final t in AppDatabase.todoTables) {
+      // Back to version 19: without this phase's tables and those after it.
+      for (final t in [...AppDatabase.todoTables, ...AppDatabase.instalmentTables]) {
         before.remove(t);
         await repo.db.execute('DROP TABLE $t');
       }

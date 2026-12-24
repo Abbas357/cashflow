@@ -6,12 +6,10 @@ Read when a phase points here; not part of the standing rules.
 
 Decisions 1 to 8 were made by the user on 2026-12-19. Decisions 9 to 14 were approved by the
 user on 2026-12-20, each with its default. Decisions 15 to 19 were approved by the user on
-2026-12-20, each with its default. Decisions 20 to 27 and 30 were made by the user on 2026-12-24;
-20, 23, 25, 26 and 27 with their defaults.
-Decision 29 is waiting for the user's yes: a phase
-that needs one is not started until it is ticked. Decision 28 is a list to choose from and holds
-up nothing. A phase follows them as written. To
-change one, edit it here before starting the phase it belongs to.
+2026-12-20, each with its default. Decisions 20 to 27, 29 and 30 were made by the user on
+2026-12-24; 20, 23, 25, 26, 27 and 29 with their defaults. Decision 28 is a list to choose from
+and holds up nothing. A phase follows them as written, and one that needs a decision is not
+started until it is ticked. To change one, edit it here before starting the phase it belongs to.
 
 - [x] **1. The list of previous notes (Phase 1).**
   Not stored as its own table. Each note is already saved inside its entry, and entries already
@@ -200,12 +198,13 @@ change one, edit it here before starting the phase it belongs to.
   - **Papers and Warranties**: things owned with their bill and the end of the warranty, and the
     dates an identity card, a passport or a licence runs out, with a reminder.
 
-- [ ] **29. Instalment plans (Phase 26).**
+- [x] **29. Instalment plans (Phase 26).**
   Default: one account holds what I collect (goods I sold) and what I pay (goods I bought), with
   their totals apart. The person types the instalment price; the app works out no interest and
   adds no late charge by itself. The signed agreement shows the identity card numbers in full,
   because that is what it is for; no other paper of a plan does.
   Other choices: only what I collect; or a percent that the app adds to the cash price.
+  Answered on 2026-12-24: the default.
 
 - [x] **30. When the walkthrough starts by itself (Phase 27).**
   Asked for by the user on 2026-12-24: it starts by itself in a new account, with a Skip button.
@@ -242,7 +241,8 @@ The agent cannot do these; each phase's hand-over says which apply.
 - Deploy the new Edge Function that Phase 4 adds for push notifications to the other person.
   It uses the Firebase secret that is already set.
 - Update the Play Store data safety form before the release, for other people's names, phone
-  numbers and email addresses.
+  numbers and email addresses, their identity card numbers (Phases 23, 24 and 26) and their
+  addresses (Phase 26).
 - At the end, merge the `account-types` branch into `main` and push `main`. That push publishes
   the web app. The agent only ever pushes `account-types`.
 - Build and upload the Android release from `main` after the merge.

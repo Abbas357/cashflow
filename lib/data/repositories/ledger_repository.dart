@@ -124,6 +124,7 @@ class LedgerRepository {
         ...AppDatabase.busTables,
         ...AppDatabase.tailorTables,
         ...AppDatabase.todoTables,
+        ...AppDatabase.instalmentTables,
       ]) {
         await txn.update(
           t,
@@ -335,8 +336,8 @@ class LedgerRepository {
   }
 
   /// When the entry is half of a transfer, the other half follows its amount and date.
-  Future<void> updateEntry(Entry changed) async {
-    await db.transaction((txn) async {
+  Future<void> updateEntry(Entry changed, {Transaction? txn}) async {
+    Future<void> write(Transaction txn) async {
       final rows = await txn.query(
         'entries',
         where: 'id = ?',
@@ -364,7 +365,9 @@ class LedgerRepository {
           );
         }
       }
-    });
+    }
+
+    txn == null ? await db.transaction(write) : await write(txn);
   }
 
   Future<void> _writeUpdate(Transaction txn, Entry old, Entry changed) async {
@@ -689,6 +692,7 @@ class LedgerRepository {
     ...AppDatabase.busTables,
     ...AppDatabase.tailorTables,
     ...AppDatabase.todoTables,
+    ...AppDatabase.instalmentTables,
   ];
 
   Future<Map<String, List<Map<String, Object?>>>> dump() async {

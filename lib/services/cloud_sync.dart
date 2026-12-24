@@ -388,6 +388,9 @@ class CloudSync extends ChangeNotifier with WidgetsBindingObserver {
         'tailor_orders',
         'tailor_payments',
         'todo_payments',
+        'instalment_plans',
+        'instalment_changes',
+        'instalment_payments',
       ]) {
         await txn.rawUpdate('UPDATE $t SET created_by = ? WHERE created_by = ?', [u.id, old]);
       }

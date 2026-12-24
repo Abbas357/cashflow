@@ -3,6 +3,61 @@
 One short section per finished phase: what later phases can rely on, and what was left open. It
 records only what still stands; the full story is in `git log`. Phase status is in `Prompt.md`.
 
+## Phase 26: Instalment Plans (2026-12-24)
+
+Database version 21: new tables `instalment_settings`, `instalment_plans`, `instalment_people`,
+`instalment_changes`, `instalment_dues` and `instalment_payments` (device and cloud,
+`AppDatabase.instalmentTables`). Cloud migration `supabase/migrations/0027_instalments.sql`, tried
+on Postgres 16 with Supabase's auth stubbed: it runs after 0001 to 0026, runs twice, lets an editor
+write, shows a viewer the rows but refuses their writes, and hides them from a non-member. The
+Instalment Plans type (code `instalments`) is `ready`. Nothing is written outside its own tables
+and `people`, except the cash book line the user asks for. No new package.
+
+- **For later phases to reuse**: `Sheet` papers have three new parts, `SheetBeside` (blocks side by
+  side), `SheetTable` (goes on to the next page row by row) and `SheetSign` (lines to sign), and
+  `wide: true` makes an A4 page. `DueItem.once` is a reminder that comes on its day only and is
+  never overdue. `phoneHas` moved from the Tailor to `lib/core/utils/phone_search.dart`.
+  `LedgerRepository.updateEntry` takes a `txn`, as `addEntry` and `deleteEntry` do.
+- **The days** (`lib/state/instalment_lines.dart`): `splitPrice` (whole amounts rounded up, the
+  last takes the rest), `splitByAmount`, `instalmentDays` (counted from the first day, so the 31st
+  comes back) and `PlanLines.of`, which pays the oldest first. A due row's `change_id` names the
+  change that made its list; the newest list counts whole and the older ones are the history. So
+  two devices that both move the days never leave two lists added together.
+- **Rules** (`lib/state/instalments.dart`): late, finished and stopped plans, totals for one side at
+  a time (`SideTotals`; collect and pay are never added). Finished is worked out, not stored. A
+  receipt says what was left when it was written, also after the days are moved. Received in a
+  month is the money that came in it, with advances; money given back is shown apart. Still to come
+  is all that is left and not late.
+- **Changed from the phase file**: the role in `instalment_people` is `other` (it is the seller
+  when I pay), `instalment_settings` also has my own identity card number, for the agreement only,
+  and a stopped plan can be started again. A plan's price and days are locked once a payment is
+  written; Move the days is the way to change them.
+- **Papers** (`lib/state/instalment_paper.dart`): agreement and statement on A4, receipt on A5 or
+  an 80 mm roll. Only the agreement has identity card numbers; a test reads every other text.
+- **Screens** (`lib/ui/instalments/`): `InstalmentsHome` (from 900 px the chosen plan or person on
+  the right; Ctrl+I takes a payment, Ctrl+N writes a plan), the plan form with `ScheduleEditor`,
+  `PlanPane`, `PersonPane`, four reports, the guide and the Help topic. Typing another name over a
+  picked person clears that person's phone, identity card and address, so they never go on someone
+  else's plan; Still them brings them back.
+- **Reminders** (`instalmentsDue`): one each day for all I collect (due today and late), and one for
+  each plan I pay, before, on and after the day.
+- Tests: `test/instalments_test.dart` (11). Older upgrade tests also drop `instalmentTables`.
+  `test/screenshots_test.dart`: `instalments <size>_<theme>`, `reports instalments` and
+  `guide instalments`.
+- `main.dart.js`: 4,627,138 bytes before, 4,637,176 after (1,353,723 with `gzip -c`): 10,038 bytes
+  more (0.2 %). The screens are not in it.
+- Built beside Phase 25 and merged after it, so it is database version 21 and migration 0027. In a
+  browser, a database made by the published version 20 with a to-do in it upgraded with the to-do
+  kept, then took a plan and a payment.
+- Checked in a release web build in headless Chromium: the guide, a plan of 60,000 with 12,000 in
+  advance over 12 months, a restart, a payment also written as Cash In, the receipt, the agreement
+  and the statement saved as PDF and picture, a known person picked and changed, and the reports.
+- Open: not tried on a phone (the contact picker, the share sheet with WhatsApp, a receipt printer,
+  the notification itself), the print dialog was not opened, and migration 0027 is not yet run in
+  Supabase. In a browser with a screen reader's layer on, the field being typed in was emptied when
+  it was scrolled out of sight, and the list of known names took the focus after one letter; with
+  the layer off neither happens. Other forms were not tried for it.
+
 ## Phase 25: Financial To-do (2026-12-24)
 
 Database version 20: new tables `todo_items`, `todo_steps` and `todo_payments` (device and cloud,
@@ -46,10 +101,6 @@ asks for. No new package and no server function.
   after its time: an exact alarm needs a permission this app does not ask for. Read in the code, not
   tried: if one person finishes a repeating thing and undoes it while another, offline, finishes it
   too, the cloud keeps the next one deleted, and it has to be added again by hand.
-- **Phase 26 was built beside this one**, from the same `main`, on the branch
-  `claude/gallant-ptolemy-f6rb00`. It also took database version 20 and migration 0026. Merged as it
-  is, a device already on version 20 would never get its tables: it must become version 21
-  (`if (from < 21)`) and `0027_instalments.sql`.
 
 ## Phase 24: Tailor (2026-12-24)
 

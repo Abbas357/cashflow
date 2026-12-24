@@ -1,0 +1,350 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../../core/theme/app_theme.dart';
+import '../../core/utils/formatters.dart';
+import '../../data/models/models.dart';
+import '../../state/instalment_controller.dart';
+import '../debt/debt_widgets.dart' show DebtButton;
+import '../people/person_fields.dart' show PersonAvatar;
+import '../widgets/common.dart';
+import 'instalment_widgets.dart';
+import 'money_form.dart';
+import 'move_form.dart';
+import 'person_pane.dart';
+import 'plan_form.dart';
+import 'plan_papers.dart';
+import 'plan_receipt.dart';
+
+void openPlanPage(BuildContext context, String planId) {
+  final c = context.read<InstalmentController>();
+  Navigator.of(context).push(
+    MaterialPageRoute<void>(builder: (_) => ChangeNotifierProvider.value(value: c, child: _PlanPage(planId: planId))),
+  );
+}
+
+class _PlanPage extends StatelessWidget {
+  final String planId;
+
+  const _PlanPage({required this.planId});
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: Text(context.watch<InstalmentController>().book.plan(planId)?.title ?? 'Plan')),
+    body: Align(
+      alignment: Alignment.topCenter,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 780),
+        child: PlanPane(planId: planId, onGone: () => Navigator.of(context).maybePop()),
+      ),
+    ),
+  );
+}
+
+enum _More { finish, charge, move, stop, delete }
+
+class PlanPane extends StatelessWidget {
+  final String planId;
+  final VoidCallback onGone;
+
+  /// Opens a person beside the list; a page of them when not given.
+  final ValueChanged<String>? onPerson;
+
+  const PlanPane({super.key, required this.planId, required this.onGone, this.onPerson});
+
+  Future<void> _delete(BuildContext context, PlanState p) async {
+    final ok = await confirm(context, title: 'Delete this plan?', message: '${p.title} with ${p.name}. Only for one written by mistake.');
+    if (!ok || !context.mounted) return;
+    if (await planTry(context, () => context.read<InstalmentController>().deletePlan(p.id))) onGone();
+  }
+
+  Future<void> _resume(BuildContext context, PlanState p) async {
+    final ok = await confirm(
+      context,
+      title: 'Start this plan again?',
+      message:
+          '${Fmt.money(p.money.left)} is owed again on the days agreed.${p.givenBack >= 0.005 ? ' The ${Fmt.money(p.givenBack)} given back is taken off, with its cash book line.' : ''}',
+      confirmLabel: 'Start again',
+    );
+    if (ok && context.mounted) await planTry(context, () => context.read<InstalmentController>().resume(p.id));
+  }
+
+  void _more(BuildContext context, PlanState p, _More v) => switch (v) {
+    _More.finish => openFinishEarly(context, p.id),
+    _More.charge => openLateCharge(context, p.id),
+    _More.move => openMoveDays(context, p.id),
+    _More.stop => openStopPlan(context, p.id),
+    _More.delete => _delete(context, p),
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.watch<InstalmentController>();
+    final t = Theme.of(context).textTheme;
+    final cash = context.cash;
+    final p = c.book.plan(planId);
+    if (p == null) {
+      return const EmptyState(icon: planIcon, title: 'Not here', message: 'This plan is no longer here.');
+    }
+    final edit = c.canEdit;
+    final colors = planColors(context);
+    final late = p.status == PlanStatus.late;
+    final person = p.other.person;
+    final paid = p.payments.any((x) => x.kind == PlanMoneyKind.payment);
+    void openPerson(String id) => onPerson == null ? openPersonPlans(context, id) : onPerson!(id);
+
+    PopupMenuItem<_More> item(_More v, IconData icon, String text) =>
+        PopupMenuItem(value: v, height: menuRowHeight, child: MoreRow(leading: Icon(icon), title: Text(text)));
+
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 32).clearOfSystemBars(context),
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (person != null) ...[PersonAvatar(person, radius: 25, ring: late ? cash.outText : null), const SizedBox(width: 14)],
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  InkWell(
+                    borderRadius: BorderRadius.circular(6),
+                    onTap: () => openPerson(p.plan.personId),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Flexible(child: Text(p.name, style: t.titleLarge?.copyWith(fontWeight: FontWeight.w700))),
+                        Icon(Icons.chevron_right_rounded, color: cash.muted, semanticLabel: 'Open their page'),
+                      ],
+                    ),
+                  ),
+                  Text(
+                    [p.title, if (p.plan.serial.trim().isNotEmpty) p.plan.serial.trim(), if (p.other.phone.isNotEmpty) p.other.phone].join('  ·  '),
+                    style: t.bodySmall?.copyWith(color: cash.muted),
+                  ),
+                  const SizedBox(height: 7),
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 6,
+                    children: [PlanPill.of(context, p), PlanPill(p.side.label, p.collecting ? cash.inText : cash.outText, icon: moneyIcon(p.side))],
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 10),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Text(Fmt.money(p.plan.stopped ? p.moved : p.left), style: moneyStyle(t.titleLarge, weight: FontWeight.w800, color: late ? cash.outText : null)),
+                Text(p.plan.stopped ? p.side.done.toLowerCase() : 'left', style: t.bodySmall?.copyWith(color: cash.muted)),
+              ],
+            ),
+          ],
+        ),
+        const SizedBox(height: 14),
+        Card(
+          margin: EdgeInsets.zero,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                PlanBar(p, height: 12),
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    Expanded(child: Text('${p.side.done} ${Fmt.money(p.moved)} of ${Fmt.money(p.total)}', style: t.bodyMedium)),
+                    Text('${(p.progress * 100).floor()}%', style: moneyStyle(t.bodyMedium, weight: FontWeight.w700)),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(
+                      late ? Icons.error_outline_rounded : (p.open ? Icons.event_rounded : Icons.flag_outlined),
+                      size: 18,
+                      color: planStatusColor(context, p.status),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        switch (p.status) {
+                          PlanStatus.late => 'Late: ${p.statusText}, since ${Fmt.dayShort(p.lateSince!)}',
+                          PlanStatus.running => '${Fmt.money(p.next!.left)} on ${Fmt.day(p.next!.day)}. ${p.statusText}',
+                          _ => p.statusText,
+                        },
+                        style: t.bodyMedium?.copyWith(color: planStatusColor(context, p.status), fontWeight: FontWeight.w600),
+                      ),
+                    ),
+                  ],
+                ),
+                if (late && p.ahead != null)
+                  Padding(
+                    padding: const EdgeInsets.only(left: 26, top: 2),
+                    child: Text('Next ${Fmt.money(p.ahead!.left)} on ${Fmt.dayShort(p.ahead!.day)}', style: t.bodySmall?.copyWith(color: cash.muted)),
+                  ),
+              ],
+            ),
+          ),
+        ),
+        if (p.money.over >= 0.005) ...[
+          const SizedBox(height: 12),
+          PlanNotice(
+            '${Fmt.money(p.money.over)} more than the plan was written, probably on two devices. Check the payments, and take one back if it is there twice.',
+            icon: Icons.warning_amber_rounded,
+            color: warnColor(context),
+          ),
+        ],
+        const SizedBox(height: 14),
+        if (edit && p.open) ...[
+          Row(
+            children: [
+              Expanded(
+                child: DebtButton(
+                  label: p.collecting ? 'Receive payment' : 'Pay an instalment',
+                  icon: moneyIcon(p.side),
+                  color: p.collecting ? colors.collect : colors.pay,
+                  height: 46,
+                  onTap: () => openPayForm(context, planId: p.id),
+                ),
+              ),
+              const SizedBox(width: 8),
+              PopupMenuButton<_More>(
+                tooltip: 'More for this plan',
+                onSelected: (v) => _more(context, p, v),
+                itemBuilder: (_) => [
+                  item(_More.finish, Icons.done_all_rounded, 'Finish early'),
+                  item(_More.charge, Icons.more_time_rounded, 'Add a late charge'),
+                  if (p.money.instalmentsLeft >= 0.005) item(_More.move, Icons.event_repeat_rounded, 'Move the days'),
+                  item(_More.stop, Icons.block_rounded, 'Stop the plan'),
+                  if (!paid) item(_More.delete, Icons.delete_outline_rounded, 'Delete the plan'),
+                ],
+                child: Container(
+                  height: 46,
+                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                  decoration: BoxDecoration(border: Border.all(color: Theme.of(context).colorScheme.outline), borderRadius: BorderRadius.circular(7)),
+                  child: Row(children: [Text('Change', style: t.labelLarge), const SizedBox(width: 4), const Icon(Icons.arrow_drop_down_rounded, size: 22)]),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+        ],
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            if (p.open && p.collecting) PaneAction(Icons.notifications_active_outlined, 'Send a reminder', () => remindPlan(context, p)),
+            if (late && p.collecting && p.guarantors.isNotEmpty)
+              PaneAction(Icons.shield_outlined, p.guarantors.length == 1 ? 'Tell the guarantor' : 'Tell the guarantors', () => remindGuarantors(context, p)),
+            PaneAction(Icons.draw_outlined, 'Agreement', () => showAgreement(context, p)),
+            PaneAction(Icons.description_outlined, 'Statement', () => showStatement(context, p)),
+            if (edit && !p.plan.stopped) PaneAction(Icons.edit_outlined, 'Edit', () => openPlanForm(context, planId: p.id)),
+            if (edit && p.plan.stopped) PaneAction(Icons.play_arrow_rounded, 'Start again', () => _resume(context, p)),
+          ],
+        ),
+        PlanHeading('Instalments  ${p.instalments.length}'),
+        InstalmentGrid(p),
+        if (p.receipts.isNotEmpty) ...[PlanHeading(p.collecting ? 'Payments received' : 'Payments made'), ReceiptRows(p)],
+        const PlanHeading('The plan'),
+        Card(
+          margin: EdgeInsets.zero,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                PlanSum('Agreed on', Fmt.day(p.plan.startOn)),
+                PlanSum('Instalment price', Fmt.money(p.plan.price)),
+                if (p.plan.advance >= 0.005) PlanSum('Advance', Fmt.money(p.plan.advance)),
+                if (p.charges >= 0.005) PlanSum('Late charges', Fmt.money(p.charges)),
+                if (p.discount >= 0.005) PlanSum('Discount', '-${Fmt.money(p.discount)}'),
+                if (p.givenBack >= 0.005) PlanSum('Given back', Fmt.money(p.givenBack)),
+                if (p.plan.cashPrice case final cost?) PlanSum('Cash price', Fmt.money(cost)),
+                if (p.profit case final v?)
+                  PlanSum(
+                    p.collecting ? 'Profit of this plan' : 'More than the cash price',
+                    Fmt.money(v),
+                    strong: true,
+                    color: p.collecting ? (v >= 0 ? cash.inText : cash.outText) : null,
+                  ),
+                if (p.plan.note.trim().isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: Text(p.plan.note.trim(), style: t.bodyMedium?.copyWith(color: cash.muted)),
+                  ),
+              ],
+            ),
+          ),
+        ),
+        if (p.guarantors.isNotEmpty) ...[
+          PlanHeading(p.guarantors.length == 1 ? 'Guarantor' : 'Guarantors'),
+          Card(
+            margin: EdgeInsets.zero,
+            clipBehavior: Clip.antiAlias,
+            child: Column(
+              children: [
+                for (final g in p.guarantors)
+                  ListTile(
+                    leading: g.person == null ? const Icon(Icons.person_outline_rounded) : PersonAvatar(g.person!, radius: 18),
+                    title: Text(g.name),
+                    subtitle: g.phone.isEmpty ? null : Text(g.phone),
+                    trailing: const Icon(Icons.chevron_right_rounded),
+                    onTap: g.person == null ? null : () => openPerson(g.person!.id),
+                  ),
+              ],
+            ),
+          ),
+        ],
+        if (p.history.isNotEmpty) ...[
+          const PlanHeading('History'),
+          Card(
+            margin: EdgeInsets.zero,
+            clipBehavior: Clip.antiAlias,
+            child: Column(children: [for (final h in p.history) _Change(h)]),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// One change, with the days that were agreed before it.
+class _Change extends StatelessWidget {
+  final PlanHistory history;
+
+  const _Change(this.history);
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    final cash = context.cash;
+    final (:change, :before) = history;
+    final title = Text(change.kind.label, style: t.bodyLarge);
+    final under = Text(
+      [Fmt.day(change.day), if (change.what.isNotEmpty) change.what, if (change.note.trim().isNotEmpty) change.note.trim()].join('\n'),
+      style: t.bodySmall?.copyWith(color: cash.muted),
+    );
+    final icon = Icon(switch (change.kind) {
+      PlanChangeKind.moved => Icons.event_repeat_rounded,
+      PlanChangeKind.edited => Icons.edit_outlined,
+      PlanChangeKind.stopped => Icons.block_rounded,
+      PlanChangeKind.resumed => Icons.play_arrow_rounded,
+    }, color: cash.muted);
+    if (before.isEmpty) return ListTile(leading: icon, title: title, subtitle: under);
+    return ExpansionTile(
+      leading: icon,
+      title: title,
+      subtitle: under,
+      shape: const Border(),
+      childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+      expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text('Agreed before', style: t.labelLarge),
+        const SizedBox(height: 4),
+        for (final (i, d) in before.indexed) PlanSum('${i + 1}.  ${Fmt.day(d.day)}', Fmt.money(d.amount)),
+      ],
+    );
+  }
+}

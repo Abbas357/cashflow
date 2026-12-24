@@ -67,7 +67,7 @@ Run these from this folder, in any terminal.
 * **Accounts**: switch, search, add, rename, reorder and delete. Adding one
   starts from a grid of account types under Personal and Business, each with
   its own icon. Expense Tracker (the cash book), Debt Tracker, Shop,
-  Savings Goal, Committee, Bills and Subscriptions, Group Expenses, Rent and Tenants, Fee Collection, Staff and Salary, Project, Invoices, Grocery and Ration, Bookings and Rentals, Clinic, Bus Fare, Tailor and Financial To-do are all ready. An account made by a
+  Savings Goal, Committee, Bills and Subscriptions, Group Expenses, Rent and Tenants, Fee Collection, Staff and Salary, Project, Invoices, Grocery and Ration, Bookings and Rentals, Clinic, Bus Fare, Tailor, Financial To-do and Instalment Plans are all ready. An account made by a
   newer version of the app opens to a notice asking for an update, and its
   data is left as it is.
 * **Debt Tracker**: money given and taken, person by person. Give, Take and
@@ -322,6 +322,27 @@ Run these from this folder, in any terminal.
   that morning, and the days before if you choose; Later puts it off in one
   tap, and tapping the reminder opens it. In a shared account you are told when
   someone else finishes one.
+* **Instalment Plans**: goods or money paid for by instalments (qist), both
+  what you collect and what you pay, with their totals always apart. A plan
+  needs a name, a price and a number of instalments; a phone, an identity
+  card, an address, up to two guarantors, the thing and its serial number are
+  optional. You type the instalment price: there is no interest and no
+  percent, and with a cash price the difference is shown as the profit. Type
+  how many instalments or how much each one is, every month, every week or
+  every two weeks; amounts are whole and the last one takes the rest. Every
+  due day is shown before saving and can be changed. A payment pays the
+  oldest instalment first, never more than is left, and can also be written
+  in a cash book. A plan can be finished early with a discount, take a late
+  charge typed by hand, have its days moved (what was agreed before stays in
+  its history) or be stopped. The main screen shows this month's due,
+  received, late and still to come, then the plans, late first, each with a
+  bar; from 900 px the chosen plan is on the right with a grid of its
+  instalments. There is an agreement to sign (the only paper with identity
+  card numbers), a receipt for each payment (A5 or receipt paper) and a
+  statement, sent as a picture or a PDF, printed or saved. Remind everyone
+  due today or everyone late one after another, and a late one's guarantor.
+  You are reminded once on each due day for all you collect, and before, on
+  and after the day for each plan you pay.
 * **Transfers** between cash book accounts as a linked pair, from where money
   moves: Transfer money in a cash book's More menu, in a cash book's Options
   in Accounts, and on a shop's Sales tab. Other account types have none.
@@ -345,7 +366,9 @@ Run these from this folder, in any terminal.
   By month, Routes and buses, Coming days and Dues. Tailor has Orders (month
   by month), Work (pieces to make by delivery day and state), Garments and
   Dues. Financial To-do has Coming up (month by month) and Planned and real
-  (what each finished thing cost against its plan). Each is a title, the period where
+  (what each finished thing cost against its plan). Instalment Plans has Collection
+  (month by month), Late (with phone and guarantor), Coming months and Plans (with
+  the profit). Each is a title, the period where
   one makes sense, a row of totals and a table or chart (a list on a phone),
   with Save as PDF and Print, and the same figures as the account's own
   screen. Where the type already shows a thing, the report links to it: a
@@ -565,7 +588,7 @@ flutter test test/screenshots_test.dart --dart-define=SHOTS=build/shots
 
 renders the main screen, Notes, the logo, account types, the Debt Tracker
 (`debts_*`), the Shop (`shop_*`), the Savings Goal (`savings_*`), the Committee (`committee_*`), Bills and
-Subscriptions (`bills_*`), Group Expenses (`group_*`), Rent and Tenants (`rent_*`), Fee Collection (`fees_*`), Staff and Salary (`staff_*`), Project (`project_*`), Invoices (`invoices_*`), Grocery and Ration (`grocery_*`), Bookings and Rentals (`bookings_*`), Clinic (`clinic_*`), Bus Fare (`bus_*`), Tailor (`tailor_*`), Financial To-do (`todo_*`), every step of each type's walkthrough (`guide_*`) and the welcome popup (phone and desktop, light and dark) and
+Subscriptions (`bills_*`), Group Expenses (`group_*`), Rent and Tenants (`rent_*`), Fee Collection (`fees_*`), Staff and Salary (`staff_*`), Project (`project_*`), Invoices (`invoices_*`), Grocery and Ration (`grocery_*`), Bookings and Rentals (`bookings_*`), Clinic (`clinic_*`), Bus Fare (`bus_*`), Tailor (`tailor_*`), Financial To-do (`todo_*`), Instalment Plans (`instalments_*`), every step of each type's walkthrough (`guide_*`) and the welcome popup (phone and desktop, light and dark) and
 Insights to PNG. Pass `--dart-define=FONTS=<flutter>/bin/cache/artifacts/material_fonts`
 on Linux.
 

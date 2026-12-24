@@ -15,11 +15,13 @@ const _warn = Color(0xFFC62828);
 
 /// The papers written as [Sheet]s, one page each, ready to open.
 Future<Paper> sheetPaper(String title, List<Sheet> sheets, {required String by, String? message, Person? to}) async {
+  final wide = sheets.any((s) => s.wide);
   final logo = (await rootBundle.load(BrandMark.png)).buffer.asUint8List();
   return Paper(
     title: title,
     pages: [for (final s in sheets) DrawnSheet(s)],
-    width: DrawnSheet.width,
+    width: wide ? DrawnSheet.wideWidth : DrawnSheet.width,
+    sizes: wide ? const [PaperSize.a4] : const [PaperSize.a5, PaperSize.roll],
     words: '$title\n$by\n${[for (final s in sheets) s.words].join('\n')}',
     pdf: (size) => Pdf.sheets(title, sheets, by: by, logo: logo, roll: size == PaperSize.roll),
     message: message,
@@ -29,6 +31,7 @@ Future<Paper> sheetPaper(String title, List<Sheet> sheets, {required String by, 
 
 class DrawnSheet extends StatelessWidget {
   static const width = 380.0;
+  static const wideWidth = 720.0;
 
   final Sheet sheet;
 
@@ -148,11 +151,74 @@ class DrawnSheet extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Text(text, style: strong ? _bold.copyWith(fontSize: 16, height: 1.35) : _body.copyWith(fontSize: 13, color: _quiet)),
     ),
+    SheetBeside(:final blocks) => Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (final (i, b) in blocks.indexed) ...[
+          if (i > 0) const SizedBox(width: 28),
+          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [for (final p in b) _part(p)])),
+        ],
+      ],
+    ),
+    SheetTable(:final columns, :final rows) => Padding(
+      padding: const EdgeInsets.only(bottom: 6),
+      child: Column(
+        children: [
+          _row(columns, [for (final c in columns) c.label], _small.copyWith(fontWeight: FontWeight.w700), _quiet),
+          for (final r in rows) _row(columns, r, _body.copyWith(fontSize: 13), _line),
+        ],
+      ),
+    ),
+    SheetSign(:final people) => Column(
+      children: [
+        for (var i = 0; i < people.length; i += 2)
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (final (j, p) in [people[i], people.elementAtOrNull(i + 1)].indexed) ...[
+                if (j > 0) const SizedBox(width: 36),
+                Expanded(
+                  child: p == null
+                      ? const SizedBox()
+                      : Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            const SizedBox(height: 46),
+                            const ColoredBox(color: _ink, child: SizedBox(height: 1.2)),
+                            const SizedBox(height: 4),
+                            Text('${p.role}: ${p.name}', style: _bold.copyWith(fontSize: 13)),
+                            const Text('Signature and date', style: _small),
+                          ],
+                        ),
+                ),
+              ],
+            ],
+          ),
+      ],
+    ),
     SheetRule() => const Padding(
       padding: EdgeInsets.symmetric(vertical: 11),
       child: CustomPaint(size: Size(double.infinity, 1), painter: _Dashes()),
     ),
   };
+
+  Widget _row(List<SheetColumn> columns, List<String> cells, TextStyle style, Color under) => Container(
+    padding: const EdgeInsets.symmetric(vertical: 4),
+    decoration: BoxDecoration(border: Border(bottom: BorderSide(color: under))),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (final (i, c) in columns.indexed)
+          Expanded(
+            flex: c.flex,
+            child: Padding(
+              padding: EdgeInsets.only(right: i == columns.length - 1 ? 0 : 10),
+              child: Text(cells[i], style: style, textAlign: c.end ? TextAlign.right : TextAlign.left),
+            ),
+          ),
+      ],
+    ),
+  );
 
   @override
   Widget build(BuildContext context) => DefaultTextStyle(
@@ -162,7 +228,7 @@ class DrawnSheet extends StatelessWidget {
       children: [
         Container(
           color: AppTheme.brandColor,
-          padding: const EdgeInsets.fromLTRB(16, 11, 16, 11),
+          padding: EdgeInsets.symmetric(horizontal: sheet.wide ? 36 : 16, vertical: 11),
           child: Row(
             children: [
               const BrandMark(size: 30),
@@ -181,7 +247,7 @@ class DrawnSheet extends StatelessWidget {
           ),
         ),
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 14, 16, 18),
+          padding: sheet.wide ? const EdgeInsets.fromLTRB(36, 22, 36, 32) : const EdgeInsets.fromLTRB(16, 14, 16, 18),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [for (final p in sheet.parts) _part(p)]),
         ),
       ],
