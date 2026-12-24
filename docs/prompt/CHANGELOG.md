@@ -390,6 +390,8 @@ No table, no migration, no package. Decision 13: closed, the sidebar is a rail o
 The user saw the pictures and said yes, and asked for one change: the plus in the account
 title (`AccountTitle` in `lib/ui/home/widgets/account_switcher.dart`, Add account) is now an
 outlined circle with a green plus, no longer a filled one.
+On 2026-12-24 the user asked for it smaller: the circle is drawn at 28 px with an 18 px plus,
+and the area that can be tapped is still 34 px.
 
 - **The menu of a type** (`lib/ui/navigation/menu_items.dart`): `menuFor(type)` gives the three
   sections. The first is named after the open account's type and holds Home, a Reports group

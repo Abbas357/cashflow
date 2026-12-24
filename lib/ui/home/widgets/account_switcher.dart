@@ -73,13 +73,23 @@ class AccountTitle extends StatelessWidget {
                   message: 'Add account',
                   child: Material(
                     color: Colors.transparent,
-                    shape: CircleBorder(side: BorderSide(color: scheme.primary, width: 1.5)),
+                    shape: const CircleBorder(),
                     clipBehavior: Clip.antiAlias,
                     child: InkWell(
                       onTap: () => addAccount(context),
-                      child: SizedBox.square(
-                        dimension: 34,
-                        child: Icon(Icons.add_rounded, size: 22, color: scheme.primary),
+                      // The circle is drawn smaller than the area that can be tapped.
+                      child: Padding(
+                        padding: const EdgeInsets.all(3),
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            border: Border.all(color: scheme.primary, width: 1.5),
+                          ),
+                          child: SizedBox.square(
+                            dimension: 28,
+                            child: Icon(Icons.add_rounded, size: 18, color: scheme.primary),
+                          ),
+                        ),
                       ),
                     ),
                   ),
