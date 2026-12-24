@@ -26,6 +26,7 @@ import 'services/install_report.dart';
 import 'services/notifier.dart';
 import 'services/push.dart';
 import 'services/reminders.dart';
+import 'services/todo_notices.dart' deferred as todo_notices;
 import 'state/ledger_controller.dart';
 import 'state/settings_controller.dart';
 import 'ui/navigation/app_menu.dart';
@@ -214,7 +215,14 @@ class _BootAppState extends State<BootApp> {
     unawaited(cloud.start());
     if (CloudConfig.enabled) InstallReport(settings).start();
     Reminders(ledger, settings, dueSources).start();
-    _watchGoals(ledger, settings);
+    _watch(ledger, (a) => a.type == AccountType.savings, () async {
+      await goal_notices.loadLibrary();
+      goal_notices.GoalNotices(ledger, settings).start();
+    });
+    _watch(ledger, (a) => a.type == AccountType.todo && a.isShared, () async {
+      await todo_notices.loadLibrary();
+      todo_notices.TodoNotices(ledger, settings).start();
+    });
     unawaited(Ads.start());
   }
 
@@ -229,15 +237,14 @@ class _BootAppState extends State<BootApp> {
     }
   }
 
-  /// Milestone notices only matter once there is a Savings Goal account; on the web their code is fetched then.
-  void _watchGoals(LedgerController ledger, SettingsController settings) {
+  /// Notices of one type only matter once there is an account of it; on the web their code is fetched then.
+  void _watch(LedgerController ledger, bool Function(Account a) wanted, Future<void> Function() start) {
     void check() {
-      if (ledger.loading || !ledger.accounts.any((a) => a.type == AccountType.savings)) return;
+      if (ledger.loading || !ledger.accounts.any(wanted)) return;
       ledger.removeListener(check);
       unawaited(() async {
         try {
-          await goal_notices.loadLibrary();
-          goal_notices.GoalNotices(ledger, settings).start();
+          await start();
         } catch (_) {
           ledger.addListener(check);
         }

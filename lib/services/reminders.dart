@@ -23,6 +23,12 @@ class DueItem {
 
   final int before;
 
+  /// Minutes after midnight: told once on its day, at this time. Null for the fixed hours.
+  final int? at;
+
+  /// What a tap on it opens ([thingAddress]); without one a tap opens the app.
+  final String? address;
+
   const DueItem({
     required this.key,
     required this.due,
@@ -30,12 +36,14 @@ class DueItem {
     required this.say,
     this.nudge = false,
     this.before = 1,
+    this.at,
+    this.address,
   });
 }
 
 typedef DueSource = Future<List<DueItem>> Function(LedgerRepository repo);
 
-typedef PlannedReminder = (int, DateTime, String, String);
+typedef PlannedReminder = (int, DateTime, String, String, String?);
 
 /// The whole set is rebuilt whenever the books change, so settling something takes its reminders with it.
 class Reminders with WidgetsBindingObserver {
@@ -58,6 +66,7 @@ class Reminders with WidgetsBindingObserver {
   String? _lastPlan;
   Timer? _soon;
   Timer? _hourly;
+  Timer? _timed;
 
   void start() {
     ledger.addListener(_onChange);
@@ -74,6 +83,7 @@ class Reminders with WidgetsBindingObserver {
     WidgetsBinding.instance.removeObserver(this);
     _soon?.cancel();
     _hourly?.cancel();
+    _timed?.cancel();
   }
 
   @override
@@ -111,7 +121,7 @@ class Reminders with WidgetsBindingObserver {
       final now = DateTime.now();
       if (Notifier.canSchedule) {
         final planned = plan(items, now);
-        final signature = planned.map((p) => '${p.$1}|${p.$2.toIso8601String()}|${p.$4}').join('\n');
+        final signature = planned.map((p) => '${p.$1}|${p.$2.toIso8601String()}|${p.$4}|${p.$5}').join('\n');
         if (signature == _lastPlan) return;
         _lastPlan = signature;
         await Notifier.schedule(planned, firstId: firstId);
@@ -127,25 +137,34 @@ class Reminders with WidgetsBindingObserver {
     final today = '${now.year}-${now.month}-${now.day}';
     final said = {for (final s in settings.remindersSaid) if (s.endsWith('|$today')) s};
     final before = said.length;
+    DateTime? next;
     for (final item in items) {
       final left = daysBetween(now, item.due);
+      if (_timeOf(item.due, item.at) case final time? when left == 0 && time.isAfter(now)) {
+        if (next == null || time.isBefore(next)) next = time;
+        continue;
+      }
       if ((item.nudge ? left != 0 : left > item.before) || !said.add('${item.key}|$today')) continue;
-      await Notifier.show(item.title, item.say(left), reminder: true);
+      await Notifier.show(item.title, item.say(left), reminder: true, address: item.address);
     }
     if (said.length != before || settings.remindersSaid.length != said.length) {
       await settings.setRemindersSaid(said);
     }
+    _timed?.cancel();
+    _timed = next == null ? null : Timer(next.difference(now) + const Duration(seconds: 1), refresh);
   }
 
-  /// The day before unless told, three times on the day, daily for the first week overdue, then less often. A nudge comes once, at 10:00.
-  static List<(DateTime, int)> times(DateTime due, {bool nudge = false, int before = 1}) {
+  static DateTime? _timeOf(DateTime due, int? at) => at == null ? null : DateTime(due.year, due.month, due.day, at ~/ 60, at % 60);
+
+  /// The day before unless told, three times on the day or once at its own time ([DueItem.at]), daily for the first week overdue, then less often. A nudge comes once, at 10:00.
+  static List<(DateTime, int)> times(DateTime due, {bool nudge = false, int before = 1, int? time}) {
     if (nudge) return [(DateTime(due.year, due.month, due.day, 10), 0)];
     DateTime at(int offset, int hour) => DateTime(due.year, due.month, due.day + offset, hour);
     return [
       if (before > 0) (at(-before, 10), before),
-      (at(0, 9), 0),
-      (at(0, 13), 0),
-      (at(0, 18), 0),
+      if (_timeOf(due, time) case final own?)
+        (own, 0)
+      else ...[(at(0, 9), 0), (at(0, 13), 0), (at(0, 18), 0)],
       for (final d in late) (at(d, 10), -d),
     ];
   }
@@ -155,13 +174,13 @@ class Reminders with WidgetsBindingObserver {
     int soonest((DateTime, DueItem, int) a, (DateTime, DueItem, int) b) => a.$1.compareTo(b.$1);
     final all = <(DateTime, DueItem, int)>[
       for (final item in items)
-        for (final (time, days) in times(item.due, nudge: item.nudge, before: item.before))
+        for (final (time, days) in times(item.due, nudge: item.nudge, before: item.before, time: item.at))
           if (time.isAfter(now)) (time, item, days),
     ]..sort(soonest);
     final firm = all.where((r) => !r.$2.nudge).take(most).toList();
     final kept = [...firm, ...all.where((r) => r.$2.nudge).take(most - firm.length)]..sort(soonest);
     return [
-      for (final (i, (time, item, days)) in kept.indexed) (firstId + i, time, item.title, item.say(days)),
+      for (final (i, (time, item, days)) in kept.indexed) (firstId + i, time, item.title, item.say(days), item.address),
     ];
   }
 }

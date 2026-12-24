@@ -5,8 +5,10 @@ import 'package:provider/provider.dart';
 import 'core/routing/app_router.dart';
 import 'core/theme/app_theme.dart';
 import 'services/cloud_sync.dart';
+import 'services/notifier.dart';
 import 'services/update_check.dart';
 import 'state/ledger_controller.dart';
+import 'state/open_thing.dart';
 import 'state/settings_controller.dart';
 import 'ui/guide/guide_controller.dart';
 import 'ui/guide/guide_host.dart';
@@ -40,6 +42,7 @@ class _CashFlowAppState extends State<CashFlowApp> {
     _cloud?.addListener(_offerPendingJoin);
     _cloud?.addListener(_queueMirror);
     _cloud?.onOpenAccount = _openAccount;
+    Notifier.onOpenThing = _openThing;
     _ledger.addListener(_queueMirror);
     _router.routerDelegate.addListener(_queueMirror);
     _queueMirror();
@@ -51,6 +54,7 @@ class _CashFlowAppState extends State<CashFlowApp> {
     _cloud?.removeListener(_offerPendingJoin);
     _cloud?.removeListener(_queueMirror);
     _cloud?.onOpenAccount = null;
+    Notifier.onOpenThing = null;
     _ledger.removeListener(_queueMirror);
     _router.routerDelegate.removeListener(_queueMirror);
     _router.dispose();
@@ -102,6 +106,13 @@ class _CashFlowAppState extends State<CashFlowApp> {
     final account = _ledger.accounts.where((a) => a.id == id).firstOrNull;
     if (account != null) await _ledger.selectAccount(account);
     _router.go(Routes.account(id));
+  }
+
+  Future<void> _openThing(String accountId, String id) async {
+    // Its account may be gone since the reminder was set.
+    if (!_ledger.accounts.any((a) => a.id == accountId)) return;
+    await _openAccount(accountId);
+    openThing.value = (accountId, id);
   }
 
   /// On the web the Google round trip lands on the start page, so a scanned invitation opens again once signed in.

@@ -475,6 +475,23 @@ const _tailorReports = [
   ),
 ];
 
+const _todoReports = [
+  MenuItem(
+    Icons.upcoming_outlined,
+    Icons.upcoming_rounded,
+    'Coming up',
+    '/report/todo-coming',
+    keywords: 'reports to do months ahead buy collect pay difference planned',
+  ),
+  MenuItem(
+    Icons.compare_arrows_rounded,
+    Icons.compare_arrows_rounded,
+    'Planned and real',
+    '/report/todo-real',
+    keywords: 'reports to do finished done planned real cost over under kind',
+  ),
+];
+
 /// A type's reports: labels, icons and addresses only, so no type's screens come with the first download. A type not here has no Reports group.
 const typeReports = <AccountType, List<MenuItem>>{
   AccountType.expense: _cashBookReports,
@@ -494,6 +511,7 @@ const typeReports = <AccountType, List<MenuItem>>{
   AccountType.clinic: _clinicReports,
   AccountType.bus: _busReports,
   AccountType.tailor: _tailorReports,
+  AccountType.todo: _todoReports,
 };
 
 const _manage = MenuSection('Manage', [

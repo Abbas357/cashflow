@@ -3,6 +3,48 @@
 One short section per finished phase: what later phases can rely on, and what was left open. It
 records only what still stands; the full story is in `git log`. Phase status is in `Prompt.md`.
 
+## Phase 25: Financial To-do (2026-12-24)
+
+Database version 20: new tables `todo_items`, `todo_steps` and `todo_payments` (device and cloud,
+`AppDatabase.todoTables`). Cloud migration `supabase/migrations/0026_todo.sql`, tried on Postgres 16
+with Supabase's auth stubbed: it runs after 0001 to 0025, runs twice, gives the same part ids as the
+app and refuses writes by a viewer or a non-member. The Financial To-do type (code `todo`) is
+`ready`. Nothing is written outside its own tables and `people`, except the cash book line the user
+asks for. No new package and no server function.
+
+- **For later phases to reuse**: `DueItem` has `at`, a time of its own in minutes (one reminder at
+  that time in place of the three on the day; without it the times are as before), and `address`,
+  which the notification carries. `thingAddress(accountId, id)` writes one, and a tap sets
+  `openThing` (`lib/state/open_thing.dart`) after opening the account; a main screen that reads it
+  can open the thing. Only the to-do does so today. `DuesBar(labels: null)` leaves its totals out.
+  `LedgerRepository.addEntry` takes an `id`, for a line two devices may both write.
+- **Rules** (`lib/state/todo.dart`): `TodoBook` works out the groups, totals, `afford`,
+  `comingUp` and `finishedIn`. This week is the next six days. Other is in no total. What repeats is
+  counted on each of its days. An item has the day its repeats are counted from (`repeat_from`) and
+  the one of those days it stands for (`repeat_on`), so putting one off, or bringing it forward,
+  moves only that one.
+- **Two devices offline** (`lib/data/repositories/todo_repository.dart`): the next one, its steps,
+  the payment that finished it and that payment's cash book line take made ids (`todoPartId`).
+  `CloudSync` uploads a next one just made only when the cloud has none with its id, so it never
+  opens again what someone finished.
+- **Told when someone else finishes one** (`lib/services/todo_notices.dart`): by the app itself after
+  a sync, under the setting Changes in shared accounts.
+- **Screens** (`lib/ui/todo/`): `TodoHome` (from 900 px the chosen one on the right; Ctrl+I
+  finishes, Ctrl+N adds), `openTodoForm`, `finishTodo`, `TodoPane`, `AffordRow`, two reports, the
+  guide and the Help topic.
+- Tests: `test/todo_test.dart` (12). Older upgrade tests also drop `todoTables`.
+  `test/screenshots_test.dart`: `todo <size>_<theme>`, `reports todo` and `guide todo`. In a cloud
+  session its button and chip text is drawn as blocks, and `tailor phone_light` stops near its end;
+  both were so before this phase.
+- `main.dart.js`: 4,617,307 bytes before, 4,627,138 after (1,350,536 with `gzip -c`): 9,831 bytes
+  more (0.2 %). The screens are not in it.
+- Checked in a release web build in headless Chromium: a new account with its guide, a thing with two
+  steps, finishing it at 16,200 with the cash book line, undo, a reminder at its set time, and its tap
+  from Settings and from another thing, at phone and desktop width.
+- Open: not tried on a phone (the reminder itself, tapping it with the app closed, the contact
+  picker), and migration 0026 is not yet run in Supabase. Android may show a reminder some minutes
+  after its time: an exact alarm needs a permission this app does not ask for.
+
 ## Phase 24: Tailor (2026-12-24)
 
 Database version 19: new tables `tailor_settings`, `tailor_customers`, `tailor_garments`,

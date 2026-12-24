@@ -90,20 +90,20 @@ done) and `todo_payments` (item, amount, day, the cash book line if any). People
 
 ### Acceptance criteria
 
-- [ ] "Eid shopping" with steps of 10,000 and 5,000 is 15,000 to buy. Finished at 16,200 with
+- [x] "Eid shopping" with steps of 10,000 and 5,000 is 15,000 to buy. Finished at 16,200 with
       the tick, it writes one Cash Out of 16,200 and shows 1,200 over the plan; undo takes the
       line away and opens it again.
-- [ ] 20,000 to collect with 12,000 received shows 8,000 left, and it finishes when the 8,000
+- [x] 20,000 to collect with 12,000 received shows 8,000 left, and it finishes when the 8,000
       comes.
-- [ ] With 60,000 in the cash book, 20,000 to collect and 45,000 to buy and pay by the end of
+- [x] With 60,000 in the cash book, 20,000 to collect and 45,000 to buy and pay by the end of
       the month, Can I afford it shows 35,000 left.
-- [ ] One with no day is under Some day, is never late and never reminds.
-- [ ] One set for 17:30 reminds at 17:30, and not again once it is finished.
-- [ ] The reminders of every other type come at the same times as before this phase.
-- [ ] One due on the 31st that repeats every month falls on the last day of a shorter month, and
+- [x] One with no day is under Some day, is never late and never reminds.
+- [x] One set for 17:30 reminds at 17:30, and not again once it is finished.
+- [x] The reminders of every other type come at the same times as before this phase.
+- [x] One due on the 31st that repeats every month falls on the last day of a shorter month, and
       is made once when two devices finish it offline.
 - [ ] Tapping a reminder on Android opens that thing to do. (Open until tried on a phone.)
-- [ ] The privacy policy lists what is written here and the people named in it.
-- [ ] Tests cover the totals, parts, steps, repeating, what is left in Can I afford it, the
+- [x] The privacy policy lists what is written here and the people named in it.
+- [x] Tests cover the totals, parts, steps, repeating, what is left in Can I afford it, the
       reminder times, and the database upgrade.
-- [ ] Existing accounts and the Expense Tracker are unchanged (rule 1).
+- [x] Existing accounts and the Expense Tracker are unchanged (rule 1).

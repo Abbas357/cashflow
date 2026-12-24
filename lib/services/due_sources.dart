@@ -12,6 +12,7 @@ import '../state/savings.dart' deferred as savings;
 import '../state/shop.dart' deferred as shop;
 import '../state/staff.dart' deferred as staff;
 import '../state/tailor.dart' deferred as tailor;
+import '../state/todo.dart' deferred as todo;
 import 'reminders.dart';
 
 /// What can be due, by account type. On the web a type's code is fetched only when it is asked for a reminder.
@@ -67,5 +68,9 @@ final dueSources = <AccountType, DueSource>{
   AccountType.tailor: (repo) async {
     await tailor.loadLibrary();
     return tailor.tailorDue(repo);
+  },
+  AccountType.todo: (repo) async {
+    await todo.loadLibrary();
+    return todo.todoDue(repo);
   },
 };

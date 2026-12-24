@@ -222,7 +222,7 @@ class SettingsPage extends StatelessWidget {
                     secondary: const Icon(Icons.notifications_outlined),
                     title: const Text('Changes in shared accounts'),
                     subtitle: const Text(
-                      'When someone you share with adds, edits or deletes an entry',
+                      'When someone you share with adds, edits or deletes an entry, or finishes a thing to do',
                     ),
                     value: s.notifyChanges,
                     onChanged: (v) async {

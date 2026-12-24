@@ -387,10 +387,12 @@ class CloudSync extends ChangeNotifier with WidgetsBindingObserver {
         'tailor_sets',
         'tailor_orders',
         'tailor_payments',
+        'todo_payments',
       ]) {
         await txn.rawUpdate('UPDATE $t SET created_by = ? WHERE created_by = ?', [u.id, old]);
       }
       await txn.rawUpdate('UPDATE group_members SET user_id = ? WHERE user_id = ?', [u.id, old]);
+      await txn.rawUpdate('UPDATE todo_items SET finished_by = ? WHERE finished_by = ?', [u.id, old]);
       await _setMeta(txn, 'fresh', '1');
     });
     await settings.setCloudUser(u.id);
@@ -600,17 +602,24 @@ class CloudSync extends ChangeNotifier with WidgetsBindingObserver {
     await _tellOthers(debtsUp);
   }
 
+  /// The next of a repeating thing to do, just as this device made it. One already in the cloud may have been finished since, and must not be replaced.
+  static bool _asMade(String table, Map<String, Object?> row) =>
+      (table == 'todo_items' || table == 'todo_steps') && row['after_id'] != null && row['created_at'] == row['updated_at'];
+
   /// False when the cloud has no such table yet: the rows stay queued for when it does.
-  Future<bool> _upload(String table, List<Map<String, Object?>> rows) async {
-    if (rows.isEmpty) return true;
-    try {
-      await _client.from(table).upsert(rows);
-    } on PostgrestException catch (e) {
-      if (_waitsForCloud(table, e)) return false;
-      if (!_rejectCodes.contains(e.code)) rethrow;
-      // One row is refused: send them one by one so the rest still go.
-      for (final r in rows) {
-        await _guard(() => _client.from(table).upsert(r));
+  Future<bool> _upload(String table, List<Map<String, Object?>> all) async {
+    for (final made in [false, true]) {
+      final rows = [for (final r in all) if (_asMade(table, r) == made) r];
+      if (rows.isEmpty) continue;
+      try {
+        await _client.from(table).upsert(rows, ignoreDuplicates: made);
+      } on PostgrestException catch (e) {
+        if (_waitsForCloud(table, e)) return false;
+        if (!_rejectCodes.contains(e.code)) rethrow;
+        // One row is refused: send them one by one so the rest still go.
+        for (final r in rows) {
+          await _guard(() => _client.from(table).upsert(r, ignoreDuplicates: made));
+        }
       }
     }
     return true;

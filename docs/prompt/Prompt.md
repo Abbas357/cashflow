@@ -1,6 +1,6 @@
 # Cash Flow: Master Build Prompt
 
-Status: phases 1 to 24 and 27 are Done. Phases 14 to 18 and decisions 9 to 14 (`decisions.md`) were
+Status: phases 1 to 25 and 27 are Done. Phases 14 to 18 and decisions 9 to 14 (`decisions.md`) were
 approved by the user on 2026-12-20. Phases 19 to 22, four more account types, and decisions 15
 to 19 were approved by the user on 2026-12-20. Phases 23 to 26, four more account types, were
 approved by the user on 2026-12-24 (decision 20), and decision 27 the same day; 26 still waits
@@ -85,8 +85,8 @@ the last finished part) or Done (with the date).
 | 22 Clinic | `phase-22-clinic.md` | Done (2026-12-21) | Tried in a release web build in headless Chromium, not on a phone (printing, the PDF share sheet, WhatsApp); migration 0023 not yet run in Supabase; costs and doctor payments are not written in a cash book |
 | 23 Bus Fare | `phase-23-bus-fare.md` | Done (2026-12-24) | Tried in a release web build in headless Chromium, not on a phone (the camera scan, the share sheet with WhatsApp, a receipt printer, the photo picker); the print dialog was not opened; migration 0024 not yet run in Supabase |
 | 24 Tailor | `phase-24-tailor.md` | Done (2026-12-24) | Tried in a release web build in headless Chromium, not on a phone (the camera, the share sheet with WhatsApp, a receipt printer, the reminder itself); the print dialog was not opened; migration 0025 not yet run in Supabase |
-| 25 Financial To-do | `phase-25-financial-to-do.md` | Next | |
-| 26 Instalment Plans | `phase-26-instalment-plans.md` | Not started: waiting for approval | Decision 29 |
+| 25 Financial To-do | `phase-25-financial-to-do.md` | Done (2026-12-24) | Tried in a release web build in headless Chromium, not on a phone (the reminder itself and tapping it, the contact picker); two real devices finishing one offline is tried only in a test; migration 0026 not yet run in Supabase |
+| 26 Instalment Plans | `phase-26-instalment-plans.md` | Next: waiting for approval | Decision 29 |
 | 27 Guided start | `phase-27-guided-start.md` | Done (2026-12-24) | Tried in a release web build in headless Chromium, not on a phone (the real keyboard, Back, TalkBack, the ad banner); the first sync of a real account is not tried |
 
 Stages: quick wins (1 and 2), the base for types (3), the two types first asked for (4 and 5),

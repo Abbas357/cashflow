@@ -5,7 +5,7 @@ import 'db_factory_io.dart' if (dart.library.js_interop) 'db_factory_web.dart';
 /// The tables mirror `supabase/migrations` column for column, and a later version only ever adds tables.
 class AppDatabase {
   static const fileName = 'cash_flow.db';
-  static const version = 19;
+  static const version = 20;
 
   static const baseTables = ['accounts', 'account_members', 'entries', 'entry_changes'];
 
@@ -30,6 +30,7 @@ class AppDatabase {
     ...clinicTables,
     ...busTables,
     ...tailorTables,
+    ...todoTables,
   ];
 
   static const shopTables = [
@@ -115,6 +116,8 @@ class AppDatabase {
     'tailor_payments',
   ];
 
+  static const todoTables = ['todo_items', 'todo_steps', 'todo_payments'];
+
   static Future<Database> open() async {
     final (factory, path) = await openFactory(fileName);
     return openWith(factory, path);
@@ -146,6 +149,7 @@ class AppDatabase {
           await _createClinic(db);
           await _createBus(db);
           await _createTailor(db);
+          await _createTodo(db);
         },
         onUpgrade: (db, from, _) async {
           if (from < 2) {
@@ -174,6 +178,7 @@ class AppDatabase {
           if (from < 17) await _createClinic(db);
           if (from < 18) await _createBus(db);
           if (from < 19) await _createTailor(db);
+          if (from < 20) await _createTodo(db);
         },
       ),
     );
@@ -876,6 +881,36 @@ class AppDatabase {
     batch.execute('CREATE INDEX idx_tailor_items_order ON tailor_items(order_id)');
     batch.execute('CREATE INDEX idx_tailor_items_set ON tailor_items(set_id)');
     batch.execute('CREATE INDEX idx_tailor_payments_order ON tailor_payments(order_id)');
+    await batch.commit(noResult: true);
+  }
+
+  static Future<void> _createTodo(Database db) async {
+    const account = 'account_id TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE';
+    const stamps = 'created_at TEXT NOT NULL, updated_at TEXT NOT NULL, deleted_at TEXT';
+    const amount = 'amount REAL CHECK (amount IS NULL OR amount > 0)';
+    const tables = {
+      'todo_items':
+          "kind TEXT NOT NULL CHECK (kind IN ('buy', 'collect', 'pay', 'other')), title TEXT NOT NULL, $amount, "
+          'person_id TEXT, due_on TEXT, due_time TEXT, important INTEGER NOT NULL DEFAULT 0 CHECK (important IN (0, 1)), '
+          "note TEXT NOT NULL DEFAULT '', "
+          "repeats TEXT NOT NULL DEFAULT 'never' CHECK (repeats IN ('never', 'day', 'week', 'month', 'year')), repeat_from TEXT, repeat_on TEXT, repeat_time TEXT, "
+          'remind INTEGER NOT NULL DEFAULT 1 CHECK (remind IN (0, 1)), '
+          'remind_before INTEGER NOT NULL DEFAULT 0 CHECK (remind_before BETWEEN 0 AND 365), '
+          'finished_on TEXT, finished_by TEXT, dropped_on TEXT, after_id TEXT',
+      'todo_steps':
+          'item_id TEXT NOT NULL, title TEXT NOT NULL, $amount, sort_order INTEGER NOT NULL DEFAULT 0, '
+          'done INTEGER NOT NULL DEFAULT 0 CHECK (done IN (0, 1)), after_id TEXT',
+      'todo_payments':
+          'item_id TEXT NOT NULL, amount REAL NOT NULL CHECK (amount > 0), day TEXT NOT NULL, entry_id TEXT, created_by TEXT NOT NULL',
+    };
+    final batch = db.batch();
+    for (final t in todoTables) {
+      batch.execute('CREATE TABLE $t (id TEXT PRIMARY KEY, $account, ${tables[t]}, $stamps)');
+      batch.execute('CREATE INDEX idx_${t}_account ON $t(account_id)');
+      _outboxTriggers(batch, t);
+    }
+    batch.execute('CREATE INDEX idx_todo_steps_item ON todo_steps(item_id)');
+    batch.execute('CREATE INDEX idx_todo_payments_item ON todo_payments(item_id)');
     await batch.commit(noResult: true);
   }
 }

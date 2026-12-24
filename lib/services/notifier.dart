@@ -3,11 +3,46 @@ import 'package:flutter/painting.dart' show Color;
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/timezone.dart' as tz;
 
+/// Carried by a reminder, so that a tap opens the thing itself in its account.
+String thingAddress(String accountId, String id) => '/account/$accountId?open=$id';
+
+(String, String)? readThingAddress(String? address) {
+  final uri = Uri.tryParse(address ?? '');
+  final id = uri?.queryParameters['open'];
+  return switch (uri?.pathSegments) {
+    ['account', final account] when id != null && id.isNotEmpty => (account, id),
+    _ => null,
+  };
+}
+
 class Notifier {
   Notifier._();
 
   static final _plugin = FlutterLocalNotificationsPlugin();
   static Future<bool>? _ready;
+
+  static void Function(String accountId, String id)? _onOpenThing;
+  static (String, String)? _openPending;
+
+  /// A reminder tapped before anyone listens, such as the one that started the app, waits for this.
+  static set onOpenThing(void Function(String accountId, String id)? open) {
+    _onOpenThing = open;
+    if (_openPending case (final account, final id) when open != null) {
+      _openPending = null;
+      open(account, id);
+    }
+  }
+
+  static void _tapped(String? address) {
+    final thing = readThingAddress(address);
+    if (thing == null) return;
+    final open = _onOpenThing;
+    if (open == null) {
+      _openPending = thing;
+    } else {
+      open(thing.$1, thing.$2);
+    }
+  }
 
   static bool get supported => kIsWeb || defaultTargetPlatform == TargetPlatform.android;
 
@@ -19,6 +54,7 @@ class Notifier {
           android: AndroidInitializationSettings('@drawable/ic_notification'),
           web: WebInitializationSettings(),
         ),
+        onDidReceiveNotificationResponse: (r) => _tapped(r.payload),
       );
       // The channel Firebase pushes arrive in too (AndroidManifest.xml).
       await _plugin
@@ -41,6 +77,10 @@ class Notifier {
               importance: Importance.high,
             ),
           );
+      if (canSchedule) {
+        final launch = await _plugin.getNotificationAppLaunchDetails();
+        if (launch?.didNotificationLaunchApp ?? false) _tapped(launch!.notificationResponse?.payload);
+      }
       return ok ?? false;
     } catch (_) {
       return false;
@@ -102,7 +142,7 @@ class Notifier {
 
   static int _next = 1;
 
-  static Future<void> show(String title, String body, {bool reminder = false}) async {
+  static Future<void> show(String title, String body, {bool reminder = false, String? address}) async {
     if (!await _init()) return;
     try {
       await _plugin.show(
@@ -110,6 +150,7 @@ class Notifier {
         title: title,
         body: body,
         notificationDetails: reminder ? _reminders : _changes,
+        payload: address,
       );
     } catch (_) {
       // No permission, or the browser cannot show them: nothing to do.
@@ -120,13 +161,13 @@ class Notifier {
   static bool get canSchedule => !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
 
   /// Replaces every reminder set before with an id from [firstId] up; those below are [show]'s.
-  static Future<void> schedule(List<(int, DateTime, String, String)> reminders, {required int firstId}) async {
+  static Future<void> schedule(List<(int, DateTime, String, String, String?)> reminders, {required int firstId}) async {
     if (!canSchedule || !await _init()) return;
     try {
       for (final pending in await _plugin.pendingNotificationRequests()) {
         if (pending.id >= firstId) await _plugin.cancel(id: pending.id);
       }
-      for (final (id, time, title, body) in reminders) {
+      for (final (id, time, title, body, address) in reminders) {
         await _plugin.zonedSchedule(
           id: id,
           title: title,
@@ -134,6 +175,7 @@ class Notifier {
           // An exact moment, so the zone it is written in does not matter.
           scheduledDate: tz.TZDateTime.from(time.toUtc(), tz.UTC),
           notificationDetails: _reminders,
+          payload: address,
           // Within a few minutes is close enough, and needs no permission the way exact alarms do.
           androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
         );

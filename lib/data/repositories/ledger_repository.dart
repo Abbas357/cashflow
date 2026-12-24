@@ -123,6 +123,7 @@ class LedgerRepository {
         ...AppDatabase.clinicTables,
         ...AppDatabase.busTables,
         ...AppDatabase.tailorTables,
+        ...AppDatabase.todoTables,
       ]) {
         await txn.update(
           t,
@@ -295,6 +296,7 @@ class LedgerRepository {
   }
 
   Future<Entry> addEntry({
+    String? id,
     required String accountId,
     required EntryType type,
     required double amount,
@@ -306,7 +308,7 @@ class LedgerRepository {
   }) async {
     final now = DateTime.now();
     final entry = Entry(
-      id: newId(),
+      id: id ?? newId(),
       accountId: accountId,
       type: type,
       amount: amount,
@@ -686,6 +688,7 @@ class LedgerRepository {
     ...AppDatabase.clinicTables,
     ...AppDatabase.busTables,
     ...AppDatabase.tailorTables,
+    ...AppDatabase.todoTables,
   ];
 
   Future<Map<String, List<Map<String, Object?>>>> dump() async {

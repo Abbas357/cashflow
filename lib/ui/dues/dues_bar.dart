@@ -18,7 +18,9 @@ class DuesBar extends StatelessWidget {
   final double collected;
   final double outstanding;
   final double arrears;
-  final (String, String, String, String) labels;
+
+  /// Null leaves the totals out, for a type that shows them elsewhere.
+  final (String, String, String, String)? labels;
 
   final Widget? instead;
   final Widget? footer;
@@ -31,10 +33,10 @@ class DuesBar extends StatelessWidget {
     required this.canEdit,
     required this.collect,
     required this.add,
-    required this.expected,
-    required this.collected,
-    required this.outstanding,
-    required this.arrears,
+    this.expected = 0,
+    this.collected = 0,
+    this.outstanding = 0,
+    this.arrears = 0,
     this.labels = ('Expected', 'Collected', 'Outstanding', 'Arrears'),
     this.instead,
     this.footer,
@@ -92,20 +94,22 @@ class DuesBar extends StatelessWidget {
                             ],
                           ),
                         ),
-                      const SizedBox(height: 10),
-                      IntrinsicHeight(
-                        child: Row(
-                          children: [
-                            _Total(labels.$1, Fmt.money(expected), scheme.onSurface),
-                            VerticalDivider(width: 1, color: c.hairline),
-                            _Total(labels.$2, Fmt.money(collected), c.inText),
-                            VerticalDivider(width: 1, color: c.hairline),
-                            _Total(labels.$3, Fmt.money(outstanding), outstanding >= 0.005 ? warnColor(context) : scheme.onSurface),
-                            VerticalDivider(width: 1, color: c.hairline),
-                            _Total(labels.$4, Fmt.money(arrears), lastColor ?? (arrears >= 0.005 ? c.outText : scheme.onSurface)),
-                          ],
+                      if (labels case final labels?) ...[
+                        const SizedBox(height: 10),
+                        IntrinsicHeight(
+                          child: Row(
+                            children: [
+                              _Total(labels.$1, Fmt.money(expected), scheme.onSurface),
+                              VerticalDivider(width: 1, color: c.hairline),
+                              _Total(labels.$2, Fmt.money(collected), c.inText),
+                              VerticalDivider(width: 1, color: c.hairline),
+                              _Total(labels.$3, Fmt.money(outstanding), outstanding >= 0.005 ? warnColor(context) : scheme.onSurface),
+                              VerticalDivider(width: 1, color: c.hairline),
+                              _Total(labels.$4, Fmt.money(arrears), lastColor ?? (arrears >= 0.005 ? c.outText : scheme.onSurface)),
+                            ],
+                          ),
                         ),
-                      ),
+                      ],
                     ],
                   ),
                 ),

@@ -16,6 +16,7 @@ import 'package:cash_flow/data/repositories/booking_repository.dart';
 import 'package:cash_flow/data/models/tailor_start.dart';
 import 'package:cash_flow/data/repositories/bus_repository.dart';
 import 'package:cash_flow/data/repositories/tailor_repository.dart';
+import 'package:cash_flow/data/repositories/todo_repository.dart';
 import 'package:cash_flow/data/repositories/clinic_repository.dart';
 import 'package:cash_flow/state/clinic.dart' show ServiceDraft;
 import 'package:cash_flow/state/bookings.dart' show LineDraft;
@@ -189,6 +190,7 @@ Future<(SettingsController, LedgerController)> _seed({
   bool clinic = false,
   bool bus = false,
   bool tailor = false,
+  bool todo = false,
 }) async {
   SharedPreferences.setMockInitialValues({
     if (tailor) 'country_code': 'PK',
@@ -1209,10 +1211,77 @@ Future<(SettingsController, LedgerController)> _seed({
     await _seedTailor(repo, open.id);
   }
 
+  if (todo) {
+    open = await repo.createAccount('Things to do', type: AccountType.todo);
+    await _seedTodo(repo, open.id, flat.id);
+  }
+
   final ledger = LedgerController(repo, settings);
   await ledger.load();
   await ledger.selectAccount(ledger.accounts.firstWhere((a) => a.id == open.id));
   return (settings, ledger);
+}
+
+/// Something in every group, one with steps, one collected in part, and some finished over and under.
+Future<void> _seedTodo(LedgerRepository repo, String id, String book) async {
+  final tr = TodoRepository(repo);
+  final now = DateTime.now();
+  DateTime day(int n) => DateTime(now.year, now.month, now.day + n);
+  Future<String> person(String name, [String phone = '']) async => (await repo.addPerson(accountId: id, name: name, phone: phone)).id;
+  Future<String> add(
+    TodoKind kind,
+    String title, {
+    double? amount,
+    int? on,
+    int? time,
+    String? who,
+    bool important = false,
+    String note = '',
+    TodoRepeat repeats = TodoRepeat.never,
+    int before = 0,
+    List<(String, double?)> steps = const [],
+  }) => tr.save(id, null, (
+    kind: kind,
+    title: title,
+    amount: amount,
+    personId: who,
+    dueOn: on == null ? null : day(on),
+    dueTime: time,
+    important: important,
+    note: note,
+    repeats: repeats,
+    remind: true,
+    remindBefore: before,
+    steps: [for (final (title, amount) in steps) (id: null, title: title, amount: amount)],
+    removed: const {},
+  ));
+
+  final kamran = await person('Kamran Shah', '0300 5551234');
+  final electrician = await person('Javed Electrician', '0301 7778889');
+  await add(TodoKind.pay, 'Wiring of the kitchen', amount: 6500, on: -2, who: electrician);
+  final eid = await add(
+    TodoKind.buy,
+    'Eid shopping',
+    on: 0,
+    time: 1050,
+    important: true,
+    note: 'Take the old shoes along for the size.',
+    steps: [('Clothes for the children', 10000), ('Shoes', 5000), ('Ask for a bill', null)],
+  );
+  final rows = await tr.read(id);
+  await tr.tick(rows.steps.firstWhere((s) => s.itemId == eid && s.title.startsWith('Ask')).id, true);
+  final plot = await add(TodoKind.collect, 'The rest for the plot', amount: 20000, on: 0, who: kamran, before: 1);
+  await tr.payPart(plot, amount: 12000, day: day(-3), cashBook: book);
+  await add(TodoKind.pay, 'School fee', amount: 4500, on: 4, repeats: TodoRepeat.month);
+  await add(TodoKind.other, 'Ask the bank about the card', on: 5);
+  await add(TodoKind.buy, 'New battery for the inverter', amount: 32000, on: 20);
+  await add(TodoKind.collect, 'Committee money from Bilal, for the month that he missed when he was away', amount: 5000, on: 45);
+  await add(TodoKind.buy, 'Carpet for the guest room', amount: 45000);
+  final gas = await add(TodoKind.pay, 'Gas bill', amount: 2800, on: -4);
+  await tr.finish(gas, amount: 3150, day: day(0), cashBook: book);
+  final shirt = await add(TodoKind.buy, 'School uniform', amount: 5000, on: -1);
+  await tr.finish(shirt, amount: 4600, day: day(0));
+  await tr.drop(await add(TodoKind.buy, 'Second hand cycle', amount: 9000, on: -1));
 }
 
 /// Orders in every state, a customer measured twice, one who owes on two orders and a number given twice.
@@ -1528,6 +1597,7 @@ const _typed = {
   'bus': 'Daewoo 7',
   'seats': '30',
   'shop': 'Royal Tailors',
+  'title': 'School shoes',
 };
 
 /// Goes through the walkthrough of the open account as a person would, with a picture of every step.
@@ -1587,7 +1657,7 @@ Future<void> _walk(WidgetTester tester, String name, List<GuideStep> steps, {req
     if (step.kind == GuideKind.press) {
       await tester.tap(bright);
     } else {
-      await tester.tap(find.text(n == steps.length - 1 ? 'Done' : 'Next'));
+      await tester.tap(find.text(n == steps.length - 1 ? 'Done' : 'Next').last);
     }
     await tester.pump();
   }
@@ -3508,6 +3578,7 @@ void main() {
       ['bus-day', 'bus-destinations', 'bus-by-month', 'bus-routes', 'bus-coming', 'bus-dues'],
     ),
     'tailor': ((dark) => _seed(dark: dark, tailor: true), ['tailor-orders', 'tailor-work', 'tailor-garments', 'tailor-dues']),
+    'todo': ((dark) => _seed(dark: dark, todo: true), ['todo-coming', 'todo-real']),
     'clinic': ((dark) => _seed(dark: dark, clinic: true), ['clinic-daily', 'clinic-doctors', 'clinic-services', 'clinic-dues']),
   };
   for (final dark in [false, true]) {
@@ -3554,6 +3625,104 @@ void main() {
           }
         }, skip: _out.isEmpty);
       }
+    }
+  }
+
+  // Phase 25.
+  for (final dark in [false, true]) {
+    for (final entry in sizes.entries) {
+      final tag = '${entry.key}_${dark ? 'dark' : 'light'}';
+      final phone = entry.key == 'phone';
+      testWidgets('todo $tag', (tester) async {
+        await _loadFonts();
+        debugDisableShadows = false;
+        tester.view.physicalSize = entry.value;
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        final (s, l) = (await tester.runAsync(() => _seed(dark: dark, todo: true)))!;
+        await tester.pumpWidget(_app(s, l));
+        Future<void> shot(String name) => _shot(tester, 'todo_${tag}_$name');
+        await shot('home');
+
+        Future<void> settle() async {
+          for (var i = 0; i < 4; i++) {
+            await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 40)));
+            await tester.pump(const Duration(milliseconds: 100));
+          }
+          await tester.pumpAndSettle();
+        }
+
+        Future<void> tap(Finder what) async {
+          await tester.ensureVisible(what);
+          await tester.pumpAndSettle();
+          await tester.tap(what);
+          await settle();
+        }
+
+        Future<void> close() async {
+          await tester.tapAt(Offset(entry.value.width - 5, 60));
+          await settle();
+        }
+
+        // A form is a page on a phone.
+        Future<void> leave() async {
+          await tester.tap(find.byType(BackButton).last);
+          await settle();
+        }
+
+        await tap(find.text('Can I afford it?'));
+        await shot('afford_choose');
+        await tap(find.byType(DropdownButtonFormField<String>));
+        await tap(find.text('Flat Expenditures').last);
+        await shot('afford');
+        await close();
+        await shot('home_afford');
+
+        await tap(find.text('Eid shopping').first);
+        await shot('thing');
+        if (phone) {
+          await tester.drag(find.text('Shoes').last, const Offset(0, -500));
+          await shot('thing_below');
+          await tester.tap(find.byType(BackButton).last);
+          await settle();
+        }
+        await tap(find.text('The rest for the plot').first);
+        await shot('collect');
+        await tap(find.text('Part of it').last);
+        await shot('part');
+        await leave();
+        if (phone) {
+          await tester.tap(find.byType(BackButton).last);
+          await settle();
+        }
+        await tap(find.text('Finish').last);
+        await shot('finish');
+        await tap(find.byType(SwitchListTile).last);
+        await shot('finish_book');
+        await leave();
+
+        await tap(find.text('Add').last);
+        await shot('form');
+        await tester.enterText(find.widgetWithText(TextField, 'What is it?'), 'School shoes');
+        await tap(find.textContaining('More').last);
+        await shot('form_more');
+        await tester.drag(find.byType(Scrollable).last, const Offset(0, -700), warnIfMissed: false);
+        await shot('form_below');
+        await leave();
+
+        await tap(find.widgetWithText(FilterChip, 'Done'));
+        await shot('done');
+        await tap(find.text('Gas bill').first);
+        await shot('finished');
+
+        await tester.runAsync(() async => l.selectAccount(await l.createAccount('Another list', type: AccountType.todo)));
+        if (phone) {
+          await tester.tap(find.byType(BackButton).last);
+          await settle();
+        }
+        await shot('empty');
+        debugDisableShadows = true;
+      }, skip: _out.isEmpty);
     }
   }
 

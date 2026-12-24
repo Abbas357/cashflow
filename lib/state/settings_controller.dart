@@ -149,6 +149,18 @@ class SettingsController extends ChangeNotifier {
   Future<void> setGoalMarks(Map<String, int> v) =>
       _prefs.setStringList(_kGoalMarks, [for (final MapEntry(:key, :value) in v.entries) '$key:$value']);
 
+  static const _kTodoTold = 'todo_told';
+
+  /// The shared accounts and finished things to do already told about. Not a preference, so it does not notify listeners.
+  Set<String> get todoTold => {...?_prefs.getStringList(_kTodoTold)};
+  Future<void> setTodoTold(Set<String> v) => _prefs.setStringList(_kTodoTold, [...v]);
+
+  static String _kAffordBook(String accountId) => 'todo_book_$accountId';
+
+  /// The cash book chosen in "Can I afford it", on this device only.
+  String? affordBook(String accountId) => _prefs.getString(_kAffordBook(accountId));
+  Future<void> setAffordBook(String accountId, String bookId) => _prefs.setString(_kAffordBook(accountId), bookId);
+
   static const _kGuideSeen = 'guide_seen';
   static const _kGuideDue = 'guide_due';
 

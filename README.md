@@ -67,7 +67,7 @@ Run these from this folder, in any terminal.
 * **Accounts**: switch, search, add, rename, reorder and delete. Adding one
   starts from a grid of account types under Personal and Business, each with
   its own icon. Expense Tracker (the cash book), Debt Tracker, Shop,
-  Savings Goal, Committee, Bills and Subscriptions, Group Expenses, Rent and Tenants, Fee Collection, Staff and Salary, Project, Invoices, Grocery and Ration, Bookings and Rentals, Clinic, Bus Fare and Tailor are all ready. An account made by a
+  Savings Goal, Committee, Bills and Subscriptions, Group Expenses, Rent and Tenants, Fee Collection, Staff and Salary, Project, Invoices, Grocery and Ration, Bookings and Rentals, Clinic, Bus Fare, Tailor and Financial To-do are all ready. An account made by a
   newer version of the app opens to a notice asking for an update, and its
   data is left as it is.
 * **Debt Tracker**: money given and taken, person by person. Give, Take and
@@ -306,6 +306,22 @@ Run these from this folder, in any terminal.
   from 900 px the orders are on the left and the chosen order or customer on
   the right. You are reminded the day before a delivery or a trial, on the
   day, and while an order is late.
+* **Financial To-do**: what you plan to buy, must collect or have to pay, each
+  on its day. Only a title is needed; an amount, a person, a time, steps with
+  their own amounts, a repeat, Important and a note can be added. One tap on
+  its circle finishes it: with an amount, a small form asks what it really
+  came to, and can record it as Cash Out or Cash In when you tick that. Money
+  that comes or goes in parts shows what is left. Undo opens it again and
+  takes the cash book line away; something that will not be done is dropped.
+  A repeating one makes the next when it is finished, also only once when two
+  phones finish it offline. The main screen has Late, Today, This week, Later
+  and Some day, the totals to buy, to collect and to pay, a search and filters,
+  and Can I afford it: what is in a cash book you choose, plus what is to
+  collect, less what is to buy and pay, up to a day. From 900 px the list is on
+  the left and the chosen one on the right. You are reminded at its time or
+  that morning, and the days before if you choose; Later puts it off in one
+  tap, and tapping the reminder opens it. In a shared account you are told when
+  someone else finishes one.
 * **Transfers** between cash book accounts as a linked pair, from where money
   moves: Transfer money in a cash book's More menu, in a cash book's Options
   in Accounts, and on a shop's Sales tab. Other account types have none.
@@ -328,7 +344,8 @@ Run these from this folder, in any terminal.
   Patient dues. Bus Fare has Day (a trip opens to its seats), Destinations,
   By month, Routes and buses, Coming days and Dues. Tailor has Orders (month
   by month), Work (pieces to make by delivery day and state), Garments and
-  Dues. Each is a title, the period where
+  Dues. Financial To-do has Coming up (month by month) and Planned and real
+  (what each finished thing cost against its plan). Each is a title, the period where
   one makes sense, a row of totals and a table or chart (a list on a phone),
   with Save as PDF and Print, and the same figures as the account's own
   screen. Where the type already shows a thing, the report links to it: a
@@ -548,7 +565,7 @@ flutter test test/screenshots_test.dart --dart-define=SHOTS=build/shots
 
 renders the main screen, Notes, the logo, account types, the Debt Tracker
 (`debts_*`), the Shop (`shop_*`), the Savings Goal (`savings_*`), the Committee (`committee_*`), Bills and
-Subscriptions (`bills_*`), Group Expenses (`group_*`), Rent and Tenants (`rent_*`), Fee Collection (`fees_*`), Staff and Salary (`staff_*`), Project (`project_*`), Invoices (`invoices_*`), Grocery and Ration (`grocery_*`), Bookings and Rentals (`bookings_*`), Clinic (`clinic_*`), Bus Fare (`bus_*`), Tailor (`tailor_*`), every step of each type's walkthrough (`guide_*`) and the welcome popup (phone and desktop, light and dark) and
+Subscriptions (`bills_*`), Group Expenses (`group_*`), Rent and Tenants (`rent_*`), Fee Collection (`fees_*`), Staff and Salary (`staff_*`), Project (`project_*`), Invoices (`invoices_*`), Grocery and Ration (`grocery_*`), Bookings and Rentals (`bookings_*`), Clinic (`clinic_*`), Bus Fare (`bus_*`), Tailor (`tailor_*`), Financial To-do (`todo_*`), every step of each type's walkthrough (`guide_*`) and the welcome popup (phone and desktop, light and dark) and
 Insights to PNG. Pass `--dart-define=FONTS=<flutter>/bin/cache/artifacts/material_fonts`
 on Linux.
 

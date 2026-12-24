@@ -130,6 +130,13 @@ enum AccountType {
     AccountSection.business,
     Color(0xFF7A6C00),
     ready: true,
+  ),
+  todo(
+    'Financial To-do',
+    'Things to buy, collect or pay, with a reminder',
+    AccountSection.personal,
+    Color(0xFF6B21A8),
+    ready: true,
   );
 
   final String label;
