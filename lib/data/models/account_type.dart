@@ -105,7 +105,7 @@ enum AccountType {
   ),
   bookings(
     'Bookings and Rentals',
-    'Short hires by date: a hall, tents, a car',
+    'Whole hires by date: a hall, tents, a car or a bus',
     AccountSection.business,
     Color(0xFF0E7490),
     ready: true,
@@ -115,6 +115,13 @@ enum AccountType {
     "Patients by day, fees collected and each doctor's share",
     AccountSection.business,
     Color(0xFFA21CAF),
+    ready: true,
+  ),
+  bus(
+    'Bus Fare',
+    'Seats sold by day and trip, with a ticket for each passenger',
+    AccountSection.business,
+    Color(0xFF9F1239),
     ready: true,
   );
 

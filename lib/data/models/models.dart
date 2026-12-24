@@ -5,6 +5,7 @@ import 'account_type.dart';
 export 'account_type.dart';
 export 'bill.dart';
 export 'booking.dart';
+export 'bus.dart';
 export 'clinic.dart';
 export 'committee.dart';
 export 'debt.dart';

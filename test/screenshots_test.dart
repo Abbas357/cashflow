@@ -1,4 +1,5 @@
 // Renders key screens to PNG: flutter test test/screenshots_test.dart --dart-define=SHOTS=<dir>. Skipped unless SHOTS is set.
+import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -12,6 +13,7 @@ import 'package:cash_flow/data/repositories/fee_repository.dart';
 import 'package:cash_flow/data/repositories/group_repository.dart';
 import 'package:cash_flow/data/repositories/ledger_repository.dart';
 import 'package:cash_flow/data/repositories/booking_repository.dart';
+import 'package:cash_flow/data/repositories/bus_repository.dart';
 import 'package:cash_flow/data/repositories/clinic_repository.dart';
 import 'package:cash_flow/state/clinic.dart' show ServiceDraft;
 import 'package:cash_flow/state/bookings.dart' show LineDraft;
@@ -54,6 +56,7 @@ import 'package:cash_flow/ui/group/people_form.dart';
 import 'package:cash_flow/ui/group/settle_form.dart';
 import 'package:cash_flow/ui/bookings/booking_form.dart' show BookingFormPage;
 import 'package:cash_flow/ui/bookings/booking_widgets.dart' show BookingCalendar;
+import 'package:cash_flow/ui/bus/ticket_pane.dart' show TicketPane;
 import 'package:cash_flow/ui/clinic/visit_form.dart' show VisitFormPage;
 import 'package:cash_flow/ui/grocery/grocery_forms.dart' show AddToMonthPage, BuyFormPage;
 import 'package:cash_flow/ui/grocery/shopping_page.dart' show ShoppingPage;
@@ -177,6 +180,7 @@ Future<(SettingsController, LedgerController)> _seed({
   bool grocery = false,
   bool bookings = false,
   bool clinic = false,
+  bool bus = false,
 }) async {
   SharedPreferences.setMockInitialValues({
     'theme_mode': dark ? 'dark' : 'light',
@@ -1186,10 +1190,175 @@ Future<(SettingsController, LedgerController)> _seed({
     await cr.payDoctor(accountId: open.id, doctorId: ayesha.id, amount: 10000, at: on(-1, 18), note: 'For last week');
   }
 
+  if (bus) {
+    open = await repo.createAccount('Khyber Coaches', type: AccountType.bus);
+    await _seedBus(repo, open.id);
+  }
+
   final ledger = LedgerController(repo, settings);
   await ledger.load();
   await ledger.selectAccount(ledger.accounts.firstWhere((a) => a.id == open.id));
   return (settings, ledger);
+}
+
+/// Buses of 14, 30, 45 and 60 seats: empty, half full and full, today, on days past and on days to come.
+Future<void> _seedBus(LedgerRepository repo, String id) async {
+  var at = DateTime.now();
+  final br = BusRepository(repo, clock: () => at);
+  final now = at;
+  final today = DateTime(now.year, now.month, now.day);
+  DateTime day(int n) => DateTime(now.year, now.month, now.day + n);
+  await br.saveSettings(
+    BusSettings(
+      accountId: id,
+      name: 'Khyber Coaches',
+      address: 'General Bus Stand, GT Road, Peshawar',
+      phone: '091 2567890',
+      footer: 'Be at the stand 30 minutes before the bus leaves.',
+    ),
+  );
+  final recorder = ui.PictureRecorder();
+  final canvas = Canvas(recorder);
+  Paint flat(int c) => Paint()..color = Color(c);
+  canvas
+    ..drawRect(const Rect.fromLTWH(0, 0, 640, 400), flat(0xFFBFDBFE))
+    ..drawRect(const Rect.fromLTWH(0, 300, 640, 100), flat(0xFF64748B))
+    ..drawRRect(RRect.fromRectAndRadius(const Rect.fromLTWH(60, 110, 520, 200), const Radius.circular(26)), flat(0xFFB91C1C))
+    ..drawRRect(RRect.fromRectAndRadius(const Rect.fromLTWH(90, 140, 460, 70), const Radius.circular(12)), flat(0xFF1E293B))
+    ..drawCircle(const Offset(170, 310), 34, flat(0xFF0F172A))
+    ..drawCircle(const Offset(470, 310), 34, flat(0xFF0F172A));
+  final png = await (await recorder.endRecording().toImage(640, 400)).toByteData(format: ui.ImageByteFormat.png);
+  final daewoo = await br.saveVehicle(
+    accountId: id,
+    look: BusLook(name: 'Daewoo 7', plate: 'LEA 1234', className: 'AC', onBoard: 'Wi-Fi, charging, meals', seats: SeatPlan.make(45)),
+    photo: base64Encode(png!.buffer.asUint8List()),
+  );
+  final gold = await br.saveVehicle(
+    accountId: id,
+    look: BusLook(
+      name: 'Gold Class',
+      plate: 'BPK 077',
+      className: 'Executive',
+      seats: SeatPlan.make(30, stand: SeatStand.twoOne, style: SeatStyle.executive),
+    ),
+  );
+  final big = await br.saveVehicle(accountId: id, look: BusLook(name: 'Volvo 60', plate: 'KHI 660', seats: SeatPlan.make(60)));
+  final van = await br.saveVehicle(accountId: id, look: BusLook(name: 'Hiace', plate: 'C 5521', seats: SeatPlan.make(14, stand: SeatStand.van)));
+  final lahore = await br.saveRoute(
+    accountId: id,
+    road: const BusRoad(
+      from: 'Peshawar',
+      to: 'Lahore',
+      stops: ['Rawalpindi', 'Jhelum'],
+      takes: 390,
+      fare: 1500,
+      parts: [(from: 'Peshawar', to: 'Rawalpindi', fare: 700), (from: 'Rawalpindi', to: 'Lahore', fare: 1000)],
+    ),
+  );
+  final pindi = await br.saveRoute(accountId: id, road: const BusRoad(from: 'Peshawar', to: 'Rawalpindi', takes: 150, fare: 700));
+  final swat = await br.saveRoute(accountId: id, road: const BusRoad(from: 'Peshawar', to: 'Swat', takes: 240, fare: 900));
+  for (final (route, bus, leaves) in [(lahore, daewoo, 480), (lahore, gold, 1080), (pindi, big, 840), (swat, van, 600)]) {
+    await br.saveTiming(accountId: id, routeId: route.id, vehicleId: bus.id, leaves: leaves, weekdays: 127);
+  }
+
+  const names = ['Ali Khan', 'Sara Bibi', 'Imran Shah', 'Noor Jahan', 'Bilal Ahmed', 'Hina Tariq', 'Usman Ghani', 'Zara Sheikh', 'Kamran Afridi', 'Rabia Anwar'];
+  var turn = 0;
+  Future<void> sell(BusTrip trip, List<String> seats, {double? paid, bool reserve = false, String? name, double discount = 0, String? to}) async {
+    final who = name ?? names[turn % names.length];
+    turn++;
+    final fare = trip.road.fareOf(trip.road.from, to ?? trip.road.to) ?? trip.road.fare;
+    final due = fare * seats.length - discount;
+    await br.saveTicket(
+      tripId: trip.id,
+      who: (personId: null, name: who, phone: '03${turn % 4}5 ${1112223 + turn * 137}', email: '', card: turn % 3 == 0 ? '17301-${1234567 + turn}-1' : ''),
+      seats: [
+        for (final (i, s) in seats.indexed)
+          (
+            id: null,
+            seat: s,
+            from: trip.road.from,
+            to: to ?? trip.road.to,
+            fare: fare,
+            name: '',
+            card: '',
+            sex: i == 0 && ['Sara Bibi', 'Noor Jahan', 'Hina Tariq', 'Zara Sheikh', 'Rabia Anwar'].contains(who) ? SeatSex.woman : null,
+          ),
+      ],
+      discount: discount,
+      reserve: reserve,
+      paidNow: reserve ? 0 : (paid ?? due),
+      method: PayMethod.values[turn % 3 == 0 ? 2 : 0],
+    );
+  }
+
+  Future<List<BusTrip>> trips(int n) async {
+    await br.addTimetable(id, day(n), (await br.setup(id)).timings);
+    final all = [for (final t in (await br.book(id, day(n), day(n))).trips) t.trip];
+    return [for (final l in [480, 1080, 840, 600]) all.firstWhere((t) => t.leaves == l)];
+  }
+
+  // Two weeks that are over: closed, with their costs.
+  for (final n in [-9, -6, -3, -2, -1]) {
+    at = DateTime(today.year, today.month, today.day + n, 7);
+    final list = await trips(n);
+    for (final (i, t) in list.indexed) {
+      final count = [38, 24, 41, 14][i] + n;
+      for (var k = 0; k < count; k += 2) {
+        final seats = [for (final s in t.bus.seats.seats.skip(k).take(count - k >= 2 ? 2 : 1)) s.name];
+        await sell(t, seats, paid: k == 4 && n == -2 ? 500 : null);
+      }
+      await br.saveCost(tripId: t.id, kind: BusCostKind.diesel, amount: 9000.0 + i * 1500);
+      await br.saveCost(tripId: t.id, kind: BusCostKind.crew, amount: 2500, fromCash: i != 1);
+      await br.saveCost(tripId: t.id, kind: BusCostKind.toll, amount: 1200);
+      if (n != -1) await br.close(t.id);
+    }
+  }
+  // Ahead: tomorrow is full, the days after less and less.
+  at = now;
+  for (final (n, share) in [(1, 1.0), (2, 0.5), (3, 0.3), (5, 0.15), (8, 0.05)]) {
+    for (final t in await trips(n)) {
+      final all = [for (final s in t.bus.seats.seats) s.name];
+      final count = (all.length * share).round();
+      for (var k = 0; k < count; k += 3) {
+        await sell(t, all.sublist(k, k + 3 > count ? count : k + 3), reserve: share < 1 && k % 9 == 6);
+      }
+    }
+  }
+  // Today: one half full with every mark, one nearly empty; the last two wait on the timetable.
+  await br.addTimetable(id, today, [for (final t in (await br.setup(id)).timings) if (t.leaves == 480 || t.leaves == 1080) t]);
+  final here = (await br.book(id, today, today)).trips;
+  final main = here.firstWhere((t) => t.trip.leaves == 480).trip;
+  await br.changeTrip(
+    main.id,
+    leaves: 23 * 60 + 45,
+    road: main.road,
+    crew: (driver: 'Gul Zaman', driverPhone: '0301 5551234', conductor: 'Asif', conductorPhone: ''),
+  );
+  await sell(main, ['1', '2'], name: 'Ali Khan');
+  await sell(main, ['3', '4', '7'], name: 'Sara Bibi', discount: 500, paid: 2500);
+  await sell(main, ['5'], name: 'Imran Shah', to: 'Rawalpindi');
+  await sell(main, ['9', '10'], name: 'Noor Jahan');
+  await sell(main, ['12'], name: 'علی خان', paid: 0);
+  await sell(main, ['17', '18', '19'], name: 'Bilal Ahmed');
+  await sell(main, ['22'], name: 'Kamran Afridi', to: 'Rawalpindi');
+  await sell(main, ['25', '26'], name: 'Hina Tariq', paid: 1000);
+  await sell(main, ['41', '42', '43', '44', '45'], name: 'Usman Ghani');
+  final book = await br.book(id, today, today);
+  final boarded = book.trip(main.id)!;
+  await br.setBoarded(main.id, [for (final n in ['1', '2', '5']) boarded.seat(n)!.holder!.id], boarded: true);
+  // Written early in the day, so that they are still held at whatever hour this runs.
+  at = DateTime(today.year, today.month, today.day, 6);
+  await sell(main, ['14', '15'], name: 'Zara Sheikh', reserve: true);
+  await sell(main, ['30'], name: 'Rabia Anwar', reserve: true);
+  await sell(main, ['33'], name: 'Kamran Afridi', reserve: true);
+  final late = (await br.trip(main.id))!.seat('33')!.holder!.ticket;
+  await repo.db.update('bus_tickets', {'hold_minutes': 2000}, where: 'id = ?', whereArgs: [late.id]);
+  at = now;
+  // As if a second phone had sold seat 9 while offline.
+  final later = (await br.book(id, day(2), day(2))).trips.firstWhere((t) => t.trip.leaves == 480);
+  await repo.db.update('bus_ticket_seats', {'seat': '9'}, where: 'id = ?', whereArgs: [later.seat('12')!.holder!.id]);
+  await br.saveCost(tripId: main.id, kind: BusCostKind.diesel, amount: 12000);
+  await br.saveCost(tripId: main.id, kind: BusCostKind.food, amount: 1500, note: 'Tea and lunch for the crew');
 }
 
 final _frame = GlobalKey();
@@ -1248,6 +1417,8 @@ const _typed = {
   'consultation': '800',
   'customer': 'Usman Traders',
   'client': 'Kamran Shah',
+  'bus': 'Daewoo 7',
+  'seats': '30',
 };
 
 /// Goes through the walkthrough of the open account as a person would, with a picture of every step.
@@ -1291,6 +1462,10 @@ Future<void> _walk(WidgetTester tester, String name, List<GuideStep> steps, {req
       } else if (step.spot == 'line') {
         await tester.enterText(fields.first, 'Paint work');
         await tester.enterText(fields.last, '8000');
+      } else if (step.spot == 'route') {
+        for (final (i, text) in ['Peshawar', 'Lahore', '1500'].indexed) {
+          await tester.enterText(fields.at(i), text);
+        }
       } else {
         await tester.enterText(fields.first, _typed[step.spot]!);
       }
@@ -1392,7 +1567,7 @@ void main() {
 
   testWidgets('type icons', (tester) async {
     await _loadFonts();
-    tester.view.physicalSize = const Size(1160, 330);
+    tester.view.physicalSize = Size(32 + 82.0 * (AccountType.values.length + 1), 330);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final (s, l) = (await tester.runAsync(() => _seed()))!;
@@ -2822,6 +2997,155 @@ void main() {
     }
   }
 
+  // Phase 23.
+  for (final dark in [false, true]) {
+    for (final entry in sizes.entries) {
+      final tag = '${entry.key}_${dark ? 'dark' : 'light'}';
+      final phone = entry.key == 'phone';
+      testWidgets('bus $tag', (tester) async {
+        await _loadFonts();
+        debugDisableShadows = false;
+        tester.view.physicalSize = entry.value;
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        final (s, l) = (await tester.runAsync(() => _seed(dark: dark, bus: true)))!;
+        await tester.pumpWidget(_app(s, l));
+        await _shot(tester, 'bus_${tag}_home');
+
+        Finder seat(String n) => find.bySemanticsLabel(RegExp('^Seat $n,'));
+        Future<void> tapSeat(String n) async {
+          await tester.runAsync(() => Scrollable.ensureVisible(tester.element(seat(n).first), alignment: 0.5));
+          await tester.pumpAndSettle();
+          await tester.tap(seat(n).first);
+          await tester.pumpAndSettle();
+        }
+
+        Future<void> back() async {
+          // Pages open over one another on a wide screen, each with its own back button.
+          await tester.tap(find.byType(BackButton).last);
+          await tester.pumpAndSettle();
+        }
+
+        await tester.tap(find.text('11:45 PM').first);
+        await tester.pumpAndSettle();
+        await _shot(tester, 'bus_${tag}_trip');
+        await tapSeat('20');
+        await tapSeat('21');
+        await tapSeat('8');
+        await _shot(tester, 'bus_${tag}_chosen');
+        if (phone) {
+          await tester.tap(find.widgetWithText(DebtButton, 'Issue ticket').last);
+          await tester.pumpAndSettle();
+        }
+        await tester.enterText(find.byType(TextField).first, 'Farah Naz');
+        await tester.pumpAndSettle();
+        await _shot(tester, 'bus_${tag}_form');
+        await tester.drag(find.text('Passenger').last, const Offset(0, -620));
+        await _shot(tester, 'bus_${tag}_form_seats');
+        await tester.tap(find.widgetWithText(DebtButton, 'Issue ticket').last);
+        await _shot(tester, 'bus_${tag}_ticket');
+        await back();
+        await tapSeat('14');
+        await _shot(tester, 'bus_${tag}_reserved_ticket');
+        if (phone) await back();
+        await tapSeat('7');
+        await _shot(tester, 'bus_${tag}_ticket_pane');
+        if (phone) await back();
+        await tester.tap(find.byTooltip('This trip').last);
+        await tester.pumpAndSettle();
+        await _shot(tester, 'bus_${tag}_trip_menu');
+        await tester.tap(find.text('Costs and close').last);
+        await _shot(tester, 'bus_${tag}_money');
+        await tester.tap(find.text('Close the trip').last);
+        await _shot(tester, 'bus_${tag}_close');
+        Navigator.of(tester.element(find.text('Also record in a cash book'))).pop();
+        await tester.pumpAndSettle();
+        await back();
+        await tester.tap(find.byTooltip('This trip').last);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Passenger list').last);
+        await _shot(tester, 'bus_${tag}_list');
+        await back();
+        await tester.tap(find.byTooltip('This trip').last);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Change the trip').last);
+        await _shot(tester, 'bus_${tag}_trip_form');
+        await back();
+        if (phone) await back();
+
+        await tester.tap(find.byTooltip('Calendar'));
+        await _shot(tester, 'bus_${tag}_calendar');
+        Navigator.of(tester.element(find.byTooltip('Month before'))).pop();
+        await tester.pumpAndSettle();
+        final top = tester.state<ScrollableState>(find.byType(Scrollable).first).position;
+        for (final (shot, step, times) in [('tomorrow_full', 'Day after', 1), ('after_half', 'Day after', 1), ('final', 'Day before', 4)]) {
+          for (var i = 0; i < times; i++) {
+            top.jumpTo(0);
+            await tester.pumpAndSettle();
+            await tester.tap(find.byTooltip(step).first);
+            await _shot(tester, 'bus_${tag}_$shot');
+          }
+          if (shot == 'final') continue;
+          for (final bus in ['Daewoo', 'Volvo 60', 'Gold Class', 'Hiace']) {
+            await tester.runAsync(() => Scrollable.ensureVisible(tester.element(find.textContaining(bus).first), alignment: 0.4));
+            await tester.pumpAndSettle();
+            await tester.tap(find.textContaining(bus).first);
+            await tester.pumpAndSettle();
+            await _shot(tester, 'bus_${tag}_${shot}_${bus.split(' ').first.toLowerCase()}');
+            if (bus == 'Daewoo' && shot == 'after_half') {
+              await tapSeat('1');
+              if (phone) await tester.drag(find.byType(TicketPane), const Offset(0, -500));
+              await tester.pumpAndSettle();
+              await tester.tap(find.text('Move to another trip').last);
+              await _shot(tester, 'bus_${tag}_move');
+              await tester.tap(find.textContaining('Peshawar to Swat').last);
+              await tester.pumpAndSettle();
+              await _shot(tester, 'bus_${tag}_move_seats');
+              await back();
+              if (phone) await back();
+            }
+            if (phone) await back();
+          }
+        }
+        if (phone) {
+          await tester.runAsync(() => Scrollable.ensureVisible(tester.element(find.textContaining('Daewoo').first), alignment: 0.4));
+          await tester.pumpAndSettle();
+          await tester.tap(find.textContaining('Daewoo').first);
+          await tester.pumpAndSettle();
+          await _shot(tester, 'bus_${tag}_final_trip');
+          await back();
+        }
+
+        Future<void> menu(String item, String shot, {String? then}) async {
+          await tester.tap(find.byTooltip('More'));
+          await tester.pumpAndSettle();
+          await tester.tap(find.text(item).last);
+          await _shot(tester, 'bus_${tag}_$shot');
+          if (then != null) {
+            await tester.tap(find.textContaining(then).last);
+            await _shot(tester, 'bus_${tag}_${shot}_form');
+            await back();
+          }
+          await back();
+        }
+
+        await menu('Buses and seats', 'buses', then: 'Daewoo');
+        await menu('Routes and fares', 'routes', then: 'Lahore');
+        await menu('Timetable', 'timetable', then: 'Swat');
+        await menu('Company and ticket', 'company');
+        await menu('Passengers who owe', 'owing');
+
+        await tester.runAsync(() async {
+          await l.selectAccount(await l.createAccount('Night buses', type: AccountType.bus));
+        });
+        await _shot(tester, 'bus_${tag}_empty');
+        await tester.tap(find.text('Set up the buses'));
+        await _shot(tester, 'bus_${tag}_setup');
+        debugDisableShadows = true;
+      }, skip: _out.isEmpty);
+    }
+  }
+
   // Phases 17 and 18: every report of a type, through its address, and its PDF beside it.
   final typeReports = <String, (Future<(SettingsController, LedgerController)> Function(bool dark), List<String>)>{
     'debt': ((dark) => _seed(dark: dark, debts: true), ['debt-balances', 'debt-due-dates']),
@@ -2837,6 +3161,10 @@ void main() {
     'invoices': ((dark) => _seed(dark: dark, invoices: true), ['invoices-sales', 'invoices-outstanding', 'invoices-by-customer', 'invoices-tax']),
     'grocery': ((dark) => _seed(dark: dark, grocery: true), ['grocery-this-month', 'grocery-prices', 'grocery-by-month']),
     'bookings': ((dark) => _seed(dark: dark, bookings: true), ['bookings-by-month', 'bookings-use', 'bookings-dues', 'bookings-deposits']),
+    'bus': (
+      (dark) => _seed(dark: dark, bus: true),
+      ['bus-day', 'bus-destinations', 'bus-by-month', 'bus-routes', 'bus-coming', 'bus-dues'],
+    ),
     'clinic': ((dark) => _seed(dark: dark, clinic: true), ['clinic-daily', 'clinic-doctors', 'clinic-services', 'clinic-dues']),
   };
   for (final dark in [false, true]) {

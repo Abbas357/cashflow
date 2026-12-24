@@ -67,7 +67,7 @@ Run these from this folder, in any terminal.
 * **Accounts**: switch, search, add, rename, reorder and delete. Adding one
   starts from a grid of account types under Personal and Business, each with
   its own icon. Expense Tracker (the cash book), Debt Tracker, Shop,
-  Savings Goal, Committee, Bills and Subscriptions, Group Expenses, Rent and Tenants, Fee Collection, Staff and Salary, Project, Invoices, Grocery and Ration, Bookings and Rentals and Clinic are all ready. An account made by a
+  Savings Goal, Committee, Bills and Subscriptions, Group Expenses, Rent and Tenants, Fee Collection, Staff and Salary, Project, Invoices, Grocery and Ration, Bookings and Rentals, Clinic and Bus Fare are all ready. An account made by a
   newer version of the app opens to a notice asking for an update, and its
   data is left as it is.
 * **Debt Tracker**: money given and taken, person by person. Give, Take and
@@ -265,6 +265,26 @@ Run these from this folder, in any terminal.
   drawer. The main screen shows a day's numbers and tokens; from 900 px the
   tokens are on the left and the chosen visit and the patient's earlier
   visits on the right. A next visit date reminds you that morning.
+* **Bus Fare**: the seats of each day's trips, sold one by one. Set up once
+  with a bus and its number of seats (the rows are worked out and drawn, up
+  to 120, as 2 and 2, 2 and 1, 1 and 1 or a van, or a two level sleeper),
+  a route with its stops and fares, and a timetable if the times are fixed.
+  A trip opens as the bus itself: green seats are free, orange ones chosen
+  or reserved, red ones booked, with the passenger's initials. Tap seats,
+  type a name (mobile, email and identity card number are optional), and
+  issue the ticket or reserve, which holds the seats until a time before the
+  trip leaves. The ticket has the company, the bus and its photo, the seats,
+  the money and a QR code that holds only its number; it is sent as a
+  picture or a PDF, printed (also on receipt paper) or sent as text. It can
+  be changed, given another seat, moved to another trip or cancelled with
+  money given back, and scanned when boarding. Each trip has its costs, what
+  is left and the cash that should be in hand, and closing it can write one
+  Cash In and one Cash Out line. A passenger list prints for the driver. A
+  day that is over is final. Two phones that sold one seat offline both keep
+  their ticket, and the seat shows as booked twice until one is moved. From
+  780 px the trips are on the left and the bus beside them, from 1080 px
+  with the form or ticket on the right. You are reminded in the morning of a
+  trip that has seats reserved and not paid.
 * **Transfers** between cash book accounts as a linked pair, from where money
   moves: Transfer money in a cash book's More menu, in a cash book's Options
   in Accounts, and on a shop's Sales tab. Other account types have none.
@@ -284,7 +304,8 @@ Run these from this folder, in any terminal.
   Rentals has Bookings (month by month), Use (each thing's days booked and
   what it earned), Dues and Deposits. Clinic has Daily summary
   (each day of a month), By doctor (share, paid and owed), By service and
-  Patient dues. Each is a title, the period where
+  Patient dues. Bus Fare has Day (a trip opens to its seats), Destinations,
+  By month, Routes and buses, Coming days and Dues. Each is a title, the period where
   one makes sense, a row of totals and a table or chart (a list on a phone),
   with Save as PDF and Print, and the same figures as the account's own
   screen. Where the type already shows a thing, the report links to it: a
@@ -504,7 +525,7 @@ flutter test test/screenshots_test.dart --dart-define=SHOTS=build/shots
 
 renders the main screen, Notes, the logo, account types, the Debt Tracker
 (`debts_*`), the Shop (`shop_*`), the Savings Goal (`savings_*`), the Committee (`committee_*`), Bills and
-Subscriptions (`bills_*`), Group Expenses (`group_*`), Rent and Tenants (`rent_*`), Fee Collection (`fees_*`), Staff and Salary (`staff_*`), Project (`project_*`), Invoices (`invoices_*`), Grocery and Ration (`grocery_*`), Bookings and Rentals (`bookings_*`), Clinic (`clinic_*`), every step of each type's walkthrough (`guide_*`) and the welcome popup (phone and desktop, light and dark) and
+Subscriptions (`bills_*`), Group Expenses (`group_*`), Rent and Tenants (`rent_*`), Fee Collection (`fees_*`), Staff and Salary (`staff_*`), Project (`project_*`), Invoices (`invoices_*`), Grocery and Ration (`grocery_*`), Bookings and Rentals (`bookings_*`), Clinic (`clinic_*`), Bus Fare (`bus_*`), every step of each type's walkthrough (`guide_*`) and the welcome popup (phone and desktop, light and dark) and
 Insights to PNG. Pass `--dart-define=FONTS=<flutter>/bin/cache/artifacts/material_fonts`
 on Linux.
 

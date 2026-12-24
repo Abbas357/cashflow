@@ -17,6 +17,9 @@ class CashBookChoice extends StatelessWidget {
   /// What to say when there is no cash book to write in.
   final String none;
 
+  /// In place of the usual words, for what writes more than one line.
+  final (String title, String under)? words;
+
   const CashBookChoice({
     super.key,
     required this.record,
@@ -26,6 +29,7 @@ class CashBookChoice extends StatelessWidget {
     required this.onBook,
     required this.none,
     this.cashIn = false,
+    this.words,
   });
 
   @override
@@ -45,9 +49,9 @@ class CashBookChoice extends StatelessWidget {
             value: on,
             onChanged: books.isEmpty ? null : onRecord,
             secondary: Icon(Icons.menu_book_outlined, color: on ? tone : c.muted),
-            title: Text(cashIn ? 'Also record as Cash In' : 'Also record as Cash Out'),
+            title: Text(words?.$1 ?? (cashIn ? 'Also record as Cash In' : 'Also record as Cash Out')),
             subtitle: Text(
-              books.isEmpty ? none : 'An ordinary line in a cash book. Taking it back here takes the line away too.',
+              books.isEmpty ? none : (words?.$2 ?? 'An ordinary line in a cash book. Taking it back here takes the line away too.'),
               style: t.bodySmall,
             ),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppTheme.radius)),

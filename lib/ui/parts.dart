@@ -4,6 +4,7 @@ import '../data/models/models.dart';
 import '../state/analytics.dart';
 import 'bills/bills_home.dart' deferred as bills;
 import 'bookings/bookings_home.dart' deferred as bookings;
+import 'bus/bus_home.dart' deferred as bus;
 import 'clinic/clinic_home.dart' deferred as clinic;
 import 'committee/committee_home.dart' deferred as committee;
 import 'debt/debt_home.dart' deferred as debt;
@@ -47,6 +48,7 @@ final typeParts = <AccountType, Part>{
   AccountType.grocery: Part(grocery.loadLibrary),
   AccountType.bookings: Part(bookings.loadLibrary),
   AccountType.clinic: Part(clinic.loadLibrary),
+  AccountType.bus: Part(bus.loadLibrary),
 };
 
 /// The Expense Tracker is not here: it opens with the app.
@@ -65,6 +67,7 @@ Widget typeHome(AccountType type) => switch (type) {
   AccountType.grocery => grocery.GroceryHome(),
   AccountType.bookings => bookings.BookingsHome(),
   AccountType.clinic => clinic.ClinicHome(),
+  AccountType.bus => bus.BusHome(),
   AccountType.expense => throw ArgumentError.value(type),
 };
 
@@ -84,6 +87,7 @@ Widget typeReport(AccountType type, String name) => switch (type) {
   AccountType.grocery => grocery.groceryReport(name),
   AccountType.bookings => bookings.bookingReport(name),
   AccountType.clinic => clinic.clinicReport(name),
+  AccountType.bus => bus.busReport(name),
   AccountType.expense => throw ArgumentError.value(type),
 };
 
@@ -107,6 +111,7 @@ List<GuideStep> typeGuide(AccountType type) => switch (type) {
   AccountType.grocery => grocery.groceryGuide,
   AccountType.bookings => bookings.bookingsGuide,
   AccountType.clinic => clinic.clinicGuide,
+  AccountType.bus => bus.busGuide,
 };
 
 final typeReportPart = Part(type_report.loadLibrary);
@@ -138,7 +143,8 @@ final inviteScanPart = Part(invite_scan.loadLibrary);
 Widget inviteScanPage() => invite_scan.InviteScanPage();
 
 final cameraScanPart = Part(camera.loadLibrary);
-Widget cameraScanner(Future<String?> Function(String code) onCode) => camera.CameraScanner(onCode: onCode);
+Widget cameraScanner(Future<String?> Function(String code) onCode, {required String title, required String hint}) =>
+    camera.CameraScanner(onCode: onCode, title: title, hint: hint);
 
 /// Phones and desktops have every part inside the app, so this takes no time there and nothing ever waits on a loader.
 Future<void> warmParts() => Future.wait([

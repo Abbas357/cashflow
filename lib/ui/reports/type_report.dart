@@ -26,6 +26,9 @@ class ReportView extends StatelessWidget {
 
   final Widget? period;
 
+  /// Between the totals and the tables.
+  final Widget? above;
+
   /// Shown in place of the tables; the PDF still prints them.
   final Widget? chart;
 
@@ -42,6 +45,7 @@ class ReportView extends StatelessWidget {
     required this.title,
     required this.doc,
     this.period,
+    this.above,
     this.chart,
     this.below,
     this.links = const [],
@@ -91,6 +95,7 @@ class ReportView extends StatelessWidget {
                 const SizedBox(height: 14),
                 if (d.totals.isNotEmpty) ReportTotals(d.totals),
                 const SizedBox(height: 16),
+                if (above != null) ...[above!, const SizedBox(height: 16)],
                 if (chart != null) ...[
                   Card(child: Padding(padding: const EdgeInsets.fromLTRB(12, 16, 16, 12), child: chart)),
                   if (below != null) ...[const SizedBox(height: 12), below!],

@@ -5,7 +5,7 @@ import 'db_factory_io.dart' if (dart.library.js_interop) 'db_factory_web.dart';
 /// The tables mirror `supabase/migrations` column for column, and a later version only ever adds tables.
 class AppDatabase {
   static const fileName = 'cash_flow.db';
-  static const version = 17;
+  static const version = 18;
 
   static const baseTables = ['accounts', 'account_members', 'entries', 'entry_changes'];
 
@@ -28,6 +28,7 @@ class AppDatabase {
     ...groceryTables,
     ...bookingTables,
     ...clinicTables,
+    ...busTables,
   ];
 
   static const shopTables = [
@@ -87,6 +88,20 @@ class AppDatabase {
     'clinic_payouts',
   ];
 
+  static const busTables = [
+    'bus_settings',
+    'bus_vehicles',
+    'bus_photos',
+    'bus_routes',
+    'bus_fares',
+    'bus_timetable',
+    'bus_trips',
+    'bus_tickets',
+    'bus_ticket_seats',
+    'bus_payments',
+    'bus_costs',
+  ];
+
   static Future<Database> open() async {
     final (factory, path) = await openFactory(fileName);
     return openWith(factory, path);
@@ -116,6 +131,7 @@ class AppDatabase {
           await _createGrocery(db);
           await _createBookings(db);
           await _createClinic(db);
+          await _createBus(db);
         },
         onUpgrade: (db, from, _) async {
           if (from < 2) {
@@ -142,6 +158,7 @@ class AppDatabase {
           if (from < 15) await _createGrocery(db);
           if (from < 16) await _createBookings(db);
           if (from < 17) await _createClinic(db);
+          if (from < 18) await _createBus(db);
         },
       ),
     );
@@ -738,6 +755,62 @@ class AppDatabase {
     batch.execute('CREATE INDEX idx_clinic_visits_person ON clinic_visits(person_id)');
     batch.execute('CREATE INDEX idx_clinic_visit_lines_visit ON clinic_visit_lines(visit_id)');
     batch.execute('CREATE INDEX idx_clinic_payments_visit ON clinic_payments(visit_id)');
+    await batch.commit(noResult: true);
+  }
+
+  static Future<void> _createBus(Database db) async {
+    const account = 'account_id TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE';
+    const stamps = 'created_at TEXT NOT NULL, updated_at TEXT NOT NULL, deleted_at TEXT';
+    const vehicle = "plate TEXT NOT NULL DEFAULT '', class_name TEXT NOT NULL DEFAULT '', on_board TEXT NOT NULL DEFAULT '', seats TEXT NOT NULL";
+    const way = 'from_place TEXT NOT NULL, to_place TEXT NOT NULL';
+    const road = "$way, stops TEXT NOT NULL DEFAULT '[]', takes INTEGER NOT NULL DEFAULT 0 CHECK (takes >= 0), "
+        'fare REAL NOT NULL DEFAULT 0 CHECK (fare >= 0)';
+    const tables = {
+      'bus_settings':
+          "name TEXT NOT NULL DEFAULT '', address TEXT NOT NULL DEFAULT '', phone TEXT NOT NULL DEFAULT '', "
+          "footer TEXT NOT NULL DEFAULT '', hold_minutes INTEGER NOT NULL DEFAULT 30 CHECK (hold_minutes >= 0)",
+      'bus_vehicles': 'name TEXT NOT NULL, $vehicle',
+      'bus_photos': 'vehicle_id TEXT NOT NULL, photo TEXT NOT NULL',
+      'bus_routes': road,
+      'bus_fares': 'route_id TEXT NOT NULL, $way, fare REAL NOT NULL DEFAULT 0 CHECK (fare >= 0), sort_order INTEGER NOT NULL DEFAULT 0',
+      'bus_timetable':
+          'route_id TEXT NOT NULL, vehicle_id TEXT NOT NULL, leaves INTEGER NOT NULL CHECK (leaves BETWEEN 0 AND 1439), '
+          'weekdays INTEGER NOT NULL DEFAULT 127 CHECK (weekdays BETWEEN 1 AND 127)',
+      'bus_trips':
+          'timetable_id TEXT, route_id TEXT, vehicle_id TEXT, day TEXT NOT NULL, leaves INTEGER NOT NULL CHECK (leaves BETWEEN 0 AND 1439), '
+          "$road, fares TEXT NOT NULL DEFAULT '[]', vehicle_name TEXT NOT NULL DEFAULT '', $vehicle, "
+          "driver TEXT NOT NULL DEFAULT '', driver_phone TEXT NOT NULL DEFAULT '', conductor TEXT NOT NULL DEFAULT '', "
+          "conductor_phone TEXT NOT NULL DEFAULT '', left_at TEXT, closed_at TEXT, cancelled_at TEXT, cash_in_id TEXT, cash_out_id TEXT, "
+          'closed_in REAL, closed_out REAL, created_by TEXT NOT NULL',
+      'bus_tickets':
+          "trip_id TEXT NOT NULL, person_id TEXT NOT NULL, name TEXT NOT NULL DEFAULT '', phone TEXT NOT NULL DEFAULT '', "
+          "email TEXT NOT NULL DEFAULT '', card TEXT NOT NULL DEFAULT '', discount REAL NOT NULL DEFAULT 0 CHECK (discount >= 0), "
+          "note TEXT NOT NULL DEFAULT '', hold_minutes INTEGER NOT NULL DEFAULT 30 CHECK (hold_minutes >= 0), reserved_at TEXT, "
+          'confirmed_at TEXT, cancelled_at TEXT, created_by TEXT NOT NULL',
+      'bus_ticket_seats':
+          "ticket_id TEXT NOT NULL, seat TEXT NOT NULL, $way, fare REAL NOT NULL DEFAULT 0 CHECK (fare >= 0), name TEXT NOT NULL DEFAULT '', "
+          "card TEXT NOT NULL DEFAULT '', sex TEXT NOT NULL DEFAULT '' CHECK (sex IN ('', 'man', 'woman')), boarded_at TEXT, "
+          'sort_order INTEGER NOT NULL DEFAULT 0',
+      'bus_payments':
+          "ticket_id TEXT NOT NULL, kind TEXT NOT NULL DEFAULT 'payment' CHECK (kind IN ('payment', 'refund')), "
+          'amount REAL NOT NULL CHECK (amount > 0), occurred_at TEXT NOT NULL, '
+          "method TEXT NOT NULL DEFAULT 'cash', note TEXT NOT NULL DEFAULT '', created_by TEXT NOT NULL",
+      'bus_costs':
+          "trip_id TEXT NOT NULL, what TEXT NOT NULL DEFAULT 'other', note TEXT NOT NULL DEFAULT '', amount REAL NOT NULL CHECK (amount > 0), "
+          'occurred_at TEXT NOT NULL, from_cash INTEGER NOT NULL DEFAULT 1, created_by TEXT NOT NULL',
+    };
+    final batch = db.batch();
+    for (final t in busTables) {
+      batch.execute('CREATE TABLE $t (id TEXT PRIMARY KEY, $account, ${tables[t]}, $stamps)');
+      batch.execute('CREATE INDEX idx_${t}_account ON $t(account_id)');
+      _outboxTriggers(batch, t);
+    }
+    batch.execute('CREATE INDEX idx_bus_trips_day ON bus_trips(account_id, day)');
+    batch.execute('CREATE INDEX idx_bus_tickets_trip ON bus_tickets(trip_id)');
+    batch.execute('CREATE INDEX idx_bus_ticket_seats_ticket ON bus_ticket_seats(ticket_id)');
+    batch.execute('CREATE INDEX idx_bus_payments_ticket ON bus_payments(ticket_id)');
+    batch.execute('CREATE INDEX idx_bus_payments_at ON bus_payments(account_id, occurred_at)');
+    batch.execute('CREATE INDEX idx_bus_costs_trip ON bus_costs(trip_id)');
     await batch.commit(noResult: true);
   }
 }

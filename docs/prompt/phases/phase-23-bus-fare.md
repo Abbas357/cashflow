@@ -215,40 +215,40 @@ changed.
 
 ### Acceptance criteria
 
-- [ ] 45 seats at 2 and 2 give 10 rows of 4 and a back row of 5; 30 at 2 and 1 give 10 rows
+- [x] 45 seats at 2 and 2 give 10 rows of 4 and a back row of 5; 30 at 2 and 1 give 10 rows
       of 3.
-- [ ] On a trip of 45 seats at 1,500, a ticket for 3 seats with a discount of 500 is 4,000; with
+- [x] On a trip of 45 seats at 1,500, a ticket for 3 seats with a discount of 500 is 4,000; with
       2,500 paid, 1,500 is still to collect and 42 seats are free.
-- [ ] A new trip is all green. A tapped seat is orange, and green again when let go. A reserved
+- [x] A new trip is all green. A tapped seat is orange, and green again when let go. A reserved
       seat is orange. A seat with an issued ticket is red, and green again when cancelled.
-- [ ] One ticket with a seat from Peshawar to Lahore at 1,500 and one from Peshawar to Rawalpindi
+- [x] One ticket with a seat from Peshawar to Lahore at 1,500 and one from Peshawar to Rawalpindi
       at 700 is 2,200, and the Destinations report has each under its own place. With a discount
       of 220 the report shows 1,350 and 630, which add up to 1,980.
-- [ ] A seat can be booked for today and for a day to come.
-- [ ] On a past day no seat, ticket, fare, cost or payment can be added, changed or deleted, by
+- [x] A seat can be booked for today and for a day to come.
+- [x] On a past day no seat, ticket, fare, cost or payment can be added, changed or deleted, by
       the screen or below it. A balance received today for it is on today's date.
-- [ ] A bus that leaves at 23:00 and arrives at 05:00 can have its costs written the next
+- [x] A bus that leaves at 23:00 and arrives at 05:00 can have its costs written the next
       morning, and is final the day after that.
-- [ ] A booking made offline before the day ended still uploads the day after.
-- [ ] A seat that is booked or reserved cannot be booked again, and the app says who has it.
-- [ ] A reservation that ran out frees its seat, and booking that seat cancels it.
-- [ ] One seat booked offline on two devices shows "Booked twice" after the sync, with both
+- [x] A booking made offline before the day ended still uploads the day after.
+- [x] A seat that is booked or reserved cannot be booked again, and the app says who has it.
+- [x] A reservation that ran out frees its seat, and booking that seat cancels it.
+- [x] One seat booked offline on two devices shows "Booked twice" after the sync, with both
       passengers; moving one of them to another seat clears it.
-- [ ] A ticket of 3,000 paid and cancelled with 500 kept gives 2,500 back, shows 500 as income
+- [x] A ticket of 3,000 paid and cancelled with 500 kept gives 2,500 back, shows 500 as income
       and frees its seats.
-- [ ] Changing the seats of a bus leaves the trips that were already made as they were.
-- [ ] The timetable's trips added on two devices offline are there once after the sync.
-- [ ] A trip with 60,000 collected and 22,000 of costs leaves 38,000. Closing it with the tick
+- [x] Changing the seats of a bus leaves the trips that were already made as they were.
+- [x] The timetable's trips added on two devices offline are there once after the sync.
+- [x] A trip with 60,000 collected and 22,000 of costs leaves 38,000. Closing it with the tick
       writes one Cash In of 60,000 and one Cash Out of 22,000; reopening it removes both.
-- [ ] A ticket can be issued with a name alone. Mobile, identity card and email can be left out,
+- [x] A ticket can be issued with a name alone. Mobile, identity card and email can be left out,
       and a card number from another country is accepted.
-- [ ] The ticket as a picture, as a PDF and in print shows the Cash Flow logo, the company, the
+- [x] The ticket as a picture, as a PDF and in print shows the Cash Flow logo, the company, the
       bus, the route, the day, the time, the seats, the passenger, paid and balance; with a bus
       photo and without one; and with a name in Urdu.
-- [ ] No QR code holds a name, a phone number or a card number.
-- [ ] The seat map was looked at as 23.3 says, at phone and desktop width, light and dark.
-- [ ] The privacy policy lists passengers, their identity card numbers and the bus photo.
-- [ ] Tests cover the rows worked out from a number of seats, the ticket's totals, the totals by
+- [x] No QR code holds a name, a phone number or a card number.
+- [x] The seat map was looked at as 23.3 says, at phone and desktop width, light and dark.
+- [x] The privacy policy lists passengers, their identity card numbers and the bus photo.
+- [x] Tests cover the rows worked out from a number of seats, the ticket's totals, the totals by
       destination, a seat refused, a reservation that ran out, a seat booked twice, a past day
       that is final, a cancellation and the closing of a trip, and the database upgrade.
-- [ ] Existing accounts and the Expense Tracker are unchanged (rule 1).
+- [x] Existing accounts and the Expense Tracker are unchanged (rule 1).

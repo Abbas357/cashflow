@@ -399,6 +399,51 @@ const _clinicReports = [
   ),
 ];
 
+const _busReports = [
+  MenuItem(
+    Icons.calendar_view_day_outlined,
+    Icons.calendar_view_day_rounded,
+    'Day',
+    '/report/bus-day',
+    keywords: 'reports bus trips seats booked fares collected costs left today',
+  ),
+  MenuItem(
+    Icons.place_outlined,
+    Icons.place_rounded,
+    'Destinations',
+    '/report/bus-destinations',
+    keywords: 'reports bus from to fares seats share stops',
+  ),
+  MenuItem(
+    Icons.calendar_month_outlined,
+    Icons.calendar_month_rounded,
+    'By month',
+    '/report/bus-by-month',
+    keywords: 'reports bus daily monthly trips collected costs left',
+  ),
+  MenuItem(
+    Icons.route_outlined,
+    Icons.route_rounded,
+    'Routes and buses',
+    '/report/bus-routes',
+    keywords: 'reports bus route vehicle full trips earned',
+  ),
+  MenuItem(
+    Icons.event_available_outlined,
+    Icons.event_available_rounded,
+    'Coming days',
+    '/report/bus-coming',
+    keywords: 'reports bus ahead advance future booked',
+  ),
+  MenuItem(
+    Icons.pending_actions_outlined,
+    Icons.pending_actions_rounded,
+    'Dues',
+    '/report/bus-dues',
+    keywords: 'reports bus passengers owe unpaid balance',
+  ),
+];
+
 /// A type's reports: labels, icons and addresses only, so no type's screens come with the first download. A type not here has no Reports group.
 const typeReports = <AccountType, List<MenuItem>>{
   AccountType.expense: _cashBookReports,
@@ -416,6 +461,7 @@ const typeReports = <AccountType, List<MenuItem>>{
   AccountType.grocery: _groceryReports,
   AccountType.bookings: _bookingReports,
   AccountType.clinic: _clinicReports,
+  AccountType.bus: _busReports,
 };
 
 const _manage = MenuSection('Manage', [

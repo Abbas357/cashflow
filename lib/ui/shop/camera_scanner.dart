@@ -7,8 +7,10 @@ import '../../core/theme/app_theme.dart';
 
 class CameraScanner extends StatefulWidget {
   final Future<String?> Function(String code) onCode;
+  final String title;
+  final String hint;
 
-  const CameraScanner({super.key, required this.onCode});
+  const CameraScanner({super.key, required this.onCode, this.title = 'Scan barcodes', this.hint = 'Point the camera at a barcode.'});
 
   @override
   State<CameraScanner> createState() => _CameraScannerState();
@@ -20,7 +22,7 @@ class _CameraScannerState extends State<CameraScanner> {
   final _scanner = MobileScannerController();
   String? _lastCode;
   DateTime _lastAt = DateTime(2000);
-  String _said = 'Point the camera at a barcode.';
+  late String _said = widget.hint;
   bool _busy = false;
 
   @override
@@ -56,7 +58,7 @@ class _CameraScannerState extends State<CameraScanner> {
     final t = Theme.of(context).textTheme;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Scan barcodes'),
+        title: Text(widget.title),
         actions: [
           IconButton(
             tooltip: 'Torch',

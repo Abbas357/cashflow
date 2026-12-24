@@ -15,7 +15,7 @@ class PolicySection {
   });
 }
 
-const privacyUpdated = '21 December 2026';
+const privacyUpdated = '24 December 2026';
 const privacyEmails = ['abbaskhan357@gmail.com', 'azaz.hussain619@gmail.com'];
 const privacyUrl = 'https://abbas357.github.io/cashflow/privacy/';
 const deleteAccountUrl = 'https://abbas357.github.io/cashflow/delete-account/';
@@ -51,8 +51,9 @@ const privacySections = <PolicySection>[
       "A Grocery and Ration account's household items with their units, usual quantities and the prices you type, each month's list and budget, and each purchase with its quantity, price, day and the shop you name, until you sign in.",
       "A Bookings and Rentals account's things you hire out with their rates, how many you have and the deposit, its customers with the phone number you enter for them, every booking with its dates, place, things, charges, discount and note, and each payment, deposit and refund, until you sign in.",
       "A Clinic account's name, address and phone, its doctors with their share, its services with their fees, its patients' names, the phone number and age you enter for them, every visit with its date, doctor, token, services, fees, discount and reason, next visit date and whether the patient was seen, each payment, cost and payment to a doctor, until you sign in. It keeps no diagnosis, prescription or test result.",
-      'Receipt photos you attach, bill photos on a group expense or a project cost, and product photos you add to a Shop. They are not uploaded, even when you are signed in.',
-      'Your address and phone number, which are printed on the reports, rent receipts, fee receipts, salary slips, project statements, booking slips, visit receipts and payment receipts you create, and a Shop\'s address and phone, printed on its receipts.',
+      "A Bus Fare account's company name, address and phone, its buses with their seats and a small photo if you add one, its routes, fares and timetable, every trip with its driver, conductor and costs, and its passengers: their name, the mobile number, email and identity card number you enter for them, their seats with from, to and fare, man or woman if you mark it, whether they boarded, and each payment and refund, until you sign in.",
+      'Receipt photos you attach, bill photos on a group expense or a project cost, and product photos you add to a Shop. They are not uploaded, even when you are signed in. The photo of a bus is the one exception: a small copy of it is kept in the account, so that it prints on the tickets of every device.',
+      'Your address and phone number, which are printed on the reports, rent receipts, fee receipts, salary slips, project statements, booking slips, visit receipts, bus tickets and payment receipts you create, and a Shop\'s address and phone, printed on its receipts.',
       'Your name, which is also printed on reports. If you sign in, it is stored with the changes you make, as described below.',
       'Your settings, such as currency and theme.',
     ],
@@ -94,6 +95,7 @@ const privacySections = <PolicySection>[
       "A Grocery and Ration account's household items (name, unit, usual quantity, category and price), each month's list and budget, and each purchase with its quantity, price, day and the shop if you name one. It keeps no other people.",
       "A Bookings and Rentals account's things hired out (name, how each is charged, rate, how many and deposit), its customers (their name, and the phone number if you enter it), every booking with its dates and times, place, things, extra charges, late or damage charges, discount and note, when it went out, came back or was cancelled, and each payment, deposit and refund with how it was paid.",
       "A Clinic account's details (name, address and phone), its doctors (name and share), its services (name, fee and whether the share applies), its patients (their name, and the phone number and age if you enter them), every visit with its date and time, doctor, services and fees, discount or free visit and its reason, next visit date and when the patient was seen, each payment with how it was paid, its costs and each payment to a doctor. It holds no diagnosis, prescription, test result or other health information.",
+      "A Bus Fare account's company details (name, address, phone and the line at the foot of a ticket), its buses (name, number plate, class, what is on board, their seats, and a small copy of a photo if you add one), its routes with their stops and fares, the timetable, every trip with its day, time, driver and conductor (name, and phone if you enter it) and its costs, and its passengers (their name, and the mobile number, email and identity card number if you enter them), each seat with its from, to and fare, man or woman if you mark it, whether the passenger boarded, reservations and cancellations, and each payment and refund with how it was paid.",
     ],
   ),
   PolicySection(
@@ -111,10 +113,11 @@ const privacySections = <PolicySection>[
         'A Debt Tracker keeps the people you lend money to or borrow it from, a Shop the customers and '
         'suppliers you record, a Committee its members, a Group Expenses account the people who share '
         'the costs, a Rent and Tenants account your tenants, a Fee Collection account your members or '
-        'students, a Staff and Salary account your employees, a Project account your client, and an Invoices '
-        'account your customers. Only add people who would expect you to keep such a record.',
+        'students, a Staff and Salary account your employees, a Project account your client, an Invoices '
+        'account your customers, and a Bus Fare account your passengers. Only add people who would expect you to keep such a record.',
     bullets: [
-      'You choose what to enter: a name, and if you wish a phone number and an email address.',
+      'You choose what to enter: a name, and if you wish a phone number and an email address. A passenger of a Bus Fare account can also have an identity card number.',
+      'An identity card number is always optional. It is kept on the one ticket it was typed for and is not added to the person for a later one. A ticket shows only its last four characters. The passenger list of a trip, made for the driver and for a check on the road, shows it in full. It is in no other paper, in no message and in no QR code.',
       "Picking someone from your contacts uses your phone's own contact picker. It hands Cash Flow only the one person you tap, so the app cannot read the rest of your contacts and asks for no permission to.",
       'These details are kept like your entries: on your device, in the cloud once you sign in, and visible to the people you share that account with.',
       'Send a reminder writes a message for you to send from your own WhatsApp, text messages or email app, or to copy. Cash Flow itself sends no email and no text message to anyone.',
@@ -127,6 +130,7 @@ const privacySections = <PolicySection>[
       'Employees are never notified by Cash Flow either. A salary slip you send them goes from your own WhatsApp, text messages or email app. Their pay is kept only for your own record; Cash Flow does no payroll, tax or bank transfer.',
       'The client of a Project is never notified by Cash Flow either. A payment receipt or statement you send them goes from your own WhatsApp, text messages or email app.',
       'The customers of an Invoices account are never notified by Cash Flow either. An invoice, receipt, statement or reminder you send them goes from your own WhatsApp, text messages or email app.',
+      'Passengers of a Bus Fare account are never notified by Cash Flow either. A ticket or reminder goes from your own WhatsApp, text messages, email or another app you choose. The QR code on a ticket holds the ticket number and nothing about the passenger.',
     ],
   ),
   PolicySection(
@@ -161,7 +165,7 @@ const privacySections = <PolicySection>[
       'Advertising ID: added by Google AdMob, for the ads described above.',
       'Notifications: to tell you about changes in shared accounts and to remind you of money due.',
       'Run at startup: so reminders set for later are set again after the phone restarts.',
-      'Camera: only when you choose to scan an invitation QR code or a barcode, or take a photo of a receipt, a bill or a product. Scanning reads the code on your device; no picture is kept or sent.',
+      'Camera: only when you choose to scan an invitation QR code, a barcode or a bus ticket, or take a photo of a receipt, a bill, a product or a bus. Scanning reads the code on your device; no picture is kept or sent.',
     ],
     outro:
         'Photos you attach and people you pick from your contacts are chosen by you with the phone\'s own '

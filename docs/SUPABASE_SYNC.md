@@ -311,6 +311,25 @@ payments to doctors say whether they came from the cash drawer. Members
 read; owners and editors write; nothing is ever hard-deleted. Until 0023 is
 run, the clinic stays on the device and waits to upload, without an error.
 
+**Bus Fare** (`bus_settings`, `bus_vehicles`, `bus_photos`, `bus_routes`,
+`bus_fares`, `bus_timetable`, `bus_trips`, `bus_tickets`, `bus_ticket_seats`,
+`bus_payments`, `bus_costs`, migration 0024). The settings row has the
+account's own id. A bus keeps its seats as text (how they stand, and each
+seat's name and place); its photo, at most 640 px wide, is a row of its own
+so that a list never loads it. A trip keeps its own copy of the route, the
+fares, the bus and its seats, so a later change to them never alters it, and
+a trip of the timetable takes its id from the timetable row and the day
+(`bus_part_id`), so two devices adding it offline add it once. A ticket names
+a person in `people` and keeps the name, phone, email and identity card
+number as given for it; each of its seats has its own from, to and fare. A
+payment is money taken or given back. Two devices that sold one seat offline
+both keep their ticket: which seats are free, reserved, booked or booked
+twice is worked out on each device. A past day is refused by the app, not by
+the cloud, because what was done offline in time must still upload later.
+Members read; owners and editors write; nothing is ever hard-deleted. Until
+0024 is run, the buses stay on the device and wait to upload, without an
+error.
+
 Two people editing the same entry offline: the last upload wins, and both
 edits stay in the entry's history with their before and after values.
 
@@ -318,7 +337,8 @@ edits stay in the entry's history with their before and after values.
 
 Steps 1, 2 and 6 are done: the project is **cashflow**
 (`arkeaalomelhupqrkfec`, Mumbai), every migration from `0001_init.sql` to
-`0023_clinic.sql` has been run (`0009` to `0023` on 2026-12-22), the
+`0023_clinic.sql` has been run (`0009` to `0023` on 2026-12-22;
+`0024_bus.sql` is still to be run), the
 `notify-changes` and `notify-debts` functions are deployed, and the app points
 at it.
 
@@ -331,7 +351,8 @@ at it.
    `0010_debt_tracker.sql`, `0011_shop.sql`, `0012_savings_goal.sql`,
    `0013_committee.sql`, `0014_bills.sql`, `0015_group_expenses.sql`,
    `0016_rent.sql`, `0017_fees.sql`, `0018_staff.sql`, `0019_project.sql`,
-   `0020_invoices.sql`, `0021_grocery.sql`, `0022_bookings.sql`, `0023_clinic.sql`. Deploy `supabase/functions/notify-changes` and
+   `0020_invoices.sql`, `0021_grocery.sql`, `0022_bookings.sql`, `0023_clinic.sql`,
+   `0024_bus.sql`. Deploy `supabase/functions/notify-changes` and
    `supabase/functions/notify-debts` (both with JWT verification off: they
    check the caller themselves). Both use the `FIREBASE_SERVICE_ACCOUNT`
    secret; without it they send nothing and nothing fails.

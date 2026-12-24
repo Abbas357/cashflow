@@ -3,6 +3,62 @@
 One short section per finished phase: what later phases can rely on, and what was left open. It
 records only what still stands; the full story is in `git log`. Phase status is in `Prompt.md`.
 
+## Phase 23: Bus Fare (2026-12-24)
+
+Database version 18: new tables `bus_settings`, `bus_vehicles`, `bus_photos`, `bus_routes`,
+`bus_fares`, `bus_timetable`, `bus_trips`, `bus_tickets`, `bus_ticket_seats`, `bus_payments` and
+`bus_costs` (device and cloud, `AppDatabase.busTables`). Cloud migration
+`supabase/migrations/0024_bus.sql`, tried on Postgres 16 with Supabase's auth stubbed: it runs
+after 0001 to 0023, runs twice, takes the rows the app sends, gives the same part ids as the app
+and refuses writes by a viewer or a non-member. The Bus Fare type (code `bus`) is `ready`. Nothing
+is written outside its own tables and `people`, except the two cash book lines the user asks for
+when closing a trip. New package: `share_plus` (decision 24).
+
+- **For later phases to reuse**: `openPaper(context, Paper)` (`lib/ui/reports/paper_page.dart`)
+  shows a paper drawn as widgets and sends it as a picture or a PDF, prints it (`PaperSize`: A4,
+  half page or receipt roll) or saves it. It shares files with `share_plus`, and downloads them
+  where the browser cannot share. A paper whose text is not all Latin
+  letters becomes a PDF of drawn pages (`PicturePdf`), so an Urdu name reads right; the PDF
+  reports of every type still have Latin letters only. `IdCardField` (`lib/ui/people/`) and
+  `lib/core/utils/id_card.dart` (`idCardEnd` for the last four) are the identity card number.
+  `TypeReport(above:)` puts a widget between the totals and the tables; the camera scanner takes a
+  title and a hint; `CashBookChoice(words:)` takes its own text.
+- **Seats** (`lib/data/models/bus_seats.dart`): `SeatPlan.make(count, stand:, style:)` works out
+  the rows (`SeatStand`: 2 and 2, 2 and 1, 1 and 1, van; `SeatStyle`: standard, executive, and
+  sleeper with a lower and an upper level; at most 120 seats), with `renamed`, `without` and
+  `beside`. `lib/ui/bus/seat_map.dart` draws it: flat shades, no gradient.
+- **Rules** (`lib/state/bus.dart`): a trip keeps its own copy of the route, fares, bus and seats.
+  `TripState` works out each seat (`SeatLook`; `twice` when two phones sold one offline; `toPlace`
+  for a seat a changed bus no longer has), the money (`fares`, `collected`, `toCollect`,
+  `cashInHand`, `leftOver`) and `toSettle` of a cancelled trip. `TicketSums` spreads a discount over
+  the seats in whole cents. A trip is final once `trip.lastDay` (the day it arrives) is over; the
+  repository refuses below the screen (`BusLocked`), the cloud does not, so what was done offline
+  in time still uploads. Money that comes later is a new line on its own day (`BusDay.later`).
+- **Tickets** (`BusRepository`): `saveTicket(reserve:)` takes no money with a reservation; money
+  confirms it. Changing a reservation leaves it reserved. One that ran out frees its seat, and
+  booking that seat cancels it. `cancelTicket(refund:)` keeps the rest as income; `moveTicket`
+  takes the money along; a payment stays while money given back depends on it. A timetable trip's
+  id is made from its timetable row and day (`BusRepository.tripId`), so it is added once.
+- **Papers** (`lib/state/bus_paper.dart`): the QR code holds the ticket number only. The full
+  identity card number is on the passenger list and nowhere else.
+- **Screens** (`lib/ui/bus/`): `BusHome` (from 780 px the bus beside the trips, from 1080 px the
+  form or ticket on the right; Ctrl+I issues, Ctrl+O reserves), `TripBoard`, `BookingForm`,
+  `TicketPane`, `TripMoney`, the setup pages, six reports, the guide and the Help topic. The day
+  bar's calendar shows how full each day is. Bookings and Rentals now says it is for whole hires.
+- **Reminders** (`busDue`): in the morning of a trip with seats reserved and not paid.
+- Tests: `test/bus_test.dart` (14). Older upgrade tests also drop `busTables`.
+  `test/screenshots_test.dart`: `bus <size> <theme>`, `reports bus` and `guide bus`.
+- `main.dart.js`: 4,479,003 bytes before, 4,601,132 after (1,343,765 with `gzip -c`): 122,129
+  bytes more (2.7 %), shared parts and `share_plus`. The screens are not in it.
+- Checked in a release web build in headless Chromium: the walkthrough, a trip, two seats sold to
+  a name in Urdu with an identity card number, the ticket and passenger list as PDF and picture, a
+  restart, closing with a cash book line, and the Day report.
+- Open: not tried on a phone (the camera scan, the share sheet with WhatsApp, a receipt printer,
+  the photo picker), the print dialog was not opened, and migration 0024 is not yet run in
+  Supabase. Seen but not from this phase: when a walkthrough ends or is skipped, the keys of the
+  main screen (Ctrl+I) do nothing until something is clicked, and a "Null check" error is logged
+  when the welcome gives way to the first walkthrough.
+
 ## Phase 27: Guided start (2026-12-24)
 
 No database change, no migration and no package. Built before phases 23 to 26.

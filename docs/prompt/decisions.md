@@ -6,8 +6,9 @@ Read when a phase points here; not part of the standing rules.
 
 Decisions 1 to 8 were made by the user on 2026-12-19. Decisions 9 to 14 were approved by the
 user on 2026-12-20, each with its default. Decisions 15 to 19 were approved by the user on
-2026-12-20, each with its default. Decisions 21, 22 and 24 were made by the user on 2026-12-24.
-Decisions 20, 23, 25, 26, 27, 29 and 30 are waiting for the user's yes: a phase
+2026-12-20, each with its default. Decisions 20 to 26 and 30 were made by the user on 2026-12-24;
+20, 23, 25 and 26 with their defaults.
+Decisions 27 and 29 are waiting for the user's yes: a phase
 that needs one is not started until it is ticked. Decision 28 is a list to choose from and holds
 up nothing. A phase follows them as written. To
 change one, edit it here before starting the phase it belongs to.
@@ -116,7 +117,7 @@ change one, edit it here before starting the phase it belongs to.
   The other choice: a free note on each visit. It would hold health details, and the privacy
   policy and the Play Store data safety form would have to say so.
 
-- [ ] **20. A fourth round: four more account types (Phases 23 to 26).**
+- [x] **20. A fourth round: four more account types (Phases 23 to 26).**
   Asked for by the user on 2026-12-24: Bus Fare, Tailor, Financial To-do and Instalment Plans.
   Each is one phase and one new type. Money received or paid in the last three follows decision
   16.
@@ -139,7 +140,7 @@ change one, edit it here before starting the phase it belongs to.
   so, and the Play Store data safety form needs a new line, which you add. Phase 26 follows the
   same, but for its agreement (decision 29).
 
-- [ ] **23. Man or woman on a bus seat (Phase 23).**
+- [x] **23. Man or woman on a bus seat (Phase 23).**
   Default: an optional mark. The seat shows it, and when a seat beside a woman on another
   ticket is being sold to a man, the app says so and lets the seller decide. It never refuses.
   Other choices: leave it out; or refuse such a sale.
@@ -150,7 +151,7 @@ change one, edit it here before starting the phase it belongs to.
   permission. The user said yes to it: it is used for bus tickets, the tailor's papers and the
   papers of instalment plans.
 
-- [ ] **25. The photo of a bus (Phase 23).**
+- [x] **25. The photo of a bus (Phase 23).**
   Photos in this app stay on the phone that took them and cannot be added on the web, so a
   ticket made on another device would have no photo.
   Default: for a bus only, a small copy (at most 640 px wide, about 60 KB) is kept in the
@@ -158,7 +159,7 @@ change one, edit it here before starting the phase it belongs to.
   privacy policy says so. A tailor's photo of a cloth stays on the phone, as other photos do.
   The other choice: the bus photo stays on the phone too.
 
-- [ ] **26. A bus trip and the cash book (Phase 23).**
+- [x] **26. A bus trip and the cash book (Phase 23).**
   A line for every ticket would put hundreds of lines a day in the cash book.
   Default: one Cash In line for what the trip collected and one Cash Out line for its costs,
   written when the trip is closed, with the tick of decision 16. Off unless ticked.

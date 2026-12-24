@@ -84,7 +84,12 @@ class _ScanCatcherState extends State<ScanCatcher> {
 }
 
 /// [onCode] returns the words to show, or null to close the camera.
-Future<void> openCameraScanner(BuildContext context, {required Future<String?> Function(String code) onCode}) async {
+Future<void> openCameraScanner(
+  BuildContext context, {
+  required Future<String?> Function(String code) onCode,
+  String title = 'Scan barcodes',
+  String hint = 'Point the camera at a barcode.',
+}) async {
   if (!await loadPart(context, cameraScanPart) || !context.mounted) return;
-  await openAdaptive<void>(context, cameraScanner(onCode), width: 520, height: 600);
+  await openAdaptive<void>(context, cameraScanner(onCode, title: title, hint: hint), width: 520, height: 600);
 }

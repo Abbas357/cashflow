@@ -3,10 +3,12 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 
 import '../../data/models/models.dart';
+import '../../services/paper.dart';
 import '../../services/receipt.dart';
 import '../../services/report.dart';
 import '../../services/report_table.dart';
 import '../../state/booking_paper.dart';
+import '../../state/bus_paper.dart';
 import '../../state/invoice_paper.dart';
 import '../../state/project.dart';
 import '../widgets/part.dart';
@@ -39,6 +41,9 @@ class Pdf {
 
   static String slug(String s) =>
       s.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), '_').replaceAll(RegExp(r'^_|_$'), '');
+
+  /// The fonts of a PDF have Latin letters only; a paper with any other goes in as it is drawn.
+  static bool writes(String words) => words.runes.every((r) => r < 0x100);
 
   static PdfMaker report({
     required String title,
@@ -81,4 +86,11 @@ class Pdf {
   static PdfMaker invoiceStatement(CustomerStatement statement) => () => room.InvoicePdf.statement(statement);
 
   static PdfMaker booking(BookingPaper paper) => () => room.BookingPdf.paper(paper);
+
+  static PdfMaker busTicket(BusTicketPaper paper, {required Uint8List logo, bool roll = false}) =>
+      () => room.BusPdf.ticket(paper, logo: logo, roll: roll);
+
+  static PdfMaker busPassengers(PassengerListPaper paper, {required Uint8List logo}) => () => room.BusPdf.passengers(paper, logo: logo);
+
+  static PdfMaker drawn(String title, List<DrawnPage> pages, PaperSize size) => () => room.PicturePdf.build(title, pages, size);
 }
