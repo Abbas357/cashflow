@@ -6,16 +6,14 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/responsive.dart';
 import '../../services/ads/ads.dart';
-import '../../services/cloud_sync.dart';
 import '../../state/ledger_controller.dart';
 import '../../state/project_controller.dart';
-import '../../state/settings_controller.dart';
 import '../dues/dues_bar.dart';
+import '../home/widgets/account_actions.dart';
 import '../home/widgets/account_switcher.dart';
 import '../navigation/app_menu.dart';
 import '../people/person_fields.dart';
 import '../sharing/invite_widgets.dart';
-import '../sharing/notifications_page.dart';
 import '../shop/shop_widgets.dart' show moneyStyle, warnColor;
 import '../widgets/common.dart';
 import '../widgets/lazy_rows.dart';
@@ -86,8 +84,6 @@ class _ProjectViewState extends State<_ProjectView> {
   @override
   Widget build(BuildContext context) {
     final p = context.watch<ProjectController>();
-    final settings = context.watch<SettingsController>();
-    final dark = settings.isDark(context);
     final menuButton = MediaQuery.sizeOf(context).width < Breakpoints.desktop;
     final book = p.book;
     final colors = projectColors(context);
@@ -98,62 +94,59 @@ class _ProjectViewState extends State<_ProjectView> {
       titleSpacing: menuButton ? 0 : 20,
       title: const AccountTitle(),
       actions: [
-        if (context.watch<CloudSync?>()?.signedIn ?? false) const NotificationBell(),
-        IconButton(
-          tooltip: dark ? 'Light mode' : 'Dark mode',
-          icon: Icon(dark ? Icons.light_mode_outlined : Icons.dark_mode_outlined),
-          onPressed: () => settings.toggleDark(context),
-        ),
-        if (book.setUp) ...[
-          IconButton(
-            tooltip: 'Statement for the client',
-            icon: const Icon(Icons.request_quote_outlined),
-            onPressed: () => openStatement(context),
-          ),
-          PopupMenuButton<String>(
-            tooltip: 'More',
-            onSelected: (v) => switch (v) {
-              'details' => openProjectForm(context),
-              'price' => openPriceForm(context),
-              'summary' => openSummary(context),
-              'finish' => finishProject(context),
-              'reopen' => reopenProject(context),
-              _ => null,
-            },
-            itemBuilder: (_) => [
-              if (p.canWrite) ...[
-                const PopupMenuItem(
-                  value: 'details',
-                  height: menuRowHeight,
-                  child: MoreRow(leading: Icon(Icons.edit_outlined), title: Text('Project details')),
-                ),
-                const PopupMenuItem(
-                  value: 'price',
-                  height: menuRowHeight,
-                  child: MoreRow(leading: Icon(priceIcon), title: Text('Change the price')),
-                ),
-              ],
-              const PopupMenuItem(
-                value: 'summary',
-                height: menuRowHeight,
-                child: MoreRow(leading: Icon(Icons.picture_as_pdf_outlined), title: Text('Summary as PDF')),
+        AccountActions(
+          children: [
+            if (book.setUp) ...[
+              IconButton(
+                tooltip: 'Statement for the client',
+                icon: const Icon(Icons.request_quote_outlined),
+                onPressed: () => openStatement(context),
               ),
-              if (p.canEdit)
-                book.finished
-                    ? const PopupMenuItem(
-                        value: 'reopen',
-                        height: menuRowHeight,
-                        child: MoreRow(leading: Icon(Icons.lock_open_rounded), title: Text('Reopen')),
-                      )
-                    : const PopupMenuItem(
-                        value: 'finish',
-                        height: menuRowHeight,
-                        child: MoreRow(leading: Icon(Icons.task_alt_rounded), title: Text('Mark finished')),
-                      ),
+              PopupMenuButton<String>(
+                tooltip: 'More',
+                onSelected: (v) => switch (v) {
+                  'details' => openProjectForm(context),
+                  'price' => openPriceForm(context),
+                  'summary' => openSummary(context),
+                  'finish' => finishProject(context),
+                  'reopen' => reopenProject(context),
+                  _ => null,
+                },
+                itemBuilder: (_) => [
+                  if (p.canWrite) ...[
+                    const PopupMenuItem(
+                      value: 'details',
+                      height: menuRowHeight,
+                      child: MoreRow(leading: Icon(Icons.edit_outlined), title: Text('Project details')),
+                    ),
+                    const PopupMenuItem(
+                      value: 'price',
+                      height: menuRowHeight,
+                      child: MoreRow(leading: Icon(priceIcon), title: Text('Change the price')),
+                    ),
+                  ],
+                  const PopupMenuItem(
+                    value: 'summary',
+                    height: menuRowHeight,
+                    child: MoreRow(leading: Icon(Icons.picture_as_pdf_outlined), title: Text('Summary as PDF')),
+                  ),
+                  if (p.canEdit)
+                    book.finished
+                        ? const PopupMenuItem(
+                            value: 'reopen',
+                            height: menuRowHeight,
+                            child: MoreRow(leading: Icon(Icons.lock_open_rounded), title: Text('Reopen')),
+                          )
+                        : const PopupMenuItem(
+                            value: 'finish',
+                            height: menuRowHeight,
+                            child: MoreRow(leading: Icon(Icons.task_alt_rounded), title: Text('Mark finished')),
+                          ),
+                ],
+              ),
             ],
-          ),
-        ],
-        const SizedBox(width: 4),
+          ],
+        ),
       ],
     );
 

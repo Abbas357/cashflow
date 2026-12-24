@@ -7,14 +7,12 @@ import '../../core/routing/app_router.dart';
 import '../../core/utils/responsive.dart';
 import '../../data/models/models.dart';
 import '../../services/ads/ads.dart';
-import '../../services/cloud_sync.dart';
 import '../../state/ledger_controller.dart';
-import '../../state/settings_controller.dart';
 import '../navigation/app_menu.dart';
 import '../reports/report_actions.dart';
 import '../sharing/invite_widgets.dart';
-import '../sharing/notifications_page.dart';
 import '../widgets/common.dart';
+import 'widgets/account_actions.dart';
 import 'widgets/account_switcher.dart';
 import 'widgets/cash_bar.dart';
 import 'widgets/entry_list.dart';
@@ -63,6 +61,7 @@ class _Ledger extends StatefulWidget {
 class _LedgerState extends State<_Ledger> {
   late bool _searching;
   late final TextEditingController _search;
+  final _searchFocus = FocusNode();
 
   @override
   void initState() {
@@ -75,7 +74,14 @@ class _LedgerState extends State<_Ledger> {
   @override
   void dispose() {
     _search.dispose();
+    _searchFocus.dispose();
     super.dispose();
+  }
+
+  // Asked for by hand: the page around it already has the focus, and autofocus never takes it from another.
+  void _openSearch() {
+    setState(() => _searching = true);
+    _searchFocus.requestFocus();
   }
 
   void _closeSearch() {
@@ -119,45 +125,30 @@ class _LedgerState extends State<_Ledger> {
   @override
   Widget build(BuildContext context) {
     final loading = context.select<LedgerController, bool>((l) => l.loading);
-    final settings = context.watch<SettingsController>();
-    final dark = settings.isDark(context);
 
     final appBar = AppBar(
       automaticallyImplyLeading: false,
       leading: widget.showMenuButton ? const MenuButton() : null,
       titleSpacing: widget.showMenuButton ? 0 : 20,
       title: _searching
-          ? _SearchBox(controller: _search, onChanged: (q) => context.read<LedgerController>().setSearch(q))
+          ? _SearchBox(controller: _search, focusNode: _searchFocus, onChanged: (q) => context.read<LedgerController>().setSearch(q))
           : const AccountTitle(),
       actions: [
-        _BarActions(
-          children: [
-            if (_searching)
-              IconButton(
-                tooltip: 'Close search',
-                icon: const Icon(Icons.close_rounded),
-                onPressed: _closeSearch,
-              )
-            else ...[
-              if (context.watch<CloudSync?>()?.signedIn ?? false)
-                const NotificationBell(),
-              IconButton(
-                tooltip: dark ? 'Light mode' : 'Dark mode',
-                icon: Icon(
-                  dark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
-                ),
-                onPressed: () => settings.toggleDark(context),
-              ),
-              IconButton(
-                tooltip: 'Search',
-                icon: const Icon(Icons.search_rounded),
-                onPressed: () => setState(() => _searching = true),
-              ),
+        if (_searching)
+          Padding(
+            padding: const EdgeInsetsDirectional.only(end: 4),
+            child: CompactActions([
+              IconButton(tooltip: 'Close search', icon: const Icon(Icons.close_rounded), onPressed: _closeSearch),
+              _MoreMenu(onPickRange: _pickRange),
+            ]),
+          )
+        else
+          AccountActions(
+            children: [
+              IconButton(tooltip: 'Search', icon: const Icon(Icons.search_rounded), onPressed: _openSearch),
+              _MoreMenu(onPickRange: _pickRange),
             ],
-            _MoreMenu(onPickRange: _pickRange),
-          ],
-        ),
-        const SizedBox(width: 4),
+          ),
       ],
       bottom: widget.bottom,
     );
@@ -184,8 +175,7 @@ class _LedgerState extends State<_Ledger> {
             _newEntry(EntryType.cashIn),
         const SingleActivator(LogicalKeyboardKey.keyO, control: true): () =>
             _newEntry(EntryType.cashOut),
-        const SingleActivator(LogicalKeyboardKey.keyF, control: true): () =>
-            setState(() => _searching = true),
+        const SingleActivator(LogicalKeyboardKey.keyF, control: true): _openSearch,
       },
       child: Focus(
         autofocus: true,
@@ -201,26 +191,27 @@ class _LedgerState extends State<_Ledger> {
 
 class _SearchBox extends StatefulWidget {
   final TextEditingController controller;
+  final FocusNode focusNode;
   final ValueChanged<String> onChanged;
 
-  const _SearchBox({required this.controller, required this.onChanged});
+  const _SearchBox({required this.controller, required this.focusNode, required this.onChanged});
 
   @override
   State<_SearchBox> createState() => _SearchBoxState();
 }
 
 class _SearchBoxState extends State<_SearchBox> {
-  final _focus = FocusNode();
+  void _onFocus() => setState(() {});
 
   @override
   void initState() {
     super.initState();
-    _focus.addListener(() => setState(() {}));
+    widget.focusNode.addListener(_onFocus);
   }
 
   @override
   void dispose() {
-    _focus.dispose();
+    widget.focusNode.removeListener(_onFocus);
     super.dispose();
   }
 
@@ -228,7 +219,7 @@ class _SearchBoxState extends State<_SearchBox> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final on = _focus.hasFocus;
+    final on = widget.focusNode.hasFocus;
     return AnimatedContainer(
       duration: const Duration(milliseconds: 160),
       height: 42,
@@ -249,8 +240,7 @@ class _SearchBoxState extends State<_SearchBox> {
           Expanded(
             child: TextField(
               controller: widget.controller,
-              focusNode: _focus,
-              autofocus: true,
+              focusNode: widget.focusNode,
               textInputAction: TextInputAction.search,
               style: theme.textTheme.bodyLarge,
               cursorColor: scheme.primary,
@@ -268,28 +258,6 @@ class _SearchBoxState extends State<_SearchBox> {
           ),
         ],
       ),
-    );
-  }
-}
-
-class _BarActions extends StatelessWidget {
-  static const iconSize = 22.0;
-
-  final List<Widget> children;
-
-  const _BarActions({required this.children});
-
-  @override
-  Widget build(BuildContext context) {
-    final base = IconButtonTheme.of(context).style ?? const ButtonStyle();
-    return IconButtonTheme(
-      data: IconButtonThemeData(
-        style: base.copyWith(
-          iconSize: const WidgetStatePropertyAll(iconSize),
-          visualDensity: VisualDensity.compact,
-        ),
-      ),
-      child: Row(mainAxisSize: MainAxisSize.min, children: children),
     );
   }
 }
@@ -312,7 +280,7 @@ class _MoreMenu extends StatelessWidget {
     );
     return PopupMenuButton<_MenuAction>(
       tooltip: 'More',
-      iconSize: _BarActions.iconSize,
+      iconSize: AccountActions.iconSize,
       icon: const Icon(Icons.more_vert_rounded),
       position: PopupMenuPosition.under,
       onSelected: (a) => switch (a) {

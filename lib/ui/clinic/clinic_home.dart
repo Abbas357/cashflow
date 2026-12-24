@@ -6,16 +6,15 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/responsive.dart';
 import '../../services/ads/ads.dart';
-import '../../services/cloud_sync.dart';
 import '../../state/clinic_controller.dart';
 import '../../state/ledger_controller.dart';
 import '../../state/settings_controller.dart';
 import '../dues/dues_bar.dart';
+import '../home/widgets/account_actions.dart';
 import '../home/widgets/account_switcher.dart';
 import '../navigation/app_menu.dart';
 import '../people/send_reminder.dart';
 import '../sharing/invite_widgets.dart';
-import '../sharing/notifications_page.dart';
 import '../widgets/common.dart';
 import '../widgets/lazy_rows.dart';
 import 'clinic_widgets.dart';
@@ -118,8 +117,6 @@ class _ClinicViewState extends State<_ClinicView> {
   @override
   Widget build(BuildContext context) {
     final c = context.watch<ClinicController>();
-    final settings = context.watch<SettingsController>();
-    final dark = settings.isDark(context);
     final menuButton = MediaQuery.sizeOf(context).width < Breakpoints.desktop;
     final book = c.book;
     final day = book.day(_day);
@@ -137,26 +134,23 @@ class _ClinicViewState extends State<_ClinicView> {
       titleSpacing: menuButton ? 0 : 20,
       title: const AccountTitle(),
       actions: [
-        if (context.watch<CloudSync?>()?.signedIn ?? false) const NotificationBell(),
-        IconButton(
-          tooltip: dark ? 'Light mode' : 'Dark mode',
-          icon: Icon(dark ? Icons.light_mode_outlined : Icons.dark_mode_outlined),
-          onPressed: () => settings.toggleDark(context),
+        AccountActions(
+          children: [
+            if (book.setUp)
+              PopupMenuButton<String>(
+                tooltip: 'More',
+                onSelected: _menu,
+                itemBuilder: (_) => [
+                  item('close', Icons.point_of_sale_outlined, 'Close the day'),
+                  item('dues', Icons.pending_actions_outlined, 'Patients who owe'),
+                  item('doctors', Icons.medical_services_outlined, 'Doctors and shares'),
+                  item('costs', Icons.receipt_outlined, 'Costs'),
+                  item('services', Icons.list_alt_rounded, 'Services and fees'),
+                  item('details', Icons.storefront_outlined, 'Clinic details'),
+                ],
+              ),
+          ],
         ),
-        if (book.setUp)
-          PopupMenuButton<String>(
-            tooltip: 'More',
-            onSelected: _menu,
-            itemBuilder: (_) => [
-              item('close', Icons.point_of_sale_outlined, 'Close the day'),
-              item('dues', Icons.pending_actions_outlined, 'Patients who owe'),
-              item('doctors', Icons.medical_services_outlined, 'Doctors and shares'),
-              item('costs', Icons.receipt_outlined, 'Costs'),
-              item('services', Icons.list_alt_rounded, 'Services and fees'),
-              item('details', Icons.storefront_outlined, 'Clinic details'),
-            ],
-          ),
-        const SizedBox(width: 4),
       ],
     );
 

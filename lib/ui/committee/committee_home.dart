@@ -7,16 +7,14 @@ import '../../core/utils/formatters.dart';
 import '../../core/utils/responsive.dart';
 import '../../data/models/models.dart';
 import '../../services/ads/ads.dart';
-import '../../services/cloud_sync.dart';
 import '../../state/committee_controller.dart';
 import '../../state/ledger_controller.dart';
-import '../../state/settings_controller.dart';
 import '../debt/debt_widgets.dart' show DebtButton;
+import '../home/widgets/account_actions.dart';
 import '../home/widgets/account_switcher.dart';
 import '../navigation/app_menu.dart';
 import '../people/send_reminder.dart';
 import '../sharing/invite_widgets.dart';
-import '../sharing/notifications_page.dart';
 import '../widgets/common.dart';
 import 'collect_form.dart';
 import 'committee_form.dart';
@@ -126,8 +124,6 @@ class _CommitteeViewState extends State<_CommitteeView> {
   @override
   Widget build(BuildContext context) {
     final c = context.watch<CommitteeController>();
-    final settings = context.watch<SettingsController>();
-    final dark = settings.isDark(context);
     final menuButton = MediaQuery.sizeOf(context).width < Breakpoints.desktop;
     final book = c.book;
 
@@ -137,36 +133,33 @@ class _CommitteeViewState extends State<_CommitteeView> {
       titleSpacing: menuButton ? 0 : 20,
       title: const AccountTitle(),
       actions: [
-        if (context.watch<CloudSync?>()?.signedIn ?? false) const NotificationBell(),
-        IconButton(
-          tooltip: dark ? 'Light mode' : 'Dark mode',
-          icon: Icon(dark ? Icons.light_mode_outlined : Icons.dark_mode_outlined),
-          onPressed: () => settings.toggleDark(context),
+        AccountActions(
+          children: [
+            if (book.setUp)
+              PopupMenuButton<String>(
+                tooltip: 'More',
+                onSelected: _menu,
+                itemBuilder: (_) => [
+                  if (c.canEdit)
+                    const PopupMenuItem(
+                      value: 'edit',
+                      height: menuRowHeight,
+                      child: MoreRow(leading: Icon(Icons.tune_rounded), title: Text('Edit the committee')),
+                    ),
+                  const PopupMenuItem(
+                    value: 'order',
+                    height: menuRowHeight,
+                    child: MoreRow(leading: Icon(Icons.format_list_numbered_rounded), title: Text('Order of taking the pot')),
+                  ),
+                  const PopupMenuItem(
+                    value: 'send',
+                    height: menuRowHeight,
+                    child: MoreRow(leading: Icon(Icons.send_rounded), title: Text('Send the order')),
+                  ),
+                ],
+              ),
+          ],
         ),
-        if (book.setUp)
-          PopupMenuButton<String>(
-            tooltip: 'More',
-            onSelected: _menu,
-            itemBuilder: (_) => [
-              if (c.canEdit)
-                const PopupMenuItem(
-                  value: 'edit',
-                  height: menuRowHeight,
-                  child: MoreRow(leading: Icon(Icons.tune_rounded), title: Text('Edit the committee')),
-                ),
-              const PopupMenuItem(
-                value: 'order',
-                height: menuRowHeight,
-                child: MoreRow(leading: Icon(Icons.format_list_numbered_rounded), title: Text('Order of taking the pot')),
-              ),
-              const PopupMenuItem(
-                value: 'send',
-                height: menuRowHeight,
-                child: MoreRow(leading: Icon(Icons.send_rounded), title: Text('Send the order')),
-              ),
-            ],
-          ),
-        const SizedBox(width: 4),
       ],
     );
 

@@ -6,15 +6,13 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/responsive.dart';
 import '../../services/ads/ads.dart';
-import '../../services/cloud_sync.dart';
 import '../../state/booking_controller.dart';
 import '../../state/ledger_controller.dart';
-import '../../state/settings_controller.dart';
 import '../dues/dues_bar.dart';
+import '../home/widgets/account_actions.dart';
 import '../home/widgets/account_switcher.dart';
 import '../navigation/app_menu.dart';
 import '../sharing/invite_widgets.dart';
-import '../sharing/notifications_page.dart';
 import '../widgets/common.dart';
 import '../widgets/lazy_rows.dart';
 import 'booking_form.dart';
@@ -119,8 +117,6 @@ class _BookingsViewState extends State<_BookingsView> {
   @override
   Widget build(BuildContext context) {
     final c = context.watch<BookingController>();
-    final settings = context.watch<SettingsController>();
-    final dark = settings.isDark(context);
     final menuButton = MediaQuery.sizeOf(context).width < Breakpoints.desktop;
     final book = c.book;
 
@@ -130,32 +126,29 @@ class _BookingsViewState extends State<_BookingsView> {
       titleSpacing: menuButton ? 0 : 20,
       title: const AccountTitle(),
       actions: [
-        if (context.watch<CloudSync?>()?.signedIn ?? false) const NotificationBell(),
-        if (!_wide && book.items.isNotEmpty)
-          IconButton(tooltip: 'Calendar', icon: const Icon(Icons.calendar_month_outlined), onPressed: _calendar),
-        IconButton(
-          tooltip: dark ? 'Light mode' : 'Dark mode',
-          icon: Icon(dark ? Icons.light_mode_outlined : Icons.dark_mode_outlined),
-          onPressed: () => settings.toggleDark(context),
-        ),
-        PopupMenuButton<String>(
-          tooltip: 'More',
-          onSelected: _menu,
-          itemBuilder: (_) => [
-            const PopupMenuItem(
-              value: 'items',
-              height: menuRowHeight,
-              child: MoreRow(leading: Icon(Icons.inventory_2_outlined), title: Text('Things you hire out')),
+        AccountActions(
+          children: [
+            if (!_wide && book.items.isNotEmpty)
+              IconButton(tooltip: 'Calendar', icon: const Icon(Icons.calendar_month_outlined), onPressed: _calendar),
+            PopupMenuButton<String>(
+              tooltip: 'More',
+              onSelected: _menu,
+              itemBuilder: (_) => [
+                const PopupMenuItem(
+                  value: 'items',
+                  height: menuRowHeight,
+                  child: MoreRow(leading: Icon(Icons.inventory_2_outlined), title: Text('Things you hire out')),
+                ),
+                if (!_wide)
+                  const PopupMenuItem(
+                    value: 'calendar',
+                    height: menuRowHeight,
+                    child: MoreRow(leading: Icon(Icons.calendar_month_outlined), title: Text('Calendar')),
+                  ),
+              ],
             ),
-            if (!_wide)
-              const PopupMenuItem(
-                value: 'calendar',
-                height: menuRowHeight,
-                child: MoreRow(leading: Icon(Icons.calendar_month_outlined), title: Text('Calendar')),
-              ),
           ],
         ),
-        const SizedBox(width: 4),
       ],
     );
 

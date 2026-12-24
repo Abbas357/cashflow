@@ -6,16 +6,14 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/responsive.dart';
 import '../../services/ads/ads.dart';
-import '../../services/cloud_sync.dart';
 import '../../state/grocery_controller.dart';
 import '../../state/ledger_controller.dart';
-import '../../state/settings_controller.dart';
 import '../debt/debt_widgets.dart' show DebtButton;
+import '../home/widgets/account_actions.dart';
 import '../home/widgets/account_switcher.dart';
 import '../navigation/app_menu.dart';
 import '../people/send_reminder.dart';
 import '../sharing/invite_widgets.dart';
-import '../sharing/notifications_page.dart';
 import '../widgets/common.dart';
 import 'grocery_forms.dart';
 import 'grocery_setup.dart';
@@ -97,8 +95,6 @@ class _GroceryViewState extends State<_GroceryView> {
   @override
   Widget build(BuildContext context) {
     final g = context.watch<GroceryController>();
-    final settings = context.watch<SettingsController>();
-    final dark = settings.isDark(context);
     final menuButton = MediaQuery.sizeOf(context).width < Breakpoints.desktop;
     final book = g.book;
     final shown = (_monthId == null ? null : book.month(_monthId!)) ?? book.current;
@@ -110,43 +106,40 @@ class _GroceryViewState extends State<_GroceryView> {
       titleSpacing: menuButton ? 0 : 20,
       title: const AccountTitle(),
       actions: [
-        if (context.watch<CloudSync?>()?.signedIn ?? false) const NotificationBell(),
-        IconButton(
-          tooltip: dark ? 'Light mode' : 'Dark mode',
-          icon: Icon(dark ? Icons.light_mode_outlined : Icons.dark_mode_outlined),
-          onPressed: () => settings.toggleDark(context),
-        ),
-        PopupMenuButton<String>(
-          tooltip: 'More',
-          onSelected: _menu,
-          itemBuilder: (_) => [
-            const PopupMenuItem(
-              value: 'items',
-              height: menuRowHeight,
-              child: MoreRow(leading: Icon(Icons.list_alt_rounded), title: Text('Household items')),
-            ),
-            if (book.current != null) ...[
-              const PopupMenuItem(
-                value: 'send',
-                height: menuRowHeight,
-                child: MoreRow(leading: Icon(Icons.send_outlined), title: Text('Send the list')),
-              ),
-              if (g.canEdit)
+        AccountActions(
+          children: [
+            PopupMenuButton<String>(
+              tooltip: 'More',
+              onSelected: _menu,
+              itemBuilder: (_) => [
                 const PopupMenuItem(
-                  value: 'budget',
+                  value: 'items',
                   height: menuRowHeight,
-                  child: MoreRow(leading: Icon(Icons.account_balance_wallet_outlined), title: Text('Change the budget')),
+                  child: MoreRow(leading: Icon(Icons.list_alt_rounded), title: Text('Household items')),
                 ),
-              if (g.canEdit && book.toStart != null)
-                PopupMenuItem(
-                  value: 'start',
-                  height: menuRowHeight,
-                  child: MoreRow(leading: const Icon(Icons.event_available_outlined), title: Text('Start ${Fmt.month(book.toStart!)}')),
-                ),
-            ],
+                if (book.current != null) ...[
+                  const PopupMenuItem(
+                    value: 'send',
+                    height: menuRowHeight,
+                    child: MoreRow(leading: Icon(Icons.send_outlined), title: Text('Send the list')),
+                  ),
+                  if (g.canEdit)
+                    const PopupMenuItem(
+                      value: 'budget',
+                      height: menuRowHeight,
+                      child: MoreRow(leading: Icon(Icons.account_balance_wallet_outlined), title: Text('Change the budget')),
+                    ),
+                  if (g.canEdit && book.toStart != null)
+                    PopupMenuItem(
+                      value: 'start',
+                      height: menuRowHeight,
+                      child: MoreRow(leading: const Icon(Icons.event_available_outlined), title: Text('Start ${Fmt.month(book.toStart!)}')),
+                    ),
+                ],
+              ],
+            ),
           ],
         ),
-        const SizedBox(width: 4),
       ],
     );
 

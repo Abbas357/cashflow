@@ -10,95 +10,86 @@ import '../../accounts/type_icon.dart';
 import '../../widgets/common.dart';
 
 class AccountTitle extends StatelessWidget {
+  /// The user's choice: a phone's bar is full of buttons, so a longer name shows its start. The switcher has it whole.
+  static const _letters = 7;
+
   const AccountTitle({super.key});
+
+  static String shortName(String name) {
+    final letters = name.characters;
+    return letters.length <= _letters ? name : '${letters.take(_letters).string.trimRight()}...';
+  }
 
   @override
   Widget build(BuildContext context) {
-    final (title, kind) = context.select<LedgerController, (String, String?)>((l) {
+    final (title, kind, viewOnly) = context.select<LedgerController, (String, String?, bool)>((l) {
       final acc = l.current;
-      return (
-        acc?.name ?? 'Cash Flow',
-        acc == null ? null : '${typeLabel(acc)}${acc.canEdit ? '' : '  ·  View only'}',
-      );
+      return (acc?.name ?? 'Cash Flow', acc == null ? null : typeLabel(acc), acc != null && !acc.canEdit);
     });
     final t = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
-    final name = Text(
-      title,
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-      style: t.titleSmall?.copyWith(fontWeight: FontWeight.w700, height: 1.3),
-    );
-    return Padding(
-      padding: const EdgeInsetsDirectional.only(end: 8),
-      child: Material(
-        color: scheme.primary.withValues(alpha: 0.10),
-        shape: StadiumBorder(side: BorderSide(color: scheme.primary.withValues(alpha: 0.28))),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: () => showAccountSwitcher(context),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 5, 5, 5),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Flexible(
-                  child: kind == null
-                      ? name
-                      // In a narrow bar the name is cut; the type never is.
-                      : Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            FittedBox(
-                              fit: BoxFit.scaleDown,
-                              alignment: AlignmentDirectional.centerStart,
-                              child: Text(
-                                kind,
-                                maxLines: 1,
-                                softWrap: false,
-                                style: t.labelSmall?.copyWith(
-                                  color: scheme.primary,
-                                  fontWeight: FontWeight.w700,
-                                  height: 1.25,
-                                ),
-                              ),
-                            ),
-                            name,
-                          ],
-                        ),
+    final phone = MediaQuery.sizeOf(context).width < 600;
+    final pill = Material(
+      color: scheme.primary.withValues(alpha: 0.10),
+      shape: StadiumBorder(side: BorderSide(color: scheme.primary.withValues(alpha: 0.28))),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => showAccountSwitcher(context),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(14, 5, 5, 5),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (viewOnly) ...[
+                Icon(Icons.visibility_outlined, size: 16, color: scheme.primary, semanticLabel: 'View only'),
+                const SizedBox(width: 5),
+              ],
+              Flexible(
+                child: Text(
+                  phone ? shortName(title) : title,
+                  semanticsLabel: title,
+                  maxLines: 1,
+                  softWrap: false,
+                  overflow: TextOverflow.ellipsis,
+                  style: t.titleSmall?.copyWith(fontWeight: FontWeight.w700),
                 ),
-                const SizedBox(width: 10),
-                Tooltip(
-                  message: 'Add account',
-                  child: Material(
-                    color: Colors.transparent,
-                    shape: const CircleBorder(),
-                    clipBehavior: Clip.antiAlias,
-                    child: InkWell(
-                      onTap: () => addAccount(context),
-                      // The circle is drawn smaller than the area that can be tapped.
-                      child: Padding(
-                        padding: const EdgeInsets.all(3),
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            border: Border.all(color: scheme.primary, width: 1.5),
-                          ),
-                          child: SizedBox.square(
-                            dimension: 28,
-                            child: Icon(Icons.add_rounded, size: 18, color: scheme.primary),
-                          ),
+              ),
+              SizedBox(width: phone ? 4 : 10),
+              Tooltip(
+                message: 'Add account',
+                child: Material(
+                  color: Colors.transparent,
+                  shape: const CircleBorder(),
+                  clipBehavior: Clip.antiAlias,
+                  child: InkWell(
+                    onTap: () => addAccount(context),
+                    // The circle is drawn smaller than the area that can be tapped.
+                    child: Padding(
+                      padding: const EdgeInsets.all(3),
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          border: Border.all(color: scheme.primary, width: 1.5),
+                        ),
+                        child: SizedBox.square(
+                          dimension: 28,
+                          child: Icon(Icons.add_rounded, size: 18, color: scheme.primary),
                         ),
                       ),
                     ),
                   ),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
+    );
+    return Padding(
+      padding: EdgeInsetsDirectional.only(end: phone ? 4 : 8),
+      child: kind == null
+          ? pill
+          : Tooltip(message: '$title\n$kind${viewOnly ? ', view only' : ''}', child: pill),
     );
   }
 }

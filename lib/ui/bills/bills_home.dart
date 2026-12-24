@@ -7,16 +7,15 @@ import '../../core/utils/formatters.dart';
 import '../../core/utils/responsive.dart';
 import '../../data/models/models.dart';
 import '../../services/ads/ads.dart';
-import '../../services/cloud_sync.dart';
 import '../../state/bills_controller.dart';
 import '../../state/ledger_controller.dart';
 import '../../state/settings_controller.dart';
 import '../debt/debt_widgets.dart' show DebtButton;
+import '../home/widgets/account_actions.dart';
 import '../home/widgets/account_switcher.dart';
 import '../navigation/app_menu.dart';
 import '../reports/charts.dart' show RankBar;
 import '../sharing/invite_widgets.dart';
-import '../sharing/notifications_page.dart';
 import '../widgets/common.dart';
 import 'bill_form.dart';
 import 'bill_pane.dart';
@@ -117,7 +116,6 @@ class _BillsViewState extends State<_BillsView> {
   Widget build(BuildContext context) {
     final bills = context.watch<BillsController>();
     final settings = context.watch<SettingsController>();
-    final dark = settings.isDark(context);
     final menuButton = MediaQuery.sizeOf(context).width < Breakpoints.desktop;
     final book = bills.book;
 
@@ -127,16 +125,13 @@ class _BillsViewState extends State<_BillsView> {
       titleSpacing: menuButton ? 0 : 20,
       title: const AccountTitle(),
       actions: [
-        if (context.watch<CloudSync?>()?.signedIn ?? false) const NotificationBell(),
-        if (!_wide && book.bills.isNotEmpty)
-          IconButton(tooltip: 'Month view', icon: const Icon(Icons.calendar_month_outlined), onPressed: _openMonth),
-        IconButton(
-          tooltip: dark ? 'Light mode' : 'Dark mode',
-          icon: Icon(dark ? Icons.light_mode_outlined : Icons.dark_mode_outlined),
-          onPressed: () => settings.toggleDark(context),
+        AccountActions(
+          children: [
+            if (!_wide && book.bills.isNotEmpty)
+              IconButton(tooltip: 'Month view', icon: const Icon(Icons.calendar_month_outlined), onPressed: _openMonth),
+            if (bills.canEdit) IconButton(tooltip: 'New bill', icon: const Icon(Icons.add_rounded), onPressed: _add),
+          ],
         ),
-        if (bills.canEdit) IconButton(tooltip: 'New bill', icon: const Icon(Icons.add_rounded), onPressed: _add),
-        const SizedBox(width: 4),
       ],
     );
 

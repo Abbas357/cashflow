@@ -10,13 +10,11 @@ import '../../core/utils/calculator.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/responsive.dart';
 import '../../data/models/models.dart';
-import '../../services/cloud_sync.dart';
-import '../../state/settings_controller.dart';
 import '../../state/shop_controller.dart';
+import '../home/widgets/account_actions.dart';
 import '../home/widgets/account_switcher.dart';
 import '../navigation/app_menu.dart';
 import '../sharing/invite_widgets.dart';
-import '../sharing/notifications_page.dart';
 
 const categoryColors = [
   0xFF0F766E,
@@ -299,8 +297,6 @@ class ShopScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final settings = context.watch<SettingsController>();
-    final dark = settings.isDark(context);
     final menuButton = MediaQuery.sizeOf(context).width < Breakpoints.desktop;
     return Scaffold(
       appBar: AppBar(
@@ -308,16 +304,7 @@ class ShopScaffold extends StatelessWidget {
         leading: menuButton ? const MenuButton() : null,
         titleSpacing: menuButton ? 0 : 20,
         title: title ?? const AccountTitle(),
-        actions: [
-          ...actions,
-          if (context.watch<CloudSync?>()?.signedIn ?? false) const NotificationBell(),
-          IconButton(
-            tooltip: dark ? 'Light mode' : 'Dark mode',
-            icon: Icon(dark ? Icons.light_mode_outlined : Icons.dark_mode_outlined),
-            onPressed: () => settings.toggleDark(context),
-          ),
-          const SizedBox(width: 4),
-        ],
+        actions: [AccountActions(children: actions)],
         bottom: tabs,
       ),
       drawer: menuButton ? const AppMenu() : null,

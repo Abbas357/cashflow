@@ -6,16 +6,15 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/responsive.dart';
 import '../../services/ads/ads.dart';
-import '../../services/cloud_sync.dart';
 import '../../state/fee_controller.dart';
 import '../../state/ledger_controller.dart';
 import '../../state/settings_controller.dart';
 import '../dues/dues_bar.dart';
+import '../home/widgets/account_actions.dart';
 import '../home/widgets/account_switcher.dart';
 import '../navigation/app_menu.dart';
 import '../people/send_reminder.dart';
 import '../sharing/invite_widgets.dart';
-import '../sharing/notifications_page.dart';
 import '../widgets/common.dart';
 import '../widgets/lazy_rows.dart';
 import 'collect_form.dart';
@@ -120,8 +119,6 @@ class _FeesViewState extends State<_FeesView> {
   @override
   Widget build(BuildContext context) {
     final fees = context.watch<FeeController>();
-    final settings = context.watch<SettingsController>();
-    final dark = settings.isDark(context);
     final menuButton = MediaQuery.sizeOf(context).width < Breakpoints.desktop;
     final book = fees.book;
     if (_groupId != null && book.group(_groupId!) == null) _groupId = null;
@@ -133,15 +130,12 @@ class _FeesViewState extends State<_FeesView> {
       titleSpacing: menuButton ? 0 : 20,
       title: const AccountTitle(),
       actions: [
-        if (context.watch<CloudSync?>()?.signedIn ?? false) const NotificationBell(),
-        IconButton(
-          tooltip: dark ? 'Light mode' : 'Dark mode',
-          icon: Icon(dark ? Icons.light_mode_outlined : Icons.dark_mode_outlined),
-          onPressed: () => settings.toggleDark(context),
+        AccountActions(
+          children: [
+            if (!_threePane && book.groups.isNotEmpty)
+              IconButton(tooltip: 'Groups', icon: const Icon(groupIcon), onPressed: () => openGroups(context)),
+          ],
         ),
-        if (!_threePane && book.groups.isNotEmpty)
-          IconButton(tooltip: 'Groups', icon: const Icon(groupIcon), onPressed: () => openGroups(context)),
-        const SizedBox(width: 4),
       ],
     );
 

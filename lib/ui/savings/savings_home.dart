@@ -6,16 +6,14 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/responsive.dart';
 import '../../services/ads/ads.dart';
-import '../../services/cloud_sync.dart';
 import '../../state/ledger_controller.dart';
 import '../../data/models/models.dart';
 import '../../state/savings_controller.dart';
-import '../../state/settings_controller.dart';
 import '../debt/debt_widgets.dart' show DebtButton;
+import '../home/widgets/account_actions.dart';
 import '../home/widgets/account_switcher.dart';
 import '../navigation/app_menu.dart';
 import '../sharing/invite_widgets.dart';
-import '../sharing/notifications_page.dart';
 import '../widgets/common.dart';
 import 'goal_form.dart';
 import 'goal_pane.dart';
@@ -101,8 +99,6 @@ class _SavingsViewState extends State<_SavingsView> {
   @override
   Widget build(BuildContext context) {
     final savings = context.watch<SavingsController>();
-    final settings = context.watch<SettingsController>();
-    final dark = settings.isDark(context);
     final menuButton = MediaQuery.sizeOf(context).width < Breakpoints.desktop;
     final book = savings.book;
 
@@ -112,15 +108,12 @@ class _SavingsViewState extends State<_SavingsView> {
       titleSpacing: menuButton ? 0 : 20,
       title: const AccountTitle(),
       actions: [
-        if (context.watch<CloudSync?>()?.signedIn ?? false) const NotificationBell(),
-        IconButton(
-          tooltip: dark ? 'Light mode' : 'Dark mode',
-          icon: Icon(dark ? Icons.light_mode_outlined : Icons.dark_mode_outlined),
-          onPressed: () => settings.toggleDark(context),
+        AccountActions(
+          children: [
+            if (savings.canEdit)
+              IconButton(tooltip: 'New goal', icon: const Icon(Icons.add_rounded), onPressed: () => openGoalForm(context)),
+          ],
         ),
-        if (savings.canEdit)
-          IconButton(tooltip: 'New goal', icon: const Icon(Icons.add_rounded), onPressed: () => openGoalForm(context)),
-        const SizedBox(width: 4),
       ],
     );
 

@@ -5,17 +5,15 @@ import 'package:provider/provider.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/responsive.dart';
 import '../../services/ads/ads.dart';
-import '../../services/cloud_sync.dart';
 import '../../state/group_controller.dart';
 import '../../state/ledger_controller.dart';
-import '../../state/settings_controller.dart';
 import '../accounts/sharing_page.dart';
 import '../debt/debt_widgets.dart' show DebtButton;
+import '../home/widgets/account_actions.dart';
 import '../home/widgets/account_switcher.dart';
 import '../navigation/app_menu.dart';
 import '../people/send_reminder.dart';
 import '../sharing/invite_widgets.dart';
-import '../sharing/notifications_page.dart';
 import '../widgets/common.dart';
 import '../widgets/lazy_rows.dart';
 import 'expense_form.dart';
@@ -99,8 +97,6 @@ class _GroupView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.watch<GroupController>();
-    final settings = context.watch<SettingsController>();
-    final dark = settings.isDark(context);
     final menuButton = MediaQuery.sizeOf(context).width < Breakpoints.desktop;
     final book = c.book;
     final owner = c.ledger.current?.role.canManage ?? false;
@@ -111,42 +107,39 @@ class _GroupView extends StatelessWidget {
       titleSpacing: menuButton ? 0 : 20,
       title: const AccountTitle(),
       actions: [
-        if (context.watch<CloudSync?>()?.signedIn ?? false) const NotificationBell(),
-        IconButton(
-          tooltip: dark ? 'Light mode' : 'Dark mode',
-          icon: Icon(dark ? Icons.light_mode_outlined : Icons.dark_mode_outlined),
-          onPressed: () => settings.toggleDark(context),
+        AccountActions(
+          children: [
+            if (book.setUp)
+              PopupMenuButton<String>(
+                tooltip: 'More',
+                onSelected: (a) => _menu(context, a),
+                itemBuilder: (_) => [
+                  const PopupMenuItem(
+                    value: 'people',
+                    height: menuRowHeight,
+                    child: MoreRow(leading: Icon(Icons.group_outlined), title: Text('People in the group')),
+                  ),
+                  if (owner)
+                    const PopupMenuItem(
+                      value: 'share',
+                      height: menuRowHeight,
+                      child: MoreRow(leading: Icon(Icons.group_add_outlined), title: Text('Share with the group')),
+                    ),
+                  const PopupMenuItem(
+                    value: 'summary',
+                    height: menuRowHeight,
+                    child: MoreRow(leading: Icon(Icons.send_rounded), title: Text('Send a summary')),
+                  ),
+                  if (c.canEdit && book.me != null)
+                    const PopupMenuItem(
+                      value: 'me',
+                      height: menuRowHeight,
+                      child: MoreRow(leading: Icon(Icons.person_search_outlined), title: Text('Which one are you?')),
+                    ),
+                ],
+              ),
+          ],
         ),
-        if (book.setUp)
-          PopupMenuButton<String>(
-            tooltip: 'More',
-            onSelected: (a) => _menu(context, a),
-            itemBuilder: (_) => [
-              const PopupMenuItem(
-                value: 'people',
-                height: menuRowHeight,
-                child: MoreRow(leading: Icon(Icons.group_outlined), title: Text('People in the group')),
-              ),
-              if (owner)
-                const PopupMenuItem(
-                  value: 'share',
-                  height: menuRowHeight,
-                  child: MoreRow(leading: Icon(Icons.group_add_outlined), title: Text('Share with the group')),
-                ),
-              const PopupMenuItem(
-                value: 'summary',
-                height: menuRowHeight,
-                child: MoreRow(leading: Icon(Icons.send_rounded), title: Text('Send a summary')),
-              ),
-              if (c.canEdit && book.me != null)
-                const PopupMenuItem(
-                  value: 'me',
-                  height: menuRowHeight,
-                  child: MoreRow(leading: Icon(Icons.person_search_outlined), title: Text('Which one are you?')),
-                ),
-            ],
-          ),
-        const SizedBox(width: 4),
       ],
     );
 

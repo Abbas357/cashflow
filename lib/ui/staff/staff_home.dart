@@ -6,15 +6,13 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/responsive.dart';
 import '../../services/ads/ads.dart';
-import '../../services/cloud_sync.dart';
 import '../../state/ledger_controller.dart';
-import '../../state/settings_controller.dart';
 import '../../state/staff_controller.dart';
 import '../dues/dues_bar.dart';
+import '../home/widgets/account_actions.dart';
 import '../home/widgets/account_switcher.dart';
 import '../navigation/app_menu.dart';
 import '../sharing/invite_widgets.dart';
-import '../sharing/notifications_page.dart';
 import '../widgets/common.dart';
 import '../widgets/lazy_rows.dart';
 import 'employee_form.dart';
@@ -120,8 +118,6 @@ class _StaffViewState extends State<_StaffView> {
   @override
   Widget build(BuildContext context) {
     final staff = context.watch<StaffController>();
-    final settings = context.watch<SettingsController>();
-    final dark = settings.isDark(context);
     final menuButton = MediaQuery.sizeOf(context).width < Breakpoints.desktop;
     final book = staff.book;
     final month = _monthOf(book);
@@ -134,21 +130,18 @@ class _StaffViewState extends State<_StaffView> {
       titleSpacing: menuButton ? 0 : 20,
       title: const AccountTitle(),
       actions: [
-        if (context.watch<CloudSync?>()?.signedIn ?? false) const NotificationBell(),
-        IconButton(
-          tooltip: dark ? 'Light mode' : 'Dark mode',
-          icon: Icon(dark ? Icons.light_mode_outlined : Icons.dark_mode_outlined),
-          onPressed: () => settings.toggleDark(context),
+        AccountActions(
+          children: [
+            if (staff.canEdit) ...[
+              IconButton(
+                tooltip: 'Pay day: ${payDayText(book.settings.payDay)}',
+                icon: const Icon(Icons.event_repeat_outlined),
+                onPressed: () => openPayDay(context),
+              ),
+              IconButton(tooltip: 'Add employee (Ctrl+M)', icon: const Icon(addStaffIcon), onPressed: _add),
+            ],
+          ],
         ),
-        if (staff.canEdit) ...[
-          IconButton(
-            tooltip: 'Pay day: ${payDayText(book.settings.payDay)}',
-            icon: const Icon(Icons.event_repeat_outlined),
-            onPressed: () => openPayDay(context),
-          ),
-          IconButton(tooltip: 'Add employee (Ctrl+M)', icon: const Icon(addStaffIcon), onPressed: _add),
-        ],
-        const SizedBox(width: 4),
       ],
     );
 

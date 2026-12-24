@@ -6,15 +6,13 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/responsive.dart';
 import '../../services/ads/ads.dart';
-import '../../services/cloud_sync.dart';
 import '../../state/invoice_controller.dart';
 import '../../state/ledger_controller.dart';
-import '../../state/settings_controller.dart';
 import '../dues/dues_bar.dart';
+import '../home/widgets/account_actions.dart';
 import '../home/widgets/account_switcher.dart';
 import '../navigation/app_menu.dart';
 import '../sharing/invite_widgets.dart';
-import '../sharing/notifications_page.dart';
 import '../widgets/common.dart';
 import '../widgets/lazy_rows.dart';
 import 'customer_page.dart';
@@ -112,8 +110,6 @@ class _InvoicesViewState extends State<_InvoicesView> {
   @override
   Widget build(BuildContext context) {
     final c = context.watch<InvoiceController>();
-    final settings = context.watch<SettingsController>();
-    final dark = settings.isDark(context);
     final menuButton = MediaQuery.sizeOf(context).width < Breakpoints.desktop;
     final book = c.book;
 
@@ -123,34 +119,31 @@ class _InvoicesViewState extends State<_InvoicesView> {
       titleSpacing: menuButton ? 0 : 20,
       title: const AccountTitle(),
       actions: [
-        if (context.watch<CloudSync?>()?.signedIn ?? false) const NotificationBell(),
-        IconButton(
-          tooltip: dark ? 'Light mode' : 'Dark mode',
-          icon: Icon(dark ? Icons.light_mode_outlined : Icons.dark_mode_outlined),
-          onPressed: () => settings.toggleDark(context),
-        ),
-        PopupMenuButton<String>(
-          tooltip: 'More',
-          onSelected: _menu,
-          itemBuilder: (_) => const [
-            PopupMenuItem(
-              value: 'customers',
-              height: menuRowHeight,
-              child: MoreRow(leading: Icon(Icons.people_alt_outlined), title: Text('Customers')),
-            ),
-            PopupMenuItem(
-              value: 'details',
-              height: menuRowHeight,
-              child: MoreRow(leading: Icon(Icons.storefront_outlined), title: Text('Business details')),
-            ),
-            PopupMenuItem(
-              value: 'items',
-              height: menuRowHeight,
-              child: MoreRow(leading: Icon(Icons.sell_outlined), title: Text('Saved items')),
+        AccountActions(
+          children: [
+            PopupMenuButton<String>(
+              tooltip: 'More',
+              onSelected: _menu,
+              itemBuilder: (_) => const [
+                PopupMenuItem(
+                  value: 'customers',
+                  height: menuRowHeight,
+                  child: MoreRow(leading: Icon(Icons.people_alt_outlined), title: Text('Customers')),
+                ),
+                PopupMenuItem(
+                  value: 'details',
+                  height: menuRowHeight,
+                  child: MoreRow(leading: Icon(Icons.storefront_outlined), title: Text('Business details')),
+                ),
+                PopupMenuItem(
+                  value: 'items',
+                  height: menuRowHeight,
+                  child: MoreRow(leading: Icon(Icons.sell_outlined), title: Text('Saved items')),
+                ),
+              ],
             ),
           ],
         ),
-        const SizedBox(width: 4),
       ],
     );
 

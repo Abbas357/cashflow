@@ -7,14 +7,12 @@ import '../../core/utils/formatters.dart';
 import '../../core/utils/responsive.dart';
 import '../../data/models/models.dart';
 import '../../services/ads/ads.dart';
-import '../../services/cloud_sync.dart';
 import '../../state/debts.dart';
 import '../../state/ledger_controller.dart';
-import '../../state/settings_controller.dart';
+import '../home/widgets/account_actions.dart';
 import '../home/widgets/account_switcher.dart';
 import '../navigation/app_menu.dart';
 import '../sharing/invite_widgets.dart';
-import '../sharing/notifications_page.dart';
 import '../widgets/common.dart';
 import 'debt_form.dart';
 import 'debt_widgets.dart';
@@ -56,6 +54,7 @@ class _DebtHomeState extends State<DebtHome> {
   static const _beside = 900.0;
 
   final _search = TextEditingController();
+  final _searchFocus = FocusNode();
   bool _searching = false;
   DebtFilter _filter = DebtFilter.all;
   String? _selected;
@@ -63,6 +62,7 @@ class _DebtHomeState extends State<DebtHome> {
   @override
   void dispose() {
     _search.dispose();
+    _searchFocus.dispose();
     super.dispose();
   }
 
@@ -87,6 +87,12 @@ class _DebtHomeState extends State<DebtHome> {
     openDebtForm(context, kind: kind);
   }
 
+  // Asked for by hand: the page around it already has the focus, and autofocus never takes it from another.
+  void _openSearch() {
+    setState(() => _searching = true);
+    _searchFocus.requestFocus();
+  }
+
   void _closeSearch() => setState(() {
     _search.clear();
     _searching = false;
@@ -97,8 +103,6 @@ class _DebtHomeState extends State<DebtHome> {
     final (book, loading, canEdit) = context.select<LedgerController, (DebtBook, bool, bool)>(
       (l) => (l.debts, l.loading, l.canEditDebts),
     );
-    final settings = context.watch<SettingsController>();
-    final dark = settings.isDark(context);
     final menuButton = MediaQuery.sizeOf(context).width < Breakpoints.desktop;
     final now = DateTime.now();
     final q = _search.text.trim().toLowerCase();
@@ -119,7 +123,7 @@ class _DebtHomeState extends State<DebtHome> {
       title: _searching
           ? TextField(
               controller: _search,
-              autofocus: true,
+              focusNode: _searchFocus,
               decoration: const InputDecoration(
                 hintText: 'Search people',
                 border: InputBorder.none,
@@ -134,20 +138,12 @@ class _DebtHomeState extends State<DebtHome> {
       actions: [
         if (_searching)
           IconButton(tooltip: 'Close search', icon: const Icon(Icons.close_rounded), onPressed: _closeSearch)
-        else ...[
-          if (context.watch<CloudSync?>()?.signedIn ?? false) const NotificationBell(),
-          IconButton(
-            tooltip: dark ? 'Light mode' : 'Dark mode',
-            icon: Icon(dark ? Icons.light_mode_outlined : Icons.dark_mode_outlined),
-            onPressed: () => settings.toggleDark(context),
+        else
+          AccountActions(
+            children: [
+              IconButton(tooltip: 'Search', icon: const Icon(Icons.search_rounded), onPressed: _openSearch),
+            ],
           ),
-          IconButton(
-            tooltip: 'Search',
-            icon: const Icon(Icons.search_rounded),
-            onPressed: () => setState(() => _searching = true),
-          ),
-        ],
-        const SizedBox(width: 4),
       ],
     );
 
@@ -216,7 +212,7 @@ class _DebtHomeState extends State<DebtHome> {
       bindings: {
         const SingleActivator(LogicalKeyboardKey.keyG, control: true): () => _add(DebtKind.give),
         const SingleActivator(LogicalKeyboardKey.keyT, control: true): () => _add(DebtKind.take),
-        const SingleActivator(LogicalKeyboardKey.keyF, control: true): () => setState(() => _searching = true),
+        const SingleActivator(LogicalKeyboardKey.keyF, control: true): _openSearch,
       },
       child: Focus(
         autofocus: true,

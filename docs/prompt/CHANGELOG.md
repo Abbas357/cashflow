@@ -3,6 +3,25 @@
 One short section per finished phase: what later phases can rely on, and what was left open. It
 records only what still stands; the full story is in `git log`. Phase status is in `Prompt.md`.
 
+## Small changes asked for between phases (2026-12-24)
+
+- **`AccountActions`** (`lib/ui/home/widgets/account_actions.dart`): the right of every account's
+  top bar, written once: the bell, **?** (Help, the open type's topics first), light or dark,
+  then the screen's own buttons as `children`. A new type's main screen uses it. Signed in on a
+  phone under 380 px, light or dark is left to Settings, so that the name keeps its room.
+- **`AccountTitle`**: the name alone, without the account's type, cut to 7 letters and three dots
+  under 600 px and whole above it. The type and the whole name are in its tooltip and in the
+  switcher. An account that can only be viewed has an eye before its name, since the line that
+  said "View only" is gone. The plus of Add account is drawn at 28 px, its tap area still 34.
+- **Search** in the cash book and the Debt Tracker now takes the focus, and the keyboard opens.
+  The trap: `autofocus` does nothing where a `Focus(autofocus: true)` around the page already has
+  the focus. A field that appears later on such a page must be given it with `requestFocus`.
+- Checked: `flutter test`; pictures of every type's bar at 360, 384 and 1280 px, light, and the
+  cash book and Bills in dark; a release web build in headless Chromium at phone size (search
+  tapped and typed into, ? opens Help). Not tried on a phone.
+- Open: with two invitations waiting and a window 700 px high, one pane at 1280 px width overflows
+  by 57 px. It did before these changes too.
+
 ## Phase 22: Clinic (2026-12-21)
 
 Database version 17: new tables `clinic_details`, `clinic_doctors`, `clinic_services`,
@@ -390,8 +409,6 @@ No table, no migration, no package. Decision 13: closed, the sidebar is a rail o
 The user saw the pictures and said yes, and asked for one change: the plus in the account
 title (`AccountTitle` in `lib/ui/home/widgets/account_switcher.dart`, Add account) is now an
 outlined circle with a green plus, no longer a filled one.
-On 2026-12-24 the user asked for it smaller: the circle is drawn at 28 px with an 18 px plus,
-and the area that can be tapped is still 34 px.
 
 - **The menu of a type** (`lib/ui/navigation/menu_items.dart`): `menuFor(type)` gives the three
   sections. The first is named after the open account's type and holds Home, a Reports group
