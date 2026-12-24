@@ -154,21 +154,21 @@ same rows. People come from `people`, which is not changed.
 
 ### Acceptance criteria
 
-- [ ] Every measurement in the starting list shows its own picture, on the right figure for a
+- [x] Every measurement in the starting list shows its own picture, on the right figure for a
       man, a woman and a child, looked at in light and dark at phone and desktop width.
-- [ ] 40.5 inches reads as 40½, and as 102.9 cm in centimetres.
-- [ ] A new set of measurements leaves the old one as it was, and shows what changed.
-- [ ] An order made before a new set keeps the measurements it was made with.
-- [ ] 2 kameez at 1,800 and 1 waistcoat at 2,500 with a discount of 100 are 6,000; an advance of
+- [x] 40.5 inches reads as 40½, and as 102.9 cm in centimetres.
+- [x] A new set of measurements leaves the old one as it was, and shows what changed.
+- [x] An order made before a new set keeps the measurements it was made with.
+- [x] 2 kameez at 1,800 and 1 waistcoat at 2,500 with a discount of 100 are 6,000; an advance of
       2,000 leaves 4,000, and the clothes can be delivered with it still owed.
-- [ ] A customer owing 4,000 on an older order and 3,000 on a newer one pays 5,000: the older is
+- [x] A customer owing 4,000 on an older order and 3,000 on a newer one pays 5,000: the older is
       paid and the newer has 2,000 left.
-- [ ] An order past its delivery day and not delivered shows Late by N days, and I am reminded.
-- [ ] The work slip has no price, phone number or identity card number, and the receipt has no
+- [x] An order past its delivery day and not delivered shows Late by N days, and I am reminded.
+- [x] The work slip has no price, phone number or identity card number, and the receipt has no
       measurements.
-- [ ] A customer can be saved with a name alone.
-- [ ] A customer number given twice offline is marked after the sync, and one tap mends it.
-- [ ] The privacy policy lists customers, their measurements and their identity card numbers.
-- [ ] Tests cover the order's totals, payments oldest first, the units, the measurements an
+- [x] A customer can be saved with a name alone.
+- [x] A customer number given twice offline is marked after the sync, and one tap mends it.
+- [x] The privacy policy lists customers, their measurements and their identity card numbers.
+- [x] Tests cover the order's totals, payments oldest first, the units, the measurements an
       order keeps, late days, and the database upgrade.
-- [ ] Existing accounts and the Expense Tracker are unchanged (rule 1).
+- [x] Existing accounts and the Expense Tracker are unchanged (rule 1).

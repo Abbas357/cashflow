@@ -13,7 +13,9 @@ import 'package:cash_flow/data/repositories/fee_repository.dart';
 import 'package:cash_flow/data/repositories/group_repository.dart';
 import 'package:cash_flow/data/repositories/ledger_repository.dart';
 import 'package:cash_flow/data/repositories/booking_repository.dart';
+import 'package:cash_flow/data/models/tailor_start.dart';
 import 'package:cash_flow/data/repositories/bus_repository.dart';
+import 'package:cash_flow/data/repositories/tailor_repository.dart';
 import 'package:cash_flow/data/repositories/clinic_repository.dart';
 import 'package:cash_flow/state/clinic.dart' show ServiceDraft;
 import 'package:cash_flow/state/bookings.dart' show LineDraft;
@@ -82,6 +84,11 @@ import 'package:cash_flow/ui/staff/employee_form.dart' show EmployeeFormPage;
 import 'package:cash_flow/ui/staff/employee_pane.dart' show EmployeePane;
 import 'package:cash_flow/ui/staff/staff_forms.dart' show AdvancePage, PayAllPage, PaySalaryPage;
 import 'package:cash_flow/ui/shop/shop_widgets.dart';
+import 'package:cash_flow/ui/tailor/customers.dart' show CustomerPane;
+import 'package:cash_flow/ui/tailor/figure_picture.dart';
+import 'package:cash_flow/ui/tailor/measure_page.dart' show MeasurePage;
+import 'package:cash_flow/ui/tailor/order_form.dart' show OrderForm;
+import 'package:cash_flow/ui/tailor/order_pane.dart' show OrderPane;
 import 'package:cash_flow/ui/widgets/lazy_rows.dart' show LazyList;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
@@ -181,8 +188,10 @@ Future<(SettingsController, LedgerController)> _seed({
   bool bookings = false,
   bool clinic = false,
   bool bus = false,
+  bool tailor = false,
 }) async {
   SharedPreferences.setMockInitialValues({
+    if (tailor) 'country_code': 'PK',
     'theme_mode': dark ? 'dark' : 'light',
     if (!fresh) ...{'profile_name': 'Abbas Khan', 'onboarded': true},
   });
@@ -1195,10 +1204,109 @@ Future<(SettingsController, LedgerController)> _seed({
     await _seedBus(repo, open.id);
   }
 
+  if (tailor) {
+    open = await repo.createAccount('Royal Tailors', type: AccountType.tailor);
+    await _seedTailor(repo, open.id);
+  }
+
   final ledger = LedgerController(repo, settings);
   await ledger.load();
   await ledger.selectAccount(ledger.accounts.firstWhere((a) => a.id == open.id));
   return (settings, ledger);
+}
+
+/// Orders in every state, a customer measured twice, one who owes on two orders and a number given twice.
+Future<void> _seedTailor(LedgerRepository repo, String id) async {
+  final tr = TailorRepository(repo);
+  final now = DateTime.now();
+  DateTime day(int n) => DateTime(now.year, now.month, now.day + n);
+  await tr.start(
+    TailorSettings(accountId: id, name: 'Royal Tailors', address: '12 Saddar Road, Peshawar', phone: '0300 1234567', footer: 'Bring this receipt when you collect your clothes.'),
+    const {'kameez': 1200, 'shalwar': 600, 'trousers': 900, 'shirt': 1000, 'waistcoat': 2500, 'womens_suit': 2200, 'abaya': 1800},
+  );
+  final garments = {for (final g in (await tr.read(id)).garments) g.code: g};
+
+  Future<String> person(String name, [String phone = '', TailorFigure figure = TailorFigure.man, String card = '']) =>
+      tr.saveCustomer(accountId: id, name: name, phone: phone, figure: figure, card: card);
+  Future<TailorSet> measure(String who, String garment, int at, List<double> values, {List<String> style = const [], String note = ''}) => tr.saveSet(
+    accountId: id,
+    personId: who,
+    garmentId: garments[garment]!.id,
+    day: day(at),
+    unit: TailorUnit.inch,
+    from: MeasuredFrom.body,
+    values: {for (final (i, v) in values.indexed) garments[garment]!.fields[i].id: v},
+    style: style,
+    note: note,
+  );
+  TailorItemDraft item(String garment, int n, {double? price, TailorSet? set, String cloth = '', String colour = '', String note = '', List<String> style = const []}) => (
+    id: null,
+    garmentId: garments[garment]!.id,
+    quantity: n,
+    price: price ?? garments[garment]!.price,
+    setId: set?.id,
+    style: set?.style ?? style,
+    note: note,
+    clothFrom: ClothFrom.customer,
+    clothAmount: cloth,
+    colour: colour,
+    photo: null,
+  );
+  Future<TailorOrder> order(String who, int taken, int delivery, List<TailorItemDraft> items, {double advance = 0, double discount = 0, int? trial, bool urgent = false, String note = ''}) => tr.saveOrder(
+    accountId: id,
+    personId: who,
+    takenOn: day(taken),
+    trialOn: trial == null ? null : day(trial),
+    deliveryOn: day(delivery),
+    urgent: urgent,
+    discount: discount,
+    note: note,
+    items: items,
+    advance: advance,
+    money: (at: day(taken).add(const Duration(hours: 12)), method: PayMethod.cash, note: 'Advance', cashBook: null),
+  );
+  Future<void> stage(TailorOrder o, TailorStage s, [int? only]) async {
+    final items = [for (final i in (await tr.read(id)).items) if (i.orderId == o.id) i.id];
+    await tr.setStage(only == null ? items : [items[only]], s);
+  }
+
+  final asad = await person('Asad Khan', '0300 5551234', TailorFigure.man, '17301-1234567-1');
+  final hina = await person('Hina Gul', '0345 9988776', TailorFigure.woman);
+  final bilal = await person('Bilal Ahmed', '0312 4445556');
+  final sana = await person('Sana Iqbal', '', TailorFigure.woman);
+  final omar = await person('Omar Farooq', '0333 1112223');
+  final ali = await person('Ali Raza', '0301 7778889', TailorFigure.child);
+  final javed = await person('Javed Mian');
+  await person('Kamran Shah', '0321 6667778');
+
+  await measure(asad, 'kameez', -120, [41, 18.5, 40, 38, 26, 24, 20, 9.5, 15.5], style: ['Ban', 'Open sleeve', 'Side pockets']);
+  final kameez = await measure(asad, 'kameez', -6, [40.5, 18.5, 41, 39, 26, 24.25, 20, 9.5, 15.75], style: ['Collar', 'Cuff', 'Side pockets', 'Front pocket'], note: 'Left shoulder a little lower');
+  final shalwar = await measure(asad, 'shalwar', -6, [40, 38, 46, 15, 8], style: ['Side pocket', 'Drawstring']);
+  final suit = await measure(hina, 'womens_suit', -9, [38, 14.5, 36, 30, 38, 22, 21, 17, 7, 6, 37, 14], style: ['Round neck', 'Lining']);
+  final waistcoat = await measure(bilal, 'waistcoat', -20, [26, 18, 40, 38, 16], style: ['V neck', 'Front pockets']);
+  final small = await measure(ali, 'kameez', -3, [28, 12.5, 27, 26, 18, 16, 13, 7, 11.5]);
+
+  final done = await order(asad, -48, -40, [item('kameez', 2), item('shalwar', 2)], advance: 1000);
+  final doneItems = [for (final i in (await tr.read(id)).items) if (i.orderId == done.id) i.id];
+  await tr.deliver(id, done.id, doneItems, amount: 1600, money: (at: day(-40), method: PayMethod.bank, note: '', cashBook: null));
+  final late = await order(bilal, -14, -3, [item('waistcoat', 1, set: waistcoat, cloth: '1.5 metres', colour: 'Navy')], advance: 1000);
+  await stage(late, TailorStage.stitching);
+  final ready = await order(hina, -9, -1, [item('womens_suit', 2, set: suit, cloth: '5 metres', colour: 'Maroon')], advance: 2000, discount: 200);
+  await stage(ready, TailorStage.ready);
+  final now1 = await order(asad, -6, 0, [
+    item('kameez', 2, price: 1800, set: kameez, cloth: '4.5 metres each', colour: 'White and grey', note: 'Double stitching on the pockets'),
+    item('waistcoat', 1, cloth: '1.75 metres', colour: 'Black'),
+  ], advance: 2000, discount: 100, urgent: true, note: 'For a wedding on Sunday');
+  await stage(now1, TailorStage.ready, 0);
+  await stage(now1, TailorStage.cutting, 1);
+  final trial = await order(omar, -4, 2, [item('shirt', 3), item('trousers', 2)], trial: 0, advance: 1500);
+  await stage(trial, TailorStage.stitching);
+  await order(ali, -3, 4, [item('kameez', 1, price: 800, set: small), item('shalwar', 1, price: 400)]);
+  await order(sana, -1, 4, [item('abaya', 2)], advance: 1000);
+  await order(asad, 0, 9, [item('shalwar', 3, set: shalwar, cloth: 'As brought', colour: 'Cream')]);
+  await tr.cancelOrder((await order(javed, -2, 6, [item('trousers', 1)])).id);
+  // Given on two devices while both were offline.
+  await repo.db.update('tailor_customers', {'number': 5}, where: 'id = ?', whereArgs: [javed]);
 }
 
 /// Buses of 14, 30, 45 and 60 seats: empty, half full and full, today, on days past and on days to come.
@@ -1419,6 +1527,7 @@ const _typed = {
   'client': 'Kamran Shah',
   'bus': 'Daewoo 7',
   'seats': '30',
+  'shop': 'Royal Tailors',
 };
 
 /// Goes through the walkthrough of the open account as a person would, with a picture of every step.
@@ -3146,6 +3255,239 @@ void main() {
     }
   }
 
+  // Phase 24.
+  for (final dark in [false, true]) {
+    for (final entry in sizes.entries) {
+      final tag = '${entry.key}_${dark ? 'dark' : 'light'}';
+      final phone = entry.key == 'phone';
+      testWidgets('tailor $tag', (tester) async {
+        await _loadFonts();
+        debugDisableShadows = false;
+        tester.view.physicalSize = entry.value;
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        final (s, l) = (await tester.runAsync(() => _seed(dark: dark, tailor: true)))!;
+        await tester.pumpWidget(_app(s, l));
+        await _shot(tester, 'tailor_${tag}_home');
+
+        // What comes from the book needs real time before the page can settle.
+        Future<void> settle() async {
+          for (var i = 0; i < 4; i++) {
+            await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 40)));
+            await tester.pump(const Duration(milliseconds: 100));
+          }
+          await tester.pumpAndSettle();
+        }
+
+        Future<void> tap(Finder what) async {
+          await tester.ensureVisible(what);
+          await tester.pumpAndSettle();
+          await tester.tap(what);
+          await settle();
+        }
+
+        Future<void> back() async {
+          await tester.tap(find.byType(BackButton).last);
+          await settle();
+        }
+
+        Future<void> down(Finder from, double by) async {
+          await tester.drag(from, Offset(0, -by));
+          await settle();
+        }
+
+        await tap(find.text('Asad Khan').first);
+        await _shot(tester, 'tailor_${tag}_order');
+        await down(find.byType(OrderPane), 600);
+        await _shot(tester, 'tailor_${tag}_order_below');
+        await down(find.byType(OrderPane), -900);
+        await tap(find.text('Receipt').last);
+        await _shot(tester, 'tailor_${tag}_receipt');
+        await back();
+        await tap(find.text('Work slip').last);
+        await _shot(tester, 'tailor_${tag}_slip');
+        await back();
+        await down(find.byType(OrderPane), -900);
+        await tap(find.widgetWithText(DebtButton, 'Deliver').last);
+        await _shot(tester, 'tailor_${tag}_deliver');
+        await tester.tapAt(Offset(entry.value.width - 10, 70));
+        await settle();
+        await down(find.byType(OrderPane), -900);
+        await tap(find.byWidgetPredicate((w) => w is Icon && w.semanticLabel == 'Open the customer').last);
+        await _shot(tester, 'tailor_${tag}_customer');
+        await down(find.byType(CustomerPane), 520);
+        await _shot(tester, 'tailor_${tag}_customer_below');
+        await down(find.byType(CustomerPane), -900);
+        await tap(find.text('Measurement card').last);
+        await _shot(tester, 'tailor_${tag}_card');
+        await back();
+        if (phone) {
+          await back();
+          await back();
+        }
+
+        await tap(find.text('New order').last);
+        await _shot(tester, 'tailor_${tag}_who');
+        await tester.enterText(find.byType(TextField).last, 'Faisal');
+        await _shot(tester, 'tailor_${tag}_who_new');
+        await tap(find.text('Add Faisal').last);
+        await _shot(tester, 'tailor_${tag}_customer_form');
+        await tap(find.text('Save customer').last);
+        await tap(find.widgetWithText(ActionChip, 'Kameez or kurta').last);
+        await tap(find.widgetWithText(ActionChip, 'Waistcoat').last);
+        await _shot(tester, 'tailor_${tag}_order_form');
+        await tap(find.byTooltip('One more').first);
+        await tap(find.byWidgetPredicate((w) => w is Icon && w.semanticLabel == 'Style, cloth and note').first);
+        await _shot(tester, 'tailor_${tag}_order_form_open');
+        await down(find.byType(OrderForm), 700);
+        await _shot(tester, 'tailor_${tag}_order_form_days');
+        await down(find.byType(OrderForm), 900);
+        await _shot(tester, 'tailor_${tag}_order_form_money');
+        await down(find.byType(OrderForm), -1900);
+        await tap(find.text('Take now').first);
+        await _shot(tester, 'tailor_${tag}_measure_new');
+        await back();
+        await tap(find.text('Save order').last);
+        await _shot(tester, 'tailor_${tag}_saved');
+        if (phone) await back();
+
+        Future<void> top() async {
+          for (var i = 0; i < 4; i++) {
+            await tester.drag(find.byType(LazyList).first, const Offset(0, 900));
+            await settle();
+          }
+        }
+
+        await top();
+        await tap(find.text('Take measurements').first);
+        await tap(find.text('Asad Khan').last);
+        await _shot(tester, 'tailor_${tag}_which');
+        await tap(find.text('Kameez or kurta').last);
+        await _shot(tester, 'tailor_${tag}_measure');
+        if (phone) {
+          for (final k in ['4', '2']) {
+            await tap(find.text(k).last);
+          }
+          await tap(find.text('½').last);
+          await _shot(tester, 'tailor_${tag}_measure_typed');
+          await tap(find.textContaining('Next: Shoulder'));
+          await _shot(tester, 'tailor_${tag}_measure_back');
+          await tap(find.text('cm'));
+          await _shot(tester, 'tailor_${tag}_measure_cm');
+          await tap(find.text('in'));
+          await tap(find.textContaining('Next: Chest'));
+          for (final k in ['6', '1']) {
+            await tap(find.text(k).last);
+          }
+          await tap(find.textContaining('Next: Waist'));
+          await _shot(tester, 'tailor_${tag}_measure_far');
+          await tap(find.text('Yes, keep it'));
+          while (find.textContaining('Next:').evaluate().isNotEmpty) {
+            await tap(find.textContaining('Next:'));
+          }
+        } else {
+          final fields = find.descendant(of: find.byType(MeasurePage), matching: find.byType(TextField));
+          await tester.enterText(fields.at(0), '42½');
+          await tester.testTextInput.receiveAction(TextInputAction.next);
+          await settle();
+          await tester.enterText(fields.at(1), '18.75');
+          await tester.testTextInput.receiveAction(TextInputAction.next);
+          await _shot(tester, 'tailor_${tag}_measure_typed');
+          await tester.dragFrom(const Offset(400, 600), const Offset(0, -700));
+          await settle();
+        }
+        await _shot(tester, 'tailor_${tag}_measure_finish');
+        await tap(find.text('Save measurements').last);
+        await _shot(tester, 'tailor_${tag}_measured');
+        if (phone) await back();
+
+        await tap(find.text('Receive payment').last);
+        await tap(find.textContaining('Asad Khan').last);
+        await tester.enterText(find.byWidgetPredicate((w) => w is TextField && w.decoration?.labelText == 'Amount received'), '5000');
+        await _shot(tester, 'tailor_${tag}_receive');
+        await tap(find.widgetWithText(DebtButton, 'Receive payment').last);
+        await _shot(tester, 'tailor_${tag}_received');
+        await tester.tapAt(Offset(entry.value.width - 10, 70));
+        await settle();
+
+        await top();
+        await tester.enterText(find.byType(TextField).first, 'javed');
+        await _shot(tester, 'tailor_${tag}_search');
+        await tap(find.text('Javed Mian').first);
+        await _shot(tester, 'tailor_${tag}_clash');
+        if (phone) await back();
+        await tester.enterText(find.byType(TextField).first, '');
+        await settle();
+
+        Future<void> menu(String item, String shot, {String? then}) async {
+          await tester.tap(find.byTooltip('More'));
+          await settle();
+          await tester.tap(find.text(item).last);
+          await _shot(tester, 'tailor_${tag}_$shot');
+          if (then != null) {
+            await tester.tap(find.text(then).last);
+            await _shot(tester, 'tailor_${tag}_${shot}_form');
+            await tester.fling(find.text('Styles').last, const Offset(0, -900), 4000);
+            await settle();
+            await tap(find.text('Add a measurement').last);
+            await _shot(tester, 'tailor_${tag}_${shot}_add');
+            await tap(find.text('Cancel').last);
+            await back();
+          }
+          await back();
+        }
+
+        await menu('Customers', 'customers');
+        await menu('Garments and measurements', 'garments', then: 'Kameez or kurta');
+        await menu('Shop details', 'details');
+
+        await tester.runAsync(() async {
+          await l.selectAccount(await l.createAccount('Star Tailors', type: AccountType.tailor));
+        });
+        await _shot(tester, 'tailor_${tag}_empty');
+        await tester.tap(find.text('Set up the shop'));
+        await _shot(tester, 'tailor_${tag}_setup');
+        debugDisableShadows = true;
+      }, skip: _out.isEmpty);
+    }
+
+    // Every measurement of the starting list, on each figure.
+    testWidgets('tailor pictures ${dark ? 'dark' : 'light'}', (tester) async {
+      await _loadFonts();
+      tester.view.physicalSize = const Size(1500, 1150);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final (s, l) = (await tester.runAsync(() => _seed(dark: dark)))!;
+      for (final figure in TailorFigure.values) {
+        await tester.pumpWidget(
+          _app(
+            s,
+            l,
+            home: Scaffold(
+              body: Wrap(
+                children: [
+                  for (final MapEntry(:key, :value) in tailorPictures.entries)
+                    SizedBox(
+                      width: 166,
+                      height: 380,
+                      child: Column(
+                        children: [
+                          SizedBox(height: 280, child: FigurePicture(figure, key)),
+                          FigureThumb(figure, key, side: 56),
+                          Text(value.label, textAlign: TextAlign.center),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        );
+        await _shot(tester, 'tailor_pictures_${figure.name}_${dark ? 'dark' : 'light'}');
+      }
+    }, skip: _out.isEmpty);
+  }
+
   // Phases 17 and 18: every report of a type, through its address, and its PDF beside it.
   final typeReports = <String, (Future<(SettingsController, LedgerController)> Function(bool dark), List<String>)>{
     'debt': ((dark) => _seed(dark: dark, debts: true), ['debt-balances', 'debt-due-dates']),
@@ -3165,6 +3507,7 @@ void main() {
       (dark) => _seed(dark: dark, bus: true),
       ['bus-day', 'bus-destinations', 'bus-by-month', 'bus-routes', 'bus-coming', 'bus-dues'],
     ),
+    'tailor': ((dark) => _seed(dark: dark, tailor: true), ['tailor-orders', 'tailor-work', 'tailor-garments', 'tailor-dues']),
     'clinic': ((dark) => _seed(dark: dark, clinic: true), ['clinic-daily', 'clinic-doctors', 'clinic-services', 'clinic-dues']),
   };
   for (final dark in [false, true]) {

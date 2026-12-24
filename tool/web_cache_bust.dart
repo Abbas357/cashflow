@@ -55,10 +55,10 @@ void main(List<String> args) {
     parts.add(name);
   }
   parts.sort();
-  // What the app asks for only when it is needed (a type's icon, the logo on a PDF, the italic font) is kept for offline use too. Not the licences text, which no screen shows.
+  // What the app asks for only when it is needed (a type's icon, the logo on a PDF, the italic font) is kept for offline use too. Not the licences text, which no screen shows, and not a tailor's pictures: opening a Tailor fetches them.
   final later = [
     for (final file in Directory('$dir/assets').listSync(recursive: true).whereType<File>())
-      if (!file.path.endsWith('NOTICES')) Uri.encodeFull(file.path.substring(dir.length + 1).replaceAll(r'\', '/')),
+      if (!file.path.endsWith('NOTICES') && !file.path.replaceAll(r'\', '/').contains('/assets/tailor/')) Uri.encodeFull(file.path.substring(dir.length + 1).replaceAll(r'\', '/')),
     for (final name in parts) '$partsDir/$name',
   ]..sort();
 

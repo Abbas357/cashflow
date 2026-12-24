@@ -1,10 +1,10 @@
 # Cash Flow: Master Build Prompt
 
-Status: phases 1 to 23 and 27 are Done. Phases 14 to 18 and decisions 9 to 14 (`decisions.md`) were
+Status: phases 1 to 24 and 27 are Done. Phases 14 to 18 and decisions 9 to 14 (`decisions.md`) were
 approved by the user on 2026-12-20. Phases 19 to 22, four more account types, and decisions 15
 to 19 were approved by the user on 2026-12-20. Phases 23 to 26, four more account types, were
-approved by the user on 2026-12-24 (decision 20); 24 and 26 still wait for a yes to decisions 27
-and 29. Phase 27, a guided start for every type, was approved (decision 30) and
+approved by the user on 2026-12-24 (decision 20), and decision 27 the same day; 26 still waits
+for a yes to decision 29. Phase 27, a guided start for every type, was approved (decision 30) and
 built before them on 2026-12-24. A phase is built when the start line below is pasted.
 
 The one main file. You use it to start a phase; the agent uses it to find the current phase and
@@ -84,8 +84,8 @@ the last finished part) or Done (with the date).
 | 21 Bookings and Rentals | `phase-21-bookings-rentals.md` | Done (2026-12-20) | Tried in a release web build in headless Chromium, not on a phone (printing, the PDF share sheet, WhatsApp); migration 0022 not yet run in Supabase; a deposit is never written in a cash book, and a deposit kept counts as income without a Cash In line |
 | 22 Clinic | `phase-22-clinic.md` | Done (2026-12-21) | Tried in a release web build in headless Chromium, not on a phone (printing, the PDF share sheet, WhatsApp); migration 0023 not yet run in Supabase; costs and doctor payments are not written in a cash book |
 | 23 Bus Fare | `phase-23-bus-fare.md` | Done (2026-12-24) | Tried in a release web build in headless Chromium, not on a phone (the camera scan, the share sheet with WhatsApp, a receipt printer, the photo picker); the print dialog was not opened; migration 0024 not yet run in Supabase |
-| 24 Tailor | `phase-24-tailor.md` | Next: waiting for approval | Decision 27 |
-| 25 Financial To-do | `phase-25-financial-to-do.md` | Not started | |
+| 24 Tailor | `phase-24-tailor.md` | Done (2026-12-24) | Tried in a release web build in headless Chromium, not on a phone (the camera, the share sheet with WhatsApp, a receipt printer, the reminder itself); the print dialog was not opened; migration 0025 not yet run in Supabase |
+| 25 Financial To-do | `phase-25-financial-to-do.md` | Next | |
 | 26 Instalment Plans | `phase-26-instalment-plans.md` | Not started: waiting for approval | Decision 29 |
 | 27 Guided start | `phase-27-guided-start.md` | Done (2026-12-24) | Tried in a release web build in headless Chromium, not on a phone (the real keyboard, Back, TalkBack, the ad banner); the first sync of a real account is not tried |
 

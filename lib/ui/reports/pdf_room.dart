@@ -10,6 +10,7 @@ export '../../services/pdf_report.dart';
 export '../../services/picture_pdf.dart';
 export '../../services/project_pdf.dart';
 export '../../services/receipt_pdf.dart';
+export '../../services/sheet_pdf.dart';
 export '../../services/shop_pdf.dart';
 
 Future<void> printPdf(String name, Uint8List bytes) => Printing.layoutPdf(name: name, onLayout: (_) async => bytes);

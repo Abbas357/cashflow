@@ -30,6 +30,7 @@ import 'sharing/invite_scan.dart' deferred as invite_scan;
 import 'shop/camera_scanner.dart' deferred as camera;
 import 'shop/shop_home.dart' deferred as shop;
 import 'staff/staff_home.dart' deferred as staff;
+import 'tailor/tailor_home.dart' deferred as tailor;
 import 'widgets/part.dart';
 
 /// Every piece the web fetches when first used. Show one with `PartView`, or wait for it with `loadPart`, before calling its builder here.
@@ -49,6 +50,7 @@ final typeParts = <AccountType, Part>{
   AccountType.bookings: Part(bookings.loadLibrary),
   AccountType.clinic: Part(clinic.loadLibrary),
   AccountType.bus: Part(bus.loadLibrary),
+  AccountType.tailor: Part(tailor.loadLibrary),
 };
 
 /// The Expense Tracker is not here: it opens with the app.
@@ -68,6 +70,7 @@ Widget typeHome(AccountType type) => switch (type) {
   AccountType.bookings => bookings.BookingsHome(),
   AccountType.clinic => clinic.ClinicHome(),
   AccountType.bus => bus.BusHome(),
+  AccountType.tailor => tailor.TailorHome(),
   AccountType.expense => throw ArgumentError.value(type),
 };
 
@@ -88,6 +91,7 @@ Widget typeReport(AccountType type, String name) => switch (type) {
   AccountType.bookings => bookings.bookingReport(name),
   AccountType.clinic => clinic.clinicReport(name),
   AccountType.bus => bus.busReport(name),
+  AccountType.tailor => tailor.tailorReport(name),
   AccountType.expense => throw ArgumentError.value(type),
 };
 
@@ -112,6 +116,7 @@ List<GuideStep> typeGuide(AccountType type) => switch (type) {
   AccountType.bookings => bookings.bookingsGuide,
   AccountType.clinic => clinic.clinicGuide,
   AccountType.bus => bus.busGuide,
+  AccountType.tailor => tailor.tailorGuide,
 };
 
 final typeReportPart = Part(type_report.loadLibrary);

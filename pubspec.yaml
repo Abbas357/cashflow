@@ -67,6 +67,10 @@ flutter:
       transformers:
         - package: vector_graphics_compiler
           args: ['--no-optimize-masks', '--no-optimize-clips', '--no-optimize-overdraw']
+    - path: assets/tailor/
+      transformers:
+        - package: vector_graphics_compiler
+          args: ['--no-optimize-masks', '--no-optimize-clips', '--no-optimize-overdraw']
 
   # On the web italic is fetched after the first screen: tool/web_cache_bust.dart takes it off the list of fonts and lib/boot.dart reads it.
   fonts:

@@ -5,7 +5,7 @@ import 'db_factory_io.dart' if (dart.library.js_interop) 'db_factory_web.dart';
 /// The tables mirror `supabase/migrations` column for column, and a later version only ever adds tables.
 class AppDatabase {
   static const fileName = 'cash_flow.db';
-  static const version = 18;
+  static const version = 19;
 
   static const baseTables = ['accounts', 'account_members', 'entries', 'entry_changes'];
 
@@ -29,6 +29,7 @@ class AppDatabase {
     ...bookingTables,
     ...clinicTables,
     ...busTables,
+    ...tailorTables,
   ];
 
   static const shopTables = [
@@ -102,6 +103,18 @@ class AppDatabase {
     'bus_costs',
   ];
 
+  static const tailorTables = [
+    'tailor_settings',
+    'tailor_customers',
+    'tailor_garments',
+    'tailor_fields',
+    'tailor_sets',
+    'tailor_values',
+    'tailor_orders',
+    'tailor_items',
+    'tailor_payments',
+  ];
+
   static Future<Database> open() async {
     final (factory, path) = await openFactory(fileName);
     return openWith(factory, path);
@@ -132,6 +145,7 @@ class AppDatabase {
           await _createBookings(db);
           await _createClinic(db);
           await _createBus(db);
+          await _createTailor(db);
         },
         onUpgrade: (db, from, _) async {
           if (from < 2) {
@@ -159,6 +173,7 @@ class AppDatabase {
           if (from < 16) await _createBookings(db);
           if (from < 17) await _createClinic(db);
           if (from < 18) await _createBus(db);
+          if (from < 19) await _createTailor(db);
         },
       ),
     );
@@ -811,6 +826,56 @@ class AppDatabase {
     batch.execute('CREATE INDEX idx_bus_payments_ticket ON bus_payments(ticket_id)');
     batch.execute('CREATE INDEX idx_bus_payments_at ON bus_payments(account_id, occurred_at)');
     batch.execute('CREATE INDEX idx_bus_costs_trip ON bus_costs(trip_id)');
+    await batch.commit(noResult: true);
+  }
+
+  static Future<void> _createTailor(Database db) async {
+    const account = 'account_id TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE';
+    const stamps = 'created_at TEXT NOT NULL, updated_at TEXT NOT NULL, deleted_at TEXT';
+    const place = 'sort_order INTEGER NOT NULL DEFAULT 0, hidden INTEGER NOT NULL DEFAULT 0 CHECK (hidden IN (0, 1))';
+    const tables = {
+      'tailor_settings':
+          "name TEXT NOT NULL DEFAULT '', address TEXT NOT NULL DEFAULT '', phone TEXT NOT NULL DEFAULT '', "
+          "footer TEXT NOT NULL DEFAULT '', unit TEXT NOT NULL DEFAULT 'inch' CHECK (unit IN ('inch', 'cm'))",
+      'tailor_customers':
+          'person_id TEXT NOT NULL, number INTEGER NOT NULL CHECK (number >= 1), '
+          "figure TEXT NOT NULL DEFAULT 'man' CHECK (figure IN ('man', 'woman', 'child')), "
+          "card TEXT NOT NULL DEFAULT '', note TEXT NOT NULL DEFAULT ''",
+      'tailor_garments': "code TEXT NOT NULL DEFAULT '', name TEXT NOT NULL, price REAL NOT NULL DEFAULT 0 CHECK (price >= 0), styles TEXT NOT NULL DEFAULT '[]', $place",
+      'tailor_fields': "garment_id TEXT NOT NULL, code TEXT NOT NULL DEFAULT '', name TEXT NOT NULL, picture TEXT NOT NULL DEFAULT '', $place",
+      'tailor_sets':
+          'person_id TEXT NOT NULL, garment_id TEXT NOT NULL, day TEXT NOT NULL, '
+          "unit TEXT NOT NULL DEFAULT 'inch' CHECK (unit IN ('inch', 'cm')), "
+          "taken_from TEXT NOT NULL DEFAULT 'body' CHECK (taken_from IN ('body', 'garment')), "
+          "style TEXT NOT NULL DEFAULT '[]', note TEXT NOT NULL DEFAULT '', created_by TEXT NOT NULL",
+      'tailor_values': 'set_id TEXT NOT NULL, field_id TEXT NOT NULL, value REAL NOT NULL CHECK (value > 0)',
+      'tailor_orders':
+          'person_id TEXT NOT NULL, number INTEGER NOT NULL CHECK (number >= 1), taken_on TEXT NOT NULL, trial_on TEXT, '
+          'delivery_on TEXT NOT NULL, urgent INTEGER NOT NULL DEFAULT 0 CHECK (urgent IN (0, 1)), '
+          "discount REAL NOT NULL DEFAULT 0 CHECK (discount >= 0), note TEXT NOT NULL DEFAULT '', cancelled_at TEXT, "
+          'created_by TEXT NOT NULL',
+      'tailor_items':
+          'order_id TEXT NOT NULL, garment_id TEXT NOT NULL, name TEXT NOT NULL, quantity INTEGER NOT NULL CHECK (quantity >= 1), '
+          "price REAL NOT NULL DEFAULT 0 CHECK (price >= 0), set_id TEXT, style TEXT NOT NULL DEFAULT '[]', note TEXT NOT NULL DEFAULT '', "
+          "cloth_from TEXT NOT NULL DEFAULT 'customer' CHECK (cloth_from IN ('customer', 'shop')), cloth_amount TEXT NOT NULL DEFAULT '', "
+          "colour TEXT NOT NULL DEFAULT '', photo TEXT, "
+          "state TEXT NOT NULL DEFAULT 'taken' CHECK (state IN ('taken', 'cutting', 'stitching', 'ready', 'delivered')), "
+          'delivered_at TEXT, sort_order INTEGER NOT NULL DEFAULT 0',
+      'tailor_payments':
+          'order_id TEXT NOT NULL, receipt_id TEXT NOT NULL, amount REAL NOT NULL CHECK (amount > 0), occurred_at TEXT NOT NULL, '
+          "method TEXT NOT NULL DEFAULT 'cash', note TEXT NOT NULL DEFAULT '', entry_id TEXT, created_by TEXT NOT NULL",
+    };
+    final batch = db.batch();
+    for (final t in tailorTables) {
+      batch.execute('CREATE TABLE $t (id TEXT PRIMARY KEY, $account, ${tables[t]}, $stamps)');
+      batch.execute('CREATE INDEX idx_${t}_account ON $t(account_id)');
+      _outboxTriggers(batch, t);
+    }
+    batch.execute('CREATE INDEX idx_tailor_sets_person ON tailor_sets(person_id)');
+    batch.execute('CREATE INDEX idx_tailor_values_set ON tailor_values(set_id)');
+    batch.execute('CREATE INDEX idx_tailor_items_order ON tailor_items(order_id)');
+    batch.execute('CREATE INDEX idx_tailor_items_set ON tailor_items(set_id)');
+    batch.execute('CREATE INDEX idx_tailor_payments_order ON tailor_payments(order_id)');
     await batch.commit(noResult: true);
   }
 }

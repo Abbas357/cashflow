@@ -330,6 +330,23 @@ Members read; owners and editors write; nothing is ever hard-deleted. Until
 0024 is run, the buses stay on the device and wait to upload, without an
 error.
 
+**Tailor** (`tailor_settings`, `tailor_customers`, `tailor_garments`,
+`tailor_fields`, `tailor_sets`, `tailor_values`, `tailor_orders`,
+`tailor_items`, `tailor_payments`, migration 0025). The settings row has the
+account's own id, and a customer's row the id of the person in `people`. The
+starting garments and measurements take ids made from the account and their
+code (`tailor_part_id`), so two devices that set up one account offline write
+the same rows. A set of measurements is written once and never changed: a new
+one is a new row, and an order's garment names the set it was made with. Each
+number is a row of `tailor_values`, in the unit the set was taken in. A
+payment that pays several orders is one row for each, with one receipt id.
+Two devices that gave one customer or order number offline both keep it: the
+one made later is marked on each device until it takes the next number. The
+photo of a cloth stays on the phone; only its file name is in the row.
+Members read; owners and editors write; nothing is ever hard-deleted. Until
+0025 is run, the tailor stays on the device and waits to upload, without an
+error.
+
 Two people editing the same entry offline: the last upload wins, and both
 edits stay in the entry's history with their before and after values.
 
@@ -338,7 +355,7 @@ edits stay in the entry's history with their before and after values.
 Steps 1, 2 and 6 are done: the project is **cashflow**
 (`arkeaalomelhupqrkfec`, Mumbai), every migration from `0001_init.sql` to
 `0023_clinic.sql` has been run (`0009` to `0023` on 2026-12-22;
-`0024_bus.sql` is still to be run), the
+`0024_bus.sql` and `0025_tailor.sql` are still to be run), the
 `notify-changes` and `notify-debts` functions are deployed, and the app points
 at it.
 
@@ -352,7 +369,7 @@ at it.
    `0013_committee.sql`, `0014_bills.sql`, `0015_group_expenses.sql`,
    `0016_rent.sql`, `0017_fees.sql`, `0018_staff.sql`, `0019_project.sql`,
    `0020_invoices.sql`, `0021_grocery.sql`, `0022_bookings.sql`, `0023_clinic.sql`,
-   `0024_bus.sql`. Deploy `supabase/functions/notify-changes` and
+   `0024_bus.sql`, `0025_tailor.sql`. Deploy `supabase/functions/notify-changes` and
    `supabase/functions/notify-debts` (both with JWT verification off: they
    check the caller themselves). Both use the `FIREBASE_SERVICE_ACCOUNT`
    secret; without it they send nothing and nothing fails.

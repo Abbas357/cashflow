@@ -19,6 +19,7 @@ export 'rent.dart';
 export 'savings.dart';
 export 'shop.dart';
 export 'staff.dart';
+export 'tailor.dart';
 
 enum AccountRole {
   owner,

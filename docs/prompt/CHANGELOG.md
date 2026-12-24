@@ -3,6 +3,53 @@
 One short section per finished phase: what later phases can rely on, and what was left open. It
 records only what still stands; the full story is in `git log`. Phase status is in `Prompt.md`.
 
+## Phase 24: Tailor (2026-12-24)
+
+Database version 19: new tables `tailor_settings`, `tailor_customers`, `tailor_garments`,
+`tailor_fields`, `tailor_sets`, `tailor_values`, `tailor_orders`, `tailor_items` and
+`tailor_payments` (device and cloud, `AppDatabase.tailorTables`). Cloud migration
+`supabase/migrations/0025_tailor.sql`, tried on Postgres 16 with Supabase's auth stubbed: it runs
+after 0001 to 0024, runs twice, gives the same part ids as the app and refuses writes by a viewer
+or a non-member. The Tailor type (code `tailor`) is `ready`. Nothing is written outside its own
+tables and `people`, except the Cash In line the user asks for. No new package.
+
+- **For later phases to reuse**: `Sheet` (`lib/state/sheet.dart`) describes a paper in parts
+  (head, facts, sums, figures in boxes, note, rule). `sheetPaper(title, sheets, by:)`
+  (`lib/ui/reports/drawn_sheet.dart`) gives the `Paper` that `openPaper` of Phase 23 shows, sends,
+  prints and saves; `SheetPdf` prints the same parts on A5 or an 80 mm roll.
+- **The pictures** (`assets/tailor/`, 84 small SVGs) are made by `tool/make_tailor_pictures.dart`:
+  three figures, front and back, and a tape line for each measurement laid over them. Change the
+  drawing there and run it, never the files. `FigurePicture(figure, code)` and
+  `FigureThumb` (`lib/ui/tailor/figure_picture.dart`) show them. On the web they are fetched when a
+  Tailor is opened, not with the app (`tool/web_cache_bust.dart` leaves them out of the list).
+- **The starting list** (`lib/data/models/tailor_start.dart`): eight garments, 26 pictures with a
+  line each on how to take it, and `localWord(field, country)`. Garments and fields take ids made
+  from the account and their code (`tailorPartId`).
+- **Rules** (`lib/state/tailor.dart`): `TailorBook` works out what is due, late, ready and owed.
+  A set of measurements is never changed, only added; an order's garment names its set, also one
+  deleted on another device. `TailorUnit` reads and writes 40½, 40 1/2 and 40.5, and turns inches
+  to centimetres; each set keeps the unit it was taken in. Money received on an order that
+  another device cancelled still counts as received, and the order says so. Numbers given twice
+  offline are marked on the later one (`clash`) and mended with one tap.
+- **Papers** (`lib/state/tailor_paper.dart`): the receipt never has a measurement, the work slip
+  never a price or a phone number, and the identity card number is on no paper at all.
+- **Screens** (`lib/ui/tailor/`): `TailorHome` (from 900 px the chosen order or customer on the
+  right; Ctrl+I receives, Ctrl+N takes an order, Ctrl+M measures), `MeasurePage`, `OrderForm`,
+  `OrderPane`, `CustomerPane`, the garments pages, four reports, the guide and the Help topic.
+- **Reminders** (`tailorDue`): the day before a delivery or a trial, on the day, and while late.
+- Tests: `test/tailor_test.dart` (11). Older upgrade tests also drop `tailorTables`.
+  `test/screenshots_test.dart`: `tailor <size>_<theme>`, `tailor pictures`, `reports tailor` and
+  `guide tailor`.
+- `main.dart.js`: 4,601,132 bytes before, 4,617,307 after (1,347,830 with `gzip -c`): 16,175 bytes
+  more (0.4 %). The screens and the pictures are not in it.
+- Checked in a release web build in headless Chromium: the setup, a customer, measuring with the
+  keyboard, an order of 6,000 with 2,000 in advance, the receipt as a picture and a PDF, the work
+  slip as a PDF, a part payment, delivery with the rest, a restart, and the Orders report.
+- Open: not tried on a phone (the camera for the cloth, the share sheet with WhatsApp, a receipt
+  printer, the notification itself), the print dialog was not opened, and migration 0025 is not
+  yet run in Supabase. A browser keeps Ctrl+N for a new window, so on the web that key (also of
+  Invoices, Clinic and Grocery) works only where the app is installed.
+
 ## Phase 23: Bus Fare (2026-12-24)
 
 Database version 18: new tables `bus_settings`, `bus_vehicles`, `bus_photos`, `bus_routes`,

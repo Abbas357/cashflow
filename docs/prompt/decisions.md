@@ -6,9 +6,9 @@ Read when a phase points here; not part of the standing rules.
 
 Decisions 1 to 8 were made by the user on 2026-12-19. Decisions 9 to 14 were approved by the
 user on 2026-12-20, each with its default. Decisions 15 to 19 were approved by the user on
-2026-12-20, each with its default. Decisions 20 to 26 and 30 were made by the user on 2026-12-24;
-20, 23, 25 and 26 with their defaults.
-Decisions 27 and 29 are waiting for the user's yes: a phase
+2026-12-20, each with its default. Decisions 20 to 27 and 30 were made by the user on 2026-12-24;
+20, 23, 25, 26 and 27 with their defaults.
+Decision 29 is waiting for the user's yes: a phase
 that needs one is not started until it is ticked. Decision 28 is a list to choose from and holds
 up nothing. A phase follows them as written. To
 change one, edit it here before starting the phase it belongs to.
@@ -165,7 +165,7 @@ change one, edit it here before starting the phase it belongs to.
   written when the trip is closed, with the tick of decision 16. Off unless ticked.
   Other choices: a line for each ticket; or no link to a cash book.
 
-- [ ] **27. The figures that show where to measure (Phase 24).**
+- [x] **27. The figures that show where to measure (Phase 24).**
   Default: a man, a woman and a child, front and back, drawn plainly in fitted clothes and
   without a face. The words tailors in Pakistan use stand small beside the English, where the
   phone's country is Pakistan.

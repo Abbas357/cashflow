@@ -67,7 +67,7 @@ Run these from this folder, in any terminal.
 * **Accounts**: switch, search, add, rename, reorder and delete. Adding one
   starts from a grid of account types under Personal and Business, each with
   its own icon. Expense Tracker (the cash book), Debt Tracker, Shop,
-  Savings Goal, Committee, Bills and Subscriptions, Group Expenses, Rent and Tenants, Fee Collection, Staff and Salary, Project, Invoices, Grocery and Ration, Bookings and Rentals, Clinic and Bus Fare are all ready. An account made by a
+  Savings Goal, Committee, Bills and Subscriptions, Group Expenses, Rent and Tenants, Fee Collection, Staff and Salary, Project, Invoices, Grocery and Ration, Bookings and Rentals, Clinic, Bus Fare and Tailor are all ready. An account made by a
   newer version of the app opens to a notice asking for an update, and its
   data is left as it is.
 * **Debt Tracker**: money given and taken, person by person. Give, Take and
@@ -285,6 +285,27 @@ Run these from this folder, in any terminal.
   780 px the trips are on the left and the bus beside them, from 1080 px
   with the form or ticket on the right. You are reminded in the morning of a
   trip that has seats reserved and not paid.
+* **Tailor**: customers' measurements, orders and delivery days. Set up once
+  with the garments you make and their prices; each garment has its own list
+  of measurements, all of which can be renamed, switched off, reordered or
+  added to. A customer needs only a name and gets a number to write on the
+  cloth. Measurements are taken one at a time with a picture of a man, a
+  woman or a child that shows where the tape goes, on a pad with ¼, ½ and ¾,
+  in inches or centimetres; on a wide screen the list is on the left and the
+  large picture on the right. A new set starts from the last one, never
+  replaces it, and shows what changed. An order has its garments, prices,
+  style, cloth, an optional trial, the delivery day (each day shows the
+  pieces already promised for it), a discount and an advance, and keeps the
+  measurements it was made with. Each garment goes from Taken to Cutting,
+  Stitching, Ready and Delivered with one tap, and clothes can be given with
+  a balance left. The receipt has no measurements, and the work slip for the
+  one who sews has no price or phone number; both, and a measurement card,
+  are sent as a picture or a PDF, printed (also on receipt paper) or saved.
+  A payment pays the oldest order first and can also be written as Cash In.
+  The main screen shows what is to deliver today, late, on trial and ready;
+  from 900 px the orders are on the left and the chosen order or customer on
+  the right. You are reminded the day before a delivery or a trial, on the
+  day, and while an order is late.
 * **Transfers** between cash book accounts as a linked pair, from where money
   moves: Transfer money in a cash book's More menu, in a cash book's Options
   in Accounts, and on a shop's Sales tab. Other account types have none.
@@ -305,7 +326,9 @@ Run these from this folder, in any terminal.
   what it earned), Dues and Deposits. Clinic has Daily summary
   (each day of a month), By doctor (share, paid and owed), By service and
   Patient dues. Bus Fare has Day (a trip opens to its seats), Destinations,
-  By month, Routes and buses, Coming days and Dues. Each is a title, the period where
+  By month, Routes and buses, Coming days and Dues. Tailor has Orders (month
+  by month), Work (pieces to make by delivery day and state), Garments and
+  Dues. Each is a title, the period where
   one makes sense, a row of totals and a table or chart (a list on a phone),
   with Save as PDF and Print, and the same figures as the account's own
   screen. Where the type already shows a thing, the report links to it: a
@@ -525,7 +548,7 @@ flutter test test/screenshots_test.dart --dart-define=SHOTS=build/shots
 
 renders the main screen, Notes, the logo, account types, the Debt Tracker
 (`debts_*`), the Shop (`shop_*`), the Savings Goal (`savings_*`), the Committee (`committee_*`), Bills and
-Subscriptions (`bills_*`), Group Expenses (`group_*`), Rent and Tenants (`rent_*`), Fee Collection (`fees_*`), Staff and Salary (`staff_*`), Project (`project_*`), Invoices (`invoices_*`), Grocery and Ration (`grocery_*`), Bookings and Rentals (`bookings_*`), Clinic (`clinic_*`), Bus Fare (`bus_*`), every step of each type's walkthrough (`guide_*`) and the welcome popup (phone and desktop, light and dark) and
+Subscriptions (`bills_*`), Group Expenses (`group_*`), Rent and Tenants (`rent_*`), Fee Collection (`fees_*`), Staff and Salary (`staff_*`), Project (`project_*`), Invoices (`invoices_*`), Grocery and Ration (`grocery_*`), Bookings and Rentals (`bookings_*`), Clinic (`clinic_*`), Bus Fare (`bus_*`), Tailor (`tailor_*`), every step of each type's walkthrough (`guide_*`) and the welcome popup (phone and desktop, light and dark) and
 Insights to PNG. Pass `--dart-define=FONTS=<flutter>/bin/cache/artifacts/material_fonts`
 on Linux.
 

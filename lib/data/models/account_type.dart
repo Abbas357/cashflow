@@ -123,6 +123,13 @@ enum AccountType {
     AccountSection.business,
     Color(0xFF9F1239),
     ready: true,
+  ),
+  tailor(
+    'Tailor',
+    "Customers' measurements, orders and delivery days",
+    AccountSection.business,
+    Color(0xFF7A6C00),
+    ready: true,
   );
 
   final String label;

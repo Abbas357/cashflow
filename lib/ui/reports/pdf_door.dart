@@ -11,6 +11,7 @@ import '../../state/booking_paper.dart';
 import '../../state/bus_paper.dart';
 import '../../state/invoice_paper.dart';
 import '../../state/project.dart';
+import '../../state/sheet.dart';
 import '../widgets/part.dart';
 import 'pdf_room.dart' deferred as room;
 
@@ -91,6 +92,10 @@ class Pdf {
       () => room.BusPdf.ticket(paper, logo: logo, roll: roll);
 
   static PdfMaker busPassengers(PassengerListPaper paper, {required Uint8List logo}) => () => room.BusPdf.passengers(paper, logo: logo);
+
+  /// A page for each; on a roll, a strip for each.
+  static PdfMaker sheets(String title, List<Sheet> sheets, {required String by, required Uint8List logo, bool roll = false}) =>
+      () => room.SheetPdf.build(title, sheets, by: by, logo: logo, roll: roll);
 
   static PdfMaker drawn(String title, List<DrawnPage> pages, PaperSize size) => () => room.PicturePdf.build(title, pages, size);
 }

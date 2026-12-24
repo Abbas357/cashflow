@@ -444,6 +444,37 @@ const _busReports = [
   ),
 ];
 
+const _tailorReports = [
+  MenuItem(
+    Icons.calendar_month_outlined,
+    Icons.calendar_month_rounded,
+    'Orders',
+    '/report/tailor-orders',
+    keywords: 'reports tailor monthly orders pieces taken delivered value received',
+  ),
+  MenuItem(
+    Icons.content_cut_rounded,
+    Icons.content_cut_rounded,
+    'Work',
+    '/report/tailor-work',
+    keywords: 'reports tailor pieces to make cutting stitching ready late delivery day',
+  ),
+  MenuItem(
+    Icons.checkroom_outlined,
+    Icons.checkroom_rounded,
+    'Garments',
+    '/report/tailor-garments',
+    keywords: 'reports tailor kameez shirt pieces value most made',
+  ),
+  MenuItem(
+    Icons.pending_actions_outlined,
+    Icons.pending_actions_rounded,
+    'Dues',
+    '/report/tailor-dues',
+    keywords: 'reports tailor customers owe unpaid balance since',
+  ),
+];
+
 /// A type's reports: labels, icons and addresses only, so no type's screens come with the first download. A type not here has no Reports group.
 const typeReports = <AccountType, List<MenuItem>>{
   AccountType.expense: _cashBookReports,
@@ -462,6 +493,7 @@ const typeReports = <AccountType, List<MenuItem>>{
   AccountType.bookings: _bookingReports,
   AccountType.clinic: _clinicReports,
   AccountType.bus: _busReports,
+  AccountType.tailor: _tailorReports,
 };
 
 const _manage = MenuSection('Manage', [
