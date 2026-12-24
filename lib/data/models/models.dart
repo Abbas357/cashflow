@@ -12,6 +12,7 @@ export 'debt.dart';
 export 'fees.dart';
 export 'grocery.dart';
 export 'group.dart';
+export 'instalments.dart';
 export 'invoice.dart';
 export 'person.dart';
 export 'project.dart';

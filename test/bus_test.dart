@@ -336,7 +336,7 @@ void main() {
       await repo.addEntry(accountId: home.id, type: EntryType.cashOut, amount: 120, note: 'Milk', occurredAt: day);
       final before = await repo.dump();
       // Back to version 17: without this phase's tables.
-      for (final t in [...AppDatabase.busTables, ...AppDatabase.tailorTables]) {
+      for (final t in [...AppDatabase.busTables, ...AppDatabase.tailorTables, ...AppDatabase.instalmentTables]) {
         before.remove(t);
         await repo.db.execute('DROP TABLE $t');
       }
@@ -348,7 +348,7 @@ void main() {
       repo = LedgerRepository(db, repo.actor);
       expect(await db.getVersion(), AppDatabase.version);
       expect((await repo.entries(accountId: home.id)).single.note, 'Milk');
-      for (final t in [...AppDatabase.busTables, ...AppDatabase.tailorTables]) {
+      for (final t in [...AppDatabase.busTables, ...AppDatabase.tailorTables, ...AppDatabase.instalmentTables]) {
         expect(await db.query(t), isEmpty);
       }
       expect(await db.query('sync_outbox'), isEmpty, reason: 'nothing new to upload for old data');

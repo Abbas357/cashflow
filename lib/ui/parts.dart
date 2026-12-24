@@ -15,6 +15,7 @@ import 'guide/guide_controller.dart';
 import 'guide/guide_layer.dart' deferred as guide;
 import 'guide/spot.dart';
 import 'help/help_page.dart' deferred as help;
+import 'instalments/instalments_home.dart' deferred as instalments;
 import 'invoices/invoices_home.dart' deferred as invoices;
 import 'help/how_to_use_page.dart' deferred as how_to;
 import 'legal/privacy_policy_page.dart' deferred as privacy;
@@ -51,6 +52,7 @@ final typeParts = <AccountType, Part>{
   AccountType.clinic: Part(clinic.loadLibrary),
   AccountType.bus: Part(bus.loadLibrary),
   AccountType.tailor: Part(tailor.loadLibrary),
+  AccountType.instalments: Part(instalments.loadLibrary),
 };
 
 /// The Expense Tracker is not here: it opens with the app.
@@ -71,6 +73,7 @@ Widget typeHome(AccountType type) => switch (type) {
   AccountType.clinic => clinic.ClinicHome(),
   AccountType.bus => bus.BusHome(),
   AccountType.tailor => tailor.TailorHome(),
+  AccountType.instalments => instalments.InstalmentsHome(),
   AccountType.expense => throw ArgumentError.value(type),
 };
 
@@ -92,6 +95,7 @@ Widget typeReport(AccountType type, String name) => switch (type) {
   AccountType.clinic => clinic.clinicReport(name),
   AccountType.bus => bus.busReport(name),
   AccountType.tailor => tailor.tailorReport(name),
+  AccountType.instalments => instalments.instalmentReport(name),
   AccountType.expense => throw ArgumentError.value(type),
 };
 
@@ -117,6 +121,7 @@ List<GuideStep> typeGuide(AccountType type) => switch (type) {
   AccountType.clinic => clinic.clinicGuide,
   AccountType.bus => bus.busGuide,
   AccountType.tailor => tailor.tailorGuide,
+  AccountType.instalments => instalments.instalmentsGuide,
 };
 
 final typeReportPart = Part(type_report.loadLibrary);

@@ -475,6 +475,37 @@ const _tailorReports = [
   ),
 ];
 
+const _instalmentReports = [
+  MenuItem(
+    Icons.calendar_month_outlined,
+    Icons.calendar_month_rounded,
+    'Collection',
+    '/report/instalments-collection',
+    keywords: 'reports instalments installments monthly due received paid late',
+  ),
+  MenuItem(
+    Icons.pending_actions_outlined,
+    Icons.pending_actions_rounded,
+    'Late',
+    '/report/instalments-late',
+    keywords: 'reports instalments installments late overdue guarantor phone since',
+  ),
+  MenuItem(
+    Icons.event_outlined,
+    Icons.event_rounded,
+    'Coming months',
+    '/report/instalments-coming',
+    keywords: 'reports instalments installments coming months ahead due to me from me',
+  ),
+  MenuItem(
+    Icons.view_list_outlined,
+    Icons.view_list_rounded,
+    'Plans',
+    '/report/instalments-plans',
+    keywords: 'reports instalments installments plans price received left profit state',
+  ),
+];
+
 /// A type's reports: labels, icons and addresses only, so no type's screens come with the first download. A type not here has no Reports group.
 const typeReports = <AccountType, List<MenuItem>>{
   AccountType.expense: _cashBookReports,
@@ -494,6 +525,7 @@ const typeReports = <AccountType, List<MenuItem>>{
   AccountType.clinic: _clinicReports,
   AccountType.bus: _busReports,
   AccountType.tailor: _tailorReports,
+  AccountType.instalments: _instalmentReports,
 };
 
 const _manage = MenuSection('Manage', [

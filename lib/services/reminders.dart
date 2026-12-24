@@ -21,6 +21,9 @@ class DueItem {
   /// A nudge comes once on its day and is never overdue.
   final bool nudge;
 
+  /// Money that is due, said one time on its day.
+  final bool once;
+
   final int before;
 
   const DueItem({
@@ -29,6 +32,7 @@ class DueItem {
     required this.title,
     required this.say,
     this.nudge = false,
+    this.once = false,
     this.before = 1,
   });
 }
@@ -129,7 +133,7 @@ class Reminders with WidgetsBindingObserver {
     final before = said.length;
     for (final item in items) {
       final left = daysBetween(now, item.due);
-      if ((item.nudge ? left != 0 : left > item.before) || !said.add('${item.key}|$today')) continue;
+      if ((item.nudge || item.once ? left != 0 : left > item.before) || !said.add('${item.key}|$today')) continue;
       await Notifier.show(item.title, item.say(left), reminder: true);
     }
     if (said.length != before || settings.remindersSaid.length != said.length) {
@@ -155,7 +159,7 @@ class Reminders with WidgetsBindingObserver {
     int soonest((DateTime, DueItem, int) a, (DateTime, DueItem, int) b) => a.$1.compareTo(b.$1);
     final all = <(DateTime, DueItem, int)>[
       for (final item in items)
-        for (final (time, days) in times(item.due, nudge: item.nudge, before: item.before))
+        for (final (time, days) in times(item.due, nudge: item.nudge || item.once, before: item.before))
           if (time.isAfter(now)) (time, item, days),
     ]..sort(soonest);
     final firm = all.where((r) => !r.$2.nudge).take(most).toList();

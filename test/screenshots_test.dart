@@ -15,6 +15,7 @@ import 'package:cash_flow/data/repositories/ledger_repository.dart';
 import 'package:cash_flow/data/repositories/booking_repository.dart';
 import 'package:cash_flow/data/models/tailor_start.dart';
 import 'package:cash_flow/data/repositories/bus_repository.dart';
+import 'package:cash_flow/data/repositories/instalment_repository.dart';
 import 'package:cash_flow/data/repositories/tailor_repository.dart';
 import 'package:cash_flow/data/repositories/clinic_repository.dart';
 import 'package:cash_flow/state/clinic.dart' show ServiceDraft;
@@ -84,6 +85,8 @@ import 'package:cash_flow/ui/staff/employee_form.dart' show EmployeeFormPage;
 import 'package:cash_flow/ui/staff/employee_pane.dart' show EmployeePane;
 import 'package:cash_flow/ui/staff/staff_forms.dart' show AdvancePage, PayAllPage, PaySalaryPage;
 import 'package:cash_flow/ui/shop/shop_widgets.dart';
+import 'package:cash_flow/state/instalments.dart' show InstalmentBook, instalmentDay, instalmentDays, splitPrice;
+import 'package:cash_flow/ui/instalments/plan_pane.dart' show PlanPane;
 import 'package:cash_flow/ui/tailor/customers.dart' show CustomerPane;
 import 'package:cash_flow/ui/tailor/figure_picture.dart';
 import 'package:cash_flow/ui/tailor/measure_page.dart' show MeasurePage;
@@ -189,9 +192,10 @@ Future<(SettingsController, LedgerController)> _seed({
   bool clinic = false,
   bool bus = false,
   bool tailor = false,
+  bool instalments = false,
 }) async {
   SharedPreferences.setMockInitialValues({
-    if (tailor) 'country_code': 'PK',
+    if (tailor || instalments) 'country_code': 'PK',
     'theme_mode': dark ? 'dark' : 'light',
     if (!fresh) ...{'profile_name': 'Abbas Khan', 'onboarded': true},
   });
@@ -1209,10 +1213,90 @@ Future<(SettingsController, LedgerController)> _seed({
     await _seedTailor(repo, open.id);
   }
 
+  if (instalments) {
+    open = await repo.createAccount('Khan Electronics', type: AccountType.instalments);
+    await _seedInstalments(repo, open.id);
+  }
+
   final ledger = LedgerController(repo, settings);
   await ledger.load();
   await ledger.selectAccount(ledger.accounts.firstWhere((a) => a.id == open.id));
   return (settings, ledger);
+}
+
+/// Plans in every state on both sides: two late, one due today, one with its days moved, a finished and a stopped one.
+Future<void> _seedInstalments(LedgerRepository repo, String id) async {
+  final ir = InstalmentRepository(repo);
+  final now = DateTime.now(), today = DateTime(now.year, now.month, now.day);
+  await ir.saveSettings(
+    InstalmentSettings(accountId: id, name: 'Khan Electronics', address: '12 Saddar Road, Peshawar', phone: '0300 1234567', card: '17301-7654321-9', footer: 'Please bring this receipt with you.'),
+  );
+  PlanMoney money(DateTime at, [PayMethod method = PayMethod.cash, String note = '']) => (at: DateTime(at.year, at.month, at.day, 11), method: method, note: note, cashBook: null);
+  PartyDraft who(String name, [String phone = '', String card = '', String address = '']) =>
+      (personId: null, name: name, phone: phone, email: '', card: card, address: address);
+  Future<String> plan(
+    PartyDraft person,
+    String item,
+    double price,
+    double advance,
+    int count,
+    DateTime first, {
+    PlanSide side = PlanSide.collect,
+    PlanEvery every = PlanEvery.month,
+    double? cash,
+    String serial = '',
+    List<PartyDraft> guarantors = const [],
+    String note = '',
+  }) {
+    final start = instalmentDay(first, every, -1);
+    return ir.savePlan(id, (
+      side: side,
+      person: person,
+      guarantors: guarantors,
+      item: item,
+      serial: serial,
+      cashPrice: cash,
+      price: price,
+      advance: advance,
+      startOn: start,
+      every: every,
+      lines: instalmentDays(splitPrice(price - advance, count)!, first, every),
+      remindDays: 1,
+      note: note,
+    ), money: money(start), cashBooks: const {});
+  }
+
+  DateTime months(int n, [int day = 0]) => instalmentDay(DateTime(today.year, today.month, today.day + day), PlanEvery.month, n);
+  final ali = await plan(
+    who('Ali Raza', '0301 7778889', '17301-1234567-1', 'House 4, Gulbahar, Peshawar'),
+    'Honda 125',
+    180000,
+    30000,
+    15,
+    months(-5, -6),
+    cash: 150000,
+    serial: 'PKH-558821',
+    guarantors: [who('Javed Mian', '0333 4445556', '17301-2223334-5', 'Hayatabad, Peshawar'), who('Usman Ghani', '0312 5556667')],
+    note: 'The motorbike papers are given after the last instalment.',
+  );
+  await ir.pay(ali, 30000, money(months(-4, -6), PayMethod.bank, 'Transfer 8841'));
+  await ir.pay(ali, 14000, money(months(-2, -4)));
+  final hina = await plan(who('Hina Gul', '0345 9988776'), 'Samsung A15', 60000, 12000, 12, months(-3), cash: 50000, serial: '352099001761481');
+  await ir.pay(hina, 12000, money(months(-1, 1)));
+  final bilal = await plan(who('Bilal Khan', '0302 3334445'), 'Washing machine', 45000, 5000, 10, months(-4, 4));
+  await ir.pay(bilal, 16000, money(months(-1, 4)));
+  final open = InstalmentBook.of(await ir.read(id)).plan(bilal)!.money.instalmentsLeft;
+  await ir.move(bilal, instalmentDays(splitPrice(open, 8)!, months(0, 4), PlanEvery.month), what: '24,000 left, now in 8 instalments.', note: 'He changed his job');
+  final sana = await plan(who('Sana Iqbal', '0321 2223334'), 'Laptop', 90000, 30000, 6, months(-5), cash: 80000);
+  await ir.pay(sana, 40000, money(months(-1)));
+  await ir.finish(sana, 1500, money(months(-1, 3)));
+  final omar = await plan(who('Omar Farooq', '0315 8889990'), 'iPhone 13', 120000, 20000, 10, months(-2, 2));
+  await ir.stop(omar, day: months(-1), givenBack: 10000, money: money(months(-1), PayMethod.cash, 'The phone was brought back'));
+  final same = InstalmentBook.of(await ir.read(id)).plan(ali)!.other;
+  final again = (personId: same.person!.id, name: same.name, phone: same.phone, email: '', card: same.card, address: same.address);
+  await plan(again, 'Fridge', 80000, 0, 40, DateTime(today.year, today.month, today.day + 5), every: PlanEvery.week);
+  final plot = await plan(who('Green Valley Homes', '091 5551234'), 'Plot 14, Block C', 1200000, 200000, 40, months(-6, 3), side: PlanSide.pay, cash: 1000000);
+  await ir.pay(plot, 150000, money(months(-1, 3), PayMethod.bank));
 }
 
 /// Orders in every state, a customer measured twice, one who owes on two orders and a number given twice.
@@ -1528,6 +1612,7 @@ const _typed = {
   'bus': 'Daewoo 7',
   'seats': '30',
   'shop': 'Royal Tailors',
+  'count': '12',
 };
 
 /// Goes through the walkthrough of the open account as a person would, with a picture of every step.
@@ -3449,6 +3534,156 @@ void main() {
         await _shot(tester, 'tailor_${tag}_setup');
         debugDisableShadows = true;
       }, skip: _out.isEmpty);
+
+      testWidgets('instalments $tag', (tester) async {
+        await _loadFonts();
+        debugDisableShadows = false;
+        tester.view.physicalSize = entry.value;
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        final (s, l) = (await tester.runAsync(() => _seed(dark: dark, instalments: true)))!;
+        await tester.pumpWidget(_app(s, l));
+        Future<void> shot(String name) => _shot(tester, 'instalments_${tag}_$name');
+        await shot('home');
+
+        // What comes from the book needs real time before the page can settle.
+        Future<void> settle() async {
+          for (var i = 0; i < 4; i++) {
+            await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 40)));
+            await tester.pump(const Duration(milliseconds: 100));
+          }
+          await tester.pumpAndSettle();
+        }
+
+        Future<void> tap(Finder what) async {
+          await tester.ensureVisible(what);
+          await tester.pumpAndSettle();
+          await tester.tap(what);
+          await settle();
+        }
+
+        Future<void> back() async {
+          await tester.tap(find.byWidgetPredicate((w) => w is BackButton || w is CloseButton).last);
+          await settle();
+        }
+
+        final phone = entry.key == 'phone';
+        final pane = find.byType(PlanPane);
+        Future<void> down(double by) async {
+          await tester.drag(pane, Offset(0, -by));
+          await settle();
+        }
+
+        Finder field(String label) => find.byWidgetPredicate((w) => w is TextField && w.decoration?.labelText == label);
+
+        // A long form builds its fields only as they come into view.
+        Future<void> reach(Finder what) async {
+          for (var i = 0; i < 20 && what.evaluate().isEmpty; i++) {
+            await tester.drag(find.byType(ListView).last, const Offset(0, -220));
+            await settle();
+          }
+          await tester.ensureVisible(what);
+          await settle();
+        }
+
+        if (phone) {
+          await tester.drag(find.byType(Scrollable).first, const Offset(0, -620));
+          await settle();
+          await shot('home_below');
+          await tester.drag(find.byType(Scrollable).first, const Offset(0, 2000));
+          await settle();
+        }
+        await tap(find.text('Ali Raza').first);
+        await shot('plan');
+        await down(560);
+        await shot('plan_below');
+        await down(2000);
+        await shot('plan_end');
+        await down(-4000);
+        await tap(find.text('Agreement'));
+        await shot('agreement');
+        await back();
+        await tap(find.text('Statement'));
+        await shot('statement');
+        await back();
+        await tap(find.text('Send a reminder'));
+        await shot('remind');
+        await tester.tapAt(Offset(entry.value.width - 10, 20));
+        await settle();
+        await tap(find.text('Tell the guarantors'));
+        await shot('guarantor');
+        await tap(find.text('Stop').last);
+
+        for (final (item, name, label, text) in const [
+          ('Finish early', 'finish', 'Discount (optional)', '1500'),
+          ('Add a late charge', 'charge', 'Late charge', '500'),
+          ('Move the days', 'move', 'How many', '18'),
+          ('Stop the plan', 'stop', 'Money given back (optional)', '20000'),
+        ]) {
+          await down(-4000);
+          await tap(find.text('Change'));
+          if (name == 'finish') await shot('change');
+          await tester.tap(find.text(item).last);
+          await settle();
+          await tester.enterText(field(label), text);
+          await shot(name);
+          await back();
+        }
+
+        await down(-4000);
+        await tap(find.descendant(of: pane, matching: find.widgetWithText(DebtButton, 'Receive payment')));
+        await tester.enterText(field('Amount received'), '25000');
+        await shot('receive');
+        await tap(find.widgetWithText(DebtButton, 'Receive payment').last);
+        await shot('received');
+        await tap(find.text('Receipt: send, print or save'));
+        await shot('receipt');
+        await back();
+        await tester.tapAt(Offset(entry.value.width - 10, 20));
+        await settle();
+
+        await down(-4000);
+        await tap(find.descendant(of: pane, matching: find.text('Edit')));
+        await shot('edit');
+        await back();
+        await down(-4000);
+        await tap(find.descendant(of: pane, matching: find.text('Ali Raza')));
+        await shot('person');
+        if (phone) {
+          await back();
+          await back();
+        }
+
+        await tap(find.widgetWithText(DebtButton, 'New plan').last);
+        await shot('new');
+        await tester.enterText(field('Name').first, 'Kamran Shah');
+        await tap(find.text('Add a guarantor'));
+        await tester.enterText(field('Name').last, 'Hina Gul');
+        await shot('new_people');
+        await tester.enterText(field('Name').last, 'Zahid Khan');
+        for (final (label, text) in const [('Instalment price', '60000'), ('Advance paid now (optional)', '12000'), ('Cash price (optional)', '50000'), ('How many', '12')]) {
+          await reach(field(label));
+          await tester.enterText(field(label), text);
+        }
+        await settle();
+        await shot('new_price');
+        await reach(find.text('Press a line to change its day or amount.'));
+        await shot('new_days');
+        await tap(find.text('Rs 4,000').last);
+        await tester.enterText(field('Amount'), '6000');
+        await shot('new_line');
+        await tap(find.text('Change').last);
+        await shot('new_wrong');
+        await tap(find.text('Fix the last one'));
+        await tap(find.widgetWithText(DebtButton, 'Save the plan'));
+        await shot('saved');
+
+        await tester.runAsync(() async {
+          await l.selectAccount(await l.createAccount('My instalments', type: AccountType.instalments));
+        });
+        await shot('empty');
+        debugDisableShadows = true;
+      }, skip: _out.isEmpty);
     }
 
     // Every measurement of the starting list, on each figure.
@@ -3508,6 +3743,10 @@ void main() {
       ['bus-day', 'bus-destinations', 'bus-by-month', 'bus-routes', 'bus-coming', 'bus-dues'],
     ),
     'tailor': ((dark) => _seed(dark: dark, tailor: true), ['tailor-orders', 'tailor-work', 'tailor-garments', 'tailor-dues']),
+    'instalments': (
+      (dark) => _seed(dark: dark, instalments: true),
+      ['instalments-collection', 'instalments-late', 'instalments-coming', 'instalments-plans'],
+    ),
     'clinic': ((dark) => _seed(dark: dark, clinic: true), ['clinic-daily', 'clinic-doctors', 'clinic-services', 'clinic-dues']),
   };
   for (final dark in [false, true]) {

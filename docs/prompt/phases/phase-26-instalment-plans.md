@@ -118,25 +118,25 @@ given back, note, the cash book line if any). People come from `people`, which i
 
 ### Acceptance criteria
 
-- [ ] A price of 60,000 with an advance of 12,000 over 12 months gives 12 instalments of 4,000.
-- [ ] 50,000 over 12 months gives 11 instalments of 4,167 and a last one of 4,163.
-- [ ] A plan due on the 31st falls on the last day of a shorter month, and is on the 31st again
+- [x] A price of 60,000 with an advance of 12,000 over 12 months gives 12 instalments of 4,000.
+- [x] 50,000 over 12 months gives 11 instalments of 4,167 and a last one of 4,163.
+- [x] A plan due on the 31st falls on the last day of a shorter month, and is on the 31st again
       after it.
-- [ ] With 4,000 due each month, a payment of 10,000 pays two instalments and leaves 2,000 on
+- [x] With 4,000 due each month, a payment of 10,000 pays two instalments and leaves 2,000 on
       the third.
-- [ ] Two instalments of 4,000 past their day show Late, 2 instalments, 8,000, and I am
+- [x] Two instalments of 4,000 past their day show Late, 2 instalments, 8,000, and I am
       reminded.
-- [ ] A cash price of 50,000 and an instalment price of 60,000 show a profit of 10,000.
-- [ ] With 20,000 left, finishing early with a discount of 1,500 takes 18,500 and the plan is
+- [x] A cash price of 50,000 and an instalment price of 60,000 show a profit of 10,000.
+- [x] With 20,000 left, finishing early with a discount of 1,500 takes 18,500 and the plan is
       Finished.
-- [ ] Moving the days of a plan leaves its payments as they were, and the days agreed before can
+- [x] Moving the days of a plan leaves its payments as they were, and the days agreed before can
       still be read.
-- [ ] Two payments taken offline on two devices both count after the sync.
-- [ ] What I collect and what I pay are never in one total.
-- [ ] No receipt, statement, message or QR code has an identity card number.
-- [ ] A plan can be saved with a name, a price and a number of instalments alone.
-- [ ] The privacy policy lists the people in a plan, their guarantors, addresses and identity
+- [x] Two payments taken offline on two devices both count after the sync.
+- [x] What I collect and what I pay are never in one total.
+- [x] No receipt, statement, message or QR code has an identity card number.
+- [x] A plan can be saved with a name, a price and a number of instalments alone.
+- [x] The privacy policy lists the people in a plan, their guarantors, addresses and identity
       card numbers.
-- [ ] Tests cover the instalments worked out, month ends, payments oldest first, late, finishing
+- [x] Tests cover the instalments worked out, month ends, payments oldest first, late, finishing
       early, moving the days and stopping, and the database upgrade.
-- [ ] Existing accounts and the Expense Tracker are unchanged (rule 1).
+- [x] Existing accounts and the Expense Tracker are unchanged (rule 1).

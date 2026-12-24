@@ -347,6 +347,20 @@ Members read; owners and editors write; nothing is ever hard-deleted. Until
 0025 is run, the tailor stays on the device and waits to upload, without an
 error.
 
+**Instalment Plans** (`instalment_settings`, `instalment_plans`,
+`instalment_people`, `instalment_changes`, `instalment_dues`,
+`instalment_payments`, migration 0026). The settings row has the account's own
+id. The rows of a plan's other person, its guarantors and its advance take ids
+made from the plan (`instalmentPartId`), so two devices that edit one plan
+write the same rows. The due days are never changed: moving them writes a row
+in `instalment_changes` and a whole new list that names it, and the newest
+list counts; the lists before it are the history. Each payment is its own row,
+so two taken offline on two devices both count. If together they are more than
+the plan, the plan says so until one is taken back. Finished and late are
+worked out, not stored. Members read; owners and editors write; nothing is
+ever hard-deleted. Until 0026 is run, the plans stay on the device and wait to
+upload, without an error.
+
 Two people editing the same entry offline: the last upload wins, and both
 edits stay in the entry's history with their before and after values.
 
@@ -355,7 +369,8 @@ edits stay in the entry's history with their before and after values.
 Steps 1, 2 and 6 are done: the project is **cashflow**
 (`arkeaalomelhupqrkfec`, Mumbai), every migration from `0001_init.sql` to
 `0023_clinic.sql` has been run (`0009` to `0023` on 2026-12-22;
-`0024_bus.sql` and `0025_tailor.sql` are still to be run), the
+`0024_bus.sql`, `0025_tailor.sql` and `0026_instalments.sql` are still to be
+run), the
 `notify-changes` and `notify-debts` functions are deployed, and the app points
 at it.
 
@@ -369,7 +384,7 @@ at it.
    `0013_committee.sql`, `0014_bills.sql`, `0015_group_expenses.sql`,
    `0016_rent.sql`, `0017_fees.sql`, `0018_staff.sql`, `0019_project.sql`,
    `0020_invoices.sql`, `0021_grocery.sql`, `0022_bookings.sql`, `0023_clinic.sql`,
-   `0024_bus.sql`, `0025_tailor.sql`. Deploy `supabase/functions/notify-changes` and
+   `0024_bus.sql`, `0025_tailor.sql`, `0026_instalments.sql`. Deploy `supabase/functions/notify-changes` and
    `supabase/functions/notify-debts` (both with JWT verification off: they
    check the caller themselves). Both use the `FIREBASE_SERVICE_ACCOUNT`
    secret; without it they send nothing and nothing fails.

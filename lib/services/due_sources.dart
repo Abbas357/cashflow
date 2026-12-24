@@ -6,6 +6,7 @@ import '../state/clinic.dart' deferred as clinic;
 import '../state/committee.dart' deferred as committee;
 import '../state/debts.dart' deferred as debts;
 import '../state/fees.dart' deferred as fees;
+import '../state/instalments.dart' deferred as instalments;
 import '../state/invoices.dart' deferred as invoices;
 import '../state/rent.dart' deferred as rent;
 import '../state/savings.dart' deferred as savings;
@@ -67,5 +68,9 @@ final dueSources = <AccountType, DueSource>{
   AccountType.tailor: (repo) async {
     await tailor.loadLibrary();
     return tailor.tailorDue(repo);
+  },
+  AccountType.instalments: (repo) async {
+    await instalments.loadLibrary();
+    return instalments.instalmentsDue(repo);
   },
 };

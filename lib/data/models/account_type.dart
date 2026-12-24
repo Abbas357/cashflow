@@ -130,6 +130,13 @@ enum AccountType {
     AccountSection.business,
     Color(0xFF7A6C00),
     ready: true,
+  ),
+  instalments(
+    'Instalment Plans',
+    'Goods or money on instalments, with who is due and who is late',
+    AccountSection.business,
+    Color(0xFF1E3A8A),
+    ready: true,
   );
 
   final String label;

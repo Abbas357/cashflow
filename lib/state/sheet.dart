@@ -5,7 +5,10 @@ class Sheet {
   final String number;
   final List<SheetPart> parts;
 
-  const Sheet({required this.kind, this.number = '', required this.parts});
+  /// A whole A4 page, in place of A5 or a roll.
+  final bool wide;
+
+  const Sheet({required this.kind, this.number = '', required this.parts, this.wide = false});
 
   String get words => [kind, number, for (final p in parts) p.words].join('\n');
 }
@@ -79,6 +82,38 @@ class SheetNote extends SheetPart {
 
   @override
   String get words => text;
+}
+
+/// Blocks next to each other, only for a [Sheet.wide] page.
+class SheetBeside extends SheetPart {
+  final List<List<SheetPart>> blocks;
+
+  const SheetBeside(this.blocks);
+
+  @override
+  String get words => [for (final b in blocks) for (final p in b) p.words].join('\n');
+}
+
+typedef SheetColumn = ({String label, int flex, bool end});
+
+class SheetTable extends SheetPart {
+  final List<SheetColumn> columns;
+  final List<List<String>> rows;
+
+  const SheetTable(this.columns, this.rows);
+
+  @override
+  String get words => [[for (final c in columns) c.label], ...rows].map((r) => r.join(' ')).join('\n');
+}
+
+/// A line for each to sign on, with who signs under it.
+class SheetSign extends SheetPart {
+  final List<({String role, String name})> people;
+
+  const SheetSign(this.people);
+
+  @override
+  String get words => ['Signature and date', for (final p in people) '${p.role} ${p.name}'].join('\n');
 }
 
 class SheetRule extends SheetPart {

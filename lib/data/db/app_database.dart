@@ -5,7 +5,7 @@ import 'db_factory_io.dart' if (dart.library.js_interop) 'db_factory_web.dart';
 /// The tables mirror `supabase/migrations` column for column, and a later version only ever adds tables.
 class AppDatabase {
   static const fileName = 'cash_flow.db';
-  static const version = 19;
+  static const version = 20;
 
   static const baseTables = ['accounts', 'account_members', 'entries', 'entry_changes'];
 
@@ -30,6 +30,7 @@ class AppDatabase {
     ...clinicTables,
     ...busTables,
     ...tailorTables,
+    ...instalmentTables,
   ];
 
   static const shopTables = [
@@ -115,6 +116,15 @@ class AppDatabase {
     'tailor_payments',
   ];
 
+  static const instalmentTables = [
+    'instalment_settings',
+    'instalment_plans',
+    'instalment_people',
+    'instalment_changes',
+    'instalment_dues',
+    'instalment_payments',
+  ];
+
   static Future<Database> open() async {
     final (factory, path) = await openFactory(fileName);
     return openWith(factory, path);
@@ -146,6 +156,7 @@ class AppDatabase {
           await _createClinic(db);
           await _createBus(db);
           await _createTailor(db);
+          await _createInstalments(db);
         },
         onUpgrade: (db, from, _) async {
           if (from < 2) {
@@ -174,6 +185,7 @@ class AppDatabase {
           if (from < 17) await _createClinic(db);
           if (from < 18) await _createBus(db);
           if (from < 19) await _createTailor(db);
+          if (from < 20) await _createInstalments(db);
         },
       ),
     );
@@ -876,6 +888,48 @@ class AppDatabase {
     batch.execute('CREATE INDEX idx_tailor_items_order ON tailor_items(order_id)');
     batch.execute('CREATE INDEX idx_tailor_items_set ON tailor_items(set_id)');
     batch.execute('CREATE INDEX idx_tailor_payments_order ON tailor_payments(order_id)');
+    await batch.commit(noResult: true);
+  }
+
+  static Future<void> _createInstalments(Database db) async {
+    const account = 'account_id TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE';
+    const stamps = 'created_at TEXT NOT NULL, updated_at TEXT NOT NULL, deleted_at TEXT';
+    const tables = {
+      'instalment_settings':
+          "name TEXT NOT NULL DEFAULT '', address TEXT NOT NULL DEFAULT '', phone TEXT NOT NULL DEFAULT '', "
+          "footer TEXT NOT NULL DEFAULT '', card TEXT NOT NULL DEFAULT ''",
+      'instalment_plans':
+          "person_id TEXT NOT NULL, side TEXT NOT NULL DEFAULT 'collect' CHECK (side IN ('collect', 'pay')), "
+          "item TEXT NOT NULL DEFAULT '', serial TEXT NOT NULL DEFAULT '', cash_price REAL CHECK (cash_price > 0), "
+          'price REAL NOT NULL CHECK (price > 0), advance REAL NOT NULL DEFAULT 0 CHECK (advance >= 0), start_on TEXT NOT NULL, '
+          "every TEXT NOT NULL DEFAULT 'month' CHECK (every IN ('month', 'week', 'fortnight')), "
+          "remind_days INTEGER NOT NULL DEFAULT 1 CHECK (remind_days >= 0), note TEXT NOT NULL DEFAULT '', stopped_on TEXT, "
+          'created_by TEXT NOT NULL',
+      'instalment_people':
+          "plan_id TEXT NOT NULL, person_id TEXT NOT NULL, role TEXT NOT NULL DEFAULT 'other' CHECK (role IN ('other', 'guarantor')), "
+          "card TEXT NOT NULL DEFAULT '', address TEXT NOT NULL DEFAULT ''",
+      'instalment_changes':
+          'plan_id TEXT NOT NULL, day TEXT NOT NULL, '
+          "kind TEXT NOT NULL DEFAULT 'edited' CHECK (kind IN ('moved', 'edited', 'stopped', 'resumed')), "
+          "what TEXT NOT NULL DEFAULT '', note TEXT NOT NULL DEFAULT '', created_by TEXT NOT NULL",
+      'instalment_dues':
+          'plan_id TEXT NOT NULL, change_id TEXT, day TEXT NOT NULL, amount REAL NOT NULL CHECK (amount > 0), '
+          'sort_order INTEGER NOT NULL DEFAULT 0',
+      'instalment_payments':
+          'plan_id TEXT NOT NULL, receipt_id TEXT NOT NULL, '
+          "kind TEXT NOT NULL DEFAULT 'payment' CHECK (kind IN ('payment', 'advance', 'discount', 'charge', 'back')), "
+          'amount REAL NOT NULL CHECK (amount > 0), occurred_at TEXT NOT NULL, '
+          "method TEXT NOT NULL DEFAULT 'cash', note TEXT NOT NULL DEFAULT '', entry_id TEXT, created_by TEXT NOT NULL",
+    };
+    final batch = db.batch();
+    for (final t in instalmentTables) {
+      batch.execute('CREATE TABLE $t (id TEXT PRIMARY KEY, $account, ${tables[t]}, $stamps)');
+      batch.execute('CREATE INDEX idx_${t}_account ON $t(account_id)');
+      _outboxTriggers(batch, t);
+    }
+    for (final t in const ['instalment_people', 'instalment_changes', 'instalment_dues', 'instalment_payments']) {
+      batch.execute('CREATE INDEX idx_${t}_plan ON $t(plan_id)');
+    }
     await batch.commit(noResult: true);
   }
 }

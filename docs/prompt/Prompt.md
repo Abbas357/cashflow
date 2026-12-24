@@ -1,10 +1,9 @@
 # Cash Flow: Master Build Prompt
 
-Status: phases 1 to 24 and 27 are Done. Phases 14 to 18 and decisions 9 to 14 (`decisions.md`) were
+Status: phases 1 to 24, 26 and 27 are Done. Phases 14 to 18 and decisions 9 to 14 (`decisions.md`) were
 approved by the user on 2026-12-20. Phases 19 to 22, four more account types, and decisions 15
 to 19 were approved by the user on 2026-12-20. Phases 23 to 26, four more account types, were
-approved by the user on 2026-12-24 (decision 20), and decision 27 the same day; 26 still waits
-for a yes to decision 29. Phase 27, a guided start for every type, was approved (decision 30) and
+approved by the user on 2026-12-24 (decision 20), and decisions 27 and 29 the same day. Phase 27, a guided start for every type, was approved (decision 30) and
 built before them on 2026-12-24. A phase is built when the start line below is pasted.
 
 The one main file. You use it to start a phase; the agent uses it to find the current phase and
@@ -86,7 +85,7 @@ the last finished part) or Done (with the date).
 | 23 Bus Fare | `phase-23-bus-fare.md` | Done (2026-12-24) | Tried in a release web build in headless Chromium, not on a phone (the camera scan, the share sheet with WhatsApp, a receipt printer, the photo picker); the print dialog was not opened; migration 0024 not yet run in Supabase |
 | 24 Tailor | `phase-24-tailor.md` | Done (2026-12-24) | Tried in a release web build in headless Chromium, not on a phone (the camera, the share sheet with WhatsApp, a receipt printer, the reminder itself); the print dialog was not opened; migration 0025 not yet run in Supabase |
 | 25 Financial To-do | `phase-25-financial-to-do.md` | Next | |
-| 26 Instalment Plans | `phase-26-instalment-plans.md` | Not started: waiting for approval | Decision 29 |
+| 26 Instalment Plans | `phase-26-instalment-plans.md` | Done (2026-12-24) | Tried in a release web build in headless Chromium, not on a phone (the contact picker, the share sheet with WhatsApp, a receipt printer, the reminder itself); the print dialog was not opened; migration 0026 not yet run in Supabase |
 | 27 Guided start | `phase-27-guided-start.md` | Done (2026-12-24) | Tried in a release web build in headless Chromium, not on a phone (the real keyboard, Back, TalkBack, the ad banner); the first sync of a real account is not tried |
 
 Stages: quick wins (1 and 2), the base for types (3), the two types first asked for (4 and 5),
