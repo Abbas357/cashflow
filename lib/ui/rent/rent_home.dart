@@ -9,6 +9,7 @@ import '../../services/ads/ads.dart';
 import '../../state/ledger_controller.dart';
 import '../../state/rent_controller.dart';
 import '../dues/dues_bar.dart';
+import '../guide/spot.dart';
 import '../home/widgets/account_actions.dart';
 import '../home/widgets/account_switcher.dart';
 import '../navigation/app_menu.dart';
@@ -22,6 +23,7 @@ import 'tenant_form.dart';
 import 'unit_pane.dart';
 
 // Its reports come in the same download as the type (lib/ui/parts.dart).
+export 'rent_guide.dart' show rentGuide;
 export 'rent_reports.dart' show rentReport;
 
 class RentHome extends StatelessWidget {
@@ -150,11 +152,15 @@ class _RentViewState extends State<_RentView> {
                         message:
                             'Add your houses, flats and shops with the tenant in each. See at a glance whose rent '
                             'is in and whose is late, collect part or all of it, and give a receipt on the spot.',
+                        help: true,
                         action: rent.canEdit
-                            ? FilledButton.icon(
-                                onPressed: _addTenant,
-                                icon: const Icon(addTenantIcon),
-                                label: const Text('Add a tenant'),
+                            ? Spot(
+                                'add',
+                                child: FilledButton.icon(
+                                  onPressed: _addTenant,
+                                  icon: const Icon(addTenantIcon),
+                                  label: const Text('Add a tenant'),
+                                ),
                               )
                             : null,
                       );
@@ -195,6 +201,7 @@ class _RentViewState extends State<_RentView> {
               DuesBar(
                 canEdit: rent.canEdit,
                 collect: (
+                  spot: 'collect',
                   label: 'Collect rent',
                   tip: 'Record rent received (Ctrl+I)',
                   icon: collectIcon,
@@ -202,6 +209,7 @@ class _RentViewState extends State<_RentView> {
                   onTap: _collect,
                 ),
                 add: (
+                  spot: 'add',
                   label: 'Add tenant',
                   tip: 'Put a tenant in a unit (Ctrl+T)',
                   icon: addTenantIcon,
@@ -267,7 +275,7 @@ class _UnitList extends StatelessWidget {
     return LazyList(
       padding: EdgeInsets.fromLTRB(side, 14, side, 16).clearOfSystemBars(context),
       head: [
-        _MonthCard(book: book),
+        Spot('month', child: _MonthCard(book: book)),
         const SizedBox(height: 12),
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,

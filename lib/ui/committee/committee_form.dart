@@ -11,6 +11,7 @@ import '../../services/contact_picker.dart';
 import '../../state/committee_controller.dart';
 import '../debt/debt_widgets.dart' show DebtButton;
 import '../entry/calculator_sheet.dart';
+import '../guide/spot.dart';
 import '../people/person_fields.dart';
 import '../shop/shop_widgets.dart' show moneyStyle;
 import '../widgets/common.dart';
@@ -285,26 +286,29 @@ class _CommitteeFormPageState extends State<CommitteeFormPage> {
       body: ListView(
         padding: EdgeInsets.fromLTRB(side, 12, side, 16),
         children: [
-          TextField(
-            controller: _amount,
-            autofocus: !_editing,
-            enabled: !_locked,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.+\-*/×÷−]'))],
-            style: moneyStyle(t.headlineSmall),
-            onChanged: (_) => setState(() => _amountError = null),
-            decoration: InputDecoration(
-              labelText: 'Each share pays a round',
-              prefixText: Fmt.currency.isEmpty ? null : '${Fmt.currency}  ',
-              errorText: _amountError,
-              helperText: _locked ? 'Fixed once money has been collected' : null,
-              suffixIcon: _locked
-                  ? null
-                  : IconButton(
-                      tooltip: 'Calculator',
-                      icon: const Icon(Icons.calculate_outlined),
-                      onPressed: _calculator,
-                    ),
+          Spot(
+            'amount',
+            child: TextField(
+              controller: _amount,
+              autofocus: !_editing,
+              enabled: !_locked,
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.+\-*/×÷−]'))],
+              style: moneyStyle(t.headlineSmall),
+              onChanged: (_) => setState(() => _amountError = null),
+              decoration: InputDecoration(
+                labelText: 'Each share pays a round',
+                prefixText: Fmt.currency.isEmpty ? null : '${Fmt.currency}  ',
+                errorText: _amountError,
+                helperText: _locked ? 'Fixed once money has been collected' : null,
+                suffixIcon: _locked
+                    ? null
+                    : IconButton(
+                        tooltip: 'Calculator',
+                        icon: const Icon(Icons.calculate_outlined),
+                        onPressed: _calculator,
+                      ),
+              ),
             ),
           ),
           label('How often'),
@@ -425,39 +429,47 @@ class _CommitteeFormPageState extends State<CommitteeFormPage> {
             ),
           if (!_locked) ...[
             const SizedBox(height: 8),
-            PersonNameField(
-              controller: _name,
-              focusNode: _nameFocus,
-              people: others,
-              error: _nameError,
-              onPicked: (p) => _add(person: p),
-              onChanged: (_) => _nameError == null ? null : setState(() => _nameError = null),
-              onContacts: _pickContact,
-            ),
-            const SizedBox(height: 10),
-            Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    controller: _phone,
-                    keyboardType: TextInputType.phone,
-                    maxLength: 30,
-                    onSubmitted: (_) => _add(),
-                    decoration: const InputDecoration(
-                      labelText: 'Phone (optional)',
-                      counterText: '',
-                      prefixIcon: Icon(Icons.phone_outlined),
-                    ),
+            Spot(
+              'members',
+              ready: _shareCount >= 2,
+              child: Column(
+                children: [
+                  PersonNameField(
+                    controller: _name,
+                    focusNode: _nameFocus,
+                    people: others,
+                    error: _nameError,
+                    onPicked: (p) => _add(person: p),
+                    onChanged: (_) => _nameError == null ? null : setState(() => _nameError = null),
+                    onContacts: _pickContact,
                   ),
-                ),
-                const SizedBox(width: 10),
-                FilledButton.tonalIcon(
-                  style: FilledButton.styleFrom(minimumSize: const Size(0, 52)),
-                  onPressed: _add,
-                  icon: const Icon(Icons.person_add_alt_1_rounded),
-                  label: const Text('Add'),
-                ),
-              ],
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: TextField(
+                          controller: _phone,
+                          keyboardType: TextInputType.phone,
+                          maxLength: 30,
+                          onSubmitted: (_) => _add(),
+                          decoration: const InputDecoration(
+                            labelText: 'Phone (optional)',
+                            counterText: '',
+                            prefixIcon: Icon(Icons.phone_outlined),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      FilledButton.tonalIcon(
+                        style: FilledButton.styleFrom(minimumSize: const Size(0, 52)),
+                        onPressed: _add,
+                        icon: const Icon(Icons.person_add_alt_1_rounded),
+                        label: const Text('Add'),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             ),
           ],
           if (_membersError != null) ...[
@@ -486,11 +498,14 @@ class _CommitteeFormPageState extends State<CommitteeFormPage> {
       bottomNavigationBar: SafeArea(
         child: Padding(
           padding: EdgeInsets.fromLTRB(side, 8, side, 12 + MediaQuery.viewInsetsOf(context).bottom),
-          child: DebtButton(
-            label: _editing ? 'Save changes' : 'Start the committee',
-            icon: _editing ? Icons.check_rounded : Icons.groups_rounded,
-            color: Theme.of(context).brightness == Brightness.dark ? const Color(0xFF0E8A50) : AppTheme.brandColor,
-            onTap: _saving || !c.canEdit ? null : _save,
+          child: Spot(
+            'save',
+            child: DebtButton(
+              label: _editing ? 'Save changes' : 'Start the committee',
+              icon: _editing ? Icons.check_rounded : Icons.groups_rounded,
+              color: Theme.of(context).brightness == Brightness.dark ? const Color(0xFF0E8A50) : AppTheme.brandColor,
+              onTap: _saving || !c.canEdit ? null : _save,
+            ),
           ),
         ),
       ),

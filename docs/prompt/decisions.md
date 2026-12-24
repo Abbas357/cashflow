@@ -206,13 +206,14 @@ change one, edit it here before starting the phase it belongs to.
   because that is what it is for; no other paper of a plan does.
   Other choices: only what I collect; or a percent that the app adds to the cash price.
 
-- [ ] **30. When the walkthrough starts by itself (Phase 27).**
+- [x] **30. When the walkthrough starts by itself (Phase 27).**
   Asked for by the user on 2026-12-24: it starts by itself in a new account, with a Skip button.
   Default: in the first new account of each type on a device. Someone who opens a fifth cash
   book has seen it, and can start it from Help. It leads through a real first entry, which is
   kept. Accounts that exist already never start it.
   Other choices: in every new account, also of a type already seen; or an example entry that is
   taken away at the end.
+  Answered on 2026-12-24: the default, only the first account of each type.
 
 ## Approved packages
 

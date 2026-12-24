@@ -14,6 +14,7 @@ import '../../state/savings_controller.dart';
 import '../../state/settings_controller.dart';
 import '../debt/debt_widgets.dart' show DebtButton;
 import '../entry/calculator_sheet.dart';
+import '../guide/spot.dart';
 import '../widgets/common.dart';
 import 'savings_widgets.dart';
 
@@ -259,35 +260,41 @@ class _GoalFormPageState extends State<GoalFormPage> {
             ),
             const SizedBox(height: 18),
           ],
-          TextField(
-            controller: _name,
-            autofocus: !_editing,
-            textCapitalization: TextCapitalization.sentences,
-            maxLength: 60,
-            decoration: InputDecoration(
-              labelText: 'Goal name',
-              hintText: 'A new phone, Hajj, a wedding',
-              errorText: _nameError,
-              counterText: '',
+          Spot(
+            'name',
+            child: TextField(
+              controller: _name,
+              autofocus: !_editing,
+              textCapitalization: TextCapitalization.sentences,
+              maxLength: 60,
+              decoration: InputDecoration(
+                labelText: 'Goal name',
+                hintText: 'A new phone, Hajj, a wedding',
+                errorText: _nameError,
+                counterText: '',
+              ),
+              onChanged: (_) => setState(() => _nameError = null),
             ),
-            onChanged: (_) => setState(() => _nameError = null),
           ),
           const SizedBox(height: 16),
-          TextField(
-            controller: _target,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.+\-*/×÷−]'))],
-            style: moneyStyle(t.headlineSmall),
-            onChanged: (_) => setState(() => _targetError = null),
-            decoration: InputDecoration(
-              labelText: 'Target amount',
-              prefixText: Fmt.currency.isEmpty ? null : '${Fmt.currency}  ',
-              errorText: _targetError,
-              helperText: sum,
-              suffixIcon: IconButton(
-                tooltip: 'Calculator',
-                icon: const Icon(Icons.calculate_outlined),
-                onPressed: _calculator,
+          Spot(
+            'target',
+            child: TextField(
+              controller: _target,
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.+\-*/×÷−]'))],
+              style: moneyStyle(t.headlineSmall),
+              onChanged: (_) => setState(() => _targetError = null),
+              decoration: InputDecoration(
+                labelText: 'Target amount',
+                prefixText: Fmt.currency.isEmpty ? null : '${Fmt.currency}  ',
+                errorText: _targetError,
+                helperText: sum,
+                suffixIcon: IconButton(
+                  tooltip: 'Calculator',
+                  icon: const Icon(Icons.calculate_outlined),
+                  onPressed: _calculator,
+                ),
               ),
             ),
           ),
@@ -435,11 +442,14 @@ class _GoalFormPageState extends State<GoalFormPage> {
       bottomNavigationBar: SafeArea(
         child: Padding(
           padding: EdgeInsets.fromLTRB(side, 8, side, 12 + MediaQuery.viewInsetsOf(context).bottom),
-          child: DebtButton(
-            label: _editing ? 'Save changes' : 'Create goal',
-            icon: _editing ? Icons.check_rounded : Icons.flag_outlined,
-            color: Theme.of(context).brightness == Brightness.dark ? const Color(0xFF0E8A50) : AppTheme.brandColor,
-            onTap: _saving || !savings.canEdit ? null : _save,
+          child: Spot(
+            'save',
+            child: DebtButton(
+              label: _editing ? 'Save changes' : 'Create goal',
+              icon: _editing ? Icons.check_rounded : Icons.flag_outlined,
+              color: Theme.of(context).brightness == Brightness.dark ? const Color(0xFF0E8A50) : AppTheme.brandColor,
+              onTap: _saving || !savings.canEdit ? null : _save,
+            ),
           ),
         ),
       ),

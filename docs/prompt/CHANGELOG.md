@@ -3,6 +3,58 @@
 One short section per finished phase: what later phases can rely on, and what was left open. It
 records only what still stands; the full story is in `git log`. Phase status is in `Prompt.md`.
 
+## Phase 27: Guided start (2026-12-24)
+
+No database change, no migration and no package. Built before phases 23 to 26.
+
+- **`Spot(id, {of, ready, child})`** (`lib/ui/guide/spot.dart`) names a button, a field or a row
+  the walkthrough can point at. `of` is the item of a row, so the one just saved is found among
+  older ones. `ready` is for a place with more than one field, or a choice beside a field. It
+  must not stand around an `Expanded`.
+- **`GuideStep`**: `.press` (goes on when the button is pressed), `.fill` (goes on with Next,
+  Enter or when a filled field is left), `.look` (Next, or a press) and `.help`, the last step of
+  every type. The step with `saves: true` is the gate: before it the form, after it the main
+  screen. Each type's steps are a const list, `<code>Guide`, in `lib/ui/<code>/<code>_guide.dart`,
+  exported from its home file so they arrive with the type's own part. `typeGuide` in
+  `lib/ui/parts.dart` finds them.
+- **`GuideController`** decides when it opens. An account made on this device is put in
+  `SettingsController.guideDue`; one that came by sync, a backup or an invitation is not. It
+  opens if the type is not in `guideSeen`, the account is empty (`LedgerRepository.isEmpty`), can
+  be written to, the welcome is over and the first sync is done. Asked again once its part has
+  arrived, as an entry may be saved by then. `finish()` marks the type as seen; `show()` is Show
+  me around.
+- **`GuideHost`** stands around the app in `MaterialApp.router(builder:)`. **`GuideLayer`** is a
+  part of its own (`guidePart`): after each frame it finds the step's spot, asks the app what a
+  touch there would reach, scrolls to it, and draws the dark, the hole, the arrow and the box. A
+  spot that is not there for 0.7 seconds is passed over. `LedgerController.writes` tells it that
+  something was saved.
+- **Traps**: `Spot.guiding` keeps a field's own Enter from saving while the walkthrough leads to
+  the first save, because on the web Enter in a field acts even when a key handler has taken it.
+  A field's list of suggestions lies over the page, so whether a page is on top is asked at five
+  heights and not only in the middle. `clearSnackBars` drops a bar still in line without
+  completing its `closed`, so `app.dart` offers the new version again after the walkthrough.
+- **`EmptyState(help: true)`** adds **How to use it**. **Show me around** is first on the Help
+  page when the open account can be written to. `Ads.covered` takes the banner away.
+- The budget dialog of Grocery scrolls now: with the keyboard up at 320 px its field was hidden.
+- Tests: `test/guide_test.dart` (starts after the welcome and again while empty; not over an entry
+  saved meanwhile; the first account of a type only, not after Skip; not a second one, one from
+  elsewhere or a viewer's; the form, a tap in the dark, Back and Skip on the screen).
+  `test/screenshots_test.dart`: `guide <code> <phone|desktop> <light|dark>` walks a type from the
+  first step to the last, checks that the box never lies over the bright place, and keeps a
+  picture of every step.
+- `main.dart.js`: 4,460,666 bytes before, 4,479,003 after (1,308,259 with `gzip -c`): 18,337 bytes
+  more (0.4 %): `Spot`, the controller, the host, the loader and the settings. The overlay and the
+  steps are not in it.
+- Checked in a release web build in headless Chromium: the cash book on a computer by keyboard
+  alone and on a phone by touch, the Shop up to Charge, Grocery, a restart in the middle, and a
+  first entry saved before the walkthrough's part had arrived. Also walked with text twice as
+  large at 360 x 640, and at 320 x 568.
+- Open: not tried on a phone (its keyboard, Back, TalkBack, the banner) nor with a real first
+  sync. In Committee and Group Expenses, with very large text or at 320 px, the box lies over Add
+  until the keyboard is closed. A screen reader can reach the rest of a form while a field is
+  filled in. Seen but not from this phase: at 360 px the Shop's bottom bar overflows for someone
+  who can only view, and the unit price box of an invoice cuts off 4 digits.
+
 ## Small changes asked for between phases (2026-12-24)
 
 - **`AccountActions`** (`lib/ui/home/widgets/account_actions.dart`): the right of every account's

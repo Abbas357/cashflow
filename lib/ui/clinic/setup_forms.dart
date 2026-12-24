@@ -8,6 +8,7 @@ import '../../core/utils/formatters.dart';
 import '../../core/utils/responsive.dart';
 import '../../data/models/models.dart';
 import '../../state/clinic_controller.dart';
+import '../guide/spot.dart';
 import '../widgets/common.dart';
 import 'clinic_widgets.dart';
 
@@ -24,11 +25,14 @@ Widget clinicSaveBar(BuildContext context, {required String label, required Void
   return SafeArea(
     child: Padding(
       padding: EdgeInsets.fromLTRB(side, 8, side, 12 + MediaQuery.viewInsetsOf(context).bottom),
-      child: FilledButton.icon(
-        style: FilledButton.styleFrom(minimumSize: const Size(0, 52), backgroundColor: clinicColors(context).add),
-        onPressed: onTap,
-        icon: Icon(icon),
-        label: Text(label),
+      child: Spot(
+        'save',
+        child: FilledButton.icon(
+          style: FilledButton.styleFrom(minimumSize: const Size(0, 52), backgroundColor: clinicColors(context).add),
+          onPressed: onTap,
+          icon: Icon(icon),
+          label: Text(label),
+        ),
       ),
     ),
   );
@@ -180,11 +184,14 @@ class _ClinicSetupPageState extends State<ClinicSetupPage> {
                     Row(
                       children: [
                         Expanded(
-                          child: TextField(
-                            controller: d.name,
-                            textCapitalization: TextCapitalization.words,
-                            onChanged: (_) => setState(() => _error = null),
-                            decoration: const InputDecoration(labelText: 'Doctor\'s name', isDense: true),
+                          child: Spot(
+                            'doctor',
+                            child: TextField(
+                              controller: d.name,
+                              textCapitalization: TextCapitalization.words,
+                              onChanged: (_) => setState(() => _error = null),
+                              decoration: const InputDecoration(labelText: 'Doctor\'s name', isDense: true),
+                            ),
                           ),
                         ),
                         IconButton(
@@ -233,11 +240,14 @@ class _ClinicSetupPageState extends State<ClinicSetupPage> {
                         const SizedBox(width: 10),
                         Expanded(
                           flex: 2,
-                          child: TextField(
-                            controller: s.fee,
-                            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                            inputFormatters: clinicMoneyInput,
-                            decoration: InputDecoration(labelText: 'Fee', prefixText: clinicMoneyPrefix, isDense: true),
+                          child: Spot(
+                            'consultation',
+                            child: TextField(
+                              controller: s.fee,
+                              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                              inputFormatters: clinicMoneyInput,
+                              decoration: InputDecoration(labelText: 'Fee', prefixText: clinicMoneyPrefix, isDense: true),
+                            ),
                           ),
                         ),
                       ],

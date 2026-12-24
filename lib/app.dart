@@ -8,6 +8,8 @@ import 'services/cloud_sync.dart';
 import 'services/update_check.dart';
 import 'state/ledger_controller.dart';
 import 'state/settings_controller.dart';
+import 'ui/guide/guide_controller.dart';
+import 'ui/guide/guide_host.dart';
 import 'ui/welcome/welcome_dialog.dart';
 
 class CashFlowApp extends StatefulWidget {
@@ -28,12 +30,15 @@ class _CashFlowAppState extends State<CashFlowApp> {
   bool _welcomeChecked = false;
   final _messenger = GlobalKey<ScaffoldMessengerState>();
   late final _updates = UpdateCheck(_offerReload);
+  late final _guide = GuideController(_ledger, _settings, _cloud)..addListener(_afterGuide);
+  bool _reloadWaits = false;
 
   @override
   void initState() {
     super.initState();
     _updates.start();
     _cloud?.addListener(_offerPendingJoin);
+    _cloud?.addListener(_queueMirror);
     _cloud?.onOpenAccount = _openAccount;
     _ledger.addListener(_queueMirror);
     _router.routerDelegate.addListener(_queueMirror);
@@ -44,10 +49,12 @@ class _CashFlowAppState extends State<CashFlowApp> {
   void dispose() {
     _updates.dispose();
     _cloud?.removeListener(_offerPendingJoin);
+    _cloud?.removeListener(_queueMirror);
     _cloud?.onOpenAccount = null;
     _ledger.removeListener(_queueMirror);
     _router.routerDelegate.removeListener(_queueMirror);
     _router.dispose();
+    _guide.dispose();
     super.dispose();
   }
 
@@ -59,6 +66,7 @@ class _CashFlowAppState extends State<CashFlowApp> {
       _mirrorQueued = false;
       _mirror();
       _welcomeOnFirstOpen();
+      if (mounted) _guide.look(_router.routerDelegate.currentConfiguration.uri.path);
     });
   }
 
@@ -111,13 +119,23 @@ class _CashFlowAppState extends State<CashFlowApp> {
   }
 
   void _offerReload() {
-    _messenger.currentState?.showSnackBar(
+    _reloadWaits = true;
+    if (_guide.steps != null) return;
+    final bar = _messenger.currentState?.showSnackBar(
       const SnackBar(
         content: Text('A new version of Cash Flow is ready'),
         duration: Duration(days: 1),
         action: SnackBarAction(label: 'Reload', onPressed: UpdateCheck.reload),
       ),
     );
+    // The walkthrough takes every bar away, also one still in line, and this one is offered only once.
+    bar?.closed.then((why) {
+      if (why != SnackBarClosedReason.hide) _reloadWaits = false;
+    });
+  }
+
+  void _afterGuide() {
+    if (_guide.steps == null && _reloadWaits) _offerReload();
   }
 
   @override
@@ -131,6 +149,7 @@ class _CashFlowAppState extends State<CashFlowApp> {
       themeMode: mode,
       routerConfig: _router,
       scaffoldMessengerKey: _messenger,
+      builder: (_, child) => GuideHost(_guide, child: child!),
     );
   }
 }

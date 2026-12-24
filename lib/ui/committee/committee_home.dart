@@ -10,6 +10,7 @@ import '../../services/ads/ads.dart';
 import '../../state/committee_controller.dart';
 import '../../state/ledger_controller.dart';
 import '../debt/debt_widgets.dart' show DebtButton;
+import '../guide/spot.dart';
 import '../home/widgets/account_actions.dart';
 import '../home/widgets/account_switcher.dart';
 import '../navigation/app_menu.dart';
@@ -25,6 +26,7 @@ import 'order_page.dart';
 import 'round_page.dart';
 
 // Its reports come in the same download as the type (lib/ui/parts.dart).
+export 'committee_guide.dart' show committeeGuide;
 export 'committee_reports.dart' show committeeReport;
 
 class CommitteeHome extends StatelessWidget {
@@ -182,11 +184,15 @@ class _CommitteeViewState extends State<_CommitteeView> {
                             ? 'Everyone pays each round and one member takes the pot. Set the amount, add the members, '
                                   'and decide who takes it when: by hand, or by spinning the wheel.'
                             : 'The committee is not set up yet. It shows here once the owner sets it up.',
+                        help: true,
                         action: c.canEdit
-                            ? FilledButton.icon(
-                                onPressed: _setUp,
-                                icon: const Icon(Icons.groups_rounded),
-                                label: const Text('Set up the committee'),
+                            ? Spot(
+                                'setup',
+                                child: FilledButton.icon(
+                                  onPressed: _setUp,
+                                  icon: const Icon(Icons.groups_rounded),
+                                  label: const Text('Set up the committee'),
+                                ),
                               )
                             : null,
                       )
@@ -197,7 +203,7 @@ class _CommitteeViewState extends State<_CommitteeView> {
                             return ListView(
                               padding: EdgeInsets.fromLTRB(side, 14, side, 16).clearOfSystemBars(context),
                               children: [
-                                const CurrentRoundCard(),
+                                const Spot('round', child: CurrentRoundCard()),
                                 section('Rounds'),
                                 const RoundTimeline(),
                                 section('Members'),
@@ -212,7 +218,7 @@ class _CommitteeViewState extends State<_CommitteeView> {
                                 width: box.maxWidth >= 1340 ? 440 : 400,
                                 child: ListView(
                                   padding: EdgeInsets.fromLTRB(side, 14, 12, 16),
-                                  children: [const CurrentRoundCard(), section('Members'), const MemberList()],
+                                  children: [const Spot('round', child: CurrentRoundCard()), section('Members'), const MemberList()],
                                 ),
                               ),
                               VerticalDivider(width: 1, color: Theme.of(context).dividerTheme.color),
@@ -310,11 +316,14 @@ class _CommitteeBar extends StatelessWidget {
                               child: Tooltip(
                                 message: 'Mark a member paid for round ${r.number} (Ctrl+I)',
                                 waitDuration: const Duration(milliseconds: 600),
-                                child: DebtButton(
-                                  label: 'Collect',
-                                  icon: collectIcon,
-                                  color: colors.collect,
-                                  onTap: onCollect,
+                                child: Spot(
+                                  'collect',
+                                  child: DebtButton(
+                                    label: 'Collect',
+                                    icon: collectIcon,
+                                    color: colors.collect,
+                                    onTap: onCollect,
+                                  ),
                                 ),
                               ),
                             ),

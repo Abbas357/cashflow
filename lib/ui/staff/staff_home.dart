@@ -9,6 +9,7 @@ import '../../services/ads/ads.dart';
 import '../../state/ledger_controller.dart';
 import '../../state/staff_controller.dart';
 import '../dues/dues_bar.dart';
+import '../guide/spot.dart';
 import '../home/widgets/account_actions.dart';
 import '../home/widgets/account_switcher.dart';
 import '../navigation/app_menu.dart';
@@ -21,6 +22,7 @@ import 'staff_forms.dart';
 import 'staff_widgets.dart';
 
 // Its reports come in the same download as the type (lib/ui/parts.dart).
+export 'staff_guide.dart' show staffGuide;
 export 'staff_reports.dart' show staffReport;
 
 class StaffHome extends StatelessWidget {
@@ -167,8 +169,12 @@ class _StaffViewState extends State<_StaffView> {
                             'Add the people who work for you, on a monthly salary or a daily wage. Give advances, add '
                             'bonuses, deductions and days absent, and see what each is owed on pay day. Pay one by one '
                             'or everyone at once, and give a salary slip.',
+                        help: true,
                         action: staff.canEdit
-                            ? FilledButton.icon(onPressed: _add, icon: const Icon(addStaffIcon), label: const Text('Add an employee'))
+                            ? Spot(
+                                'add',
+                                child: FilledButton.icon(onPressed: _add, icon: const Icon(addStaffIcon), label: const Text('Add an employee')),
+                              )
                             : null,
                       );
                     }
@@ -225,6 +231,7 @@ class _StaffViewState extends State<_StaffView> {
               DuesBar(
                 canEdit: staff.canEdit,
                 collect: (
+                  spot: 'pay',
                   label: 'Pay salary',
                   tip: 'Record a salary paid (Ctrl+O)',
                   icon: paySalaryIcon,
@@ -232,6 +239,7 @@ class _StaffViewState extends State<_StaffView> {
                   onTap: _pay,
                 ),
                 add: (
+                  spot: 'advance',
                   label: 'Give advance',
                   tip: 'Money given now, taken off pay later (Ctrl+G)',
                   icon: advanceIcon,
@@ -365,7 +373,11 @@ class _StaffList extends StatelessWidget {
           index: i,
           count: shown.length,
           divider: Divider(height: 1, indent: 66, color: c.hairline),
-          child: _StaffTile(staff: s, month: month, selected: s.id == selected, onTap: () => onOpen(s)),
+          child: Spot(
+            'employee',
+            of: s.id,
+            child: _StaffTile(staff: s, month: month, selected: s.id == selected, onTap: () => onOpen(s)),
+          ),
         );
       },
       tail: [

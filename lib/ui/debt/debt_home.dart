@@ -9,6 +9,7 @@ import '../../data/models/models.dart';
 import '../../services/ads/ads.dart';
 import '../../state/debts.dart';
 import '../../state/ledger_controller.dart';
+import '../guide/spot.dart';
 import '../home/widgets/account_actions.dart';
 import '../home/widgets/account_switcher.dart';
 import '../navigation/app_menu.dart';
@@ -19,6 +20,7 @@ import 'debt_widgets.dart';
 import 'person_pane.dart';
 
 // Its reports come in the same download as the type (lib/ui/parts.dart).
+export 'debt_guide.dart' show debtGuide;
 export 'debt_reports.dart' show debtReport;
 
 enum DebtFilter {
@@ -261,13 +263,17 @@ class _PeopleList extends StatelessWidget {
         message:
             'Use Give when you lend money and Take when you borrow it. '
             'Add the day it is due back and you will be reminded.',
+        help: true,
         action: canEdit
             ? Wrap(
                 spacing: 10,
                 runSpacing: 10,
                 alignment: WrapAlignment.center,
                 children: [
-                  FilledButton.icon(onPressed: onGive, icon: const Icon(giveIcon), label: const Text('I gave money')),
+                  Spot(
+                    'give',
+                    child: FilledButton.icon(onPressed: onGive, icon: const Icon(giveIcon), label: const Text('I gave money')),
+                  ),
                   OutlinedButton.icon(onPressed: onTake, icon: const Icon(takeIcon), label: const Text('I took money')),
                 ],
               )
@@ -313,34 +319,38 @@ class _PeopleList extends StatelessWidget {
                   separatorBuilder: (_, _) => Divider(height: 1, indent: 72, color: c.hairline),
                   itemBuilder: (context, i) {
                     final p = people[i];
-                    return Material(
-                      color: p.person.id == selected ? scheme.primary.withValues(alpha: 0.08) : Colors.transparent,
-                      child: InkWell(
-                        onTap: () => onOpen(p),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                          child: Row(
-                            children: [
-                              DebtAvatar(p),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      p.person.name,
-                                      style: t.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                    const SizedBox(height: 4),
-                                    Align(alignment: Alignment.centerLeft, child: DueChip(p)),
-                                  ],
+                    return Spot(
+                      'person',
+                      of: p.person.id,
+                      child: Material(
+                        color: p.person.id == selected ? scheme.primary.withValues(alpha: 0.08) : Colors.transparent,
+                        child: InkWell(
+                          onTap: () => onOpen(p),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                            child: Row(
+                              children: [
+                                DebtAvatar(p),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        p.person.name,
+                                        style: t.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                      const SizedBox(height: 4),
+                                      Align(alignment: Alignment.centerLeft, child: DueChip(p)),
+                                    ],
+                                  ),
                                 ),
-                              ),
-                              const SizedBox(width: 10),
-                              OwedAmount(p),
-                            ],
+                                const SizedBox(width: 10),
+                                OwedAmount(p),
+                              ],
+                            ),
                           ),
                         ),
                       ),
@@ -400,7 +410,10 @@ class _DebtBar extends StatelessWidget {
                               child: Tooltip(
                                 message: 'I lent money (Ctrl+G)',
                                 waitDuration: const Duration(milliseconds: 600),
-                                child: DebtButton(label: 'Give', icon: giveIcon, color: colors.give, onTap: onGive),
+                                child: Spot(
+                                  'give',
+                                  child: DebtButton(label: 'Give', icon: giveIcon, color: colors.give, onTap: onGive),
+                                ),
                               ),
                             ),
                             const SizedBox(width: 10),
@@ -416,11 +429,14 @@ class _DebtBar extends StatelessWidget {
                               child: Tooltip(
                                 message: 'Money came back',
                                 waitDuration: const Duration(milliseconds: 600),
-                                child: DebtButton(
-                                  label: 'Settle',
-                                  icon: settleIcon,
-                                  color: colors.settle,
-                                  onTap: onSettle,
+                                child: Spot(
+                                  'settle',
+                                  child: DebtButton(
+                                    label: 'Settle',
+                                    icon: settleIcon,
+                                    color: colors.settle,
+                                    onTap: onSettle,
+                                  ),
                                 ),
                               ),
                             ),

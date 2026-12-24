@@ -21,6 +21,9 @@ class Ads {
 
   static final privacyOptionsRequired = ValueNotifier<bool>(false);
 
+  /// While something is drawn over the page: an ad may not be covered, so it is taken away.
+  static final covered = ValueNotifier<bool>(false);
+
   static bool _started = false;
 
   /// Never throws: without ads the app works exactly the same.
@@ -151,15 +154,19 @@ class _AdBannerState extends State<AdBanner> {
   Widget build(BuildContext context) {
     final ad = _ad;
     if (ad == null || !_loaded) return const SizedBox.shrink();
-    return Container(
-      decoration: BoxDecoration(
-        border: Border(top: BorderSide(color: context.cash.hairline)),
-      ),
-      alignment: Alignment.center,
-      child: SizedBox(
-        width: ad.size.width.toDouble(),
-        height: ad.size.height.toDouble(),
-        child: AdWidget(ad: ad),
+    return ValueListenableBuilder(
+      valueListenable: Ads.covered,
+      builder: (context, covered, banner) => covered ? const SizedBox.shrink() : banner!,
+      child: Container(
+        decoration: BoxDecoration(
+          border: Border(top: BorderSide(color: context.cash.hairline)),
+        ),
+        alignment: Alignment.center,
+        child: SizedBox(
+          width: ad.size.width.toDouble(),
+          height: ad.size.height.toDouble(),
+          child: AdWidget(ad: ad),
+        ),
       ),
     );
   }

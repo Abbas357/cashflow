@@ -10,6 +10,7 @@ import '../../state/clinic_controller.dart';
 import '../../state/ledger_controller.dart';
 import '../../state/settings_controller.dart';
 import '../dues/dues_bar.dart';
+import '../guide/spot.dart';
 import '../home/widgets/account_actions.dart';
 import '../home/widgets/account_switcher.dart';
 import '../navigation/app_menu.dart';
@@ -25,6 +26,7 @@ import 'visit_form.dart';
 import 'visit_pane.dart';
 
 // Its reports come in the same download as the type (lib/ui/parts.dart).
+export 'clinic_guide.dart' show clinicGuide;
 export 'clinic_reports.dart' show clinicReport;
 
 class ClinicHome extends StatelessWidget {
@@ -174,7 +176,7 @@ class _ClinicViewState extends State<_ClinicView> {
           }),
         ),
         const SizedBox(height: 6),
-        _DayCard(day: day, onClose: () => showCloseDay(context, _day)),
+        Spot('day', child: _DayCard(day: day, onClose: () => showCloseDay(context, _day))),
         if (doctors.length > 1) ...[
           const SizedBox(height: 10),
           SingleChildScrollView(
@@ -257,11 +259,15 @@ class _ClinicViewState extends State<_ClinicView> {
                         message:
                             'Add your doctors and their share, and your services with their fees. '
                             'Then take each patient with a token, collect fees, and see what each doctor is owed.',
+                        help: true,
                         action: c.canEdit
-                            ? FilledButton.icon(
-                                onPressed: () => openClinicSetup(context),
-                                icon: const Icon(Icons.add_rounded),
-                                label: const Text('Set up the clinic'),
+                            ? Spot(
+                                'setup',
+                                child: FilledButton.icon(
+                                  onPressed: () => openClinicSetup(context),
+                                  icon: const Icon(Icons.add_rounded),
+                                  label: const Text('Set up the clinic'),
+                                ),
                               )
                             : null,
                       );
@@ -317,6 +323,7 @@ class _ClinicViewState extends State<_ClinicView> {
                 DuesBar(
                   canEdit: c.canEdit,
                   collect: (
+                    spot: 'receive',
                     label: 'Receive payment',
                     tip: 'Record money received (Ctrl+I)',
                     icon: collectIcon,
@@ -324,6 +331,7 @@ class _ClinicViewState extends State<_ClinicView> {
                     onTap: _receive,
                   ),
                   add: (
+                    spot: 'visit',
                     label: 'New visit',
                     tip: 'Take a patient (Ctrl+N)',
                     icon: newVisitIcon,

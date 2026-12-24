@@ -56,6 +56,9 @@ class LedgerController extends ChangeNotifier {
   /// Bumped on every write so pages that load their own data know to reload.
   int revision = 0;
 
+  /// Only what was written here, not what a sync brought.
+  int writes = 0;
+
   PeriodKind _kind = PeriodKind.all;
   DateTime _anchor = DateTime.now();
   DateTimeRange? _range;
@@ -89,7 +92,8 @@ class LedgerController extends ChangeNotifier {
   Future<void> load() async {
     accounts = await repo.accounts();
     if (accounts.isEmpty) {
-      await repo.createAccount('Personal');
+      final a = await repo.createAccount('Personal');
+      if (!settings.onboarded) await settings.setGuideDue(a.id, true);
       accounts = await repo.accounts();
     }
     final last = settings.lastAccountId;
@@ -121,6 +125,7 @@ class LedgerController extends ChangeNotifier {
 
   Future<void> _refresh() async {
     revision++;
+    writes++;
     accounts = await repo.accounts();
     if (current != null) {
       current = accounts.where((a) => a.id == current!.id).firstOrNull ??
@@ -164,7 +169,9 @@ class LedgerController extends ChangeNotifier {
     String description = '',
     AccountType type = AccountType.expense,
   }) async {
+    final first = !accounts.any((a) => a.type == type && a.canEdit);
     final a = await repo.createAccount(name, description: description, type: type);
+    if (first && !settings.guideSeen.contains(type.name)) await settings.setGuideDue(a.id, true);
     await _refresh();
     return a;
   }

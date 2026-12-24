@@ -12,6 +12,7 @@ import '../../data/repositories/shop_repository.dart';
 import '../../state/ledger_controller.dart';
 import '../../state/shop_controller.dart';
 import '../entry/attachments.dart';
+import '../guide/spot.dart';
 import '../reports/pdf_door.dart';
 import '../reports/report_actions.dart';
 import '../widgets/common.dart';
@@ -273,7 +274,11 @@ class _ProductsViewState extends State<ProductsView> {
                       itemCount: list.length,
                       separatorBuilder: (_, _) => Divider(height: 1, indent: 72, color: c.hairline),
                       itemBuilder: (_, i) =>
-                          _ProductRow(product: list[i], wide: wide, expiring: expiring.contains(list[i].id)),
+                          Spot(
+                            'product',
+                            of: list[i].id,
+                            child: _ProductRow(product: list[i], wide: wide, expiring: expiring.contains(list[i].id)),
+                          ),
                     ),
             ),
           ],
@@ -604,12 +609,15 @@ class _ProductFormState extends State<_ProductForm> {
               ),
               const SizedBox(width: 14),
               Expanded(
-                child: TextField(
-                  controller: _name,
-                  autofocus: _p == null,
-                  textCapitalization: TextCapitalization.sentences,
-                  onChanged: (_) => setState(() {}),
-                  decoration: InputDecoration(labelText: 'Name', errorText: _nameError),
+                child: Spot(
+                  'name',
+                  child: TextField(
+                    controller: _name,
+                    autofocus: _p == null,
+                    textCapitalization: TextCapitalization.sentences,
+                    onChanged: (_) => setState(() {}),
+                    decoration: InputDecoration(labelText: 'Name', errorText: _nameError),
+                  ),
                 ),
               ),
             ],
@@ -665,11 +673,14 @@ class _ProductFormState extends State<_ProductForm> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
-                child: AmountField(
-                  controller: _price,
-                  label: _unit == ShopUnit.piece ? 'Selling price' : 'Price per ${_unit.short}',
-                  error: _priceError,
-                  onChanged: (_) => setState(() {}),
+                child: Spot(
+                  'price',
+                  child: AmountField(
+                    controller: _price,
+                    label: _unit == ShopUnit.piece ? 'Selling price' : 'Price per ${_unit.short}',
+                    error: _priceError,
+                    onChanged: (_) => setState(() {}),
+                  ),
                 ),
               ),
               const SizedBox(width: 12),
@@ -781,10 +792,13 @@ class _ProductFormState extends State<_ProductForm> {
             ),
           ],
           const SizedBox(height: 28),
-          FilledButton(
-            onPressed: _saving ? null : () => _save(shop),
-            style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
-            child: Text(_p == null ? 'Add product' : 'Save'),
+          Spot(
+            'save',
+            child: FilledButton(
+              onPressed: _saving ? null : () => _save(shop),
+              style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+              child: Text(_p == null ? 'Add product' : 'Save'),
+            ),
           ),
           if (_p == null) ...[
             const SizedBox(height: 10),

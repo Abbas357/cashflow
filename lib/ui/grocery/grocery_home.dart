@@ -9,6 +9,7 @@ import '../../services/ads/ads.dart';
 import '../../state/grocery_controller.dart';
 import '../../state/ledger_controller.dart';
 import '../debt/debt_widgets.dart' show DebtButton;
+import '../guide/spot.dart';
 import '../home/widgets/account_actions.dart';
 import '../home/widgets/account_switcher.dart';
 import '../navigation/app_menu.dart';
@@ -22,6 +23,7 @@ import 'item_page.dart';
 import 'shopping_page.dart';
 
 // Its reports come in the same download as the type (lib/ui/parts.dart).
+export 'grocery_guide.dart' show groceryGuide;
 export 'grocery_reports.dart' show groceryReport;
 
 class GroceryHome extends StatelessWidget {
@@ -155,11 +157,15 @@ class _GroceryViewState extends State<_GroceryView> {
             ? 'Keep a list of what your household buys in a month, set a budget, and tick things off at the shop. '
                   'See what it cost against the plan and against last month.'
             : 'A new month takes the usual quantities and the latest prices, with a budget.',
+        help: true,
         action: g.canEdit
-            ? FilledButton.icon(
-                onPressed: first ? () => openGrocerySetup(context) : () => _start(book.toStart!),
-                icon: Icon(first ? Icons.checklist_rounded : Icons.event_available_outlined),
-                label: Text(first ? 'Set up the list' : 'Start ${Fmt.month(book.toStart!)}'),
+            ? Spot(
+                'setup',
+                child: FilledButton.icon(
+                  onPressed: first ? () => openGrocerySetup(context) : () => _start(book.toStart!),
+                  icon: Icon(first ? Icons.checklist_rounded : Icons.event_available_outlined),
+                  label: Text(first ? 'Set up the list' : 'Start ${Fmt.month(book.toStart!)}'),
+                ),
               )
             : null,
       );
@@ -181,7 +187,7 @@ class _GroceryViewState extends State<_GroceryView> {
               padding: EdgeInsets.fromLTRB(side, 12, side, 16).clearOfSystemBars(context),
               children: [
                 ...head,
-                MonthNumbers(month: shown, readOnly: !current),
+                Spot('left', child: MonthNumbers(month: shown, readOnly: !current)),
                 list,
               ],
             );
@@ -206,7 +212,7 @@ class _GroceryViewState extends State<_GroceryView> {
                 child: ListView(
                   padding: const EdgeInsets.fromLTRB(16, 14, 16, 20),
                   children: [
-                    MonthNumbers(month: shown, readOnly: !current),
+                    Spot('left', child: MonthNumbers(month: shown, readOnly: !current)),
                     const SizedBox(height: 12),
                     CategoryBars(month: shown),
                   ],
@@ -252,11 +258,11 @@ class _Bar extends StatelessWidget {
     final c = context.cash;
     final side = context.isPhone ? 12.0 : 20.0;
     final colors = groceryColors(context);
-    Widget button(String label, String tip, IconData icon, Color color, VoidCallback onTap) => Expanded(
+    Widget button(String spot, String label, String tip, IconData icon, Color color, VoidCallback onTap) => Expanded(
       child: Tooltip(
         message: tip,
         waitDuration: const Duration(milliseconds: 600),
-        child: DebtButton(label: label, icon: icon, color: color, onTap: onTap),
+        child: Spot(spot, child: DebtButton(label: label, icon: icon, color: color, onTap: onTap)),
       ),
     );
     return Material(
@@ -277,9 +283,9 @@ class _Bar extends StatelessWidget {
                   child: canEdit
                       ? Row(
                           children: [
-                            button('Buy', 'Go shopping and tick things off (Ctrl+O)', buyIcon, colors.buy, onBuy),
+                            button('buy', 'Buy', 'Go shopping and tick things off (Ctrl+O)', buyIcon, colors.buy, onBuy),
                             const SizedBox(width: 10),
-                            button('Add item', "Add to this month's list (Ctrl+N)", addItemIcon, colors.add, onAdd),
+                            button('item', 'Add item', "Add to this month's list (Ctrl+N)", addItemIcon, colors.add, onAdd),
                           ],
                         )
                       : Container(

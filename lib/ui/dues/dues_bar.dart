@@ -4,9 +4,11 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/responsive.dart';
 import '../debt/debt_widgets.dart' show DebtButton;
+import '../guide/spot.dart';
 import 'due_widgets.dart';
 
-typedef DuesAction = ({String label, String tip, IconData icon, Color color, VoidCallback onTap});
+/// [spot] is the button's name in the walkthrough.
+typedef DuesAction = ({String spot, String label, String tip, IconData icon, Color color, VoidCallback onTap});
 
 class DuesBar extends StatelessWidget {
   final bool canEdit;
@@ -43,7 +45,7 @@ class DuesBar extends StatelessWidget {
     child: Tooltip(
       message: a.tip,
       waitDuration: const Duration(milliseconds: 600),
-      child: DebtButton(label: a.label, icon: a.icon, color: a.color, onTap: a.onTap),
+      child: Spot(a.spot, child: DebtButton(label: a.label, icon: a.icon, color: a.color, onTap: a.onTap)),
     ),
   );
 

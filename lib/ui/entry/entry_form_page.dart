@@ -13,6 +13,7 @@ import '../../core/utils/formatters.dart';
 import '../../data/models/models.dart';
 import '../../state/ledger_controller.dart';
 import '../../state/settings_controller.dart';
+import '../guide/spot.dart';
 import '../widgets/common.dart';
 import '../widgets/note_field.dart';
 import 'attachments.dart';
@@ -346,49 +347,56 @@ class _EntryFormPageState extends State<EntryFormPage> {
               ],
             ),
             const SizedBox(height: 20),
-            TextField(
-              controller: _amount,
-              focusNode: _amountFocus,
-              autofocus: !_editing,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              inputFormatters: [
-                FilteringTextInputFormatter.allow(RegExp(r'[0-9.+\-*/×÷−]')),
-              ],
-              style: t.headlineMedium?.copyWith(color: color),
-              onChanged: (_) => setState(() => _error = null),
-              onSubmitted: (_) => _save(exit: _editing),
-              decoration: InputDecoration(
-                labelText: _type.label,
-                labelStyle: TextStyle(color: color, fontWeight: FontWeight.w600),
-                floatingLabelStyle: TextStyle(color: color, fontWeight: FontWeight.w600),
-                prefixText: Fmt.currency.isEmpty ? null : '${Fmt.currency}  ',
-                errorText: _error,
-                helperText: _amount.text.contains(RegExp(r'[+\-*/×÷−]')) && _parsed != null
-                    ? '= ${Fmt.number(_parsed!)}'
-                    : null,
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(AppTheme.radius),
-                  borderSide: BorderSide(color: color, width: 1.5),
-                ),
-                suffixIcon: IconButton(
-                  tooltip: 'Calculator',
-                  icon: const Icon(Icons.calculate_outlined),
-                  onPressed: _calculator,
+            Spot(
+              'amount',
+              child: TextField(
+                controller: _amount,
+                focusNode: _amountFocus,
+                autofocus: !_editing,
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                inputFormatters: [
+                  FilteringTextInputFormatter.allow(RegExp(r'[0-9.+\-*/×÷−]')),
+                ],
+                style: t.headlineMedium?.copyWith(color: color),
+                onChanged: (_) => setState(() => _error = null),
+                // The walkthrough goes on to the notes instead.
+                onSubmitted: (_) => Spot.guiding ? null : _save(exit: _editing),
+                decoration: InputDecoration(
+                  labelText: _type.label,
+                  labelStyle: TextStyle(color: color, fontWeight: FontWeight.w600),
+                  floatingLabelStyle: TextStyle(color: color, fontWeight: FontWeight.w600),
+                  prefixText: Fmt.currency.isEmpty ? null : '${Fmt.currency}  ',
+                  errorText: _error,
+                  helperText: _amount.text.contains(RegExp(r'[+\-*/×÷−]')) && _parsed != null
+                      ? '= ${Fmt.number(_parsed!)}'
+                      : null,
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(AppTheme.radius),
+                    borderSide: BorderSide(color: color, width: 1.5),
+                  ),
+                  suffixIcon: IconButton(
+                    tooltip: 'Calculator',
+                    icon: const Icon(Icons.calculate_outlined),
+                    onPressed: _calculator,
+                  ),
                 ),
               ),
             ),
             const SizedBox(height: 16),
-            NoteField(
-              controller: _note,
-              focusNode: _noteFocus,
-              notes: _suggestions,
-              suffixIcon: Attachments.supported
-                  ? IconButton(
-                      tooltip: 'Attach a photo',
-                      icon: const Icon(Icons.photo_camera_outlined),
-                      onPressed: _attach,
-                    )
-                  : null,
+            Spot(
+              'note',
+              child: NoteField(
+                controller: _note,
+                focusNode: _noteFocus,
+                notes: _suggestions,
+                suffixIcon: Attachments.supported
+                    ? IconButton(
+                        tooltip: 'Attach a photo',
+                        icon: const Icon(Icons.photo_camera_outlined),
+                        onPressed: _attach,
+                      )
+                    : null,
+              ),
             ),
             if (_attachment != null) ...[
               const SizedBox(height: 12),
@@ -505,15 +513,18 @@ class _EntryFormPageState extends State<EntryFormPage> {
                 : Row(
                     children: [
                       Expanded(
-                        child: OutlinedButton(
-                          onPressed: _saving ? null : () => _save(exit: true),
-                          style: OutlinedButton.styleFrom(
-                            backgroundColor: button.withValues(alpha: 0.08),
-                            foregroundColor: button,
-                            side: BorderSide(color: button.withValues(alpha: 0.35)),
-                            padding: const EdgeInsets.symmetric(horizontal: 8),
+                        child: Spot(
+                          'save',
+                          child: OutlinedButton(
+                            onPressed: _saving ? null : () => _save(exit: true),
+                            style: OutlinedButton.styleFrom(
+                              backgroundColor: button.withValues(alpha: 0.08),
+                              foregroundColor: button,
+                              side: BorderSide(color: button.withValues(alpha: 0.35)),
+                              padding: const EdgeInsets.symmetric(horizontal: 8),
+                            ),
+                            child: const Text('Save & exit', maxLines: 1, softWrap: false),
                           ),
-                          child: const Text('Save & exit', maxLines: 1, softWrap: false),
                         ),
                       ),
                       const SizedBox(width: 12),

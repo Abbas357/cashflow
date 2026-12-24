@@ -8,6 +8,7 @@ import '../../data/models/models.dart';
 import '../../services/contact_picker.dart';
 import '../../state/staff_controller.dart';
 import '../debt/debt_widgets.dart' show DebtButton;
+import '../guide/spot.dart';
 import '../people/person_fields.dart';
 import '../widgets/common.dart';
 import 'staff_widgets.dart';
@@ -175,22 +176,25 @@ class _EmployeeFormPageState extends State<EmployeeFormPage> {
         padding: EdgeInsets.fromLTRB(side, 8, side, 16),
         children: [
           section('Employee'),
-          PersonNameField(
-            controller: _name,
-            focusNode: _nameFocus,
-            people: editing == null ? staff.free : const [],
-            autofocus: editing == null,
-            error: _nameError,
-            onChanged: (_) => setState(() {
-              _nameError = null;
-              if (editing == null) _person = null;
-            }),
-            onPicked: (p) => setState(() {
-              _person = p;
-              _phone.text = p.phone;
-              _nameError = null;
-            }),
-            onContacts: _contacts,
+          Spot(
+            'name',
+            child: PersonNameField(
+              controller: _name,
+              focusNode: _nameFocus,
+              people: editing == null ? staff.free : const [],
+              autofocus: editing == null,
+              error: _nameError,
+              onChanged: (_) => setState(() {
+                _nameError = null;
+                if (editing == null) _person = null;
+              }),
+              onPicked: (p) => setState(() {
+                _person = p;
+                _phone.text = p.phone;
+                _nameError = null;
+              }),
+              onContacts: _contacts,
+            ),
           ),
           const SizedBox(height: 14),
           TextField(
@@ -233,26 +237,35 @@ class _EmployeeFormPageState extends State<EmployeeFormPage> {
             ),
           section('Pay'),
           if (editing == null) ...[
-            SegmentedButton<bool>(
-              segments: const [
-                ButtonSegment(value: false, label: Text('Monthly salary'), icon: Icon(Icons.calendar_month_outlined)),
-                ButtonSegment(value: true, label: Text('Daily wage'), icon: Icon(Icons.today_outlined)),
-              ],
-              selected: {_daily},
-              onSelectionChanged: (v) => setState(() {
-                _daily = v.first;
-                _salaryError = null;
-              }),
-            ),
-            const SizedBox(height: 14),
-            feeAmountField(
-              _salary,
-              label: _daily ? 'Pay for one day' : 'Monthly salary',
-              error: _salaryError,
-              helper: _daily
-                  ? 'Paid for the days worked. Add the days worked each month.'
-                  : 'Advances, deductions, bonuses and days absent change what each month pays.',
-              onChanged: (_) => setState(() => _salaryError = null),
+            Spot(
+              'salary',
+              ready: (feeMoney(_salary.text) ?? 0) > 0,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  SegmentedButton<bool>(
+                    segments: const [
+                      ButtonSegment(value: false, label: Text('Monthly salary'), icon: Icon(Icons.calendar_month_outlined)),
+                      ButtonSegment(value: true, label: Text('Daily wage'), icon: Icon(Icons.today_outlined)),
+                    ],
+                    selected: {_daily},
+                    onSelectionChanged: (v) => setState(() {
+                      _daily = v.first;
+                      _salaryError = null;
+                    }),
+                  ),
+                  const SizedBox(height: 14),
+                  feeAmountField(
+                    _salary,
+                    label: _daily ? 'Pay for one day' : 'Monthly salary',
+                    error: _salaryError,
+                    helper: _daily
+                        ? 'Paid for the days worked. Add the days worked each month.'
+                        : 'Advances, deductions, bonuses and days absent change what each month pays.',
+                    onChanged: (_) => setState(() => _salaryError = null),
+                  ),
+                ],
+              ),
             ),
           ] else
             Text(
@@ -309,11 +322,14 @@ class _EmployeeFormPageState extends State<EmployeeFormPage> {
       bottomNavigationBar: SafeArea(
         child: Padding(
           padding: EdgeInsets.fromLTRB(side, 8, side, 12 + MediaQuery.viewInsetsOf(context).bottom),
-          child: DebtButton(
-            label: editing == null ? 'Add employee' : 'Save',
-            icon: editing == null ? addStaffIcon : Icons.check_rounded,
-            color: staffColors(context).advance,
-            onTap: _saving || !staff.canEdit ? null : _save,
+          child: Spot(
+            'save',
+            child: DebtButton(
+              label: editing == null ? 'Add employee' : 'Save',
+              icon: editing == null ? addStaffIcon : Icons.check_rounded,
+              color: staffColors(context).advance,
+              onTap: _saving || !staff.canEdit ? null : _save,
+            ),
           ),
         ),
       ),

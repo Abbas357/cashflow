@@ -8,6 +8,7 @@ import '../../data/models/models.dart';
 import '../../services/contact_picker.dart';
 import '../../state/fee_controller.dart';
 import '../debt/debt_widgets.dart' show DebtButton;
+import '../guide/spot.dart';
 import '../people/person_fields.dart';
 import '../widgets/common.dart';
 import 'fee_dialogs.dart';
@@ -269,30 +270,36 @@ class _MemberFormPageState extends State<MemberFormPage> {
               ),
             if (_groupId == null) ...[
               if (groups.isNotEmpty) const SizedBox(height: 14),
-              TextField(
-                controller: _groupName,
-                autofocus: groups.isEmpty,
-                maxLength: 80,
-                textCapitalization: TextCapitalization.words,
-                textInputAction: TextInputAction.next,
-                onChanged: (_) => setState(() => _groupError = null),
-                decoration: InputDecoration(
-                  labelText: 'Group',
-                  hintText: 'Class 5, Morning batch, Gold plan',
-                  counterText: '',
-                  errorText: _groupError,
-                  prefixIcon: const Icon(groupIcon),
+              Spot(
+                'group',
+                child: TextField(
+                  controller: _groupName,
+                  autofocus: groups.isEmpty,
+                  maxLength: 80,
+                  textCapitalization: TextCapitalization.words,
+                  textInputAction: TextInputAction.next,
+                  onChanged: (_) => setState(() => _groupError = null),
+                  decoration: InputDecoration(
+                    labelText: 'Group',
+                    hintText: 'Class 5, Morning batch, Gold plan',
+                    counterText: '',
+                    errorText: _groupError,
+                    prefixIcon: const Icon(groupIcon),
+                  ),
                 ),
               ),
               const SizedBox(height: 14),
-              feeAmountField(
-                _groupFee,
-                label: 'Monthly fee of the group',
-                onChanged: (_) => setState(() {
-                  _groupError = null;
-                  _feeError = null;
-                  _fillFee();
-                }),
+              Spot(
+                'fee',
+                child: feeAmountField(
+                  _groupFee,
+                  label: 'Monthly fee of the group',
+                  onChanged: (_) => setState(() {
+                    _groupError = null;
+                    _feeError = null;
+                    _fillFee();
+                  }),
+                ),
               ),
               const SizedBox(height: 14),
               DueDayField(value: _dueDay, onChanged: (v) => setState(() => _dueDay = v)),
@@ -327,22 +334,25 @@ class _MemberFormPageState extends State<MemberFormPage> {
                 ),
               ),
           ] else ...[
-            PersonNameField(
-              controller: _name,
-              focusNode: _nameFocus,
-              people: editing == null ? fees.free : const [],
-              autofocus: editing == null && groups.isNotEmpty,
-              error: _nameError,
-              onChanged: (_) => setState(() {
-                _nameError = null;
-                if (editing == null) _person = null;
-              }),
-              onPicked: (p) => setState(() {
-                _person = p;
-                _phone.text = p.phone;
-                _nameError = null;
-              }),
-              onContacts: _contacts,
+            Spot(
+              'name',
+              child: PersonNameField(
+                controller: _name,
+                focusNode: _nameFocus,
+                people: editing == null ? fees.free : const [],
+                autofocus: editing == null && groups.isNotEmpty,
+                error: _nameError,
+                onChanged: (_) => setState(() {
+                  _nameError = null;
+                  if (editing == null) _person = null;
+                }),
+                onPicked: (p) => setState(() {
+                  _person = p;
+                  _phone.text = p.phone;
+                  _nameError = null;
+                }),
+                onContacts: _contacts,
+              ),
             ),
             const SizedBox(height: 14),
             TextField(
@@ -406,15 +416,18 @@ class _MemberFormPageState extends State<MemberFormPage> {
       bottomNavigationBar: SafeArea(
         child: Padding(
           padding: EdgeInsets.fromLTRB(side, 8, side, 12 + MediaQuery.viewInsetsOf(context).bottom),
-          child: DebtButton(
-            label: editing != null
-                ? 'Save'
-                : _list
-                ? (listed.length > 1 ? 'Add ${listed.length} members' : 'Add members')
-                : 'Add member',
-            icon: editing == null ? addMemberIcon : Icons.check_rounded,
-            color: dueColors(context).add,
-            onTap: _saving || !fees.canEdit ? null : _save,
+          child: Spot(
+            'save',
+            child: DebtButton(
+              label: editing != null
+                  ? 'Save'
+                  : _list
+                  ? (listed.length > 1 ? 'Add ${listed.length} members' : 'Add members')
+                  : 'Add member',
+              icon: editing == null ? addMemberIcon : Icons.check_rounded,
+              color: dueColors(context).add,
+              onTap: _saving || !fees.canEdit ? null : _save,
+            ),
           ),
         ),
       ),

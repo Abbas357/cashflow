@@ -10,6 +10,7 @@ import '../../core/utils/responsive.dart';
 import '../../data/models/models.dart';
 import '../../services/scan_feedback.dart';
 import '../../state/shop_controller.dart';
+import '../guide/spot.dart';
 import '../widgets/common.dart';
 import 'charge_dialog.dart';
 import 'customers_view.dart';
@@ -486,16 +487,20 @@ class _ProductGrid extends StatelessWidget {
             ? 'Add products with their price and barcode, or sell without a list: '
                   'use Quick sale and type the amount.'
             : 'Tap a category and type the amount, or add products to sell them by name or barcode.',
+        help: true,
         action: shop.canEdit
             ? Wrap(
                 spacing: 10,
                 runSpacing: 10,
                 alignment: WrapAlignment.center,
                 children: [
-                  FilledButton.icon(
-                    onPressed: () => openProductForm(context),
-                    icon: const Icon(Icons.add_rounded),
-                    label: const Text('Add a product'),
+                  Spot(
+                    'add',
+                    child: FilledButton.icon(
+                      onPressed: () => openProductForm(context),
+                      icon: const Icon(Icons.add_rounded),
+                      label: const Text('Add a product'),
+                    ),
                   ),
                   if (shop.categories.isEmpty)
                     OutlinedButton.icon(
@@ -531,7 +536,7 @@ class _ProductGrid extends StatelessWidget {
       itemBuilder: (context, i) {
         if (quick && i == 0) return _QuickTile(category: category!, onTap: () => onQuick(category));
         final p = products[i - (quick ? 1 : 0)];
-        return _ProductTile(product: p, onTap: () => onTap(p));
+        return Spot('product', of: p.id, child: _ProductTile(product: p, onTap: () => onTap(p)));
       },
     );
   }
@@ -1050,13 +1055,16 @@ class TicketPanel extends StatelessWidget {
             child: Padding(
               padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
               child: shop.canEdit
-                  ? ChargeButton(
-                      total: ticket.total,
-                      enabled: !ticket.isEmpty,
-                      onTap: () {
-                        if (inSheet) Navigator.of(context).pop();
-                        onCharge();
-                      },
+                  ? Spot(
+                      'charge',
+                      child: ChargeButton(
+                        total: ticket.total,
+                        enabled: !ticket.isEmpty,
+                        onTap: () {
+                          if (inSheet) Navigator.of(context).pop();
+                          onCharge();
+                        },
+                      ),
                     )
                   : const ViewOnlyNote(),
             ),
@@ -1300,12 +1308,15 @@ class _TicketBar extends StatelessWidget {
                 SizedBox(
                   width: 150,
                   child: shop.canEdit
-                      ? ChargeButton(
-                          total: ticket.total,
-                          enabled: !ticket.isEmpty,
-                          onTap: onCharge,
-                          height: 52,
-                          showTotal: false,
+                      ? Spot(
+                          'charge',
+                          child: ChargeButton(
+                            total: ticket.total,
+                            enabled: !ticket.isEmpty,
+                            onTap: onCharge,
+                            height: 52,
+                            showTotal: false,
+                          ),
                         )
                       : const ViewOnlyNote(),
                 ),

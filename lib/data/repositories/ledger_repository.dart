@@ -648,6 +648,18 @@ class LedgerRepository {
     return rows.map((r) => r['note'] as String).toList();
   }
 
+  /// Nothing has been written in the account yet; its members, type and settings do not count.
+  Future<bool> isEmpty(String accountId) async {
+    final tables = AppDatabase.syncedTables.where(
+      (t) => !const {'accounts', 'account_members', 'account_types'}.contains(t) && !t.endsWith('_settings'),
+    );
+    final rows = await db.rawQuery(
+      [for (final t in tables) 'SELECT EXISTS (SELECT 1 FROM $t WHERE account_id = ?1) AS n'].join(' UNION '),
+      [accountId],
+    );
+    return rows.every((r) => r['n'] == 0);
+  }
+
   /// A backup made before a table existed has no rows for it, and still restores.
   static const _tables = [
     'accounts',

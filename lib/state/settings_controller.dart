@@ -149,6 +149,18 @@ class SettingsController extends ChangeNotifier {
   Future<void> setGoalMarks(Map<String, int> v) =>
       _prefs.setStringList(_kGoalMarks, [for (final MapEntry(:key, :value) in v.entries) '$key:$value']);
 
+  static const _kGuideSeen = 'guide_seen';
+  static const _kGuideDue = 'guide_due';
+
+  /// The account types whose walkthrough was seen or skipped. Not a preference, so it does not notify listeners.
+  Set<String> get guideSeen => {...?_prefs.getStringList(_kGuideSeen)};
+  Future<void> setGuideSeen(String type) => _prefs.setStringList(_kGuideSeen, [...guideSeen, type]);
+
+  /// The new accounts whose walkthrough has still to be shown. Not a preference, so it does not notify listeners.
+  Set<String> get guideDue => {...?_prefs.getStringList(_kGuideDue)};
+  Future<void> setGuideDue(String accountId, bool due) =>
+      _prefs.setStringList(_kGuideDue, [...guideDue.where((id) => id != accountId), if (due) accountId]);
+
   static const _kUnread = 'unread_changes';
 
   Set<String> get unreadChanges => {...?_prefs.getStringList(_kUnread)};

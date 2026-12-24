@@ -9,6 +9,7 @@ import '../../services/ads/ads.dart';
 import '../../state/invoice_controller.dart';
 import '../../state/ledger_controller.dart';
 import '../dues/dues_bar.dart';
+import '../guide/spot.dart';
 import '../home/widgets/account_actions.dart';
 import '../home/widgets/account_switcher.dart';
 import '../navigation/app_menu.dart';
@@ -23,6 +24,7 @@ import 'invoice_widgets.dart';
 import 'receive_form.dart';
 
 // Its reports come in the same download as the type (lib/ui/parts.dart).
+export 'invoices_guide.dart' show invoicesGuide;
 export 'invoice_reports.dart' show invoiceReport;
 
 class InvoicesHome extends StatelessWidget {
@@ -168,8 +170,12 @@ class _InvoicesViewState extends State<_InvoicesView> {
                         message:
                             'Make an invoice with its lines, discount and tax, and send it as a PDF. See who has paid, '
                             'who is late, and receive part or all of it.',
+                        help: true,
                         action: c.canEdit
-                            ? FilledButton.icon(onPressed: _new, icon: const Icon(newInvoiceIcon), label: const Text('Make an invoice'))
+                            ? Spot(
+                                'add',
+                                child: FilledButton.icon(onPressed: _new, icon: const Icon(newInvoiceIcon), label: const Text('Make an invoice')),
+                              )
                             : null,
                       );
                     }
@@ -213,6 +219,7 @@ class _InvoicesViewState extends State<_InvoicesView> {
               DuesBar(
                 canEdit: c.canEdit,
                 collect: (
+                  spot: 'receive',
                   label: 'Receive payment',
                   tip: 'Record money received (Ctrl+I)',
                   icon: collectIcon,
@@ -220,6 +227,7 @@ class _InvoicesViewState extends State<_InvoicesView> {
                   onTap: _receive,
                 ),
                 add: (
+                  spot: 'add',
                   label: 'New invoice',
                   tip: 'Make an invoice or estimate (Ctrl+N)',
                   icon: newInvoiceIcon,
@@ -324,7 +332,11 @@ class _InvoiceList extends StatelessWidget {
           index: i,
           count: shown.length,
           divider: Divider(height: 1, indent: 68, color: c.hairline),
-          child: _InvoiceTile(invoice: x, selected: x.id == selected, onTap: () => onOpen(x)),
+          child: Spot(
+            'invoice',
+            of: x.id,
+            child: _InvoiceTile(invoice: x, selected: x.id == selected, onTap: () => onOpen(x)),
+          ),
         );
       },
     );

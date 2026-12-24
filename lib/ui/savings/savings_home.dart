@@ -10,6 +10,7 @@ import '../../state/ledger_controller.dart';
 import '../../data/models/models.dart';
 import '../../state/savings_controller.dart';
 import '../debt/debt_widgets.dart' show DebtButton;
+import '../guide/spot.dart';
 import '../home/widgets/account_actions.dart';
 import '../home/widgets/account_switcher.dart';
 import '../navigation/app_menu.dart';
@@ -21,6 +22,7 @@ import 'savings_form.dart';
 import 'savings_widgets.dart';
 
 // Its reports come in the same download as the type (lib/ui/parts.dart).
+export 'savings_guide.dart' show savingsGuide;
 export 'savings_reports.dart' show savingsReport;
 
 class SavingsHome extends StatelessWidget {
@@ -133,11 +135,15 @@ class _SavingsViewState extends State<_SavingsView> {
                         message:
                             'Add a goal with a target amount and, if you like, a date. '
                             'You will see how far you have come and what to put aside each month.',
+                        help: true,
                         action: savings.canEdit
-                            ? FilledButton.icon(
-                                onPressed: () => openGoalForm(context),
-                                icon: const Icon(Icons.flag_outlined),
-                                label: const Text('Add a goal'),
+                            ? Spot(
+                                'add',
+                                child: FilledButton.icon(
+                                  onPressed: () => openGoalForm(context),
+                                  icon: const Icon(Icons.flag_outlined),
+                                  label: const Text('Add a goal'),
+                                ),
                               )
                             : null,
                       );
@@ -206,7 +212,11 @@ class _GoalList extends StatelessWidget {
     final t = Theme.of(context).textTheme;
     final side = context.isPhone ? 12.0 : 20.0;
 
-    Widget card(GoalProgress g) => GoalCard(goal: g, selected: g.goal.id == selected, onTap: () => onOpen(g));
+    Widget card(GoalProgress g) => Spot(
+      'goal',
+      of: g.goal.id,
+      child: GoalCard(goal: g, selected: g.goal.id == selected, onTap: () => onOpen(g)),
+    );
 
     List<Widget> grid(List<Widget> tiles) => [
       for (var i = 0; i < tiles.length; i += columns)
@@ -230,7 +240,7 @@ class _GoalList extends StatelessWidget {
     return ListView(
       padding: EdgeInsets.fromLTRB(side, 14, side, 16).clearOfSystemBars(context),
       children: [
-        ...grid([for (final g in book.open) card(g), if (canEdit) const _NewGoalTile()]),
+        ...grid([for (final g in book.open) card(g), if (canEdit) const Spot('add', child: _NewGoalTile())]),
         if (finished.isNotEmpty) ...[
           Padding(
             padding: const EdgeInsets.fromLTRB(4, 8, 4, 10),
@@ -325,7 +335,10 @@ class _SavingsBar extends StatelessWidget {
                               child: Tooltip(
                                 message: 'Put money towards a goal (Ctrl+I)',
                                 waitDuration: const Duration(milliseconds: 600),
-                                child: DebtButton(label: 'Add', icon: addIcon, color: colors.add, onTap: onAdd),
+                                child: Spot(
+                                  'put',
+                                  child: DebtButton(label: 'Add', icon: addIcon, color: colors.add, onTap: onAdd),
+                                ),
                               ),
                             ),
                             const SizedBox(width: 10),

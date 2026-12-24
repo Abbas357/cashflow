@@ -139,6 +139,10 @@ this, following the types already built (Rent and Tenants is the closest model):
 - **Its three dot menu**: only its own actions, as `MoreRow` rows.
 - **Help**: its topic in `lib/ui/help/how_to_use_page.dart`, marked with its type, naming its
   reports.
+- **Guided start** (Phase 27): `EmptyState(help: true)` on its main screen, its steps in
+  `lib/ui/<code>/<code>_guide.dart`, its line in `typeGuide` (`lib/ui/parts.dart`), and a `Spot`
+  around each thing a step names. Its `guide <code>` pictures then walk through it by themselves,
+  once what to type is in `_typed`.
 - **Privacy** (rule 8) when it stores people.
 - **Pictures**: its scenes and its reports in `test/screenshots_test.dart`.
 - **Last**: `ready: true`, and its row in the account types table of `Prompt.md`.

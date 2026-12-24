@@ -8,6 +8,7 @@ import '../../data/models/models.dart';
 import '../../state/grocery_controller.dart';
 import '../debt/debt_widgets.dart' show DebtButton;
 import '../dues/cash_book_choice.dart';
+import '../guide/spot.dart';
 import '../shop/shop_widgets.dart' show AmountField, moneyStyle, qtyFormatter, readAmount;
 import '../widgets/common.dart';
 import 'grocery_widgets.dart';
@@ -730,6 +731,7 @@ Future<void> openStartMonth(BuildContext context, DateTime month) async {
     builder: (ctx) {
       final t = Theme.of(ctx).textTheme;
       return AlertDialog(
+        scrollable: true,
         title: Text('Start ${Fmt.month(month)}'),
         content: SizedBox(
           width: 400,
@@ -747,16 +749,19 @@ Future<void> openStartMonth(BuildContext context, DateTime month) async {
                 style: t.bodyMedium,
               ),
               const SizedBox(height: 16),
-              AmountField(controller: ctrl, label: 'Budget for the month', autofocus: true),
+              Spot('budget', child: AmountField(controller: ctrl, label: 'Budget for the month', autofocus: true)),
             ],
           ),
         ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
-          FilledButton(
-            style: FilledButton.styleFrom(minimumSize: const Size(88, 44)),
-            onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Start'),
+          Spot(
+            'start',
+            child: FilledButton(
+              style: FilledButton.styleFrom(minimumSize: const Size(88, 44)),
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('Start'),
+            ),
           ),
         ],
       );

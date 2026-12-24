@@ -7,6 +7,7 @@ import '../../../core/utils/responsive.dart';
 import '../../../data/models/models.dart';
 import '../../../state/ledger_controller.dart';
 import '../../entry/entry_details.dart';
+import '../../guide/spot.dart';
 import '../../widgets/common.dart';
 import '../../widgets/entry_tile.dart';
 import '../../widgets/lazy_rows.dart';
@@ -31,6 +32,7 @@ class EntryList extends StatelessWidget {
             : ledger.canEdit
             ? 'Tap Cash In or Cash Out below to record your first entry.'
             : 'Entries added by the account owner will show up here.',
+        help: ledger.allEntries.isEmpty,
       );
     }
 
@@ -56,11 +58,15 @@ class EntryList extends StatelessWidget {
               index: i,
               count: entries.length,
               divider: Divider(height: 1, indent: 70, color: hairline),
-              child: EntryTile(
-                entry: e,
-                showDate: true,
-                balance: ledger.runningBalance(e.id),
-                onTap: () => open(e),
+              child: Spot(
+                'entry',
+                of: e.id,
+                child: EntryTile(
+                  entry: e,
+                  showDate: true,
+                  balance: ledger.runningBalance(e.id),
+                  onTap: () => open(e),
+                ),
               ),
             ),
           );
@@ -97,10 +103,14 @@ class EntryList extends StatelessWidget {
                 _GroupCard(
                   children: [
                     for (final e in list)
-                      EntryTile(
-                        entry: e,
-                        balance: ledger.runningBalance(e.id),
-                        onTap: () => open(e),
+                      Spot(
+                        'entry',
+                        of: e.id,
+                        child: EntryTile(
+                          entry: e,
+                          balance: ledger.runningBalance(e.id),
+                          onTap: () => open(e),
+                        ),
                       ),
                   ],
                 ),

@@ -5,6 +5,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/utils/responsive.dart';
 import '../../../state/ledger_controller.dart';
+import '../../guide/spot.dart';
 
 class CashBar extends StatelessWidget {
   final VoidCallback onCashIn;
@@ -54,22 +55,28 @@ class CashBar extends StatelessWidget {
                         Row(
                           children: [
                             Expanded(
-                              child: _BigButton(
-                                label: 'Cash In',
-                                icon: Icons.add_rounded,
-                                color: c.inButton,
-                                onTap: onCashIn,
-                                shortcut: 'Ctrl+I',
+                              child: Spot(
+                                'in',
+                                child: _BigButton(
+                                  label: 'Cash In',
+                                  icon: Icons.add_rounded,
+                                  color: c.inButton,
+                                  onTap: onCashIn,
+                                  shortcut: 'Ctrl+I',
+                                ),
                               ),
                             ),
                             const SizedBox(width: 12),
                             Expanded(
-                              child: _BigButton(
-                                label: 'Cash Out',
-                                icon: Icons.remove_rounded,
-                                color: c.outButton,
-                                onTap: onCashOut,
-                                shortcut: 'Ctrl+O',
+                              child: Spot(
+                                'out',
+                                child: _BigButton(
+                                  label: 'Cash Out',
+                                  icon: Icons.remove_rounded,
+                                  color: c.outButton,
+                                  onTap: onCashOut,
+                                  shortcut: 'Ctrl+O',
+                                ),
                               ),
                             ),
                           ],

@@ -6,6 +6,7 @@ import '../../core/config/brand.dart';
 import '../../core/routing/app_router.dart';
 import '../../data/models/account_type.dart';
 import '../../state/ledger_controller.dart';
+import '../guide/guide_controller.dart';
 import '../navigation/app_menu.dart';
 import '../widgets/common.dart';
 import 'how_to_use_page.dart';
@@ -48,6 +49,14 @@ const _faq = [
 class HelpPage extends StatelessWidget {
   const HelpPage({super.key});
 
+  Future<void> _showAround(BuildContext context) async {
+    if (await context.read<GuideController>().show()) {
+      if (context.mounted) context.go(Routes.home);
+    } else if (context.mounted) {
+      toast(context, 'Could not open it. Check the connection and try again.');
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
@@ -72,6 +81,19 @@ class HelpPage extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 20),
+          if (context.watch<GuideController?>()?.canShow ?? false) ...[
+            SectionCard(
+              padding: EdgeInsets.zero,
+              child: ListTile(
+                leading: const Icon(Icons.assistant_direction_outlined),
+                title: const Text('Show me around'),
+                subtitle: Text('Leads you through a first entry in ${context.read<LedgerController>().current!.name}'),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: () => _showAround(context),
+              ),
+            ),
+            const SizedBox(height: 20),
+          ],
           if (topics.isNotEmpty) ...[
             Text('Using ${type!.label}', style: t.titleMedium),
             const SizedBox(height: 8),

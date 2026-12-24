@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../core/routing/app_router.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/responsive.dart';
@@ -178,12 +180,16 @@ class EmptyState extends StatelessWidget {
   final String message;
   final Widget? action;
 
+  /// How to use it, under the action: for the main screen of an account with nothing in it.
+  final bool help;
+
   const EmptyState({
     super.key,
     required this.icon,
     required this.title,
     required this.message,
     this.action,
+    this.help = false,
   });
 
   @override
@@ -215,6 +221,14 @@ class EmptyState extends StatelessWidget {
               textAlign: TextAlign.center,
             ),
             if (action != null) ...[const SizedBox(height: 20), action!],
+            if (help) ...[
+              SizedBox(height: action == null ? 14 : 6),
+              TextButton.icon(
+                onPressed: () => context.go(Routes.help),
+                icon: const Icon(Icons.menu_book_outlined, size: 20),
+                label: const Text('How to use it'),
+              ),
+            ],
           ],
         ),
       ),

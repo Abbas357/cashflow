@@ -6,6 +6,7 @@ import '../../core/utils/formatters.dart';
 import '../../core/utils/responsive.dart';
 import '../../data/models/models.dart';
 import '../../state/grocery_controller.dart';
+import '../guide/spot.dart';
 import '../shop/shop_widgets.dart' show AmountField, qtyFormatter, readAmount;
 import '../widgets/common.dart';
 import 'grocery_forms.dart';
@@ -194,11 +195,14 @@ class _GrocerySetupPageState extends State<GrocerySetupPage> {
             children: [
               MaxWidth(
                 maxWidth: 760,
-                child: FilledButton.icon(
-                  style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(50), backgroundColor: groceryColors(context).add),
-                  onPressed: _saving || _items.isEmpty ? null : _save,
-                  icon: const Icon(Icons.check_rounded),
-                  label: Text('Use these ${_items.length} items'),
+                child: Spot(
+                  'use',
+                  child: FilledButton.icon(
+                    style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(50), backgroundColor: groceryColors(context).add),
+                    onPressed: _saving || _items.isEmpty ? null : _save,
+                    icon: const Icon(Icons.check_rounded),
+                    label: Text('Use these ${_items.length} items'),
+                  ),
                 ),
               ),
             ],

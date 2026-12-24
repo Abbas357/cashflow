@@ -7,6 +7,7 @@ import '../../data/models/models.dart';
 import '../../services/contact_picker.dart';
 import '../../state/group_controller.dart';
 import '../debt/debt_widgets.dart' show DebtButton;
+import '../guide/spot.dart';
 import '../people/person_fields.dart';
 import '../widgets/common.dart';
 import 'group_widgets.dart';
@@ -255,40 +256,48 @@ class _GroupPeoplePageState extends State<GroupPeoplePage> {
           ...rows,
           if (c.canEdit) ...[
             const SizedBox(height: 12),
-            PersonNameField(
-              controller: _name,
-              focusNode: _nameFocus,
-              people: const [],
-              autofocus: _setUp,
-              error: _nameError,
-              onPicked: (_) {},
-              onChanged: (_) => _nameError == null ? null : setState(() => _nameError = null),
-              onContacts: _pickContact,
-            ),
-            const SizedBox(height: 10),
-            Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    controller: _phone,
-                    keyboardType: TextInputType.phone,
-                    maxLength: 30,
-                    onSubmitted: (_) => _add(),
-                    decoration: const InputDecoration(
-                      labelText: 'Phone (optional)',
-                      counterText: '',
-                      prefixIcon: Icon(Icons.phone_outlined),
-                    ),
+            Spot(
+              'people',
+              ready: _drafts.isNotEmpty,
+              child: Column(
+                children: [
+                  PersonNameField(
+                    controller: _name,
+                    focusNode: _nameFocus,
+                    people: const [],
+                    autofocus: _setUp,
+                    error: _nameError,
+                    onPicked: (_) {},
+                    onChanged: (_) => _nameError == null ? null : setState(() => _nameError = null),
+                    onContacts: _pickContact,
                   ),
-                ),
-                const SizedBox(width: 10),
-                FilledButton.tonalIcon(
-                  style: FilledButton.styleFrom(minimumSize: const Size(0, 52)),
-                  onPressed: _add,
-                  icon: const Icon(Icons.person_add_alt_1_rounded),
-                  label: const Text('Add'),
-                ),
-              ],
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: TextField(
+                          controller: _phone,
+                          keyboardType: TextInputType.phone,
+                          maxLength: 30,
+                          onSubmitted: (_) => _add(),
+                          decoration: const InputDecoration(
+                            labelText: 'Phone (optional)',
+                            counterText: '',
+                            prefixIcon: Icon(Icons.phone_outlined),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      FilledButton.tonalIcon(
+                        style: FilledButton.styleFrom(minimumSize: const Size(0, 52)),
+                        onPressed: _add,
+                        icon: const Icon(Icons.person_add_alt_1_rounded),
+                        label: const Text('Add'),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             ),
           ],
           if (_listError != null) ...[
@@ -307,11 +316,14 @@ class _GroupPeoplePageState extends State<GroupPeoplePage> {
       bottomNavigationBar: SafeArea(
         child: Padding(
           padding: EdgeInsets.fromLTRB(side, 8, side, 12 + MediaQuery.viewInsetsOf(context).bottom),
-          child: DebtButton(
-            label: _setUp ? 'Start the group' : 'Done',
-            icon: _setUp ? Icons.groups_rounded : Icons.check_rounded,
-            color: Theme.of(context).brightness == Brightness.dark ? const Color(0xFF0E8A50) : AppTheme.brandColor,
-            onTap: _saving ? null : (_setUp ? _start : () => Navigator.pop(context)),
+          child: Spot(
+            'save',
+            child: DebtButton(
+              label: _setUp ? 'Start the group' : 'Done',
+              icon: _setUp ? Icons.groups_rounded : Icons.check_rounded,
+              color: Theme.of(context).brightness == Brightness.dark ? const Color(0xFF0E8A50) : AppTheme.brandColor,
+              onTap: _saving ? null : (_setUp ? _start : () => Navigator.pop(context)),
+            ),
           ),
         ),
       ),

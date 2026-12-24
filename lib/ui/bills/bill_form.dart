@@ -10,6 +10,7 @@ import '../../data/models/models.dart';
 import '../../state/bills_controller.dart';
 import '../debt/debt_widgets.dart' show DebtButton;
 import '../entry/calculator_sheet.dart';
+import '../guide/spot.dart';
 import '../widgets/common.dart';
 import 'bills_widgets.dart';
 
@@ -310,56 +311,68 @@ class _BillFormPageState extends State<BillFormPage> {
             ),
             const SizedBox(height: 18),
           ],
-          TextField(
-            controller: _name,
-            autofocus: !_editing,
-            textCapitalization: TextCapitalization.sentences,
-            maxLength: 60,
-            decoration: InputDecoration(
-              labelText: 'Bill name',
-              hintText: 'Electricity, Internet, Netflix',
-              errorText: _nameError,
-              counterText: '',
+          Spot(
+            'name',
+            child: TextField(
+              controller: _name,
+              autofocus: !_editing,
+              textCapitalization: TextCapitalization.sentences,
+              maxLength: 60,
+              decoration: InputDecoration(
+                labelText: 'Bill name',
+                hintText: 'Electricity, Internet, Netflix',
+                errorText: _nameError,
+                counterText: '',
+              ),
+              onChanged: (_) => setState(() => _nameError = null),
             ),
-            onChanged: (_) => setState(() => _nameError = null),
           ),
           label('Amount'),
-          SegmentedButton<bool>(
-            showSelectedIcon: false,
-            segments: const [
-              ButtonSegment(value: false, label: Text('Fixed'), icon: Icon(Icons.lock_outline_rounded, size: 18)),
-              ButtonSegment(value: true, label: Text('Varies'), icon: Icon(Icons.show_chart_rounded, size: 18)),
-            ],
-            selected: {_varies},
-            onSelectionChanged: (s) => setState(() {
-              _varies = s.first;
-              _amountError = null;
-            }),
-          ),
-          const SizedBox(height: 12),
-          TextField(
-            controller: _amount,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.+\-*/×÷−]'))],
-            style: moneyStyle(t.headlineSmall),
-            onChanged: (_) => setState(() => _amountError = null),
-            decoration: InputDecoration(
-              labelText: _varies ? 'About how much (optional)' : 'Amount each time',
-              prefixText: Fmt.currency.isEmpty ? null : '${Fmt.currency}  ',
-              errorText: _amountError,
-              helperText:
-                  sum ??
-                  (_varies
-                      ? 'Each payment asks for what it came to. The totals use the average of the last three.'
-                      : _editing
-                      ? 'A new amount counts from the next payment. Past payments keep theirs.'
-                      : null),
-              helperMaxLines: 2,
-              suffixIcon: IconButton(
-                tooltip: 'Calculator',
-                icon: const Icon(Icons.calculate_outlined),
-                onPressed: _calculator,
-              ),
+          Spot(
+            'amount',
+            ready: _varies || (amount ?? 0) > 0,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                SegmentedButton<bool>(
+                  showSelectedIcon: false,
+                  segments: const [
+                    ButtonSegment(value: false, label: Text('Fixed'), icon: Icon(Icons.lock_outline_rounded, size: 18)),
+                    ButtonSegment(value: true, label: Text('Varies'), icon: Icon(Icons.show_chart_rounded, size: 18)),
+                  ],
+                  selected: {_varies},
+                  onSelectionChanged: (s) => setState(() {
+                    _varies = s.first;
+                    _amountError = null;
+                  }),
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: _amount,
+                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.+\-*/×÷−]'))],
+                  style: moneyStyle(t.headlineSmall),
+                  onChanged: (_) => setState(() => _amountError = null),
+                  decoration: InputDecoration(
+                    labelText: _varies ? 'About how much (optional)' : 'Amount each time',
+                    prefixText: Fmt.currency.isEmpty ? null : '${Fmt.currency}  ',
+                    errorText: _amountError,
+                    helperText:
+                        sum ??
+                        (_varies
+                            ? 'Each payment asks for what it came to. The totals use the average of the last three.'
+                            : _editing
+                            ? 'A new amount counts from the next payment. Past payments keep theirs.'
+                            : null),
+                    helperMaxLines: 2,
+                    suffixIcon: IconButton(
+                      tooltip: 'Calculator',
+                      icon: const Icon(Icons.calculate_outlined),
+                      onPressed: _calculator,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
           label('Repeats'),
@@ -389,12 +402,15 @@ class _BillFormPageState extends State<BillFormPage> {
             ),
           ],
           label(_editing ? 'Next due' : (_repeat == _Repeat.once ? 'Due on' : 'First due')),
-          InkWell(
-            onTap: _pickDate,
-            borderRadius: BorderRadius.circular(AppTheme.radius),
-            child: InputDecorator(
-              decoration: const InputDecoration(prefixIcon: Icon(Icons.event_rounded)),
-              child: Text(Fmt.day(_date)),
+          Spot(
+            'due',
+            child: InkWell(
+              onTap: _pickDate,
+              borderRadius: BorderRadius.circular(AppTheme.radius),
+              child: InputDecorator(
+                decoration: const InputDecoration(prefixIcon: Icon(Icons.event_rounded)),
+                child: Text(Fmt.day(_date)),
+              ),
             ),
           ),
           if (lastDayOffer)
@@ -461,11 +477,14 @@ class _BillFormPageState extends State<BillFormPage> {
       bottomNavigationBar: SafeArea(
         child: Padding(
           padding: EdgeInsets.fromLTRB(side, 8, side, 12 + MediaQuery.viewInsetsOf(context).bottom),
-          child: DebtButton(
-            label: _editing ? 'Save changes' : 'Add bill',
-            icon: _editing ? Icons.check_rounded : addBillIcon,
-            color: billColors(context).add,
-            onTap: _saving || !bills.canEdit ? null : _save,
+          child: Spot(
+            'save',
+            child: DebtButton(
+              label: _editing ? 'Save changes' : 'Add bill',
+              icon: _editing ? Icons.check_rounded : addBillIcon,
+              color: billColors(context).add,
+              onTap: _saving || !bills.canEdit ? null : _save,
+            ),
           ),
         ),
       ),

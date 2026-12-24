@@ -9,6 +9,7 @@ import '../../services/ads/ads.dart';
 import '../../state/ledger_controller.dart';
 import '../../state/project_controller.dart';
 import '../dues/dues_bar.dart';
+import '../guide/spot.dart';
 import '../home/widgets/account_actions.dart';
 import '../home/widgets/account_switcher.dart';
 import '../navigation/app_menu.dart';
@@ -23,6 +24,7 @@ import 'project_sheets.dart';
 import 'project_widgets.dart';
 
 // Its reports come in the same download as the type (lib/ui/parts.dart).
+export 'project_guide.dart' show projectGuide;
 export 'project_reports.dart' show projectReport;
 
 class ProjectHome extends StatelessWidget {
@@ -161,11 +163,15 @@ class _ProjectViewState extends State<_ProjectView> {
             ? 'Set the client and the price agreed, and a budget if you have one. Then add each cost and each payment '
                   'from the client, and see what is still to come and whether the job is making money.'
             : 'The owner has not set up this project yet.',
+        help: true,
         action: p.canEdit
-            ? FilledButton.icon(
-                onPressed: () => openProjectForm(context),
-                icon: const Icon(Icons.play_arrow_rounded),
-                label: const Text('Set up the project'),
+            ? Spot(
+                'setup',
+                child: FilledButton.icon(
+                  onPressed: () => openProjectForm(context),
+                  icon: const Icon(Icons.play_arrow_rounded),
+                  label: const Text('Set up the project'),
+                ),
               )
             : null,
       );
@@ -175,7 +181,7 @@ class _ProjectViewState extends State<_ProjectView> {
           final wide = box.maxWidth >= _beside;
           final side = context.isPhone ? 12.0 : 16.0;
           final numbers = [
-            _JobCard(book: book),
+            Spot('job', child: _JobCard(book: book)),
             const SizedBox(height: 12),
             _ProfitCard(book: book),
             const SizedBox(height: 12),
@@ -234,13 +240,21 @@ class _ProjectViewState extends State<_ProjectView> {
     final bar = DuesBar(
       canEdit: p.canEdit,
       collect: (
+        spot: 'receive',
         label: 'Receive payment',
         tip: 'Money from the client (Ctrl+I)',
         icon: receiveIcon,
         color: colors.receive,
         onTap: _receive,
       ),
-      add: (label: 'Add cost', tip: 'Money spent on the job (Ctrl+O)', icon: costIcon, color: colors.cost, onTap: _cost),
+      add: (
+        spot: 'cost',
+        label: 'Add cost',
+        tip: 'Money spent on the job (Ctrl+O)',
+        icon: costIcon,
+        color: colors.cost,
+        onTap: _cost,
+      ),
       expected: book.agreed,
       collected: book.received,
       outstanding: book.toCome < 0 ? 0 : book.toCome,

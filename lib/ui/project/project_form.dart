@@ -9,6 +9,7 @@ import '../../data/models/models.dart';
 import '../../services/contact_picker.dart';
 import '../../state/project_controller.dart';
 import '../debt/debt_widgets.dart' show DebtButton;
+import '../guide/spot.dart';
 import '../people/person_fields.dart';
 import '../shop/shop_widgets.dart' show amountFormatter, moneyStyle;
 import '../widgets/common.dart';
@@ -233,17 +234,20 @@ class _ProjectFormPageState extends State<ProjectFormPage> {
         padding: EdgeInsets.fromLTRB(side, 0, side, 16),
         children: [
           section('Client'),
-          PersonNameField(
-            controller: _name,
-            focusNode: _nameFocus,
-            people: c.people,
-            autofocus: !_editing,
-            onChanged: (_) => setState(() => _person = null),
-            onPicked: (p) => setState(() {
-              _person = p;
-              _phone.text = p.phone;
-            }),
-            onContacts: _contacts,
+          Spot(
+            'client',
+            child: PersonNameField(
+              controller: _name,
+              focusNode: _nameFocus,
+              people: c.people,
+              autofocus: !_editing,
+              onChanged: (_) => setState(() => _person = null),
+              onPicked: (p) => setState(() {
+                _person = p;
+                _phone.text = p.phone;
+              }),
+              onContacts: _contacts,
+            ),
           ),
           const SizedBox(height: 14),
           TextField(
@@ -260,21 +264,24 @@ class _ProjectFormPageState extends State<ProjectFormPage> {
             ),
           ),
           section('Price and days'),
-          TextField(
-            controller: _price,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            inputFormatters: [amountFormatter],
-            textInputAction: TextInputAction.next,
-            style: moneyStyle(t.titleMedium),
-            onChanged: (_) => setState(() => _priceError = null),
-            decoration: InputDecoration(
-              labelText: changes == 0 ? 'Price agreed with the client' : 'Price first agreed',
-              prefixText: Fmt.currency.isEmpty ? null : '${Fmt.currency}  ',
-              errorText: _priceError,
-              helperText: changes == 0
-                  ? 'Extra work agreed later is added with Change the price, so each change is kept.'
-                  : 'With the $changes ${changes == 1 ? 'change' : 'changes'} since, the price is ${Fmt.money(agreed)}.',
-              helperMaxLines: 2,
+          Spot(
+            'price',
+            child: TextField(
+              controller: _price,
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              inputFormatters: [amountFormatter],
+              textInputAction: TextInputAction.next,
+              style: moneyStyle(t.titleMedium),
+              onChanged: (_) => setState(() => _priceError = null),
+              decoration: InputDecoration(
+                labelText: changes == 0 ? 'Price agreed with the client' : 'Price first agreed',
+                prefixText: Fmt.currency.isEmpty ? null : '${Fmt.currency}  ',
+                errorText: _priceError,
+                helperText: changes == 0
+                    ? 'Extra work agreed later is added with Change the price, so each change is kept.'
+                    : 'With the $changes ${changes == 1 ? 'change' : 'changes'} since, the price is ${Fmt.money(agreed)}.',
+                helperMaxLines: 2,
+              ),
             ),
           ),
           const SizedBox(height: 14),
@@ -369,11 +376,14 @@ class _ProjectFormPageState extends State<ProjectFormPage> {
       bottomNavigationBar: SafeArea(
         child: Padding(
           padding: EdgeInsets.fromLTRB(side, 8, side, 12 + MediaQuery.viewInsetsOf(context).bottom),
-          child: DebtButton(
-            label: _editing ? 'Save' : 'Start the project',
-            icon: _editing ? Icons.check_rounded : priceIcon,
-            color: Theme.of(context).colorScheme.primary,
-            onTap: _saving || !c.canEdit ? null : _save,
+          child: Spot(
+            'save',
+            child: DebtButton(
+              label: _editing ? 'Save' : 'Start the project',
+              icon: _editing ? Icons.check_rounded : priceIcon,
+              color: Theme.of(context).colorScheme.primary,
+              onTap: _saving || !c.canEdit ? null : _save,
+            ),
           ),
         ),
       ),

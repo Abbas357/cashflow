@@ -9,6 +9,7 @@ import '../../state/group_controller.dart';
 import '../../state/ledger_controller.dart';
 import '../accounts/sharing_page.dart';
 import '../debt/debt_widgets.dart' show DebtButton;
+import '../guide/spot.dart';
 import '../home/widgets/account_actions.dart';
 import '../home/widgets/account_switcher.dart';
 import '../navigation/app_menu.dart';
@@ -23,6 +24,7 @@ import 'people_form.dart';
 import 'settle_form.dart';
 
 // Its reports come in the same download as the type (lib/ui/parts.dart).
+export 'group_guide.dart' show groupGuide;
 export 'group_reports.dart' show groupReport;
 
 class GroupHome extends StatelessWidget {
@@ -159,11 +161,15 @@ class _GroupView extends StatelessWidget {
                             ? 'Add the people on the trip, in the flat or at the dinner, then each expense and who paid it. '
                                   'Everyone sees who owes whom, in as few payments as possible.'
                             : 'The group is not set up yet. It shows here once the owner adds the people.',
+                        help: true,
                         action: c.canEdit
-                            ? FilledButton.icon(
-                                onPressed: () => openGroupPeople(context),
-                                icon: const Icon(Icons.group_add_rounded),
-                                label: const Text('Set up the group'),
+                            ? Spot(
+                                'setup',
+                                child: FilledButton.icon(
+                                  onPressed: () => openGroupPeople(context),
+                                  icon: const Icon(Icons.group_add_rounded),
+                                  label: const Text('Set up the group'),
+                                ),
                               )
                             : null,
                       )
@@ -178,7 +184,7 @@ class _GroupView extends StatelessWidget {
                                 if (askMe) ...[const WhoAreYouCard(), const SizedBox(height: 8)],
                                 const YourSideCard(),
                                 const GroupSection('Who owes whom'),
-                                const SettleCard(),
+                                const Spot('owes', child: SettleCard()),
                                 const GroupSection('Balances'),
                                 const BalanceList(),
                                 const GroupSection('Expenses and payments'),
@@ -211,7 +217,7 @@ class _GroupView extends StatelessWidget {
                                     if (askMe) ...[const WhoAreYouCard(), const SizedBox(height: 8)],
                                     const YourSideCard(),
                                     const GroupSection('Who owes whom'),
-                                    const SettleCard(),
+                                    const Spot('owes', child: SettleCard()),
                                     const GroupSection('Balances'),
                                     const BalanceList(),
                                   ],
@@ -304,11 +310,14 @@ class _GroupBar extends StatelessWidget {
                               child: Tooltip(
                                 message: 'What it was, who paid and who it is for (Ctrl+O)',
                                 waitDuration: const Duration(milliseconds: 600),
-                                child: DebtButton(
-                                  label: 'Add expense',
-                                  icon: addExpenseIcon,
-                                  color: colors.spend,
-                                  onTap: onAdd,
+                                child: Spot(
+                                  'expense',
+                                  child: DebtButton(
+                                    label: 'Add expense',
+                                    icon: addExpenseIcon,
+                                    color: colors.spend,
+                                    onTap: onAdd,
+                                  ),
                                 ),
                               ),
                             ),

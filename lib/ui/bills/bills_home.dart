@@ -11,6 +11,7 @@ import '../../state/bills_controller.dart';
 import '../../state/ledger_controller.dart';
 import '../../state/settings_controller.dart';
 import '../debt/debt_widgets.dart' show DebtButton;
+import '../guide/spot.dart';
 import '../home/widgets/account_actions.dart';
 import '../home/widgets/account_switcher.dart';
 import '../navigation/app_menu.dart';
@@ -24,6 +25,7 @@ import 'month_view.dart';
 import 'pay_form.dart';
 
 // Its reports come in the same download as the type (lib/ui/parts.dart).
+export 'bills_guide.dart' show billsGuide;
 export 'bills_reports.dart' show billsReport;
 
 class BillsHome extends StatelessWidget {
@@ -156,11 +158,15 @@ class _BillsViewState extends State<_BillsView> {
                         message:
                             'Add your bills and subscriptions with the day each is due. You are reminded before '
                             'each one, see what they all cost, and can keep every payment in your cash book too.',
+                        help: true,
                         action: bills.canEdit
-                            ? FilledButton.icon(
-                                onPressed: _add,
-                                icon: const Icon(addBillIcon),
-                                label: const Text('Add a bill'),
+                            ? Spot(
+                                'add',
+                                child: FilledButton.icon(
+                                  onPressed: _add,
+                                  icon: const Icon(addBillIcon),
+                                  label: const Text('Add a bill'),
+                                ),
                               )
                             : null,
                       );
@@ -290,7 +296,11 @@ class _BillList extends StatelessWidget {
               children: [
                 for (final (i, b) in list.indexed) ...[
                   if (i > 0) Divider(height: 1, indent: 66, color: c.hairline),
-                  _BillTile(bill: b, selected: b.bill.id == selected, onTap: () => onOpen(b)),
+                  Spot(
+                    'bill',
+                    of: b.bill.id,
+                    child: _BillTile(bill: b, selected: b.bill.id == selected, onTap: () => onOpen(b)),
+                  ),
                 ],
               ],
             ),
@@ -598,11 +608,14 @@ class _BillsBar extends StatelessWidget {
                               child: Tooltip(
                                 message: 'Add a bill or subscription (Ctrl+I)',
                                 waitDuration: const Duration(milliseconds: 600),
-                                child: DebtButton(
-                                  label: 'Add bill',
-                                  icon: addBillIcon,
-                                  color: colors.add,
-                                  onTap: onAdd,
+                                child: Spot(
+                                  'add',
+                                  child: DebtButton(
+                                    label: 'Add bill',
+                                    icon: addBillIcon,
+                                    color: colors.add,
+                                    onTap: onAdd,
+                                  ),
                                 ),
                               ),
                             ),
@@ -611,11 +624,14 @@ class _BillsBar extends StatelessWidget {
                               child: Tooltip(
                                 message: 'Record a bill as paid (Ctrl+O)',
                                 waitDuration: const Duration(milliseconds: 600),
-                                child: DebtButton(
-                                  label: 'Mark paid',
-                                  icon: markPaidIcon,
-                                  color: colors.pay,
-                                  onTap: onPay,
+                                child: Spot(
+                                  'pay',
+                                  child: DebtButton(
+                                    label: 'Mark paid',
+                                    icon: markPaidIcon,
+                                    color: colors.pay,
+                                    onTap: onPay,
+                                  ),
                                 ),
                               ),
                             ),

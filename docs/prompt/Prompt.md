@@ -1,10 +1,11 @@
 # Cash Flow: Master Build Prompt
 
-Status: phases 1 to 22 are Done. Phases 14 to 18 and decisions 9 to 14 (`decisions.md`) were
+Status: phases 1 to 22 and 27 are Done. Phases 14 to 18 and decisions 9 to 14 (`decisions.md`) were
 approved by the user on 2026-12-20. Phases 19 to 22, four more account types, and decisions 15
 to 19 were approved by the user on 2026-12-20. Phases 23 to 26, four more account types, are
-written and wait for the user's yes to the decisions still open (20, 23, 25, 26, 27 and 29), and
-so does phase 27, a guided start for every type (decision 30); none is started before that. A phase is built when the start line below is pasted.
+written and wait for the user's yes to the decisions still open (20, 23, 25, 26, 27 and 29); none
+is started before that. Phase 27, a guided start for every type, was approved (decision 30) and
+built before them on 2026-12-24. A phase is built when the start line below is pasted.
 
 The one main file. You use it to start a phase; the agent uses it to find the current phase and
 to record progress. It never holds a phase's content: each phase is its own file, and the agent
@@ -86,7 +87,7 @@ the last finished part) or Done (with the date).
 | 24 Tailor | `phase-24-tailor.md` | Not started: waiting for approval | Decisions 20, 27 |
 | 25 Financial To-do | `phase-25-financial-to-do.md` | Not started: waiting for approval | Decision 20 |
 | 26 Instalment Plans | `phase-26-instalment-plans.md` | Not started: waiting for approval | Decisions 20, 29 |
-| 27 Guided start | `phase-27-guided-start.md` | Not started: waiting for approval | Decision 30. The ? button, the short name and the search focus were done on 2026-12-24 |
+| 27 Guided start | `phase-27-guided-start.md` | Done (2026-12-24) | Tried in a release web build in headless Chromium, not on a phone (the real keyboard, Back, TalkBack, the ad banner); the first sync of a real account is not tried |
 
 Stages: quick wins (1 and 2), the base for types (3), the two types first asked for (4 and 5),
 personal types (6 to 9), business types (10 to 13), then the second round asked for on
@@ -104,8 +105,8 @@ otherwise have to rewrite, 16 relies on the split download of 15, and 17 and 18 
 
 Phases 19 to 22 can be built in any order: each needs only what is Done today. So can phases 23
 to 26; what 23, 24 and 26 share (the identity card field, and sending a paper as a picture) is
-built by whichever comes first. Phase 27 can be built before or after them: it covers the types
-that are Done by then, and a type built later brings its own steps.
+built by whichever comes first. Phase 27 covers the types that were Done before it; a type built
+later brings its own steps.
 
 ## The account types
 

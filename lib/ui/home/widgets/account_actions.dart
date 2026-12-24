@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../../core/routing/app_router.dart';
 import '../../../services/cloud_sync.dart';
 import '../../../state/settings_controller.dart';
+import '../../guide/spot.dart';
 import '../../sharing/notifications_page.dart';
 
 /// The right of every account's top bar: the bell, Help and light or dark, then the screen's own buttons.
@@ -24,10 +25,13 @@ class AccountActions extends StatelessWidget {
       padding: const EdgeInsetsDirectional.only(end: 4),
       child: CompactActions([
         if (signedIn) const NotificationBell(),
-        IconButton(
-          tooltip: 'Help',
-          icon: const Icon(Icons.help_outline_rounded),
-          onPressed: () => context.go(Routes.help),
+        Spot(
+          'help',
+          child: IconButton(
+            tooltip: 'Help',
+            icon: const Icon(Icons.help_outline_rounded),
+            onPressed: () => context.go(Routes.help),
+          ),
         ),
         IconButton(
           tooltip: dark ? 'Light mode' : 'Dark mode',

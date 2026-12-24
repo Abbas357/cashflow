@@ -107,20 +107,28 @@ box that takes the focus.
 
 ### Acceptance criteria
 
-- [ ] In a new account of every type, the walkthrough leads to a first saved entry and ends on
+- [x] In a new account of every type, the walkthrough leads to a first saved entry and ends on
       the main screen with it in sight.
-- [ ] Skip ends it from any step, in the form too, and it does not start by itself again for that
+- [x] Skip ends it from any step, in the form too, and it does not start by itself again for that
       type. Show me around in Help starts it again.
-- [ ] A tap on the dark part does nothing.
-- [ ] Nothing is in the account but what the person typed and saved.
-- [ ] An account made before this phase, one that came by sync, and one that can only be viewed
+- [x] A tap on the dark part does nothing.
+- [x] Nothing is in the account but what the person typed and saved.
+- [x] An account made before this phase, one that came by sync, and one that can only be viewed
       do not start it.
-- [ ] The empty screen of every type has How to use it, and it opens that type's topics.
-- [ ] Every step of every type was looked at as a picture, at 360 px and desktop width, light and
+- [x] The empty screen of every type has How to use it, and it opens that type's topics.
+- [x] Every step of every type was looked at as a picture, at 360 px and desktop width, light and
       dark, with the keyboard up in the forms.
-- [ ] A step whose button is missing is passed over.
-- [ ] `main.dart.js` has grown only by the overlay and its loader, and the hand-over says by how
+- [x] A step whose button is missing is passed over.
+- [x] `main.dart.js` has grown only by the overlay and its loader, and the hand-over says by how
       much.
-- [ ] Tests cover when it starts and when not (a new account, an old one, one from a sync, a
+- [x] Tests cover when it starts and when not (a new account, an old one, one from a sync, a
       viewer, after Skip, after a refresh). The steps are checked as pictures.
-- [ ] Existing accounts and the Expense Tracker are unchanged (rule 1).
+- [x] Existing accounts and the Expense Tracker are unchanged (rule 1).
+
+What differs from the text above, and why (2026-12-24):
+
+- While a field is being filled in, a screen reader can still reach the rest of the form: it can
+  only be kept from everything behind the box, the field included. On every other step it reaches
+  only the box and the bright place.
+- Committee's steps leave out the page where the order of the rounds is set: with the order it
+  starts with (draw each round) that page does not come.

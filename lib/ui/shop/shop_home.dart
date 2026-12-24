@@ -15,6 +15,7 @@ import 'sell_view.dart';
 import 'shop_widgets.dart';
 
 // Its reports come in the same download as the type (lib/ui/parts.dart).
+export 'shop_guide.dart' show shopGuide;
 export 'shop_reports.dart' show shopReport;
 
 /// Goes to the shop on [tab], from a page outside it such as a report.

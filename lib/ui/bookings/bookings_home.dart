@@ -9,6 +9,7 @@ import '../../services/ads/ads.dart';
 import '../../state/booking_controller.dart';
 import '../../state/ledger_controller.dart';
 import '../dues/dues_bar.dart';
+import '../guide/spot.dart';
 import '../home/widgets/account_actions.dart';
 import '../home/widgets/account_switcher.dart';
 import '../navigation/app_menu.dart';
@@ -22,6 +23,7 @@ import 'items_page.dart';
 import 'receive_form.dart';
 
 // Its reports come in the same download as the type (lib/ui/parts.dart).
+export 'bookings_guide.dart' show bookingsGuide;
 export 'booking_reports.dart' show bookingReport;
 
 class BookingsHome extends StatelessWidget {
@@ -129,7 +131,10 @@ class _BookingsViewState extends State<_BookingsView> {
         AccountActions(
           children: [
             if (!_wide && book.items.isNotEmpty)
-              IconButton(tooltip: 'Calendar', icon: const Icon(Icons.calendar_month_outlined), onPressed: _calendar),
+              Spot(
+                'calendar',
+                child: IconButton(tooltip: 'Calendar', icon: const Icon(Icons.calendar_month_outlined), onPressed: _calendar),
+              ),
             PopupMenuButton<String>(
               tooltip: 'More',
               onSelected: _menu,
@@ -173,11 +178,15 @@ class _BookingsViewState extends State<_BookingsView> {
                         message:
                             'Add what you hire out, a hall, chairs, tents or a car, with its rate by the day, the hour or the booking. '
                             'Then book it, take an advance and a deposit, and see what is out and what is owed.',
+                        help: true,
                         action: c.canEdit
-                            ? FilledButton.icon(
-                                onPressed: () => openBookingItemForm(context),
-                                icon: const Icon(Icons.add_rounded),
-                                label: const Text('Add what you hire out'),
+                            ? Spot(
+                                'add',
+                                child: FilledButton.icon(
+                                  onPressed: () => openBookingItemForm(context),
+                                  icon: const Icon(Icons.add_rounded),
+                                  label: const Text('Add what you hire out'),
+                                ),
                               )
                             : null,
                       );
@@ -199,17 +208,20 @@ class _BookingsViewState extends State<_BookingsView> {
                                 margin: EdgeInsets.zero,
                                 child: Padding(
                                   padding: const EdgeInsets.fromLTRB(8, 6, 8, 10),
-                                  child: BookingCalendar(
-                                    month: _month,
-                                    selected: _day,
-                                    today: book.today,
-                                    marks: book.marks(_month),
-                                    clashes: clashDays(book, _month),
-                                    onDay: (d) => setState(() {
-                                      _day = d;
-                                      _selected = null;
-                                    }),
-                                    onMonth: (m) => setState(() => _month = m),
+                                  child: Spot(
+                                    'calendar',
+                                    child: BookingCalendar(
+                                      month: _month,
+                                      selected: _day,
+                                      today: book.today,
+                                      marks: book.marks(_month),
+                                      clashes: clashDays(book, _month),
+                                      onDay: (d) => setState(() {
+                                        _day = d;
+                                        _selected = null;
+                                      }),
+                                      onMonth: (m) => setState(() => _month = m),
+                                    ),
                                   ),
                                 ),
                               ),
@@ -277,6 +289,7 @@ class _BookingsViewState extends State<_BookingsView> {
               DuesBar(
                 canEdit: c.canEdit,
                 collect: (
+                  spot: 'receive',
                   label: 'Receive payment',
                   tip: 'Record money received (Ctrl+I)',
                   icon: collectIcon,
@@ -284,6 +297,7 @@ class _BookingsViewState extends State<_BookingsView> {
                   onTap: _receive,
                 ),
                 add: (
+                  spot: 'book',
                   label: 'New booking',
                   tip: 'Book something out (Ctrl+N)',
                   icon: newBookingIcon,

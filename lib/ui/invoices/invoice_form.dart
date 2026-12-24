@@ -9,6 +9,7 @@ import '../../core/utils/responsive.dart';
 import '../../data/models/models.dart';
 import '../../services/contact_picker.dart';
 import '../../state/invoice_controller.dart';
+import '../guide/spot.dart';
 import '../people/person_fields.dart';
 import '../widgets/common.dart';
 import 'invoice_widgets.dart';
@@ -358,21 +359,24 @@ class _InvoiceFormPageState extends State<InvoiceFormPage> {
         padding: EdgeInsets.fromLTRB(side, 4, side, 24),
         children: [
           section('Customer'),
-          PersonNameField(
-            controller: _name,
-            focusNode: _nameFocus,
-            people: ic.book.people,
-            autofocus: editing == null && _person == null,
-            error: _nameError,
-            onPicked: (p) => setState(() {
-              _person = p;
-              _nameError = null;
-            }),
-            onChanged: (_) => setState(() {
-              if (_person != null && _person!.name != _name.text.trim()) _person = null;
-              _nameError = null;
-            }),
-            onContacts: _contacts,
+          Spot(
+            'customer',
+            child: PersonNameField(
+              controller: _name,
+              focusNode: _nameFocus,
+              people: ic.book.people,
+              autofocus: editing == null && _person == null,
+              error: _nameError,
+              onPicked: (p) => setState(() {
+                _person = p;
+                _nameError = null;
+              }),
+              onChanged: (_) => setState(() {
+                if (_person != null && _person!.name != _name.text.trim()) _person = null;
+                _nameError = null;
+              }),
+              onContacts: _contacts,
+            ),
           ),
           if (_person == null && _name.text.trim().isNotEmpty &&
               !ic.book.people.any((p) => p.name.toLowerCase() == _name.text.trim().toLowerCase())) ...[
@@ -408,7 +412,12 @@ class _InvoiceFormPageState extends State<InvoiceFormPage> {
             ],
           ),
           section('Lines'),
-          for (var i = 0; i < _lines.length; i++) _lineCard(i),
+          for (final (i, l) in _lines.indexed)
+            Spot(
+              'line',
+              ready: l.what.text.trim().isNotEmpty && _num(l.quantity) > 0 && _num(l.price) > 0,
+              child: _lineCard(i),
+            ),
           if (_linesError != null)
             Padding(
               padding: const EdgeInsets.only(left: 4, bottom: 8),
@@ -498,11 +507,14 @@ class _InvoiceFormPageState extends State<InvoiceFormPage> {
                 const SizedBox(width: 12),
               ],
               Expanded(
-                child: FilledButton.icon(
-                  style: FilledButton.styleFrom(minimumSize: const Size(0, 52), backgroundColor: invoiceColors(context).add),
-                  onPressed: _saving || !ic.canEdit ? null : () => _save(issue: true),
-                  icon: Icon(estimate ? Icons.send_rounded : Icons.check_rounded),
-                  label: Text(estimate ? 'Issue invoice' : 'Save changes'),
+                child: Spot(
+                  'issue',
+                  child: FilledButton.icon(
+                    style: FilledButton.styleFrom(minimumSize: const Size(0, 52), backgroundColor: invoiceColors(context).add),
+                    onPressed: _saving || !ic.canEdit ? null : () => _save(issue: true),
+                    icon: Icon(estimate ? Icons.send_rounded : Icons.check_rounded),
+                    label: Text(estimate ? 'Issue invoice' : 'Save changes'),
+                  ),
                 ),
               ),
             ],

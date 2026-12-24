@@ -57,6 +57,7 @@ import 'package:cash_flow/ui/bookings/booking_widgets.dart' show BookingCalendar
 import 'package:cash_flow/ui/clinic/visit_form.dart' show VisitFormPage;
 import 'package:cash_flow/ui/grocery/grocery_forms.dart' show AddToMonthPage, BuyFormPage;
 import 'package:cash_flow/ui/grocery/shopping_page.dart' show ShoppingPage;
+import 'package:cash_flow/ui/guide/spot.dart';
 import 'package:cash_flow/ui/help/help_page.dart';
 import 'package:cash_flow/ui/home/widgets/account_switcher.dart';
 import 'package:cash_flow/ui/navigation/app_menu.dart';
@@ -1227,6 +1228,86 @@ Future<void> _shot(WidgetTester tester, String name, {bool settle = true}) async
     await f.create(recursive: true);
     await f.writeAsBytes(png!.buffer.asUint8List());
   });
+}
+
+/// What a person types in the walkthrough of a new account, by the field's spot.
+const _typed = {
+  'amount': '2500',
+  'note': 'Salary',
+  'name': 'Ali Raza',
+  'unit': 'Flat 2',
+  'rent': '18000',
+  'group': 'Class 5',
+  'fee': '1500',
+  'salary': '30000',
+  'price': '1200',
+  'target': '50000',
+  'budget': '40000',
+  'rate': '5000',
+  'doctor': 'Dr Hina',
+  'consultation': '800',
+  'customer': 'Usman Traders',
+  'client': 'Kamran Shah',
+};
+
+/// Goes through the walkthrough of the open account as a person would, with a picture of every step.
+Future<void> _walk(WidgetTester tester, String name, List<GuideStep> steps, {required double keyboard}) async {
+  Future<void> settle() async {
+    for (var i = 0; i < 12; i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 15)));
+      await tester.pump(const Duration(milliseconds: 100));
+      final typing = find.byWidgetPredicate((w) => w is EditableText && w.focusNode.hasFocus).evaluate().isNotEmpty;
+      tester.view.viewInsets = FakeViewPadding(bottom: typing ? keyboard : 0);
+    }
+    await tester.pumpAndSettle();
+  }
+
+  Finder at(String spot, Finder what) =>
+      find.descendant(of: find.byWidgetPredicate((w) => w is Spot && w.id == spot), matching: what);
+  final place = find.byWidgetPredicate((w) => w is Text && (w.data ?? '').endsWith(' of ${steps.length}'));
+  final box = find.byWidgetPredicate((w) => '${w.runtimeType}' == '_GuideBox');
+  var last = -1;
+  while (true) {
+    await settle();
+    // A slow save: the walkthrough is open, but its next place is not there yet.
+    final open = find.byWidgetPredicate((w) => '${w.runtimeType}' == 'GuideLayer');
+    for (var i = 0; i < 8 && box.evaluate().isEmpty && open.evaluate().isNotEmpty; i++) {
+      await settle();
+    }
+    if (box.evaluate().isEmpty) break;
+    final n = int.parse(tester.widget<Text>(place).data!.split(' ').first) - 1;
+    expect(n, greaterThan(last), reason: 'stuck at ${steps[last < 0 ? 0 : last].spot}');
+    last = n;
+    final step = steps[n];
+    final fields = at(step.spot, find.byType(EditableText));
+    if (step.kind == GuideKind.fill) {
+      if (step.spot == 'members' || step.spot == 'people') {
+        for (final who in ['Sara Ahmed', 'Bilal Khan']) {
+          await tester.enterText(fields.first, who);
+          await tester.pump();
+          await tester.tap(at(step.spot, find.byIcon(Icons.person_add_alt_1_rounded)));
+          await settle();
+        }
+      } else if (step.spot == 'line') {
+        await tester.enterText(fields.first, 'Paint work');
+        await tester.enterText(fields.last, '8000');
+      } else {
+        await tester.enterText(fields.first, _typed[step.spot]!);
+      }
+      await settle();
+    }
+    await _shot(tester, '${name}_${n + 1}_${step.spot}');
+    final bright = find.byWidgetPredicate((w) => w is Spot && w.id == step.spot).hitTestable().first;
+    final hole = (tester.widget(find.byWidgetPredicate((w) => '${w.runtimeType}' == '_Frame')) as dynamic).hole as Rect;
+    expect(tester.getRect(box).overlaps(hole), isFalse, reason: 'the box covers ${step.spot}');
+    if (step.kind == GuideKind.press) {
+      await tester.tap(bright);
+    } else {
+      await tester.tap(find.text(n == steps.length - 1 ? 'Done' : 'Next'));
+    }
+    await tester.pump();
+  }
+  expect(last, steps.length - 1);
 }
 
 void main() {
@@ -2851,6 +2932,34 @@ void main() {
       await tester.tap(find.text('Transfer money'));
       await _shot(tester, '${name}_from');
     }, skip: _out.isEmpty);
+  }
+
+  for (final type in AccountType.values.where((t) => t.ready)) {
+    for (final (size, dark) in [('phone', false), ('phone', true), ('desktop', false), ('desktop', true)]) {
+      testWidgets('guide ${type.name} $size ${dark ? 'dark' : 'light'}', (tester) async {
+        await _loadFonts();
+        tester.view.physicalSize = size == 'phone' ? const Size(360, 720) : const Size(1280, 800);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        final (s, l) = (await tester.runAsync(() => _seed(dark: dark)))!;
+        await tester.runAsync(() async {
+          for (final a in [...l.accounts]) {
+            await l.repo.deleteAccount(a.id);
+          }
+          await l.syncArrived();
+          final a = await l.createAccount(type.label, type: type);
+          await l.selectAccount(a);
+          await s.setGuideDue(a.id, true);
+        });
+        await tester.pumpWidget(_app(s, l));
+        await _walk(
+          tester,
+          'guide_${type.name}_${size}_${dark ? 'dark' : 'light'}',
+          typeGuide(type),
+          keyboard: size == 'phone' ? 270 : 0,
+        );
+      }, skip: _out.isEmpty);
+    }
   }
 
   testWidgets('insights desktop', (tester) async {

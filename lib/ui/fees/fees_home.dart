@@ -10,6 +10,7 @@ import '../../state/fee_controller.dart';
 import '../../state/ledger_controller.dart';
 import '../../state/settings_controller.dart';
 import '../dues/dues_bar.dart';
+import '../guide/spot.dart';
 import '../home/widgets/account_actions.dart';
 import '../home/widgets/account_switcher.dart';
 import '../navigation/app_menu.dart';
@@ -24,6 +25,7 @@ import 'member_form.dart';
 import 'member_pane.dart';
 
 // Its reports come in the same download as the type (lib/ui/parts.dart).
+export 'fees_guide.dart' show feesGuide;
 export 'fee_reports.dart' show feeReport;
 
 class FeesHome extends StatelessWidget {
@@ -167,11 +169,15 @@ class _FeesViewState extends State<_FeesView> {
                             'Add your classes, batches or plans and the members in each. See at a glance who has paid '
                             'this month and who has not, collect one month or several, give a receipt, and remind '
                             'everyone who is late in a few taps.',
+                        help: true,
                         action: fees.canEdit
-                            ? FilledButton.icon(
-                                onPressed: _addMember,
-                                icon: const Icon(addMemberIcon),
-                                label: const Text('Add a member'),
+                            ? Spot(
+                                'add',
+                                child: FilledButton.icon(
+                                  onPressed: _addMember,
+                                  icon: const Icon(addMemberIcon),
+                                  label: const Text('Add a member'),
+                                ),
                               )
                             : null,
                       );
@@ -233,6 +239,7 @@ class _FeesViewState extends State<_FeesView> {
               DuesBar(
                 canEdit: fees.canEdit,
                 collect: (
+                  spot: 'collect',
                   label: 'Collect fee',
                   tip: 'Record a fee received (Ctrl+I)',
                   icon: collectIcon,
@@ -240,6 +247,7 @@ class _FeesViewState extends State<_FeesView> {
                   onTap: _collect,
                 ),
                 add: (
+                  spot: 'add',
                   label: 'Add member',
                   tip: 'Add a member or student (Ctrl+M)',
                   icon: addMemberIcon,
@@ -330,7 +338,7 @@ class _MemberList extends StatelessWidget {
     return LazyList(
       padding: EdgeInsets.fromLTRB(side, 14, side, 16).clearOfSystemBars(context),
       head: [
-        _MonthCard(book: book, groupId: groupId, onRemind: onRemind),
+        Spot('month', child: _MonthCard(book: book, groupId: groupId, onRemind: onRemind)),
         const SizedBox(height: 12),
         TextField(
           controller: search,

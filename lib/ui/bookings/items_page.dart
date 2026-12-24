@@ -8,6 +8,7 @@ import '../../core/utils/formatters.dart';
 import '../../core/utils/responsive.dart';
 import '../../data/models/models.dart';
 import '../../state/booking_controller.dart';
+import '../guide/spot.dart';
 import '../widgets/common.dart';
 import 'booking_widgets.dart';
 
@@ -201,30 +202,42 @@ class _ItemFormState extends State<_ItemForm> {
       body: ListView(
         padding: EdgeInsets.fromLTRB(side, 12, side, 24),
         children: [
-          TextField(
-            controller: _name,
-            autofocus: widget.item == null,
-            textCapitalization: TextCapitalization.sentences,
-            onChanged: (_) => setState(() => _nameError = null),
-            decoration: InputDecoration(labelText: 'Name', hintText: 'Hall, chairs, tent, generator or car', errorText: _nameError),
+          Spot(
+            'name',
+            child: TextField(
+              controller: _name,
+              autofocus: widget.item == null,
+              textCapitalization: TextCapitalization.sentences,
+              onChanged: (_) => setState(() => _nameError = null),
+              decoration: InputDecoration(labelText: 'Name', hintText: 'Hall, chairs, tent, generator or car', errorText: _nameError),
+            ),
           ),
           const SizedBox(height: 18),
           Text('Charged', style: t.labelLarge),
           const SizedBox(height: 8),
-          SegmentedButton<ChargeBy>(
-            showSelectedIcon: false,
-            segments: [for (final b in ChargeBy.values) ButtonSegment(value: b, label: Text(b.label))],
-            selected: {_by},
-            onSelectionChanged: (s) => setState(() => _by = s.first),
-          ),
-          const SizedBox(height: 18),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(child: _number(_rate, 'Rate ${_by.each}', prefix: money, error: _rateError)),
-              const SizedBox(width: 12),
-              SizedBox(width: 130, child: _number(_quantity, 'How many', whole: true, helper: 'You have')),
-            ],
+          Spot(
+            'rate',
+            ready: _num(_rate) > 0,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                SegmentedButton<ChargeBy>(
+                  showSelectedIcon: false,
+                  segments: [for (final b in ChargeBy.values) ButtonSegment(value: b, label: Text(b.label))],
+                  selected: {_by},
+                  onSelectionChanged: (s) => setState(() => _by = s.first),
+                ),
+                const SizedBox(height: 18),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(child: _number(_rate, 'Rate ${_by.each}', prefix: money, error: _rateError)),
+                    const SizedBox(width: 12),
+                    SizedBox(width: 130, child: _number(_quantity, 'How many', whole: true, helper: 'You have')),
+                  ],
+                ),
+              ],
+            ),
           ),
           const SizedBox(height: 14),
           _number(_deposit, 'Security deposit (optional)', prefix: money, helper: 'Asked for once per booking, given back on return'),
@@ -238,11 +251,14 @@ class _ItemFormState extends State<_ItemForm> {
       bottomNavigationBar: SafeArea(
         child: Padding(
           padding: EdgeInsets.fromLTRB(side, 8, side, 12 + MediaQuery.viewInsetsOf(context).bottom),
-          child: FilledButton.icon(
-            style: FilledButton.styleFrom(minimumSize: const Size(0, 52), backgroundColor: bookingColors(context).add),
-            onPressed: _saving ? null : _save,
-            icon: const Icon(Icons.check_rounded),
-            label: Text(widget.item == null ? 'Add' : 'Save'),
+          child: Spot(
+            'save',
+            child: FilledButton.icon(
+              style: FilledButton.styleFrom(minimumSize: const Size(0, 52), backgroundColor: bookingColors(context).add),
+              onPressed: _saving ? null : _save,
+              icon: const Icon(Icons.check_rounded),
+              label: Text(widget.item == null ? 'Add' : 'Save'),
+            ),
           ),
         ),
       ),

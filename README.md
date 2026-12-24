@@ -323,6 +323,11 @@ Run these from this folder, in any terminal.
   open account's type and holds that type's pages (Home, a Reports group,
   the Activity log for cash books); Manage and App are the same everywhere.
   Help opens on the guide for the open account's type, with a link to every topic.
+* **Guided start**: the first account of each type opens with a walkthrough that
+  darkens the page but for the button to press now, and leads through a real first
+  entry up to Save. Skip ends it; Show me around on the Help page starts it again. It
+  writes nothing by itself. An empty account also has a How to use it button. The code is in
+  `lib/ui/guide/`, and each type's steps are in its own `*_guide.dart`.
   A type's reports are declared in `lib/ui/navigation/menu_items.dart`
   (`typeReports`: a label, an icon and an address each). Shortcuts: `Ctrl+I` Cash In, `Ctrl+O` Cash Out,
   `Ctrl+F` search, `Ctrl+Enter` save.
@@ -335,7 +340,7 @@ lib/
   data/        SQLite schema, models, LedgerRepository
   state/       settings, ledger state, periods, analytics
   services/    cloud sync and Google sign-in, PDF and CSV reports
-  ui/          screens (home, entry, accounts, reports, settings, help)
+  ui/          screens (home, entry, accounts, reports, settings, help, guide)
 assets/brand/  the logo (logo.svg), the app icon and its generated variants
 supabase/      cloud schema with RLS, sync stamps, contact matching
 docs/          SUPABASE_SYNC.md: how sync works and how to turn it on
@@ -499,7 +504,7 @@ flutter test test/screenshots_test.dart --dart-define=SHOTS=build/shots
 
 renders the main screen, Notes, the logo, account types, the Debt Tracker
 (`debts_*`), the Shop (`shop_*`), the Savings Goal (`savings_*`), the Committee (`committee_*`), Bills and
-Subscriptions (`bills_*`), Group Expenses (`group_*`), Rent and Tenants (`rent_*`), Fee Collection (`fees_*`), Staff and Salary (`staff_*`), Project (`project_*`), Invoices (`invoices_*`), Grocery and Ration (`grocery_*`), Bookings and Rentals (`bookings_*`), Clinic (`clinic_*`) and the welcome popup (phone and desktop, light and dark) and
+Subscriptions (`bills_*`), Group Expenses (`group_*`), Rent and Tenants (`rent_*`), Fee Collection (`fees_*`), Staff and Salary (`staff_*`), Project (`project_*`), Invoices (`invoices_*`), Grocery and Ration (`grocery_*`), Bookings and Rentals (`bookings_*`), Clinic (`clinic_*`), every step of each type's walkthrough (`guide_*`) and the welcome popup (phone and desktop, light and dark) and
 Insights to PNG. Pass `--dart-define=FONTS=<flutter>/bin/cache/artifacts/material_fonts`
 on Linux.
 

@@ -5,6 +5,8 @@ class Ads {
 
   static final privacyOptionsRequired = ValueNotifier<bool>(false);
 
+  static final covered = ValueNotifier<bool>(false);
+
   static Future<void> start() async {}
 
   static Future<void> showPrivacyOptions() async {}

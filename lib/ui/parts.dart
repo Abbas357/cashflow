@@ -10,6 +10,9 @@ import 'debt/debt_home.dart' deferred as debt;
 import 'fees/fees_home.dart' deferred as fees;
 import 'grocery/grocery_home.dart' deferred as grocery;
 import 'group/group_home.dart' deferred as group;
+import 'guide/guide_controller.dart';
+import 'guide/guide_layer.dart' deferred as guide;
+import 'guide/spot.dart';
 import 'help/help_page.dart' deferred as help;
 import 'invoices/invoices_home.dart' deferred as invoices;
 import 'help/how_to_use_page.dart' deferred as how_to;
@@ -84,6 +87,28 @@ Widget typeReport(AccountType type, String name) => switch (type) {
   AccountType.expense => throw ArgumentError.value(type),
 };
 
+final guidePart = Part(guide.loadLibrary);
+Widget guideLayer(GuideController controller, GlobalKey app) => guide.GuideLayer(controller, app);
+
+/// The walkthrough of a type comes with its own part; that of the cash book, which has none, with [guidePart].
+List<GuideStep> typeGuide(AccountType type) => switch (type) {
+  AccountType.expense => guide.expenseGuide,
+  AccountType.debt => debt.debtGuide,
+  AccountType.shop => shop.shopGuide,
+  AccountType.savings => savings.savingsGuide,
+  AccountType.committee => committee.committeeGuide,
+  AccountType.bills => bills.billsGuide,
+  AccountType.group => group.groupGuide,
+  AccountType.rent => rent.rentGuide,
+  AccountType.fees => fees.feesGuide,
+  AccountType.staff => staff.staffGuide,
+  AccountType.project => project.projectGuide,
+  AccountType.invoices => invoices.invoicesGuide,
+  AccountType.grocery => grocery.groceryGuide,
+  AccountType.bookings => bookings.bookingsGuide,
+  AccountType.clinic => clinic.clinicGuide,
+};
+
 final typeReportPart = Part(type_report.loadLibrary);
 Widget typeReportPage(String name) => type_report.TypeReportPage(name: name);
 
@@ -124,6 +149,7 @@ Future<void> warmParts() => Future.wait([
     chartsPart,
     helpPart,
     howToPart,
+    guidePart,
     privacyPart,
     inviteQrPart,
     inviteScanPart,

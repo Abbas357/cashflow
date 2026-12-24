@@ -15,6 +15,7 @@ import '../../state/debts.dart';
 import '../../state/ledger_controller.dart';
 import '../../state/settings_controller.dart';
 import '../entry/calculator_sheet.dart';
+import '../guide/spot.dart';
 import '../people/person_fields.dart';
 import '../widgets/common.dart';
 import '../widgets/note_field.dart';
@@ -316,15 +317,18 @@ class _DebtFormPageState extends State<DebtFormPage> {
           else if (_settling)
             _SettleWho(selected: _person, error: _nameError, onChanged: _choose)
           else
-            PersonNameField(
-              controller: _name,
-              focusNode: _nameFocus,
-              people: people,
-              autofocus: true,
-              error: _nameError,
-              onPicked: _choose,
-              onChanged: _typed,
-              onContacts: _pickContact,
+            Spot(
+              'name',
+              child: PersonNameField(
+                controller: _name,
+                focusNode: _nameFocus,
+                people: people,
+                autofocus: true,
+                error: _nameError,
+                onPicked: _choose,
+                onChanged: _typed,
+                onContacts: _pickContact,
+              ),
             ),
           if (!_fixed && _person != null) ...[
             const SizedBox(height: 6),
@@ -334,29 +338,32 @@ class _DebtFormPageState extends State<DebtFormPage> {
             ),
           ],
           const SizedBox(height: 16),
-          TextField(
-            controller: _amount,
-            autofocus: _fixed && !_editing,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.+\-*/×÷−]'))],
-            style: t.headlineMedium?.copyWith(color: color),
-            onChanged: (_) => setState(() => _amountError = null),
-            onSubmitted: (_) => _save(),
-            decoration: InputDecoration(
-              labelText: 'Amount',
-              labelStyle: TextStyle(color: color, fontWeight: FontWeight.w600),
-              floatingLabelStyle: TextStyle(color: color, fontWeight: FontWeight.w600),
-              prefixText: Fmt.currency.isEmpty ? null : '${Fmt.currency}  ',
-              errorText: _amountError,
-              helperText: _amountHelp(owed, amount),
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(AppTheme.radius),
-                borderSide: BorderSide(color: color, width: 1.5),
-              ),
-              suffixIcon: IconButton(
-                tooltip: 'Calculator',
-                icon: const Icon(Icons.calculate_outlined),
-                onPressed: _calculator,
+          Spot(
+            'amount',
+            child: TextField(
+              controller: _amount,
+              autofocus: _fixed && !_editing,
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.+\-*/×÷−]'))],
+              style: t.headlineMedium?.copyWith(color: color),
+              onChanged: (_) => setState(() => _amountError = null),
+              onSubmitted: (_) => Spot.guiding ? null : _save(),
+              decoration: InputDecoration(
+                labelText: 'Amount',
+                labelStyle: TextStyle(color: color, fontWeight: FontWeight.w600),
+                floatingLabelStyle: TextStyle(color: color, fontWeight: FontWeight.w600),
+                prefixText: Fmt.currency.isEmpty ? null : '${Fmt.currency}  ',
+                errorText: _amountError,
+                helperText: _amountHelp(owed, amount),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(AppTheme.radius),
+                  borderSide: BorderSide(color: color, width: 1.5),
+                ),
+                suffixIcon: IconButton(
+                  tooltip: 'Calculator',
+                  icon: const Icon(Icons.calculate_outlined),
+                  onPressed: _calculator,
+                ),
               ),
             ),
           ),
@@ -428,15 +435,18 @@ class _DebtFormPageState extends State<DebtFormPage> {
       bottomNavigationBar: SafeArea(
         child: Padding(
           padding: EdgeInsets.fromLTRB(side, 8, side, 12 + MediaQuery.viewInsetsOf(context).bottom),
-          child: DebtButton(
-            label: _editing ? 'Save changes' : _kind.label,
-            icon: switch (_kind) {
-              DebtKind.give => giveIcon,
-              DebtKind.take => takeIcon,
-              DebtKind.settle => settleIcon,
-            },
-            color: button,
-            onTap: _saving || !canEdit ? null : _save,
+          child: Spot(
+            'save',
+            child: DebtButton(
+              label: _editing ? 'Save changes' : _kind.label,
+              icon: switch (_kind) {
+                DebtKind.give => giveIcon,
+                DebtKind.take => takeIcon,
+                DebtKind.settle => settleIcon,
+              },
+              color: button,
+              onTap: _saving || !canEdit ? null : _save,
+            ),
           ),
         ),
       ),

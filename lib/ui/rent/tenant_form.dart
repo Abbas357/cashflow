@@ -10,6 +10,7 @@ import '../../data/models/models.dart';
 import '../../services/contact_picker.dart';
 import '../../state/rent_controller.dart';
 import '../debt/debt_widgets.dart' show DebtButton;
+import '../guide/spot.dart';
 import '../people/person_fields.dart';
 import '../widgets/common.dart';
 import 'rent_widgets.dart';
@@ -229,19 +230,22 @@ class _TenantFormPageState extends State<TenantFormPage> {
                 ),
               if (_unitId == null) ...[
                 if (empty.isNotEmpty) const SizedBox(height: 14),
-                TextField(
-                  controller: _unitName,
-                  autofocus: rent.book.units.isEmpty,
-                  maxLength: 80,
-                  textCapitalization: TextCapitalization.words,
-                  textInputAction: TextInputAction.next,
-                  onChanged: (_) => setState(() => _unitError = null),
-                  decoration: InputDecoration(
-                    labelText: 'Unit',
-                    hintText: 'Flat 2, House 14, Shop 3',
-                    counterText: '',
-                    errorText: _unitError,
-                    prefixIcon: Icon(unitIcon(_unitName.text)),
+                Spot(
+                  'unit',
+                  child: TextField(
+                    controller: _unitName,
+                    autofocus: rent.book.units.isEmpty,
+                    maxLength: 80,
+                    textCapitalization: TextCapitalization.words,
+                    textInputAction: TextInputAction.next,
+                    onChanged: (_) => setState(() => _unitError = null),
+                    decoration: InputDecoration(
+                      labelText: 'Unit',
+                      hintText: 'Flat 2, House 14, Shop 3',
+                      counterText: '',
+                      errorText: _unitError,
+                      prefixIcon: Icon(unitIcon(_unitName.text)),
+                    ),
                   ),
                 ),
                 const SizedBox(height: 14),
@@ -260,22 +264,25 @@ class _TenantFormPageState extends State<TenantFormPage> {
             ],
           ],
           section('Tenant'),
-          PersonNameField(
-            controller: _name,
-            focusNode: _nameFocus,
-            people: editing == null ? _free : const [],
-            autofocus: editing == null && rent.book.units.isNotEmpty,
-            error: _nameError,
-            onChanged: (_) => setState(() {
-              _nameError = null;
-              if (editing == null) _person = null;
-            }),
-            onPicked: (p) => setState(() {
-              _person = p;
-              _phone.text = p.phone;
-              _nameError = null;
-            }),
-            onContacts: _contacts,
+          Spot(
+            'name',
+            child: PersonNameField(
+              controller: _name,
+              focusNode: _nameFocus,
+              people: editing == null ? _free : const [],
+              autofocus: editing == null && rent.book.units.isNotEmpty,
+              error: _nameError,
+              onChanged: (_) => setState(() {
+                _nameError = null;
+                if (editing == null) _person = null;
+              }),
+              onPicked: (p) => setState(() {
+                _person = p;
+                _phone.text = p.phone;
+                _nameError = null;
+              }),
+              onContacts: _contacts,
+            ),
           ),
           const SizedBox(height: 14),
           TextField(
@@ -292,11 +299,14 @@ class _TenantFormPageState extends State<TenantFormPage> {
             ),
           ),
           section('Rent'),
-          _moneyField(
-            _amount,
-            editing == null || changes == 0 ? 'Monthly rent' : 'Monthly rent at the start',
-            error: _amountError,
-            helper: changes == 0 ? null : 'Later changes to the rent stay as they are.',
+          Spot(
+            'rent',
+            child: _moneyField(
+              _amount,
+              editing == null || changes == 0 ? 'Monthly rent' : 'Monthly rent at the start',
+              error: _amountError,
+              helper: changes == 0 ? null : 'Later changes to the rent stay as they are.',
+            ),
           ),
           const SizedBox(height: 14),
           Row(
@@ -347,11 +357,14 @@ class _TenantFormPageState extends State<TenantFormPage> {
       bottomNavigationBar: SafeArea(
         child: Padding(
           padding: EdgeInsets.fromLTRB(side, 8, side, 12 + MediaQuery.viewInsetsOf(context).bottom),
-          child: DebtButton(
-            label: editing == null ? 'Add tenant' : 'Save',
-            icon: editing == null ? addTenantIcon : Icons.check_rounded,
-            color: rentColors(context).add,
-            onTap: _saving || !rent.canEdit ? null : _save,
+          child: Spot(
+            'save',
+            child: DebtButton(
+              label: editing == null ? 'Add tenant' : 'Save',
+              icon: editing == null ? addTenantIcon : Icons.check_rounded,
+              color: rentColors(context).add,
+              onTap: _saving || !rent.canEdit ? null : _save,
+            ),
           ),
         ),
       ),
