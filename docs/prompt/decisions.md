@@ -216,12 +216,13 @@ started until it is ticked. To change one, edit it here before starting the phas
   Answered on 2026-12-24: the default, only the first account of each type.
 
 - [ ] **31. How the videos look and sound (Phase 28).**
-  Asked for by the user on 2026-12-25: a video for each account type that shows each step, very
-  clear, short, with a soft female voice and a slow pace; they go on YouTube, and into the app in
-  the phase after.
-  Default: spoken in English, as the app is, by a computer voice that is free to use on YouTube;
-  an upright picture (1080 x 1920), because these are phone screens and the words stay large on a
-  phone; money in Rs.
+  Asked for by the user on 2026-12-25: a video for each account type, very clear, short, with a
+  soft female voice and a slow pace, on the normal screens of the app (not the guided start), with
+  every step, every feature and every report in a few words; they go on YouTube, and into the app
+  in the phase after.
+  Default: spoken in English, as the app is, by a computer voice that is free to use on YouTube
+  (the one in the sample, Rent and Tenants); an upright picture (1080 x 1920), because these are
+  phone screens and the words stay large on a phone; money in Rs.
   Other choices: Urdu, which needs another voice, found and approved first, and the words of the
   steps translated; or a wide picture (1920 x 1080), the usual shape on YouTube, where the
   phone's screen and its words are much smaller. YouTube shows an upright video under three
