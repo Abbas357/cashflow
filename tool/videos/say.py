@@ -11,9 +11,17 @@ from supertonic import TTS
 from film import PACE, RATE, SPEAKER, VOICE, WORK, lines, voice_file
 
 # Words the voice gets wrong when written the plain way.
-SOUND = {}
+SOUND = {'Collection, Arrears': 'Collection, Areers'}
 # Lines that came out badly by chance: another number is another try.
-TRY = {}
+TRY = {
+    'Type what you received. A part is fine too. The oldest month is paid first.': 1,
+    'Coming days shows the seats already sold.': 1,
+    'Dues shows the passengers who still owe.': 4,
+    'This is Staff and Salary. It works out what each person is paid, with advances and days absent.': 1,
+    'Check the list, then save. Each one gets a slip.': 2,
+    'Dues shows who has not paid in full.': 3,
+    'Patient dues shows who still owes.': 2,
+}
 
 
 def trim(a):
