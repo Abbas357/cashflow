@@ -8,7 +8,7 @@ Decisions 1 to 8 were made by the user on 2026-12-19. Decisions 9 to 14 were app
 user on 2026-12-20, each with its default. Decisions 15 to 19 were approved by the user on
 2026-12-20, each with its default. Decisions 20 to 27, 29 and 30 were made by the user on
 2026-12-24; 20, 23, 25, 26, 27 and 29 with their defaults. Decision 28 is a list to choose from
-and holds up nothing. A phase follows them as written, and one that needs a decision is not
+and holds up nothing. Decision 31 waits for the user's answer. A phase follows them as written, and one that needs a decision is not
 started until it is ticked. To change one, edit it here before starting the phase it belongs to.
 
 - [x] **1. The list of previous notes (Phase 1).**
@@ -214,6 +214,18 @@ started until it is ticked. To change one, edit it here before starting the phas
   Other choices: in every new account, also of a type already seen; or an example entry that is
   taken away at the end.
   Answered on 2026-12-24: the default, only the first account of each type.
+
+- [ ] **31. How the videos look and sound (Phase 28).**
+  Asked for by the user on 2026-12-25: a video for each account type that shows each step, very
+  clear, short, with a soft female voice and a slow pace; they go on YouTube, and into the app in
+  the phase after.
+  Default: spoken in English, as the app is, by a computer voice that is free to use on YouTube;
+  an upright picture (1080 x 1920), because these are phone screens and the words stay large on a
+  phone; money in Rs.
+  Other choices: Urdu, which needs another voice, found and approved first, and the words of the
+  steps translated; or a wide picture (1920 x 1080), the usual shape on YouTube, where the
+  phone's screen and its words are much smaller. YouTube shows an upright video under three
+  minutes as a Short.
 
 ## Approved packages
 
