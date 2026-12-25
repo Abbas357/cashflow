@@ -618,8 +618,8 @@ is shown: listen to those. A word said wrongly is spelled for the voice in `SOUN
 The voice and its pace are `SPEAKER` and `PACE` in `tool/videos/film.py`; changing one speaks
 every line again.
 
-The titles, descriptions and tags for YouTube, and the address of each video, are in
-`docs/videos.md`.
+The titles, descriptions and tags for YouTube are in `docs/videos.md`. The address of each video is
+in Supabase, table `how_to_videos`.
 
 ## Cloud sync
 

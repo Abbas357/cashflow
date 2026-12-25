@@ -9,7 +9,7 @@ Twenty videos, one for each account type and one for the whole app (`cashflow`),
 under three minutes, with subtitles. They are not in the repository: the user has them and puts
 them on YouTube. Nothing in `lib/` and no package changed.
 
-- **For the next phase**: `docs/videos.md` has a place for the address of each video, by the code of
+- **For the next phase**: the address of each video is in the table `how_to_videos`, by the code of
   its type; `cashflow` is the general one. They are upright, so the player in the app has to be
   too (9:16).
 - **Making them again** (`README.md`, "How-to videos"): `tool/videos/make.sh <code>` or `all`. It
@@ -31,12 +31,13 @@ them on YouTube. Nothing in `lib/` and no package changed.
   first. Typing gives a field a cursor that blinks, so it is let go before the last picture. A
   finder that searches again for every element runs out of memory on long pages (`_Block` does it
   once). A line of more than about 76 letters takes three rows and touches the screen below it. A script named `copy.py` hides Python's own `copy`.
-- Open: in the Savings report "Saved by month", shown by year on a phone, the twelve month names
-  under the chart lie over each other (`NetBarChart` in `lib/ui/reports/charts.dart` shows every
-  one up to twelve). The video shows six months instead.
-- Open: `openStartMonth` and two more forms in `lib/ui/grocery/grocery_forms.dart` let go of a text
-  field while the dialog is still closing. It stops a debug build only, and was left as it is,
-  because this phase does not touch the app.
+- Mended after it, in the app: twelve month names lay over each other under the charts of a phone
+  (`charts.dart` now names as many as fit, always with the last), and three forms of
+  `grocery_forms.dart` let go of a text field while their dialog was still closing.
+- The addresses of the videos are in Supabase, not in the repository: table `how_to_videos`,
+  migration `0028_videos.sql`, by the code of the type, with placeholders that open nothing until
+  the user replaces them there. Tried on Postgres 16 with Supabase's auth stubbed: it runs after
+  0001 to 0027 and runs twice, everyone reads, nobody writes, and a replaced address stays.
 - Open: the voice was compared with the script by a program; nobody has listened to all of it.
 
 ## Phase 26: Instalment Plans (2026-12-24)

@@ -101,14 +101,13 @@ one scene; none is left out.
     in the copy of the app that is drawn.
   - The first 20 videos had another voice (Kokoro's `af_heart`) at 137 words a minute, which the
     user found too slow (2026-12-25).
-  - `openStartMonth` in `lib/ui/grocery/grocery_forms.dart` lets go of its text field while the
-    dialog is still closing, which stops a debug build. The drawn copy works round it.
 
 ### 28.7 What is handed over
 
 - For each one: the video (`<code>.mp4`, 1080 x 1920; the general one is `cashflow.mp4`) and its subtitles (`<code>.srt`).
-- `docs/videos.md`: for each video a title, a description and tags to paste into YouTube, and an
-  empty place for its address. The next phase reads the addresses from there.
+- `docs/videos.md`: for each video a title, a description and tags to paste into YouTube.
+- Its address goes into the Supabase table `how_to_videos` (migration 0028), which the next phase
+  reads.
 - The user uploads them: the agent has no access to the YouTube channel. Embedding has to stay
   allowed on each one, and "Made for kids" is No.
 

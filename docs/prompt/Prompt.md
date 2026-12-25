@@ -5,8 +5,8 @@ approved by the user on 2026-12-20. Phases 19 to 22, four more account types, an
 to 19 were approved by the user on 2026-12-20. Phases 23 to 26, four more account types, were
 approved by the user on 2026-12-24 (decision 20), and decisions 27 and 29 the same day. Phase 27, a guided start for every type, was approved (decision 30) and
 built before them on 2026-12-24. Phase 28, a how-to video for every type and one for the whole app, was approved (decision 31) and
-made on 2026-12-25. The phase after it, showing the videos in the app, gets its prompt once
-`docs/videos.md` holds their YouTube addresses. A phase is built when the start line below is pasted.
+made on 2026-12-25. The phase after it, showing the videos in the app, reads their
+addresses from the Supabase table `how_to_videos` (migration 0028) and gets its prompt next. A phase is built when the start line below is pasted.
 
 The one main file. You use it to start a phase; the agent uses it to find the current phase and
 to record progress. It never holds a phase's content: each phase is its own file, and the agent

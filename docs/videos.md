@@ -11,7 +11,7 @@ To put one on YouTube:
 3. Leave "Allow embedding" on (Show more, then License). The app cannot show the video without it.
 4. Subtitles: English, then upload `<code>.srt`, "With timing".
 5. Visibility: Public or Unlisted. Both can be shown in the app. Private cannot.
-6. Copy the address of the video into its place below. The next phase reads them from here.
+6. Put its address in Supabase: Table Editor, `how_to_videos`, the row named `<code>`, column `url`.
 
 Keep the line "The voice in this video is made by a computer." in every description: the licence of
 the voice asks for it, and the app must say it too where it shows the videos.
@@ -19,7 +19,6 @@ the voice asks for it, and the app must say it too where it shows the videos.
 ## Cash Flow
 
 - File: `cashflow.mp4`, subtitles `cashflow.srt`
-- Address:
 - Title: Cash Flow: Every kind of account, in one app | How to use the app
 - Tags: cash flow, accounting app, cash book, expense tracker, small business, offline accounts app, how to use
 
@@ -38,7 +37,6 @@ Open it here: https://abbas357.github.io/cashflow/
 ## Expense Tracker
 
 - File: `expense.mp4`, subtitles `expense.srt`
-- Address:
 - Title: Expense Tracker: Keep a simple cash book of money in and money out | Cash Flow
 - Tags: cash flow app, expense tracker, cash book, daily expenses, income and expense, budget app, how to use
 
@@ -57,7 +55,6 @@ Open it here: https://abbas357.github.io/cashflow/
 ## Debt Tracker
 
 - File: `debt.mp4`, subtitles `debt.srt`
-- Address:
 - Title: Debt Tracker: Remember who owes you, and whom you owe | Cash Flow
 - Tags: cash flow app, debt tracker, udhar, lend and borrow, khata, payment reminder, how to use
 
@@ -76,7 +73,6 @@ Open it here: https://abbas357.github.io/cashflow/
 ## Savings Goal
 
 - File: `savings.mp4`, subtitles `savings.srt`
-- Address:
 - Title: Savings Goal: Save for what you want, step by step | Cash Flow
 - Tags: cash flow app, savings goal, save money, family savings, money box, hajj savings, how to use
 
@@ -95,7 +91,6 @@ Open it here: https://abbas357.github.io/cashflow/
 ## Committee
 
 - File: `committee.mp4`, subtitles `committee.srt`
-- Address:
 - Title: Committee: Run a committee (BC, ROSCA) without a register | Cash Flow
 - Tags: cash flow app, committee app, kameti, BC, ROSCA, chit fund, beesi, how to use
 
@@ -114,7 +109,6 @@ Open it here: https://abbas357.github.io/cashflow/
 ## Bills and Subscriptions
 
 - File: `bills.mp4`, subtitles `bills.srt`
-- Address:
 - Title: Bills and Subscriptions: Never forget a bill again | Cash Flow
 - Tags: cash flow app, bill reminder, subscriptions, electricity bill, monthly bills, due date, how to use
 
@@ -133,7 +127,6 @@ Open it here: https://abbas357.github.io/cashflow/
 ## Group Expenses
 
 - File: `group.mp4`, subtitles `group.srt`
-- Address:
 - Title: Group Expenses: Split the cost of a trip, a flat or a dinner | Cash Flow
 - Tags: cash flow app, split expenses, trip cost, flatmates, group expenses, who owes whom, how to use
 
@@ -152,7 +145,6 @@ Open it here: https://abbas357.github.io/cashflow/
 ## Grocery and Ration
 
 - File: `grocery.mp4`, subtitles `grocery.srt`
-- Address:
 - Title: Grocery and Ration: The list for the month, within the budget | Cash Flow
 - Tags: cash flow app, grocery list, monthly ration, budget, price tracker, shopping list, how to use
 
@@ -171,7 +163,6 @@ Open it here: https://abbas357.github.io/cashflow/
 ## Financial To-do
 
 - File: `todo.mp4`, subtitles `todo.srt`
-- Address:
 - Title: Financial To-do: Things to buy, to collect and to pay | Cash Flow
 - Tags: cash flow app, financial to do, shopping plan, money planner, payment list, reminders, how to use
 
@@ -190,7 +181,6 @@ Open it here: https://abbas357.github.io/cashflow/
 ## Shop
 
 - File: `shop.mp4`, subtitles `shop.srt`
-- Address:
 - Title: Shop: Sell, take the money, and count the stock | Cash Flow
 - Tags: cash flow app, shop app, point of sale, POS, barcode, stock, small business, how to use
 
@@ -209,7 +199,6 @@ Open it here: https://abbas357.github.io/cashflow/
 ## Rent and Tenants
 
 - File: `rent.mp4`, subtitles `rent.srt`
-- Address:
 - Title: Rent and Tenants: The rent of every house, flat or shop | Cash Flow
 - Tags: cash flow app, rent app, tenants, landlord, rent receipt, property, how to use
 
@@ -228,7 +217,6 @@ Open it here: https://abbas357.github.io/cashflow/
 ## Fee Collection
 
 - File: `fees.mp4`, subtitles `fees.srt`
-- Address:
 - Title: Fee Collection: Monthly fees of an academy, a tuition centre or a gym | Cash Flow
 - Tags: cash flow app, fee collection, academy, tuition fees, gym fees, school fees, how to use
 
@@ -247,7 +235,6 @@ Open it here: https://abbas357.github.io/cashflow/
 ## Staff and Salary
 
 - File: `staff.mp4`, subtitles `staff.srt`
-- Address:
 - Title: Staff and Salary: What each person is paid | Cash Flow
 - Tags: cash flow app, salary app, payroll, staff, advance salary, salary slip, how to use
 
@@ -266,7 +253,6 @@ Open it here: https://abbas357.github.io/cashflow/
 ## Project
 
 - File: `project.mp4`, subtitles `project.srt`
-- Address:
 - Title: Project: What one job costs, and what the client has paid | Cash Flow
 - Tags: cash flow app, project cost, contractor, construction cost, client payments, profit, how to use
 
@@ -285,7 +271,6 @@ Open it here: https://abbas357.github.io/cashflow/
 ## Invoices
 
 - File: `invoices.mp4`, subtitles `invoices.srt`
-- Address:
 - Title: Invoices: Bills for your customers, and who has not paid | Cash Flow
 - Tags: cash flow app, invoice app, bill maker, estimate, PDF invoice, small business, how to use
 
@@ -304,7 +289,6 @@ Open it here: https://abbas357.github.io/cashflow/
 ## Bookings and Rentals
 
 - File: `bookings.mp4`, subtitles `bookings.srt`
-- Address:
 - Title: Bookings and Rentals: Anything you hire out by the day | Cash Flow
 - Tags: cash flow app, booking app, rentals, hall booking, rent a car, deposit, how to use
 
@@ -323,7 +307,6 @@ Open it here: https://abbas357.github.io/cashflow/
 ## Clinic
 
 - File: `clinic.mp4`, subtitles `clinic.srt`
-- Address:
 - Title: Clinic: Tokens for patients, and the fees of the day | Cash Flow
 - Tags: cash flow app, clinic app, patient token, doctor fees, clinic management, receipt, how to use
 
@@ -342,7 +325,6 @@ Open it here: https://abbas357.github.io/cashflow/
 ## Bus Fare
 
 - File: `bus.mp4`, subtitles `bus.srt`
-- Address:
 - Title: Bus Fare: The seats of each trip, with a ticket for everyone | Cash Flow
 - Tags: cash flow app, bus ticket app, seat booking, bus fare, passenger list, transport, how to use
 
@@ -361,7 +343,6 @@ Open it here: https://abbas357.github.io/cashflow/
 ## Tailor
 
 - File: `tailor.mp4`, subtitles `tailor.srt`
-- Address:
 - Title: Tailor: Measurements, orders and the day each one is ready | Cash Flow
 - Tags: cash flow app, tailor app, measurements, stitching, darzi, order book, how to use
 
@@ -380,7 +361,6 @@ Open it here: https://abbas357.github.io/cashflow/
 ## Instalment Plans
 
 - File: `instalments.mp4`, subtitles `instalments.srt`
-- Address:
 - Title: Instalment Plans: Who pays by instalments, what is due, and who is late | Cash Flow
 - Tags: cash flow app, instalments, qist, installment plan, sell on credit, payment plan, how to use
 

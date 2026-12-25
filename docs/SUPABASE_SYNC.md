@@ -373,6 +373,14 @@ worked out, not stored. Members read; owners and editors write; nothing is
 ever hard-deleted. Until 0027 is run, the plans stay on the device and wait to
 upload, without an error.
 
+The how-to videos are not part of an account. `how_to_videos` (migration 0028)
+has one row for each account type, by its code, and one for the whole app
+(`cashflow`), with a title and a YouTube address. Everyone can read it, signed
+in or not, and nobody can write it through the app. The addresses it starts
+with open nothing. To put in a real one: Supabase, Table Editor,
+`how_to_videos`, the `url` of that row. Running the migration again keeps it.
+The app does not read this table yet.
+
 Two people editing the same entry offline: the last upload wins, and both
 edits stay in the entry's history with their before and after values.
 
@@ -381,7 +389,7 @@ edits stay in the entry's history with their before and after values.
 Steps 1, 2 and 6 are done: the project is **cashflow**
 (`arkeaalomelhupqrkfec`, Mumbai), every migration from `0001_init.sql` to
 `0027_instalments.sql` has been run (`0009` to `0023` on 2026-12-22, `0024` to
-`0027` on 2026-12-25), the `notify-changes` and `notify-debts` functions are
+`0027` on 2026-12-25; `0028_videos.sql` not yet), the `notify-changes` and `notify-debts` functions are
 deployed, and the app points at it.
 
 1. **Create a Supabase project** at https://supabase.com (free tier is fine).
@@ -395,7 +403,7 @@ deployed, and the app points at it.
    `0016_rent.sql`, `0017_fees.sql`, `0018_staff.sql`, `0019_project.sql`,
    `0020_invoices.sql`, `0021_grocery.sql`, `0022_bookings.sql`, `0023_clinic.sql`,
    `0024_bus.sql`, `0025_tailor.sql`, `0026_todo.sql`,
-   `0027_instalments.sql`. Deploy `supabase/functions/notify-changes` and
+   `0027_instalments.sql`, `0028_videos.sql`. Deploy `supabase/functions/notify-changes` and
    `supabase/functions/notify-debts` (both with JWT verification off: they
    check the caller themselves). Both use the `FIREBASE_SERVICE_ACCOUNT`
    secret; without it they send nothing and nothing fails.
