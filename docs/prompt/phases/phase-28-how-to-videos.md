@@ -89,7 +89,7 @@ one scene; none is left out.
 
 - Everything is made by scripts in `tool/videos/`, with one command for one video and one for all,
   so a video can be made again when its screens change. `README.md` says how.
-- The voice (Kokoro, voice `hf_alpha`, Apache 2.0) and the drawing tools are installed for the work
+- The voice (Kokoro, voices `af_heart` and `hf_alpha` mixed, Apache 2.0) and the drawing tools are installed for the work
   and are not part of the app: the web app and the APK do not grow by a byte. The voice comes from
   huggingface.co and us.aws.cdn.hf.co, which the user allowed in the cloud environment.
 - The finished videos are not committed, because a repository keeps every version of a file for

@@ -18,8 +18,10 @@ them on YouTube. Nothing in `lib/` and no package changed.
   writes the speech back to text and shows what differs (`listen.py`), and draws the video
   (`draw.py`). A line is only spoken again when its words or the pace change.
 - **The voice and its pace** are `SPEAKER`, `SPEED` and `PITCH` in `film.py`, with the pauses in
-  `say.py` and `draw.py`. It is Kokoro's `hf_alpha`, made a little higher and warmer: the user asked
-  for one like "Sia" of ElevenLabs, and this was the nearest free one by its measured pitch.
+  `say.py` and `draw.py`. It is Kokoro's `af_heart` with 30% of `hf_alpha`, made a little
+  higher and warmer: the user asked for one like "Sia" of ElevenLabs. `hf_alpha` alone is nearer to
+  her, but it said 76 of 463 lines unclearly ("dipe the amount", "breast issue ticket").
+  `af_jessica` adds a small "uh" before words that start with P or T.
 - **What each one says**: `tour_app.dart`, `tours_personal.dart` and `tours_business.dart`, one
   `say` for each scene, on the examples of `_seed` in `test/screenshots_test.dart`. They are `part` files of that test,
   so `flutter analyze` reports their errors only when that file is analysed too. A button that is

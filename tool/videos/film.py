@@ -11,8 +11,8 @@ REPO = Path(__file__).resolve().parents[2]
 WORK = Path(os.environ.get('WORK') or Path(os.environ.get('TMPDIR', '/tmp')) / 'cashflow-videos')
 SHOTS, VOICE, OUT = WORK / 'shots', WORK / 'voice', WORK / 'out'
 RATE = 24000
-# Warm, young, with a South Asian accent, and made a little higher: the nearest free one to the voice the user asked for.
-SPEAKER, SPEED, PITCH = 'hf_alpha', 0.93, 1.13
+# Two voices mixed: the first is the clear one, the second gives warmth and a light accent. Alone, the second says "dipe" for "type".
+SPEAKER, SPEED, PITCH = {'af_heart': 0.7, 'hf_alpha': 0.3}, 0.85, 1.14
 END = 'That is all. Now it is your turn.'
 
 

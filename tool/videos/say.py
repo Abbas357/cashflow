@@ -15,13 +15,14 @@ SOUND = {'Press Send a reminder': 'Press: Send a reminder'}
 VOICE.mkdir(parents=True, exist_ok=True)
 todo = [t for t in dict.fromkeys(t for code in sys.argv[1:] for t in lines(code)) if not voice_file(t).exists()]
 if todo:
-    np.savez(WORK / 'model/voices.npz', **{SPEAKER: np.fromfile(WORK / f'model/{SPEAKER}.bin', np.float32).reshape(-1, 1, 256)})
+    mix = sum(part * np.fromfile(WORK / f'model/{name}.bin', np.float32).reshape(-1, 1, 256) for name, part in SPEAKER.items())
+    np.savez(WORK / 'model/voices.npz', mix=mix.astype(np.float32))
     speaker = Kokoro(str(WORK / 'model/model.onnx'), str(WORK / 'model/voices.npz'))
 for text in todo:
     said = text
     for old, new in SOUND.items():
         said = said.replace(old, new)
-    a, rate = speaker.create(said, voice=SPEAKER, speed=SPEED, lang='en-us', sentence_pause=0.5, clause_pause=0.22)
+    a, rate = speaker.create(said, voice='mix', speed=SPEED, lang='en-us', sentence_pause=0.5, clause_pause=0.22)
     assert rate == RATE
     sweet = subprocess.run(['ffmpeg', '-loglevel', 'error', '-f', 'f32le', '-ar', str(RATE), '-ac', '1', '-i', '-', '-af',
                             f'rubberband=pitch={PITCH}:pitchq=quality:formant=shifted,equalizer=f=220:t=q:w=1:g=1.5,treble=g=-2:f=5500',

@@ -9,4 +9,5 @@ command -v ffmpeg > /dev/null || (apt-get update -qq && apt-get install -y -qq f
 "$WORK/venv/bin/pip" install -q kokoro-onnx==0.6.1 faster-whisper==1.2.1 pillow==13.0.0 cairosvg==2.9.1
 get() { [ -s "$WORK/model/$2" ] || { curl -fsSL --retry 3 -o "$WORK/model/$2.part" "$FROM/$1" && mv "$WORK/model/$2.part" "$WORK/model/$2"; }; }
 get onnx/model.onnx model.onnx
+get voices/af_heart.bin af_heart.bin
 get voices/hf_alpha.bin hf_alpha.bin
