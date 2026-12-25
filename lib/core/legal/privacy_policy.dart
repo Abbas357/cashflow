@@ -15,7 +15,7 @@ class PolicySection {
   });
 }
 
-const privacyUpdated = '24 December 2026';
+const privacyUpdated = '25 December 2026';
 const privacyEmails = ['abbaskhan357@gmail.com', 'azaz.hussain619@gmail.com'];
 const privacyUrl = 'https://abbas357.github.io/cashflow/privacy/';
 const deleteAccountUrl = 'https://abbas357.github.io/cashflow/delete-account/';
@@ -174,7 +174,7 @@ const privacySections = <PolicySection>[
   PolicySection(
     'Permissions on Android',
     bullets: [
-      'Internet: for sign-in, sync, usage statistics and ads.',
+      'Internet: for sign-in, sync, usage statistics, how-to videos and ads.',
       'Advertising ID: added by Google AdMob, for the ads described above.',
       'Notifications: to tell you about changes in shared accounts and to remind you of money due.',
       'Run at startup: so reminders set for later are set again after the phone restarts.',
@@ -190,6 +190,7 @@ const privacySections = <PolicySection>[
       'Supabase stores the cloud data and runs sign-in. Its servers for Cash Flow are in Mumbai, India, so your data may be handled outside your country.',
       'Google provides Google sign-in, and Firebase Cloud Messaging and AdMob ads on Android.',
       'GitHub Pages hosts the web app and, like any web host, can see your IP address when you open it.',
+      'YouTube, from Google, plays the how-to videos. Nothing is sent to it until you press one. Then it can see your IP address, details of your device and which video you watch, as on any page with a YouTube video, but nothing of your accounts or entries. Google explains its use at https://policies.google.com/privacy.',
     ],
     outro:
         'Your accounts and entries are not sold or used for advertising, and they are not given to anyone else '

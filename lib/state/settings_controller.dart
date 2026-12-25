@@ -1,5 +1,4 @@
-import 'dart:ui' show PlatformDispatcher;
-
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
@@ -114,7 +113,12 @@ class SettingsController extends ChangeNotifier {
     await _set(_prefs.setString(_kUserId, const Uuid().v4()));
   }
 
-  Future<void> eraseAll() => _set(_prefs.clear());
+  /// The list of how-to videos stays: it is the app's, not the person's.
+  Future<void> eraseAll() async {
+    final (videos, due) = (howToVideos, howToVideosDue);
+    await _set(_prefs.clear());
+    if (due != null) await setHowToVideos(videos, due: due);
+  }
 
   Future<void> setName(String v) => _set(_prefs.setString(_kName, v.trim()));
 
@@ -172,6 +176,27 @@ class SettingsController extends ChangeNotifier {
   Set<String> get guideDue => {...?_prefs.getStringList(_kGuideDue)};
   Future<void> setGuideDue(String accountId, bool due) =>
       _prefs.setStringList(_kGuideDue, [...guideDue.where((id) => id != accountId), if (due) accountId]);
+
+  static const _kVideos = 'how_to_videos';
+  static const _kVideosDue = 'how_to_videos_due';
+
+  /// The YouTube id of each how-to video that has a real address, by its code.
+  Map<String, String> get howToVideos => {
+    for (final s in _prefs.getStringList(_kVideos) ?? const <String>[])
+      if (s.split(':') case [final code, final id]) code: id,
+  };
+
+  /// When the list is read from the cloud again.
+  DateTime? get howToVideosDue => switch (_prefs.getInt(_kVideosDue)) {
+    null => null,
+    final ms => DateTime.fromMillisecondsSinceEpoch(ms),
+  };
+
+  Future<void> setHowToVideos(Map<String, String> v, {required DateTime due}) async {
+    await _prefs.setInt(_kVideosDue, due.millisecondsSinceEpoch);
+    if (mapEquals(v, howToVideos)) return;
+    await _set(_prefs.setStringList(_kVideos, [for (final MapEntry(:key, :value) in v.entries) '$key:$value']));
+  }
 
   static const _kUnread = 'unread_changes';
 

@@ -4,7 +4,7 @@ Goal: somebody who does not know what to do next presses one button and watches 
 very account they have open, without leaving Cash Flow.
 
 Asked for by the user on 2026-12-25: the videos of Phase 28 go on YouTube and are shown in the app.
-**Waits for the user's yes, and for decision 32 in `decisions.md`.** No local table and no new
+Approved the same day, with decision 32 in `decisions.md`. No local table and no new
 migration: it reads `how_to_videos` (0028), which the user fills. Reuses Help, `EmptyState` and the
 **?** button of Phase 27.
 
@@ -25,7 +25,7 @@ migration: it reads `how_to_videos` (0028), which the user fills. Reuses Help, `
 - **No id, no button.** The placeholders of 0028 have none, so a type whose address is not yet
   replaced shows no video, and nothing that looks broken.
 - The list is read with the app's publishable key, signed in or not, after the first screen is up
-  and at most once a day. It is kept on the device, so the buttons are there without internet.
+  and at most once a day (once an hour while a row still has a placeholder). It is kept on the device, so the buttons are there without internet.
 - If the table is not in the cloud, or the answer is an error, the list kept before stays and
   nothing is said (rule 2).
 - An address the user replaces in Supabase reaches everybody within a day, with no new version of
@@ -72,15 +72,15 @@ migration: it reads `how_to_videos` (0028), which the user fills. Reuses Help, `
 
 ### Acceptance criteria
 
-- [ ] A new account of each type offers its video when its address is a real one, and offers nothing
+- [x] A new account of each type offers its video when its address is a real one, and offers nothing
       when it is a placeholder.
-- [ ] Help shows the video of the open account's type first, then the general one, then all.
-- [ ] The video plays inside the web app, in the middle on a computer and at full width on a phone,
+- [x] Help shows the video of the open account's type first, then the general one, then all.
+- [x] The video plays inside the web app, in the middle on a computer and at full width on a phone,
       in light and dark.
-- [ ] Before a press, nothing is asked of YouTube (looked at in the browser's network list).
-- [ ] The app works as before without internet, and with a cloud project that has no
+- [x] Before a press, nothing is asked of YouTube (looked at in the browser's network list).
+- [x] The app works as before without internet, and with a cloud project that has no
       `how_to_videos`.
-- [ ] An address changed in Supabase is used without a new version of the app.
-- [ ] The line on the computer voice is under every video.
-- [ ] The first download of the web app has not grown by more than a few kilobytes.
-- [ ] Nothing changed in any table, in sync or in an existing account.
+- [x] An address changed in Supabase is used without a new version of the app.
+- [x] The line on the computer voice is under every video.
+- [x] The first download of the web app has not grown by more than a few kilobytes.
+- [x] Nothing changed in any table, in sync or in an existing account.

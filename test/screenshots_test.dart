@@ -67,6 +67,7 @@ import 'package:cash_flow/ui/grocery/grocery_forms.dart' show AddToMonthPage, Bu
 import 'package:cash_flow/ui/grocery/shopping_page.dart' show ShoppingPage;
 import 'package:cash_flow/ui/guide/spot.dart';
 import 'package:cash_flow/ui/help/help_page.dart';
+import 'package:cash_flow/ui/help/videos.dart';
 import 'package:cash_flow/ui/home/widgets/account_switcher.dart';
 import 'package:cash_flow/ui/navigation/app_menu.dart';
 import 'package:cash_flow/ui/navigation/app_shell.dart';
@@ -3985,6 +3986,38 @@ void main() {
       await _shot(tester, '${name}_debt');
       await tester.runAsync(() => l.selectAccount(l.accounts.firstWhere((a) => a.name == 'Flat Expenditures')));
       await _shot(tester, '${name}_cash_book');
+    }, skip: _out.isEmpty);
+  }
+
+  // The how-to videos: the button on an empty account, the cards and the list in Help, and the page without internet.
+  for (final (size, dark) in [('phone', false), ('phone', true), ('desktop', false), ('desktop', true)]) {
+    final tag = '${size}_${dark ? 'dark' : 'light'}';
+    testWidgets('videos $tag', (tester) async {
+      await _loadFonts();
+      tester.view.physicalSize = size == 'phone' ? const Size(360, 720) : const Size(1280, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final (s, l) = (await tester.runAsync(() => _seed(dark: dark)))!;
+      await tester.runAsync(() async {
+        final ids = {for (final code in videoCodes) code: 'aaaaaaaaaaa'};
+        await s.setHowToVideos(ids, due: DateTime.now().add(const Duration(days: 1)));
+        final a = await l.createAccount('Rented property', type: AccountType.rent);
+        await l.selectAccount(a);
+        await s.setGuideDue(a.id, false);
+      });
+      await tester.pumpWidget(_app(s, l));
+      await _shot(tester, 'videos_${tag}_empty');
+      GoRouter.of(tester.element(find.byType(Scaffold).first)).go('/help');
+      await _shot(tester, 'videos_${tag}_help');
+      await tester.ensureVisible(find.text('All videos'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('All videos'));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Instalment Plans'));
+      await _shot(tester, 'videos_${tag}_all');
+      await tester.runAsync(() => l.selectAccount(l.accounts.firstWhere((a) => a.name == 'Flat Expenditures')));
+      GoRouter.of(tester.element(find.byType(Scaffold).first)).go('/video/rent');
+      await _shot(tester, 'videos_${tag}_offline');
     }, skip: _out.isEmpty);
   }
 

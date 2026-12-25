@@ -18,6 +18,7 @@ import 'help/help_page.dart' deferred as help;
 import 'instalments/instalments_home.dart' deferred as instalments;
 import 'invoices/invoices_home.dart' deferred as invoices;
 import 'help/how_to_use_page.dart' deferred as how_to;
+import 'help/video_page.dart' deferred as video;
 import 'legal/privacy_policy_page.dart' deferred as privacy;
 import 'project/project_home.dart' deferred as project;
 import 'rent/rent_home.dart' deferred as rent;
@@ -148,6 +149,9 @@ Widget helpPage() => help.HelpPage();
 final howToPart = Part(how_to.loadLibrary);
 Widget howToUsePage() => how_to.HowToUsePage();
 
+final videoPart = Part(video.loadLibrary);
+Widget videoPage(String code) => video.VideoPage(code);
+
 final privacyPart = Part(privacy.loadLibrary);
 Widget privacyPolicyPage() => privacy.PrivacyPolicyPage();
 
@@ -170,6 +174,7 @@ Future<void> warmParts() => Future.wait([
     chartsPart,
     helpPart,
     howToPart,
+    videoPart,
     guidePart,
     privacyPart,
     inviteQrPart,

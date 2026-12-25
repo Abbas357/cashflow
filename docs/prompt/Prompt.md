@@ -1,12 +1,12 @@
 # Cash Flow: Master Build Prompt
 
-Status: phases 1 to 28 are Done. Phases 14 to 18 and decisions 9 to 14 (`decisions.md`) were
+Status: phases 1 to 29 are Done. Phases 14 to 18 and decisions 9 to 14 (`decisions.md`) were
 approved by the user on 2026-12-20. Phases 19 to 22, four more account types, and decisions 15
 to 19 were approved by the user on 2026-12-20. Phases 23 to 26, four more account types, were
 approved by the user on 2026-12-24 (decision 20), and decisions 27 and 29 the same day. Phase 27, a guided start for every type, was approved (decision 30) and
 built before them on 2026-12-24. Phase 28, a how-to video for every type and one for the whole app, was approved (decision 31) and
-made on 2026-12-25. Phase 29, showing the videos in the app, is written and waits for the
-user's yes (decision 32). A phase is built when the start line below is pasted.
+made on 2026-12-25. Phase 29, showing the videos in the app, was approved
+(decision 32) and built the same day. It is the last phase: the roadmap is complete. A phase is built when the start line below is pasted.
 
 The one main file. You use it to start a phase; the agent uses it to find the current phase and
 to record progress. It never holds a phase's content: each phase is its own file, and the agent
@@ -90,7 +90,7 @@ the last finished part) or Done (with the date).
 | 26 Instalment Plans | `phase-26-instalment-plans.md` | Done (2026-12-24) | Tried in a release web build in headless Chromium, not on a phone (the contact picker, the share sheet with WhatsApp, a receipt printer, the reminder itself); the print dialog was not opened |
 | 27 Guided start | `phase-27-guided-start.md` | Done (2026-12-24) | Tried in a release web build in headless Chromium, not on a phone (the real keyboard, Back, TalkBack, the ad banner); the first sync of a real account is not tried |
 | 28 How-to videos | `phase-28-how-to-videos.md` | Done (2026-12-25) | The videos were given to the user, who puts them on YouTube. The voice was checked by a program that writes it back to text, not by ear. Showing the videos in the app is the phase after it, `phase-29-videos-in-the-app.md` |
-| 29 Videos in the app | `phase-29-videos-in-the-app.md` | Not started | Waits for the user's yes, decision 32, and migration 0028 run on the live project |
+| 29 Videos in the app | `phase-29-videos-in-the-app.md` | Done (2026-12-25) | A video shows once its real address is in the table `how_to_videos`. The player in the web view of a real phone is still to be looked at |
 
 Stages: quick wins (1 and 2), the base for types (3), the two types first asked for (4 and 5),
 personal types (6 to 9), business types (10 to 13), then the second round asked for on

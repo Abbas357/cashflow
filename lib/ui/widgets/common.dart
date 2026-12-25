@@ -5,6 +5,7 @@ import '../../core/routing/app_router.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/responsive.dart';
+import '../help/videos.dart';
 
 class AmountText extends StatelessWidget {
   final double value;
@@ -180,7 +181,7 @@ class EmptyState extends StatelessWidget {
   final String message;
   final Widget? action;
 
-  /// How to use it, under the action: for the main screen of an account with nothing in it.
+  /// Watch the video and How to use it, under the action: for the main screen of an account with nothing in it.
   final bool help;
 
   const EmptyState({
@@ -223,10 +224,16 @@ class EmptyState extends StatelessWidget {
             if (action != null) ...[const SizedBox(height: 20), action!],
             if (help) ...[
               SizedBox(height: action == null ? 14 : 6),
-              TextButton.icon(
-                onPressed: () => context.go(Routes.help),
-                icon: const Icon(Icons.menu_book_outlined, size: 20),
-                label: const Text('How to use it'),
+              Wrap(
+                alignment: WrapAlignment.center,
+                children: [
+                  const WatchVideoButton(),
+                  TextButton.icon(
+                    onPressed: () => context.go(Routes.help),
+                    icon: const Icon(Icons.menu_book_outlined, size: 20),
+                    label: const Text('How to use it'),
+                  ),
+                ],
               ),
             ],
           ],

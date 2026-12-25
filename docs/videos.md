@@ -14,7 +14,7 @@ To put one on YouTube:
 6. Put its address in Supabase: Table Editor, `how_to_videos`, the row named `<code>`, column `url`.
 
 Keep the line "The voice in this video is made by a computer." in every description: the licence of
-the voice asks for it, and the app must say it too where it shows the videos.
+the voice asks for it, and the app says it too, under every video.
 
 ## Cash Flow
 

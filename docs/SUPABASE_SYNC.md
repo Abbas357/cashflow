@@ -379,7 +379,9 @@ has one row for each account type, by its code, and one for the whole app
 in or not, and nobody can write it through the app. The addresses it starts
 with open nothing. To put in a real one: Supabase, Table Editor,
 `how_to_videos`, the `url` of that row. Running the migration again keeps it.
-The app does not read this table yet.
+The app reads the table after its first screen, once a day (once an hour while
+an address is still a placeholder), and keeps the list on the device. A row
+whose address is no YouTube video shows nothing in the app.
 
 Two people editing the same entry offline: the last upload wins, and both
 edits stay in the entry's history with their before and after values.
@@ -388,8 +390,8 @@ edits stay in the entry's history with their before and after values.
 
 Steps 1, 2 and 6 are done: the project is **cashflow**
 (`arkeaalomelhupqrkfec`, Mumbai), every migration from `0001_init.sql` to
-`0027_instalments.sql` has been run (`0009` to `0023` on 2026-12-22, `0024` to
-`0027` on 2026-12-25; `0028_videos.sql` not yet), the `notify-changes` and `notify-debts` functions are
+`0028_videos.sql` has been run (`0009` to `0023` on 2026-12-22, `0024` to
+`0028` on 2026-12-25), the `notify-changes` and `notify-debts` functions are
 deployed, and the app points at it.
 
 1. **Create a Supabase project** at https://supabase.com (free tier is fine).

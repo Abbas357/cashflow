@@ -5,11 +5,14 @@ import 'package:provider/provider.dart';
 import '../../core/config/brand.dart';
 import '../../core/routing/app_router.dart';
 import '../../data/models/account_type.dart';
+import '../../services/how_to_videos.dart';
 import '../../state/ledger_controller.dart';
+import '../../state/settings_controller.dart';
 import '../guide/guide_controller.dart';
 import '../navigation/app_menu.dart';
 import '../widgets/common.dart';
 import 'how_to_use_page.dart';
+import 'videos.dart';
 
 /// Each question, and whether it is about a cash book only.
 const _faq = [
@@ -61,6 +64,7 @@ class HelpPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     final type = context.select<LedgerController, AccountType?>((l) => l.current?.type);
+    final videos = context.select<SettingsController, Map<String, String>>((s) => s.howToVideos);
     final topics = type == null ? const <HelpTopic>[] : topicsFor(type);
     return Scaffold(
       appBar: AppBar(title: const Text('Help')),
@@ -81,6 +85,24 @@ class HelpPage extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 20),
+          for (final code in [?type?.name, generalVideo])
+            if (videos.containsKey(code))
+              Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: SectionCard(
+                  padding: EdgeInsets.zero,
+                  child: ListTile(
+                    leading: const Icon(Icons.play_circle_outline_rounded),
+                    title: Text(code == generalVideo ? 'General video' : 'Watch the video'),
+                    subtitle: Text(
+                      code == generalVideo ? 'The whole app and its account types' : 'How to use ${videoLabel(code)}',
+                    ),
+                    trailing: const Icon(Icons.chevron_right_rounded),
+                    onTap: () => watchVideo(context, code),
+                  ),
+                ),
+              ),
+          if (videos.isNotEmpty) const SizedBox(height: 10),
           if (context.watch<GuideController?>()?.canShow ?? false) ...[
             SectionCard(
               padding: EdgeInsets.zero,
@@ -137,6 +159,7 @@ class HelpPage extends StatelessWidget {
                   ),
                 ),
               ),
+          if (videos.isNotEmpty) AllVideos(videos.keys),
         ],
       ),
     );

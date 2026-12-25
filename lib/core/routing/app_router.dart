@@ -49,6 +49,8 @@ class Routes {
   static const sharing = '/sharing';
   static const notifications = '/notifications';
 
+  static String video(String code) => '/video/$code';
+
   static String join(String code) => '/join/$code';
 
   static String account(String id) => '/account/$id';
@@ -166,6 +168,7 @@ GoRouter buildRouter(
 
   return GoRouter(
     navigatorKey: rootKey,
+    observers: [_Covering()],
     initialLocation: initialLocation,
     redirect: (_, state) => homeRedirect(state),
     onException: (_, _, router) => router.go(Routes.home),
@@ -208,6 +211,16 @@ GoRouter buildRouter(
               later(Routes.help, helpPart, helpPage),
               later(Routes.howToUse, howToPart, howToUsePage),
               later(Routes.privacyPolicy, privacyPart, privacyPolicyPage),
+              GoRoute(
+                path: 'video/:code',
+                pageBuilder: (_, state) {
+                  final code = state.pathParameters['code']!;
+                  return material(
+                    state,
+                    PartView(videoPart, () => videoPage(code), frame: (body) => Scaffold(appBar: AppBar(), body: body)),
+                  );
+                },
+              ),
               page(Routes.sharing, () => const SharingHubPage()),
               page(Routes.notifications, () => const NotificationsPage()),
               GoRoute(
@@ -241,4 +254,13 @@ GoRouter buildRouter(
       ),
     ],
   );
+}
+
+/// Whether a dialog or a menu lies over the page.
+final pageCovered = ValueNotifier(false);
+
+class _Covering extends NavigatorObserver {
+  @override
+  void didChangeTop(Route<dynamic> topRoute, Route<dynamic>? previousTopRoute) =>
+      pageCovered.value = topRoute.settings is! Page;
 }

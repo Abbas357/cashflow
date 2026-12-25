@@ -3,6 +3,30 @@
 One short section per finished phase: what later phases can rely on, and what was left open. It
 records only what still stands; the full story is in `git log`. Phase status is in `Prompt.md`.
 
+## Phase 29: Videos in the app (2026-12-25)
+
+**Watch the video** on the empty screen of a new account, beside How to use it, and in Help: the
+video of the open type, the general one, and All videos. It plays on the page `/video/<code>`. No
+table and no migration. `webview_flutter` and `web` are named in `pubspec.yaml`; other packages
+brought both before.
+
+- **The list** is `lib/services/how_to_videos.dart`: it reads the table `how_to_videos` after the
+  first screen and when the app comes back, once a day, or once an hour while a row has no real
+  address. `SettingsController.howToVideos` keeps the YouTube id of each, by code. A code without
+  one has no button, and any error leaves the list as it was.
+- **The player** is `video_frame_web.dart` (a YouTube frame) and `video_frame_io.dart` (the same
+  frame in a web view, given the address of the web app, or YouTube refuses with "Error 153").
+  Windows, macOS and Linux open the browser.
+- **A frame takes every press in its place**, also one on a dialog drawn over it. `pageCovered` in
+  `app_router.dart` tells when something lies over the page, and the frame then lets presses
+  through. Anything else that is ever drawn over a frame needs the same.
+- `topicsFor(null)` gives the topics every type has.
+- The video pauses when its tab or the app goes out of sight, so Open in YouTube is not heard twice.
+  `eraseAll` keeps the list, which is the app's and not the person's.
+- Looked at in a browser with a stand-in for the cloud, and with YouTube's own player and sample
+  video: it opens, starts and pauses. Open: the web view on a real phone (sound at once, full
+  screen, Back), which cannot be tried in a cloud session.
+
 ## Phase 28: How-to videos (2026-12-25)
 
 Twenty videos, one for each account type and one for the whole app (`cashflow`), 1080 x 1920, each

@@ -410,7 +410,8 @@ Run these from this folder, in any terminal.
 * **Guided start**: the first account of each type opens with a walkthrough that
   darkens the page but for the button to press now, and leads through a real first
   entry up to Save. Skip ends it; Show me around on the Help page starts it again. It
-  writes nothing by itself. An empty account also has a How to use it button. The code is in
+  writes nothing by itself. An empty account also has a How to use it button,
+  and Watch the video, which plays the type's how-to video inside the app. Help has them all. The code is in
   `lib/ui/guide/`, and each type's steps are in its own `*_guide.dart`.
   A type's reports are declared in `lib/ui/navigation/menu_items.dart`
   (`typeReports`: a label, an icon and an address each). Shortcuts: `Ctrl+I` Cash In, `Ctrl+O` Cash Out,
@@ -605,7 +606,7 @@ makes a short video for each account type, and one for the whole app: its real s
 voice, the same words above the screen, and a red frame round what is spoken of. It runs on Linux
 and takes about five minutes for one type. The first run also downloads the voice (about 390 MB). Everything is kept outside
 the project, in `/tmp/cashflow-videos` or the folder named in `WORK`: the finished `<code>.mp4`
-and its subtitles `<code>.srt` are in `out/`. Nothing of it goes into the app.
+and its subtitles `<code>.srt` are in `out/`. The app does not hold the videos.
 
 What each video says and shows is in `tool/videos/tour_app.dart`, `tours_personal.dart` and
 `tours_business.dart`: one `say` for each scene, with what is pressed after it. After changing one,
@@ -619,7 +620,8 @@ The voice and its pace are `SPEAKER` and `PACE` in `tool/videos/film.py`; changi
 every line again.
 
 The titles, descriptions and tags for YouTube are in `docs/videos.md`. The address of each video is
-in Supabase, table `how_to_videos`.
+in Supabase, table `how_to_videos`: a type offers its video in the app (on the empty screen of a new
+account and in Help) once a real YouTube address is there, with no new version of the app.
 
 ## Cloud sync
 

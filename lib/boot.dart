@@ -22,6 +22,7 @@ import 'services/ads/ads.dart';
 import 'services/cloud_sync.dart';
 import 'services/due_sources.dart';
 import 'services/goal_notices.dart' deferred as goal_notices;
+import 'services/how_to_videos.dart';
 import 'services/install_report.dart';
 import 'services/notifier.dart';
 import 'services/push.dart';
@@ -213,7 +214,10 @@ class _BootAppState extends State<BootApp> {
     await Push.initialize();
     unawaited(Notifier.prepare());
     unawaited(cloud.start());
-    if (CloudConfig.enabled) InstallReport(settings).start();
+    if (CloudConfig.enabled) {
+      InstallReport(settings).start();
+      HowToVideos(settings).start();
+    }
     Reminders(ledger, settings, dueSources).start();
     _watch(ledger, (a) => a.type == AccountType.savings, () async {
       await goal_notices.loadLibrary();

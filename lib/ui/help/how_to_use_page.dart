@@ -315,10 +315,10 @@ const _topics = [
   ]),
 ];
 
-/// The topics about [type], for the Help page of an open account.
-List<HelpTopic> topicsFor(AccountType type) => [
+/// The topics about [type], for the Help page of an open account. Null is what every type has.
+List<HelpTopic> topicsFor(AccountType? type) => [
       for (final t in _topics)
-        if (t.types.contains(type)) t,
+        if (type == null ? t.types.isEmpty : t.types.contains(type)) t,
     ];
 
 class HowToUsePage extends StatelessWidget {

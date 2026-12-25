@@ -8,7 +8,8 @@ Decisions 1 to 8 were made by the user on 2026-12-19. Decisions 9 to 14 were app
 user on 2026-12-20, each with its default. Decisions 15 to 19 were approved by the user on
 2026-12-20, each with its default. Decisions 20 to 27, 29 and 30 were made by the user on
 2026-12-24; 20, 23, 25, 26, 27 and 29 with their defaults. Decision 28 is a list to choose from
-and holds up nothing. Decision 31 was made by the user on 2026-12-25. Decision 32 is open. A phase follows them as
+and holds up nothing. Decision 31 was made by the user on 2026-12-25. Decision 32 was approved
+by the user the same day, with its default. A phase follows them as
 written, and one that needs a decision is not started until it is ticked. To change one, edit it here before starting the phase it belongs to.
 
 - [x] **1. The list of previous notes (Phase 1).**
@@ -237,12 +238,13 @@ written, and one that needs a decision is not started until it is ticked. To cha
   its empty screen and the first entry, so that people see what their own shows, and none may get
   longer for it.
 
-- [ ] **32. How the videos play in the app (Phase 29).**
+- [x] **32. How the videos play in the app (Phase 29).**
   Asked for by the user on 2026-12-25: they are on YouTube and shown inside the app.
   Default: the video plays on a page of the app, with YouTube's own player. For it `webview_flutter`
   and `web` are named in `pubspec.yaml`; both are in the app already, brought by other packages, so
   nothing is added to its size. It is offered on the empty screen of a new account and in Help, and
   starts only when it is pressed.
+  Approved with its default on 2026-12-25.
   Other choices: the button opens YouTube itself, which needs no package but takes people out of
   the app; or the video also shows by itself the first time a new account opens, before the guided
   start.
@@ -259,6 +261,10 @@ Approved on 2026-12-24 and not added yet; it has Android and iOS code. The first
 it adds it.
 
 - `share_plus`: sends a picture or a PDF through the phone's share sheet (decision 24).
+
+Approved on 2026-12-25 and added in Phase 29. Other packages brought both before (decision 32).
+
+- `webview_flutter` and `web`: the player of the how-to videos, on a phone and in the browser.
 
 ## What you do yourself
 
