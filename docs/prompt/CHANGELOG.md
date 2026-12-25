@@ -53,8 +53,8 @@ and `people`, except the cash book line the user asks for. No new package.
   advance over 12 months, a restart, a payment also written as Cash In, the receipt, the agreement
   and the statement saved as PDF and picture, a known person picked and changed, and the reports.
 - Open: not tried on a phone (the contact picker, the share sheet with WhatsApp, a receipt printer,
-  the notification itself), the print dialog was not opened, and migration 0027 is not yet run in
-  Supabase. In a browser with a screen reader's layer on, the field being typed in was emptied when
+  the notification itself), and the print dialog was not opened. Migration 0027 was run in Supabase
+  on 2026-12-25; a sync with it was not tried. In a browser with a screen reader's layer on, the field being typed in was emptied when
   it was scrolled out of sight, and the list of known names took the focus after one letter; with
   the layer off neither happens. Other forms were not tried for it.
 
@@ -97,7 +97,7 @@ asks for. No new package and no server function.
   steps, finishing it at 16,200 with the cash book line, undo, a reminder at its set time, and its tap
   from Settings and from another thing, at phone and desktop width.
 - Open: not tried on a phone (the reminder itself, tapping it with the app closed, the contact
-  picker), and migration 0026 is not yet run in Supabase. Android may show a reminder some minutes
+  picker). Migration 0026 was run in Supabase on 2026-12-25; a sync with it was not tried. Android may show a reminder some minutes
   after its time: an exact alarm needs a permission this app does not ask for. Read in the code, not
   tried: if one person finishes a repeating thing and undoes it while another, offline, finishes it
   too, the cloud keeps the next one deleted, and it has to be added again by hand.
@@ -145,8 +145,8 @@ tables and `people`, except the Cash In line the user asks for. No new package.
   keyboard, an order of 6,000 with 2,000 in advance, the receipt as a picture and a PDF, the work
   slip as a PDF, a part payment, delivery with the rest, a restart, and the Orders report.
 - Open: not tried on a phone (the camera for the cloth, the share sheet with WhatsApp, a receipt
-  printer, the notification itself), the print dialog was not opened, and migration 0025 is not
-  yet run in Supabase. A browser keeps Ctrl+N for a new window, so on the web that key (also of
+  printer, the notification itself), and the print dialog was not opened. Migration 0025 was run in
+  Supabase on 2026-12-25; a sync with it was not tried. A browser keeps Ctrl+N for a new window, so on the web that key (also of
   Invoices, Clinic and Grocery) works only where the app is installed.
 
 ## Phase 23: Bus Fare (2026-12-24)
@@ -200,8 +200,8 @@ when closing a trip. New package: `share_plus` (decision 24).
   a name in Urdu with an identity card number, the ticket and passenger list as PDF and picture, a
   restart, closing with a cash book line, and the Day report.
 - Open: not tried on a phone (the camera scan, the share sheet with WhatsApp, a receipt printer,
-  the photo picker), the print dialog was not opened, and migration 0024 is not yet run in
-  Supabase. Seen but not from this phase: when a walkthrough ends or is skipped, the keys of the
+  the photo picker), and the print dialog was not opened. Migration 0024 was run in Supabase on
+  2026-12-25; a sync with it was not tried. Seen but not from this phase: when a walkthrough ends or is skipped, the keys of the
   main screen (Ctrl+I) do nothing until something is clicked, and a "Null check" error is logged
   when the welcome gives way to the first walkthrough.
 

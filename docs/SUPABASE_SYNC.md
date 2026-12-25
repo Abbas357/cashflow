@@ -380,11 +380,9 @@ edits stay in the entry's history with their before and after values.
 
 Steps 1, 2 and 6 are done: the project is **cashflow**
 (`arkeaalomelhupqrkfec`, Mumbai), every migration from `0001_init.sql` to
-`0023_clinic.sql` has been run (`0009` to `0023` on 2026-12-22;
-`0024_bus.sql`, `0025_tailor.sql`, `0026_todo.sql` and `0027_instalments.sql`
-are still to be run), the
-`notify-changes` and `notify-debts` functions are deployed, and the app points
-at it.
+`0027_instalments.sql` has been run (`0009` to `0023` on 2026-12-22, `0024` to
+`0027` on 2026-12-25), the `notify-changes` and `notify-debts` functions are
+deployed, and the app points at it.
 
 1. **Create a Supabase project** at https://supabase.com (free tier is fine).
 2. **Run the migrations** in order, in the SQL editor (or `supabase db push`):
