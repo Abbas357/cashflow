@@ -10,9 +10,9 @@ import numpy as np
 REPO = Path(__file__).resolve().parents[2]
 WORK = Path(os.environ.get('WORK') or Path(os.environ.get('TMPDIR', '/tmp')) / 'cashflow-videos')
 SHOTS, VOICE, OUT = WORK / 'shots', WORK / 'voice', WORK / 'out'
-RATE = 24000
-# Two voices mixed: the first is the clear one, the second gives warmth and a light accent. Alone, the second says "dipe" for "type".
-SPEAKER, SPEED, PITCH = {'af_heart': 0.7, 'hf_alpha': 0.3}, 0.85, 1.14
+RATE = 44100
+# The voice the user chose from twelve ("Voice 2"), and its pace in letters a second.
+SPEAKER, PACE = 'F4', 18
 END = 'That is all. Now it is your turn.'
 
 
@@ -27,7 +27,7 @@ def lines(code):
 
 def voice_file(text):
     """Named by its words and the voice, so a line is only spoken again when one of them changes."""
-    return VOICE / f'{hashlib.sha1(f"{SPEAKER} {SPEED} {PITCH} {text}".encode()).hexdigest()[:16]}.wav'
+    return VOICE / f'{hashlib.sha1(f"{SPEAKER} {PACE} {text}".encode()).hexdigest()[:16]}.wav'
 
 
 def sound(path, rate=RATE):

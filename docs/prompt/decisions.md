@@ -231,9 +231,9 @@ written, and one that needs a decision is not started until it is ticked. To cha
   spoken of red and a little bold, so that people notice it easily.
   Added by the user the same day: one general video more, in the same style, on the main screen of
   Cash Flow, the account types and the reports. And, after all were made: a little faster, about
-  two minutes each (not strict), in a sweet, warm voice like "Sia" of ElevenLabs, in English. The
-  choice of the voice was left to the builder: a free one, warm and clear, because Sia
-  herself needs an ElevenLabs account and her voice is not copied from a recording.
+  two minutes each (not strict), in a sweet, warm voice like "Sia" of ElevenLabs, in English. Sia
+  herself needs an ElevenLabs account, and her voice is not copied from a recording, so the user
+  chose "Voice 2" from twelve samples of free voices.
 
 ## Approved packages
 

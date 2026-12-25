@@ -17,11 +17,12 @@ them on YouTube. Nothing in `lib/` and no package changed.
   number or brand), draws the screens from the test harness (`capture.sh`), speaks (`say.py`),
   writes the speech back to text and shows what differs (`listen.py`), and draws the video
   (`draw.py`). A line is only spoken again when its words or the pace change.
-- **The voice and its pace** are `SPEAKER`, `SPEED` and `PITCH` in `film.py`, with the pauses in
-  `say.py` and `draw.py`. It is Kokoro's `af_heart` with 30% of `hf_alpha`, made a little
-  higher and warmer: the user asked for one like "Sia" of ElevenLabs. `hf_alpha` alone is nearer to
-  her, but it said 76 of 463 lines unclearly ("dipe the amount", "breast issue ticket").
-  `af_jessica` adds a small "uh" before words that start with P or T.
+- **The voice and its pace** are `SPEAKER` and `PACE` (letters a second) in `film.py`, with the
+  pauses in `say.py` and `draw.py`. It is `F4` of Supertonic 3, which the user chose by ear from
+  twelve short samples after not liking three voices of Kokoro. It hurries short lines, so
+  `say.py` gives each line the time its letters need. Its licence (OpenRAIL-M) asks that people
+  are told the voice is made by a computer: every description in `docs/videos.md` says so, and the
+  app must say so too where it shows the videos.
 - **What each one says**: `tour_app.dart`, `tours_personal.dart` and `tours_business.dart`, one
   `say` for each scene, on the examples of `_seed` in `test/screenshots_test.dart`. They are `part` files of that test,
   so `flutter analyze` reports their errors only when that file is analysed too. A button that is

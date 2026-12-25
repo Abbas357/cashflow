@@ -603,7 +603,7 @@ bash tool/videos/make.sh all         # all 20
 
 makes a short video for each account type, and one for the whole app: its real screens, a calm
 voice, the same words above the screen, and a red frame round what is spoken of. It runs on Linux
-and takes about five minutes for one type. The first run also downloads the voice (about 330 MB). Everything is kept outside
+and takes about five minutes for one type. The first run also downloads the voice (about 390 MB). Everything is kept outside
 the project, in `/tmp/cashflow-videos` or the folder named in `WORK`: the finished `<code>.mp4`
 and its subtitles `<code>.srt` are in `out/`. Nothing of it goes into the app.
 
@@ -613,9 +613,9 @@ What each video says and shows is in `tool/videos/tour_app.dart`, `tours_persona
 say how) put all its scenes on one picture, to look at before the video is made. While a video is
 made, every line the voice says is written back to text, and each one that differs from the script
 is shown: listen to those. A word said wrongly is spelled for the voice in `SOUND` in
-`tool/videos/say.py`.
+`tool/videos/say.py`, or the line is tried again with another number in `TRY`.
 
-The voice and its pace are `SPEAKER` and `SPEED` in `tool/videos/film.py`; changing one speaks
+The voice and its pace are `SPEAKER` and `PACE` in `tool/videos/film.py`; changing one speaks
 every line again.
 
 The titles, descriptions and tags for YouTube, and the address of each video, are in

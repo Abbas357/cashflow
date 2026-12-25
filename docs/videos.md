@@ -13,6 +13,9 @@ To put one on YouTube:
 5. Visibility: Public or Unlisted. Both can be shown in the app. Private cannot.
 6. Copy the address of the video into its place below. The next phase reads them from here.
 
+Keep the line "The voice in this video is made by a computer." in every description: the licence of
+the voice asks for it, and the app must say it too where it shows the videos.
+
 ## Cash Flow
 
 - File: `cashflow.mp4`, subtitles `cashflow.srt`
@@ -28,6 +31,7 @@ A tour of the whole app: the main screen, changing from one account to another, 
 Reports: Insights, Account summary, Transactions, PDF and CSV, and the reports of each account type. Each can be printed or saved as a PDF.
 
 Cash Flow works without internet. Sign in, and your accounts are also kept online.
+The voice in this video is made by a computer.
 Open it here: https://abbas357.github.io/cashflow/
 ```
 
@@ -46,6 +50,7 @@ Write down what you earn and what you spend, with a note, a photo of the bill an
 Reports: Insights, Account summary, Transactions, PDF and CSV.
 
 Cash Flow works without internet. Sign in, and your accounts are also kept online.
+The voice in this video is made by a computer.
 Open it here: https://abbas357.github.io/cashflow/
 ```
 
@@ -64,6 +69,7 @@ Write down money you lend or borrow, with the day it is due back. Take part paym
 Reports: Balances, Due dates. Each can be printed or saved as a PDF.
 
 Cash Flow works without internet. Sign in, and your accounts are also kept online.
+The voice in this video is made by a computer.
 Open it here: https://abbas357.github.io/cashflow/
 ```
 
@@ -82,6 +88,7 @@ Set a goal with an amount and a date. Add money, take some out, and see whether 
 Reports: Progress, Saved by month. Each can be printed or saved as a PDF.
 
 Cash Flow works without internet. Sign in, and your accounts are also kept online.
+The voice in this video is made by a computer.
 Open it here: https://abbas357.github.io/cashflow/
 ```
 
@@ -100,6 +107,7 @@ Set the share and the members, collect each round, and choose who takes the pot 
 Reports: Rounds, Payments. Each can be printed or saved as a PDF.
 
 Cash Flow works without internet. Sign in, and your accounts are also kept online.
+The voice in this video is made by a computer.
 Open it here: https://abbas357.github.io/cashflow/
 ```
 
@@ -118,6 +126,7 @@ Keep every bill with its due day. Be reminded before it, mark it paid, skip a ti
 Reports: This month, Cost per year. Each can be printed or saved as a PDF.
 
 Cash Flow works without internet. Sign in, and your accounts are also kept online.
+The voice in this video is made by a computer.
 Open it here: https://abbas357.github.io/cashflow/
 ```
 
@@ -136,6 +145,7 @@ Write down who paid. Split it equally, by amounts, by shares or by percent, and 
 Reports: Balances, Spending. Each can be printed or saved as a PDF.
 
 Cash Flow works without internet. Sign in, and your accounts are also kept online.
+The voice in this video is made by a computer.
 Open it here: https://abbas357.github.io/cashflow/
 ```
 
@@ -154,6 +164,7 @@ Keep the ration list, tick what is bought with its price, and see what is left o
 Reports: This month, Price changes, By month. Each can be printed or saved as a PDF.
 
 Cash Flow works without internet. Sign in, and your accounts are also kept online.
+The voice in this video is made by a computer.
 Open it here: https://abbas357.github.io/cashflow/
 ```
 
@@ -172,6 +183,7 @@ A list of what you plan to buy, to collect and to pay, with the day and the amou
 Reports: Coming up, Planned and real. Each can be printed or saved as a PDF.
 
 Cash Flow works without internet. Sign in, and your accounts are also kept online.
+The voice in this video is made by a computer.
 Open it here: https://abbas357.github.io/cashflow/
 ```
 
@@ -190,6 +202,7 @@ A small point of sale on your phone. Press or scan a product, charge, give the c
 Reports: Sales, Stock, Customer dues. Each can be printed or saved as a PDF.
 
 Cash Flow works without internet. Sign in, and your accounts are also kept online.
+The voice in this video is made by a computer.
 Open it here: https://abbas357.github.io/cashflow/
 ```
 
@@ -208,6 +221,7 @@ See who has paid this month and who is late. Collect rent, give a receipt, send 
 Reports: Collection, Arrears, Units. Each can be printed or saved as a PDF.
 
 Cash Flow works without internet. Sign in, and your accounts are also kept online.
+The voice in this video is made by a computer.
 Open it here: https://abbas357.github.io/cashflow/
 ```
 
@@ -226,6 +240,7 @@ Put the members in groups, collect the fee, and give a receipt. Add charges and 
 Reports: Collection, Unpaid, By group. Each can be printed or saved as a PDF.
 
 Cash Flow works without internet. Sign in, and your accounts are also kept online.
+The voice in this video is made by a computer.
 Open it here: https://abbas357.github.io/cashflow/
 ```
 
@@ -244,6 +259,7 @@ Write down advances, bonuses, deductions and days absent. The salary is worked o
 Reports: Payroll, Advances. Each can be printed or saved as a PDF.
 
 Cash Flow works without internet. Sign in, and your accounts are also kept online.
+The voice in this video is made by a computer.
 Open it here: https://abbas357.github.io/cashflow/
 ```
 
@@ -262,6 +278,7 @@ Follow one job from the price to the last payment: the budget, every cost, money
 Reports: Budget, Profit. Each can be printed or saved as a PDF.
 
 Cash Flow works without internet. Sign in, and your accounts are also kept online.
+The voice in this video is made by a computer.
 Open it here: https://abbas357.github.io/cashflow/
 ```
 
@@ -280,6 +297,7 @@ Write an estimate or an invoice, print it or send it as a PDF, take the payment,
 Reports: Sales, Outstanding, By customer, Tax. Each can be printed or saved as a PDF.
 
 Cash Flow works without internet. Sign in, and your accounts are also kept online.
+The voice in this video is made by a computer.
 Open it here: https://abbas357.github.io/cashflow/
 ```
 
@@ -298,6 +316,7 @@ A hall, a car, chairs or a camera: see what is free on which day, book it, take 
 Reports: Bookings, Use, Dues, Deposits. Each can be printed or saved as a PDF.
 
 Cash Flow works without internet. Sign in, and your accounts are also kept online.
+The voice in this video is made by a computer.
 Open it here: https://abbas357.github.io/cashflow/
 ```
 
@@ -316,6 +335,7 @@ Give each patient a token, take the fee, and share it with the doctor. Write dow
 Reports: Daily summary, By doctor, By service, Patient dues. Each can be printed or saved as a PDF.
 
 Cash Flow works without internet. Sign in, and your accounts are also kept online.
+The voice in this video is made by a computer.
 Open it here: https://abbas357.github.io/cashflow/
 ```
 
@@ -334,6 +354,7 @@ Plan the trips, choose a seat on the drawing of the bus, sell or reserve it, and
 Reports: Day, Destinations, By month, Routes and buses, Coming days, Dues. Each can be printed or saved as a PDF.
 
 Cash Flow works without internet. Sign in, and your accounts are also kept online.
+The voice in this video is made by a computer.
 Open it here: https://abbas357.github.io/cashflow/
 ```
 
@@ -352,6 +373,7 @@ Keep the measurements of every customer. Take an order, move it from cutting to 
 Reports: Orders, Work, Garments, Dues. Each can be printed or saved as a PDF.
 
 Cash Flow works without internet. Sign in, and your accounts are also kept online.
+The voice in this video is made by a computer.
 Open it here: https://abbas357.github.io/cashflow/
 ```
 
@@ -370,5 +392,6 @@ Sell on instalments: the price, the advance and the days are set out for you. Ta
 Reports: Collection, Late, Coming months, Plans. Each can be printed or saved as a PDF.
 
 Cash Flow works without internet. Sign in, and your accounts are also kept online.
+The voice in this video is made by a computer.
 Open it here: https://abbas357.github.io/cashflow/
 ```

@@ -1,35 +1,54 @@
 """Speaks every line of the given videos: say.py rent shop. A line that is already spoken is kept."""
 import os
-import subprocess
+import re
 import sys
 import wave
+import zlib
 
 import numpy as np
-from kokoro_onnx import Kokoro
+from supertonic import TTS
 
-from film import PITCH, RATE, SPEAKER, SPEED, VOICE, WORK, lines, voice_file
+from film import PACE, RATE, SPEAKER, VOICE, WORK, lines, voice_file
 
 # Words the voice gets wrong when written the plain way.
-SOUND = {'Press Send a reminder': 'Press: Send a reminder'}
+SOUND = {}
+# Lines that came out badly by chance: another number is another try.
+TRY = {}
+
+
+def trim(a):
+    """Without the quiet before the first word and after the last."""
+    loud = np.flatnonzero(np.abs(a) > 0.01)
+    return a[max(0, loud[0] - RATE // 25):loud[-1] + RATE // 12]
+
+
+def speed(said):
+    """The voice hurries short lines, so each line is given the time its letters and pauses need."""
+    alone = speaker.synthesize(said, style, total_steps=1, speed=1, lang='en')[1].item()
+    # Three quarters of a second is the quiet round the words, which is cut off afterwards.
+    need = len(said) / PACE + 0.35 * len(re.findall('[.?!:] ', said)) + 0.15 * said.count(', ') + 0.75
+    return min(1.1, max(0.75, alone / need))
+
 
 VOICE.mkdir(parents=True, exist_ok=True)
 todo = [t for t in dict.fromkeys(t for code in sys.argv[1:] for t in lines(code)) if not voice_file(t).exists()]
 if todo:
-    mix = sum(part * np.fromfile(WORK / f'model/{name}.bin', np.float32).reshape(-1, 1, 256) for name, part in SPEAKER.items())
-    np.savez(WORK / 'model/voices.npz', mix=mix.astype(np.float32))
-    speaker = Kokoro(str(WORK / 'model/model.onnx'), str(WORK / 'model/voices.npz'))
+    speaker = TTS(model_dir=WORK / 'model/supertonic', auto_download=False, intra_op_num_threads=2)
+    style = speaker.get_voice_style(SPEAKER)
+    assert speaker.sample_rate == RATE
 for text in todo:
     said = text
     for old, new in SOUND.items():
         said = said.replace(old, new)
-    a, rate = speaker.create(said, voice='mix', speed=SPEED, lang='en-us', sentence_pause=0.5, clause_pause=0.22)
-    assert rate == RATE
-    sweet = subprocess.run(['ffmpeg', '-loglevel', 'error', '-f', 'f32le', '-ar', str(RATE), '-ac', '1', '-i', '-', '-af',
-                            f'rubberband=pitch={PITCH}:pitchq=quality:formant=shifted,equalizer=f=220:t=q:w=1:g=1.5,treble=g=-2:f=5500',
-                            '-f', 'f32le', '-'], input=a.astype(np.float32).tobytes(), capture_output=True, check=True).stdout
+    pace = speed(said)
+    # The voice is a little different each time; a fixed start makes a line come out the same again.
+    np.random.seed(zlib.crc32(text.encode()) + TRY.get(text, 0))
+    a = trim(speaker.synthesize(said, style, total_steps=16, speed=pace, lang='en')[0].squeeze())
+    # Every line equally loud.
+    a = a * min(0.1 / np.sqrt(np.mean(a ** 2)), 0.98 / np.abs(a).max())
     part = voice_file(text).with_suffix(f'.{os.getpid()}')
     with wave.open(str(part), 'wb') as w:
         w.setnchannels(1), w.setsampwidth(2), w.setframerate(RATE)
-        w.writeframes((np.clip(np.frombuffer(sweet, np.float32), -1, 1) * 32767).astype(np.int16).tobytes())
+        w.writeframes((a * 32767).astype(np.int16).tobytes())
     part.rename(voice_file(text))
 print(f'{len(todo)} lines spoken')
