@@ -30,10 +30,6 @@ for f in ('reports/drawn_sheet.dart', 'bus/bus_papers.dart', 'tailor/tailor_pape
     change(to / 'lib/ui' / f, (r'(?<!Default)TextStyle\(', "TextStyle(fontFamily: 'Roboto', "))
 for f in (to / 'lib/ui').rglob('*.dart'):
     change(f, (r'(textStyle: *(?:const *)?(?:WidgetStatePropertyAll\((?:const *)?)?)TextStyle\(', r"\1TextStyle(fontFamily: 'Roboto', "))
-# The field is let go while its dialog is still closing, which stops a debug build.
-change(to / 'lib/ui/grocery/grocery_forms.dart', (r'(?m)^ +ctrl\.dispose\(\);$', ''))
-# Six months of savings: the names of twelve do not fit under the chart on a phone.
-change(to / 'test/screenshots_test.dart', (r'Duration\(days: daysAgo\)\)\.add\(const Duration\(hours: 10\)\)', 'Duration(days: daysAgo > 170 ? daysAgo ~/ 2 : daysAgo)).add(const Duration(hours: 10))'))
 # The videos are public: no number that could be someone's, no real name or brand.
 change(
     to / 'test/screenshots_test.dart',

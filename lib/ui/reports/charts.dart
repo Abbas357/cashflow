@@ -24,10 +24,7 @@ class LegendDot extends StatelessWidget {
         Container(
           width: 10,
           height: 10,
-          decoration: BoxDecoration(
-            color: color,
-            borderRadius: BorderRadius.circular(3),
-          ),
+          decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(3)),
         ),
         const SizedBox(width: 6),
         Text(label, style: Theme.of(context).textTheme.labelMedium),
@@ -45,8 +42,23 @@ double _niceStep(double span) {
   return 10 * mag;
 }
 
-double _snap(double v, double step) =>
-    v >= 0 ? (v / step).ceil() * step : (v / step).floor() * step;
+double _snap(double v, double step) => v >= 0 ? (v / step).ceil() * step : (v / step).floor() * step;
+
+const _moneyWidth = 44.0;
+
+/// Which months are named under a chart of this [width]: as many as fit side by side, always with the last.
+bool Function(int) _named(BuildContext context, List<String> names, double width) {
+  final text = TextPainter(textDirection: Directionality.of(context), textScaler: MediaQuery.textScalerOf(context));
+  var widest = 0.0;
+  for (final name in names) {
+    text.text = TextSpan(text: name, style: Theme.of(context).textTheme.labelSmall);
+    text.layout();
+    widest = math.max(widest, text.width);
+  }
+  text.dispose();
+  final every = math.max(1, (widest * names.length / (width - _moneyWidth)).ceil());
+  return (i) => i >= 0 && i < names.length && (names.length - 1 - i) % every == 0;
+}
 
 FlTitlesData _titles(
   BuildContext context, {
@@ -61,7 +73,7 @@ FlTitlesData _titles(
     leftTitles: AxisTitles(
       sideTitles: SideTitles(
         showTitles: true,
-        reservedSize: 44,
+        reservedSize: _moneyWidth,
         interval: interval,
         getTitlesWidget: (v, meta) => (v / interval - (v / interval).round()).abs() > 0.001
             ? const SizedBox.shrink()
@@ -72,12 +84,7 @@ FlTitlesData _titles(
       ),
     ),
     bottomTitles: AxisTitles(
-      sideTitles: SideTitles(
-        showTitles: true,
-        reservedSize: 28,
-        interval: bottomInterval,
-        getTitlesWidget: bottom,
-      ),
+      sideTitles: SideTitles(showTitles: true, reservedSize: 28, interval: bottomInterval, getTitlesWidget: bottom),
     ),
   );
 }
@@ -85,14 +92,11 @@ FlTitlesData _titles(
 FlGridData _grid(BuildContext context, double interval) => FlGridData(
   drawVerticalLine: false,
   horizontalInterval: interval,
-  getDrawingHorizontalLine: (_) =>
-      FlLine(color: context.cash.hairline, strokeWidth: 1),
+  getDrawingHorizontalLine: (_) => FlLine(color: context.cash.hairline, strokeWidth: 1),
 );
 
 Color _tooltipBg(BuildContext context) =>
-    Theme.of(context).brightness == Brightness.dark
-        ? const Color(0xFF2C3631)
-        : const Color(0xFF212121);
+    Theme.of(context).brightness == Brightness.dark ? const Color(0xFF2C3631) : const Color(0xFF212121);
 
 class InOutBarChart extends StatelessWidget {
   final List<Bucket> buckets;
@@ -108,102 +112,94 @@ class InOutBarChart extends StatelessWidget {
     if (peak == 0) {
       return SizedBox(
         height: height * 0.5,
-        child: Center(
-          child: Text(
-            'No entries in these months yet',
-            style: Theme.of(context).textTheme.bodySmall,
-          ),
-        ),
+        child: Center(child: Text('No entries in these months yet', style: Theme.of(context).textTheme.bodySmall)),
       );
     }
     final interval = _niceStep(peak);
     final maxY = math.max(interval, _snap(peak, interval));
     final barWidth = buckets.length > 8 ? 7.0 : 10.0;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Wrap(
-          spacing: 16,
+    return LayoutBuilder(
+      builder: (context, box) {
+        final named = _named(context, [for (final b in buckets) b.label], box.maxWidth);
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            LegendDot(color: c.inChart, label: 'Cash in'),
-            LegendDot(color: c.outChart, label: 'Cash out'),
-          ],
-        ),
-        const SizedBox(height: 16),
-        SizedBox(
-          height: height,
-          child: BarChart(
-            BarChartData(
-              maxY: maxY,
-              minY: 0,
-              alignment: BarChartAlignment.spaceAround,
-              gridData: _grid(context, interval),
-              borderData: FlBorderData(
-                show: true,
-                border: Border(bottom: BorderSide(color: c.hairline)),
-              ),
-              titlesData: _titles(
-                context,
-                interval: interval,
-                bottom: (v, meta) {
-                  final i = v.toInt();
-                  if (i < 0 || i >= buckets.length) return const SizedBox.shrink();
-                  final every = buckets.length > 8 ? 2 : 1;
-                  if (i % every != 0 && i != buckets.length - 1) {
-                    return const SizedBox.shrink();
-                  }
-                  return Padding(
-                    padding: const EdgeInsets.only(top: 6),
-                    child: Text(buckets[i].label, style: style),
-                  );
-                },
-              ),
-              barTouchData: BarTouchData(
-                touchTooltipData: BarTouchTooltipData(
-                  getTooltipColor: (_) => _tooltipBg(context),
-                  tooltipBorderRadius: BorderRadius.circular(8),
-                  getTooltipItem: (group, gi, rod, ri) => BarTooltipItem(
-                    '${buckets[gi].label}\n',
-                    const TextStyle(color: Colors.white70, fontSize: 11),
-                    children: [
-                      TextSpan(
-                        text: '${ri == 0 ? 'In' : 'Out'}  ${Fmt.money(rod.toY)}',
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w600,
-                          fontSize: 13,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              barGroups: [
-                for (var i = 0; i < buckets.length; i++)
-                  BarChartGroupData(
-                    x: i,
-                    barsSpace: 2,
-                    barRods: [
-                      BarChartRodData(
-                        toY: buckets[i].cashIn,
-                        color: c.inChart,
-                        width: barWidth,
-                        borderRadius: const BorderRadius.vertical(top: Radius.circular(4)),
-                      ),
-                      BarChartRodData(
-                        toY: buckets[i].cashOut,
-                        color: c.outChart,
-                        width: barWidth,
-                        borderRadius: const BorderRadius.vertical(top: Radius.circular(4)),
-                      ),
-                    ],
-                  ),
+            Wrap(
+              spacing: 16,
+              children: [
+                LegendDot(color: c.inChart, label: 'Cash in'),
+                LegendDot(color: c.outChart, label: 'Cash out'),
               ],
             ),
-          ),
-        ),
-      ],
+            const SizedBox(height: 16),
+            SizedBox(
+              height: height,
+              child: BarChart(
+                BarChartData(
+                  maxY: maxY,
+                  minY: 0,
+                  alignment: BarChartAlignment.spaceAround,
+                  gridData: _grid(context, interval),
+                  borderData: FlBorderData(
+                    show: true,
+                    border: Border(bottom: BorderSide(color: c.hairline)),
+                  ),
+                  titlesData: _titles(
+                    context,
+                    interval: interval,
+                    bottom: (v, meta) {
+                      final i = v.toInt();
+                      if (!named(i)) return const SizedBox.shrink();
+                      return Padding(
+                        padding: const EdgeInsets.only(top: 6),
+                        child: Text(buckets[i].label, style: style),
+                      );
+                    },
+                  ),
+                  barTouchData: BarTouchData(
+                    touchTooltipData: BarTouchTooltipData(
+                      getTooltipColor: (_) => _tooltipBg(context),
+                      tooltipBorderRadius: BorderRadius.circular(8),
+                      getTooltipItem: (group, gi, rod, ri) => BarTooltipItem(
+                        '${buckets[gi].label}\n',
+                        const TextStyle(color: Colors.white70, fontSize: 11),
+                        children: [
+                          TextSpan(
+                            text: '${ri == 0 ? 'In' : 'Out'}  ${Fmt.money(rod.toY)}',
+                            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 13),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  barGroups: [
+                    for (var i = 0; i < buckets.length; i++)
+                      BarChartGroupData(
+                        x: i,
+                        barsSpace: 2,
+                        barRods: [
+                          BarChartRodData(
+                            toY: buckets[i].cashIn,
+                            color: c.inChart,
+                            width: barWidth,
+                            borderRadius: const BorderRadius.vertical(top: Radius.circular(4)),
+                          ),
+                          BarChartRodData(
+                            toY: buckets[i].cashOut,
+                            color: c.outChart,
+                            width: barWidth,
+                            borderRadius: const BorderRadius.vertical(top: Radius.circular(4)),
+                          ),
+                        ],
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 }
@@ -233,76 +229,85 @@ class NetBarChart extends StatelessWidget {
     final maxY = math.max(interval, _snap(hi, interval));
     final minY = lo >= 0 ? 0.0 : _snap(lo, interval);
     final barWidth = bars.length > 18 ? 6.0 : (bars.length > 8 ? 12.0 : 18.0);
-    final every = (bars.length / 12).ceil();
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Wrap(
-          spacing: 16,
+    return LayoutBuilder(
+      builder: (context, box) {
+        final named = _named(context, [for (final b in bars) b.$1], box.maxWidth);
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            LegendDot(color: c.inChart, label: upLabel),
-            LegendDot(color: c.outChart, label: downLabel),
-          ],
-        ),
-        const SizedBox(height: 16),
-        SizedBox(
-          height: height,
-          child: BarChart(
-            BarChartData(
-              maxY: maxY,
-              minY: minY,
-              alignment: BarChartAlignment.spaceAround,
-              gridData: _grid(context, interval),
-              borderData: FlBorderData(show: true, border: Border(bottom: BorderSide(color: c.hairline))),
-              titlesData: _titles(
-                context,
-                interval: interval,
-                bottom: (v, meta) {
-                  final i = v.toInt();
-                  if (i < 0 || i >= bars.length) return const SizedBox.shrink();
-                  if (i % every != 0 && i != bars.length - 1) return const SizedBox.shrink();
-                  return Padding(padding: const EdgeInsets.only(top: 6), child: Text(bars[i].$1, style: style));
-                },
-              ),
-              extraLinesData: ExtraLinesData(
-                horizontalLines: [if (minY < 0) HorizontalLine(y: 0, color: c.muted, strokeWidth: 1)],
-              ),
-              barTouchData: BarTouchData(
-                touchTooltipData: BarTouchTooltipData(
-                  getTooltipColor: (_) => _tooltipBg(context),
-                  tooltipBorderRadius: BorderRadius.circular(8),
-                  getTooltipItem: (group, gi, rod, ri) => BarTooltipItem(
-                    '${bars[gi].$1}\n',
-                    const TextStyle(color: Colors.white70, fontSize: 11),
-                    children: [
-                      TextSpan(
-                        text: Fmt.money(rod.toY, signed: true),
-                        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 13),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              barGroups: [
-                for (final (i, b) in bars.indexed)
-                  BarChartGroupData(
-                    x: i,
-                    barRods: [
-                      BarChartRodData(
-                        toY: b.$2,
-                        color: b.$2 < 0 ? c.outChart : c.inChart,
-                        width: barWidth,
-                        borderRadius: b.$2 < 0
-                            ? const BorderRadius.vertical(bottom: Radius.circular(4))
-                            : const BorderRadius.vertical(top: Radius.circular(4)),
-                      ),
-                    ],
-                  ),
+            Wrap(
+              spacing: 16,
+              children: [
+                LegendDot(color: c.inChart, label: upLabel),
+                LegendDot(color: c.outChart, label: downLabel),
               ],
             ),
-          ),
-        ),
-      ],
+            const SizedBox(height: 16),
+            SizedBox(
+              height: height,
+              child: BarChart(
+                BarChartData(
+                  maxY: maxY,
+                  minY: minY,
+                  alignment: BarChartAlignment.spaceAround,
+                  gridData: _grid(context, interval),
+                  borderData: FlBorderData(
+                    show: true,
+                    border: Border(bottom: BorderSide(color: c.hairline)),
+                  ),
+                  titlesData: _titles(
+                    context,
+                    interval: interval,
+                    bottom: (v, meta) {
+                      final i = v.toInt();
+                      if (!named(i)) return const SizedBox.shrink();
+                      return Padding(
+                        padding: const EdgeInsets.only(top: 6),
+                        child: Text(bars[i].$1, style: style),
+                      );
+                    },
+                  ),
+                  extraLinesData: ExtraLinesData(
+                    horizontalLines: [if (minY < 0) HorizontalLine(y: 0, color: c.muted, strokeWidth: 1)],
+                  ),
+                  barTouchData: BarTouchData(
+                    touchTooltipData: BarTouchTooltipData(
+                      getTooltipColor: (_) => _tooltipBg(context),
+                      tooltipBorderRadius: BorderRadius.circular(8),
+                      getTooltipItem: (group, gi, rod, ri) => BarTooltipItem(
+                        '${bars[gi].$1}\n',
+                        const TextStyle(color: Colors.white70, fontSize: 11),
+                        children: [
+                          TextSpan(
+                            text: Fmt.money(rod.toY, signed: true),
+                            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 13),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  barGroups: [
+                    for (final (i, b) in bars.indexed)
+                      BarChartGroupData(
+                        x: i,
+                        barRods: [
+                          BarChartRodData(
+                            toY: b.$2,
+                            color: b.$2 < 0 ? c.outChart : c.inChart,
+                            width: barWidth,
+                            borderRadius: b.$2 < 0
+                                ? const BorderRadius.vertical(bottom: Radius.circular(4))
+                                : const BorderRadius.vertical(top: Radius.circular(4)),
+                          ),
+                        ],
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 }
@@ -325,76 +330,74 @@ class BalanceLineChart extends StatelessWidget {
     final maxY = math.max(interval, _snap(hi, interval));
     final minY = lo >= 0 ? 0.0 : _snap(lo, interval);
 
-    return SizedBox(
-      height: height,
-      child: LineChart(
-        LineChartData(
-          minY: minY,
-          maxY: maxY,
-          gridData: _grid(context, interval),
-          borderData: FlBorderData(show: false),
-          titlesData: _titles(
-            context,
-            interval: interval,
-            bottom: (v, meta) {
-              final i = v.toInt();
-              if (v != i || i < 0 || i >= buckets.length) return const SizedBox.shrink();
-              final every = buckets.length > 8 ? 2 : 1;
-              if (i % every != 0 && i != buckets.length - 1) return const SizedBox.shrink();
-              return Padding(
-                padding: const EdgeInsets.only(top: 6),
-                child: Text(buckets[i].label, style: style),
-              );
-            },
-          ),
-          extraLinesData: ExtraLinesData(
-            horizontalLines: [
-              if (minY < 0) HorizontalLine(y: 0, color: c.muted, strokeWidth: 1, dashArray: [4, 4]),
-            ],
-          ),
-          lineTouchData: LineTouchData(
-            touchTooltipData: LineTouchTooltipData(
-              getTooltipColor: (_) => _tooltipBg(context),
-              tooltipBorderRadius: BorderRadius.circular(8),
-              getTooltipItems: (spots) => [
-                for (final s in spots)
-                  LineTooltipItem(
-                    '${buckets[s.x.toInt()].label}\n',
-                    const TextStyle(color: Colors.white70, fontSize: 11),
-                    children: [
-                      TextSpan(
-                        text: Fmt.money(s.y),
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w600,
-                          fontSize: 13,
-                        ),
+    return LayoutBuilder(
+      builder: (context, box) {
+        final named = _named(context, [for (final b in buckets) b.label], box.maxWidth);
+        return SizedBox(
+          height: height,
+          child: LineChart(
+            LineChartData(
+              minY: minY,
+              maxY: maxY,
+              gridData: _grid(context, interval),
+              borderData: FlBorderData(show: false),
+              titlesData: _titles(
+                context,
+                interval: interval,
+                bottomInterval: 1,
+                bottom: (v, meta) {
+                  final i = v.toInt();
+                  if (v != i || !named(i)) return const SizedBox.shrink();
+                  return Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: Text(buckets[i].label, style: style),
+                  );
+                },
+              ),
+              extraLinesData: ExtraLinesData(
+                horizontalLines: [
+                  if (minY < 0) HorizontalLine(y: 0, color: c.muted, strokeWidth: 1, dashArray: [4, 4]),
+                ],
+              ),
+              lineTouchData: LineTouchData(
+                touchTooltipData: LineTouchTooltipData(
+                  getTooltipColor: (_) => _tooltipBg(context),
+                  tooltipBorderRadius: BorderRadius.circular(8),
+                  getTooltipItems: (spots) => [
+                    for (final s in spots)
+                      LineTooltipItem(
+                        '${buckets[s.x.toInt()].label}\n',
+                        const TextStyle(color: Colors.white70, fontSize: 11),
+                        children: [
+                          TextSpan(
+                            text: Fmt.money(s.y),
+                            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 13),
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
-              ],
-            ),
-          ),
-          lineBarsData: [
-            LineChartBarData(
-              spots: [
-                for (var i = 0; i < values.length; i++) FlSpot(i.toDouble(), values[i]),
-              ],
-              color: primary,
-              barWidth: 2,
-              isCurved: false,
-              dotData: FlDotData(
-                getDotPainter: (s, _, _, _) => FlDotCirclePainter(
-                  radius: 4,
-                  color: primary,
-                  strokeWidth: 2,
-                  strokeColor: Theme.of(context).colorScheme.surface,
+                  ],
                 ),
               ),
+              lineBarsData: [
+                LineChartBarData(
+                  spots: [for (var i = 0; i < values.length; i++) FlSpot(i.toDouble(), values[i])],
+                  color: primary,
+                  barWidth: 2,
+                  isCurved: false,
+                  dotData: FlDotData(
+                    getDotPainter: (s, _, _, _) => FlDotCirclePainter(
+                      radius: 4,
+                      color: primary,
+                      strokeWidth: 2,
+                      strokeColor: Theme.of(context).colorScheme.surface,
+                    ),
+                  ),
+                ),
+              ],
             ),
-          ],
-        ),
-      ),
+          ),
+        );
+      },
     );
   }
 }
@@ -446,18 +449,12 @@ class RankBar extends StatelessWidget {
                 children: [
                   Container(
                     height: 8,
-                    decoration: BoxDecoration(
-                      color: context.cash.hairline,
-                      borderRadius: BorderRadius.circular(4),
-                    ),
+                    decoration: BoxDecoration(color: context.cash.hairline, borderRadius: BorderRadius.circular(4)),
                   ),
                   Container(
                     height: 8,
                     width: math.max(4, box.maxWidth * frac),
-                    decoration: BoxDecoration(
-                      color: color,
-                      borderRadius: BorderRadius.circular(4),
-                    ),
+                    decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(4)),
                   ),
                 ],
               ),
@@ -533,7 +530,10 @@ class GoalChart extends StatelessWidget {
               minY: minY,
               maxY: maxY,
               gridData: _grid(context, interval),
-              borderData: FlBorderData(show: true, border: Border(bottom: BorderSide(color: c.hairline))),
+              borderData: FlBorderData(
+                show: true,
+                border: Border(bottom: BorderSide(color: c.hairline)),
+              ),
               titlesData: _titles(
                 context,
                 interval: interval,
@@ -549,7 +549,9 @@ class GoalChart extends StatelessWidget {
                 },
               ),
               extraLinesData: ExtraLinesData(
-                horizontalLines: [HorizontalLine(y: target, color: c.muted, strokeWidth: 1.5, dashArray: [6, 4])],
+                horizontalLines: [
+                  HorizontalLine(y: target, color: c.muted, strokeWidth: 1.5, dashArray: [6, 4]),
+                ],
               ),
               lineTouchData: LineTouchData(
                 touchTooltipData: LineTouchTooltipData(
@@ -565,7 +567,11 @@ class GoalChart extends StatelessWidget {
                               children: [
                                 TextSpan(
                                   text: Fmt.money(s.y),
-                                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 13),
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w600,
+                                    fontSize: 13,
+                                  ),
                                 ),
                               ],
                             ),

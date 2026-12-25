@@ -768,7 +768,6 @@ Future<void> openStartMonth(BuildContext context, DateTime month) async {
     },
   );
   final budget = readAmount(ctrl.text) ?? 0;
-  ctrl.dispose();
   if (ok == true) await g.startMonth(month, budget: budget);
 }
 
@@ -794,7 +793,6 @@ Future<void> openBudget(BuildContext context, GroceryMonthState m) async {
     ),
   );
   final budget = readAmount(ctrl.text) ?? 0;
-  ctrl.dispose();
   if (ok == true) await g.setBudget(m, budget);
 }
 
@@ -846,7 +844,6 @@ class _LineSheet extends StatelessWidget {
       ),
     );
     final q = _readQty(ctrl.text);
-    ctrl.dispose();
     if (ok == true && q != null) await g.setPlanned(l, q);
   }
 
