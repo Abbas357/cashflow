@@ -23,6 +23,9 @@ them on YouTube. Nothing in `lib/` and no package changed.
   `say.py` gives each line the time its letters need. Its licence (OpenRAIL-M) asks that people
   are told the voice is made by a computer: every description in `docs/videos.md` says so, and the
   app must say so too where it shows the videos.
+- **They start as the viewer does** (the user's wish): `fresh()` in `tour.dart` makes a new account,
+  the tour puts the first entry in it, and `later()` gives its name to the full account of the
+  examples and takes its place. No video is longer than the first set.
 - **What each one says**: `tour_app.dart`, `tours_personal.dart` and `tours_business.dart`, one
   `say` for each scene, on the examples of `_seed` in `test/screenshots_test.dart`. They are `part` files of that test,
   so `flutter analyze` reports their errors only when that file is analysed too. A button that is

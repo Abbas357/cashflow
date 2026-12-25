@@ -25,7 +25,7 @@ the voice asks for it, and the app must say it too where it shows the videos.
 ```
 How to use Cash Flow, step by step.
 
-A tour of the whole app: the main screen, changing from one account to another, all the account types, opening a new account, the reports, the dark theme, sharing with others, and keeping your accounts safe.
+A tour of the whole app: the main screen, all the account types, opening a new account, your first entry, changing from one account to another, the reports, sharing with others, and keeping your accounts safe.
 
 Reports: Insights, Account summary, Transactions, PDF and CSV, and the reports of each account type. Each can be printed or saved as a PDF.
 

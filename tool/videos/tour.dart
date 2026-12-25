@@ -187,16 +187,44 @@ class _Tour {
     await settle();
   }
 
-  /// Another account of the same type, still empty, to show how one is set up.
-  Future<void> empty(String name) async {
-    await tester.runAsync(() async => _ledger.selectAccount(await _ledger.createAccount(name, type: type)));
+  late String _name;
+
+  /// The app as it is on the first day: the empty cash book it comes with.
+  Future<void> firstDay() async {
+    await settle();
+    final book = _ledger.accounts.firstWhere((a) => a.name == 'Construction');
+    await tester.runAsync(() => _ledger.selectAccount(book));
+    await settle();
+    await tester.runAsync(() => _ledger.renameAccount(book, 'Personal'));
+    go('/');
     await settle();
   }
 
-  /// Back to the account with things in it.
-  Future<void> first() async {
-    await tester.runAsync(() => _ledger.selectAccount(_ledger.accounts.firstWhere((a) => a.type == type)));
+  /// A new account, as the viewer's own is, with nothing in it.
+  Future<void> fresh(String name) async {
+    _name = name;
+    await firstDay();
+    await say('First, make a new account. Press the plus.', press: find.byTooltip('Add account'));
+    await say('Choose $label.', press: find.ancestor(of: find.text(type.label), matching: find.byType(InkWell)).first);
+    await say('Name it, and press Create.', typed: [(find.byType(TextField).first, name)], press: find.text('Create'));
+  }
+
+  /// The same account with weeks of use in it: the one with the examples takes its name and its place.
+  Future<void> later() async {
+    await wait();
+    final empty = _ledger.current!, full = _ledger.accounts.firstWhere((a) => a.type == type);
+    // One at a time: an account that is still loading must not be left.
+    for (final step in [
+      () => _ledger.renameAccount(full, _name),
+      () => _ledger.selectAccount(full),
+      () => _ledger.deleteAccount(empty),
+    ]) {
+      await tester.runAsync(step);
+      await settle();
+    }
+    go('/');
     await settle();
+    await say('Use it for some weeks, and it looks like this.');
   }
 
   LedgerController get _ledger => tester.element(find.byType(Scaffold).first).read<LedgerController>();

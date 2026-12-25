@@ -21,6 +21,11 @@ TRY = {
     'Check the list, then save. Each one gets a slip.': 2,
     'Dues shows who has not paid in full.': 3,
     'Patient dues shows who still owes.': 2,
+    'PDF and CSV makes a file, to keep, send or print.': 3,
+    'Due dates shows what is late, and what is due next.': 1,
+    'Choose Shop.': 1,
+    'Press Save cost.': 3,
+    'Scan a barcode, with the camera or a scanner.': 1,
 }
 
 

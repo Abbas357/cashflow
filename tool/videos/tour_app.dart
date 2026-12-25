@@ -24,17 +24,11 @@ Future<void> _cashFlowTour(WidgetTester tester) async {
     await t.tap(find.text(name));
   }
 
-  Finder pill() => find.ancestor(of: find.textContaining('Flat'), matching: find.byType(InkWell)).first;
-
-  await t.say('This is the main screen. It shows one account, day by day.');
-  await t.say('The large buttons are for what you do every day.', marks: [_big('Cash In'), _big('Cash Out')]);
-  await t.say('Below are the totals. The balance is what you have now.', area: t.totals('Total Cash In'));
-  await t.say('Here you choose a day, a week, a month or a year.', marks: [find.text('All').first, find.text('Yearly')]);
-  await t.say('On top is the name of the account. Press it.', press: pill());
-  await t.say('All your accounts are here. Press one to open it.', press: find.text('Money lent'));
-  await t.say('Each type of account has its own main screen, made for its work.');
-
-  await t.say('To open a new account, press the plus.', press: find.byTooltip('Add account'));
+  const name = 'My cash book';
+  t._name = name;
+  await t.firstDay();
+  await t.say('This is the main screen. At first, it is empty.');
+  await t.say('Everything is kept in accounts. For a new one, press the plus.', press: find.byTooltip('Add account'));
   await t.say(
     'For home: cash, debts, savings, bills, a committee, group costs, groceries, plans.',
     marks: [tile(AccountType.expense), tile(AccountType.savings), tile(AccountType.grocery), tile(AccountType.todo)],
@@ -48,15 +42,20 @@ Future<void> _cashFlowTour(WidgetTester tester) async {
     'Also bookings, a clinic, a bus, a tailor and instalments.',
     marks: [tile(AccountType.bookings), tile(AccountType.bus), tile(AccountType.tailor), tile(AccountType.instalments)],
   );
-  await t.say('Press the type you want.', press: tile(AccountType.staff));
-  await t.say('Give it a name, and press Create.', typed: [(find.byType(TextField).first, 'My shop staff')]);
-  await t.close();
+  await t.say('For a simple cash book, press Expense Tracker.', press: tile(AccountType.expense));
+  await t.say('Name it, and press Create.', typed: [(find.byType(TextField).first, name)], press: find.text('Create'));
+  await t.say('Money came in? Press Cash In.', press: _big('Cash In'));
+  await t.say('Type the amount, and what it was for.', typed: [(find.byType(TextField).first, '45000'), (_field('Notes'), 'Salary')]);
+  await t.say('Press Save and exit.', press: find.text('Save & exit'));
+  await t.say('Here is your first entry. The balance is what you have now.', area: t.totals('Total Cash In'));
 
-  await t.say('The moon makes the app dark, or light again.', press: find.byTooltip('Dark mode'));
+  await t.later();
+  await t.say('Press the name of the account.', press: find.ancestor(of: find.textContaining('My cash'), matching: find.byType(InkWell)).first);
+  await t.say('All your accounts are here. Press one to open it.', press: find.text('Money lent'));
+  await t.say('Each type has its own main screen.');
   await t.say('Not sure how? The question mark explains every type.', mark: find.byTooltip('Help'));
-  await t.tap(find.byTooltip('Light mode'));
 
-  await open('Flat Expenditures');
+  await open(name);
   await t.reports('The reports are here. A cash book has four.', [
     ('/insights', 'Insights shows charts of the money that came in and went out.'),
     ('/account-summary', 'Account summary compares all your cash books.'),
@@ -65,7 +64,7 @@ Future<void> _cashFlowTour(WidgetTester tester) async {
   ]);
   await open('Corner Store');
   await t.tap(find.byTooltip('Menu'));
-  await t.say('Each type has its own. A shop has sales, stock and customer dues.', marks: [for (final name in ['Sales', 'Stock', 'Customer dues']) row(name)]);
+  await t.say('Each type has its own. A shop has sales, stock and customer dues.', marks: [for (final report in ['Sales', 'Stock', 'Customer dues']) row(report)]);
   t.go('/report/shop-sales');
   await t.settle();
   await t.printed();
@@ -81,7 +80,7 @@ Future<void> _cashFlowTour(WidgetTester tester) async {
   t.go('/backup');
   await t.settle();
   await t.say('Backup saves everything in a file.', mark: find.text('Export backup'));
-  await t.say('It works without internet. Sign in with Google to keep your accounts online too.', mark: t.block(find.text('Cloud sync')));
+  await t.say('It works without internet. Sign in with Google to keep it online too.', mark: t.block(find.text('Cloud sync')));
 }
 
 Finder _big(String label) => find.ancestor(of: find.text(label).last, matching: find.byType(InkWell)).first;

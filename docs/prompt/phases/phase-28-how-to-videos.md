@@ -17,18 +17,20 @@ YouTube and have their addresses.
 
 ### 28.1 What a video is
 
-- One account type, in about two to three minutes and always under three.
+- One account type, in about two minutes and always under three.
 - It opens with a card: the type's icon, its name and one sentence on what it is for.
-- Then, in this order: the main screen and what its numbers mean; adding the first thing; the
-  button used every day; each other feature; the menu, and each report.
+- Then it starts where the viewer starts: a new account is made and named, its screen is empty, and
+  the first thing is added to it with the button used every day.
+- Then "Use it for some weeks, and it looks like this": the same account, full, with its other
+  features, the menu, and each report.
 - It ends with a card: "That is all. Now it is your turn."
 - No presenter and no face: the app's own screens fill the picture.
 
 ### 28.2 What a scene shows
 
-- The real screen of the app, drawn from the app's own code, light theme, on a phone, with an
-  account that is in use: people, amounts, some paid and some late. Not the guided start: no box,
-  no arrow and no dark screen.
+- The real screen of the app, drawn from the app's own code, light theme, on a phone: first the
+  viewer's own new and empty account, later one that is in use, with people, amounts, some paid
+  and some late. Not the guided start: no box, no arrow and no dark screen.
 - Above it, in large letters, the words being spoken: one or two short sentences, at most 16
   words. It can be followed with the sound off.
 - A red frame, a little bold, goes round the thing that is spoken of, when it is one thing
@@ -41,8 +43,10 @@ YouTube and have their addresses.
 
 The features are those of the type's Help topic (`lib/ui/help/how_to_use_page.dart`) and the
 reports those of its menu (`lib/ui/navigation/menu_items.dart`). If this table and the app differ,
-the app is right. Where all of it does not fit in three minutes, features are shown together in
-one scene; none is left out.
+the app is right. Where all of it does not fit, features are shown together in one scene. Since the
+videos start from an empty account and may not grow (28.8), a few small ones are on the screen but
+no longer spoken of: skipping a bill, the instant sale and counting the stock, putting off a to-do,
+cancelling a booking and its slip. The dark theme is no longer in the general video.
 
 | Type | Features | Reports |
 | --- | --- | --- |
@@ -111,11 +115,19 @@ one scene; none is left out.
 - The user uploads them: the agent has no access to the YouTube channel. Embedding has to stay
   allowed on each one, and "Made for kids" is No.
 
+### 28.8 Made again from an empty account
+
+Asked for by the user on 2026-12-25: a video that opens on a full account confuses somebody whose
+own is new, so each starts with making the account, its empty screen and the first entry. No video
+may be longer than it was, so lines that said the same twice went.
+
 ### Acceptance criteria
 
 - [x] 20 videos, one for each account type and one for the whole app, each under three minutes.
-- [x] Every feature and every report of 28.3 is in its type's video, on a normal screen with
-      examples in it.
+- [x] Every feature of 28.3 but the few named there, and every report, is in its type's video, on a
+      normal screen.
+- [x] Each starts with a new, empty account and its first entry, and none is longer than the one it
+      replaces.
 - [x] The same voice, pace and loudness in all of them, and the speech, written back to text, says
       what the script says.
 - [x] A picture of every scene of every video was looked at: the words fit, the frame is on the

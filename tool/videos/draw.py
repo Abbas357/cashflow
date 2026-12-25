@@ -11,7 +11,7 @@ from PIL import Image, ImageDraw, ImageFont
 from film import END, OUT, RATE, REPO, SHOTS, load, sound, voice_file
 
 W, H, FPS = 1080, 1920, 30
-LEAD = 0.4  # the quiet before each line
+LEAD = 0.35  # the quiet before each line
 PX, PY, PW = 70, 322, 940
 GREEN, INK, BACK, RED, WHITE = (0, 107, 60), (26, 26, 26), (244, 246, 245), (227, 20, 30), (255, 255, 255)
 
@@ -138,10 +138,10 @@ class Film:
             p['start'], p['voice'], p['said'] = t, t + LEAD, said
             typing = 0
             if len(p.get('frames', ())) > 1:
-                p['type'] = LEAD + said * 0.5
-                p['pace'] = min(0.16, 2.6 / len(p['frames']))
+                p['type'] = LEAD + said * 0.3
+                p['pace'] = min(0.16, 2.0 / len(p['frames']))
                 typing = p['type'] + p['pace'] * len(p['frames'])
-            p['len'] = max(LEAD + said, typing) + (1.0 if p['kind'] in ('press', 'end') else 0.8)
+            p['len'] = max(LEAD + said, typing) + (0.95 if p['kind'] in ('press', 'end') else 0.75)
             t += p['len']
         return scenes, t
 

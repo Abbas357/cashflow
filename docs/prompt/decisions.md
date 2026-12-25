@@ -8,7 +8,7 @@ Decisions 1 to 8 were made by the user on 2026-12-19. Decisions 9 to 14 were app
 user on 2026-12-20, each with its default. Decisions 15 to 19 were approved by the user on
 2026-12-20, each with its default. Decisions 20 to 27, 29 and 30 were made by the user on
 2026-12-24; 20, 23, 25, 26, 27 and 29 with their defaults. Decision 28 is a list to choose from
-and holds up nothing. Decision 31 was made by the user on 2026-12-25. A phase follows them as
+and holds up nothing. Decision 31 was made by the user on 2026-12-25. Decision 32 is open. A phase follows them as
 written, and one that needs a decision is not started until it is ticked. To change one, edit it here before starting the phase it belongs to.
 
 - [x] **1. The list of previous notes (Phase 1).**
@@ -233,7 +233,19 @@ written, and one that needs a decision is not started until it is ticked. To cha
   Cash Flow, the account types and the reports. And, after all were made: a little faster, about
   two minutes each (not strict), in a sweet, warm voice like "Sia" of ElevenLabs, in English. Sia
   herself needs an ElevenLabs account, and her voice is not copied from a recording, so the user
-  chose "Voice 2" from twelve samples of free voices.
+  chose "Voice 2" from twelve samples of free voices. Then: each video starts with a new account,
+  its empty screen and the first entry, so that people see what their own shows, and none may get
+  longer for it.
+
+- [ ] **32. How the videos play in the app (Phase 29).**
+  Asked for by the user on 2026-12-25: they are on YouTube and shown inside the app.
+  Default: the video plays on a page of the app, with YouTube's own player. For it `webview_flutter`
+  and `web` are named in `pubspec.yaml`; both are in the app already, brought by other packages, so
+  nothing is added to its size. It is offered on the empty screen of a new account and in Help, and
+  starts only when it is pressed.
+  Other choices: the button opens YouTube itself, which needs no package but takes people out of
+  the app; or the video also shows by itself the first time a new account opens, before the guided
+  start.
 
 ## Approved packages
 
