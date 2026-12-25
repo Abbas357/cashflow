@@ -9,6 +9,9 @@ start, but the normal screens, with the reports and every feature. Decision 31 i
 applies. No table, no migration and no package in `pubspec.yaml`. This phase makes files; nothing
 in the app changes. Reuses the accounts full of examples in `test/screenshots_test.dart` (`_seed`).
 
+While they were made the user asked for one more (2026-12-25): a general video on the main screen
+of Cash Flow, its account types and its reports. So there are 20.
+
 Showing the videos inside the app is the phase after this one. It is written once they are on
 YouTube and have their addresses.
 
@@ -28,7 +31,8 @@ YouTube and have their addresses.
   no arrow and no dark screen.
 - Above it, in large letters, the words being spoken: one or two short sentences, at most 16
   words. It can be followed with the sound off.
-- A thin green frame goes round the thing that is spoken of, when it is one thing.
+- A red frame, a little bold, goes round the thing that is spoken of, when it is one thing
+  (decision 31). It closes in on it and then stays still.
 - What is typed appears letter by letter. A button that is pressed shows the tap, and the next
   screen follows softly.
 - One thing at a time, and each scene rests a moment after the voice stops.
@@ -42,6 +46,7 @@ one scene; none is left out.
 
 | Type | Features | Reports |
 | --- | --- | --- |
+| Cash Flow, the whole app | The main screen, changing the account, every account type, a new account, Help, the dark theme, sharing, settings, backup, signing in | The four of a cash book, and that each type has its own |
 | Expense Tracker | Cash In, Cash Out, note, photo, date, an entry with its history, days to years, search, sorting, Transfer money | Insights, Account summary, Transactions, PDF and CSV |
 | Debt Tracker | Give, Take, Settle, due date, a person's page, reminder | Balances, Due dates |
 | Savings Goal | New goal, Add, Withdraw, on track or behind, finished | Progress, Saved by month |
@@ -64,7 +69,7 @@ one scene; none is left out.
 
 ### 28.4 The voice
 
-- Soft, female and unhurried, about 140 words a minute, the same in all 19 videos (decision 31).
+- Soft, female and unhurried, about 140 words a minute, the same in all the videos (decision 31).
 - It says the words on the screen, no more. No music.
 - The speech is written back to text by a program and compared with the script, so a word said
   wrongly is found. It is then spelled for the voice until it is right; the words on the screen
@@ -82,7 +87,7 @@ one scene; none is left out.
 
 ### 28.6 How they are made
 
-- Everything is made by scripts in `tool/videos/`, with one command for one type and one for all,
+- Everything is made by scripts in `tool/videos/`, with one command for one video and one for all,
   so a video can be made again when its screens change. `README.md` says how.
 - The voice (Kokoro, voice `af_heart`, Apache 2.0) and the drawing tools are installed for the work
   and are not part of the app: the web app and the APK do not grow by a byte. The voice comes from
@@ -100,7 +105,7 @@ one scene; none is left out.
 
 ### 28.7 What is handed over
 
-- For each type: the video (`<code>.mp4`, 1080 x 1920) and its subtitles (`<code>.srt`).
+- For each one: the video (`<code>.mp4`, 1080 x 1920; the general one is `cashflow.mp4`) and its subtitles (`<code>.srt`).
 - `docs/videos.md`: for each video a title, a description and tags to paste into YouTube, and an
   empty place for its address. The next phase reads the addresses from there.
 - The user uploads them: the agent has no access to the YouTube channel. Embedding has to stay
@@ -108,15 +113,15 @@ one scene; none is left out.
 
 ### Acceptance criteria
 
-- [ ] 19 videos, one for each account type, each under three minutes.
-- [ ] Every feature and every report of 28.3 is in its type's video, on a normal screen with
+- [x] 20 videos, one for each account type and one for the whole app, each under three minutes.
+- [x] Every feature and every report of 28.3 is in its type's video, on a normal screen with
       examples in it.
-- [ ] The same voice, pace and loudness in all of them, and the speech, written back to text, says
+- [x] The same voice, pace and loudness in all of them, and the speech, written back to text, says
       what the script says.
-- [ ] A picture of every scene of every video was looked at: the words fit, the frame is on the
+- [x] A picture of every scene of every video was looked at: the words fit, the frame is on the
       right thing, no label is missing or cut.
-- [ ] The words above the screen can be read on a phone 360 px wide without making the video full
+- [x] The words above the screen can be read on a phone 360 px wide without making the video full
       screen.
-- [ ] No real person's data in any of them.
-- [ ] Each has its subtitles, title, description and tags.
-- [ ] Nothing in `lib/` has changed, and `flutter analyze` and `flutter test` pass.
+- [x] No real person's data in any of them.
+- [x] Each has its subtitles, title, description and tags.
+- [x] Nothing in `lib/` has changed, and `flutter analyze` and `flutter test` pass.

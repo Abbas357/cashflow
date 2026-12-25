@@ -8,8 +8,8 @@ Decisions 1 to 8 were made by the user on 2026-12-19. Decisions 9 to 14 were app
 user on 2026-12-20, each with its default. Decisions 15 to 19 were approved by the user on
 2026-12-20, each with its default. Decisions 20 to 27, 29 and 30 were made by the user on
 2026-12-24; 20, 23, 25, 26, 27 and 29 with their defaults. Decision 28 is a list to choose from
-and holds up nothing. Decision 31 waits for the user's answer. A phase follows them as written, and one that needs a decision is not
-started until it is ticked. To change one, edit it here before starting the phase it belongs to.
+and holds up nothing. Decision 31 was made by the user on 2026-12-25. A phase follows them as
+written, and one that needs a decision is not started until it is ticked. To change one, edit it here before starting the phase it belongs to.
 
 - [x] **1. The list of previous notes (Phase 1).**
   Not stored as its own table. Each note is already saved inside its entry, and entries already
@@ -215,7 +215,7 @@ started until it is ticked. To change one, edit it here before starting the phas
   taken away at the end.
   Answered on 2026-12-24: the default, only the first account of each type.
 
-- [ ] **31. How the videos look and sound (Phase 28).**
+- [x] **31. How the videos look and sound (Phase 28).**
   Asked for by the user on 2026-12-25: a video for each account type, very clear, short, with a
   soft female voice and a slow pace, on the normal screens of the app (not the guided start), with
   every step, every feature and every report in a few words; they go on YouTube, and into the app
@@ -227,6 +227,10 @@ started until it is ticked. To change one, edit it here before starting the phas
   steps translated; or a wide picture (1920 x 1080), the usual shape on YouTube, where the
   phone's screen and its words are much smaller. YouTube shows an upright video under three
   minutes as a Short.
+  Answered on 2026-12-25, after seeing the sample: the default, with the frame round what is
+  spoken of red and a little bold, so that people notice it easily.
+  Added by the user the same day: one general video more, in the same style, on the main screen of
+  Cash Flow, the account types and the reports.
 
 ## Approved packages
 

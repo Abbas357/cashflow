@@ -1,11 +1,12 @@
 # Cash Flow: Master Build Prompt
 
-Status: phases 1 to 27 are Done. Phases 14 to 18 and decisions 9 to 14 (`decisions.md`) were
+Status: phases 1 to 28 are Done. Phases 14 to 18 and decisions 9 to 14 (`decisions.md`) were
 approved by the user on 2026-12-20. Phases 19 to 22, four more account types, and decisions 15
 to 19 were approved by the user on 2026-12-20. Phases 23 to 26, four more account types, were
 approved by the user on 2026-12-24 (decision 20), and decisions 27 and 29 the same day. Phase 27, a guided start for every type, was approved (decision 30) and
-built before them on 2026-12-24. Phase 28, a how-to video for every type, waits for the user's
-approval (decision 31): it is not started before that. A phase is built when the start line below is pasted.
+built before them on 2026-12-24. Phase 28, a how-to video for every type and one for the whole app, was approved (decision 31) and
+made on 2026-12-25. The phase after it, showing the videos in the app, gets its prompt once
+`docs/videos.md` holds their YouTube addresses. A phase is built when the start line below is pasted.
 
 The one main file. You use it to start a phase; the agent uses it to find the current phase and
 to record progress. It never holds a phase's content: each phase is its own file, and the agent
@@ -88,7 +89,7 @@ the last finished part) or Done (with the date).
 | 25 Financial To-do | `phase-25-financial-to-do.md` | Done (2026-12-24) | Tried in a release web build in headless Chromium, not on a phone (the reminder itself and tapping it, the contact picker); two real devices finishing one offline is tried only in a test |
 | 26 Instalment Plans | `phase-26-instalment-plans.md` | Done (2026-12-24) | Tried in a release web build in headless Chromium, not on a phone (the contact picker, the share sheet with WhatsApp, a receipt printer, the reminder itself); the print dialog was not opened |
 | 27 Guided start | `phase-27-guided-start.md` | Done (2026-12-24) | Tried in a release web build in headless Chromium, not on a phone (the real keyboard, Back, TalkBack, the ad banner); the first sync of a real account is not tried |
-| 28 How-to videos | `phase-28-how-to-videos.md` | Not started, waiting for approval | Decision 31. Showing the videos in the app is the phase after it, written once they are on YouTube |
+| 28 How-to videos | `phase-28-how-to-videos.md` | Done (2026-12-25) | The videos were given to the user, who puts them on YouTube. The voice was checked by a program that writes it back to text, not by ear. Showing the videos in the app is the phase after it, written once their addresses are in `docs/videos.md` |
 
 Stages: quick wins (1 and 2), the base for types (3), the two types first asked for (4 and 5),
 personal types (6 to 9), business types (10 to 13), then the second round asked for on

@@ -1,6 +1,7 @@
 // Renders key screens to PNG: flutter test test/screenshots_test.dart --dart-define=SHOTS=<dir>. Skipped unless SHOTS is set.
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:cash_flow/app.dart';
@@ -69,6 +70,7 @@ import 'package:cash_flow/ui/help/help_page.dart';
 import 'package:cash_flow/ui/home/widgets/account_switcher.dart';
 import 'package:cash_flow/ui/navigation/app_menu.dart';
 import 'package:cash_flow/ui/navigation/app_shell.dart';
+import 'package:cash_flow/ui/navigation/menu_items.dart';
 import 'package:cash_flow/ui/parts.dart';
 import 'package:cash_flow/ui/invoices/invoice_form.dart' show InvoiceFormPage;
 import 'package:cash_flow/ui/project/project_form.dart' show ProjectFormPage;
@@ -104,6 +106,11 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+
+part '../tool/videos/tour.dart';
+part '../tool/videos/tour_app.dart';
+part '../tool/videos/tours_business.dart';
+part '../tool/videos/tours_personal.dart';
 
 const _out = String.fromEnvironment('SHOTS');
 // For pictures a person will look at: --dart-define=SCALE=2 draws them twice as sharp.

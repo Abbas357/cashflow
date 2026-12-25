@@ -3,6 +3,36 @@
 One short section per finished phase: what later phases can rely on, and what was left open. It
 records only what still stands; the full story is in `git log`. Phase status is in `Prompt.md`.
 
+## Phase 28: How-to videos (2026-12-25)
+
+Twenty videos, one for each account type and one for the whole app (`cashflow`), 1080 x 1920, each
+under three minutes, with subtitles. They are not in the repository: the user has them and puts
+them on YouTube. Nothing in `lib/` and no package changed.
+
+- **For the next phase**: `docs/videos.md` has a place for the address of each video, by the code of
+  its type; `cashflow` is the general one. They are upright, so the player in the app has to be
+  too (9:16).
+- **Making them again** (`README.md`, "How-to videos"): `tool/videos/make.sh <code>` or `all`. It
+  copies the app to a work folder (`app_copy.py`: Roboto where a style names no font, no real name,
+  number or brand), draws the screens from the test harness (`capture.sh`), speaks (`say.py`),
+  writes the speech back to text and shows what differs (`listen.py`), and draws the video
+  (`draw.py`). A line is only spoken again when its words change.
+- **What each one says**: `tour_app.dart`, `tours_personal.dart` and `tours_business.dart`, one
+  `say` for each scene, on the examples of `_seed` in `test/screenshots_test.dart`. They are `part` files of that test,
+  so `flutter analyze` reports their errors only when that file is analysed too. A button that is
+  renamed in the app shows up as `PROBLEM <type> <scene>` when the screens are drawn.
+- **To know before changing them**: a dialog sits on the outer navigator, so `close()` pops that one
+  first. Typing gives a field a cursor that blinks, so it is let go before the last picture. A
+  finder that searches again for every element runs out of memory on long pages (`_Block` does it
+  once). A line of more than about 76 letters takes three rows and touches the screen below it. A script named `copy.py` hides Python's own `copy`.
+- Open: in the Savings report "Saved by month", shown by year on a phone, the twelve month names
+  under the chart lie over each other (`NetBarChart` in `lib/ui/reports/charts.dart` shows every
+  one up to twelve). The video shows six months instead.
+- Open: `openStartMonth` and two more forms in `lib/ui/grocery/grocery_forms.dart` let go of a text
+  field while the dialog is still closing. It stops a debug build only, and was left as it is,
+  because this phase does not touch the app.
+- Open: the voice was compared with the script by a program; nobody has listened to all of it.
+
 ## Phase 26: Instalment Plans (2026-12-24)
 
 Database version 21: new tables `instalment_settings`, `instalment_plans`, `instalment_people`,

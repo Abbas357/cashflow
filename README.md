@@ -427,9 +427,10 @@ lib/
   ui/          screens (home, entry, accounts, reports, settings, help, guide)
 assets/brand/  the logo (logo.svg), the app icon and its generated variants
 supabase/      cloud schema with RLS, sync stamps, contact matching
-docs/          SUPABASE_SYNC.md: how sync works and how to turn it on
+docs/          SUPABASE_SYNC.md: how sync works and how to turn it on; videos.md: the how-to
+               videos on YouTube; prompt/: how each phase is built
 tool/          build.dart, dev.dart, make_icons.dart, inline_logo.dart, serve_web.py,
-               web_cache_bust.dart, measure_start.mjs
+               web_cache_bust.dart, measure_start.mjs, videos/ (the how-to videos)
 test/          money, data, sync and privacy tests, screenshot harness
 ```
 
@@ -591,6 +592,31 @@ renders the main screen, Notes, the logo, account types, the Debt Tracker
 Subscriptions (`bills_*`), Group Expenses (`group_*`), Rent and Tenants (`rent_*`), Fee Collection (`fees_*`), Staff and Salary (`staff_*`), Project (`project_*`), Invoices (`invoices_*`), Grocery and Ration (`grocery_*`), Bookings and Rentals (`bookings_*`), Clinic (`clinic_*`), Bus Fare (`bus_*`), Tailor (`tailor_*`), Financial To-do (`todo_*`), Instalment Plans (`instalments_*`), every step of each type's walkthrough (`guide_*`) and the welcome popup (phone and desktop, light and dark) and
 Insights to PNG. Pass `--dart-define=FONTS=<flutter>/bin/cache/artifacts/material_fonts`
 on Linux.
+
+## How-to videos
+
+```
+bash tool/videos/make.sh rent        # one account type, or several
+bash tool/videos/make.sh cashflow    # the general one, on the whole app
+bash tool/videos/make.sh all         # all 20
+```
+
+makes a short video for each account type, and one for the whole app: its real screens, a calm
+voice, the same words above the screen, and a red frame round what is spoken of. It runs on Linux
+and takes about five minutes for one type. The first run also downloads the voice (about 330 MB). Everything is kept outside
+the project, in `/tmp/cashflow-videos` or the folder named in `WORK`: the finished `<code>.mp4`
+and its subtitles `<code>.srt` are in `out/`. Nothing of it goes into the app.
+
+What each video says and shows is in `tool/videos/tour_app.dart`, `tours_personal.dart` and
+`tours_business.dart`: one `say` for each scene, with what is pressed after it. After changing one,
+`DRAFT=1 bash tool/videos/capture.sh rent` and then `python3 tool/videos/sheet.py` (its first lines
+say how) put all its scenes on one picture, to look at before the video is made. While a video is
+made, every line the voice says is written back to text, and each one that differs from the script
+is shown: listen to those. A word said wrongly is spelled for the voice in `SOUND` in
+`tool/videos/say.py`.
+
+The titles, descriptions and tags for YouTube, and the address of each video, are in
+`docs/videos.md`.
 
 ## Cloud sync
 
