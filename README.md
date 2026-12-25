@@ -615,6 +615,9 @@ made, every line the voice says is written back to text, and each one that diffe
 is shown: listen to those. A word said wrongly is spelled for the voice in `SOUND` in
 `tool/videos/say.py`.
 
+The voice and its pace are `SPEAKER` and `SPEED` in `tool/videos/film.py`; changing one speaks
+every line again.
+
 The titles, descriptions and tags for YouTube, and the address of each video, are in
 `docs/videos.md`.
 

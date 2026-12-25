@@ -11,6 +11,8 @@ REPO = Path(__file__).resolve().parents[2]
 WORK = Path(os.environ.get('WORK') or Path(os.environ.get('TMPDIR', '/tmp')) / 'cashflow-videos')
 SHOTS, VOICE, OUT = WORK / 'shots', WORK / 'voice', WORK / 'out'
 RATE = 24000
+# Warm, young, with a South Asian accent, and made a little higher: the nearest free one to the voice the user asked for.
+SPEAKER, SPEED, PITCH = 'hf_alpha', 0.93, 1.13
 END = 'That is all. Now it is your turn.'
 
 
@@ -24,8 +26,8 @@ def lines(code):
 
 
 def voice_file(text):
-    """Named by its words, so a line is only spoken again when it changes."""
-    return VOICE / f'{hashlib.sha1(text.encode()).hexdigest()[:16]}.wav'
+    """Named by its words and the voice, so a line is only spoken again when one of them changes."""
+    return VOICE / f'{hashlib.sha1(f"{SPEAKER} {SPEED} {PITCH} {text}".encode()).hexdigest()[:16]}.wav'
 
 
 def sound(path, rate=RATE):

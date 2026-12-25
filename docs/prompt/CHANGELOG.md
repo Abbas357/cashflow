@@ -16,7 +16,10 @@ them on YouTube. Nothing in `lib/` and no package changed.
   copies the app to a work folder (`app_copy.py`: Roboto where a style names no font, no real name,
   number or brand), draws the screens from the test harness (`capture.sh`), speaks (`say.py`),
   writes the speech back to text and shows what differs (`listen.py`), and draws the video
-  (`draw.py`). A line is only spoken again when its words change.
+  (`draw.py`). A line is only spoken again when its words or the pace change.
+- **The voice and its pace** are `SPEAKER`, `SPEED` and `PITCH` in `film.py`, with the pauses in
+  `say.py` and `draw.py`. It is Kokoro's `hf_alpha`, made a little higher and warmer: the user asked
+  for one like "Sia" of ElevenLabs, and this was the nearest free one by its measured pitch.
 - **What each one says**: `tour_app.dart`, `tours_personal.dart` and `tours_business.dart`, one
   `say` for each scene, on the examples of `_seed` in `test/screenshots_test.dart`. They are `part` files of that test,
   so `flutter analyze` reports their errors only when that file is analysed too. A button that is

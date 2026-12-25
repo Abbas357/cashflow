@@ -69,7 +69,7 @@ one scene; none is left out.
 
 ### 28.4 The voice
 
-- Soft, female and unhurried, about 140 words a minute, the same in all the videos (decision 31).
+- Sweet, warm, female and calm, about 170 words a minute, the same in all the videos (decision 31).
 - It says the words on the screen, no more. No music.
 - The speech is written back to text by a program and compared with the script, so a word said
   wrongly is found. It is then spelled for the voice until it is right; the words on the screen
@@ -89,7 +89,7 @@ one scene; none is left out.
 
 - Everything is made by scripts in `tool/videos/`, with one command for one video and one for all,
   so a video can be made again when its screens change. `README.md` says how.
-- The voice (Kokoro, voice `af_heart`, Apache 2.0) and the drawing tools are installed for the work
+- The voice (Kokoro, voice `hf_alpha`, Apache 2.0) and the drawing tools are installed for the work
   and are not part of the app: the web app and the APK do not grow by a byte. The voice comes from
   huggingface.co and us.aws.cdn.hf.co, which the user allowed in the cloud environment.
 - The finished videos are not committed, because a repository keeps every version of a file for
@@ -98,8 +98,9 @@ one scene; none is left out.
   taught:
   - A button whose text style names no font is drawn as blocks, so the styles are given `Roboto`
     in the copy of the app that is drawn.
-  - The voice slowed below 0.8 says a small "uh" before some words. It is made at 0.8 and slowed
-    the rest of the way with ffmpeg (`rubberband=tempo=0.86`).
+  - The first 20 videos had another voice (`af_heart`), slowed to 137 words a minute, which the user
+    found too slow (2026-12-25). Made at 0.8 or slower, that voice also says a small "uh" before
+    some words.
   - `openStartMonth` in `lib/ui/grocery/grocery_forms.dart` lets go of its text field while the
     dialog is still closing, which stops a debug build. The drawn copy works round it.
 
