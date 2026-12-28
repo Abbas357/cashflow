@@ -8,7 +8,11 @@ built before them on 2026-12-24. Phase 28, a how-to video for every type and one
 made on 2026-12-25. Phase 29, showing the videos in the app, was approved
 (decision 32) and built the same day. It was the last phase of that roadmap. Phase 30, fewer
 account types, was asked for by the user on 2026-12-28 (decision 33) as the first phase of the
-next round, and decisions 34 and 35 were answered the same day. It is the next phase to build. A phase is built when the start line below is pasted.
+next round, and decisions 34 and 35 were answered the same day. It is the next phase to build.
+Phases 31 to 52 were written on 2026-12-28, when the user asked for every proposed phase as a
+file. They wait for the user's approval: none is started until the user starts it and its
+decisions (36 to 99 in `decisions.md`) are ticked. Phases 49 to 52 are held until what their
+files name has happened. A phase is built when the start line below is pasted.
 
 The one main file. You use it to start a phase; the agent uses it to find the current phase and
 to record progress. It never holds a phase's content: each phase is its own file, and the agent
@@ -23,7 +27,8 @@ Implement the next phase in docs/prompt/Prompt.md
 ```
 
 The agent works on the `main` branch, takes the first phase below that is not
-Done, reads only that phase's file, builds it, looks at its screens, updates the table, commits
+Done and not Held, reads only that phase's file, builds it, looks at its screens, updates the
+table, commits
 and pushes that branch, and stops. Its last message gives you the
 exact line to paste into a new conversation for the phase after it.
 
@@ -60,7 +65,9 @@ app; the APK changes only when you build and upload one.
 ## Phases
 
 Files are in `docs/prompt/phases/`. Status is Not started, Next, In progress (with
-the last finished part) or Done (with the date).
+the last finished part), Done (with the date) or Held. A Held phase is never taken as the next
+phase: it is built only when the user names its file. A phase in parts is started part by
+part, with the line its file gives.
 
 | Phase | File | Status | Open |
 | --- | --- | --- | --- |
@@ -94,6 +101,28 @@ the last finished part) or Done (with the date).
 | 28 How-to videos | `phase-28-how-to-videos.md` | Done (2026-12-25) | The videos were given to the user, who puts them on YouTube. The voice was checked by a program that writes it back to text, not by ear. Showing the videos in the app is the phase after it, `phase-29-videos-in-the-app.md` |
 | 29 Videos in the app | `phase-29-videos-in-the-app.md` | Done (2026-12-25) | A video shows once its real address is in the table `how_to_videos`. The player in the web view of a real phone is still to be looked at |
 | 30 Fewer account types | `phase-30-fewer-account-types.md` | Next | Decisions 33 to 35, answered by the user on 2026-12-28. Project is deleted completely. No table and no migration |
+| 31 Move to Flutter 3.50 | `phase-31-flutter-3-50.md` | Not started | Decision 37. No table. Raises the Android build tools; the user tries the Android build on a phone before the next upload |
+| 32 WebAssembly again | `phase-32-webassembly-again.md` | Not started | Decisions 38 and 39. Needs Phase 31. The web app only, and kept only if it meets its bar |
+| 33 Prove the app on real phones | `phase-33-real-phones.md` | Not started | Decisions 40 and 41. Two parts: a session mends the recorded faults and writes the checklists, the user walks the phones, then a session mends what was found |
+| 34 Crash reports and anonymous counts | `phase-34-crash-reports.md` | Not started | Decisions 42 to 46. One cloud migration. The privacy texts and the Play Store form change |
+| 35 Automatic backup, undo and a restore to trust | `phase-35-backup-undo-restore.md` | Not started | Decisions 47 to 50. Two parts. No table |
+| 36 App lock and hidden amounts | `phase-36-app-lock.md` | Not started | Decisions 51 to 54. Needs Phase 35. No table |
+| 37 Faster entry in the cash book | `phase-37-faster-entry.md` | Not started | Decisions 55 to 58. Two parts. Needs the Undo of Phase 35. No table |
+| 38 Right for each country | `phase-38-right-for-each-country.md` | Not started | Decisions 59 and 60. Two parts; part b adds one table and one migration |
+| 39 Categories, one simple budget and insights | `phase-39-categories-budget-insights.md` | Not started | Decisions 61 to 64. Two parts. Three tables in one migration. Needs Phases 37 and 38 |
+| 40 Move the words out of the code | `phase-40-words-out-of-the-code.md` | Not started | Decisions 65 to 68. Four parts. Nothing changes for people; Phases 41 to 43 need it |
+| 41 Roman Urdu | `phase-41-roman-urdu.md` | Not started | Decisions 69 to 73. Needs Phase 40, and a person who reads the language before it is offered |
+| 42 Urdu and Arabic script, right to left | `phase-42-urdu-arabic-right-to-left.md` | Not started | Decisions 74 to 77. Three parts. Needs Phase 41 |
+| 43 Hindi, Bengali and the next languages | `phase-43-more-languages.md` | Not started | Decisions 78 to 80. One conversation for each language, each with a named reader |
+| 44 Today, across all books | `phase-44-today.md` | Not started | Decisions 81 and 82. Two parts; part b adds one table and one migration |
+| 45 Payment details on papers and reminders | `phase-45-payment-details.md` | Not started | Decisions 83 to 86. One table and one migration. The privacy texts change |
+| 46 Data in and out | `phase-46-data-in-and-out.md` | Not started | Decisions 87 and 88. Needs Phases 35 and 37. No table |
+| 47 Screen reader, large text and colour | `phase-47-accessibility.md` | Not started | Decisions 89 to 91. Two parts. No table |
+| 48 Updates, feedback and being found | `phase-48-updates-feedback.md` | Not started | Decision 92. Needs Phases 33 and 34. No table |
+| 49 Pay once to remove ads | `phase-49-remove-ads.md` | Held | Until installs are in the thousands and the user wants income from the app. Decisions 93 and 94 |
+| 50 A home screen widget | `phase-50-home-screen-widget.md` | Held | Until the counts show that the icon shortcuts of Phase 37 are used. Decisions 95 and 96 |
+| 51 Speak an entry, hear an amount | `phase-51-speak-an-entry.md` | Held | Until the user's test on two or three cheap phones passes. Decisions 97 and 98 |
+| 52 Move to the material_ui package | `phase-52-material-ui.md` | Held | Until Flutter names the release that removes its built-in Material library, or Phase 40 is about to start. Decision 99 |
 
 Stages: quick wins (1 and 2), the base for types (3), the two types first asked for (4 and 5),
 personal types (6 to 9), business types (10 to 13), then the second round asked for on
@@ -101,7 +130,13 @@ personal types (6 to 9), business types (10 to 13), then the second round asked 
 type (17 and 18). A third round, also asked for on 2026-12-20, adds four account types (19 to
 22). A fourth round, asked for on 2026-12-24, adds four more (23 to 26); decision 28 lists types
 that could follow. The round after it, asked for on 2026-12-28, starts by making the types fewer
-(30): Financial To-do goes into Bills and Subscriptions, and Project is removed.
+(30): Financial To-do goes into Bills and Subscriptions, and Project is removed. Then come a
+newer Flutter (31) and a second test of WebAssembly for the web app (32); trust (33 to 36): the
+app proved on real phones, crash reports, backups and undo, a lock; the cash book itself (37
+to 39): faster entry, each country's formats, categories and one budget; languages (40 to 43);
+and reach (44 to 48): one page for today, payment details on papers, data in and out, a screen
+reader, updates. Four phases are held (49 to 52): paying to remove ads, a home screen widget,
+speaking an entry, and the move to the `material_ui` package.
 
 The order of phases 6 to 13 can be changed at any time by moving rows in this table; each of
 those phases needs only phases 3 and 4 before it.
@@ -114,6 +149,10 @@ Phases 19 to 22 can be built in any order: each needs only what is Done today. S
 to 26; what 23, 24 and 26 share (the identity card field, and sending a paper as a picture) is
 built by whichever comes first. Phase 27 covers the types that were Done before it; a type built
 later brings its own steps.
+
+Phases 31 to 48 are written to be built in their order: each names the earlier phases it
+reuses, and from Phase 41 on a phase puts its new texts into the translation files of Phase
+40. To build one earlier, read what it reuses first and say so when starting it.
 
 ## The account types
 

@@ -180,7 +180,7 @@ and everything it names are under `docs/prompt/` in the project.
 
 1. **Get on the branch, then find the phase.** Be on `main` (rule 12). Read
    `docs/prompt/Prompt.md` (the main file). The phase is the file the task names;
-   if none is named, the first phase in its table that is not Done.
+   if none is named, the first phase in its table that is not Done and not Held.
 2. **Load only what it needs.** Read this file, that one phase file and `CHANGELOG.md`. Do not
    read another phase file. Read `decisions.md` only when the phase points there, and ask the
    user to confirm any decision the phase needs that is not ticked.
