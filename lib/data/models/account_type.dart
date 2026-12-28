@@ -39,8 +39,8 @@ enum AccountType {
     ready: true,
   ),
   bills(
-    'Bills and Subscriptions',
-    'Repeating bills with due dates',
+    'Bills, To-do and Subscriptions',
+    'Bills that come again, and things to buy, collect or pay, with a reminder',
     AccountSection.personal,
     Color(0xFFBE185D),
     ready: true,
@@ -80,13 +80,6 @@ enum AccountType {
     'Employees, advances and monthly pay',
     AccountSection.business,
     Color(0xFF475569),
-    ready: true,
-  ),
-  project(
-    'Project',
-    'One job with a budget, costs and client payments',
-    AccountSection.business,
-    Color(0xFF854D0E),
     ready: true,
   ),
   invoices(
@@ -131,13 +124,6 @@ enum AccountType {
     Color(0xFF7A6C00),
     ready: true,
   ),
-  todo(
-    'Financial To-do',
-    'Things to buy, collect or pay, with a reminder',
-    AccountSection.personal,
-    Color(0xFF6B21A8),
-    ready: true,
-  ),
   instalments(
     'Instalment Plans',
     'Goods or money on instalments, with who is due and who is late',
@@ -170,7 +156,11 @@ enum AccountType {
 
   String get icon => 'assets/icons/types/$name.svg';
 
-  /// Null when this version does not know the type (made by a newer version of the app).
-  static AccountType? fromCode(String? code) =>
-      code == null ? expense : values.where((t) => t.code == code).firstOrNull;
+  /// Null when this version does not know the type (made by a newer version of the app, or a Project from an older one).
+  static AccountType? fromCode(String? code) => switch (code) {
+    null => expense,
+    // A Financial To-do, a type of its own until Phase 30. Its saved code is never changed: older versions open it by that.
+    'todo' => bills,
+    _ => values.where((t) => t.code == code).firstOrNull,
+  };
 }

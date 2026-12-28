@@ -1,6 +1,6 @@
 # Cash Flow: Master Build Prompt
 
-Status: phases 1 to 29 are Done. Phases 14 to 18 and decisions 9 to 14 (`decisions.md`) were
+Status: phases 1 to 30 are Done. Phases 14 to 18 and decisions 9 to 14 (`decisions.md`) were
 approved by the user on 2026-12-20. Phases 19 to 22, four more account types, and decisions 15
 to 19 were approved by the user on 2026-12-20. Phases 23 to 26, four more account types, were
 approved by the user on 2026-12-24 (decision 20), and decisions 27 and 29 the same day. Phase 27, a guided start for every type, was approved (decision 30) and
@@ -8,7 +8,7 @@ built before them on 2026-12-24. Phase 28, a how-to video for every type and one
 made on 2026-12-25. Phase 29, showing the videos in the app, was approved
 (decision 32) and built the same day. It was the last phase of that roadmap. Phase 30, fewer
 account types, was asked for by the user on 2026-12-28 (decision 33) as the first phase of the
-next round, and decisions 34 and 35 were answered the same day. It is the next phase to build.
+next round; decisions 34 and 35 were answered and the phase was built the same day.
 Phases 31 to 52 were written on 2026-12-28, when the user asked for every proposed phase as a
 file. They wait for the user's approval: none is started until the user starts it and its
 decisions (36 to 99 in `decisions.md`) are ticked. Phases 49 to 52 are held until what their
@@ -100,8 +100,8 @@ part, with the line its file gives.
 | 27 Guided start | `phase-27-guided-start.md` | Done (2026-12-24) | Tried in a release web build in headless Chromium, not on a phone (the real keyboard, Back, TalkBack, the ad banner); the first sync of a real account is not tried |
 | 28 How-to videos | `phase-28-how-to-videos.md` | Done (2026-12-25) | The videos were given to the user, who puts them on YouTube. The voice was checked by a program that writes it back to text, not by ear. Showing the videos in the app is the phase after it, `phase-29-videos-in-the-app.md` |
 | 29 Videos in the app | `phase-29-videos-in-the-app.md` | Done (2026-12-25) | A video shows once its real address is in the table `how_to_videos`. The player in the web view of a real phone is still to be looked at |
-| 30 Fewer account types | `phase-30-fewer-account-types.md` | Next | Decisions 33 to 35, answered by the user on 2026-12-28. Project is deleted completely. No table and no migration |
-| 31 Move to Flutter 3.50 | `phase-31-flutter-3-50.md` | Not started | Decision 37. No table. Raises the Android build tools; the user tries the Android build on a phone before the next upload |
+| 30 Fewer account types | `phase-30-fewer-account-types.md` | Done (2026-12-28) | Not tried on a phone (a reminder that was already waiting, tapping one) or with the cloud. The Bills and the whole-app videos are to be made again by the user |
+| 31 Move to Flutter 3.50 | `phase-31-flutter-3-50.md` | Next | Decision 37. No table. Raises the Android build tools; the user tries the Android build on a phone before the next upload |
 | 32 WebAssembly again | `phase-32-webassembly-again.md` | Not started | Decisions 38 and 39. Needs Phase 31. The web app only, and kept only if it meets its bar |
 | 33 Prove the app on real phones | `phase-33-real-phones.md` | Not started | Decisions 40 and 41. Two parts: a session mends the recorded faults and writes the checklists, the user walks the phones, then a session mends what was found |
 | 34 Crash reports and anonymous counts | `phase-34-crash-reports.md` | Not started | Decisions 42 to 46. One cloud migration. The privacy texts and the Play Store form change |
@@ -130,7 +130,7 @@ personal types (6 to 9), business types (10 to 13), then the second round asked 
 type (17 and 18). A third round, also asked for on 2026-12-20, adds four account types (19 to
 22). A fourth round, asked for on 2026-12-24, adds four more (23 to 26); decision 28 lists types
 that could follow. The round after it, asked for on 2026-12-28, starts by making the types fewer
-(30): Financial To-do goes into Bills and Subscriptions, and Project is removed. Then come a
+(30): Financial To-do went into Bills, To-do and Subscriptions, and Project was removed. Then come a
 newer Flutter (31) and a second test of WebAssembly for the web app (32); trust (33 to 36): the
 app proved on real phones, crash reports, backups and undo, a lock; the cash book itself (37
 to 39): faster entry, each country's formats, categories and one budget; languages (40 to 43);
@@ -166,21 +166,22 @@ like apps on a phone, each with its own SVG icon; tapping one asks for the accou
 | Debt Tracker | Personal | Money lent and borrowed, person by person | Give, Take, Settle | 4 |
 | Savings Goal | Personal | Saving towards a target amount by a date | Add, Withdraw | 6 |
 | Committee | Personal | Group savings: everyone pays each round, one member takes the pot | Collect, Pay out | 7 |
-| Bills and Subscriptions | Personal | Repeating bills with due dates | Add bill, Mark paid | 8 |
+| Bills, To-do and Subscriptions | Personal | Bills that come again, and things to buy, collect or pay, with a reminder | Add, Mark done | 8, 25, 30 |
 | Group Expenses | Personal | A trip, shared flat or dinner split between people | Add expense, Settle up | 9 |
 | Shop | Business | A point of sale with products, barcodes and stock | Sell, Scan, Restock | 5 |
 | Rent and Tenants | Business | Properties rented out, month by month | Collect rent, Add tenant | 10 |
 | Fee Collection | Business | An academy, tuition or gym with monthly fees | Collect fee, Add member | 11 |
 | Staff and Salary | Business | Employees, advances and monthly pay | Pay salary, Give advance | 12 |
-| Project | Business | One job with a budget, costs and client payments | Add cost, Receive payment | 13 |
 | Invoices | Business | Bills to customers, with payments and who is late | New invoice, Receive payment | 19 |
 | Grocery and Ration | Personal | The month's ration list, bought against a budget | Buy, Add item | 20 |
 | Bookings and Rentals | Business | A hall, tents or a car rented out by date | New booking, Receive payment | 21 |
 | Clinic | Business | Patients by day, fees collected and each doctor's share | New visit, Receive payment | 22 |
 | Bus Fare | Business | Seats sold by day and trip, with a ticket for each passenger | Issue ticket, Reserve | 23 |
 | Tailor | Business | Customers' measurements, orders and delivery days | New order, Receive payment | 24 |
-| Financial To-do | Personal | Things to buy, collect or pay, with a reminder | Add, Finish | 25 |
 | Instalment Plans | Business | Goods or money on instalments, with who is due and who is late | Receive payment, New plan | 26 |
+
+Two types are gone since Phase 30. Financial To-do (saved as `todo`) opens as Bills, To-do and
+Subscriptions. Project (saved as `project`) opens to a notice.
 
 ## Where the rules are
 

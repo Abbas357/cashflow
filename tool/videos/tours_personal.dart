@@ -5,10 +5,9 @@ final _Tours _personalTours = {
   AccountType.debt: (() => _seed(debts: true), _debtTour),
   AccountType.savings: (() => _seed(savings: true), _savingsTour),
   AccountType.committee: (() => _seed(committee: true), _committeeTour),
-  AccountType.bills: (() => _seed(bills: true), _billsTour),
+  AccountType.bills: (() => _seed(bills: true, todo: true), _billsTour),
   AccountType.group: (() => _seed(group: true), _groupTour),
   AccountType.grocery: (() => _seed(grocery: true), _groceryTour),
-  AccountType.todo: (() => _seed(todo: true), _todoTour),
 };
 
 Future<void> _expenseTour(WidgetTester tester) async {
@@ -175,37 +174,44 @@ Future<void> _billsTour(WidgetTester tester) async {
   final t = _Tour(
     tester,
     AccountType.bills,
-    card: 'Every bill, before it is due',
-    opening: 'This is Bills and Subscriptions. It reminds you of every bill, before it is due.',
+    card: 'Every bill and every plan, in one list',
+    opening: 'This keeps your bills, and what you plan to buy, to collect and to pay, in one list.',
   );
   await t.fresh('Home bills');
-  await t.say('It is empty at first. Press Add a bill.', press: find.text('Add a bill'));
+  await t.say('It is empty at first. Press Add.', press: _big('Add'));
+  await t.say('A bill comes again and again. Press it.', press: find.text('A bill or subscription'));
   await t.say('Type its name, or press one of these.', typed: [(_field('Bill name'), 'Internet')]);
   await t.say('Type the amount. For one that changes, choose Varies.', typed: [(_field('Amount each time'), '2500')]);
   await t.say('Choose how often it comes, and its first due day.', marks: [find.text('Weekly'), find.textContaining('Every month on')]);
-  await t.say('Choose how early you are reminded.', press: find.text('3 days before'));
   await t.say('Press Add bill to save it.', press: _inside(BillFormPage, _button('Add bill')));
-  await t.say('Here is your first bill. When you pay it, press Mark paid.', press: _button('Mark paid'));
-  await t.say('Tick this, and it is written in your cash book too.', mark: t.block(find.text('Also record as Cash Out')));
-  await t.tap(_inside(PayFormPage, find.byType(DebtButton)));
-  await t.wait();
-  await t.say('The next due day is set by itself.', mark: t.block(find.text('Internet').last));
+  await t.say('Now a thing to do. Press Add again.', press: _button('Add'));
+  await t.say('This time, press this one.', press: find.text('A thing to do'));
+  await t.say('Choose the kind, and type what it is.', typed: [(_field('What is it?'), 'School shoes')]);
+  await t.say('Type the amount, if you know it.', typed: [(_field('Amount (optional)'), '3500')]);
+  await t.say('Choose the day. You are reminded that morning.', press: find.text('Tomorrow'));
+  await t.say('Press Save.', press: _button('Save'));
+  await t.say('Paid it, or done it? Press Mark done.', press: _button('Mark done'));
+  await t.say('It can go in your cash book too.');
+  await t.close();
 
   await t.later();
-  await t.say('On top is what your bills cost, a month and a year.', mark: t.block(find.text('Your bills cost')));
-  await t.say('Press a bill to open it.', press: find.text('Electricity').last);
-  await t.say('See how the amount changed.', mark: t.block(find.text('How the amount changed')));
-  await t.top();
-  await t.say('This menu has the rest.', press: find.byTooltip('Options'));
-  await t.say('Edit the bill, pause it for a while, or end it.');
+  await t.say('On top is what there is to pay, to buy and to collect.', mark: t.block(find.text('Overdue')));
+  await t.say('Can I afford it? Press here.', press: find.text('Can I afford it?'));
+  await t.tap(find.byType(DropdownButtonFormField<String>));
+  await t.tap(find.text('Flat Expenditures').last);
+  await t.say('Choose a cash book, and see what is left after all of it.');
   await t.close();
+  await t.say('Press a bill to open it.', press: find.text('Internet').last);
+  await t.say('See what it costs a year, and every payment.');
   await t.back();
-  await t.say('The calendar shows the days bills fall on.', press: find.byTooltip('Month view'));
-  await t.say('Press a day to see its bills.');
+  await t.say('The calendar shows the days of all of them.', press: find.byTooltip('Month view'));
+  await t.say('Press a day to see what falls on it.');
   await t.back();
-  await t.reports('There are two: This month and Cost per year.', [
-    ('/report/bills-this-month', 'This month shows each bill, paid or still due.'),
-    ('/report/bills-cost-per-year', 'Cost per year shows what each one comes to.'),
+  await t.reports('There are four reports.', [
+    ('/report/bills-this-month', 'This month shows what is due, paid and done.'),
+    ('/report/bills-cost-per-year', 'Cost per year shows what each bill comes to.'),
+    ('/report/bills-coming', 'Coming up goes month by month.'),
+    ('/report/bills-real', 'Planned and real shows what you expected, and the real cost.'),
   ]);
   await t.printed();
 }
@@ -284,44 +290,6 @@ Future<void> _groceryTour(WidgetTester tester) async {
     ('/report/grocery-this-month', 'This month shows what was planned, and what was bought.'),
     ('/report/grocery-prices', 'Price changes shows what costs more now, and what costs less.'),
     ('/report/grocery-by-month', 'By month shows what every month cost.'),
-  ]);
-  await t.printed();
-}
-
-Future<void> _todoTour(WidgetTester tester) async {
-  final t = _Tour(
-    tester,
-    AccountType.todo,
-    card: 'Things to buy, to collect and to pay',
-    opening: 'This is Financial To-do. It is a list of things to buy, to collect and to pay.',
-  );
-  await t.fresh('Things to do');
-  await t.say('It is empty at first. Press Add.', press: find.text('Add').last);
-  await t.say('Choose the kind, and type what it is.', typed: [(_field('What is it?'), 'School shoes')]);
-  await t.say('Type the amount, if you know it.', typed: [(_field('Amount (optional)'), '3500')]);
-  await t.say('Choose the day. You are reminded that morning.', press: find.text('Tomorrow'));
-  await t.say('More has the time, a person, steps, and repeat.', mark: find.textContaining('More: '));
-  await t.say('Press Save.', press: _button('Save'));
-  await t.say('Here it is. When it is done, press Finish.', press: find.text('Finish').last);
-  await t.say('Type the real amount. It can go in your cash book too.');
-  await t.back();
-
-  await t.later();
-  await t.say('Press one to open it.', press: find.text('Eid shopping').first);
-  await t.say('Tick each step as you do it. The total follows.');
-  await t.back();
-  await t.say('Collecting money? Open it.', press: find.text('The rest for the plot').first);
-  await t.say('Part of it is for when only some of the money comes.', mark: find.text('Part of it'));
-  await t.back();
-  await t.say('Can I afford it? Press here.', press: find.text('Can I afford it?'));
-  await t.tap(find.byType(DropdownButtonFormField<String>));
-  await t.tap(find.text('Flat Expenditures').last);
-  await t.say('Choose a cash book, and it tells you if the money is enough.');
-  await t.close();
-  await t.say('Done shows everything finished.', mark: find.widgetWithText(FilterChip, 'Done'));
-  await t.reports('There are two: Coming up, and Planned and real.', [
-    ('/report/todo-coming', 'Coming up shows what is to pay and to collect.'),
-    ('/report/todo-real', 'Planned and real shows what you expected, and the real cost.'),
   ]);
   await t.printed();
 }

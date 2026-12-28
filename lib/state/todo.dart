@@ -74,18 +74,26 @@ class TodoState {
     return kind == TodoKind.other || title.toLowerCase().startsWith('${kind.label.toLowerCase()} ') ? title : '${kind.label} $title';
   }
 
-  /// The day each time it comes until [to], with its amount: what is left of this one, then the repeats after it.
-  Iterable<(DateTime, double)> amountsTo(DateTime to) sync* {
+  /// The day each time it comes until [to]: this one, then the repeats after it.
+  Iterable<DateTime> daysTo(DateTime to) sync* {
     final due = item.dueOn;
     if (!isOpen || due == null || due.isAfter(to)) return;
-    yield (due, left);
-    final full = planned;
-    if (item.repeats == TodoRepeat.never || full == null) return;
+    yield due;
+    if (item.repeats == TodoRepeat.never) return;
     var day = [due, item.repeatOn ?? due, today].reduce((a, b) => b.isAfter(a) ? b : a);
     while (true) {
       day = nextTodoDay(item.repeatFrom ?? due, item.repeats, day);
       if (day.isAfter(to)) return;
-      yield (day, full);
+      yield day;
+    }
+  }
+
+  /// The same with its amount: what is left of this one, then all of each one after it.
+  Iterable<(DateTime, double)> amountsTo(DateTime to) sync* {
+    final full = planned;
+    for (final (i, day) in daysTo(to).indexed) {
+      if (i > 0 && full == null) return;
+      yield (day, i == 0 ? left : full!);
     }
   }
 }
@@ -298,7 +306,7 @@ Future<List<DueItem>> todoDue(LedgerRepository ledger) async {
   final repo = TodoRepository(ledger);
   return [
     for (final a in await ledger.accounts())
-      if (a.type == AccountType.todo && a.canEdit)
+      if (a.type == AccountType.bills && a.canEdit)
         ...todoDueOf(TodoBook.of(await repo.read(a.id), await ledger.people(accountId: a.id)), a.id, a.name),
   ];
 }

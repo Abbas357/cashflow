@@ -223,7 +223,7 @@ class _BootAppState extends State<BootApp> {
       await goal_notices.loadLibrary();
       goal_notices.GoalNotices(ledger, settings).start();
     });
-    _watch(ledger, (a) => a.type == AccountType.todo && a.isShared, () async {
+    _watch(ledger, (a) => a.type == AccountType.bills && a.isShared, () async {
       await todo_notices.loadLibrary();
       todo_notices.TodoNotices(ledger, settings).start();
     });

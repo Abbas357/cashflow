@@ -111,6 +111,10 @@ https://abbas357.github.io/cashflow/. Real people have real data in it.
       `Co-Authored-By` line and no other attribution line.
 13. **Ask first** before any step that cannot be undone, and before adding a package to
     `pubspec.yaml` that `decisions.md` has not already approved.
+14. **A small app.** The hand-over of every phase gives what an Android phone downloads, before
+    and after, measured with `tool/android_size.sh`. A phase asks first before it adds more
+    than 0.5 MB. No font file and no model is added without the user's yes: text in other
+    scripts uses the phone's own fonts.
 
 ## A phase that adds an account type
 

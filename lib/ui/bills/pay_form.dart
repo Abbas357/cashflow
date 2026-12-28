@@ -14,14 +14,15 @@ import '../widgets/common.dart';
 import '../widgets/note_field.dart';
 import 'bills_widgets.dart';
 
-Future<void> openPayForm(BuildContext context, {BillState? bill}) async {
+/// With [choose], another bill that is due can be chosen in its place.
+Future<void> openPayForm(BuildContext context, BillState bill, {bool choose = false}) async {
   final bills = context.read<BillsController>();
   final messenger = ScaffoldMessenger.of(context);
   final done = await openAdaptive<BillPayment>(
     context,
     ChangeNotifierProvider.value(
       value: bills,
-      child: PayFormPage(billId: bill?.bill.id),
+      child: PayFormPage(billId: bill.bill.id, choose: choose),
     ),
     height: 800,
   );
@@ -45,16 +46,17 @@ Future<void> openPayForm(BuildContext context, {BillState? bill}) async {
 }
 
 class PayFormPage extends StatefulWidget {
-  final String? billId;
+  final String billId;
+  final bool choose;
 
-  const PayFormPage({super.key, this.billId});
+  const PayFormPage({super.key, required this.billId, this.choose = false});
 
   @override
   State<PayFormPage> createState() => _PayFormPageState();
 }
 
 class _PayFormPageState extends State<PayFormPage> {
-  late String? _billId = widget.billId;
+  late String _billId = widget.billId;
   final _amount = TextEditingController();
   final _note = TextEditingController();
   final _noteFocus = FocusNode();
@@ -72,7 +74,6 @@ class _PayFormPageState extends State<PayFormPage> {
   @override
   void initState() {
     super.initState();
-    _billId ??= _bills.book.payable.firstOrNull?.bill.id;
     _choose(_billId);
     _bills.noteSuggestions().then((n) {
       if (mounted) setState(() => _notes = n);
@@ -89,7 +90,7 @@ class _PayFormPageState extends State<PayFormPage> {
 
   /// A sync can settle the chosen bill meanwhile.
   BillState? get _bill {
-    final s = _billId == null ? null : _bills.bill(_billId!);
+    final s = _bills.bill(_billId);
     return s != null && s.payable ? s : null;
   }
 
@@ -98,7 +99,7 @@ class _PayFormPageState extends State<PayFormPage> {
     return books.where((a) => a.id == _cashBook?.id).firstOrNull ?? books.firstOrNull;
   }
 
-  void _choose(String? id) {
+  void _choose(String id) {
     _billId = id;
     _billError = null;
     _amountError = null;
@@ -209,7 +210,7 @@ class _PayFormPageState extends State<PayFormPage> {
       body: ListView(
         padding: EdgeInsets.fromLTRB(side, 12, side, 16),
         children: [
-          if (widget.billId == null && payable.length > 1) ...[
+          if (widget.choose && payable.length > 1) ...[
             Text('Bill', style: t.labelLarge),
             const SizedBox(height: 8),
             Builder(

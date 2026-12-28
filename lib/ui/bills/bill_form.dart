@@ -14,13 +14,14 @@ import '../guide/spot.dart';
 import '../widgets/common.dart';
 import 'bills_widgets.dart';
 
-Future<void> openBillForm(BuildContext context, {BillState? bill}) async {
+/// Returns the id of a bill that was added.
+Future<String?> openBillForm(BuildContext context, {BillState? bill}) async {
   final bills = context.read<BillsController>();
   if (bill?.bill.newerEvery != null) {
     toast(context, 'This bill repeats in a way only a newer Cash Flow knows. Update the app to change it.');
-    return;
+    return null;
   }
-  return openAdaptive<void>(
+  return openAdaptive<String>(
     context,
     ChangeNotifierProvider.value(
       value: bills,
@@ -184,10 +185,11 @@ class _BillFormPageState extends State<BillFormPage> {
     if (_nameError != null || _amountError != null) return;
     setState(() => _saving = true);
     try {
+      String? added;
       final draft = _draft();
       final old = _old;
       if (old == null) {
-        await bills.addBill(
+        final bill = await bills.addBill(
           Bill(
             id: '',
             accountId: draft.accountId,
@@ -205,6 +207,7 @@ class _BillFormPageState extends State<BillFormPage> {
             updatedAt: draft.updatedAt,
           ),
         );
+        added = bill.id;
       } else {
         final moved = old.rescheduled(
           every: draft.every,
@@ -223,7 +226,7 @@ class _BillFormPageState extends State<BillFormPage> {
           ),
         );
       }
-      if (mounted) Navigator.pop(context);
+      if (mounted) Navigator.pop(context, added);
     } finally {
       if (mounted) setState(() => _saving = false);
     }

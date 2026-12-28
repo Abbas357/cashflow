@@ -106,18 +106,18 @@ The voice in this video is made by a computer.
 Open it here: https://abbas357.github.io/cashflow/
 ```
 
-## Bills and Subscriptions
+## Bills, To-do and Subscriptions
 
 - File: `bills.mp4`, subtitles `bills.srt`
-- Title: Bills and Subscriptions: Never forget a bill again | Cash Flow
-- Tags: cash flow app, bill reminder, subscriptions, electricity bill, monthly bills, due date, how to use
+- Title: Bills, To-do and Subscriptions: Every bill and every plan, in one list | Cash Flow
+- Tags: cash flow app, bill reminder, subscriptions, monthly bills, financial to do, money planner, how to use
 
 ```
-How to use Bills and Subscriptions in Cash Flow, step by step.
+How to use Bills, To-do and Subscriptions in Cash Flow, step by step.
 
-Keep every bill with its due day. Be reminded before it, mark it paid, skip a time, pause it, and see what all your bills cost a month and a year.
+Keep the bills that come again and again, and what you plan to buy, to collect and to pay, in one list by day. You are reminded before each one, see whether you can afford it all, and what is paid or done can go straight into your cash book.
 
-Reports: This month, Cost per year. Each can be printed or saved as a PDF.
+Reports: This month, Cost per year, Coming up, Planned and real. Each can be printed or saved as a PDF.
 
 Cash Flow works without internet. Sign in, and your accounts are also kept online.
 The voice in this video is made by a computer.
@@ -154,24 +154,6 @@ How to use Grocery and Ration in Cash Flow, step by step.
 Keep the ration list, tick what is bought with its price, and see what is left of the budget. See how the price of a thing changed over time.
 
 Reports: This month, Price changes, By month. Each can be printed or saved as a PDF.
-
-Cash Flow works without internet. Sign in, and your accounts are also kept online.
-The voice in this video is made by a computer.
-Open it here: https://abbas357.github.io/cashflow/
-```
-
-## Financial To-do
-
-- File: `todo.mp4`, subtitles `todo.srt`
-- Title: Financial To-do: Things to buy, to collect and to pay | Cash Flow
-- Tags: cash flow app, financial to do, shopping plan, money planner, payment list, reminders, how to use
-
-```
-How to use Financial To-do in Cash Flow, step by step.
-
-A list of what you plan to buy, to collect and to pay, with the day and the amount. It shows whether you can afford it, and a finished one can go straight into your cash book.
-
-Reports: Coming up, Planned and real. Each can be printed or saved as a PDF.
 
 Cash Flow works without internet. Sign in, and your accounts are also kept online.
 The voice in this video is made by a computer.
@@ -244,24 +226,6 @@ How to use Staff and Salary in Cash Flow, step by step.
 Write down advances, bonuses, deductions and days absent. The salary is worked out for you. Pay one person or everyone, and send the salary slip.
 
 Reports: Payroll, Advances. Each can be printed or saved as a PDF.
-
-Cash Flow works without internet. Sign in, and your accounts are also kept online.
-The voice in this video is made by a computer.
-Open it here: https://abbas357.github.io/cashflow/
-```
-
-## Project
-
-- File: `project.mp4`, subtitles `project.srt`
-- Title: Project: What one job costs, and what the client has paid | Cash Flow
-- Tags: cash flow app, project cost, contractor, construction cost, client payments, profit, how to use
-
-```
-How to use Project in Cash Flow, step by step.
-
-Follow one job from the price to the last payment: the budget, every cost, money received, and the profit. Send the client a statement at any time.
-
-Reports: Budget, Profit. Each can be printed or saved as a PDF.
 
 Cash Flow works without internet. Sign in, and your accounts are also kept online.
 The voice in this video is made by a computer.

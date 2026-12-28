@@ -23,7 +23,6 @@ class AppDatabase {
     ...rentTables,
     ...feeTables,
     ...staffTables,
-    ...projectTables,
     ...invoiceTables,
     ...groceryTables,
     ...bookingTables,
@@ -71,8 +70,6 @@ class AppDatabase {
   static const feeTables = ['fee_groups', 'fee_members', 'fee_changes', 'fee_charges', 'fee_payments'];
 
   static const staffTables = ['staff_settings', 'staff_members', 'staff_changes', 'staff_adjustments', 'staff_payments'];
-
-  static const projectTables = ['projects', 'project_headings', 'project_price_changes', 'project_costs', 'project_receipts'];
 
   static const invoiceTables = ['invoice_settings', 'invoice_items', 'invoices', 'invoice_lines', 'invoice_payments'];
 
@@ -152,7 +149,6 @@ class AppDatabase {
           await _createRent(db);
           await _createFees(db);
           await _createStaff(db);
-          await _createProject(db);
           await _createInvoices(db);
           await _createGrocery(db);
           await _createBookings(db);
@@ -182,7 +178,7 @@ class AppDatabase {
           if (from < 10) await _createRent(db);
           if (from < 11) await _createFees(db);
           if (from < 12) await _createStaff(db);
-          if (from < 13) await _createProject(db);
+          // 13 made the tables of Project. A phone that has them keeps them, unread, since Phase 30.
           if (from < 14) await _createInvoices(db);
           if (from < 15) await _createGrocery(db);
           if (from < 16) await _createBookings(db);
@@ -612,34 +608,6 @@ class AppDatabase {
     }
     batch.execute('CREATE INDEX idx_staff_adjustments_member ON staff_adjustments(member_id, month)');
     batch.execute('CREATE INDEX idx_staff_payments_member ON staff_payments(member_id, month)');
-    await batch.commit(noResult: true);
-  }
-
-  /// The agreed price is `price` plus every price change, so changes made on two devices both count.
-  static Future<void> _createProject(Database db) async {
-    const account = 'account_id TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE';
-    const stamps = 'created_at TEXT NOT NULL, updated_at TEXT NOT NULL, deleted_at TEXT';
-    const tables = {
-      'projects':
-          'client_id TEXT, price REAL NOT NULL DEFAULT 0 CHECK (price >= 0), start_on TEXT NOT NULL, end_on TEXT, '
-          'finished_on TEXT',
-      'project_headings':
-          'name TEXT NOT NULL, planned REAL NOT NULL DEFAULT 0 CHECK (planned >= 0), sort_order INTEGER NOT NULL DEFAULT 0',
-      'project_price_changes':
-          "amount REAL NOT NULL CHECK (amount <> 0), reason TEXT NOT NULL DEFAULT '', occurred_at TEXT NOT NULL, created_by TEXT NOT NULL",
-      'project_costs':
-          'heading_id TEXT, amount REAL NOT NULL CHECK (amount > 0), occurred_at TEXT NOT NULL, '
-          "note TEXT NOT NULL DEFAULT '', photo TEXT, created_by TEXT NOT NULL",
-      'project_receipts':
-          "amount REAL NOT NULL CHECK (amount > 0), occurred_at TEXT NOT NULL, note TEXT NOT NULL DEFAULT '', "
-          'created_by TEXT NOT NULL',
-    };
-    final batch = db.batch();
-    for (final t in projectTables) {
-      batch.execute('CREATE TABLE $t (id TEXT PRIMARY KEY, $account, ${tables[t]}, $stamps)');
-      batch.execute('CREATE INDEX idx_${t}_account ON $t(account_id)');
-      _outboxTriggers(batch, t);
-    }
     await batch.commit(noResult: true);
   }
 

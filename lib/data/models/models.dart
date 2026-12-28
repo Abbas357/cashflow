@@ -15,7 +15,6 @@ export 'group.dart';
 export 'instalments.dart';
 export 'invoice.dart';
 export 'person.dart';
-export 'project.dart';
 export 'rent.dart';
 export 'savings.dart';
 export 'shop.dart';
@@ -90,6 +89,9 @@ class Account {
   bool get canEdit => role.canEdit;
 
   AccountType? get type => AccountType.fromCode(typeCode);
+
+  /// A type this app no longer has, so no update will open it.
+  bool get isProject => typeCode == 'project';
 
   bool get isCashBook => type?.cashBook ?? false;
 

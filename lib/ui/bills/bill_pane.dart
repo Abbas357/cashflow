@@ -8,11 +8,23 @@ import '../../data/models/models.dart';
 import '../../state/bills_controller.dart';
 import '../debt/debt_widgets.dart' show DebtButton;
 import '../reports/charts.dart';
+import '../todo/todo_pane.dart' show todoPageRoute;
 import '../widgets/common.dart';
 import '../widgets/lazy_rows.dart';
 import 'bill_form.dart';
 import 'bills_widgets.dart';
 import 'pay_form.dart';
+
+/// Under the name a thing to do opens with, so a tapped reminder closes it too.
+void openBillPage(BuildContext context, String id) {
+  final bills = context.read<BillsController>();
+  Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      settings: const RouteSettings(name: todoPageRoute),
+      builder: (_) => ChangeNotifierProvider.value(value: bills, child: BillPage(billId: id)),
+    ),
+  );
+}
 
 class BillPage extends StatelessWidget {
   final String billId;
@@ -225,7 +237,7 @@ class BillPane extends StatelessWidget {
                           icon: markPaidIcon,
                           color: colors.pay,
                           height: 46,
-                          onTap: () => openPayForm(context, bill: s),
+                          onTap: () => openPayForm(context, s),
                         ),
                       ),
                       if (s.bill.every != BillEvery.once) ...[

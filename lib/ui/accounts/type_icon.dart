@@ -30,4 +30,4 @@ class TypeIcon extends StatelessWidget {
   }
 }
 
-String typeLabel(Account a) => a.type?.label ?? 'Needs a newer app';
+String typeLabel(Account a) => a.type?.label ?? (a.isProject ? 'Project, no longer opens' : 'Needs a newer app');

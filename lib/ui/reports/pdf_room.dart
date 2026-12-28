@@ -8,7 +8,6 @@ export '../../services/bus_pdf.dart';
 export '../../services/invoice_pdf.dart';
 export '../../services/pdf_report.dart';
 export '../../services/picture_pdf.dart';
-export '../../services/project_pdf.dart';
 export '../../services/receipt_pdf.dart';
 export '../../services/sheet_pdf.dart';
 export '../../services/shop_pdf.dart';

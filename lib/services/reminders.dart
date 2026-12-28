@@ -53,7 +53,7 @@ typedef PlannedReminder = (int, DateTime, String, String, String?);
 class Reminders with WidgetsBindingObserver {
   final LedgerController ledger;
   final SettingsController settings;
-  final Map<AccountType, DueSource> sources;
+  final List<(AccountType, DueSource)> sources;
 
   Reminders(this.ledger, this.settings, this.sources);
 
@@ -111,7 +111,7 @@ class Reminders with WidgetsBindingObserver {
       // A type with no account has nothing due, and on the web its code is not even fetched.
       final types = {for (final a in ledger.accounts) a.type};
       final items = <DueItem>[];
-      for (final MapEntry(key: type, value: source) in sources.entries) {
+      for (final (type, source) in sources) {
         if (!settings.remindMe || !types.contains(type)) continue;
         try {
           items.addAll(await source(ledger.repo));

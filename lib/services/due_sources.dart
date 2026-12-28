@@ -17,65 +17,66 @@ import '../state/todo.dart' deferred as todo;
 import 'reminders.dart';
 
 /// What can be due, by account type. On the web a type's code is fetched only when it is asked for a reminder.
-final dueSources = <AccountType, DueSource>{
-  AccountType.debt: (repo) async {
+/// A type can have two, so that one that cannot be read does not silence the other.
+final dueSources = <(AccountType, DueSource)>[
+  (AccountType.debt, (repo) async {
     await debts.loadLibrary();
     return debts.debtsDue(repo);
-  },
-  AccountType.shop: (repo) async {
+  }),
+  (AccountType.shop, (repo) async {
     await shop.loadLibrary();
     return shop.shopDue(repo);
-  },
-  AccountType.savings: (repo) async {
+  }),
+  (AccountType.savings, (repo) async {
     await savings.loadLibrary();
     return savings.savingsDue(repo);
-  },
-  AccountType.committee: (repo) async {
+  }),
+  (AccountType.committee, (repo) async {
     await committee.loadLibrary();
     return committee.committeeDue(repo);
-  },
-  AccountType.bills: (repo) async {
+  }),
+  (AccountType.bills, (repo) async {
     await bills.loadLibrary();
     return bills.billsDue(repo);
-  },
-  AccountType.rent: (repo) async {
-    await rent.loadLibrary();
-    return rent.rentDue(repo);
-  },
-  AccountType.fees: (repo) async {
-    await fees.loadLibrary();
-    return fees.feesDue(repo);
-  },
-  AccountType.staff: (repo) async {
-    await staff.loadLibrary();
-    return staff.staffDue(repo);
-  },
-  AccountType.invoices: (repo) async {
-    await invoices.loadLibrary();
-    return invoices.invoicesDue(repo);
-  },
-  AccountType.bookings: (repo) async {
-    await bookings.loadLibrary();
-    return bookings.bookingsDue(repo);
-  },
-  AccountType.clinic: (repo) async {
-    await clinic.loadLibrary();
-    return clinic.clinicDue(repo);
-  },
-  AccountType.bus: (repo) async {
-    await bus.loadLibrary();
-    return bus.busDue(repo);
-  },
-  AccountType.tailor: (repo) async {
-    await tailor.loadLibrary();
-    return tailor.tailorDue(repo);
-  },
-  AccountType.todo: (repo) async {
+  }),
+  (AccountType.bills, (repo) async {
     await todo.loadLibrary();
     return todo.todoDue(repo);
-  },
-  AccountType.instalments: (repo) async {
+  }),
+  (AccountType.rent, (repo) async {
+    await rent.loadLibrary();
+    return rent.rentDue(repo);
+  }),
+  (AccountType.fees, (repo) async {
+    await fees.loadLibrary();
+    return fees.feesDue(repo);
+  }),
+  (AccountType.staff, (repo) async {
+    await staff.loadLibrary();
+    return staff.staffDue(repo);
+  }),
+  (AccountType.invoices, (repo) async {
+    await invoices.loadLibrary();
+    return invoices.invoicesDue(repo);
+  }),
+  (AccountType.bookings, (repo) async {
+    await bookings.loadLibrary();
+    return bookings.bookingsDue(repo);
+  }),
+  (AccountType.clinic, (repo) async {
+    await clinic.loadLibrary();
+    return clinic.clinicDue(repo);
+  }),
+  (AccountType.bus, (repo) async {
+    await bus.loadLibrary();
+    return bus.busDue(repo);
+  }),
+  (AccountType.tailor, (repo) async {
+    await tailor.loadLibrary();
+    return tailor.tailorDue(repo);
+  }),
+  (AccountType.instalments, (repo) async {
     await instalments.loadLibrary();
     return instalments.instalmentsDue(repo);
-  },
-};
+  }),
+];

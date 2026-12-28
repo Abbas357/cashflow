@@ -22,9 +22,9 @@ const laterIcon = Icons.snooze_rounded;
   return (finish: c.collect, add: c.add);
 }
 
-/// The type's purple, lighter in the dark so that it reads as text.
+/// The purple of what is to be bought, lighter in the dark so that it reads as text.
 Color todoTone(BuildContext context) =>
-    Theme.of(context).brightness == Brightness.dark ? const Color(0xFFD0A8F5) : AccountType.todo.color;
+    Theme.of(context).brightness == Brightness.dark ? const Color(0xFFD0A8F5) : const Color(0xFF6B21A8);
 
 IconData kindIcon(TodoKind k) => switch (k) {
   TodoKind.buy => Icons.shopping_bag_outlined,

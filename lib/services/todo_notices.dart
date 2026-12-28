@@ -38,7 +38,7 @@ class TodoNotices {
       final now = <String>{};
       final say = <(String, String, String?)>[];
       for (final a in await ledger.repo.accounts()) {
-        if (a.type != AccountType.todo || !a.isShared) continue;
+        if (a.type != AccountType.bills || !a.isShared) continue;
         final book = TodoBook.of(await repo.read(a.id), await ledger.repo.people(accountId: a.id));
         final (seen, news) = finishedByOthers(a.id, book, told, me: ledger.repo.actor.id);
         now.addAll(seen);

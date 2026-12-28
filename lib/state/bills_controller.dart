@@ -20,6 +20,7 @@ class BillsController extends ChangeNotifier {
 
   bool loading = true;
   bool _writing = false;
+  bool _gone = false;
   int _seen = -1;
 
   BillsBook book = BillsBook.empty;
@@ -41,6 +42,7 @@ class BillsController extends ChangeNotifier {
 
   @override
   void dispose() {
+    _gone = true;
     ledger.removeListener(_onLedger);
     super.dispose();
   }
@@ -52,14 +54,24 @@ class BillsController extends ChangeNotifier {
 
   Future<void> load() async {
     await _reload();
+    if (_gone) return;
     loading = false;
     notifyListeners();
+  }
+
+  /// What was due today is late tomorrow: called when the page comes back after midnight.
+  void refreshDay() {
+    if (!loading && !_writing && book.today != dayOf(DateTime.now())) unawaited(_reload());
   }
 
   Future<void> _reload() async {
     _seen = ledger.revision;
     final payments = await repo.payments(accountId: accountId);
-    book = BillsBook.of(await repo.bills(accountId: accountId), payments);
+    final next = BillsBook.of(await repo.bills(accountId: accountId), payments);
+    final written = await repo.entryAccounts([for (final p in payments) ?p.entryId]);
+    final members = await ledger.repo.members(accountId);
+    if (_gone) return;
+    book = next;
     final accounts = ledger.accounts;
     cashBooks = [
       for (final a in accounts)
@@ -67,13 +79,11 @@ class BillsController extends ChangeNotifier {
     ];
     final names = {for (final a in accounts) a.id: a.name};
     lines = {
-      for (final MapEntry(key: id, value: (account, gone)) in (await repo.entryAccounts([
-        for (final p in payments) ?p.entryId,
-      ])).entries)
+      for (final MapEntry(key: id, value: (account, gone)) in written.entries)
         if (names[account] != null) id: (names[account]!, gone, account),
     };
     this.names = {
-      for (final m in await ledger.repo.members(accountId))
+      for (final m in members)
         m.userId: m.displayName.isNotEmpty ? m.displayName : (m.email.isNotEmpty ? m.email : m.phone),
     };
     notifyListeners();

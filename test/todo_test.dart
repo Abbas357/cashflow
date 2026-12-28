@@ -160,7 +160,7 @@ void main() {
       ledger = LedgerController(repo, settings);
       await ledger.load();
       home = ledger.accounts.firstWhere((a) => a.isCashBook);
-      await ledger.selectAccount(await ledger.createAccount('My list', type: AccountType.todo));
+      await ledger.selectAccount(await ledger.createAccount('My list', type: AccountType.bills));
       c = TodoController(ledger);
       await c.load();
       Fmt.currency = '';

@@ -136,19 +136,19 @@ The tests of Phases 8 and 25 pass, edited only where a screen they name has move
 
 ### Acceptance criteria
 
-- [ ] The Add account grid shows 17 types, without Financial To-do and without Project, and
+- [x] The Add account grid shows 17 types, without Financial To-do and without Project, and
       Bills is called Bills, To-do and Subscriptions.
-- [ ] A Bills account made before this phase shows the same bills, payments, statuses and
+- [x] A Bills account made before this phase shows the same bills, payments, statuses and
       totals as before, and a thing to do can be added to it.
-- [ ] A Financial To-do account made before this phase opens under the new name with every
+- [x] A Financial To-do account made before this phase opens under the new name with every
       thing to do, step, part and Done as before, and its reminders still come.
-- [ ] With 60,000 in the cash book, 20,000 to collect, 45,000 to buy and pay, and a bill of
+- [x] With 60,000 in the cash book, 20,000 to collect, 45,000 to buy and pay, and a bill of
       5,000 due before the end of the month, Can I afford it shows 30,000 left.
-- [ ] Finishing a thing to do with the tick writes one cash book line and undo takes it away;
+- [x] Finishing a thing to do with the tick writes one cash book line and undo takes it away;
       Mark paid on a bill does the same. Both as before.
-- [ ] Project is nowhere in the app. An account saved as `project` shows the notice and can be
+- [x] Project is nowhere in the app. An account saved as `project` shows the notice and can be
       deleted by its owner; the other accounts beside it, and their sync, are as before.
-- [ ] Help, the guided start, the reports, `README.md` and both privacy texts use the new name,
+- [x] Help, the guided start, the reports, `README.md` and both privacy texts use the new name,
       and none offers Financial To-do or Project as a type to choose.
-- [ ] The hand-over gives the Android download before and after, and it is smaller.
-- [ ] The Expense Tracker and every other type are unchanged (rule 1).
+- [x] The hand-over gives the Android download before and after, and it is smaller.
+- [x] The Expense Tracker and every other type are unchanged (rule 1).

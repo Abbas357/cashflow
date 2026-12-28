@@ -2,9 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/theme/app_theme.dart';
-import '../../core/utils/days.dart';
 import '../../core/utils/formatters.dart';
 import '../../data/models/models.dart';
+import '../../state/bills_and_todo.dart';
+import '../../state/bills_controller.dart';
 import '../../state/settings_controller.dart';
 import '../../state/todo_controller.dart';
 import 'todo_widgets.dart';
@@ -14,6 +15,8 @@ import 'todo_widgets.dart';
   final id = settings.affordBook(c.accountId);
   return c.balances.where((b) => b.$1.id == id).firstOrNull ?? (c.balances.length == 1 ? c.balances.single : null);
 }
+
+BillsAndTodo _all(BuildContext context) => BillsAndTodo(context.watch<BillsController>().book, context.watch<TodoController>().book);
 
 String _untilText(DateTime d, DateTime today) => d == today ? 'today' : Fmt.dayShort(d).replaceFirst(' ${today.year}', '');
 
@@ -30,12 +33,12 @@ class AffordRow extends StatelessWidget {
     final t = Theme.of(context).textTheme;
     final cash = context.cash;
     final book = _chosenBook(c, context.read<SettingsController>());
-    final sum = book == null ? null : c.book.afford(book.$2, until);
+    final sum = book == null ? null : _all(context).afford(book.$2, until);
     return Card(
       margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: c.balances.isEmpty ? null : () => _openAfford(context, until, onUntil),
+        onTap: c.balances.isEmpty ? null : () => openAfford(context, until, onUntil),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(14, 10, 8, 10),
           child: Row(
@@ -73,8 +76,9 @@ class AffordRow extends StatelessWidget {
   }
 }
 
-Future<void> _openAfford(BuildContext context, DateTime until, ValueChanged<DateTime> onUntil) {
+Future<void> openAfford(BuildContext context, DateTime until, ValueChanged<DateTime> onUntil) {
   final c = context.read<TodoController>();
+  final bills = context.read<BillsController>();
   final settings = context.read<SettingsController>();
   return showModalBottomSheet<void>(
     context: context,
@@ -84,6 +88,7 @@ Future<void> _openAfford(BuildContext context, DateTime until, ValueChanged<Date
     builder: (_) => MultiProvider(
       providers: [
         ChangeNotifierProvider.value(value: c),
+        ChangeNotifierProvider.value(value: bills),
         ChangeNotifierProvider.value(value: settings),
       ],
       child: _AffordSheet(until: until, onUntil: onUntil),
@@ -128,8 +133,12 @@ class _AffordSheetState extends State<_AffordSheet> {
     final cash = context.cash;
     final today = c.book.today;
     final book = _chosenBook(c, settings);
-    final sum = book == null ? null : c.book.afford(book.$2, _until);
-    final repeats = c.book.open.any((s) => s.item.repeats != TodoRepeat.never && s.planned != null);
+    final all = _all(context);
+    final sum = book == null ? null : all.afford(book.$2, _until);
+    final repeats =
+        all.bills.payable.any((b) => b.bill.every != BillEvery.once) ||
+        c.book.open.any((s) => s.item.repeats != TodoRepeat.never && s.planned != null);
+    final varies = sum != null && all.bills.payable.any((b) => b.bill.varies && b.expected >= 0.005 && b.unpaid(until: _until).isNotEmpty);
     DateTime end(int months) => DateTime(today.year, today.month + 1 + months, 0);
 
     return SafeArea(
@@ -184,6 +193,7 @@ class _AffordSheetState extends State<_AffordSheet> {
                       TodoSum('In ${book!.$1.name} today', Fmt.money(sum.balance)),
                       TodoSum('To collect', '+${Fmt.money(sum.collect)}', color: cash.inText),
                       TodoSum('To buy and pay', '-${Fmt.money(sum.spend)}', color: cash.outText),
+                      TodoSum('Bills due', '-${Fmt.money(sum.bills)}', color: cash.outText),
                       const Divider(),
                       TodoSum(
                         sum.left < 0 ? 'Short by ${_untilText(_until, today)}' : 'Left by ${_untilText(_until, today)}',
@@ -199,6 +209,8 @@ class _AffordSheetState extends State<_AffordSheet> {
               Text(
                 [
                   if (repeats) 'What repeats is counted on each of its days.',
+                  if (varies) 'A bill that varies counts what it usually comes to.',
+                  if (sum.noAmount > 0) '${sum.noAmount} ${sum.noAmount == 1 ? 'bill has' : 'bills have'} no amount yet.',
                   if (sum.noDay > 0) '${sum.noDay} with no day ${sum.noDay == 1 ? 'is' : 'are'} not counted.',
                 ].join(' '),
                 style: t.bodySmall?.copyWith(color: cash.muted),

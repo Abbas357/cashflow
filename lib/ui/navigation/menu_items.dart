@@ -148,7 +148,7 @@ const _billsReports = [
     Icons.today_rounded,
     'This month',
     '/report/bills-this-month',
-    keywords: 'reports due paid overdue',
+    keywords: 'reports due paid overdue done to do',
   ),
   MenuItem(
     Icons.calendar_month_outlined,
@@ -156,6 +156,20 @@ const _billsReports = [
     'Cost per year',
     '/report/bills-cost-per-year',
     keywords: 'reports yearly monthly subscriptions total',
+  ),
+  MenuItem(
+    Icons.upcoming_outlined,
+    Icons.upcoming_rounded,
+    'Coming up',
+    '/report/bills-coming',
+    keywords: 'reports bills to do months ahead buy collect pay difference planned',
+  ),
+  MenuItem(
+    Icons.compare_arrows_rounded,
+    Icons.compare_arrows_rounded,
+    'Planned and real',
+    '/report/bills-real',
+    keywords: 'reports to do finished done planned real cost over under kind',
   ),
 ];
 
@@ -262,23 +276,6 @@ const _staffReports = [
     'Advances',
     '/report/staff-advances',
     keywords: 'reports loans owed back',
-  ),
-];
-
-const _projectReports = [
-  MenuItem(
-    Icons.pie_chart_outline_rounded,
-    Icons.pie_chart_rounded,
-    'Budget',
-    '/report/project-budget',
-    keywords: 'reports headings planned spent over',
-  ),
-  MenuItem(
-    Icons.trending_up_rounded,
-    Icons.trending_up_rounded,
-    'Profit',
-    '/report/project-profit',
-    keywords: 'reports agreed received spent expected',
   ),
 ];
 
@@ -475,23 +472,6 @@ const _tailorReports = [
   ),
 ];
 
-const _todoReports = [
-  MenuItem(
-    Icons.upcoming_outlined,
-    Icons.upcoming_rounded,
-    'Coming up',
-    '/report/todo-coming',
-    keywords: 'reports to do months ahead buy collect pay difference planned',
-  ),
-  MenuItem(
-    Icons.compare_arrows_rounded,
-    Icons.compare_arrows_rounded,
-    'Planned and real',
-    '/report/todo-real',
-    keywords: 'reports to do finished done planned real cost over under kind',
-  ),
-];
-
 const _instalmentReports = [
   MenuItem(
     Icons.calendar_month_outlined,
@@ -535,14 +515,12 @@ const typeReports = <AccountType, List<MenuItem>>{
   AccountType.rent: _rentReports,
   AccountType.fees: _feeReports,
   AccountType.staff: _staffReports,
-  AccountType.project: _projectReports,
   AccountType.invoices: _invoiceReports,
   AccountType.grocery: _groceryReports,
   AccountType.bookings: _bookingReports,
   AccountType.clinic: _clinicReports,
   AccountType.bus: _busReports,
   AccountType.tailor: _tailorReports,
-  AccountType.todo: _todoReports,
   AccountType.instalments: _instalmentReports,
 };
 

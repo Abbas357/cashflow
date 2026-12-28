@@ -64,7 +64,23 @@ class _GuideLayerState extends State<GuideLayer> with SingleTickerProviderStateM
   };
 
   late final List<GuideStep> _steps = widget.guide.steps!;
-  late final int _gate = _steps.indexWhere((s) => s.saves);
+
+  /// Each form: the step that opens it, and the one that saves it.
+  late final List<(int, int)> _forms = () {
+    final out = <(int, int)>[];
+    var from = 0;
+    for (final (i, s) in _steps.indexed) {
+      if (!s.saves) continue;
+      out.add((_steps.indexWhere((x) => x.kind == GuideKind.press, from), i));
+      from = i + 1;
+    }
+    return out;
+  }();
+
+  /// The form that is being led through, or was last.
+  (int, int) get _form => _forms.lastWhere((f) => f.$1 <= _at, orElse: () => _forms.first);
+  int get _open => _form.$1;
+  int get _gate => _form.$2;
   late final _move = AnimationController(vsync: this, duration: const Duration(milliseconds: 220), value: 1)
     ..addListener(() => setState(() {}));
   final _box = FocusScopeNode(debugLabel: 'Guide');
@@ -162,14 +178,14 @@ class _GuideLayerState extends State<GuideLayer> with SingleTickerProviderStateM
   }
 
   void _goBack() {
-    for (var i = _at - 1; i >= (_at > _gate ? _gate + 1 : 0); i--) {
+    for (var i = _at - 1; i >= (_at > _gate ? _gate + 1 : _open); i--) {
       if (_find(_steps[i]) != null) return _enter(i);
     }
     // The first field: back to the button that opened the form.
     final spot = _find(_step)?.$1;
     if (spot == null || _at > _gate) return;
     Navigator.of(spot.context).maybePop();
-    _enter(0);
+    _enter(_open);
   }
 
   void _tick(Duration _) {
@@ -211,7 +227,7 @@ class _GuideLayerState extends State<GuideLayer> with SingleTickerProviderStateM
     }
     if (!_focused) _takeFocus(spot);
     if (_step.kind == GuideKind.fill) _watchField(spot);
-    final back = _at > 0 && _at <= _gate || [for (var i = _gate + 1; i < _at; i++) _steps[i]].any((s) => _find(s) != null);
+    final back = _at > _open && _at <= _gate || [for (var i = _gate + 1; i < _at; i++) _steps[i]].any((s) => _find(s) != null);
     if (back != _back) setState(() => _back = back);
   }
 
@@ -243,7 +259,7 @@ class _GuideLayerState extends State<GuideLayer> with SingleTickerProviderStateM
       if (to == null) {
         _saved = _at == _gate && widget.guide.ledger.writes > _writes;
         // Not to the last step: the Help button is there while the page under it still loads.
-        to = (_saved ? null : _first(0, 0)) ?? _first(_gate + 1, last - 1) ?? _first(0, _at - 1);
+        to = (_saved ? null : _first(_open, _open)) ?? _first(_gate + 1, last - 1) ?? _first(_open, _at - 1);
       }
     }
     if (to != null) _enter(to);
@@ -483,7 +499,7 @@ class _GuideLayerState extends State<GuideLayer> with SingleTickerProviderStateM
     _check?.cancel();
     _check = Timer(const Duration(milliseconds: 500), () {
       if (!mounted || _at != _gate || _find(_step) == null || widget.guide.ledger.writes > _writes) return;
-      for (var i = 1; i < _gate; i++) {
+      for (var i = _open + 1; i < _gate; i++) {
         final s = Spot.named(_steps[i].spot).firstOrNull;
         if (s != null && _steps[i].kind == GuideKind.fill && (_refused(s) || !_filled(_steps[i], s))) return _enter(i);
       }

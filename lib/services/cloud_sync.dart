@@ -368,9 +368,6 @@ class CloudSync extends ChangeNotifier with WidgetsBindingObserver {
         'fee_payments',
         'staff_adjustments',
         'staff_payments',
-        'project_price_changes',
-        'project_costs',
-        'project_receipts',
         'invoices',
         'invoice_payments',
         'grocery_purchases',
@@ -1051,12 +1048,11 @@ class CloudSync extends ChangeNotifier with WidgetsBindingObserver {
     });
   }
 
-  /// Rows waiting for a table the cloud lacks are not counted: they are not late.
+  /// Rows waiting for a table the cloud lacks are not counted: they are not late. Nor are those of Project, which the
+  /// app no longer syncs.
   Future<void> _countPending() async {
-    final lacking = [for (final t in _cloudLacks.keys) if (_lacks(t)) "'$t'"];
-    final n = await _count(
-      'SELECT COUNT(*) FROM sync_outbox${lacking.isEmpty ? '' : ' WHERE tbl NOT IN (${lacking.join(', ')})'}',
-    );
+    final going = [for (final t in AppDatabase.syncedTables) if (!_lacks(t)) "'$t'"];
+    final n = await _count('SELECT COUNT(*) FROM sync_outbox WHERE tbl IN (${going.join(', ')})');
     if (n != pending) {
       pending = n;
       notifyListeners();

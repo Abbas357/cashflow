@@ -24,7 +24,6 @@ import 'package:cash_flow/state/clinic.dart' show ServiceDraft;
 import 'package:cash_flow/state/bookings.dart' show LineDraft;
 import 'package:cash_flow/data/repositories/grocery_repository.dart';
 import 'package:cash_flow/data/repositories/invoice_repository.dart';
-import 'package:cash_flow/data/repositories/project_repository.dart';
 import 'package:cash_flow/data/repositories/rent_repository.dart';
 import 'package:cash_flow/data/repositories/savings_repository.dart';
 import 'package:cash_flow/data/repositories/shop_repository.dart';
@@ -41,6 +40,8 @@ import 'package:cash_flow/ui/accounts/accounts_page.dart';
 import 'package:cash_flow/ui/accounts/new_account_page.dart';
 import 'package:cash_flow/ui/accounts/type_icon.dart';
 import 'package:cash_flow/ui/bills/bill_form.dart';
+import 'package:cash_flow/ui/bills/bills_list.dart' show BillsList;
+import 'package:cash_flow/ui/bills/month_view.dart' show MonthView;
 import 'package:cash_flow/ui/bills/bill_pane.dart';
 import 'package:cash_flow/ui/bills/pay_form.dart';
 import 'package:cash_flow/ui/committee/collect_form.dart';
@@ -74,8 +75,6 @@ import 'package:cash_flow/ui/navigation/app_shell.dart';
 import 'package:cash_flow/ui/navigation/menu_items.dart';
 import 'package:cash_flow/ui/parts.dart';
 import 'package:cash_flow/ui/invoices/invoice_form.dart' show InvoiceFormPage;
-import 'package:cash_flow/ui/project/project_form.dart' show ProjectFormPage;
-import 'package:cash_flow/ui/project/project_forms.dart' show CostFormPage, PriceFormPage;
 import 'package:cash_flow/ui/rent/collect_form.dart';
 import 'package:cash_flow/ui/rent/tenant_form.dart';
 import 'package:cash_flow/ui/rent/unit_pane.dart';
@@ -194,7 +193,6 @@ Future<(SettingsController, LedgerController)> _seed({
   bool rent = false,
   bool fees = false,
   bool staff = false,
-  bool project = false,
   bool invoices = false,
   bool grocery = false,
   bool bookings = false,
@@ -830,42 +828,6 @@ Future<(SettingsController, LedgerController)> _seed({
     await hire('Zubair Ahmed', '0301 5554443', 'Baker', 40000, today.add(const Duration(days: 6)));
   }
 
-  if (project) {
-    open = await repo.createAccount('House renovation', type: AccountType.project);
-    final pr = ProjectRepository(repo);
-    String h(String code) => ProjectRepository.headingId(open.id, code);
-    DateTime ago(int days, [int hour = 11]) => today.subtract(Duration(days: days)).add(Duration(hours: hour));
-    await pr.save(
-      accountId: open.id,
-      newClient: (name: 'Bilal Ahmed', phone: '0300 9998887'),
-      price: 500000,
-      startOn: today.subtract(const Duration(days: 40)),
-      endOn: today.add(const Duration(days: 20)),
-      budget: [
-        (id: h('materials'), name: 'Materials', planned: 220000),
-        (id: h('labour'), name: 'Labour', planned: 150000),
-        (id: h('transport'), name: 'Transport', planned: 20000),
-        (id: h('other'), name: 'Other', planned: 10000),
-      ],
-    );
-    Future<void> cost(String code, double amount, int days, String note) =>
-        pr.addCost(accountId: open.id, headingId: code.isEmpty ? null : h(code), amount: amount, at: ago(days), note: note);
-    await pr.receive(accountId: open.id, amount: 200000, at: ago(39, 16), note: 'Advance');
-    await cost('materials', 85000, 38, 'Cement 100 bags');
-    await cost('transport', 6000, 38, 'Truck for cement');
-    await cost('labour', 30000, 31, 'Masons, first week');
-    await cost('materials', 64000, 27, 'Bricks 8,000');
-    await cost('labour', 30000, 24, 'Masons, second week');
-    await cost('other', 3500, 20, 'Site cleaning');
-    await cost('materials', 48000, 16, 'Floor tiles');
-    await pr.changePrice(accountId: open.id, amount: 30000, reason: 'Extra bathroom tiles', at: ago(14, 15));
-    await cost('transport', 4500, 14, 'Tiles delivery');
-    await cost('materials', 46000, 9, 'Bathroom tiles and fittings');
-    await pr.receive(accountId: open.id, amount: 150000, at: ago(8, 17), note: 'Second part');
-    await cost('labour', 30000, 6, 'Tile fitters');
-    await cost('', 2500, 2, 'Tea and lunch for the team');
-  }
-
   if (invoices) {
     open = await repo.createAccount('Studio bills', type: AccountType.invoices);
     final ir = InvoiceRepository(repo);
@@ -1224,7 +1186,7 @@ Future<(SettingsController, LedgerController)> _seed({
   }
 
   if (todo) {
-    open = await repo.createAccount('Things to do', type: AccountType.todo);
+    if (!bills) open = await repo.createAccount('Things to do', type: AccountType.bills);
     await _seedTodo(repo, open.id, flat.id);
   }
 
@@ -1881,7 +1843,7 @@ void main() {
           final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
           await mouse.addPointer(location: Offset.zero);
           addTearDown(mouse.removePointer);
-          await mouse.moveTo(tester.getCenter(find.descendant(of: find.byType(NewAccountPage), matching: find.text('Project'))));
+          await mouse.moveTo(tester.getCenter(find.descendant(of: find.byType(NewAccountPage), matching: find.text('Bills, To-do and Subscriptions'))));
           await tester.pump(const Duration(seconds: 1));
           await _shot(tester, 'types_${tag}_hover');
           await mouse.moveTo(Offset.zero);
@@ -1895,6 +1857,8 @@ void main() {
         final stall = l.accounts.firstWhere((a) => a.name == 'Market stall');
         await tester.runAsync(() => l.selectAccount(stall));
         await _shot(tester, 'types_${tag}_notice_newer');
+        await tester.runAsync(() => l.selectAccount(l.accounts.firstWhere((a) => a.name == 'Site work')));
+        await _shot(tester, 'types_${tag}_notice_project');
 
         await tester.pumpWidget(_app(s, l, home: const AccountsPage()));
         await _shot(tester, 'types_${tag}_accounts');
@@ -2203,6 +2167,7 @@ void main() {
     }
   }
 
+  // Bills and things to do, in one list.
   for (final dark in [false, true]) {
     for (final entry in sizes.entries) {
       final tag = '${entry.key}_${dark ? 'dark' : 'light'}';
@@ -2213,56 +2178,139 @@ void main() {
         tester.view.physicalSize = entry.value;
         tester.view.devicePixelRatio = 1;
         addTearDown(tester.view.reset);
-        final (s, l) = (await tester.runAsync(() => _seed(dark: dark, bills: true)))!;
+        final (s, l) = (await tester.runAsync(() => _seed(dark: dark, bills: true, todo: true)))!;
         await tester.pumpWidget(_app(s, l));
-        await _shot(tester, 'bills_${tag}_home');
-        final list = find.byType(Scrollable).first;
-        await tester.drag(list, const Offset(0, -700));
-        await _shot(tester, 'bills_${tag}_home_more');
-        await tester.drag(list, const Offset(0, 2000));
-        await tester.pumpAndSettle();
+        Future<void> shot(String name) => _shot(tester, 'bills_${tag}_$name');
+        await shot('home');
 
-        // The last: on a desktop the first is in what the bills cost.
-        await tester.tap(find.text('Electricity').last);
-        await _shot(tester, 'bills_${tag}_bill');
-        final pane = find.descendant(of: find.byType(BillPane), matching: find.byType(Scrollable)).first;
-        await tester.drag(pane, const Offset(0, -600));
-        await _shot(tester, 'bills_${tag}_bill_more');
-        if (phone) {
-          await tester.pageBack();
-          await tester.pumpAndSettle();
-          await tester.tap(find.byTooltip('Month view'));
-          await _shot(tester, 'bills_${tag}_month');
-          await tester.pageBack();
-          await tester.pumpAndSettle();
-        } else {
-          await tester.tap(find.text('Internet').first);
+        Future<void> settle() async {
+          for (var i = 0; i < 4; i++) {
+            await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 40)));
+            await tester.pump(const Duration(milliseconds: 100));
+          }
           await tester.pumpAndSettle();
         }
 
-        await tester.tap(find.widgetWithText(DebtButton, 'Mark paid').last);
-        await tester.pumpAndSettle();
-        if (phone) await tester.tap(find.descendant(of: find.byType(PayFormPage), matching: find.text('Internet')).first);
-        await _shot(tester, 'bills_${tag}_pay');
-        await tester.tap(find.descendant(of: find.byType(PayFormPage), matching: find.byType(DebtButton)));
-        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
-        await _shot(tester, 'bills_${tag}_paid');
-        await tester.pump(const Duration(seconds: 7));
-        await tester.pumpAndSettle();
+        Future<void> tap(Finder what) async {
+          await tester.ensureVisible(what);
+          await tester.pumpAndSettle();
+          await tester.tap(what);
+          await settle();
+        }
 
-        await tester.tap(find.byTooltip('New bill'));
-        await tester.pumpAndSettle();
+        // Back from a page; on a computer what was pressed is beside the list.
+        Future<void> back([bool page = true]) async {
+          if (page) await tester.tap(find.byType(BackButton).last);
+          await settle();
+        }
+
+        final list = find.descendant(of: find.byType(BillsList), matching: find.byType(Scrollable)).first;
+        Finder row(String text) => find.descendant(of: find.byType(BillsList), matching: find.text(text));
+        Future<void> scrollTo(String text) => tester.scrollUntilVisible(row(text), 200, scrollable: list);
+        await tester.drag(list, const Offset(0, -700));
+        await shot('home_more');
+        await tester.drag(list, const Offset(0, 3000));
+        await settle();
+
+        await tap(find.text('Can I afford it?'));
+        await shot('afford_choose');
+        await tap(find.byType(DropdownButtonFormField<String>));
+        await tap(find.text('Flat Expenditures').last);
+        await shot('afford');
+        await tester.tapAt(Offset(entry.value.width - 5, 60));
+        await settle();
+        await shot('home_afford');
+
+        await scrollTo('Electricity');
+        await tap(row('Electricity'));
+        await shot('bill');
+        final pane = find.descendant(of: find.byType(BillPane), matching: find.byType(Scrollable)).first;
+        await tester.drag(pane, const Offset(0, -600));
+        await shot('bill_more');
+        await back(phone);
+        if (phone) {
+          await tap(find.byTooltip('Month view'));
+          await shot('month');
+          await back();
+        } else {
+          await tap(find.descendant(of: find.byType(MonthView), matching: find.text('${DateTime.now().day}')).first);
+          await shot('day');
+          await tap(find.text('All days'));
+        }
+
+        await tester.drag(list, const Offset(0, 3000));
+        await settle();
+        await tap(row('Eid shopping').first);
+        await shot('thing');
+        await back(phone);
+        await scrollTo('The rest for the plot');
+        await tap(row('The rest for the plot').first);
+        await shot('collect');
+        await tap(find.text('Part of it').last);
+        await shot('part');
+        await back();
+        await tap(find.text('Finish').last);
+        await tap(find.byType(SwitchListTile).last);
+        await shot('finish_book');
+        await back();
+        await back(phone);
+
+        await tester.drag(list, const Offset(0, 3000));
+        await settle();
+        if (!phone) await tap(row('Internet').first);
+        await tap(find.widgetWithText(DebtButton, 'Mark done'));
+        await shot('mark_done');
+        await back();
+        if (phone) {
+          await tap(find.widgetWithText(FilterChip, 'Bills'));
+          await shot('only_bills');
+          await tap(find.widgetWithText(DebtButton, 'Mark done'));
+          await shot('pay');
+        }
+        if (!phone) await tap(find.widgetWithText(DebtButton, 'Mark done'));
+        await tester.tap(find.descendant(of: find.byType(PayFormPage), matching: find.byType(DebtButton)));
+        await settle();
+        await shot('paid');
+        await tester.pump(const Duration(seconds: 7));
+        await settle();
+
+        await tap(find.widgetWithText(DebtButton, 'Add'));
+        await shot('add');
+        await tap(find.text('A bill or subscription'));
         await tester.enterText(find.widgetWithText(TextField, 'Bill name'), 'Spotify');
         await tester.enterText(find.widgetWithText(TextField, 'Amount each time'), '350');
-        await tester.pumpAndSettle();
-        await _shot(tester, 'bills_${tag}_new_bill');
-        Navigator.of(tester.element(find.byType(BillFormPage))).pop();
-        await tester.pumpAndSettle();
+        await shot('new_bill');
+        await back();
+        await tap(find.byTooltip('More').last);
+        await shot('more');
+        await tap(find.text('Add a thing to do'));
+        await tester.enterText(find.widgetWithText(TextField, 'What is it?'), 'School shoes');
+        await shot('new_thing');
+        await back();
 
+        await tester.drag(list, const Offset(0, 3000));
+        await settle();
+        await tap(find.widgetWithText(FilterChip, 'All').first);
+        await tap(find.widgetWithText(FilterChip, 'Done and paid'));
+        await shot('done');
+
+        // An account from before Phase 30, with a type of its own.
         await tester.runAsync(() async {
-          await l.selectAccount(await l.createAccount('Office bills', type: AccountType.bills));
+          final id = (await l.repo.createAccount('Things to do')).id;
+          await l.repo.db.insert('account_types', {
+            'id': LedgerRepository.newId(),
+            'account_id': id,
+            'type': 'todo',
+            'created_at': isoNow(),
+            'updated_at': isoNow(),
+          });
+          await _seedTodo(l.repo, id, l.accounts.firstWhere((a) => a.name == 'Flat Expenditures').id);
+          await l.changed();
+          await l.selectAccount(l.accounts.firstWhere((a) => a.id == id));
         });
-        await _shot(tester, 'bills_${tag}_empty');
+        await shot('was_todo');
+        await tester.runAsync(() async => l.selectAccount(await l.createAccount('Office bills', type: AccountType.bills)));
+        await shot('empty');
         debugDisableShadows = true;
       }, skip: _out.isEmpty);
     }
@@ -2547,114 +2595,6 @@ void main() {
           await l.selectAccount(await l.createAccount('Shop staff', type: AccountType.staff));
         });
         await _shot(tester, 'staff_${tag}_empty');
-        debugDisableShadows = true;
-      }, skip: _out.isEmpty);
-    }
-  }
-
-  for (final dark in [false, true]) {
-    for (final entry in sizes.entries) {
-      final tag = '${entry.key}_${dark ? 'dark' : 'light'}';
-      final phone = entry.key == 'phone';
-      testWidgets('project $tag', (tester) async {
-        await _loadFonts();
-        debugDisableShadows = false;
-        tester.view.physicalSize = entry.value;
-        tester.view.devicePixelRatio = 1;
-        addTearDown(tester.view.reset);
-        final (s, l) = (await tester.runAsync(() => _seed(dark: dark, project: true)))!;
-        await tester.pumpWidget(_app(s, l));
-        await _shot(tester, 'project_${tag}_home');
-        final list = find.byType(Scrollable).first;
-        if (phone) {
-          await tester.drag(list, const Offset(0, -650));
-          await _shot(tester, 'project_${tag}_home_more');
-          await tester.drag(list, const Offset(0, -900));
-          await _shot(tester, 'project_${tag}_history');
-          await tester.drag(list, const Offset(0, 3000));
-          await tester.pumpAndSettle();
-        }
-
-        await tester.ensureVisible(find.descendant(of: find.byType(Card), matching: find.text('Materials')).first);
-        await tester.pumpAndSettle();
-        await tester.tap(find.descendant(of: find.byType(Card), matching: find.text('Materials')).first);
-        await tester.pumpAndSettle();
-        if (phone) {
-          await tester.drag(list, const Offset(0, -700));
-          await tester.pumpAndSettle();
-        }
-        await _shot(tester, 'project_${tag}_heading');
-        await tester.drag(list, const Offset(0, 3000));
-        await tester.pumpAndSettle();
-
-        await tester.tap(find.widgetWithText(DebtButton, 'Add cost').last);
-        await tester.pumpAndSettle();
-        await tester.enterText(find.widgetWithText(TextField, 'Amount spent'), '18000');
-        final note = find.widgetWithText(TextField, 'Note (optional)');
-        await tester.tap(note);
-        await tester.pumpAndSettle();
-        await tester.enterText(note, 'Pai');
-        await tester.pumpAndSettle();
-        await _shot(tester, 'project_${tag}_cost');
-        Navigator.of(tester.element(find.byType(CostFormPage))).pop();
-        await tester.pumpAndSettle();
-
-        await tester.tap(find.widgetWithText(DebtButton, 'Receive payment').last);
-        await tester.pumpAndSettle();
-        await tester.enterText(find.widgetWithText(TextField, 'Received from Bilal Ahmed'), '100000');
-        await tester.pumpAndSettle();
-        await _shot(tester, 'project_${tag}_receive');
-        await tester.tap(find.widgetWithText(DebtButton, 'Save payment'));
-        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
-        await _shot(tester, 'project_${tag}_receipt');
-        await tester.tapAt(Offset(entry.value.width - 200, 60));
-        await tester.pumpAndSettle();
-        await _shot(tester, 'project_${tag}_received');
-
-        await tester.tap(find.byTooltip('More'));
-        await tester.pumpAndSettle();
-        await tester.tap(find.text('Change the price'));
-        await tester.pumpAndSettle();
-        await tester.enterText(find.widgetWithText(TextField, 'The price goes up by'), '25000');
-        await tester.enterText(find.widgetWithText(TextField, 'Reason'), 'A second coat of paint');
-        await tester.pumpAndSettle();
-        await _shot(tester, 'project_${tag}_price');
-        Navigator.of(tester.element(find.byType(PriceFormPage))).pop();
-        await tester.pumpAndSettle();
-
-        await tester.tap(find.byTooltip('Statement for the client'));
-        await tester.pumpAndSettle();
-        await _shot(tester, 'project_${tag}_statement');
-        await tester.pageBack();
-        await tester.pumpAndSettle();
-
-        await tester.tap(find.byTooltip('More'));
-        await tester.pumpAndSettle();
-        await tester.tap(find.text('Project details'));
-        await tester.pumpAndSettle();
-        await _shot(tester, 'project_${tag}_details');
-        Navigator.of(tester.element(find.byType(ProjectFormPage))).pop();
-        await tester.pumpAndSettle();
-
-        await tester.tap(find.byTooltip('More'));
-        await tester.pumpAndSettle();
-        await tester.tap(find.text('Mark finished'));
-        await tester.pumpAndSettle();
-        await _shot(tester, 'project_${tag}_finish');
-        await tester.tap(find.widgetWithText(FilledButton, 'Mark finished'));
-        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
-        await _shot(tester, 'project_${tag}_finished');
-
-        await tester.runAsync(() async {
-          await l.selectAccount(await l.createAccount('Shop fit out', type: AccountType.project));
-        });
-        await _shot(tester, 'project_${tag}_empty');
-        await tester.tap(find.text('Set up the project'));
-        await tester.pumpAndSettle();
-        await tester.enterText(find.widgetWithText(TextField, 'Name'), 'Sana Traders');
-        await tester.enterText(find.widgetWithText(TextField, 'Price agreed with the client'), '850000');
-        await tester.pumpAndSettle();
-        await _shot(tester, 'project_${tag}_setup');
         debugDisableShadows = true;
       }, skip: _out.isEmpty);
     }
@@ -3806,13 +3746,15 @@ void main() {
     'debt': ((dark) => _seed(dark: dark, debts: true), ['debt-balances', 'debt-due-dates']),
     'savings': ((dark) => _seed(dark: dark, savings: true), ['savings-progress', 'savings-by-month']),
     'committee': ((dark) => _seed(dark: dark, committee: true), ['committee-rounds', 'committee-payments']),
-    'bills': ((dark) => _seed(dark: dark, bills: true), ['bills-this-month', 'bills-cost-per-year']),
+    'bills': (
+      (dark) => _seed(dark: dark, bills: true, todo: true),
+      ['bills-this-month', 'bills-cost-per-year', 'bills-coming', 'bills-real'],
+    ),
     'group': ((dark) => _seed(dark: dark, group: true), ['group-balances', 'group-spending']),
     'shop': ((dark) => _seed(dark: dark, shop: true), ['shop-sales', 'shop-stock', 'shop-dues']),
     'rent': ((dark) => _seed(dark: dark, rent: true), ['rent-collection', 'rent-arrears', 'rent-units']),
     'fees': ((dark) => _seed(dark: dark, fees: true), ['fees-collection', 'fees-unpaid', 'fees-by-group']),
     'staff': ((dark) => _seed(dark: dark, staff: true), ['staff-payroll', 'staff-advances']),
-    'project': ((dark) => _seed(dark: dark, project: true), ['project-budget', 'project-profit']),
     'invoices': ((dark) => _seed(dark: dark, invoices: true), ['invoices-sales', 'invoices-outstanding', 'invoices-by-customer', 'invoices-tax']),
     'grocery': ((dark) => _seed(dark: dark, grocery: true), ['grocery-this-month', 'grocery-prices', 'grocery-by-month']),
     'bookings': ((dark) => _seed(dark: dark, bookings: true), ['bookings-by-month', 'bookings-use', 'bookings-dues', 'bookings-deposits']),
@@ -3821,7 +3763,6 @@ void main() {
       ['bus-day', 'bus-destinations', 'bus-by-month', 'bus-routes', 'bus-coming', 'bus-dues'],
     ),
     'tailor': ((dark) => _seed(dark: dark, tailor: true), ['tailor-orders', 'tailor-work', 'tailor-garments', 'tailor-dues']),
-    'todo': ((dark) => _seed(dark: dark, todo: true), ['todo-coming', 'todo-real']),
     'instalments': (
       (dark) => _seed(dark: dark, instalments: true),
       ['instalments-collection', 'instalments-late', 'instalments-coming', 'instalments-plans'],
@@ -3876,103 +3817,6 @@ void main() {
   }
 
   // Phase 25.
-  for (final dark in [false, true]) {
-    for (final entry in sizes.entries) {
-      final tag = '${entry.key}_${dark ? 'dark' : 'light'}';
-      final phone = entry.key == 'phone';
-      testWidgets('todo $tag', (tester) async {
-        await _loadFonts();
-        debugDisableShadows = false;
-        tester.view.physicalSize = entry.value;
-        tester.view.devicePixelRatio = 1;
-        addTearDown(tester.view.reset);
-        final (s, l) = (await tester.runAsync(() => _seed(dark: dark, todo: true)))!;
-        await tester.pumpWidget(_app(s, l));
-        Future<void> shot(String name) => _shot(tester, 'todo_${tag}_$name');
-        await shot('home');
-
-        Future<void> settle() async {
-          for (var i = 0; i < 4; i++) {
-            await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 40)));
-            await tester.pump(const Duration(milliseconds: 100));
-          }
-          await tester.pumpAndSettle();
-        }
-
-        Future<void> tap(Finder what) async {
-          await tester.ensureVisible(what);
-          await tester.pumpAndSettle();
-          await tester.tap(what);
-          await settle();
-        }
-
-        Future<void> close() async {
-          await tester.tapAt(Offset(entry.value.width - 5, 60));
-          await settle();
-        }
-
-        // A form is a page on a phone.
-        Future<void> leave() async {
-          await tester.tap(find.byType(BackButton).last);
-          await settle();
-        }
-
-        await tap(find.text('Can I afford it?'));
-        await shot('afford_choose');
-        await tap(find.byType(DropdownButtonFormField<String>));
-        await tap(find.text('Flat Expenditures').last);
-        await shot('afford');
-        await close();
-        await shot('home_afford');
-
-        await tap(find.text('Eid shopping').first);
-        await shot('thing');
-        if (phone) {
-          await tester.drag(find.text('Shoes').last, const Offset(0, -500));
-          await shot('thing_below');
-          await tester.tap(find.byType(BackButton).last);
-          await settle();
-        }
-        await tap(find.text('The rest for the plot').first);
-        await shot('collect');
-        await tap(find.text('Part of it').last);
-        await shot('part');
-        await leave();
-        if (phone) {
-          await tester.tap(find.byType(BackButton).last);
-          await settle();
-        }
-        await tap(find.text('Finish').last);
-        await shot('finish');
-        await tap(find.byType(SwitchListTile).last);
-        await shot('finish_book');
-        await leave();
-
-        await tap(find.text('Add').last);
-        await shot('form');
-        await tester.enterText(find.widgetWithText(TextField, 'What is it?'), 'School shoes');
-        await tap(find.textContaining('More').last);
-        await shot('form_more');
-        await tester.drag(find.byType(Scrollable).last, const Offset(0, -700), warnIfMissed: false);
-        await shot('form_below');
-        await leave();
-
-        await tap(find.widgetWithText(FilterChip, 'Done'));
-        await shot('done');
-        await tap(find.text('Gas bill').first);
-        await shot('finished');
-
-        await tester.runAsync(() async => l.selectAccount(await l.createAccount('Another list', type: AccountType.todo)));
-        if (phone) {
-          await tester.tap(find.byType(BackButton).last);
-          await settle();
-        }
-        await shot('empty');
-        debugDisableShadows = true;
-      }, skip: _out.isEmpty);
-    }
-  }
-
   // Help shows the open account's own topics first.
   for (final (size, dark) in [('phone', false), ('desktop', true)]) {
     testWidgets('help $size', (tester) async {

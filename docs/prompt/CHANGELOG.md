@@ -3,6 +3,62 @@
 One short section per finished phase: what later phases can rely on, and what was left open. It
 records only what still stands; the full story is in `git log`. Phase status is in `Prompt.md`.
 
+## Phase 30: Fewer account types (2026-12-28)
+
+The type with the code `bills` is now **Bills, To-do and Subscriptions**: bills and things to do in
+one list. Financial To-do is no longer a type, and Project is gone. The grid has 17 types. No table,
+no migration, no package, and the local database version stays 21.
+
+- **Saved as `todo`**: `AccountType.fromCode` opens it as `bills`. Its row in `account_types` is
+  never rewritten, so an older version still opens it. Anything that asks for an account's type
+  gets `bills` for both; only `Account.typeCode` tells them apart.
+- **Two books, joined on the way to the screen**: `BillsAndTodo` in `lib/state/bills_and_todo.dart`
+  takes a `BillsBook` and a `TodoBook`, each with its own rules as before, and gives the one list
+  (`open`, `closed`), the totals, `afford` (now less the bills due up to the day), the marks of the
+  month view and the lines of the reports. `Listed` is a sealed row: a bill, a thing to do, or a
+  payment under Done and paid. The controllers stay two.
+- **The totals**: nothing is in two of them. To pay is the bills due this month and the things to
+  pay; what is late to be paid is under Overdue and not in To pay. A Bills account without things
+  to do shows the numbers it had. Paid this month counts what was bought and paid, not what was
+  collected.
+- **Screens** (`lib/ui/bills/`): `BillsHome`, `BillsList` with `Showing` (what the chips, the search
+  and a day pressed in the month view leave), `BillsTotals`, `chooseAdd`, `MonthPage`. From 900 px
+  the chosen one is beside the list, from 980 px the month view and the cost too. `lib/ui/todo/`
+  keeps the form, the pane, Finish and Can I afford it; its home, guide and reports are gone. Add is
+  Ctrl+I, Mark done Ctrl+O. A page opened over the list has the route name `todoPageRoute`, or a
+  tapped reminder opens its thing behind it.
+- **Reports**: `bills-this-month`, `bills-cost-per-year`, `bills-coming`, `bills-real`. The old
+  addresses `todo-coming` and `todo-real` say that there is no such report.
+- **Guided start**: `GuideLayer` can lead through more than one form. Each ends at a step with
+  `saves`, and the next begins at the first `press` after it. A type with one form goes as before.
+- **Reminders**: `dueSources` is a list, so a type can have two sources and one that cannot be read
+  does not silence the other. The keys are as they were (`bill:` and `todo:`).
+- **Project**: an account saved as `project` has no `type`; `Account.isProject` opens the notice,
+  where its owner can delete it. Its five tables stay where they are and are not read, written,
+  synced or backed up; a new install does not make them. A row of theirs in `sync_outbox` waits for
+  ever, is not counted as waiting, and stops nothing (`_countPending`). Migration 0019 stays.
+- **Privacy**: the texts use the new name, and now also say that bills are kept, which they had
+  left out. The Play Store data safety form does not change.
+- **`tool/android_size.sh`** (rule 14) measures what a phone downloads. It counts the libraries of
+  arm64 only: the barcode reader brings those of other processors into the APK.
+- Android download (`tool/android_size.sh`): 21.63 MB before (21,632,929 bytes), 21.55 MB after
+  (21,553,601 bytes); on the phone 44.39 MB before, 44.12 MB after. The phase file's 21.3 and 46.9 MB
+  were measured by hand in another way and do not compare with these.
+- `main.dart.js`: 4,643,880 bytes before, 4,641,715 after (1,356,058 and 1,354,843 with `gzip -c`):
+  2,165 bytes less.
+- Tests: `test/fewer_types_test.dart` (6). `todo_test.dart` makes its account with `bills`, and the
+  upgrade tests no longer drop the tables of Project; nothing else in them changed.
+- `test/screenshots_test.dart`: `bills <size>_<theme>` walks through both kinds, and `types` has the
+  notice of a Project account.
+- Checked in release web builds in headless Chromium: a Financial To-do, a Project and a Bills
+  account made in the build before this phase were opened in the new one. The to-do and the bill were
+  there, a bill was added beside the to-do and paid with its Cash Out line, the month view and Coming
+  up were read, and the Project account showed its notice and was deleted.
+- Open: not tried on a phone (a reminder that was waiting before the update, and tapping one), and a
+  sync with the cloud was not tried. The videos of Bills and of the whole app show the old names
+  until the user makes them again; their tours are drawn and checked, and Bills is estimated at
+  169 seconds.
+
 ## Phase 29: Videos in the app (2026-12-25)
 
 **Watch the video** on the empty screen of a new account, beside How to use it, and in Help: the

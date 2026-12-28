@@ -1,8 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
+import '../../data/models/models.dart';
+import '../../state/bills_and_todo.dart';
 import '../../state/bills_controller.dart';
+import '../../state/todo_controller.dart';
+import '../todo/todo_pane.dart';
+import '../todo/todo_widgets.dart' show kindColor, kindIcon;
+import '../widgets/common.dart';
+import 'bill_pane.dart';
 import 'bills_widgets.dart';
 
 Color dayMarkColor(BuildContext context, DayMark mark) => switch (mark) {
@@ -13,7 +21,7 @@ Color dayMarkColor(BuildContext context, DayMark mark) => switch (mark) {
 };
 
 class MonthView extends StatelessWidget {
-  final BillsBook book;
+  final BillsAndTodo book;
 
   final DateTime month;
   final DateTime? selected;
@@ -42,11 +50,12 @@ class MonthView extends StatelessWidget {
     final today = book.today;
     final marks = book.marks(first, last);
     final byDay = <int, List<DayMark>>{};
-    for (final (_, day, mark, _) in marks) {
-      (byDay[day.day] ??= []).add(mark);
+    for (final m in marks) {
+      (byDay[m.day.day] ??= []).add(m.mark);
     }
-    final total = marks.where((m) => m.$3 != DayMark.skipped).fold(0.0, (s, m) => s + m.$4);
-    final bills = {for (final m in marks) m.$1.bill.id}.length;
+    final (:out, :come) = BillsAndTodo.flow(marks);
+    final bills = {for (final m in marks) if (m.on is ListedBill) m.on.id}.length;
+    final things = {for (final m in marks) if (m.on is ListedThing) m.on.id}.length;
     final lead = (first.weekday - weekStart) % 7;
     final cells = lead + last.day;
     final thisMonth = first.year == today.year && first.month == today.month;
@@ -60,7 +69,7 @@ class MonthView extends StatelessWidget {
         button: dots.isNotEmpty,
         selected: isPicked,
         label:
-            '${Fmt.day(date)}, ${dots.isEmpty ? 'no bills' : '${dots.length} ${dots.length == 1 ? 'bill' : 'bills'}'}',
+            '${Fmt.day(date)}, ${dots.isEmpty ? 'nothing' : '${dots.length} to see'}',
         child: InkWell(
           borderRadius: BorderRadius.circular(10),
           onTap: dots.isEmpty ? null : () => onDay(isPicked ? null : date),
@@ -165,8 +174,8 @@ class MonthView extends StatelessWidget {
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             for (final (mark, label) in [
-              (DayMark.paid, 'Paid'),
-              (DayMark.due, 'To pay'),
+              (DayMark.paid, 'Paid or done'),
+              (DayMark.due, 'Due'),
               (DayMark.overdue, 'Late'),
               (DayMark.skipped, 'Skipped'),
             ])
@@ -190,12 +199,120 @@ class MonthView extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         Text(
-          bills == 0
-              ? 'No bills fall in ${Fmt.month(first)}.'
-              : '${Fmt.money(total)} in ${Fmt.month(first)}, $bills ${bills == 1 ? 'bill' : 'bills'}',
+          marks.isEmpty
+              ? 'Nothing falls in ${Fmt.month(first)}.'
+              : [
+                  if (out > 0) 'Out ${Fmt.money(out)}',
+                  if (come > 0) 'In ${Fmt.money(come)}',
+                  if (bills > 0) '$bills ${bills == 1 ? 'bill' : 'bills'}',
+                  if (things > 0) '$things ${things == 1 ? 'thing' : 'things'} to do',
+                ].join('  ·  '),
           style: t.bodySmall?.copyWith(color: c.muted),
         ),
       ],
+    );
+  }
+}
+
+class MonthPage extends StatefulWidget {
+  final int weekStart;
+
+  const MonthPage({super.key, required this.weekStart});
+
+  @override
+  State<MonthPage> createState() => _MonthPageState();
+}
+
+class _MonthPageState extends State<MonthPage> {
+  DateTime _month = DateTime.now();
+  DateTime? _day;
+
+  static String _word(DayLine l) {
+    final kind = switch (l.on) { ListedThing(:final thing) => thing.kind, _ => TodoKind.pay };
+    return switch (l.mark) {
+      DayMark.paid => switch (kind) {
+        TodoKind.buy => 'Bought',
+        TodoKind.collect => 'Collected',
+        TodoKind.pay => 'Paid',
+        TodoKind.other => 'Done',
+      },
+      DayMark.skipped => 'Skipped',
+      DayMark.overdue => 'Late',
+      DayMark.due => switch (kind) {
+        TodoKind.buy => 'To buy',
+        TodoKind.collect => 'To collect',
+        TodoKind.pay => 'To pay',
+        TodoKind.other => 'To do',
+      },
+    };
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final book = BillsAndTodo(context.watch<BillsController>().book, context.watch<TodoController>().book);
+    final t = Theme.of(context).textTheme;
+    final c = context.cash;
+    final from = _day ?? DateTime(_month.year, _month.month);
+    final to = _day ?? DateTime(_month.year, _month.month + 1, 0);
+    final marks = book.marks(from, to);
+    return Scaffold(
+      appBar: AppBar(title: const Text('Month view')),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(12, 8, 12, 24).clearOfSystemBars(context),
+        children: [
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(6, 6, 6, 14),
+              child: MonthView(
+                book: book,
+                month: _month,
+                selected: _day,
+                weekStart: widget.weekStart,
+                onDay: (d) => setState(() => _day = d),
+                onMonth: (m) => setState(() {
+                  _month = m;
+                  _day = null;
+                }),
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+          if (marks.isNotEmpty)
+            Card(
+              clipBehavior: Clip.antiAlias,
+              child: Column(
+                children: [
+                  for (final (i, l) in marks.indexed) ...[
+                    if (i > 0) Divider(height: 1, indent: 66, color: c.hairline),
+                    ListTile(
+                      leading: switch (l.on) {
+                        ListedBill(:final bill) || ListedPayment(:final bill) => BillBadge(bill.bill, size: 36),
+                        ListedThing(:final thing) => SizedBox.square(
+                          dimension: 36,
+                          child: Icon(kindIcon(thing.kind), color: kindColor(context, thing.kind)),
+                        ),
+                      },
+                      title: Text(
+                        switch (l.on) {
+                          ListedBill(:final bill) || ListedPayment(:final bill) => bill.bill.name,
+                          ListedThing(:final thing) => thing.item.title,
+                        },
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      subtitle: Text('${Fmt.day(l.day)}  ·  ${_word(l)}'),
+                      trailing: Text(
+                        l.mark == DayMark.skipped || l.amount < 0.005 ? '' : Fmt.money(l.amount),
+                        style: moneyStyle(t.titleSmall, color: dayMarkColor(context, l.mark)),
+                      ),
+                      onTap: () => l.on is ListedThing ? openTodoPage(context, l.on.id) : openBillPage(context, l.on.id),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+        ],
+      ),
     );
   }
 }

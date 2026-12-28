@@ -29,6 +29,7 @@ Run these from this folder, in any terminal.
 | `python tool/serve_web.py` | Opens the web app you already built (in `build/web`) on http://127.0.0.1:8080, no rebuild. |
 | `flutter test` | Runs the tests. |
 | `node tool/measure_start.mjs` | Measures how fast the web app in `build/web` starts, on a fast and on a slowed connection. See [Fast loading](#web). Needs Node and Playwright. |
+| `bash tool/android_size.sh` | Measures what an Android phone downloads and what the app takes on it, on Linux (a cloud session). The first run also downloads the Android build tools and takes about ten minutes. |
 
 - The dev build installs as **Cash Flow Dev** (`com.finance.cash_flow.dev`)
   and the production build as **Cash Flow** (`com.finance.cash_flow`). Both
@@ -67,9 +68,10 @@ Run these from this folder, in any terminal.
 * **Accounts**: switch, search, add, rename, reorder and delete. Adding one
   starts from a grid of account types under Personal and Business, each with
   its own icon. Expense Tracker (the cash book), Debt Tracker, Shop,
-  Savings Goal, Committee, Bills and Subscriptions, Group Expenses, Rent and Tenants, Fee Collection, Staff and Salary, Project, Invoices, Grocery and Ration, Bookings and Rentals, Clinic, Bus Fare, Tailor, Financial To-do and Instalment Plans are all ready. An account made by a
+  Savings Goal, Committee, Bills, To-do and Subscriptions, Group Expenses, Rent and Tenants, Fee Collection, Staff and Salary, Invoices, Grocery and Ration, Bookings and Rentals, Clinic, Bus Fare, Tailor and Instalment Plans are all ready. An account made by a
   newer version of the app opens to a notice asking for an update, and its
-  data is left as it is.
+  data is left as it is. Project was a type until December 2026: an account of it opens to a
+  notice, and its owner can delete it there.
 * **Debt Tracker**: money given and taken, person by person. Give, Take and
   Settle (a part payment pays the oldest debt first), due dates with 1 week,
   2 weeks and 1 month shortcuts, names from the phone's contacts. The list
@@ -115,18 +117,34 @@ Run these from this folder, in any terminal.
   and each member's payments, with a grid of members and rounds on a computer.
   Reminders around each collection day while anyone has not paid, and Send a
   reminder to a member or the result to the group.
-* **Bills and Subscriptions**: bills that come again and again, fixed or
-  varying, weekly, monthly, every few months, yearly or once, with the day
-  each is due (the 31st falls on the last day of shorter months). The list
-  goes by due day with Due in N days, Due today, Overdue by N days or Paid;
-  overdue, due this month and paid this month at the bottom, and what they all
-  cost a month and a year. Mark paid moves the due day on; pay early, Skip one
-  time, and undo any payment. Also record as Cash Out writes the payment in an
-  Expense Tracker as an ordinary line, and undo takes it away. A bill shows
-  every payment and how the amount changed; edits apply from the next due
-  day; Pause and End keep the history. Reminders the chosen days before, on
-  the day and while overdue. A month view of the days bills fall on, beside
-  the list on a computer.
+* **Bills, To-do and Subscriptions**: bills that come again, and things to buy,
+  collect or pay, in one list by day: Late, Today, This week, Later and Some
+  day. Add asks which of the two it is, and Mark done is Mark paid for a bill
+  and Finish for a thing to do. On top is what there is to pay, to buy and to
+  collect, what is overdue, what was paid this month and what the bills cost a
+  month and a year. Filters by kind and by person, a search, and Done and paid.
+  Can I afford it: what is in a cash book you choose, plus what is to collect,
+  less what is to buy and pay and the bills that fall due, up to a day. A month
+  view shows the days of both. On a computer the chosen one is beside the list.
+  * A **bill** is fixed or varying, weekly, monthly, every few months, yearly
+    or once, with the day it is due (the 31st falls on the last day of shorter
+    months). Mark paid moves the due day on; pay early, Skip one time, and undo
+    any payment. Also record as Cash Out writes the payment in an Expense
+    Tracker as an ordinary line, and undo takes it away. A bill shows every
+    payment and how the amount changed; edits apply from the next due day;
+    Pause and End keep the history. Reminders the chosen days before, on the
+    day and while overdue.
+  * A **thing to do** needs only a title; an amount, a person, a day and time,
+    steps with their own amounts, a repeat, Important and a note can be added.
+    One tap on its circle finishes it: with an amount, a small form asks what it
+    really came to, and can record it as Cash Out or Cash In when you tick that.
+    Money that comes or goes in parts shows what is left. Undo opens it again
+    and takes the cash book line away; something that will not be done is
+    dropped. A repeating one makes the next when it is finished, also only once
+    when two phones finish it offline. You are reminded at its time or that
+    morning, and the days before if you choose; Later puts it off in one tap,
+    and tapping the reminder opens it. In a shared account you are told when
+    someone else finishes one.
 * **Group Expenses**: split costs on a trip, in a shared flat or at a dinner.
   The people in the group, typed or from contacts, with you always one of
   them; add people later, and mark someone as left (a person with expenses is
@@ -185,21 +203,6 @@ Run these from this folder, in any terminal.
   away again when it is taken back. A pay day for the account, with a
   reminder on it. Employees on the left and the chosen one's month and
   history beside them on a computer.
-* **Project**: one job from start to finish, one account for each. The
-  client with a phone, the price agreed, the start day and an optional end
-  day. An optional budget under headings (Materials, Labour, Transport,
-  Other, renamed or added to). Add cost with a heading, a note and on
-  Android a photo of the bill; Receive payment with a receipt that shows the
-  balance due. The screen shows the agreed price, received and still to
-  come, spent against the budget with a bar for each heading and a warning
-  when one is over, the profit so far (received less spent) and the expected
-  profit (the price less the budget). Price changes for extra or less work
-  are kept with their day and reason. The history, newest first, filters by
-  heading. Mark finished shows the final profit and keeps the project read
-  only until it is reopened. A summary PDF (client, price, payments, costs
-  by heading, profit) and a statement for the client (price, payments,
-  balance due). The numbers first and the history under them on a phone;
-  the history on the left and the numbers on the right on a computer.
 * **Invoices**: bills to customers, with payments and who is late. Business
   details (name, address, phone, tax number, a footer), a prefix and the
   next number, days until due and a tax percent for new invoices, and saved
@@ -306,22 +309,6 @@ Run these from this folder, in any terminal.
   from 900 px the orders are on the left and the chosen order or customer on
   the right. You are reminded the day before a delivery or a trial, on the
   day, and while an order is late.
-* **Financial To-do**: what you plan to buy, must collect or have to pay, each
-  on its day. Only a title is needed; an amount, a person, a time, steps with
-  their own amounts, a repeat, Important and a note can be added. One tap on
-  its circle finishes it: with an amount, a small form asks what it really
-  came to, and can record it as Cash Out or Cash In when you tick that. Money
-  that comes or goes in parts shows what is left. Undo opens it again and
-  takes the cash book line away; something that will not be done is dropped.
-  A repeating one makes the next when it is finished, also only once when two
-  phones finish it offline. The main screen has Late, Today, This week, Later
-  and Some day, the totals to buy, to collect and to pay, a search and filters,
-  and Can I afford it: what is in a cash book you choose, plus what is to
-  collect, less what is to buy and pay, up to a day. From 900 px the list is on
-  the left and the chosen one on the right. You are reminded at its time or
-  that morning, and the days before if you choose; Later puts it off in one
-  tap, and tapping the reminder opens it. In a shared account you are told when
-  someone else finishes one.
 * **Instalment Plans**: goods or money paid for by instalments (qist), both
   what you collect and what you pay, with their totals always apart. A plan
   needs a name, a price and a number of instalments; a phone, an identity
@@ -351,12 +338,13 @@ Run these from this folder, in any terminal.
   across all accounts, PDF and CSV export, printing with your name, address
   and the app icon in the header. The personal types have their own:
   Debt Tracker (Balances, Due dates), Savings Goal (Progress, Saved by
-  month), Committee (Rounds, Payments), Bills and Subscriptions (This month,
-  Cost per year) and Group Expenses (Balances, Spending). So have the
+  month), Committee (Rounds, Payments), Bills, To-do and Subscriptions (This month,
+  Cost per year, Coming up month by month, and Planned and real, what each finished
+  thing cost against its plan) and Group Expenses (Balances, Spending). So have the
   business types: Shop (Sales, Stock, Customer dues, and the cash book
   reports for its cash book), Rent and Tenants (Collection, Arrears, Units),
   Fee Collection (Collection, Unpaid, By group), Staff and Salary (Payroll,
-  Advances), Project (Budget, Profit) and Invoices (Sales, Outstanding by
+  Advances) and Invoices (Sales, Outstanding by
   age, By customer, Tax). Grocery and Ration has This month (by category,
   and what was not on the list), Price changes and By month. Bookings and
   Rentals has Bookings (month by month), Use (each thing's days booked and
@@ -365,15 +353,13 @@ Run these from this folder, in any terminal.
   Patient dues. Bus Fare has Day (a trip opens to its seats), Destinations,
   By month, Routes and buses, Coming days and Dues. Tailor has Orders (month
   by month), Work (pieces to make by delivery day and state), Garments and
-  Dues. Financial To-do has Coming up (month by month) and Planned and real
-  (what each finished thing cost against its plan). Instalment Plans has Collection
+  Dues. Instalment Plans has Collection
   (month by month), Late (with phone and guarantor), Coming months and Plans (with
   the profit). Each is a title, the period where
   one makes sense, a row of totals and a table or chart (a list on a phone),
   with Save as PDF and Print, and the same figures as the account's own
   screen. Where the type already shows a thing, the report links to it: a
-  shop's tabs, a salary slip (tap an employee in Payroll), a project's
-  statement and summary PDF.
+  shop's tabs, a salary slip (tap an employee in Payroll).
 * **Three dot menus** hold only the open screen's own actions, in short
   rows (`MoreRow` in `lib/ui/widgets/common.dart`). A cash book's has sort
   and order as two rows of choices, the date range, Print and Transfer
@@ -431,7 +417,7 @@ supabase/      cloud schema with RLS, sync stamps, contact matching
 docs/          SUPABASE_SYNC.md: how sync works and how to turn it on; videos.md: the how-to
                videos on YouTube; prompt/: how each phase is built
 tool/          build.dart, dev.dart, make_icons.dart, inline_logo.dart, serve_web.py,
-               web_cache_bust.dart, measure_start.mjs, videos/ (the how-to videos)
+               web_cache_bust.dart, measure_start.mjs, android_size.sh, videos/ (the how-to videos)
 test/          money, data, sync and privacy tests, screenshot harness
 ```
 
@@ -589,8 +575,8 @@ flutter test test/screenshots_test.dart --dart-define=SHOTS=build/shots
 ```
 
 renders the main screen, Notes, the logo, account types, the Debt Tracker
-(`debts_*`), the Shop (`shop_*`), the Savings Goal (`savings_*`), the Committee (`committee_*`), Bills and
-Subscriptions (`bills_*`), Group Expenses (`group_*`), Rent and Tenants (`rent_*`), Fee Collection (`fees_*`), Staff and Salary (`staff_*`), Project (`project_*`), Invoices (`invoices_*`), Grocery and Ration (`grocery_*`), Bookings and Rentals (`bookings_*`), Clinic (`clinic_*`), Bus Fare (`bus_*`), Tailor (`tailor_*`), Financial To-do (`todo_*`), Instalment Plans (`instalments_*`), every step of each type's walkthrough (`guide_*`) and the welcome popup (phone and desktop, light and dark) and
+(`debts_*`), the Shop (`shop_*`), the Savings Goal (`savings_*`), the Committee (`committee_*`), Bills, To-do
+and Subscriptions (`bills_*`), Group Expenses (`group_*`), Rent and Tenants (`rent_*`), Fee Collection (`fees_*`), Staff and Salary (`staff_*`), Invoices (`invoices_*`), Grocery and Ration (`grocery_*`), Bookings and Rentals (`bookings_*`), Clinic (`clinic_*`), Bus Fare (`bus_*`), Tailor (`tailor_*`), Instalment Plans (`instalments_*`), every step of each type's walkthrough (`guide_*`) and the welcome popup (phone and desktop, light and dark) and
 Insights to PNG. Pass `--dart-define=FONTS=<flutter>/bin/cache/artifacts/material_fonts`
 on Linux.
 
@@ -599,7 +585,7 @@ on Linux.
 ```
 bash tool/videos/make.sh rent        # one account type, or several
 bash tool/videos/make.sh cashflow    # the general one, on the whole app
-bash tool/videos/make.sh all         # all 20
+bash tool/videos/make.sh all         # all 18
 ```
 
 makes a short video for each account type, and one for the whole app: its real screens, a calm

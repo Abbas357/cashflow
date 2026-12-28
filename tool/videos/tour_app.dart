@@ -30,12 +30,12 @@ Future<void> _cashFlowTour(WidgetTester tester) async {
   await t.say('This is the main screen. At first, it is empty.');
   await t.say('Everything is kept in accounts. For a new one, press the plus.', press: find.byTooltip('Add account'));
   await t.say(
-    'For home: cash, debts, savings, bills, a committee, group costs, groceries, plans.',
-    marks: [tile(AccountType.expense), tile(AccountType.savings), tile(AccountType.grocery), tile(AccountType.todo)],
+    'For home: cash, debts, savings, bills, plans, a committee, group costs, groceries.',
+    marks: [tile(AccountType.expense), tile(AccountType.savings), tile(AccountType.grocery), tile(AccountType.bills)],
   );
   await t.on(tile(AccountType.instalments));
   await t.say(
-    'For work: a shop, rent, fees, salaries, projects and invoices.',
+    'For work: a shop, rent, fees, salaries and invoices.',
     marks: [tile(AccountType.shop), tile(AccountType.fees), tile(AccountType.staff), tile(AccountType.invoices)],
   );
   await t.say(

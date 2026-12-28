@@ -130,7 +130,12 @@ publication, so members watching see a spin as it happens. Until 0013 is
 run, the committee stays on the device and waits to upload, without an
 error.
 
-**Bills and Subscriptions** (`bills`, `bill_payments`, migration 0014). A
+**Bills, To-do and Subscriptions** is one account type (code `bills`) on two sets
+of tables: these two and the `todo` ones below. An account saved with the code
+`todo`, a type of its own until 2026-12-28, opens as the same type, and its row in
+`account_types` is never changed: an older version of the app still opens it.
+
+**Bills** (`bills`, `bill_payments`, migration 0014). A
 bill keeps the first due day of its schedule (`starts_on`) and the day of the
 month it falls on (`due_day`; 31 is the last day of a shorter month), so
 every due day is worked out from the start and never drifts. `every` has no
@@ -216,26 +221,12 @@ and editors write; nothing is ever hard-deleted. Until 0018 is run, staff stay
 on the device and wait to upload, without an error.
 
 **Project** (`projects`, `project_headings`, `project_price_changes`,
-`project_costs`, `project_receipts`, migration 0019). The project row has the
-account's id as its own and holds the client (a `people` row of the account,
-or none), the price first agreed, `start_on`, an optional `end_on`, and
-`finished_on` once the job is marked finished. A heading has a name, a
-`planned` amount (0 for no budget) and its place in the list; the four a
-project starts with (Materials, Labour, Transport, Other) have ids worked out
-from the account id (`project_heading_ids`), so two devices setting up the
-same project offline write the same rows. A price change is the amount the
-price went up (or down, when negative) with its reason and day; the agreed
-price is the first price plus every change, so changes made offline on two
-devices both count. A cost names its heading (or none), with the amount, day
-and note; a photo of the bill stays on the device. A receipt is a payment
-from the client with the amount, day and note. What is still to come, spent
-against the budget and the profit are worked out on each device. A project
-names a person of its own account, and a cost a heading of it
-(`person_in_account`, `project_heading_in_account`). Members read; owners and
-editors write; nothing is ever hard-deleted. Finished is kept on each device:
-a cost added offline on one device while another marks the job finished both
-stand once they sync. Until 0019 is run, projects stay on the device and wait
-to upload, without an error.
+`project_costs`, `project_receipts`, migration 0019) is no longer part of the
+app (since 2026-12-28). The tables and their rows stay in the cloud, and in the
+database of a device that has them, but the app neither reads, writes nor syncs
+them, and a new install does not make them. A row of theirs still waiting in
+`sync_outbox` waits for ever and is not counted; it stops nothing. Migration
+0019 stays in the list below: the ones after it were tried on top of it.
 
 **Invoices** (`invoice_settings`, `invoice_items`, `invoices`,
 `invoice_lines`, `invoice_payments`, migration 0020). The settings row has the
@@ -347,7 +338,7 @@ Members read; owners and editors write; nothing is ever hard-deleted. Until
 0025 is run, the tailor stays on the device and waits to upload, without an
 error.
 
-**Financial To-do** (`todo_items`, `todo_steps`, `todo_payments`, migration
+**Things to do** (`todo_items`, `todo_steps`, `todo_payments`, migration
 0026). The next one of something that repeats, its steps and the payment that
 finished it take ids made from the thing before (`todo_part_id`), so two
 devices that finish one thing offline make the next one once and record one
@@ -375,7 +366,8 @@ upload, without an error.
 
 The how-to videos are not part of an account. `how_to_videos` (migration 0028)
 has one row for each account type, by its code, and one for the whole app
-(`cashflow`), with a title and a YouTube address. Everyone can read it, signed
+(`cashflow`), with a title and a YouTube address. The rows `todo` and `project`
+are no longer read: those types are gone. Everyone can read it, signed
 in or not, and nobody can write it through the app. The addresses it starts
 with open nothing. To put in a real one: Supabase, Table Editor,
 `how_to_videos`, the `url` of that row. Running the migration again keeps it.

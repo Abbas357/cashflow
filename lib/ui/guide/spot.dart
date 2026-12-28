@@ -77,6 +77,7 @@ class SpotState extends State<Spot> {
 enum GuideKind { press, fill, look }
 
 /// One box of a walkthrough. A type's steps are the button that opens its form, the form up to the step that [saves], then the main screen.
+/// A second form starts at the first [GuideStep.press] after that, and again goes up to the step that [saves].
 class GuideStep {
   final String spot;
   final String text;

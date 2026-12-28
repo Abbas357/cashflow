@@ -20,7 +20,6 @@ import 'invoices/invoices_home.dart' deferred as invoices;
 import 'help/how_to_use_page.dart' deferred as how_to;
 import 'help/video_page.dart' deferred as video;
 import 'legal/privacy_policy_page.dart' deferred as privacy;
-import 'project/project_home.dart' deferred as project;
 import 'rent/rent_home.dart' deferred as rent;
 import 'reports/charts.dart' deferred as charts;
 import 'reports/pdf_door.dart';
@@ -33,7 +32,6 @@ import 'shop/camera_scanner.dart' deferred as camera;
 import 'shop/shop_home.dart' deferred as shop;
 import 'staff/staff_home.dart' deferred as staff;
 import 'tailor/tailor_home.dart' deferred as tailor;
-import 'todo/todo_home.dart' deferred as todo;
 import 'widgets/part.dart';
 
 /// Every piece the web fetches when first used. Show one with `PartView`, or wait for it with `loadPart`, before calling its builder here.
@@ -47,14 +45,12 @@ final typeParts = <AccountType, Part>{
   AccountType.rent: Part(rent.loadLibrary),
   AccountType.fees: Part(fees.loadLibrary),
   AccountType.staff: Part(staff.loadLibrary),
-  AccountType.project: Part(project.loadLibrary),
   AccountType.invoices: Part(invoices.loadLibrary),
   AccountType.grocery: Part(grocery.loadLibrary),
   AccountType.bookings: Part(bookings.loadLibrary),
   AccountType.clinic: Part(clinic.loadLibrary),
   AccountType.bus: Part(bus.loadLibrary),
   AccountType.tailor: Part(tailor.loadLibrary),
-  AccountType.todo: Part(todo.loadLibrary),
   AccountType.instalments: Part(instalments.loadLibrary),
 };
 
@@ -69,14 +65,12 @@ Widget typeHome(AccountType type) => switch (type) {
   AccountType.rent => rent.RentHome(),
   AccountType.fees => fees.FeesHome(),
   AccountType.staff => staff.StaffHome(),
-  AccountType.project => project.ProjectHome(),
   AccountType.invoices => invoices.InvoicesHome(),
   AccountType.grocery => grocery.GroceryHome(),
   AccountType.bookings => bookings.BookingsHome(),
   AccountType.clinic => clinic.ClinicHome(),
   AccountType.bus => bus.BusHome(),
   AccountType.tailor => tailor.TailorHome(),
-  AccountType.todo => todo.TodoHome(),
   AccountType.instalments => instalments.InstalmentsHome(),
   AccountType.expense => throw ArgumentError.value(type),
 };
@@ -92,14 +86,12 @@ Widget typeReport(AccountType type, String name) => switch (type) {
   AccountType.rent => rent.rentReport(name),
   AccountType.fees => fees.feeReport(name),
   AccountType.staff => staff.staffReport(name),
-  AccountType.project => project.projectReport(name),
   AccountType.invoices => invoices.invoiceReport(name),
   AccountType.grocery => grocery.groceryReport(name),
   AccountType.bookings => bookings.bookingReport(name),
   AccountType.clinic => clinic.clinicReport(name),
   AccountType.bus => bus.busReport(name),
   AccountType.tailor => tailor.tailorReport(name),
-  AccountType.todo => todo.todoReport(name),
   AccountType.instalments => instalments.instalmentReport(name),
   AccountType.expense => throw ArgumentError.value(type),
 };
@@ -119,14 +111,12 @@ List<GuideStep> typeGuide(AccountType type) => switch (type) {
   AccountType.rent => rent.rentGuide,
   AccountType.fees => fees.feesGuide,
   AccountType.staff => staff.staffGuide,
-  AccountType.project => project.projectGuide,
   AccountType.invoices => invoices.invoicesGuide,
   AccountType.grocery => grocery.groceryGuide,
   AccountType.bookings => bookings.bookingsGuide,
   AccountType.clinic => clinic.clinicGuide,
   AccountType.bus => bus.busGuide,
   AccountType.tailor => tailor.tailorGuide,
-  AccountType.todo => todo.todoGuide,
   AccountType.instalments => instalments.instalmentsGuide,
 };
 

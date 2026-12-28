@@ -4,7 +4,6 @@ final _Tours _businessTours = {
   AccountType.shop: (() => _seed(shop: true), _shopTour),
   AccountType.fees: (() => _seed(fees: true), _feesTour),
   AccountType.staff: (() => _seed(staff: true), _staffTour),
-  AccountType.project: (() => _seed(project: true), _projectTour),
   AccountType.invoices: (() => _seed(invoices: true), _invoicesTour),
   AccountType.bookings: (() => _seed(bookings: true), _bookingsTour),
   AccountType.clinic: (() => _seed(clinic: true), _clinicTour),
@@ -183,43 +182,6 @@ Future<void> _staffTour(WidgetTester tester) async {
   await t.reports('There are two: Payroll and Advances.', [
     ('/report/staff-payroll', 'Payroll shows the salary, bonus, deductions and what was paid.'),
     ('/report/staff-advances', 'Advances shows who took how much, and what is left.'),
-  ]);
-  await t.printed();
-}
-
-Future<void> _projectTour(WidgetTester tester) async {
-  final t = _Tour(
-    tester,
-    AccountType.project,
-    card: 'What one job costs, and what the client has paid',
-    opening: 'This is Project. It follows one job: what it costs, and what the client has paid.',
-  );
-  await t.fresh('House renovation');
-  await t.say('It is empty at first. Press Set up the project.', press: find.text('Set up the project'));
-  await t.say('Type the client and the price you agreed.', typed: [(_field('Name'), 'Bilal Ahmed'), (_field('Price agreed with the client'), '850000')]);
-  await t.say('Then what you plan to spend, heading by heading.', typed: [(_field('Planned').first, '300000')]);
-  await t.say('Press Start the project.', press: _button('Start the project'));
-  await t.say('Here is your job. Spent money on it? Press Add cost.', press: _button('Add cost'));
-  await t.say('Type the amount, and choose the heading.', typed: [(_field('Amount spent'), '18000')]);
-  await t.tap(find.widgetWithText(ChoiceChip, 'Materials'));
-  await t.say('Press Save cost.', press: _button('Save cost'));
-  await t.say('The client paid? Receive payment works the same way.', mark: _button('Receive payment'));
-
-  await t.later();
-  await t.say('On top: the price, what was spent, and the profit so far.');
-  await t.say('Each heading has its own budget. You see where it goes over.', mark: t.block(find.text('Materials').first));
-  await t.bottom();
-  await t.say('Every cost and payment is in the history.');
-  await t.top();
-  await t.say('This menu has the rest.', press: find.byTooltip('More'));
-  await t.say('Change the price for more work, or mark the job finished.', marks: [find.text('Change the price'), find.text('Mark finished')]);
-  await t.close();
-  await t.say('The statement is for the client.', press: find.byTooltip('Statement for the client'));
-  await t.say('It shows the price and the payments, but not your costs.');
-  await t.back();
-  await t.reports('There are two: Budget and Profit.', [
-    ('/report/project-budget', 'Budget shows what was planned and spent.'),
-    ('/report/project-profit', 'Profit shows the price, the costs, and what is left for you.'),
   ]);
   await t.printed();
 }
