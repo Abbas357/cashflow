@@ -6,7 +6,10 @@ to 19 were approved by the user on 2026-12-20. Phases 23 to 26, four more accoun
 approved by the user on 2026-12-24 (decision 20), and decisions 27 and 29 the same day. Phase 27, a guided start for every type, was approved (decision 30) and
 built before them on 2026-12-24. Phase 28, a how-to video for every type and one for the whole app, was approved (decision 31) and
 made on 2026-12-25. Phase 29, showing the videos in the app, was approved
-(decision 32) and built the same day. It is the last phase: the roadmap is complete. A phase is built when the start line below is pasted.
+(decision 32) and built the same day. It was the last phase of that roadmap. Phase 30, fewer
+account types, was asked for by the user on 2026-12-28 (decision 33) as the first phase of the
+next round. It waits for the user's approval and for decisions 34 and 35: it is not started
+before that. A phase is built when the start line below is pasted.
 
 The one main file. You use it to start a phase; the agent uses it to find the current phase and
 to record progress. It never holds a phase's content: each phase is its own file, and the agent
@@ -91,13 +94,15 @@ the last finished part) or Done (with the date).
 | 27 Guided start | `phase-27-guided-start.md` | Done (2026-12-24) | Tried in a release web build in headless Chromium, not on a phone (the real keyboard, Back, TalkBack, the ad banner); the first sync of a real account is not tried |
 | 28 How-to videos | `phase-28-how-to-videos.md` | Done (2026-12-25) | The videos were given to the user, who puts them on YouTube. The voice was checked by a program that writes it back to text, not by ear. Showing the videos in the app is the phase after it, `phase-29-videos-in-the-app.md` |
 | 29 Videos in the app | `phase-29-videos-in-the-app.md` | Done (2026-12-25) | A video shows once its real address is in the table `how_to_videos`. The player in the web view of a real phone is still to be looked at |
+| 30 Fewer account types | `phase-30-fewer-account-types.md` | Not started, waiting for approval | Decision 33. Decisions 34 (a Project account that exists) and 35 (a rule for the size of the app) are ticked first. No table and no migration |
 
 Stages: quick wins (1 and 2), the base for types (3), the two types first asked for (4 and 5),
 personal types (6 to 9), business types (10 to 13), then the second round asked for on
 2026-12-20: a leaner source (14), a faster start (15), the new menu (16) and reports for every
 type (17 and 18). A third round, also asked for on 2026-12-20, adds four account types (19 to
 22). A fourth round, asked for on 2026-12-24, adds four more (23 to 26); decision 28 lists types
-that could follow.
+that could follow. The round after it, asked for on 2026-12-28, starts by making the types fewer
+(30): Financial To-do goes into Bills and Subscriptions, and Project is no longer offered.
 
 The order of phases 6 to 13 can be changed at any time by moving rows in this table; each of
 those phases needs only phases 3 and 4 before it.
