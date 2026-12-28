@@ -1,12 +1,12 @@
 # Phase 30: Fewer account types
 
 Goal: the list of account types is shorter and clearer. One type holds bills, subscriptions and
-things to do, and Project is no longer offered. Nobody loses anything they wrote.
+things to do, and Project is removed. Nobody loses a bill or a thing to do they wrote.
 
 Asked for by the user on 2026-12-28 (decision 33 in `decisions.md`): Financial To-do and Bills
 and Subscriptions do the same job in two places, and Project confuses people. It is the first
-phase of the round after Phase 29. Decision 34 (a Project account that already exists) and
-decision 35 (a rule for the size of the app) are ticked before it starts.
+phase of the round after Phase 29. Decision 34 (Project is deleted completely) and decision 35
+(a rule for the size of the app) were answered the same day.
 
 No new table, no migration, and the local database version stays where it is: every table is
 used as it is today. Reuses everything Phases 8 and 25 built; see `CHANGELOG.md`.
@@ -14,7 +14,8 @@ used as it is today. Reuses everything Phases 8 and 25 built; see `CHANGELOG.md`
 This phase changes what earlier phases built, so it names what rule 1 lets it change. The
 Expense Tracker is not touched. What changes is the main screen, the reports, the Help topic
 and the guided start of Bills and Subscriptions (30.1 to 30.4), the Financial To-do type (30.2)
-and where Project is offered (30.5). An old test is edited only for those.
+and Project, which goes (30.5). For Project the user set rule 1 aside with decision 34: an
+account of that type can no longer be opened. An old test is edited only for those.
 
 ### 30.1 One type: Bills, To-do and Subscriptions
 
@@ -81,16 +82,25 @@ and where Project is offered (30.5). An old test is edited only for those.
 - `README.md`, the account types table in `Prompt.md` and the pictures in
   `test/screenshots_test.dart` follow.
 
-### 30.5 Project is no longer offered
+### 30.5 Project is removed
 
-- Project leaves the Add account grid, the guided start, the videos and the lists of types in
-  Help and in `README.md`. The grid then has 17 types.
-- With the default of decision 34, a Project account that exists opens and works exactly as it
-  does now, with its reports and papers, on every device and in every role. Its code is removed
-  in a later phase, written once the app can tell that no Project account is left.
-- If the user ticks the other choice of decision 34, this section is built as that choice says,
-  with tests of its own, and the user is asked again before anything that cannot be undone
-  (rule 13).
+- The type `project` goes completely (decision 34): its line in `AccountType`, its icon, its
+  screens in `lib/ui/project/`, its book and controller in `lib/state/`, its model, its
+  repository, `lib/services/project_pdf.dart`, its reports and their rows in the menu, its
+  guide, its Help topic, its tour in `tool/videos/`, its tests and its pictures. The grid then
+  has 17 types. Nothing is turned into a cash book.
+- An account saved as `project` can no longer be opened. It opens to a notice, "Project
+  accounts are no longer part of Cash Flow", in place of the one that asks for an update, and
+  its owner can delete the account from there. It never opens as a cash book (rule 7).
+- No row is deleted by the app. The five `project` tables stay in the cloud, and in the
+  database of a phone that has them. The app no longer reads, writes or syncs them, and a new
+  install does not make them. Trap: a row of theirs that still waits in `sync_outbox` must not
+  stop the sync of the other tables.
+- A backup file made before this phase, with a Project account in it, still restores; the
+  Project rows in it are left out.
+- Checked on 2026-12-28: the cloud held no Project account in use. The only one was the user's
+  own, made on 2026-12-25 and already deleted, with nothing in it. A phone that never signed in
+  could still hold one; the user accepted that.
 
 ### 30.6 A small app
 
@@ -107,7 +117,7 @@ and where Project is offered (30.5). An old test is edited only for those.
 - Measured that day, at commit `cd796b9`: about 21.3 MB to download and 46.9 MB on the phone.
   The app's own code is 2.7 MB of the download; Financial To-do is about 0.1 MB of it and
   Project about 0.1 MB.
-- This phase does not make the download larger.
+- This phase makes the download a little smaller, not larger.
 
 ### 30.7 Tests
 
@@ -117,7 +127,10 @@ Few, and only for money and for data that could be lost (rule 9):
 - Can I afford it with a bill due before the chosen day and one due after it;
 - an account saved as `todo` opens as the one type, every thing to do, step and part is read,
   and its row in `account_types` still says `todo`;
-- the reminders of a bill and of a thing to do keep the keys and the times they had.
+- the reminders of a bill and of a thing to do keep the keys and the times they had;
+- a database that holds a Project account and its rows opens, every other account in it is as
+  before, and the sync goes on;
+- a backup file with a Project account in it restores.
 
 The tests of Phases 8 and 25 pass, edited only where a screen they name has moved.
 
@@ -133,9 +146,9 @@ The tests of Phases 8 and 25 pass, edited only where a screen they name has move
       5,000 due before the end of the month, Can I afford it shows 30,000 left.
 - [ ] Finishing a thing to do with the tick writes one cash book line and undo takes it away;
       Mark paid on a bill does the same. Both as before.
-- [ ] A Project account made before this phase opens and works as before, and a new one cannot
-      be made (the default of decision 34).
+- [ ] Project is nowhere in the app. An account saved as `project` shows the notice and can be
+      deleted by its owner; the other accounts beside it, and their sync, are as before.
 - [ ] Help, the guided start, the reports, `README.md` and both privacy texts use the new name,
       and none offers Financial To-do or Project as a type to choose.
-- [ ] The hand-over gives the Android download before and after, and it is not larger.
+- [ ] The hand-over gives the Android download before and after, and it is smaller.
 - [ ] The Expense Tracker and every other type are unchanged (rule 1).

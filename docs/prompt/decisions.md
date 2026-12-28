@@ -9,8 +9,8 @@ user on 2026-12-20, each with its default. Decisions 15 to 19 were approved by t
 2026-12-20, each with its default. Decisions 20 to 27, 29 and 30 were made by the user on
 2026-12-24; 20, 23, 25, 26, 27 and 29 with their defaults. Decision 28 is a list to choose from
 and holds up nothing. Decision 31 was made by the user on 2026-12-25. Decision 32 was approved
-by the user the same day, with its default. Decision 33 was made by the user on 2026-12-28;
-decisions 34 and 35 wait for the user's answer. A phase follows them as
+by the user the same day, with its default. Decisions 33 to 35 were made by the user on 2026-12-28;
+35 with its default. A phase follows them as
 written, and one that needs a decision is not started until it is ticked. To change one, edit it here before starting the phase it belongs to.
 
 - [x] **1. The list of previous notes (Phase 1).**
@@ -260,7 +260,7 @@ written, and one that needs a decision is not started until it is ticked. To cha
   tables and rules under the one account type, because a single model for both would mean
   rewriting rows (rule 1).
 
-- [ ] **34. A Project account that already exists (Phase 30).**
+- [x] **34. A Project account that already exists (Phase 30).**
   Project has been in the app since 2026-12-19, so somebody may have one on a phone and never
   have signed in. On 2026-12-28 the cloud held one Project account, with nothing in it.
   Default: no new Project account can be made. One that exists opens and works as it does now.
@@ -271,13 +271,18 @@ written, and one that needs a decision is not started until it is ticked. To cha
   the price changes are then no longer shown, a phone on an older version goes on writing
   Project rows, and it cannot be undone. Or the code is removed and such an account opens to a
   notice: its rows stay in the database and are not shown. That one is not advised.
+  Answered by the user on 2026-12-28: neither the default nor a cash book. Project is deleted
+  completely in Phase 30, and an account of that type opens to a notice and can be deleted by
+  its owner. The user thought the one Project account in the cloud was their own; it was, made
+  on 2026-12-25 and already deleted, with nothing in it.
 
-- [ ] **35. A rule for the size of the app (Phase 30).**
+- [x] **35. A rule for the size of the app (Phase 30).**
   Asked for by the user on 2026-12-28: the app is to stay small.
   Default: rule 14 in `rules.md`: "**A small app.** The hand-over of every phase gives what an
   Android phone downloads, before and after, measured with `tool/android_size.sh`. A phase asks
   first before it adds more than 0.5 MB. No font file and no model is added without the user's
   yes: text in other scripts uses the phone's own fonts." Measured on 2026-12-28: about 21.3 MB.
+  Approved with its default on 2026-12-28.
   Other choices: another limit; or no rule, and the size is measured only when asked.
 
 ## Approved packages
