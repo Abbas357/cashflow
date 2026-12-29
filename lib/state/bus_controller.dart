@@ -112,7 +112,7 @@ class BusController extends ChangeNotifier {
   Future<T> _write<T>(Future<T> Function() work) async {
     _writing = true;
     try {
-      final result = await work();
+      final result = await ledger.write(accountId, work);
       await ledger.changed();
       await _reload();
       return result;

@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import 'core/routing/app_router.dart';
 import 'core/theme/app_theme.dart';
+import 'data/models/models.dart';
 import 'services/cloud_sync.dart';
 import 'services/notifier.dart';
 import 'services/update_check.dart';
@@ -34,6 +35,7 @@ class _CashFlowAppState extends State<CashFlowApp> {
   late final _updates = UpdateCheck(_offerReload);
   late final _guide = GuideController(_ledger, _settings, _cloud)..addListener(_afterGuide);
   bool _reloadWaits = false;
+  bool _refusing = false;
 
   @override
   void initState() {
@@ -43,6 +45,7 @@ class _CashFlowAppState extends State<CashFlowApp> {
     _cloud?.addListener(_queueMirror);
     _cloud?.onOpenAccount = _openAccount;
     Notifier.onOpenThing = _openThing;
+    _ledger.onRefused = _sayRefused;
     _ledger.addListener(_queueMirror);
     _router.routerDelegate.addListener(_queueMirror);
     _queueMirror();
@@ -55,6 +58,7 @@ class _CashFlowAppState extends State<CashFlowApp> {
     _cloud?.removeListener(_queueMirror);
     _cloud?.onOpenAccount = null;
     Notifier.onOpenThing = null;
+    _ledger.onRefused = null;
     _ledger.removeListener(_queueMirror);
     _router.routerDelegate.removeListener(_queueMirror);
     _router.dispose();
@@ -95,11 +99,30 @@ class _CashFlowAppState extends State<CashFlowApp> {
     final id = _ledger.current?.id;
     if (id == null || !Routes.carriesView(uri.path)) return;
     final popup = uri.pathSegments.skip(2).map((s) => '/$s').join();
+    // Its account was taken away by a sync: the form stays with what was typed, and Save says so.
+    if (Routes.isForm(uri.path) && _ledger.nameOf(uri.pathSegments[1]) == null) return;
     final want = Routes.withQuery('${Routes.account(id)}$popup', _ledger.viewQuery);
     if (want == uri.toString()) return;
     final context = _router.routerDelegate.navigatorKey.currentContext;
     if (context == null) return;
     Router.neglect(context, () => _router.go(want));
+  }
+
+  /// A dialog, not a bar: much is saved from a sheet, which would lie over a bar.
+  Future<void> _sayRefused(ViewOnly why) async {
+    final context = _router.routerDelegate.navigatorKey.currentContext;
+    if (_refusing || context == null) return;
+    _refusing = true;
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Not saved'),
+        content: Text('$why'),
+        actions: [FilledButton(onPressed: () => Navigator.pop(ctx), child: const Text('OK'))],
+      ),
+    );
+    _refusing = false;
+    if (mounted) await _ledger.syncArrived();
   }
 
   Future<void> _openAccount(String id) async {

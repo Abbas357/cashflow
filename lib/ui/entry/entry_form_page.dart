@@ -51,6 +51,10 @@ class _EntryFormPageState extends State<EntryFormPage> {
   bool _saving = false;
   int _savedCount = 0;
 
+  /// Kept from the start: a sync that takes the account away opens another one under this form.
+  late final String _account;
+  late String _accountName;
+
   late final SettingsController _settings = context.read<SettingsController>();
 
   bool get _editing => widget.entry != null;
@@ -64,6 +68,9 @@ class _EntryFormPageState extends State<EntryFormPage> {
   @override
   void initState() {
     super.initState();
+    final ledger = context.read<LedgerController>();
+    _account = widget.entry?.accountId ?? ledger.current!.id;
+    _accountName = ledger.current?.name ?? '';
     _loadSuggestions();
     if (widget.routed) {
       _restoreDraft();
@@ -78,8 +85,7 @@ class _EntryFormPageState extends State<EntryFormPage> {
     try {
       final d = jsonDecode(raw) as Map<String, dynamic>;
       final saved = DateTime.parse(d['saved'] as String);
-      final account = context.read<LedgerController>().current?.id;
-      if (d['account'] != account || DateTime.now().difference(saved) > _draftLife) {
+      if (d['account'] != _account || DateTime.now().difference(saved) > _draftLife) {
         _settings.setEntryDraft(null);
         return;
       }
@@ -99,7 +105,7 @@ class _EntryFormPageState extends State<EntryFormPage> {
       return;
     }
     _settings.setEntryDraft(jsonEncode({
-      'account': context.read<LedgerController>().current?.id,
+      'account': _account,
       'type': _type.code,
       'amount': _amount.text,
       'note': _note.text,
@@ -112,21 +118,18 @@ class _EntryFormPageState extends State<EntryFormPage> {
     if (type == _type) return;
     setState(() => _type = type);
     _saveDraft();
-    if (widget.routed) {
+    final ledger = context.read<LedgerController>();
+    if (widget.routed && ledger.current?.id == _account) {
       // Same popup, new address; neglect() replaces it rather than adding a history step.
-      final ledger = context.read<LedgerController>();
       Router.neglect(
         context,
-        () => context.go(Routes.withQuery(Routes.newEntry(type, ledger.current!.id), ledger.viewQuery)),
+        () => context.go(Routes.withQuery(Routes.newEntry(type, _account), ledger.viewQuery)),
       );
     }
   }
 
   Future<void> _loadSuggestions() async {
-    final ledger = context.read<LedgerController>();
-    final acc = ledger.current;
-    if (acc == null) return;
-    final s = await ledger.repo.noteSuggestions(acc.id);
+    final s = await context.read<LedgerController>().repo.noteSuggestions(_account);
     if (mounted) setState(() => _suggestions = s);
   }
 
@@ -240,6 +243,7 @@ class _EntryFormPageState extends State<EntryFormPage> {
         );
       } else {
         await ledger.addEntry(
+          account: _account,
           type: _type,
           amount: amount,
           note: _note.text.trim(),
@@ -290,7 +294,7 @@ class _EntryFormPageState extends State<EntryFormPage> {
 
   @override
   Widget build(BuildContext context) {
-    final account = context.select<LedgerController, String>((l) => l.current?.name ?? '');
+    _accountName = context.select<LedgerController, String?>((l) => l.nameOf(_account)) ?? _accountName;
     final t = Theme.of(context).textTheme;
     final c = context.cash;
     final color = _type.isIn ? c.inText : c.outText;
@@ -314,7 +318,7 @@ class _EntryFormPageState extends State<EntryFormPage> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(_editing ? 'Edit entry' : _type.label),
-              Text(account, style: t.labelSmall),
+              Text(_accountName, style: t.labelSmall),
             ],
           ),
           actions: [

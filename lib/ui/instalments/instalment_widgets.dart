@@ -43,6 +43,9 @@ Future<bool> planTry(BuildContext context, Future<void> Function() work) async {
   } on InstalmentRefused catch (e) {
     if (context.mounted) toast(context, e.message);
     return false;
+  } on ViewOnly {
+    // The app has said it.
+    return false;
   }
 }
 

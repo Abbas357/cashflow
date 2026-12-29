@@ -338,11 +338,19 @@ class LedgerRepository {
     }
 
     if (txn != null) {
+      await _mustTakeLine(txn, accountId);
       await write(txn);
     } else {
       await db.transaction(write);
     }
     return entry;
+  }
+
+  /// The cash book may have become view only since it was chosen. Thrown inside the transaction, so what the line belongs to is not saved either.
+  Future<void> _mustTakeLine(Transaction txn, String accountId) async {
+    final rows = await txn.query('accounts', columns: ['role'], where: 'id = ? AND deleted_at IS NULL', whereArgs: [accountId]);
+    if (rows.isEmpty) throw const ViewOnly(gone: true, cashBook: true);
+    if (!AccountRole.parse(rows.first['role'] as String?).canEdit) throw const ViewOnly(cashBook: true);
   }
 
   /// When the entry is half of a transfer, the other half follows its amount and date.

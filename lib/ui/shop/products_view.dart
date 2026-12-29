@@ -99,6 +99,8 @@ class _ProductsViewState extends State<ProductsView> {
     try {
       final (added, updated) = await importProducts(shop, await file.xFile.readAsString());
       if (mounted) toast(context, '$added added, $updated updated');
+    } on ViewOnly {
+      // The app has said it.
     } catch (e) {
       if (mounted) toast(context, 'Could not read the file: $e');
     }
@@ -525,14 +527,18 @@ class _ProductFormState extends State<_ProductForm> {
     );
     setState(() => _saving = true);
     final nav = Navigator.of(context);
-    final ShopProduct saved;
-    if (_p == null) {
-      saved = await shop.addProduct(draft, opening: readAmount(_opening.text) ?? 0, expiry: _expiry);
-    } else {
-      await shop.updateProduct(draft);
-      saved = draft;
+    try {
+      final ShopProduct saved;
+      if (_p == null) {
+        saved = await shop.addProduct(draft, opening: readAmount(_opening.text) ?? 0, expiry: _expiry);
+      } else {
+        await shop.updateProduct(draft);
+        saved = draft;
+      }
+      nav.pop(saved);
+    } finally {
+      if (mounted) setState(() => _saving = false);
     }
-    nav.pop(saved);
   }
 
   Future<void> _delete(ShopController shop) async {
@@ -1344,14 +1350,18 @@ class _RestockState extends State<_Restock> {
     }
     setState(() => _saving = true);
     final nav = Navigator.of(context);
-    await shop.purchase(
-      items: items,
-      supplier: _supplier,
-      paid: paid.clamp(0, _total),
-      method: _method,
-      note: _note.text,
-    );
-    nav.pop();
+    try {
+      await shop.purchase(
+        items: items,
+        supplier: _supplier,
+        paid: paid.clamp(0, _total),
+        method: _method,
+        note: _note.text,
+      );
+      nav.pop();
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
   }
 
   @override

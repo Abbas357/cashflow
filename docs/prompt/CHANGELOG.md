@@ -3,6 +3,37 @@
 One short section per finished phase: what later phases can rely on, and what was left open. It
 records only what still stands; the full story is in `git log`. Phase status is in `Prompt.md`.
 
+## Phase 33: Prove the app on real phones (before part b, 2026-12-29)
+
+`findings.md` was still empty when part b was started: the phones are not walked yet, so part b stays
+open. The user had two faults mended that part a had left open. No table, no migration, no package.
+
+- **An entry stays with its account.** The entry form and the debt form keep the account they were opened
+  in, by its id. When a sync takes that account away and the app opens another one, the form stays with
+  its account's name and what was typed, and Save says "This account is no longer here. Nothing was
+  saved." Before, the entry was saved in the account that had opened. `CashFlowApp._mirror` leaves the
+  address alone meanwhile, and no walkthrough opens over the form.
+- **A viewer is refused in every type.** `LedgerController.write` checks the role that is saved now and
+  then runs the work. The `_write` of all 16 controllers goes through it, and so do the debts. A new
+  type does the same: `ledger.write(accountId, work)`.
+- **How it is said**: refused, `write` calls `onRefused`, where the app shows a dialog (a bar would lie
+  under the sheets much is saved from), and throws `ViewOnly`, so the lines after it, such as closing
+  the form, do not run. No screen has to catch it. Phase 34 leaves `ViewOnly` out of its reports.
+- **A line in a cash book** is refused inside the same transaction when that book has become view only
+  (`_mustTakeLine`), so the payment it belongs to is not saved without it. `CashBookChoice` then
+  switches itself off, and another book can be chosen.
+- **A sync that brings only a new role now tells the screens** (`CloudSync._fixRoles`). Before, the
+  buttons stayed until something else arrived or the app was started again, which is what made the
+  second fault likely.
+- `ViewOnly` moved to `models.dart`. A few small dialogs close before they save (a unit or a cost in
+  Rent, a charge in Fees, a customer's payment in Shop): the message shows, but what was typed there is gone.
+- Leaving Shopping (Grocery) with Back writes the trip's Cash Out line after the page has closed. Refused
+  there, the message says that the purchases are saved and the line is not; the line is then added by hand.
+- Tests: 20 more in `viewer_test.dart`, among them one write of every type as an editor and then as a
+  viewer. Scenes `taken away` and `refused` in the picture run.
+- For Phase 34: in Flutter 3.50.4 the web engine keeps `PlatformDispatcher.onError` but never calls it.
+- Not tried, because no session can: two real devices and the live cloud. `expense.md` has the steps.
+
 ## Phase 33: Prove the app on real phones (part a, 2026-12-29)
 
 Part a of two: the recorded faults and the checklists. The walk with the phones is the user's
@@ -61,9 +92,6 @@ on a later one), which is what the tests are for. Play Console has the last word
   a printer, WhatsApp, Play Console. The two Play Console Help pages could not be opened from here;
   `release.md` follows what a web search showed of them.
 - Open:
-  - Read in the code, not tried: when a sync takes away the open account while a **new** entry is being
-    typed, the app moves to another account and Save writes the entry there. An edit is refused.
-  - The controllers of the other types still refuse a viewer only by their screens (33.2).
   - At 320 px an invoice price of seven digits with paisa scrolls inside its field.
   - In the Shop's ticket the total is not in line with the amounts above it.
 

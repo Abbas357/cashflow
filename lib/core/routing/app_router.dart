@@ -66,6 +66,9 @@ class Routes {
   static bool isLedger(String path) =>
       path == home || (path.startsWith('/account/') && path.split('/').length == 3);
 
+  /// Cash In or Cash Out, open over the ledger.
+  static bool isForm(String path) => path.startsWith('/account/') && path.split('/').length > 3;
+
   static String withQuery(String path, Map<String, String> query) =>
       query.isEmpty ? path : '$path?${Uri(queryParameters: query).query}';
 }

@@ -78,10 +78,10 @@ class GroceryController extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<T> _write<T>(Future<T> Function() work) async {
+  Future<T> _write<T>(Future<T> Function() work, {String outcome = ViewOnly.nothingSaved}) async {
     _writing = true;
     try {
-      final result = await work();
+      final result = await ledger.write(accountId, work, outcome: outcome);
       await ledger.changed();
       await _reload();
       return result;
@@ -147,7 +147,10 @@ class GroceryController extends ChangeNotifier {
     );
   }
 
-  Future<void> finishTrip(String tripId, Account cashBook) => _write(() => repo.finishTrip(tripId, cashBook.id));
+  Future<void> finishTrip(String tripId, Account cashBook) => _write(
+    () => repo.finishTrip(tripId, cashBook.id),
+    outcome: 'What you bought is saved, but not its line in the cash book.',
+  );
 
   Future<void> undo(GroceryPurchase p) => _write(() => repo.undo(p, cashBooks: _books));
 

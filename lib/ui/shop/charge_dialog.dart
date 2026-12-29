@@ -104,8 +104,12 @@ class _ChargeState extends State<_Charge> {
       received = paid;
     }
     setState(() => _saving = true);
-    final sale = await shop.charge(method: _method ?? PayMethod.cash, paid: paid, received: received, dueOn: _due);
-    if (mounted) Navigator.of(context).pop(sale);
+    try {
+      final sale = await shop.charge(method: _method ?? PayMethod.cash, paid: paid, received: received, dueOn: _due);
+      if (mounted) Navigator.of(context).pop(sale);
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
   }
 
   @override

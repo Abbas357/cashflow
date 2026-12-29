@@ -36,7 +36,16 @@ class CashBookChoice extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     final c = context.cash;
-    final on = record && books.isNotEmpty;
+    final held = book == null || books.any((a) => a.id == book!.id);
+    final on = record && books.isNotEmpty && held;
+    if (!held) {
+      // The chosen book became view only. The switch goes off, so that no line is written in a book nobody chose.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!context.mounted) return;
+        if (record) onRecord(false);
+        if (books.isNotEmpty) onBook(books.first);
+      });
+    }
     final tone = cashIn ? c.inText : c.outText;
     return Container(
       decoration: BoxDecoration(

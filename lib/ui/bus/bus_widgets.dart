@@ -99,6 +99,8 @@ Future<bool> busTry(BuildContext context, Future<void> Function() work, {String?
     if (context.mounted) toast(context, e.message);
   } on ArgumentError catch (e) {
     if (context.mounted) toast(context, '${e.message}.');
+  } on ViewOnly {
+    // The app has said it.
   }
   return false;
 }

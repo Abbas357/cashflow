@@ -1,4 +1,5 @@
 // Renders key screens to PNG: flutter test test/screenshots_test.dart --dart-define=SHOTS=<dir>. Skipped unless SHOTS is set.
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
@@ -3552,6 +3553,10 @@ void main() {
 
         await tap(find.text('Receive payment').last);
         await tap(find.textContaining('Asad Khan').last);
+        if (phone) {
+          await tester.dragFrom(const Offset(200, 600), const Offset(0, -400));
+          await settle();
+        }
         await tester.enterText(find.byWidgetPredicate((w) => w is TextField && w.decoration?.labelText == 'Amount received'), '5000');
         await _shot(tester, 'tailor_${tag}_receive');
         await tap(find.widgetWithText(DebtButton, 'Receive payment').last);
@@ -3936,6 +3941,73 @@ void main() {
       await tester.runAsync(() => l.selectAccount(l.accounts.firstWhere((a) => a.name == 'Flat Expenditures')));
       GoRouter.of(tester.element(find.byType(Scaffold).first)).go('/video/rent');
       await _shot(tester, 'videos_${tag}_offline');
+    }, skip: _out.isEmpty);
+  }
+
+  // A sync takes the account away, or makes it view only, while something is typed in it. The next account is a shop on
+  // the phone, which has no such form, and a cash book on the desktop.
+  for (final (size, dark) in [('phone', false), ('phone', true), ('desktop', false), ('desktop', true)]) {
+    final tag = '${size}_${dark ? 'dark' : 'light'}';
+
+    testWidgets('taken away $tag', (tester) async {
+      await _loadFonts();
+      tester.view.physicalSize = sizes[size]!;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final (s, l) = (await tester.runAsync(() => _seed(dark: dark)))!;
+      await tester.runAsync(() async {
+        await l.createAccount('Corner shop', type: size == 'phone' ? AccountType.shop : AccountType.expense);
+        await l.selectAccount(await l.createAccount('Family'));
+      });
+      await tester.pumpWidget(_app(s, l));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Cash Out').last);
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField).at(size == 'phone' ? 0 : find.byType(TextField).evaluate().length - 2), '250');
+      await tester.enterText(find.byType(TextField).last, 'Rice');
+      await _shot(tester, 'taken_away_${tag}_typed');
+      final before = await tester.runAsync(() async {
+        final id = l.current!.id;
+        await l.settings.setLastAccount(l.accounts.firstWhere((a) => a.name == 'Corner shop').id);
+        await l.repo.db.delete('accounts', where: 'id = ?', whereArgs: [id]);
+        await l.syncArrived();
+        return l.repo.db.query('entries');
+      });
+      expect(l.current!.name, 'Corner shop');
+      await _shot(tester, 'taken_away_${tag}_synced');
+      await tester.tap(find.text('Save & exit'));
+      await _shot(tester, 'taken_away_${tag}_refused');
+      expect(find.text('This account is no longer here. Nothing was saved.'), findsWidgets);
+      expect(find.text('250'), findsOneWidget);
+      expect(await tester.runAsync(() => l.repo.db.query('entries')), before);
+      await tester.tap(find.byTooltip('Back').last);
+      await _shot(tester, 'taken_away_${tag}_closed');
+    }, skip: _out.isEmpty);
+
+    testWidgets('refused $tag', (tester) async {
+      await _loadFonts();
+      tester.view.physicalSize = sizes[size]!;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final (s, l) = (await tester.runAsync(() => _seed(dark: dark, rent: true)))!;
+      await tester.pumpWidget(_app(s, l));
+      await _shot(tester, 'refused_${tag}_home');
+      await tester.tap(find.text('Collect rent').first);
+      await tester.pumpAndSettle();
+      await tester.runAsync(() async {
+        // Not told to the screen yet: told, this form greys its button out.
+        await l.repo.db.update('accounts', {'role': 'viewer', 'is_shared': 1}, where: 'id = ?', whereArgs: [l.current!.id]);
+      });
+      await _shot(tester, 'refused_${tag}_form');
+      final before = await tester.runAsync(() => l.repo.db.query('rent_payments'));
+      Object? thrown;
+      await runZonedGuarded(() => tester.tap(find.byType(FilledButton).last), (e, _) => thrown = e);
+      await _shot(tester, 'refused_${tag}_said');
+      expect(find.text('You can only view this account now. Nothing was saved.'), findsOneWidget);
+      expect(thrown, isA<ViewOnly>());
+      expect(await tester.runAsync(() => l.repo.db.query('rent_payments')), before);
+      await tester.tap(find.text('OK'));
+      await _shot(tester, 'refused_${tag}_after');
     }, skip: _out.isEmpty);
   }
 

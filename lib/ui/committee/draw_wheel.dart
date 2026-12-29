@@ -112,10 +112,10 @@ class _DrawWheelPageState extends State<DrawWheelPage> with TickerProviderStateM
       if (!mounted) return;
       _redraw = false;
       _land(d.shareId);
-    } catch (_) {
+    } catch (e) {
       if (!mounted) return;
       setState(() => _phase = _Phase.ready);
-      toast(context, 'Could not draw this round.');
+      if (e is! ViewOnly) toast(context, 'Could not draw this round.');
     }
   }
 

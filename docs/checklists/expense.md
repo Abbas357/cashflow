@@ -25,6 +25,7 @@
 - [ ] Share Test with B as Can edit with Show QR code to scan. On B: Sharing, Scan QR code. B sees 830.
 - [ ] B adds Cash Out 30. A shows 800, who added it, and a notification.
 - [ ] On B open Cash Out and type 250. On A change B to View only, and wait a minute. Save on B says "You can only view this account now. Nothing was saved." The 250 stays in the form, and no entry is added.
+- [ ] A makes B Can edit again. On B open Cash Out and type 250. On A remove B from Test, and wait a minute. Save on B says "This account is no longer here. Nothing was saved.", and B's own accounts have no new entry. Then share Test with B again, as View only.
 - [ ] As View only, B has no Cash In and no Cash Out, and an entry opens without Edit and Delete.
 - [ ] B cannot choose Test in Transfer money.
 

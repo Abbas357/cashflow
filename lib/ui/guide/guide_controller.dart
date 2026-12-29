@@ -65,6 +65,8 @@ class GuideController extends ChangeNotifier {
   Account? get _waiting {
     final a = ledger.current;
     if (a == null || ledger.loading || !canShow || _firstSync) return null;
+    // The form of an account that a sync took away is still open.
+    if (Routes.isForm(_path) && !_path.startsWith(Routes.account(a.id))) return null;
     return settings.onboarded && Routes.carriesView(_path) && settings.guideDue.contains(a.id) ? a : null;
   }
 

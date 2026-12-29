@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/calculator.dart';
 import '../../core/utils/formatters.dart';
+import '../../data/models/models.dart';
 import '../../state/ledger_controller.dart';
 import '../accounts/new_account_page.dart';
 import '../widgets/common.dart';

@@ -53,6 +53,10 @@ class _DebtFormPageState extends State<DebtFormPage> {
   String? _nameError, _emailError, _amountError;
   bool _saving = false;
 
+  /// Kept from the start: a sync that takes the account away opens another one under this form.
+  late final String _account;
+  late String _accountName;
+
   bool get _editing => widget.entry != null;
   bool get _settling => _kind == DebtKind.settle;
   bool get _fixed => widget.person != null || _editing;
@@ -65,12 +69,11 @@ class _DebtFormPageState extends State<DebtFormPage> {
     final ledger = context.read<LedgerController>();
     if (_editing) _person ??= ledger.people.where((p) => p.id == widget.entry!.personId).firstOrNull;
     if (_settling && !_editing) _fillOwed();
-    final account = ledger.current?.id;
-    if (account != null) {
-      ledger.repo.debtNoteSuggestions(account).then((n) {
-        if (mounted) setState(() => _notes = n);
-      });
-    }
+    _account = widget.entry?.accountId ?? widget.person?.accountId ?? ledger.current!.id;
+    _accountName = ledger.current?.name ?? '';
+    ledger.repo.debtNoteSuggestions(_account).then((n) {
+      if (mounted) setState(() => _notes = n);
+    });
   }
 
   @override
@@ -111,7 +114,7 @@ class _DebtFormPageState extends State<DebtFormPage> {
   Person? _known(String name) {
     final q = name.trim().toLowerCase();
     if (q.isEmpty) return null;
-    return context.read<LedgerController>().people.where((p) => p.name.trim().toLowerCase() == q).firstOrNull;
+    return context.read<LedgerController>().people.where((p) => p.accountId == _account && p.name.trim().toLowerCase() == q).firstOrNull;
   }
 
   void _typed(String name) {
@@ -214,7 +217,7 @@ class _DebtFormPageState extends State<DebtFormPage> {
       } else {
         var person = _person ?? _known(name);
         if (person == null) {
-          person = await ledger.addPerson(name: name, email: email, phone: phone);
+          person = await ledger.addPerson(account: _account, name: name, email: email, phone: phone);
         } else if (!_fixed && !_settling && (person.email != email || person.phone != phone)) {
           person = person.copyWith(email: email, phone: phone);
           await ledger.updatePerson(person);
@@ -246,9 +249,10 @@ class _DebtFormPageState extends State<DebtFormPage> {
 
   @override
   Widget build(BuildContext context) {
-    final (account, canEdit, people) = context.select<LedgerController, (String, bool, List<Person>)>(
-      (l) => (l.current?.name ?? '', l.canEditDebts, l.people),
+    final (name, canEdit, people) = context.select<LedgerController, (String?, bool, List<Person>)>(
+      (l) => (l.nameOf(_account), l.canEditDebts, l.people),
     );
+    _accountName = name ?? _accountName;
     final t = Theme.of(context).textTheme;
     final c = context.cash;
     final colors = debtColors(context);
@@ -279,7 +283,7 @@ class _DebtFormPageState extends State<DebtFormPage> {
       appBar: AppBar(
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          children: [Text(title), Text(account, style: t.labelSmall)],
+          children: [Text(title), Text(_accountName, style: t.labelSmall)],
         ),
         actions: [
           if (_editing && canEdit)
@@ -315,14 +319,14 @@ class _DebtFormPageState extends State<DebtFormPage> {
           if (_fixed)
             _PersonLine(person: _person, hint: _standing(owed, who))
           else if (_settling)
-            _SettleWho(selected: _person, error: _nameError, onChanged: _choose)
+            _SettleWho(account: _account, selected: _person, error: _nameError, onChanged: _choose)
           else
             Spot(
               'name',
               child: PersonNameField(
                 controller: _name,
                 focusNode: _nameFocus,
-                people: people,
+                people: [for (final p in people) if (p.accountId == _account) p],
                 autofocus: true,
                 error: _nameError,
                 onPicked: _choose,
@@ -503,18 +507,19 @@ class _PersonLine extends StatelessWidget {
 }
 
 class _SettleWho extends StatelessWidget {
+  final String account;
   final Person? selected;
   final String? error;
   final ValueChanged<Person> onChanged;
 
-  const _SettleWho({required this.selected, required this.error, required this.onChanged});
+  const _SettleWho({required this.account, required this.selected, required this.error, required this.onChanged});
 
   @override
   Widget build(BuildContext context) {
     final book = context.select<LedgerController, DebtBook>((l) => l.debts);
-    final open = book.people.where((p) => !p.isSettled).toList();
+    final open = book.people.where((p) => p.person.accountId == account && !p.isSettled).toList();
     return DropdownButtonFormField<String>(
-      initialValue: selected?.id,
+      initialValue: open.any((p) => p.person.id == selected?.id) ? selected?.id : null,
       isExpanded: true,
       decoration: InputDecoration(
         labelText: 'Who',

@@ -31,16 +31,6 @@ class Totals {
   }
 }
 
-/// Nothing was written: the account can only be viewed, or a sync took it off this device ([gone]).
-class ViewOnly implements Exception {
-  final bool gone;
-
-  const ViewOnly({this.gone = false});
-
-  @override
-  String toString() => gone ? 'This account is no longer here. Nothing was saved.' : 'You can only view this account now. Nothing was saved.';
-}
-
 class LedgerController extends ChangeNotifier {
   final LedgerRepository repo;
   final SettingsController settings;
@@ -75,6 +65,9 @@ class LedgerController extends ChangeNotifier {
   String search = '';
   SortField sortField = SortField.date;
   bool ascending = false;
+
+  /// Null once the account is no longer here.
+  String? nameOf(String account) => accounts.where((a) => a.id == account).firstOrNull?.name;
 
   Period get period => Period(
     kind: _kind,
@@ -218,6 +211,20 @@ class LedgerController extends ChangeNotifier {
     await _refresh();
   }
 
+  /// Shows why a write was refused, set by the app.
+  void Function(ViewOnly why)? onRefused;
+
+  /// Runs a write of any type but the cash book. Refused, it says so and throws, so whatever follows, such as closing the form, does not run.
+  Future<T> write<T>(String account, Future<T> Function() work, {String outcome = ViewOnly.nothingSaved}) async {
+    try {
+      await _mustEdit({account});
+      return await work();
+    } on ViewOnly catch (why) {
+      onRefused?.call(why.but(outcome));
+      rethrow;
+    }
+  }
+
   /// Asked of what is saved, as a sync may have changed the role since the form was opened.
   Future<void> _mustEdit(Set<String> accounts, {String? transferId}) async {
     final all = {...accounts, if (transferId != null) ...await repo.transferAccounts(transferId)};
@@ -226,17 +233,19 @@ class LedgerController extends ChangeNotifier {
     if (saved.any((a) => all.contains(a.id) && !a.canEdit)) throw const ViewOnly();
   }
 
+  /// [account] is the one the form was opened in: when a sync takes that away, another one is open by the time of saving.
   Future<Entry> addEntry({
+    String? account,
     required EntryType type,
     required double amount,
     String note = '',
     required DateTime at,
     String? attachment,
   }) async {
-    final account = current!.id;
-    await _mustEdit({account});
+    final into = account ?? current!.id;
+    await _mustEdit({into});
     final e = await repo.addEntry(
-      accountId: account,
+      accountId: into,
       type: type,
       amount: amount,
       note: note,
@@ -273,19 +282,20 @@ class LedgerController extends ChangeNotifier {
 
   Future<void> changed() => _refresh();
 
-  Future<Person> addPerson({required String name, String phone = '', String email = ''}) async {
-    final p = await repo.addPerson(accountId: current!.id, name: name, phone: phone, email: email);
+  Future<Person> addPerson({String? account, required String name, String phone = '', String email = ''}) async {
+    final into = account ?? current!.id;
+    final p = await write(into, () => repo.addPerson(accountId: into, name: name, phone: phone, email: email));
     await _refresh();
     return p;
   }
 
   Future<void> updatePerson(Person p) async {
-    await repo.updatePerson(p);
+    await write(p.accountId, () => repo.updatePerson(p));
     await _refresh();
   }
 
   Future<void> deletePerson(Person p) async {
-    await repo.deletePerson(p);
+    await write(p.accountId, () => repo.deletePerson(p));
     await _refresh();
   }
 
@@ -299,30 +309,33 @@ class LedgerController extends ChangeNotifier {
     String note = '',
   }) async {
     final owed = _debts.person(person.id)?.balance ?? 0;
-    final e = await repo.addDebtEntry(
-      person: person,
-      kind: kind,
-      type: switch (kind) {
-        DebtKind.give => EntryType.cashOut,
-        DebtKind.take => EntryType.cashIn,
-        DebtKind.settle => owed < 0 ? EntryType.cashOut : EntryType.cashIn,
-      },
-      amount: amount,
-      note: note,
-      occurredAt: at,
-      dueOn: dueOn,
+    final e = await write(
+      person.accountId,
+      () => repo.addDebtEntry(
+        person: person,
+        kind: kind,
+        type: switch (kind) {
+          DebtKind.give => EntryType.cashOut,
+          DebtKind.take => EntryType.cashIn,
+          DebtKind.settle => owed < 0 ? EntryType.cashOut : EntryType.cashIn,
+        },
+        amount: amount,
+        note: note,
+        occurredAt: at,
+        dueOn: dueOn,
+      ),
     );
     await _refresh();
     return e;
   }
 
   Future<void> updateDebt(DebtEntry e) async {
-    await repo.updateDebtEntry(e);
+    await write(e.accountId, () => repo.updateDebtEntry(e));
     await _refresh();
   }
 
   Future<void> deleteDebt(DebtEntry e) async {
-    await repo.deleteDebtEntry(e);
+    await write(e.accountId, () => repo.deleteDebtEntry(e));
     await _refresh();
   }
 

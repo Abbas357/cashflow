@@ -41,8 +41,7 @@ class _CameraScannerState extends State<CameraScanner> {
       _lastCode = code;
       _lastAt = now;
       _busy = true;
-      final said = await widget.onCode(code);
-      _busy = false;
+      final said = await widget.onCode(code).whenComplete(() => _busy = false);
       if (!mounted) return;
       if (said == null) {
         Navigator.of(context).pop();

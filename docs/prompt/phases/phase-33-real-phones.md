@@ -54,6 +54,7 @@ and ends with its own hand-over. The line that starts part b:
   the plain tests of 33.7, as the changelog of Phase 14 said it could.
 - Not in this phase: the controllers of the other types. Each has a `canEdit` that only its
   screens read. The checklists try every type as a viewer (33.6); what they find goes to part b.
+  (Done on 2026-12-29, before the walk, with the user's yes: `CHANGELOG.md`.)
 
 ### 33.3 Three layouts that overflow
 

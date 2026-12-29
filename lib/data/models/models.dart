@@ -40,6 +40,29 @@ enum AccountRole {
       AccountRole.values.firstWhere((r) => r.name == v, orElse: () => owner);
 }
 
+/// Nothing was written: the account can only be viewed, or a sync took it off this device ([gone]).
+class ViewOnly implements Exception {
+  final bool gone;
+
+  /// It is the cash book chosen for the line, not the account on the screen.
+  final bool cashBook;
+
+  /// What became of it, for a write that is only the last part of something already saved.
+  final String outcome;
+
+  const ViewOnly({this.gone = false, this.cashBook = false, this.outcome = nothingSaved});
+
+  static const nothingSaved = 'Nothing was saved.';
+
+  ViewOnly but(String outcome) => ViewOnly(gone: gone, cashBook: cashBook, outcome: outcome);
+
+  @override
+  String toString() {
+    final which = cashBook ? 'cash book' : 'account';
+    return gone ? 'This $which is no longer here. $outcome' : 'You can only view this $which now. $outcome';
+  }
+}
+
 enum EntryType {
   cashIn('in'),
   cashOut('out');

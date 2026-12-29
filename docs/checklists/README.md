@@ -26,6 +26,7 @@ must then show. Tick it when it does. When it does not, write one line in `findi
 - [ ] **PDF sent**: open the report, choose PDF, then the share button, and send it to yourself on WhatsApp. It must open there.
 - [ ] **No connection**: airplane mode on, make the entry, close the app and open it again: the entry is there. Airplane mode off: it reaches phone B within a minute or two.
 - [ ] **View only**: on A choose Accounts, Test, Share, and invite the Google address of phone B with View only. On B accept it, then try every tab, menu and button. Nothing may be added, changed or deleted, and B says so in plain words.
+- [ ] **View only, with a form open** (in two or three types): B can edit and has a form open and filled in. On A change B to View only and wait a minute. On B the button to save is grey, or Save says that nothing was saved. The entry is on neither phone.
 - [ ] **A reminder** comes at 10:00 on the day before, and at 9:00, 13:00 and 18:00 on the day, unless the list says otherwise. Set it up the evening before and close the app. Android may be some minutes late.
 - [ ] **A tap on a reminder** with the app closed opens the app on that account, not only on its first page.
 - [ ] Lines under "Known" are not new faults. Write one down only if it is worse than the line says.

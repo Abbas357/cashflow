@@ -680,7 +680,7 @@ class CloudSync extends ChangeNotifier with WidgetsBindingObserver {
       visible = await _pullMembers();
       arrived = true;
     }
-    await _db.transaction((txn) => _applying(txn, () => _fixRoles(txn)));
+    await _db.transaction((txn) => _applying(txn, () async => arrived = await _fixRoles(txn) || arrived));
     arrived = await _dropLost(visible) || arrived;
     return arrived;
   }
@@ -829,13 +829,14 @@ class CloudSync extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   /// Each account's role here is this user's role in it.
-  Future<void> _fixRoles(Transaction txn) => txn.rawUpdate(
-    '''UPDATE accounts SET role = COALESCE(
+  /// True when a role changed: it may be all that a sync brings, and the screens must hear of it.
+  Future<bool> _fixRoles(Transaction txn) async {
+    const role = '''COALESCE(
          (SELECT m.role FROM account_members m
           WHERE m.account_id = accounts.id AND m.user_id = ? AND m.status = 'active'),
-         CASE WHEN owner_id = ? THEN 'owner' ELSE 'viewer' END)''',
-    [_uid, _uid],
-  );
+         CASE WHEN owner_id = ? THEN 'owner' ELSE 'viewer' END)''';
+    return await txn.rawUpdate('UPDATE accounts SET role = $role WHERE role IS NOT $role', [_uid, _uid, _uid, _uid]) > 0;
+  }
 
   Map<String, Object?> _toLocal(String table, Map<String, dynamic> row, Set<String> columns) {
     final r = <String, Object?>{};
