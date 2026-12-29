@@ -6,6 +6,10 @@ const progress = window.splashProgress ?? (() => {});
 progress(25, 55);
 
 _flutter.loader.load({
+  config: {
+    wasmAllowList: window.cashFlowWasm, // index.html
+    wasmDeferredModulesLoader: window.cashFlowModules, // only in a deploy (tool/web_cache_bust.dart)
+  },
   onEntrypointLoaded: async (engineInitializer) => {
     progress(60, 82);
     // The database, which a worker asks for once the app is running. Not

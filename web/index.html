@@ -31,6 +31,16 @@
       if (saved('sidebar_collapsed') === true) root.dataset.rail = '';
     })();
   </script>
+  <script>
+    // Which browsers get the app as WebAssembly (decisions 38 and 39). The rest get JavaScript.
+    // ?engine=wasm or ?engine=js in the address chooses for that visit; nothing is saved.
+    (() => {
+      const allowed = { blink: false, webkit: false, gecko: false };
+      const asked = new URLSearchParams(location.search).get('engine');
+      if (asked === 'wasm' || asked === 'js') for (const name in allowed) allowed[name] = asked === 'wasm';
+      window.cashFlowWasm = allowed;
+    })();
+  </script>
   <style>
     /* Loading screen: the app's frame (the menu or the top bar) with the
        logo and a progress bar where the page will be, shown while the app's

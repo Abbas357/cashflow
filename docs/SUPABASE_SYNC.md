@@ -541,7 +541,8 @@ session can no longer be refreshed.
 GitHub Pages lets browsers keep files for 10 minutes. After each build,
 `tool/web_cache_bust.dart` gives the scripts versioned addresses
 (`main.dart.js?v=<commit>`, `canvaskit-<engine>/`), so a plain refresh
-loads the new version. The parts of the app that are fetched when first
+loads the new version. The WebAssembly build (`main.dart.wasm`,
+`main.dart.mjs`) is treated the same. The parts of the app that are fetched when first
 used go into `parts-<commit>/`: a page of another build gets "not found"
 for them, never another build's file.
 

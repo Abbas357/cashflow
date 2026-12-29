@@ -164,7 +164,8 @@ handed over. How depends on where the session runs.
   --dart-define=FONTS=<flutter folder>/bin/cache/artifacts/material_fonts`
   Add the phase's new screens to that file, at a phone size and a desktop size. This file is a
   way of looking, not a test suite: it is the one exception to rule 9's "no tests for screens".
-- `flutter build web --release --no-web-resources-cdn` must succeed.
+- `flutter build web --release --no-web-resources-cdn --wasm --enable-wasm-deferred-loading` must
+  succeed: the two builds that the publish step makes.
 - The user cannot open the app from a cloud session. The hand-over says so, lists which
   screens were looked at as pictures, and tells the user to pull the branch and run the local
   web server below to try the phase themselves.

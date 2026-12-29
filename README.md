@@ -29,7 +29,7 @@ Run these from this folder, in any terminal.
 | `python tool/serve_web.py` | Opens the web app you already built (in `build/web`) on http://127.0.0.1:8080, no rebuild. |
 | `flutter test` | Runs the tests. |
 | `bash tool/analyze.sh` | Checks the code with `flutter analyze`. It lets the notices that Flutter's Material and Cupertino libraries have moved to packages pass, and fails on anything else. On Windows, from Git Bash. |
-| `node tool/measure_start.mjs` | Measures how fast the web app in `build/web` starts, on a fast and on a slowed connection. See [Fast loading](#web). Needs Node and Playwright. |
+| `node tool/measure_start.mjs` | Measures how fast the web app in `build/web` starts, on a fast and on a slowed connection. `--engine js` or `--engine wasm` chooses the build. See [Fast loading](#web). Needs Node and Playwright. |
 | `bash tool/android_size.sh` | Measures what an Android phone downloads and what the app takes on it, on Linux (a cloud session). The first run also downloads the Android build tools and takes about ten minutes. |
 
 - The dev build installs as **Cash Flow Dev** (`com.finance.cash_flow.dev`)
@@ -452,7 +452,9 @@ python tool/serve_web.py
 then go to http://127.0.0.1:8080. `--no-web-resources-cdn` serves
 everything from the app's own host, so it works offline. For another port,
 `python tool/serve_web.py 9000`. Press `Ctrl+C` to stop. After changing
-code, run the build again and refresh the page (no restart needed).
+code, run the build again and refresh the page (no restart needed). To have
+the WebAssembly build in it as well, as the published app does, add
+`--wasm --enable-wasm-deferred-loading` (see [Two builds](#web)).
 
 **A release build you already made:** skip the build and just run
 
@@ -523,6 +525,14 @@ The published app (not a local build) also does this, set up by
   After a new deploy the kept build opens first, the new one is fetched in
   the background, and the app offers **Reload**.
 
+**Two builds.** The published folder holds the app as JavaScript and as
+WebAssembly. `web/index.html` says which browsers get which, and for now
+every browser gets JavaScript. `?engine=wasm` in the address chooses
+WebAssembly for that visit and `?engine=js` JavaScript, and the version
+line at the end of Settings names the one that is running. Both keep the
+same books on the device. The page names, fetches and keeps the files of
+the running build only.
+
 One thing still needs the internet the first time: the on-screen PDF
 preview. The `printing` package draws its pages with pdf.js, which it
 fetches from unpkg.com; the browser keeps it after that.
@@ -531,7 +541,7 @@ fetches from unpkg.com; the browser keeps it after that.
 prints, for a first and a repeat visit on a fast and on a slowed
 connection, the bytes downloaded and the time to the loading screen, the
 app's frame and a ledger that can be used. Run it before and after a change
-that could slow the start.
+that could slow the start. `--engine wasm` measures the WebAssembly build.
 
 **Storage.** The web build keeps its data in SQLite compiled to WebAssembly
 (`web/sqlite3.wasm`, `web/sqflite_sw.js`). If the `sqflite_common_ffi_web`

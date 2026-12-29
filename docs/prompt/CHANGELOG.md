@@ -3,6 +3,68 @@
 One short section per finished phase: what later phases can rely on, and what was left open. It
 records only what still stands; the full story is in `git log`. Phase status is in `Prompt.md`.
 
+## Phase 32: WebAssembly again (2026-12-29)
+
+The published web app now holds two builds from one commit: JavaScript, as before, and WebAssembly in
+parts. **Every browser still gets JavaScript.** WebAssembly met every number of the bar (decision 38);
+only the user's own try and yes are missing. No table, no migration, no package, and Android is unchanged.
+
+- **The switch** is `allowed` in the head of `web/index.html`: `blink` (Chrome and Edge), `webkit`,
+  `gecko`, all `false`. `?engine=wasm` or `?engine=js` in the address chooses for one visit and is not
+  saved. The app replaces the address of its first page, so a refresh there is a normal visit again.
+- **To switch it on** after the user's yes: `blink: true`, in a commit of its own, and one line in
+  `rules.md`, "Looking at the app": a phase that changes a screen tries it once in each build, through
+  the switch. **If the answer is no**, 32.5 of the phase says what goes back.
+- **Settings**: on the web the version line ends with "WebAssembly" or "JavaScript" (`kIsWasm`).
+- **`tool/web_cache_bust.dart`** does for WebAssembly what it did for JavaScript: addresses by build,
+  `main.dart_module*.wasm` in `parts-<build>/`, and preloads. The page's script asks what `flutter.js`
+  asks (allow list, browser, WebAssembly features, WebGL) and preloads one build only. After a Flutter
+  upgrade compare the two; the tool stops if it cannot find what it reads. It needs a build with
+  both flags, and it takes the app's own files out of `wasmHashes`: 24 KB that nothing reads.
+- **`web/sw.js`** did not change. The page sends it the parts of the build that is running, never both.
+- **`node tool/measure_start.mjs --engine js|wasm`** measures one build, and stops if the other one ran.
+
+**Measured** on the published folder of one commit (three runs, the middle one; slowed as in Phase 15).
+"Today" is Phase 31, before this phase.
+
+| | Today | JavaScript | WebAssembly |
+| --- | --- | --- | --- |
+| Downloaded to open, first visit | 4.70 MB | 4.70 MB | 4.42 MB |
+| The same with what follows in the background | 6.08 MB | 6.09 MB | 6.72 MB |
+| Fast, first visit: frame, ledger | 0.46 s, 1.19 s | 0.48 s, 1.33 s | 0.24 s, 0.81 s |
+| Fast, repeat visit: frame, ledger | 0.36 s, 0.81 s | 0.39 s, 0.86 s | 0.13 s, 0.53 s |
+| Slowed, first visit: frame, ledger | 20.67 s, 23.36 s | 20.64 s, 23.28 s | 19.04 s, 21.53 s |
+| Slowed, repeat visit: frame, ledger | 1.49 s, 2.29 s | 1.18 s, 1.83 s | 0.66 s, 1.19 s |
+
+- On the slowed connection a first visit reaches the ledger **1.75 s sooner** and downloads 0.28 MB less
+  to open. The price: 0.63 MB more in the background afterwards, once for each new version.
+- JavaScript is not slower than today: nine runs of each in turn gave 1.19 s for both on a first
+  visit on the fast connection, and 1.12 s against 1.14 s today on a repeat visit.
+- A book of 10,000 entries, scrolled to its end (four runs each, about 765 frames): 335 to 375 frames
+  slower than 32 ms in JavaScript, 184 to 195 in WebAssembly. A computer without a graphics card, so
+  only the comparison counts.
+- Android download 21.29 MB (21,292,598 bytes) and 43.48 MB on the phone: as in Phase 31.
+- Tests: none added; 261 pass, the same number as before.
+- Checked in both builds in headless Chromium, on the published folder: a book of 20 accounts of all 17
+  types made in one build reads the same in the other, both ways (76 pages, over 5,300 lines, word for
+  word); an entry added, edited and deleted, with the totals; a PDF preview (with pdf.js served in
+  unpkg's place), a CSV, a backup made and restored; after one visit and with no network, every type
+  and six more pages; a part that cannot arrive says so, and Try again opens it; a page left open on
+  the build before gets the notice, still opens a new part, and reloads whole; a refresh on three report
+  pages. With the switch off the 361 requests of a first visit are the same as before. Turning the
+  switch on and off again over an open page keeps the book and its totals. With WebGL blocked,
+  `?engine=wasm` runs and fetches JavaScript only.
+- Not tried, because no session can: Google sign-in and the first sync, the camera scanner, the share
+  sheet, printing, notifications, a how-to video, the app on the home screen, a real phone.
+- **Open, two old faults of the web app** found on the way. Both happen in today's build too, so they
+  were not touched here:
+  - *Stuck at "Opening your books".* With two tabs open, a tab that is closed or reloaded in the middle
+    of a database transaction leaves it open in the shared worker of `sqflite_common_ffi_web`. Every tab
+    then waits until all of them are closed. Tailor and Instalment Plans read inside a transaction
+    (`TailorRepository.read`, `InstalmentRepository.read`), so for them opening is enough.
+  - *A restore can be lost.* When the only tab is closed at once after "Backup restored", the book may
+    not have reached the device: 4 of 9 tries at 0 ms, none after half a second.
+
 ## Phase 31: Move to Flutter 3.50 (2026-12-29)
 
 The app is built with Flutter 3.50.4 in place of 3.47.7. Nothing under `lib/` or `test/` changed. No

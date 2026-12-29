@@ -146,18 +146,19 @@ passes.
 
 ### Acceptance criteria
 
-- [ ] `CHANGELOG.md` holds the table: both builds after the publish step, first and repeat
+- [x] `CHANGELOG.md` holds the table: both builds after the publish step, first and repeat
       visit, fast and slowed, from one commit.
-- [ ] With the switch off, a visitor's requests are the ones of today's build: the JavaScript
+- [x] With the switch off, a visitor's requests are the ones of today's build: the JavaScript
       main file, its preloads and its parts, and no WebAssembly file of the app.
-- [ ] With `?engine=wasm` the app runs as WebAssembly and Settings says so; a book made in the
+- [x] With `?engine=wasm` the app runs as WebAssembly and Settings says so; a book made in the
       JavaScript build shows the same entries and totals; each of the 17 types opens.
-- [ ] After one visit and with the network off, the app starts in the build that is running,
+- [x] After one visit and with the network off, the app starts in the build that is running,
       and a part not used before opens from the device.
-- [ ] The service worker keeps the parts of one build only.
-- [ ] A page left open on the build before reloads into the new build with no part missing.
+- [x] The service worker keeps the parts of one build only.
+- [x] A page left open on the build before reloads into the new build with no part missing.
 - [ ] Either the bar is met and Chrome and Edge get WebAssembly, or it is not met and the
       publish step is as it was before the phase. The row in `Prompt.md` says which, with the
-      numbers.
-- [ ] The Android app is unchanged, and so is its size (rule 14). The Expense Tracker and
+      numbers. (Every number of the bar is met. The last point of 32.5, the user's try and yes,
+      is still to come, so it is off for everyone until then.)
+- [x] The Android app is unchanged, and so is its size (rule 14). The Expense Tracker and
       every type behave the same in both builds (rule 1).

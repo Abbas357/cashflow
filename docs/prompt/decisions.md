@@ -11,8 +11,8 @@ user on 2026-12-20, each with its default. Decisions 15 to 19 were approved by t
 and holds up nothing. Decision 31 was made by the user on 2026-12-25. Decision 32 was approved
 by the user the same day, with its default. Decisions 33 to 35 were made by the user on 2026-12-28;
 35 with its default. Decisions 36 to 99 belong to phases 31 to 52, which were written on
-2026-12-28. The user asked for 36 that day and answered 37 with its default on 2026-12-29; the
-others wait for an answer. Each has a default,
+2026-12-28. The user asked for 36 that day and answered 37, 38 and 39 with their defaults on
+2026-12-29; the others wait for an answer. Each has a default,
 and it is enough to tick the decisions of one phase before that phase starts. A phase follows
 them as written, and one that needs a decision is not started until it is ticked. To change one, edit it here before starting the phase it belongs to.
 
@@ -307,7 +307,7 @@ them as written, and one that needs a decision is not started until it is ticked
   one step; or hide every deprecation notice in `analysis_options.yaml`, which is the least
   work and also hides the next one.
 
-- [ ] **38. WebAssembly is tested again, and the bar for keeping it (Phase 32).**
+- [x] **38. WebAssembly is tested again, and the bar for keeping it (Phase 32).**
   Asked for by the user on 2026-12-28. It opens decision 11 again: Phase 15 left WebAssembly
   out because the build could not be split into parts, and Flutter 3.50 can split it. A trial
   that day: build against build it downloads 0.29 MB less and opens 2.1 s sooner on a slowed
@@ -322,7 +322,7 @@ them as written, and one that needs a decision is not started until it is ticked
   Other choices: a lower bar, "no slower than today"; an equal result then costs two web
   builds to check in every later phase. Or leave it out without testing.
 
-- [ ] **39. Safari and Firefox (Phase 32).**
+- [x] **39. Safari and Firefox (Phase 32).**
   Flutter 3.50 serves WebAssembly to Chrome and Edge by default and keeps Safari (so every
   browser on an iPhone) and Firefox on JavaScript, although Safari 26.2 and Firefox 147 can
   run it.

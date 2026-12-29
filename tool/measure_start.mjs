@@ -1,10 +1,12 @@
-// How fast the web app starts: `node tool/measure_start.mjs [folder] [--runs 3] [--json out.json]`.
+// How fast the web app starts: `node tool/measure_start.mjs [folder] [--engine js|wasm] [--runs 3] [--json out.json]`.
 //
 // Opens a release build (default build/web, after tool/web_cache_bust.dart) in headless
 // Chromium, on a fast connection and on a slowed one (1.6 Mbps down, 750 kbps up, 150 ms
 // delay, processor slowed four times: close to a mid-range phone on 4G). For a first
 // visit and a repeat visit it records the bytes the server sent and the time until the
 // page's own loading screen, the app's frame and a ledger that can be used.
+// --engine opens it as JavaScript or as WebAssembly through the page's own switch
+// (web/index.html), and stops if the app then ran as the other one.
 // Needs Node and Playwright with its Chromium. The server here answers like GitHub Pages:
 // gzip, files kept for 10 minutes, unknown addresses get 404.html.
 import { createServer } from 'node:http';
@@ -29,6 +31,8 @@ const option = (name, fallback) => {
 };
 const runs = Number(option('--runs', 3));
 const jsonFile = option('--json', null);
+const engine = option('--engine', null);
+if (![null, 'js', 'wasm'].includes(engine)) throw new Error('--engine takes js or wasm');
 const root = resolve(args[0] ?? 'build/web');
 const base = /<base href="([^"]+)"/.exec(readFileSync(join(root, 'index.html'), 'utf8'))?.[1] ?? '/';
 
@@ -77,7 +81,7 @@ const server = createServer((request, response) => {
   return existsSync(missing) ? answer(missing, 404, request, response) : answer(join(root, 'index.html'), 200, request, response);
 });
 await new Promise((done) => server.listen(0, '127.0.0.1', done));
-const address = `http://127.0.0.1:${server.address().port}${base}`;
+const address = `http://127.0.0.1:${server.address().port}${base}${engine ? `?engine=${engine}` : ''}`;
 
 const profiles = [
   { name: 'fast', viewport: { width: 1366, height: 768 }, scale: 1 },
@@ -100,6 +104,8 @@ async function visit(page, open) {
     return { page: at('first-contentful-paint'), frame: at('cashflow-frame'), ledger: at('cashflow-ready') };
   });
   const bytes = sent - from;
+  const ran = await page.evaluate(() => ('_flutter_skwasmInstance' in window ? 'wasm' : 'js'));
+  if (engine && ran !== engine) throw new Error(`Asked for ${engine}, but the app ran as ${ran}`);
   // The rest of the app is fetched in the background once the ledger is up.
   await quiet(4000);
   return { ...times, bytes, bytesInAll: sent - from };
@@ -118,7 +124,8 @@ for (const profile of profiles) {
     }
     if (profile.cpu) await devtools.send('Emulation.setCPUThrottlingRate', { rate: profile.cpu });
     const first = await visit(page, () => page.goto(address, { waitUntil: 'commit' }));
-    const repeat = await visit(page, () => page.reload({ waitUntil: 'commit' }));
+    // A reload would lose the switch: the app has replaced the address by then.
+    const repeat = await visit(page, () => (engine ? page.goto(address, { waitUntil: 'commit' }) : page.reload({ waitUntil: 'commit' })));
     results.push({ profile: profile.name, run, first, repeat });
     await context.close();
   }
@@ -133,7 +140,7 @@ const row = (profile, which) => {
   const megabytes = (key) => (of(key) / 1e6).toFixed(2).padStart(6) + ' MB';
   return `${profile.padEnd(7)} ${which.padEnd(7)} ${megabytes('bytes')} ${megabytes('bytesInAll')} ${seconds('page')} ${seconds('frame')} ${seconds('ledger')}`;
 };
-console.log(`${root}, ${runs} runs each, the middle one shown`);
+console.log(`${root}${engine ? `, ${engine}` : ''}, ${runs} runs each, the middle one shown`);
 console.log('                 to open   in all  loading   app frame   ledger');
 for (const profile of profiles) for (const which of ['first', 'repeat']) console.log(row(profile.name, which));
 if (jsonFile) writeFileSync(jsonFile, JSON.stringify(results, null, 2));

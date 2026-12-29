@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWasm, kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
@@ -308,7 +309,7 @@ class SettingsPage extends StatelessWidget {
             ),
           const SizedBox(height: 8),
           Text(
-            'Cash Flow 2.0.0',
+            'Cash Flow 2.0.0${kIsWeb ? '  ·  ${kIsWasm ? 'WebAssembly' : 'JavaScript'}' : ''}',
             style: t.bodySmall,
             textAlign: TextAlign.center,
           ),
