@@ -54,15 +54,25 @@ and browser the person signs in on.
    members, entries, history, account types). A row the cloud refuses for good (for
    example an edit to an account shared as view only) is counted and
    skipped so it cannot block the rest; network errors leave everything
-   queued for the next try.
+   queued for the next try. The people of an account do not go up as whole
+   rows: a waiting invitation is inserted, and a role is changed with a
+   plain `update`, the only change the cloud allows for someone who joined.
 4. **Download.** For each table, rows whose server `updated_at` is newer
    than the last download come down a page at a time, ordered by
    `(updated_at, id)`. A row with a newer change still waiting on the
    device is left alone; that change wins and comes back after uploading.
-   Members are few and come down in full, so removals show too.
-5. **When.** After each change on the device (1.2 s later), on sign-in, when
-   the app comes back to the front, every two minutes, and at once when
-   Supabase Realtime reports a change from another device.
+   Members are few and come down in full, so removals show too. Up to 12
+   tables are asked for at the same time, or one by one after a request
+   took too long. An account shared with this user since the last download
+   comes down whole, with what is older than that.
+5. **When.** 10 s after a change on the device, at once after a change on
+   the Share page, and at once when Supabase Realtime reports a change from
+   another device. These ask only for the tables that were reported, and
+   those Realtime does not follow. On sign-in, when the app comes back to
+   the front and every 5 minutes, everything is asked for.
+   A waiting invitation is hidden from the guest, so the owner's app sends
+   a Realtime broadcast to a channel named after a hash of the guest's
+   address, and the guest's app looks for invitations.
 6. **Sign out** uploads what it can, then removes the device's copy. The
    books come back on the next sign-in.
 

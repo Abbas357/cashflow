@@ -1,11 +1,13 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:uuid/uuid.dart';
 
 import '../core/config/cloud_config.dart';
 import '../core/utils/formatters.dart';
@@ -41,6 +43,17 @@ class CloudSync extends ChangeNotifier with WidgetsBindingObserver {
   static const _uploadDelay = Duration(seconds: 10);
 
   static const _checkEvery = Duration(minutes: 5);
+
+  /// A request that gets no answer would leave the sync running for ever.
+  Duration get _patience => Duration(seconds: _slow ? 180 : 45);
+
+  /// Asking for a push is not worth a long wait.
+  static const _pushPatience = Duration(seconds: 15);
+
+  /// How many tables are asked for at the same time. One by one after a request took too long: on a slow line each then
+  /// has the whole line, and what has come down is kept.
+  int get _atOnce => _slow ? 1 : 12;
+  bool _slow = false;
   static const _nilId = '00000000-0000-0000-0000-000000000000';
 
   /// Postgres errors that mean the cloud will never take this row; it is skipped so it cannot hold back everything queued after it.
@@ -85,7 +98,17 @@ class CloudSync extends ChangeNotifier with WidgetsBindingObserver {
 
   StreamSubscription<AuthState>? _auth;
   RealtimeChannel? _channel;
+  RealtimeChannel? _inviteChannel;
+  Timer? _ringing;
+  bool _rangAgain = false;
   final _tableChannels = <String, RealtimeChannel>{};
+
+  /// Tables the cloud reports changes of right now. Every other one is asked for at each sync.
+  final _live = <String>{};
+
+  /// Tables with something new in the cloud since the last download, unless [_everything] is to be asked for.
+  final _changed = <String>{};
+  bool _everything = true;
 
   /// Tables the cloud project does not have yet (a migration still to be run). Their rows wait in the outbox.
   final _cloudLacks = <String, DateTime>{};
@@ -97,12 +120,16 @@ class CloudSync extends ChangeNotifier with WidgetsBindingObserver {
   AuthPopup? _popup;
   Timer? _signInBackedOut;
   bool _running = false;
+  Future<void>? _run;
   bool _deleting = false;
   bool _showingArrivals = false;
   bool _again = false;
 
   Database get _db => ledger.repo.db;
-  SupabaseClient get _client => Supabase.instance.client;
+  SupabaseClient get _client => client;
+
+  @protected
+  SupabaseClient get client => Supabase.instance.client;
 
   bool get available => CloudConfig.enabled;
   User? get user => available ? _client.auth.currentUser : null;
@@ -151,6 +178,8 @@ class CloudSync extends ChangeNotifier with WidgetsBindingObserver {
     _debounce?.cancel();
     _periodic?.cancel();
     _channel?.unsubscribe();
+    _inviteChannel?.unsubscribe();
+    _ringing?.cancel();
     _stopTableChannels();
     ledger.removeListener(_onLedger);
     WidgetsBinding.instance.removeObserver(this);
@@ -307,6 +336,10 @@ class CloudSync extends ChangeNotifier with WidgetsBindingObserver {
       _periodic?.cancel();
       await _channel?.unsubscribe();
       _channel = null;
+      await _inviteChannel?.unsubscribe();
+      _inviteChannel = null;
+      _ringing?.cancel();
+      _rangAgain = false;
       _stopTableChannels();
       status = SyncState.signedOut;
       notifyListeners();
@@ -315,7 +348,7 @@ class CloudSync extends ChangeNotifier with WidgetsBindingObserver {
     await _adopt(u);
     _listenForChanges();
     _periodic?.cancel();
-    _periodic = Timer.periodic(_checkEvery, (_) => _schedule(Duration.zero));
+    _periodic = Timer.periodic(_checkEvery, (_) => _scheduleAll());
     await sync();
     await updatePush();
   }
@@ -327,7 +360,7 @@ class CloudSync extends ChangeNotifier with WidgetsBindingObserver {
         // Android shows nothing for a push while the app is open.
         onArrived: (title, body) {
           unawaited(Notifier.show(title, body));
-          _schedule(Duration.zero);
+          _scheduleAll();
         },
         onOpened: _openFromPush,
       );
@@ -417,7 +450,7 @@ class CloudSync extends ChangeNotifier with WidgetsBindingObserver {
     if (state == AppLifecycleState.resumed && signedIn) {
       // A migration may have been run meanwhile.
       _cloudLacks.clear();
-      _schedule(Duration.zero);
+      _scheduleAll();
     }
     // Back from the Custom Tab with no session on its way: they closed it without signing in.
     if (state == AppLifecycleState.resumed && signingIn && _popup == null) {
@@ -429,23 +462,97 @@ class CloudSync extends ChangeNotifier with WidgetsBindingObserver {
 
   void _schedule(Duration after) {
     _debounce?.cancel();
-    _debounce = Timer(after, () => unawaited(sync()));
+    _debounce = Timer(after, () => unawaited(_sync()));
   }
 
-  /// The message itself is not used: the download fetches everything newer than the last one.
+  void _scheduleAll() {
+    _everything = true;
+    _schedule(Duration.zero);
+  }
+
+  /// The message itself is not used: the download fetches everything newer in that table than the last one.
+  void _heard(String table) {
+    _changed.add(table);
+    _schedule(const Duration(milliseconds: 600));
+  }
+
+  /// What changed while a channel was not open was not reported, so its tables are asked for once more.
+  void Function(RealtimeSubscribeStatus, Object?) _following(List<String> tables) {
+    var lost = false;
+    return (status, _) {
+      if (status != RealtimeSubscribeStatus.subscribed) {
+        _live.removeAll(tables);
+        lost = true;
+        return;
+      }
+      _live.addAll(tables);
+      _changed.addAll(tables);
+      if (lost) _schedule(const Duration(seconds: 1));
+      lost = false;
+    };
+  }
+
   void _listenForChanges() {
     unawaited(_channel?.unsubscribe());
+    unawaited(_inviteChannel?.unsubscribe());
     _stopTableChannels();
+    _live.clear();
     var channel = _client.channel('cash-flow-${_uid ?? ''}');
     for (final t in AppDatabase.baseTables) {
       channel = channel.onPostgresChanges(
         event: PostgresChangeEvent.all,
         schema: 'public',
         table: t,
-        callback: (_) => _schedule(const Duration(milliseconds: 600)),
+        callback: (_) => _heard(t),
       );
     }
-    _channel = channel.subscribe();
+    _channel = channel.subscribe(_following(AppDatabase.baseTables));
+    final address = email;
+    _inviteChannel = address == null
+        ? null
+        : _client
+              .channel(_inviteTopic(address))
+              .onBroadcast(event: 'invited', callback: (_) => _rung())
+              .subscribe();
+  }
+
+  /// The cloud shows a waiting invitation to its owner only, so the owner's app rings here. It says nothing but "look".
+  static String _inviteTopic(String email) => 'invited-${const Uuid().v5(Namespace.url.value, 'mailto:${email.trim().toLowerCase()}')}';
+
+  /// A failure costs only the speed: they still see it at the next full check.
+  Future<void> _ring(Iterable<String> emails) async {
+    for (final address in {for (final e in emails) if (e.trim().isNotEmpty) e.trim().toLowerCase()}) {
+      final channel = _client.channel(_inviteTopic(address));
+      try {
+        await channel.httpSend(event: 'invited', payload: const <String, dynamic>{}, timeout: const Duration(seconds: 10));
+      } catch (e) {
+        debugPrint('Cash Flow: could not ring about an invitation: $e');
+      } finally {
+        await _client.removeChannel(channel);
+      }
+    }
+  }
+
+  /// Anybody who knows the address can ring, so many rings make one request every few seconds at most.
+  void _rung() {
+    if (_ringing?.isActive ?? false) {
+      _rangAgain = true;
+      return;
+    }
+    unawaited(_lookForInvitations());
+    _ringing = Timer(const Duration(seconds: 5), () {
+      if (!_rangAgain) return;
+      _rangAgain = false;
+      _rung();
+    });
+  }
+
+  Future<void> _lookForInvitations() async {
+    try {
+      await _refreshInvitations();
+    } catch (e) {
+      debugPrint('Cash Flow: could not look for invitations: $e');
+    }
   }
 
   /// A newer table gets a channel of its own: a table the cloud lacks fails the whole channel it is in.
@@ -458,9 +565,9 @@ class CloudSync extends ChangeNotifier with WidgetsBindingObserver {
           event: PostgresChangeEvent.all,
           schema: 'public',
           table: table,
-          callback: (_) => _schedule(const Duration(milliseconds: 600)),
+          callback: (_) => _heard(table),
         )
-        .subscribe();
+        .subscribe(_following([table]));
   }
 
   void _stopTableChannels() {
@@ -468,6 +575,7 @@ class CloudSync extends ChangeNotifier with WidgetsBindingObserver {
       unawaited(c.unsubscribe());
     }
     _tableChannels.clear();
+    _live.removeWhere((t) => !AppDatabase.baseTables.contains(t));
   }
 
   bool _lacks(String table) {
@@ -485,45 +593,66 @@ class CloudSync extends ChangeNotifier with WidgetsBindingObserver {
     return true;
   }
 
-  /// Safe to call any time: a call during a run makes that run go round once more.
-  Future<void> sync() async {
-    if (!signedIn || _deleting) return;
+  /// Sends what waits and asks for everything new. Safe to call any time: a call during a run makes that run go round once more.
+  Future<void> sync() {
+    _everything = true;
+    return _sync();
+  }
+
+  /// Sends what waits at once, such as a change of who may edit, and asks only for what the cloud reported.
+  Future<void> syncNow() => _sync();
+
+  Future<void> _sync() {
+    if (!signedIn || _deleting) return Future.value();
     if (_running) {
       _again = true;
-      return;
+      return _run ?? Future.value();
     }
+    return _run = _syncRounds();
+  }
+
+  Future<void> _syncRounds() async {
     _running = true;
     status = SyncState.syncing;
     notifyListeners();
     try {
-      var arrived = false;
       do {
         _again = false;
-        arrived = await _dropStarterBooks() || arrived;
-        await _push();
-        arrived = await _pull() || arrived;
-      } while (_again);
-      if (arrived) {
-        _showingArrivals = true;
+        final all = _everything;
+        final named = {..._changed};
+        _everything = false;
+        _changed.clear();
         try {
-          await ledger.syncArrived();
-        } finally {
-          _showingArrivals = false;
+          var arrived = await _dropStarterBooks();
+          await _push();
+          arrived = await _pull(all: all, named: named) || arrived;
+          // After each round, so nobody waits for the next one to see what came.
+          if (arrived) await _showArrivals();
+        } catch (_) {
+          _everything = _everything || all;
+          _changed.addAll(named);
+          rethrow;
         }
-      }
-      await _tellOthersDaily();
-      await _remember();
-      await _announce();
-      await _refreshInvitations();
+        await _tellOthersDaily();
+        await _remember();
+        await _announce();
+        await _refreshInvitations();
+      } while (_again);
       status = SyncState.synced;
       lastSynced = DateTime.now();
       error = null;
+      _slow = false;
     } on PostgrestException catch (e) {
       status = SyncState.failed;
       error = e.message;
     } on AuthException catch (e) {
       status = SyncState.failed;
       error = e.message;
+    } on TimeoutException catch (e) {
+      status = SyncState.offline;
+      error = '$e';
+      if (!_slow) _schedule(const Duration(seconds: 5));
+      _slow = true;
     } catch (e) {
       status = SyncState.offline;
       error = '$e';
@@ -534,10 +663,19 @@ class CloudSync extends ChangeNotifier with WidgetsBindingObserver {
     }
   }
 
+  Future<void> _showArrivals() async {
+    _showingArrivals = true;
+    try {
+      await ledger.syncArrived();
+    } finally {
+      _showingArrivals = false;
+    }
+  }
+
   /// The empty "Personal" account made at first launch goes if nothing was written to it and the cloud has books.
   Future<bool> _dropStarterBooks() async {
     if (await _meta(_db, 'fresh') == null) return false;
-    final cloud = await _client.from('accounts').select('id').limit(1);
+    final cloud = await _client.from('accounts').select('id').limit(1).timeout(_patience);
     final untouched = await _count('SELECT COUNT(*) FROM entries') == 0 &&
         await _count("SELECT COUNT(*) FROM account_members WHERE role != 'owner'") == 0 &&
         await _count('SELECT COUNT(*) FROM accounts') <= 1;
@@ -557,6 +695,7 @@ class CloudSync extends ChangeNotifier with WidgetsBindingObserver {
 
   Future<void> _push() async {
     final debtsUp = <String>{};
+    final invited = <String>{};
     for (final table in AppDatabase.syncedTables) {
       if (_lacks(table)) continue;
       while (true) {
@@ -580,7 +719,12 @@ class CloudSync extends ChangeNotifier with WidgetsBindingObserver {
           final payload = [
             for (final r in rows) ?_toCloud(table, r, owned),
           ];
-          if (!await _upload(table, payload)) break;
+          if (table == 'account_members') {
+            await _uploadMembers(payload);
+            invited.addAll([for (final r in payload) if (r['status'] == MemberStatus.pending.name) r['email'] as String? ?? '']);
+          } else if (!await _upload(table, payload)) {
+            break;
+          }
           if (table == 'entry_changes') await _pushToOthers([for (final r in rows) r['id'] as String]);
           // An email saved later on a person tells them too.
           if (table == 'debt_entries' || table == 'people') {
@@ -592,18 +736,38 @@ class CloudSync extends ChangeNotifier with WidgetsBindingObserver {
         }
         // Accounts and entries are only soft-deleted in the cloud; people removed from an account are really removed.
         if (deletes.isNotEmpty && table == 'account_members') {
-          await _guard(() => _client.from(table).delete().inFilter('id', deletes));
+          await _guard(() => _client.from(table).delete().inFilter('id', deletes).timeout(_patience));
         }
 
         final seqs = [for (final q in queued) q['seq']];
         await _db.delete('sync_outbox', where: 'seq IN (${_marks(seqs.length)})', whereArgs: seqs);
       }
     }
+    unawaited(_ring(invited));
     await _tellOthers(debtsUp);
   }
 
+  /// Not as whole rows: the cloud lets an owner add an invitation that waits, but refuses one who has joined as a new
+  /// row, and a copy from before they joined would put them back among the invited.
+  Future<void> _uploadMembers(List<Map<String, Object?>> rows) async {
+    final members = _client.from('account_members');
+    for (final r in rows) {
+      final id = r['id']!;
+      await _guard(() async {
+        if (r['status'] == MemberStatus.pending.name) {
+          await members.upsert(r, ignoreDuplicates: true).timeout(_patience);
+          // Invited again after they declined.
+          await members.update({'status': r['status']}).eq('id', id).eq('status', MemberStatus.declined.name).timeout(_patience);
+        }
+        await members.update({'role': r['role']}).eq('id', id).neq('role', r['role']!).timeout(_patience);
+      });
+    }
+  }
+
   /// The next of a repeating thing to do, just as this device made it. One already in the cloud may have been finished since, and must not be replaced.
+  /// History is never changed: a row whose answer was lost is in the cloud already, which refuses it as a change.
   static bool _asMade(String table, Map<String, Object?> row) =>
+      table == 'entry_changes' ||
       (table == 'todo_items' || table == 'todo_steps') && row['after_id'] != null && row['created_at'] == row['updated_at'];
 
   /// False when the cloud has no such table yet: the rows stay queued for when it does.
@@ -612,13 +776,13 @@ class CloudSync extends ChangeNotifier with WidgetsBindingObserver {
       final rows = [for (final r in all) if (_asMade(table, r) == made) r];
       if (rows.isEmpty) continue;
       try {
-        await _client.from(table).upsert(rows, ignoreDuplicates: made);
+        await _client.from(table).upsert(rows, ignoreDuplicates: made).timeout(_patience);
       } on PostgrestException catch (e) {
         if (_waitsForCloud(table, e)) return false;
         if (!_rejectCodes.contains(e.code)) rethrow;
         // One row is refused: send them one by one so the rest still go.
         for (final r in rows) {
-          await _guard(() => _client.from(table).upsert(r, ignoreDuplicates: made));
+          await _guard(() => _client.from(table).upsert(r, ignoreDuplicates: made).timeout(_patience));
         }
       }
     }
@@ -665,58 +829,87 @@ class CloudSync extends ChangeNotifier with WidgetsBindingObserver {
     return r;
   }
 
-  Future<bool> _pull() async {
+  /// Asks for the [named] tables and those whose changes the cloud is not reporting, or for [all].
+  Future<bool> _pull({required bool all, required Set<String> named}) async {
     var arrived = false;
-    for (final table in AppDatabase.syncedTables) {
-      if (table == 'account_members') continue;
-      arrived = await _pullTable(table) || arrived;
+    final first = await _meta(_db, 'cursor:accounts') == null;
+    final tables = [
+      for (final t in AppDatabase.syncedTables)
+        if (t != 'account_members' && !_lacks(t) && (all || named.contains(t) || !_live.contains(t))) t,
+    ];
+    for (final some in _inParts(tables)) {
+      final since = [for (final t in some) await _since(t)];
+      final pages = await Future.wait([for (final (i, t) in some.indexed) _page(t, since[i], _nilId)]);
+      for (final (i, t) in some.indexed) {
+        arrived = await _takeTable(t, since[i], pages[i], first: first) || arrived;
+      }
     }
-    var visible = await _pullMembers();
+    // Last: whatever was passed over above belongs to an account that shows here.
+    var (visible, changed) = await _pullMembers();
+    arrived = arrived || changed;
+    final rows = await _db.query('accounts', columns: ['id', 'role']);
+    final here = {for (final r in rows) r['id'] as String};
+    // Accounts not finished the last time. Not known on a device from before 2026-12-30: it may lack what was written
+    // in an account before it was shared, so those come down whole once more.
+    final marked = await _meta(_db, 'getting');
+    final unfinished = marked == null && !first
+        ? {for (final r in rows) if (r['role'] != AccountRole.owner.name) r['id'] as String}
+        : {...?marked?.split(',')};
     // Accounts shared with this user since the last time come down whole.
-    final local = {for (final r in await _db.query('accounts', columns: ['id'])) r['id'] as String};
-    final missing = visible.difference(local);
+    final missing = {...visible.difference(here), ...unfinished.intersection(visible)};
     if (missing.isNotEmpty) {
+      await _setMeta(_db, 'getting', missing.join(','));
       await _pullAccounts(missing);
-      visible = await _pullMembers();
+      (visible, _) = await _pullMembers();
       arrived = true;
     }
+    if (missing.isNotEmpty || marked == null) await _setMeta(_db, 'getting', '');
     await _db.transaction((txn) => _applying(txn, () async => arrived = await _fixRoles(txn) || arrived));
     arrived = await _dropLost(visible) || arrived;
     return arrived;
   }
 
+  Iterable<List<T>> _inParts<T>(List<T> all) sync* {
+    final size = _atOnce;
+    for (var i = 0; i < all.length; i += size) {
+      yield all.sublist(i, min(i + size, all.length));
+    }
+  }
+
   Future<void> _pullAccounts(Set<String> ids) async {
     final list = ids.toList();
-    for (final (table, column) in [
-      ('accounts', 'id'),
-      for (final t in AppDatabase.syncedTables)
-        if (t != 'accounts' && t != 'account_members') (t, 'account_id'),
-    ]) {
-      if (_lacks(table)) continue;
-      final columns = await _columns(table);
-      var after = _nilId;
-      while (true) {
-        final List<Map<String, dynamic>> rows;
-        try {
-          rows = await _client
-              .from(table)
-              .select()
-              .inFilter(column, list)
-              .gt('id', after)
-              .order('id', ascending: true)
-              .limit(_pageSize);
-        } on PostgrestException catch (e) {
-          if (_waitsForCloud(table, e)) break;
-          rethrow;
+    Future<List<Map<String, dynamic>>> page(String table, String after) async {
+      try {
+        return await _client
+            .from(table)
+            .select()
+            .inFilter(table == 'accounts' ? 'id' : 'account_id', list)
+            .gt('id', after)
+            .order('id', ascending: true)
+            .limit(_pageSize)
+            .timeout(_patience);
+      } on PostgrestException catch (e) {
+        if (_waitsForCloud(table, e)) return const [];
+        rethrow;
+      }
+    }
+
+    final tables = [for (final t in AppDatabase.syncedTables) if (t != 'account_members' && !_lacks(t)) t];
+    for (final some in _inParts(tables)) {
+      final firsts = await Future.wait([for (final t in some) page(t, _nilId)]);
+      for (final (i, table) in some.indexed) {
+        final columns = await _columns(table);
+        var rows = firsts[i];
+        while (rows.isNotEmpty) {
+          final waiting = await _waiting(table);
+          await _db.transaction((txn) => _applying(txn, () async {
+            for (final r in rows) {
+              if (!waiting.contains(r['id'])) await _write(txn, table, _toLocal(table, r, columns));
+            }
+          }));
+          if (rows.length < _pageSize) break;
+          rows = await page(table, rows.last['id'] as String);
         }
-        if (rows.isEmpty) break;
-        await _db.transaction((txn) => _applying(txn, () async {
-          for (final r in rows) {
-            await _write(txn, table, _toLocal(table, r, columns));
-          }
-        }));
-        after = rows.last['id'] as String;
-        if (rows.length < _pageSize) break;
       }
     }
   }
@@ -739,43 +932,44 @@ class CloudSync extends ChangeNotifier with WidgetsBindingObserver {
     return true;
   }
 
-  Future<bool> _pullTable(String table) async {
-    if (_lacks(table)) return false;
-    final base = AppDatabase.baseTables.contains(table);
-    final key = 'cursor:$table';
-    final since = await _meta(_db, key);
-    // A row stamped just before the last download may be committed just after it; looking back a little catches it.
-    var afterTime = since == null
-        ? null
-        : DateTime.parse(since).toUtc().subtract(const Duration(seconds: 5)).toIso8601String();
-    var afterId = _nilId;
+  /// A row stamped just before the last download may be committed just after it; looking back a little catches it.
+  Future<String?> _since(String table) async {
+    final since = await _meta(_db, 'cursor:$table');
+    return since == null ? null : DateTime.parse(since).toUtc().subtract(const Duration(seconds: 5)).toIso8601String();
+  }
+
+  /// Null when the cloud has no such table yet.
+  Future<List<Map<String, dynamic>>?> _page(String table, String? afterTime, String afterId) async {
+    var query = _client.from(table).select();
+    if (afterTime != null) {
+      query = query.or('updated_at.gt."$afterTime",and(updated_at.eq."$afterTime",id.gt.$afterId)');
+    }
+    try {
+      return await query.order('updated_at', ascending: true).order('id', ascending: true).limit(_pageSize).timeout(_patience);
+    } on PostgrestException catch (e) {
+      if (_waitsForCloud(table, e)) return null;
+      rethrow;
+    }
+  }
+
+  Future<bool> _takeTable(String table, String? since, List<Map<String, dynamic>>? page, {required bool first}) async {
+    if (page != null && !AppDatabase.baseTables.contains(table)) _listenTo(table);
     final columns = await _columns(table);
     var arrived = false;
+    var rows = page;
 
-    while (true) {
-      var query = _client.from(table).select();
-      if (afterTime != null) {
-        query = query.or('updated_at.gt."$afterTime",and(updated_at.eq."$afterTime",id.gt.$afterId)');
-      }
-      final List<Map<String, dynamic>> rows;
-      try {
-        rows = await query.order('updated_at', ascending: true).order('id', ascending: true).limit(_pageSize);
-      } on PostgrestException catch (e) {
-        if (_waitsForCloud(table, e)) return arrived;
-        rethrow;
-      }
-      if (!base) _listenTo(table);
-      if (rows.isEmpty) break;
-
+    while (rows != null && rows.isNotEmpty) {
       final waiting = await _waiting(table);
+      late String afterTime;
+      final last = rows.last;
       await _db.transaction((txn) async {
         await _applying(txn, () async {
-          // Rows of an account not on this device yet come down with it (see _pullAccounts), so a newer table skips them here.
-          final here = base ? null : {for (final r in await txn.query('accounts', columns: ['id'])) r['id'] as String};
-          for (final r in rows) {
+          // An account not on this device yet comes down whole (see _pullAccounts), so it and its rows are passed over here.
+          final here = {for (final r in await txn.query('accounts', columns: ['id'])) r['id'] as String};
+          for (final r in rows!) {
             // A newer change on this device wins; it uploads next and comes back down afterwards.
             if (waiting.contains(r['id'])) continue;
-            if (here != null && !here.contains(r['account_id'])) continue;
+            if (table == 'accounts' ? !first && !here.contains(r['id']) : !here.contains(r['account_id'])) continue;
             // History already here is not news.
             final isNew = table == 'entry_changes' &&
                 (await txn.query(table, columns: ['id'], where: 'id = ?', whereArgs: [r['id']])).isEmpty;
@@ -785,19 +979,19 @@ class CloudSync extends ChangeNotifier with WidgetsBindingObserver {
             }
           }
         });
-        final last = rows.last;
         afterTime = _utc(last['updated_at'] as String);
-        afterId = last['id'] as String;
-        await _setMeta(txn, key, afterTime!);
+        await _setMeta(txn, 'cursor:$table', afterTime);
       });
       if (rows.length < _pageSize) break;
+      rows = await _page(table, afterTime, last['id'] as String);
     }
     return arrived;
   }
 
   /// All members come down each time, so people removed from an account disappear here too.
-  Future<Set<String>> _pullMembers() async {
-    final rows = await _client.from('account_members').select();
+  Future<(Set<String> visible, bool changed)> _pullMembers() async {
+    var changed = false;
+    final rows = await _client.from('account_members').select().timeout(_patience);
     final columns = await _columns('account_members');
     final waiting = await _waiting('account_members');
     final ids = {for (final r in rows) r['id'] as String};
@@ -815,17 +1009,18 @@ class CloudSync extends ChangeNotifier with WidgetsBindingObserver {
             where: 'account_id = ? AND user_id = ? AND id != ?',
             whereArgs: [row['account_id'], row['user_id'], row['id']],
           );
-          await _write(txn, 'account_members', row);
+          changed = await _write(txn, 'account_members', row) || changed;
         }
         for (final local in await txn.query('account_members', columns: ['id', 'account_id'])) {
           final id = local['id'] as String;
           if (accounts.contains(local['account_id']) && !ids.contains(id) && !waiting.contains(id)) {
             await txn.delete('account_members', where: 'id = ?', whereArgs: [id]);
+            changed = true;
           }
         }
       });
     });
-    return accounts;
+    return (accounts, changed);
   }
 
   /// Each account's role here is this user's role in it.
@@ -870,10 +1065,10 @@ class CloudSync extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   Future<void> _refreshInvitations() async {
-    final rows = await _client.rpc('my_invitations') as List;
+    final rows = await _client.rpc('my_invitations').timeout(_patience) as List;
     final list = [for (final r in rows) Invitation._(r as Map<String, dynamic>)];
     if (list.length != invitations.length ||
-        list.indexed.any((e) => e.$2.memberId != invitations[e.$1].memberId)) {
+        list.indexed.any((e) => e.$2.memberId != invitations[e.$1].memberId || e.$2.role != invitations[e.$1].role)) {
       invitations = list;
       notifyListeners();
     }
@@ -955,7 +1150,7 @@ class CloudSync extends ChangeNotifier with WidgetsBindingObserver {
     try {
       await _client.functions.invoke('notify-changes', body: {
         'change_ids': [for (final r in shared) r['id']],
-      });
+      }).timeout(_pushPatience);
     } catch (e) {
       debugPrint('Cash Flow: could not ask for pushes: $e');
     }
@@ -976,7 +1171,7 @@ class CloudSync extends ChangeNotifier with WidgetsBindingObserver {
       await _client.functions.invoke('notify-debts', body: {
         'account_ids': [for (final r in withEmail) r['account_id']],
         'today': dayCode(DateTime.now()),
-      });
+      }).timeout(_pushPatience);
     } catch (e) {
       debugPrint('Cash Flow: could not ask for debt pushes: $e');
     }

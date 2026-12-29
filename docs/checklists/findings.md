@@ -5,3 +5,7 @@ From Play Console: production version and date, lowest Android version, download
 | Type | Phone | What I did | What happened | What I expected | How bad |
 | --- | --- | --- | --- | --- | --- |
 | Example: Shop | A, Android 9 | Pressed Charge with 2 milk on the ticket | The keyboard covered Done | To see Done | annoys |
+| Sharing | Two devices, web app | Used the app signed in | "Syncing" kept turning for a long time | A short sync, by itself | annoys. Mended 2026-12-29 |
+| Sharing | Two devices, web app | Invited the other device | The invitation showed only after a refresh | To see it at once | annoys. Mended 2026-12-29 |
+| Sharing | Two devices, web app | Changed Can edit to View only for someone who had joined | It went back to Can edit, and the other device did not change | The new role to stay and to show at once | wrong. Mended 2026-12-29 |
+| Sharing | Found while mending, not on a phone | Shared an account that already had entries | Entries older than the other device's last sync did not arrive, so its balance was wrong | Every entry | wrong. Mended 2026-12-29 |

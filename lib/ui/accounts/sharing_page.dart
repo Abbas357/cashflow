@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -72,18 +74,26 @@ class _SharingPageState extends State<SharingPage> {
   String? _emailError;
   List<AccountMember>? _members;
   Map<String, (int, DateTime?)> _entries = const {};
-
-  @override
-  void initState() {
-    super.initState();
-    _load();
-  }
+  int? _seen;
 
   @override
   void dispose() {
     _email.dispose();
     super.dispose();
   }
+
+  /// Someone joined, left or got another role: the page follows.
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final revision = Provider.of<LedgerController>(context).revision;
+    if (revision == _seen) return;
+    _seen = revision;
+    _load();
+  }
+
+  /// Who may see or edit is not left waiting like an entry is.
+  void _send() => unawaited(context.read<CloudSync?>()?.syncNow());
 
   Future<void> _load() async {
     final repo = context.read<LedgerController>().repo;
@@ -113,6 +123,7 @@ class _SharingPageState extends State<SharingPage> {
     final ledger = context.read<LedgerController>();
     await ledger.repo.inviteByEmail(accountId: widget.account.id, email: address, role: _role);
     await ledger.changed();
+    _send();
     _email.clear();
     await _load();
     // So they hear when the other side adds entries.
@@ -126,6 +137,7 @@ class _SharingPageState extends State<SharingPage> {
     final ledger = context.read<LedgerController>();
     await ledger.repo.setMemberRole(m.id, role);
     await ledger.changed();
+    _send();
     await _load();
   }
 
@@ -142,6 +154,7 @@ class _SharingPageState extends State<SharingPage> {
     final ledger = context.read<LedgerController>();
     await ledger.repo.removeMember(m);
     await ledger.changed();
+    _send();
     await _load();
   }
 

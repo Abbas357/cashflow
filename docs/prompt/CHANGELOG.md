@@ -3,6 +3,26 @@
 One short section per finished phase: what later phases can rely on, and what was left open. It
 records only what still stands; the full story is in `git log`. Phase status is in `Prompt.md`.
 
+## Phase 33: Prove the app on real phones (part b, first findings, 2026-12-29)
+
+The user tried sharing between two devices in the web app; `findings.md` has what they saw. The rest of
+the walk is still to be done, so part b stays open. No table, no migration, no package.
+
+- **A new role stays.** People of an account go up through `CloudSync._uploadMembers`: a waiting invitation
+  is inserted, a role is a plain `update`. Sent as a whole row, the cloud refused it for someone who had
+  joined, and the old role came back. The Share page sends at once and follows what a sync brings.
+- **An invitation shows by itself.** The cloud hides it from the guest, so the owner's app rings a public
+  Realtime channel named after a hash of the address (`_ring`). It carries nothing but "look". Who knows an
+  address could ring or listen too, so rings are bundled; a private channel would need a migration.
+- **A sync is short.** It asks 12 tables at a time, and only for tables that Realtime reported or does not
+  follow (`_changed`, `_live`). Everything is asked for on sign-in, on coming back to the front and every 5
+  minutes. Every request of a sync has a time limit; after one runs out, tables are asked for one by one.
+- **A shared account comes down whole** (`_pullAccounts`), also after a dropped connection (`getting` in
+  `sync_meta`). A device from before gets its shared accounts whole once more, which mends wrong balances.
+- `sync()` during a running sync now waits for its end. `syncNow()` sends and asks only for what was reported.
+- Tests: `sharing_sync_test.dart`, two devices and a made-up cloud. Also tried on a local Postgres with all
+  migrations and an imitation of Realtime. Not tried: the live Realtime and real phones.
+
 ## Phase 33: Prove the app on real phones (before part b, 2026-12-29)
 
 `findings.md` was still empty when part b was started: the phones are not walked yet, so part b stays
