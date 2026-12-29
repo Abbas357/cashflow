@@ -1,11 +1,17 @@
+import 'package:flutter/foundation.dart' show defaultTargetPlatform, kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/config/brand.dart';
+import '../../core/legal/privacy_policy.dart' show privacyEmails;
+import '../../core/legal/usage_note.dart';
 import '../../core/routing/app_router.dart';
+import '../../core/utils/phone_info.dart';
 import '../../data/models/account_type.dart';
 import '../../services/how_to_videos.dart';
+import '../../services/update_check.dart';
 import '../../state/ledger_controller.dart';
 import '../../state/settings_controller.dart';
 import '../guide/guide_controller.dart';
@@ -19,8 +25,7 @@ const _faq = [
   (
     'Where is my data stored?',
     'On this device, in a private database. Your entries are not sent anywhere until you sign in with Google. '
-        'To count users per country, Cash Flow sends a random ID, your country, currency and device type, '
-        'never your name or entries. You can see and delete this in Settings.',
+        '$usageNote',
     false,
   ),
   (
@@ -58,6 +63,29 @@ class HelpPage extends StatelessWidget {
     } else if (context.mounted) {
       toast(context, 'Could not open it. Check the connection and try again.');
     }
+  }
+
+  /// Opens their own email app. The last line says which version and phone it is about; they see it and can take it out.
+  Future<void> _feedback(BuildContext context) async {
+    final phone = await phoneInfo();
+    final about = [
+      'Cash Flow $appVersion',
+      if (UpdateCheck.enabled) UpdateCheck.buildId.characters.take(7).string,
+      if (kIsWeb) 'web' else if (phone.android.isNotEmpty) 'Android ${phone.android}' else defaultTargetPlatform.name,
+      if (phone.model.isNotEmpty) phone.model,
+    ].join(', ');
+    final to = privacyEmails.join(',');
+    var opened = false;
+    try {
+      opened = await launchUrl(
+        Uri.parse(
+          'mailto:$to?subject=${Uri.encodeComponent('Cash Flow feedback')}&body=${Uri.encodeComponent('\r\n\r\n$about')}',
+        ),
+      );
+    } catch (_) {
+      // Told below.
+    }
+    if (!opened && context.mounted) toast(context, 'Could not open an email app. Write to ${privacyEmails.first}.');
   }
 
   @override
@@ -160,6 +188,17 @@ class HelpPage extends StatelessWidget {
                 ),
               ),
           if (videos.isNotEmpty) AllVideos(videos.keys),
+          const SizedBox(height: 10),
+          SectionCard(
+            padding: EdgeInsets.zero,
+            child: ListTile(
+              leading: const Icon(Icons.mail_outline_rounded),
+              title: const Text('Send feedback'),
+              subtitle: const Text('Opens your own email app'),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: () => _feedback(context),
+            ),
+          ),
         ],
       ),
     );

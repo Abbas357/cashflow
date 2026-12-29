@@ -5,6 +5,7 @@
 - [ ] Before it: write down the name and the balance of every account, and take a backup (Backup and restore).
 - [ ] Install the new version over the one from Google Play. Do not remove the old one.
 - [ ] Settings, at the end, shows the new version. Every balance is the same as written down.
+- [ ] After the update to the version with crash reports, one notice says what is now sent, once, and not over a walkthrough. OK or Turn off closes it, and it does not come again.
 - [ ] A reminder that was already waiting before the update still comes, and its tap opens the right account.
 
 ## Start and screen
@@ -38,6 +39,12 @@
 - [ ] Send the backup file to yourself, and restore it from there.
 - [ ] Help, How to use it, a video: it plays in its page, turns sideways, and Back stops it.
 - [ ] Take a call, or open another app for five minutes, in the middle of a form: it is as you left it.
+
+## Usage statistics and feedback
+
+- [ ] Settings, Usage statistics, shows every count. Turn the switch off and on: it stays as you left it after the app is closed.
+- [ ] Delete this information turns the switch off too. On again, it shows the same Random ID.
+- [ ] Help, Send feedback, opens your email app with two addresses, a subject, and the version, the Android version and the model of this phone at the end.
 
 ## TalkBack, once
 

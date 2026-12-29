@@ -386,6 +386,18 @@ The app reads the table after its first screen, once a day (once an hour while
 an address is still a placeholder), and keeps the list on the device. A row
 whose address is no YouTube video shows nothing in the app.
 
+**Crash reports and counts** (`crash_reports` and `install_counts`, migration
+0029). They are not synced and belong to no account. The app only calls
+`report_crash` and `report_counts`; nobody can read or write the tables
+through the app. A crash report is a row without any id of a person or a
+device: the function cuts it to size, takes 500 a day and deletes what is
+older than 90 days. The counts are one row for an installation, tied to its
+row in `installs`, so `delete_install` takes them too. `report_counts` refuses
+a value that is not of its list: a new account type needs its code there.
+Until 0029 is run both calls fail quietly: a crash report is dropped, and the
+counts are tried again when the app is next opened or left. How to read them
+is in `README.md`.
+
 Two people editing the same entry offline: the last upload wins, and both
 edits stay in the entry's history with their before and after values.
 
@@ -394,7 +406,7 @@ edits stay in the entry's history with their before and after values.
 Steps 1, 2 and 6 are done: the project is **cashflow**
 (`arkeaalomelhupqrkfec`, Mumbai), every migration from `0001_init.sql` to
 `0028_videos.sql` has been run (`0009` to `0023` on 2026-12-22, `0024` to
-`0028` on 2026-12-25), the `notify-changes` and `notify-debts` functions are
+`0028` on 2026-12-25; `0029_crash_reports.sql` is still to be run), the `notify-changes` and `notify-debts` functions are
 deployed, and the app points at it.
 
 1. **Create a Supabase project** at https://supabase.com (free tier is fine).
@@ -408,7 +420,7 @@ deployed, and the app points at it.
    `0016_rent.sql`, `0017_fees.sql`, `0018_staff.sql`, `0019_project.sql`,
    `0020_invoices.sql`, `0021_grocery.sql`, `0022_bookings.sql`, `0023_clinic.sql`,
    `0024_bus.sql`, `0025_tailor.sql`, `0026_todo.sql`,
-   `0027_instalments.sql`, `0028_videos.sql`. Deploy `supabase/functions/notify-changes` and
+   `0027_instalments.sql`, `0028_videos.sql`, `0029_crash_reports.sql`. Deploy `supabase/functions/notify-changes` and
    `supabase/functions/notify-debts` (both with JWT verification off: they
    check the caller themselves). Both use the `FIREBASE_SERVICE_ACCOUNT`
    secret; without it they send nothing and nothing fails.

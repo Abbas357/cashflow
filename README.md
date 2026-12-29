@@ -658,7 +658,64 @@ select country, count(*) as installs
 This counts installs, not people: reinstalling, or using another phone or
 browser, adds a row. Settings, Usage statistics shows what the install sends
 and can delete it (`supabase/migrations/0008_delete_install.sql`), after which
-that install reports nothing more.
+that install reports nothing more until its switch is turned on again.
+
+## Crash reports and usage counts
+
+An error that nothing in the app caught becomes one row in `crash_reports`, and
+each install has one row of counts in `install_counts`
+(`supabase/migrations/0029_crash_reports.sql`). A crash report holds the kind of
+error and the places in the code, never the error's text, and no ID. A count is
+a value from a fixed list. One switch in Settings, Usage statistics, turns both
+off. People who used the app before are told once, and nothing is sent before.
+
+Read both in the Supabase SQL editor. Crash reports, the newest first:
+
+```sql
+select version, platform, error,
+       array_to_string((string_to_array(stack, E'\n'))[1:3], E'\n') as top,
+       count(*) as times, max(created_at) as last, min(id) as first_id
+  from public.crash_reports
+ group by 1, 2, 3, 4
+ order by last desc;
+```
+
+The whole of one, by its `first_id`:
+
+```sql
+select * from public.crash_reports where id = 1;
+```
+
+Each count as a share of the installs that sent counts:
+
+```sql
+with c as (select * from public.install_counts),
+told as (
+  select 'version' as count, version as value from c
+  union all select 'language', language from c
+  union all select 'signed in', signed_in::text from c
+  union all select 'first entry', first_entry::text from c
+  union all select 'type opened', unnest(string_to_array(types, ',')) from c
+  union all select 'walkthrough', unnest(string_to_array(guides, ',')) from c
+  union all select 'backup saved', backup::text from c
+)
+select count, value, count(*) as installs,
+       round(100.0 * count(*) / nullif((select count(*) from c), 0), 1) as percent
+  from told
+ where value is not null
+ group by 1, 2
+ order by 1, 3 desc;
+```
+
+An Android report can be read as it is, as long as the release is built without
+`--obfuscate`. One from the web names places in the shortened code, such as
+`main.dart.js:4021:118`. Its `build` is the commit it was published from: open
+that commit's run under Actions on GitHub, download the artifact
+`source-maps-<build>` (kept for 90 days), and give the report's `error` and
+`stack` to `node tool/read_crash.mjs <folder of maps>`.
+
+These see errors of the app's own code. A crash below it, or a screen that stops
+answering, is in Play Console under Android vitals.
 
 ## Privacy policy
 
@@ -674,4 +731,5 @@ For Google Play, in Play Console, App content:
 - **Account deletion:** https://abbas357.github.io/cashflow/delete-account/
 - **Data safety:** declare what the policy lists, including Approximate location
   and Device or other IDs for usage statistics (purpose: Analytics), and answer
-  Yes to data deletion requests.
+  Yes to data deletion requests. For crash reports and usage counts: Crash logs,
+  Diagnostics and App interactions.

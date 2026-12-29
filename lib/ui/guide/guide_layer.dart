@@ -161,15 +161,15 @@ class _GuideLayerState extends State<GuideLayer> with SingleTickerProviderStateM
 
   void _slide() => MediaQuery.disableAnimationsOf(context) ? _move.value = 1 : _move.forward(from: 0);
 
-  void _finish() {
+  void _finish({bool skipped = false}) {
     // The page takes its keys again.
     if (_find(_step) case (final spot, true)) FocusScope.of(spot.context).requestFocus();
-    widget.guide.finish();
+    widget.guide.finish(skipped: skipped);
   }
 
   void _skip() {
     toast(context, 'You can start it again from Help.');
-    _finish();
+    _finish(skipped: true);
   }
 
   void _next() {

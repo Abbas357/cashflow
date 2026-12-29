@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/config/brand.dart';
 import '../../core/config/cloud_config.dart';
+import '../../core/legal/usage_note.dart';
 import '../../services/cloud_sync.dart';
 import '../../state/settings_controller.dart';
 import '../parts.dart';
@@ -47,6 +48,7 @@ class _WelcomeDialogState extends State<_WelcomeDialog> {
   @override
   void initState() {
     super.initState();
+    _settings.setUsageTold();
     _cloud?.addListener(_onCloud);
   }
 
@@ -69,7 +71,7 @@ class _WelcomeDialogState extends State<_WelcomeDialog> {
   Future<void> _close() async {
     if (_closed) return;
     _closed = true;
-    await _settings.setOnboarded();
+    await _settings.welcomed();
     if (mounted) Navigator.pop(context);
   }
 
@@ -225,11 +227,7 @@ class _OfflineNote extends StatelessWidget {
               ),
           ],
           const SizedBox(height: 12),
-          Text(
-            'To count users per country, Cash Flow sends a random ID, your country, '
-            'currency and device type. Never your name or entries. You can delete it in Settings.',
-            style: t.bodySmall,
-          ),
+          Text(usageNote, style: t.bodySmall),
           TextButton(
             style: TextButton.styleFrom(
               padding: EdgeInsets.zero,

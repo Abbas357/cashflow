@@ -30,6 +30,12 @@ class GuideController extends ChangeNotifier {
   bool _starting = false;
   bool _disposed = false;
 
+  /// Set while a notice is open, which no walkthrough may cover.
+  bool held = false;
+
+  /// One is open or about to open.
+  bool get busy => _starting || steps != null;
+
   bool get canShow => (ledger.current?.canEdit ?? false) && (ledger.current?.type?.ready ?? false);
 
   /// The first sync may replace the starter account with the person's own.
@@ -64,7 +70,7 @@ class GuideController extends ChangeNotifier {
   /// The open account, when its walkthrough may open by itself on this page.
   Account? get _waiting {
     final a = ledger.current;
-    if (a == null || ledger.loading || !canShow || _firstSync) return null;
+    if (a == null || held || ledger.loading || !canShow || _firstSync) return null;
     // The form of an account that a sync took away is still open.
     if (Routes.isForm(_path) && !_path.startsWith(Routes.account(a.id))) return null;
     return settings.onboarded && Routes.carriesView(_path) && settings.guideDue.contains(a.id) ? a : null;
@@ -99,9 +105,10 @@ class GuideController extends ChangeNotifier {
   }
 
   /// It was seen to the end or skipped, so it does not open by itself for this type again.
-  void finish() {
+  void finish({bool skipped = false}) {
     final a = _account;
     if (a == null) return;
+    settings.setGuideEnd(a.type!.name, finished: !skipped);
     settings.setGuideSeen(a.type!.name);
     settings.setGuideDue(a.id, false);
     _close();

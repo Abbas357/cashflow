@@ -12,6 +12,7 @@ import '../../services/cloud_sync.dart';
 import '../../services/install_report.dart';
 import '../../services/notifier.dart';
 import '../../services/update_check.dart';
+import '../../services/usage_counts.dart';
 import '../../state/ledger_controller.dart';
 import '../../state/settings_controller.dart';
 import '../widgets/common.dart';
@@ -342,8 +343,8 @@ class _UsageStatsState extends State<_UsageStats> {
       context,
       title: 'Delete this information?',
       message:
-          'It will be removed from the cloud, and this device will stop sending it. '
-          'Your accounts and entries are not affected.',
+          'It will be removed from the cloud together with the usage counts, and this device will stop sending both, '
+          'and crash reports too. Your accounts and entries are not affected.',
     );
     if (!ok || !mounted) return;
     setState(() => _deleting = true);
@@ -367,60 +368,92 @@ class _UsageStatsState extends State<_UsageStats> {
   @override
   Widget build(BuildContext context) {
     final s = widget.settings;
-    if (s.installStatsOff) {
-      return const ListTile(
-        leading: Icon(Icons.bar_chart_rounded),
-        title: Text('Deleted'),
-        subtitle: Text(
-          'This device no longer sends information for counting users per country.',
-        ),
-      );
-    }
     final t = Theme.of(context).textTheme;
-    Widget row(String label, String value) => Padding(
-      padding: const EdgeInsets.only(top: 8),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+    final deleted = s.installStatsOff;
+    final counts = usageCounts(s, signedIn: context.watch<CloudSync?>()?.signedIn ?? false);
+    String yes(bool v) => v ? 'yes' : 'no';
+    Widget rows(Map<String, String> values) => Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+      child: Column(
         children: [
-          SizedBox(width: 84, child: Text(label, style: t.bodySmall)),
-          Expanded(child: SelectableText(value, style: t.bodyMedium)),
+          for (final MapEntry(:key, :value) in values.entries)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SizedBox(width: 104, child: Text(key, style: t.bodySmall)),
+                  Expanded(child: SelectableText(value, style: t.bodyMedium)),
+                ],
+              ),
+            ),
         ],
       ),
     );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        ListTile(
-          leading: const Icon(Icons.bar_chart_rounded),
-          title: const Text('Counting users per country'),
+        if (deleted)
+          const ListTile(
+            leading: Icon(Icons.bar_chart_rounded),
+            title: Text('Deleted'),
+            subtitle: Text('This device no longer sends information for counting users per country.'),
+          )
+        else ...[
+          ListTile(
+            leading: const Icon(Icons.bar_chart_rounded),
+            title: const Text('Counting users per country'),
+            subtitle: Text(
+              '${s.installReported != null ? 'Sent' : 'Not sent yet'}: only this, never your name or entries.',
+            ),
+          ),
+          rows({
+            'Random ID': s.installId,
+            'Country': s.country ?? 'Not detected',
+            'Currency': s.currencyInfo.code,
+            'Device': InstallReport.platform,
+          }),
+        ],
+        SwitchListTile(
+          secondary: const Icon(Icons.troubleshoot_rounded),
+          title: const Text('Send crash reports and usage counts'),
           subtitle: Text(
-            '${s.installReported != null ? 'Sent' : 'Not sent yet'}: only this, never your name or entries.',
+            deleted
+                ? 'Off since you deleted this information. Turning it on also sends your random ID, country, currency and device type again.'
+                : 'To find faults and see how the app is used. Never your name, amounts or entries.',
           ),
+          value: !s.usageOff,
+          onChanged: _deleting ? null : s.chooseUsage,
         ),
+        rows({
+          'Version': counts.version,
+          'Language': counts.language ?? 'Not known',
+          'Signed in': yes(counts.signedIn),
+          'First run': switch (counts.firstEntry) {
+            null => 'Not counted',
+            true => 'Something was written',
+            false => 'Nothing was written',
+          },
+          'Types opened': counts.types?.replaceAll(',', ', ') ?? 'None yet',
+          'Walkthroughs': counts.guides?.replaceAll(',', ', ').replaceAll(':', ' ') ?? 'None yet',
+          'Backup saved': yes(counts.backup),
+        }),
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-          child: Column(
-            children: [
-              row('Random ID', s.installId),
-              row('Country', s.country ?? 'Not detected'),
-              row('Currency', s.currencyInfo.code),
-              row('Device', InstallReport.platform),
-            ],
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+          child: Text(
+            'A crash report holds the kind of error, the place in the code, the version of the app and the device type, '
+            "and on Android the phone's model and Android version. It has no ID.",
+            style: t.bodySmall,
           ),
         ),
-        ListTile(
-          enabled: !_deleting,
-          leading: const Icon(
-            Icons.delete_outline_rounded,
-            color: AppTheme.errorColor,
+        if (!deleted)
+          ListTile(
+            enabled: !_deleting,
+            leading: const Icon(Icons.delete_outline_rounded, color: AppTheme.errorColor),
+            title: const Text('Delete this information', style: TextStyle(color: AppTheme.errorColor)),
+            subtitle: const Text('Also stops this device sending it, and turns the switch off'),
+            onTap: _delete,
           ),
-          title: const Text(
-            'Delete this information',
-            style: TextStyle(color: AppTheme.errorColor),
-          ),
-          subtitle: const Text('Also stops this device sending it'),
-          onTap: _delete,
-        ),
       ],
     );
   }

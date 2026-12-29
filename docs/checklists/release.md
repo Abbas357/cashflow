@@ -28,6 +28,7 @@ Play Console differs, go by Play Console.
 
 - [ ] Promote the same release to Production, as a staged rollout at 20%.
 - [ ] After one day: Android vitals, crashes and not responding. Read new reviews.
+- [ ] Also after one day: the crash reports of this version (`README.md`, Crash reports and usage counts).
 - [ ] After two days, with nothing wrong: raise it to 100%. It does not rise by itself.
 - [ ] A fault in Android vitals or from a person: halt the rollout. Nobody new gets it, but whoever has it keeps it.
 - [ ] After a halt: mend it, raise the number after `+`, and start this list again.

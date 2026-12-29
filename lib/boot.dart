@@ -20,6 +20,7 @@ import 'data/models/models.dart';
 import 'data/repositories/ledger_repository.dart';
 import 'services/ads/ads.dart';
 import 'services/cloud_sync.dart';
+import 'services/crash_report.dart';
 import 'services/due_sources.dart';
 import 'services/goal_notices.dart' deferred as goal_notices;
 import 'services/how_to_videos.dart';
@@ -69,6 +70,7 @@ class _BootAppState extends State<BootApp> {
   Object? _error;
   StackTrace? _stack;
   Widget? _app;
+  Future<void>? _cloud;
 
   @override
   void initState() {
@@ -150,6 +152,7 @@ class _BootAppState extends State<BootApp> {
               ),
             )
           : _run(_signIn, () async {});
+      _cloud = signIn;
       final country = widget.cloud && settings.country == null ? _findCountry(settings) : null;
       if (!kIsWeb) await warmParts();
 
@@ -193,6 +196,19 @@ class _BootAppState extends State<BootApp> {
         });
       }
       _show();
+      WidgetsBinding.instance.addPostFrameCallback((_) => _reportFailure());
+    }
+  }
+
+  /// The error was caught like any other by `CrashReport.watch`. The screen that says so is the first one here, so no other start sends it.
+  Future<void> _reportFailure() async {
+    final settings = _prefs;
+    if (settings == null || !widget.cloud || !CloudConfig.enabled) return;
+    try {
+      await _cloud;
+      CrashReport.instance.start(settings);
+    } catch (_) {
+      // Without the cloud's client there is nothing to send it with.
     }
   }
 
@@ -209,13 +225,14 @@ class _BootAppState extends State<BootApp> {
   Future<void> _afterFirstScreen(SettingsController settings, LedgerController ledger, CloudSync cloud) async {
     pageMark('cashflow-ready');
     if (!widget.cloud) return;
+    if (CloudConfig.enabled) CrashReport.instance.start(settings);
     unawaited(_loadItalic());
     // Sync registers the phone for pushes, so Firebase comes before it.
     await Push.initialize();
     unawaited(Notifier.prepare());
     unawaited(cloud.start());
     if (CloudConfig.enabled) {
-      InstallReport(settings).start();
+      InstallReport(settings, ledger: ledger, signedIn: () => cloud.signedIn).start();
       HowToVideos(settings).start();
     }
     Reminders(ledger, settings, dueSources).start();

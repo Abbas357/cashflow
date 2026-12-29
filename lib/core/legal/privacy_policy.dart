@@ -15,7 +15,7 @@ class PolicySection {
   });
 }
 
-const privacyUpdated = '28 December 2026';
+const privacyUpdated = '29 December 2026';
 const privacyEmails = ['abbaskhan357@gmail.com', 'azaz.hussain619@gmail.com'];
 const privacyUrl = 'https://abbas357.github.io/cashflow/privacy/';
 const deleteAccountUrl = 'https://abbas357.github.io/cashflow/delete-account/';
@@ -29,7 +29,7 @@ const privacySections = <PolicySection>[
     'The short version',
     bullets: [
       'Until you sign in, your accounts and entries stay on your device.',
-      'To count users per country, the app sends a small usage record with no name or entries in it. You can delete it in Settings.',
+      'To count users and find faults, the app sends a random ID, your country, currency and device type, a few counts of how the app is used, and a crash report when something breaks. Never your name, amounts or entries. You can turn this off or delete it in Settings.',
       'If you sign in with Google, your accounts and entries are also stored in the cloud, so they stay safe and reach your other devices and the people you share with.',
       'The Android app shows one small ad banner, from Google AdMob. Ads never see your accounts or entries, and your data is not sold.',
     ],
@@ -77,7 +77,19 @@ const privacySections = <PolicySection>[
         'Your name, address, email, phone number, accounts and entries are never part of this. As with any '
         'internet connection, Supabase can see your IP address when the app connects; it is not stored with '
         'these statistics. You can see this information and delete it in Settings, under Usage statistics, '
-        'which also stops the app sending it from that device.',
+        'which also stops the app sending it from that device, and turns off the two below.',
+  ),
+  PolicySection(
+    'Usage counts and crash reports',
+    intro:
+        'To see how the app is used and to find faults, the app also sends the following to Supabase, whether or '
+        'not you have signed in. Neither holds a name, an amount, an entry, a note or anything you typed. One '
+        'switch in Settings, under Usage statistics, turns both off. If you used the app before 29 December 2026, '
+        'neither is sent until the app has told you about them.',
+    bullets: [
+      'Counts, one set for this installation, kept with its random ID: the version of the app, your language, whether you are signed in, whether something was written the first time the app was used, which account types were opened, which walkthroughs were finished or skipped, and whether a backup file was saved. Settings shows them as they are sent.',
+      'A crash report, when something in the app breaks: the kind of error, the place in the code where it happened, the version of the app and the device type, and on Android the model of the phone and its Android version. It does not hold the text of the error, and no ID of any kind, not even the random one.',
+    ],
   ),
   PolicySection(
     'If you sign in with Google',
@@ -171,7 +183,7 @@ const privacySections = <PolicySection>[
   PolicySection(
     'Permissions on Android',
     bullets: [
-      'Internet: for sign-in, sync, usage statistics, how-to videos and ads.',
+      'Internet: for sign-in, sync, usage statistics, crash reports, how-to videos and ads.',
       'Advertising ID: added by Google AdMob, for the ads described above.',
       'Notifications: to tell you about changes in shared accounts and to remind you of money due.',
       'Run at startup: so reminders set for later are set again after the phone restarts.',
@@ -207,7 +219,8 @@ const privacySections = <PolicySection>[
       'In the cloud: until you delete your account, so your books are there when you sign in again. An entry or person you delete is kept marked as deleted so the deletion can reach your other devices, and it is removed for good when your account is deleted. A note of which notifications were sent about a debt, so none is sent twice, goes with that debt\'s account.',
       'Deleting your account: use Settings, Delete account in the app, or visit $deleteAccountUrl. It happens at once and cannot be undone. Entries you added to accounts other people own stay in their books, shown as made by "Deleted user". Technical logs at Supabase may mention your account until they expire shortly afterwards.',
       'Project accounts are no longer part of Cash Flow. What was written in one before is kept in the same places, unused, until your account or the data on your device is deleted.',
-      'Usage statistics: kept until you delete them in Settings, and removed when you delete your account. Removing the app does not remove them, so delete them in Settings first if you want them gone.',
+      'Usage statistics and usage counts: kept until you delete them in Settings, with Delete this information, and removed when you delete your account. Removing the app does not remove them, so delete them in Settings first if you want them gone.',
+      'Crash reports: deleted after 90 days. A crash report has no ID, so it cannot be found for one person or deleted on its own before that.',
     ],
   ),
   PolicySection(

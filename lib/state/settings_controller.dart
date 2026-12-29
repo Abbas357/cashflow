@@ -64,13 +64,91 @@ class SettingsController extends ChangeNotifier {
 
   String? get installReported => _prefs.getString(_kInstallReported);
   Future<void> setInstallReported(String what) => _prefs.setString(_kInstallReported, what);
-  Future<void> clearInstallReported() => _set(_prefs.remove(_kInstallReported));
+  Future<void> clearInstallReported() async {
+    await _prefs.remove(_kCountsReported);
+    await _set(_prefs.remove(_kInstallReported));
+  }
 
   static const _kInstallStatsOff = 'install_stats_off';
 
   /// They deleted what this install reported, so it reports nothing more.
   bool get installStatsOff => _prefs.getBool(_kInstallStatsOff) ?? false;
   Future<void> setInstallStatsOff(bool v) => _set(_prefs.setBool(_kInstallStatsOff, v));
+
+  static const _kUsageOff = 'usage_off';
+  static const _kUsageTold = 'usage_told';
+
+  /// Crash reports and usage counts. Who deleted what this install reported before there was a switch wants neither.
+  bool get usageOff => _prefs.getBool(_kUsageOff) ?? installStatsOff;
+  Future<void> setUsageOff(bool v) => _set(_prefs.setBool(_kUsageOff, v));
+
+  /// They read what is sent: in the Welcome, in the notice, or at the switch in Settings.
+  bool get usageTold => _prefs.getBool(_kUsageTold) ?? false;
+  Future<void> setUsageTold() => _prefs.setBool(_kUsageTold, true);
+
+  bool get mayReport => onboarded && usageTold && !usageOff;
+
+  /// Their own choice. On again after a deletion, the install record is sent again too.
+  Future<void> chooseUsage(bool on) async {
+    await setUsageTold();
+    if (on) await _prefs.setBool(_kInstallStatsOff, false);
+    await setUsageOff(!on);
+  }
+
+  /// The run in which the app was set up.
+  bool firstRun = false;
+
+  /// The Welcome is over.
+  Future<void> welcomed() async {
+    firstRun = true;
+    await _prefs.setBool(_kFirstEntry, false);
+    await setOnboarded();
+  }
+
+  static const _kFirstEntry = 'first_entry';
+  static const _kTypesOpened = 'types_opened';
+  static const _kGuideEnds = 'guide_ends';
+  static const _kBackupSaved = 'backup_saved';
+  static const _kCountsReported = 'counts_reported';
+  static const _kCrashDay = 'crash_day';
+
+  // What is counted (lib/services/usage_counts.dart). None is a preference, so none notifies listeners.
+
+  /// Whether something was written in the first run. Null when the app was in use before this was counted.
+  bool? get firstEntry => _prefs.getBool(_kFirstEntry);
+  Future<void> setFirstEntry() => _prefs.setBool(_kFirstEntry, true);
+
+  Set<String> get typesOpened => {...?_prefs.getStringList(_kTypesOpened)};
+  Future<void> setTypeOpened(String type) async {
+    if (!typesOpened.contains(type)) await _prefs.setStringList(_kTypesOpened, [...typesOpened, type]);
+  }
+
+  /// The walkthroughs seen, by account type: true when it was finished once, false when it was only skipped.
+  Map<String, bool> get guideEnds => {
+    for (final s in _prefs.getStringList(_kGuideEnds) ?? const <String>[])
+      if (s.split(':') case [final type, final end]) type: end == 'finished',
+  };
+  Future<void> setGuideEnd(String type, {required bool finished}) async {
+    final ends = guideEnds;
+    ends[type] = finished || (ends[type] ?? false);
+    await _prefs.setStringList(_kGuideEnds, [
+      for (final MapEntry(:key, :value) in ends.entries) '$key:${value ? 'finished' : 'skipped'}',
+    ]);
+  }
+
+  bool get backupSaved => _prefs.getBool(_kBackupSaved) ?? false;
+  Future<void> setBackupSaved() => _prefs.setBool(_kBackupSaved, true);
+
+  /// The counts as they were sent last.
+  String? get countsReported => _prefs.getString(_kCountsReported);
+  Future<void> setCountsReported(String what) => _prefs.setString(_kCountsReported, what);
+
+  /// How many crash reports were sent on [day].
+  int crashesOn(String day) => switch (_prefs.getString(_kCrashDay)?.split(' ')) {
+    [final d, final n] when d == day => int.tryParse(n) ?? 0,
+    _ => 0,
+  };
+  Future<void> setCrashesOn(String day, int n) => _prefs.setString(_kCrashDay, '$day $n');
 
   String get currency => _prefs.getString(_kCurrency) ?? currencyInfo.symbol;
   NumberGrouping get grouping => NumberGrouping.values.firstWhere(

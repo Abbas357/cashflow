@@ -13,6 +13,7 @@ import 'state/open_thing.dart';
 import 'state/settings_controller.dart';
 import 'ui/guide/guide_controller.dart';
 import 'ui/guide/guide_host.dart';
+import 'ui/welcome/usage_notice.dart';
 import 'ui/welcome/welcome_dialog.dart';
 
 class CashFlowApp extends StatefulWidget {
@@ -36,6 +37,7 @@ class _CashFlowAppState extends State<CashFlowApp> {
   late final _guide = GuideController(_ledger, _settings, _cloud)..addListener(_afterGuide);
   bool _reloadWaits = false;
   bool _refusing = false;
+  bool _telling = false;
 
   @override
   void initState() {
@@ -74,7 +76,7 @@ class _CashFlowAppState extends State<CashFlowApp> {
       _mirrorQueued = false;
       _mirror();
       _welcomeOnFirstOpen();
-      if (mounted) _guide.look(_router.routerDelegate.currentConfiguration.uri.path);
+      if (mounted) _guide.look(_router.routerDelegate.currentConfiguration.uri.path).then((_) => _tellUsage());
     });
   }
 
@@ -86,10 +88,25 @@ class _CashFlowAppState extends State<CashFlowApp> {
     _welcomeChecked = true;
     if (_settings.onboarded) return;
     if ((_cloud?.signedIn ?? false) || _settings.name.trim().isNotEmpty) {
-      _settings.setOnboarded();
+      // Told already: the Welcome was open, and Google took the whole tab.
+      _settings.usageTold ? _settings.welcomed() : _settings.setOnboarded();
       return;
     }
     if (Routes.isLedger(path)) showWelcome(context);
+  }
+
+  /// Once, for whoever used the app before there were crash reports and counts. None is sent before.
+  Future<void> _tellUsage() async {
+    if (_telling || !mounted || !_settings.onboarded || _settings.usageTold || _settings.usageOff) return;
+    if (!(_cloud?.available ?? false) || _guide.busy) return;
+    final context = _router.routerDelegate.navigatorKey.currentContext;
+    if (context == null || !Routes.isLedger(_router.routerDelegate.currentConfiguration.uri.path)) return;
+    // Something is open over the page: a form, a sheet, another dialog.
+    if (Navigator.of(context).canPop()) return;
+    _telling = _guide.held = true;
+    await _settings.chooseUsage(await showUsageNotice(context));
+    _telling = _guide.held = false;
+    _queueMirror();
   }
 
   /// replaceState, not pushState, so Back leaves the page instead of stepping through every filter tap.
@@ -169,7 +186,9 @@ class _CashFlowAppState extends State<CashFlowApp> {
   }
 
   void _afterGuide() {
-    if (_guide.steps == null && _reloadWaits) _offerReload();
+    if (_guide.steps != null) return;
+    if (_reloadWaits) _offerReload();
+    _queueMirror();
   }
 
   @override

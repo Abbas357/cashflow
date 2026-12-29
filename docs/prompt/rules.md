@@ -129,6 +129,9 @@ this, following the types already built (Rent and Tenants is the closest model):
   (`/report/<code>-<name>`) and its reminder keys (`<code>:`) all start with the type's code,
   so no two types can clash. Labels may repeat between types (two types have a Sales report):
   the menu and its search only ever show the open type's pages.
+- **Counted**: its code in the list `known` of `report_counts` (migration 0029), by creating that
+  function again in the type's own migration. Without it the counts of whoever opens the type are
+  refused.
 - **Tables**: new tables only, the local database version up by one, one numbered migration,
   and sync, as rules 1 to 4 say. The version and the migration number are the next free ones
   when the phase is built, so two such phases are never built at the same time.

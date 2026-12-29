@@ -3,6 +3,50 @@
 One short section per finished phase: what later phases can rely on, and what was left open. It
 records only what still stands; the full story is in `git log`. Phase status is in `Prompt.md`.
 
+## Phase 34: Crash reports and anonymous counts (2026-12-29)
+
+Decisions 42 to 46 with their defaults. One migration, `0029_crash_reports.sql`, still to be run on the live
+cloud: until then the app works as before, a crash report is dropped and the counts are tried again. No local
+table, no package.
+
+- **`CrashReport`** (`lib/services/crash_report.dart`): `main.dart` starts the app inside `watch`. Reports wait
+  in memory until the first screen is up and the person has read what is sent (`SettingsController.mayReport`).
+  `_fields` is the only place that builds what leaves the device; the error's text never does. An error that the
+  code catches is not reported. `ViewOnly` is left out, and so is what Flutter itself marks as silent.
+- **The web is caught by a zone**: its engine never calls `PlatformDispatcher.onError`. The same error is the
+  same kind at the same top three places, not one: on the web the first place is often Dart's own helper.
+- **`start` can be called again**: Try again after a failed start makes new settings, and what waits follows
+  them.
+- **`InstallReport` sends the counts** after the install record, at the start and when the app is left, only
+  when they differ. `usageCounts` makes the values, for sending and for Settings alike. A new count needs a line
+  there, in Settings, in the privacy texts and in `report_counts`; `shortcut` and `app_language` are in that
+  function already.
+- **A new account type needs its code in `report_counts`** (rules.md). `test/crash_report_test.dart` does not
+  look at the SQL.
+- **`_tellUsage` in `app.dart`** shows the notice once to who used the app before, on the page of an account and
+  never over a walkthrough, a form or another dialog. Who had deleted what the app sent before starts with the
+  switch off and sees no notice. A next notice of this kind should wait for `_guide.busy` too.
+- **`phoneInfo()`** gives the phone's model and Android version, over a channel of the app's own.
+- **Reading a report from the web**: `pages.yml` builds with `--source-maps` and keeps the maps with its run for
+  90 days, never published. `tool/read_crash.mjs` turns the places back into code lines, for both engines, and a
+  shortened kind of error into its name. Keep Android without `--obfuscate`, or its reports cannot be read.
+- `--dart-define=CRASH_TEST=true` throws one error after the first screen, to try the whole way. Never for a
+  release.
+- **Checked** on release builds in Chromium, with a stand-in for the cloud that ran each call on a local
+  Postgres 16 as `anon`: a new installation, an upgrade from the build before with the notice, the switch,
+  Delete this information and on again, both engines, a start that fails, and a cloud without the two functions.
+  A report without places is possible: the database's package throws some errors without any.
+- **The start**: as before. JavaScript, the ledger on the slowed connection: first visit 23.40 s (23.44 s
+  before), repeat 2.07 s (2.19 s); the middle of 3 runs each. `main.dart.js` is 15,834 bytes larger, 4,871
+  packed.
+- **Android download**: 21.33 MB (21,330,703 bytes), 13,396 bytes more than before, all of it the app's own
+  code; 43.55 MB on the phone, as before.
+- **Found, not mended** (`findings.md`): on the web, when the database's worker file cannot be fetched at the
+  start, Try again stays at "Opening your books" until the page is reloaded. It was so before this phase.
+- Tests: `crash_report_test.dart`, 5. Scenes `usage <size>_<look>` in the picture run.
+- **Not tried**: the live cloud, a real phone (so neither a report from one nor its model), Play Console, Safari
+  and Firefox. Google's page on the data safety form could not be opened, so its own list was not read.
+
 ## Phase 33: Prove the app on real phones (part b, three recorded faults, 2026-12-29)
 
 `findings.md` had no new line when part b was started again, so the user chose to have three faults mended

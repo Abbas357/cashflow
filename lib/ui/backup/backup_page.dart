@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -45,6 +46,8 @@ class _BackupPageState extends State<BackupPage> {
         type: FileType.custom,
         allowedExtensions: ['json'],
       );
+      // The web hands the file to the browser and never says where it went.
+      if (uri != null || kIsWeb) await ledger.settings.setBackupSaved();
       if (uri != null && mounted) toast(context, 'Backup saved');
     } catch (e) {
       if (mounted) toast(context, 'Backup failed: $e');

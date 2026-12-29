@@ -187,20 +187,25 @@ Few (rule 9), all on what leaves the device, with a `send` handed in as
 
 ### Acceptance criteria
 
-- [ ] An error that nothing caught, in a release web build, becomes one report (with the
-      default of decision 42, one row in `crash_reports`) with the fields of 34.1 and nothing else.
-- [ ] No report and no count holds a name, an amount, a note, the id of an account or a
-      person, or anything of the Google account.
-- [ ] The counts of decision 44 arrive in `install_counts`, one row for an installation, and "Delete
-      this information" removes the row.
-- [ ] The switch in Settings stops both, and Settings shows every count as it is sent.
-- [ ] People who already used the app see the notice once, and nothing new is sent before it.
+- [x] An error that nothing caught, in a release web build, becomes one report (with the default
+      of decision 42, one row in `crash_reports`) with the fields of 34.1 and nothing else.
+      (Tried with a local Postgres in place of the cloud. On the live cloud once the migration
+      is run there.)
+- [x] No report and no count holds a name, an amount, a note, the id of an account or a person,
+      or anything of the Google account.
+- [x] The counts of decision 44 arrive in `install_counts`, one row for an installation, and
+      "Delete this information" removes the row.
+- [x] The switch in Settings stops both, and Settings shows every count as it is sent.
+- [x] People who already used the app see the notice once, and nothing new is sent before it.
 - [ ] Send feedback opens the person's own email app with the version and the phone's model.
-- [ ] The policy in the app and `web/privacy/index.html` say the same, with the new date, and
+      (Seen in a browser, where there is no model. Open: the model and Android version on a
+      phone.)
+- [x] The policy in the app and `web/privacy/index.html` say the same, with the new date, and
       the hand-over lists the lines of the data safety form.
-- [ ] The migration only creates and runs twice without an error. A new app without the
+- [x] The migration only creates and runs twice without an error. A new app without the
       migration, and an old app with it, work as before (rule 2).
-- [ ] The Android download is the same before and after; or, with a package, the hand-over
-      gives both numbers and decision 42 allowed the difference (rule 14).
-- [ ] Unchanged: every screen, entry and total of the Expense Tracker and of every other type,
+- [x] The Android download is the same before and after; or, with a package, the hand-over gives
+      both numbers and decision 42 allowed the difference (rule 14). (No package. 21.32 MB
+      before, 21.33 MB after: 13 KB of the app's own code.)
+- [x] Unchanged: every screen, entry and total of the Expense Tracker and of every other type,
       the install record and its deletion, and the start time of Phase 15 (rule 1).

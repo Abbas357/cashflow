@@ -12,7 +12,8 @@ and holds up nothing. Decision 31 was made by the user on 2026-12-25. Decision 3
 by the user the same day, with its default. Decisions 33 to 35 were made by the user on 2026-12-28;
 35 with its default. Decisions 36 to 99 belong to phases 31 to 52, which were written on
 2026-12-28. The user asked for 36 that day, answered 37, 38, 39 and 41 with their defaults on
-2026-12-29, and 40 with its other choice; the others wait for an answer. Each has a default,
+2026-12-29, and 40 with its other choice, and 42 to 46 with their defaults the same day; the others
+wait for an answer. Each has a default,
 and it is enough to tick the decisions of one phase before that phase starts. A phase follows
 them as written, and one that needs a decision is not started until it is ticked. To change one, edit it here before starting the phase it belongs to.
 
@@ -349,7 +350,7 @@ them as written, and one that needs a decision is not started until it is ticked
   every phone at once; or a closed test with more testers first, which takes longer.
   Answered on 2026-12-29: the default.
 
-- [ ] **42. Which crash report service (Phase 34).**
+- [x] **42. Which crash report service (Phase 34).**
   Default: none, the app's own route. Errors of the Dart code on Android and on the web go to
   a new table in the cloud project the app already uses, as the install record does. Nothing
   is added to the Android download, no new company is named in the privacy policy, and the app
@@ -361,15 +362,17 @@ them as written, and one that needs a decision is not started until it is ticked
   must go up, and a session cannot try it. Or `sentry_flutter`: Android and the web in one
   place, with grouping and alerts; a new company in the policy; an estimated 1 to 2 MB (not
   measured); the limit of its free plan is not confirmed.
+  Answered on 2026-12-29: the default.
 
-- [ ] **43. Crash reports and counts on or off at the start (Phase 34).**
+- [x] **43. Crash reports and counts on or off at the start (Phase 34).**
   Default: on, with a switch in Settings to turn them off, as the install record works today.
   New installations are told in the Welcome. People who already use the app see one notice,
   once, with a Turn off button, and nothing new is sent before it.
   Other choices: off until the person agrees. Everyone is asked once, Yes or No. It is
   stricter, and far fewer installations will send anything, so the counts say less.
+  Answered on 2026-12-29: the default.
 
-- [ ] **44. The list of counts (Phase 34).**
+- [x] **44. The list of counts (Phase 34).**
   Default: seven. The app version; the phone's language; signed in or not; whether something
   was written in the first run; which account types were opened; each walkthrough finished or
   skipped; whether a backup file was saved. Each is a value from a fixed list. None holds an
@@ -377,20 +380,23 @@ them as written, and one that needs a decision is not started until it is ticked
   Phases 37 and 41 can each add one more, by their own decisions.
   Other choices: leave any of them out; or none at all, which leaves the phase with crash
   reports and Send feedback only.
+  Answered on 2026-12-29: the default.
 
-- [ ] **45. The wording about what is sent (Phase 34).**
+- [x] **45. The wording about what is sent (Phase 34).**
   Default: in the Welcome and in Help: "To count users and find faults, Cash Flow sends a
   random ID, your country, currency and device type, a few counts of how the app is used, and
   a crash report when something breaks. Never your name, amounts or entries. You can turn this
   off or delete it in Settings." The privacy policy says the same at more length, with the
   list of counts and what a crash report holds.
   Other choices: the user's own wording, given before the phase starts.
+  Answered on 2026-12-29: the default.
 
-- [ ] **46. Where Send feedback goes (Phase 34).**
+- [x] **46. Where Send feedback goes (Phase 34).**
   Default: the person's own email app, to the two addresses the privacy policy already gives.
   No phone number is shown in the app.
   Other choices: also WhatsApp, to a number the user gives, which everyone who uses the app
   can then see; or leave the button out.
+  Answered on 2026-12-29: the default.
 
 - [ ] **47. Android's own backup of the books (Phase 35).**
   When backup is on in a phone's settings, Android keeps a copy of an app's data in the person's

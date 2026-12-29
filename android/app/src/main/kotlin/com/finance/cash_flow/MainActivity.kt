@@ -3,6 +3,7 @@ package com.finance.cash_flow
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
+import android.os.Build
 import android.provider.ContactsContract
 import android.telephony.TelephonyManager
 import io.flutter.embedding.android.FlutterActivity
@@ -32,6 +33,16 @@ class MainActivity : FlutterActivity() {
                         "zone" to TimeZone.getDefault().id,
                     ),
                 )
+            }
+
+        // For a crash report and Send feedback. None of this needs a permission.
+        MethodChannel(messenger, "com.finance.cash_flow/phone")
+            .setMethodCallHandler { call, result ->
+                if (call.method != "info") {
+                    result.notImplemented()
+                    return@setMethodCallHandler
+                }
+                result.success(mapOf("model" to Build.MODEL, "android" to Build.VERSION.RELEASE))
             }
 
         // Opens the phone's own contact list to pick one person.

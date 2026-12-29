@@ -202,11 +202,12 @@ Future<(SettingsController, LedgerController)> _seed({
   bool tailor = false,
   bool todo = false,
   bool instalments = false,
+  bool told = true,
 }) async {
   SharedPreferences.setMockInitialValues({
     if (tailor || instalments) 'country_code': 'PK',
     'theme_mode': dark ? 'dark' : 'light',
-    if (!fresh) ...{'profile_name': 'Abbas Khan', 'onboarded': true},
+    if (!fresh) ...{'profile_name': 'Abbas Khan', 'onboarded': true, 'usage_told': told},
   });
   final prefs = await SharedPreferences.getInstance();
   final settings = SettingsController(prefs);
@@ -3909,6 +3910,44 @@ void main() {
       await _shot(tester, '${name}_debt');
       await tester.runAsync(() => l.selectAccount(l.accounts.firstWhere((a) => a.name == 'Flat Expenditures')));
       await _shot(tester, '${name}_cash_book');
+    }, skip: _out.isEmpty);
+  }
+
+  // Crash reports and counts: the notice for people from before, the switch in Settings, and Send feedback.
+  for (final (size, dark) in [('phone', false), ('phone', true), ('desktop', false), ('desktop', true)]) {
+    final tag = '${size}_${dark ? 'dark' : 'light'}';
+    testWidgets('usage $tag', (tester) async {
+      await _loadFonts();
+      debugDisableShadows = false;
+      tester.view.physicalSize = sizes[size]!;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final (s, l) = (await tester.runAsync(() => _seed(dark: dark, told: false)))!;
+      await tester.pumpWidget(_app(s, l, cloud: _Cloud(l, s)));
+      await _shot(tester, 'usage_${tag}_notice');
+      await tester.tap(find.text('OK'));
+      await _shot(tester, 'usage_${tag}_after');
+      expect(s.mayReport, isTrue);
+      expect(find.text('Help find faults'), findsNothing);
+
+      final context = tester.element(find.byType(Scaffold).first);
+      GoRouter.of(context).go('/settings');
+      await tester.pumpAndSettle();
+      await tester.runAsync(() => s.setGuideEnd('expense', finished: true));
+      final title = find.text('Send crash reports and usage counts');
+      for (final state in ['on', 'off', 'deleted']) {
+        if (state == 'off') await tester.runAsync(() => s.chooseUsage(false));
+        if (state == 'deleted') await tester.runAsync(() => s.setInstallStatsOff(true));
+        await tester.pumpAndSettle();
+        await tester.ensureVisible(title);
+        await tester.pumpAndSettle();
+        await _shot(tester, 'usage_${tag}_settings_$state');
+      }
+      GoRouter.of(tester.element(find.byType(Scaffold).first)).go('/help');
+      await _shot(tester, 'usage_${tag}_help');
+      await tester.ensureVisible(find.text('Send feedback'));
+      await _shot(tester, 'usage_${tag}_feedback');
+      debugDisableShadows = true;
     }, skip: _out.isEmpty);
   }
 
