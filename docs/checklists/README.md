@@ -35,9 +35,9 @@ must then show. Tick it when it does. When it does not, write one line in `findi
 ## How to write down a fault
 
 - [ ] One line in `findings.md`: the type, the phone, what you did, what happened, what you expected, and "stops me" or "annoys".
-- [ ] A screenshot or a screen recording goes into the conversation that starts part b.
-- [ ] When all is walked, start a new conversation with this line:
+- [ ] A screenshot or a screen recording goes into the conversation that mends it.
+- [ ] Start a new conversation with this line, for one fault or for many:
 
 ```
-Implement docs/prompt/phases/phase-33-real-phones.md, part b
+Mend the open lines of docs/checklists/findings.md, as in 33.9 of docs/prompt/phases/phase-33-real-phones.md
 ```

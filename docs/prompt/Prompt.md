@@ -1,6 +1,6 @@
 # Cash Flow: Master Build Prompt
 
-Status: phases 1 to 32 are Done. Phases 14 to 18 and decisions 9 to 14 (`decisions.md`) were
+Status: phases 1 to 33 are Done. Phases 14 to 18 and decisions 9 to 14 (`decisions.md`) were
 approved by the user on 2026-12-20. Phases 19 to 22, four more account types, and decisions 15
 to 19 were approved by the user on 2026-12-20. Phases 23 to 26, four more account types, were
 approved by the user on 2026-12-24 (decision 20), and decisions 27 and 29 the same day. Phase 27, a guided start for every type, was approved (decision 30) and
@@ -13,9 +13,9 @@ Phases 31 to 52 were written on 2026-12-28, when the user asked for every propos
 file. They wait for the user's approval: none is started until the user starts it and its
 decisions (36 to 99 in `decisions.md`) are ticked. Phase 31, the move to Flutter 3.50, was started
 by the user and built on 2026-12-29, and so was Phase 32, WebAssembly for the web app; it is
-switched off until the user has tried it. Part a of Phase 33 was built the same day (decisions 40
-and 41); it now waits for the user's walk with the phones. Phases 49 to 52 are held until what their
-files name has happened. A phase is built when the start line below is pasted.
+switched off until the user has tried it. Phase 33 was built the same day (decisions 40 and 41) and
+closed by the user without the walk on real phones: a fault is mended when it shows. Phases 49 to 52
+are held until what their files name has happened. A phase is built when the start line below is pasted.
 
 The one main file. You use it to start a phase; the agent uses it to find the current phase and
 to record progress. It never holds a phase's content: each phase is its own file, and the agent
@@ -106,8 +106,8 @@ part, with the line its file gives.
 | 30 Fewer account types | `phase-30-fewer-account-types.md` | Done (2026-12-28) | Not tried on a phone (a reminder that was already waiting, tapping one) or with the cloud. The Bills and the whole-app videos are to be made again by the user |
 | 31 Move to Flutter 3.50 | `phase-31-flutter-3-50.md` | Done (2026-12-29) | Tried in release web builds in headless Chromium; the Android release was built and measured, not tried on a phone. The user tries it there before the next upload. Built-in Kotlin and the two Firebase packages are open |
 | 32 WebAssembly again | `phase-32-webassembly-again.md` | Done (2026-12-29) | Published, but switched off for everyone: it waits for your try through `?engine=wasm` and your yes. Its numbers meet the bar: on the slowed connection a first visit opens in 21.53 s against 23.28 s and downloads 4.42 MB against 4.70 MB. The two older faults of the web app it found are mended (Phase 33) |
-| 33 Prove the app on real phones | `phase-33-real-phones.md` | In progress: part a done (2026-12-29) | The walk is yours: a build on the internal testing track, then `docs/checklists/README.md`. Part b mends what `findings.md` says and is started with `Implement docs/prompt/phases/phase-33-real-phones.md, part b`. Two faults part a had left open, the first findings (sharing between two devices) and the two old faults of the web app from Phase 32 are mended (2026-12-29); `findings.md` has no open line, but no checklist is walked yet. What is still open: `CHANGELOG.md`, Phase 33 |
-| 34 Crash reports and anonymous counts | `phase-34-crash-reports.md` | Not started | Decisions 42 to 46. One cloud migration. The privacy texts and the Play Store form change |
+| 33 Prove the app on real phones | `phase-33-real-phones.md` | Done (2026-12-29) | Closed by the user without the walk: no checklist in `docs/checklists/` was walked and nothing was tried on a real phone. A fault that shows later gets a line in `findings.md` and is mended then. All the known lines there are mended; not used on the live cloud yet: a changed role, an invitation |
+| 34 Crash reports and anonymous counts | `phase-34-crash-reports.md` | Next | Decisions 42 to 46. One cloud migration. The privacy texts and the Play Store form change |
 | 35 Automatic backup, undo and a restore to trust | `phase-35-backup-undo-restore.md` | Not started | Decisions 47 to 50. Two parts. No table |
 | 36 App lock and hidden amounts | `phase-36-app-lock.md` | Not started | Decisions 51 to 54. Needs Phase 35. No table |
 | 37 Faster entry in the cash book | `phase-37-faster-entry.md` | Not started | Decisions 55 to 58. Two parts. Needs the Undo of Phase 35. No table |

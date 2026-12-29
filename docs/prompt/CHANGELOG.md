@@ -5,9 +5,9 @@ records only what still stands; the full story is in `git log`. Phase status is 
 
 ## Phase 33: Prove the app on real phones (part b, three recorded faults, 2026-12-29)
 
-`findings.md` had no new line when part b was started again, and no checklist is ticked: the phones are still
-to be walked, so part b stays open. The user chose to have three faults mended that were known already. No
-table, no migration, no package.
+`findings.md` had no new line when part b was started again, so the user chose to have three faults mended
+that were known already. The user then closed the phase without the walk: no checklist is ticked, nothing was
+tried on a real phone, and a fault that shows later is mended then. No table, no migration, no package.
 
 - **A closed tab no longer holds up the others** (Phase 32, "Stuck at Opening your books"). In
   `lib/data/db/db_factory_web.dart` every message to the shared worker goes through `_ask`. A transaction

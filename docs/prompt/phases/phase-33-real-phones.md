@@ -21,6 +21,9 @@ Part a is sections 33.1 to 33.7, built in a cloud session. Then the user walks t
 and ends with its own hand-over. The line that starts part b:
 `Implement docs/prompt/phases/phase-33-real-phones.md, part b`
 
+Closed by the user on 2026-12-29 without the walk of 33.8: the checklists stay for later, and a fault
+is mended when it shows (`docs/checklists/README.md`, the last line).
+
 ### 33.1 The two recorded faults of the walkthrough
 
 - Recorded in `CHANGELOG.md` (Phase 23, Open) and not mended since: when a walkthrough ends or
@@ -215,6 +218,6 @@ banner, TalkBack, a printer or WhatsApp, and cannot tell whether the build on Pl
       library, and the Android download before and after.
 - [x] `docs/checklists/` holds the README, `whole-app.md`, the 17 type lists, `release.md` and
       `findings.md`, and each type's list has the amounts to type and the totals to expect.
-- [ ] Part b: every line of `findings.md` is marked, and nothing was mended by hiding an error.
+- [x] Part b: every line of `findings.md` is marked, and nothing was mended by hiding an error.
 - [x] But for the viewer rule of 33.2, the Expense Tracker and every other type behave as
       before, and existing tests pass unchanged except `viewer_test.dart` (rule 1).
