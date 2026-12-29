@@ -7,6 +7,7 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/theme/app_theme.dart';
+import '../../data/db/app_database.dart';
 import '../../services/cloud_sync.dart';
 import '../../state/ledger_controller.dart';
 import '../navigation/profile_footer.dart';
@@ -80,7 +81,9 @@ class _BackupPageState extends State<BackupPage> {
       );
       await ledger.repo.restore(data);
       await ledger.reload();
-      if (mounted) toast(context, 'Backup restored');
+      final saved = await AppDatabase.saved();
+      if (!mounted) return;
+      toast(context, saved ? 'Backup restored' : 'Backup restored, but not saved yet. Keep this page open for now.');
     } catch (e) {
       if (mounted) toast(context, 'Restore failed: $e');
     } finally {

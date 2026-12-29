@@ -550,7 +550,10 @@ that could slow the start. `--engine wasm` measures the WebAssembly build.
 **Storage.** The web build keeps its data in SQLite compiled to WebAssembly
 (`web/sqlite3.wasm`, `web/sqflite_sw.js`). If the `sqflite_common_ffi_web`
 package is upgraded, refresh them with
-`dart run sqflite_common_ffi_web:setup --force`.
+`dart run sqflite_common_ffi_web:setup --force`. All open tabs share the one
+worker, so its address never changes. `lib/data/db/db_factory_web.dart` frees
+the others when a tab is closed in the middle of a save; it reads the
+package's own messages, so try two tabs again after an upgrade.
 
 ## Logo and app icon
 

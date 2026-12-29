@@ -3,6 +3,46 @@
 One short section per finished phase: what later phases can rely on, and what was left open. It
 records only what still stands; the full story is in `git log`. Phase status is in `Prompt.md`.
 
+## Phase 33: Prove the app on real phones (part b, three recorded faults, 2026-12-29)
+
+`findings.md` had no new line when part b was started again, and no checklist is ticked: the phones are still
+to be walked, so part b stays open. The user chose to have three faults mended that were known already. No
+table, no migration, no package.
+
+- **A closed tab no longer holds up the others** (Phase 32, "Stuck at Opening your books"). In
+  `lib/data/db/db_factory_web.dart` every message to the shared worker goes through `_ask`. A transaction
+  holds the Web Lock `cash_flow.db`, which the browser takes back from a tab that is gone. Who waits longer
+  than 1 s and gets that lock ends the transaction that was left behind, once it has changed nothing for 5 s;
+  what it had half written is undone. A tab that is only busy keeps its lock and is left alone. A tab that
+  never gives the lock back is not waited for longer than 15 s.
+- **The worker's address must never change** (`sqflite_sw.js`, no version in it): two workers would each keep
+  the books in memory and write over each other. That is why this is mended in the page, not in the worker.
+- **"Backup restored" is said when it is true** (Phase 32, "A restore can be lost"). `AppDatabase.saved()` reads
+  the book back from the browser's storage until it is the same as the one in use; after 30 s the message
+  says that it is not saved yet. The `flush` of `sqlite3` 3.5.2 cannot be used: it returns at once while a write
+  runs. A new place that must not lose what it wrote can ask `saved()` too; it reads the whole book, so not after
+  every entry.
+- **An entry goes up when the app is left**, not only 10 s after it was saved: `CloudSync` sends what waits on
+  `AppLifecycleState.hidden`. A sync asked for during one that fails now runs a second later; before, it was
+  dropped, so coming back to a phone that had stopped the app could show Offline until the next check.
+- After an upgrade of `sqflite_common_ffi_web`, try two tabs again: `_ask` reads the package's own messages, and
+  `saved()` how `sqlite3` keeps its files.
+- **Checked** on a release build in Chromium, both engines; the build before in JavaScript only:
+  - One of two tabs closed or reloaded in the middle of a save: a new tab never opened (20 s limit), now it
+    opens after about 7 s with nothing half written. Two closed tabs in a row: 12 s. Busy tabs, with the lock
+    and without it (a page still open from the build before), are left alone and their save is kept.
+  - A backup of 15,000 entries restored and the only tab closed at once: 2 of 4 came back empty, now 10 of 10
+    came back whole. The message comes 1 to 2 s later for that. The tab closed in the middle of the restore:
+    the old book, whole.
+  - Storage that takes nothing for 30 s gives the second message. A lock that is never given back: another tab
+    still restores, after 17 to 20 s.
+  - The start is not slower: middle 1,183 and 1,340 ms in two rounds of 13 or 14 openings, against 1,477 and
+    1,474 ms before.
+- Tests: two in `sharing_sync_test.dart` (sent when the app is left; a sync asked for during a failing one).
+- **Android download**: 21.32 MB (21,317,253 bytes), 116 bytes more than before; 43.55 MB on the phone.
+- **Not tried**: real phones, the live cloud, Safari and Firefox, a phone that stops the app before the entry
+  is sent (it is then sent when the app is opened again, as before).
+
 ## Phase 33: Prove the app on real phones (part b, first findings, 2026-12-29)
 
 The user tried sharing between two devices in the web app; `findings.md` has what they saw. The rest of
@@ -168,8 +208,8 @@ only the user's own try and yes are missing. No table, no migration, no package,
   `?engine=wasm` runs and fetches JavaScript only.
 - Not tried, because no session can: Google sign-in and the first sync, the camera scanner, the share
   sheet, printing, notifications, a how-to video, the app on the home screen, a real phone.
-- **Open, two old faults of the web app** found on the way. Both happen in today's build too, so they
-  were not touched here:
+- **Two old faults of the web app** found on the way. Both happened in the build before too, so they
+  were not touched here. Mended in Phase 33, part b:
   - *Stuck at "Opening your books".* With two tabs open, a tab that is closed or reloaded in the middle
     of a database transaction leaves it open in the shared worker of `sqflite_common_ffi_web`. Every tab
     then waits until all of them are closed. Tailor and Instalment Plans read inside a transaction

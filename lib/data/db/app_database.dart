@@ -130,6 +130,9 @@ class AppDatabase {
     return openWith(factory, path);
   }
 
+  /// True when all that was written is on the device, so that a browser tab can be closed.
+  static Future<bool> saved() => fileSaved(fileName);
+
   static Future<Database> openWith(DatabaseFactory factory, String path) {
     return factory.openDatabase(
       path,

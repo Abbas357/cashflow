@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -7,6 +8,7 @@ import 'package:cash_flow/data/repositories/ledger_repository.dart';
 import 'package:cash_flow/services/cloud_sync.dart';
 import 'package:cash_flow/state/ledger_controller.dart';
 import 'package:cash_flow/state/settings_controller.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
@@ -196,6 +198,28 @@ void main() {
     expect((b.status, b.error), (SyncState.synced, null));
     expect((await b.ledger.repo.entries(accountId: shared.id)).single.amount, 1000);
     expect(b.named('Shared')!.canEdit, isTrue);
+  });
+
+  test('an entry goes up when the app is left, without the wait', () async {
+    await a.ledger.addEntry(account: shared.id, type: EntryType.cashIn, amount: 70, at: DateTime(2026, 12, 3));
+    a.didChangeAppLifecycleState(AppLifecycleState.hidden);
+    for (var i = 0; i < 40 && cloud.of('entries').length < 3; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+    }
+    expect([for (final e in cloud.of('entries').values) e['amount']], contains(70));
+  });
+
+  test('a sync asked for while another one fails is made up for', () async {
+    cloud.left = 0;
+    final failing = b.syncNow();
+    unawaited(b.sync());
+    await failing;
+    expect(b.status, SyncState.failed);
+    cloud.left = null;
+    for (var i = 0; i < 60 && b.status != SyncState.synced; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+    }
+    expect(b.status, SyncState.synced);
   });
 
   test('a new role of somebody who has joined stays, and reaches them', () async {

@@ -15,3 +15,6 @@ Future<(DatabaseFactory, String)> openFactory(String name) async {
   await dir.create(recursive: true);
   return (databaseFactoryFfi, p.join(dir.path, name));
 }
+
+/// Only a browser answers before it has written (db_factory_web.dart).
+Future<bool> fileSaved(String name) async => true;

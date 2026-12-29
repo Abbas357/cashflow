@@ -27,6 +27,7 @@
 
 - [ ] Sign in with Google. The first sync brings the books of that account, and nothing on the phone is lost.
 - [ ] A change on one phone reaches the other within a minute or two, with a notification that says who did it.
+- [ ] Save an entry in a shared account and leave the app at once with the home button: it still reaches the other phone.
 - [ ] Tap that notification with the app closed: the right account opens.
 - [ ] Airplane mode for ten minutes with a few entries on both phones: afterwards both show all of them.
 - [ ] Sign out and in again: the same books, the same balances, nothing twice.

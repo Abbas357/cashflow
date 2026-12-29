@@ -452,6 +452,10 @@ class CloudSync extends ChangeNotifier with WidgetsBindingObserver {
       _cloudLacks.clear();
       _scheduleAll();
     }
+    // A phone may stop the app here, and the wait for the next upload with it.
+    if (state == AppLifecycleState.hidden && signedIn && (pending > 0 || (_debounce?.isActive ?? false))) {
+      _schedule(Duration.zero);
+    }
     // Back from the Custom Tab with no session on its way: they closed it without signing in.
     if (state == AppLifecycleState.resumed && signingIn && _popup == null) {
       _signInBackedOut?.cancel();
@@ -658,6 +662,8 @@ class CloudSync extends ChangeNotifier with WidgetsBindingObserver {
       error = '$e';
     } finally {
       _running = false;
+      // Asked for during a run that failed, as when the app comes back and finds the connection gone.
+      if (_again) _schedule(const Duration(seconds: 1));
       await _countPending();
       notifyListeners();
     }

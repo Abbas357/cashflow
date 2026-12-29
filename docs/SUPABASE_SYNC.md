@@ -65,9 +65,10 @@ and browser the person signs in on.
    tables are asked for at the same time, or one by one after a request
    took too long. An account shared with this user since the last download
    comes down whole, with what is older than that.
-5. **When.** 10 s after a change on the device, at once after a change on
-   the Share page, and at once when Supabase Realtime reports a change from
-   another device. These ask only for the tables that were reported, and
+5. **When.** 10 s after a change on the device, at once when the app is left
+   or its tab is hidden with something still waiting, at once after a change
+   on the Share page, and at once when Supabase Realtime reports a change
+   from another device. These ask only for the tables that were reported, and
    those Realtime does not follow. On sign-in, when the app comes back to
    the front and every 5 minutes, everything is asked for.
    A waiting invitation is hidden from the guest, so the owner's app sends
