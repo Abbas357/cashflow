@@ -1,6 +1,6 @@
 # Cash Flow: Master Build Prompt
 
-Status: phases 1 to 30 are Done. Phases 14 to 18 and decisions 9 to 14 (`decisions.md`) were
+Status: phases 1 to 31 are Done. Phases 14 to 18 and decisions 9 to 14 (`decisions.md`) were
 approved by the user on 2026-12-20. Phases 19 to 22, four more account types, and decisions 15
 to 19 were approved by the user on 2026-12-20. Phases 23 to 26, four more account types, were
 approved by the user on 2026-12-24 (decision 20), and decisions 27 and 29 the same day. Phase 27, a guided start for every type, was approved (decision 30) and
@@ -11,7 +11,8 @@ account types, was asked for by the user on 2026-12-28 (decision 33) as the firs
 next round; decisions 34 and 35 were answered and the phase was built the same day.
 Phases 31 to 52 were written on 2026-12-28, when the user asked for every proposed phase as a
 file. They wait for the user's approval: none is started until the user starts it and its
-decisions (36 to 99 in `decisions.md`) are ticked. Phases 49 to 52 are held until what their
+decisions (36 to 99 in `decisions.md`) are ticked. Phase 31, the move to Flutter 3.50, was started
+by the user and built on 2026-12-29. Phases 49 to 52 are held until what their
 files name has happened. A phase is built when the start line below is pasted.
 
 The one main file. You use it to start a phase; the agent uses it to find the current phase and
@@ -101,8 +102,8 @@ part, with the line its file gives.
 | 28 How-to videos | `phase-28-how-to-videos.md` | Done (2026-12-25) | The videos were given to the user, who puts them on YouTube. The voice was checked by a program that writes it back to text, not by ear. Showing the videos in the app is the phase after it, `phase-29-videos-in-the-app.md` |
 | 29 Videos in the app | `phase-29-videos-in-the-app.md` | Done (2026-12-25) | A video shows once its real address is in the table `how_to_videos`. The player in the web view of a real phone is still to be looked at |
 | 30 Fewer account types | `phase-30-fewer-account-types.md` | Done (2026-12-28) | Not tried on a phone (a reminder that was already waiting, tapping one) or with the cloud. The Bills and the whole-app videos are to be made again by the user |
-| 31 Move to Flutter 3.50 | `phase-31-flutter-3-50.md` | Next | Decision 37. No table. Raises the Android build tools; the user tries the Android build on a phone before the next upload |
-| 32 WebAssembly again | `phase-32-webassembly-again.md` | Not started | Decisions 38 and 39. Needs Phase 31. The web app only, and kept only if it meets its bar |
+| 31 Move to Flutter 3.50 | `phase-31-flutter-3-50.md` | Done (2026-12-29) | Tried in release web builds in headless Chromium; the Android release was built and measured, not tried on a phone. The user tries it there before the next upload. Built-in Kotlin and the two Firebase packages are open |
+| 32 WebAssembly again | `phase-32-webassembly-again.md` | Next | Decisions 38 and 39. Needs Phase 31. The web app only, and kept only if it meets its bar |
 | 33 Prove the app on real phones | `phase-33-real-phones.md` | Not started | Decisions 40 and 41. Two parts: a session mends the recorded faults and writes the checklists, the user walks the phones, then a session mends what was found |
 | 34 Crash reports and anonymous counts | `phase-34-crash-reports.md` | Not started | Decisions 42 to 46. One cloud migration. The privacy texts and the Play Store form change |
 | 35 Automatic backup, undo and a restore to trust | `phase-35-backup-undo-restore.md` | Not started | Decisions 47 to 50. Two parts. No table |

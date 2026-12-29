@@ -10,8 +10,8 @@ allprojects {
 // flutter_contacts 9.0.0), each pulling a different toolchain. Build them all
 // with the app's own versions (settings.gradle.kts): one toolchain, and one
 // that is already in the local Gradle cache, so release builds stay offline.
-val agpVersion = "8.11.1"
-val kotlinVersion = "2.2.20"
+val agpVersion = "9.3.1"
+val kotlinVersion = "2.4.20"
 subprojects {
     buildscript {
         configurations.all {

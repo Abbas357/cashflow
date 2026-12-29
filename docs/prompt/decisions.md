@@ -11,7 +11,8 @@ user on 2026-12-20, each with its default. Decisions 15 to 19 were approved by t
 and holds up nothing. Decision 31 was made by the user on 2026-12-25. Decision 32 was approved
 by the user the same day, with its default. Decisions 33 to 35 were made by the user on 2026-12-28;
 35 with its default. Decisions 36 to 99 belong to phases 31 to 52, which were written on
-2026-12-28. The user asked for 36 that day; the others wait for an answer. Each has a default,
+2026-12-28. The user asked for 36 that day and answered 37 with its default on 2026-12-29; the
+others wait for an answer. Each has a default,
 and it is enough to tick the decisions of one phase before that phase starts. A phase follows
 them as written, and one that needs a decision is not started until it is ticked. To change one, edit it here before starting the phase it belongs to.
 
@@ -295,7 +296,7 @@ them as written, and one that needs a decision is not started until it is ticked
   little smaller than before. The phones that can install the app stay the same.
   Other choices: stay on 3.47.7, which still works; Phase 32 then cannot be built.
 
-- [ ] **37. The notices about the Material library (Phase 31).**
+- [x] **37. The notices about the Material library (Phase 31).**
   Flutter 3.50 marks its built-in Material and Cupertino libraries as deprecated: 235 files of
   the app import the first and one the second, so the code check prints 236 notices.
   Default: the libraries stay. `tool/analyze.sh` lets exactly these notices pass and fails on

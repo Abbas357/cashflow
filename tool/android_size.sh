@@ -68,14 +68,20 @@ mkdir -p "$GRADLE_INIT"
 mirror="$GRADLE_INIT/cashflow-size-mirror.init.gradle"
 made+=("$mirror")
 cat > "$mirror" <<'GRADLE'
+def mirror = new URI('https://maven-central.storage-download.googleapis.com/maven2')
 def swap = { repositories ->
   repositories.withType(MavenArtifactRepository).configureEach { r ->
-    if (r.url.host in ['repo.maven.apache.org', 'repo1.maven.org']) {
-      r.url = new URI('https://maven-central.storage-download.googleapis.com/maven2')
-    }
+    if (r.url.host in ['repo.maven.apache.org', 'repo1.maven.org']) r.url = mirror
   }
 }
 beforeSettings { settings ->
+  // Flutter's own Gradle build names no places, so only the plugin portal is asked, and it sends on to
+  // Maven Central for all it does not have itself. The mirror and Google come before it.
+  settings.pluginManagement.repositories {
+    maven { url = mirror }
+    google()
+    gradlePluginPortal()
+  }
   swap(settings.pluginManagement.repositories)
   swap(settings.buildscript.repositories)
   swap(settings.dependencyResolutionManagement.repositories)

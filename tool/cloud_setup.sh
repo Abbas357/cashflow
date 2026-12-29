@@ -7,15 +7,19 @@
 set -euo pipefail
 
 # The version .github/workflows/pages.yml builds the live site with.
-VERSION=3.47.7
+VERSION=3.50.4
 DIR="${FLUTTER_HOME:-$HOME/flutter}"
 
+git config --global --add safe.directory "$DIR"
 if [ ! -x "$DIR/bin/flutter" ]; then
   git clone --quiet --depth 1 --branch "$VERSION" https://github.com/flutter/flutter.git "$DIR"
   # Flutter reads its version from the tag; a shallow clone can miss it.
   git -C "$DIR" fetch --quiet --depth 1 origin "refs/tags/$VERSION:refs/tags/$VERSION" || true
+elif [ "$(git -C "$DIR" describe --tags --exact-match 2> /dev/null)" != "$VERSION" ]; then
+  # Set up earlier with another version of this script.
+  git -C "$DIR" fetch --quiet --depth 1 origin "refs/tags/$VERSION:refs/tags/$VERSION"
+  git -C "$DIR" checkout --quiet "$VERSION"
 fi
-git config --global --add safe.directory "$DIR"
 
 export PATH="$DIR/bin:$PATH"
 for rc in "$HOME/.bashrc" "$HOME/.profile"; do

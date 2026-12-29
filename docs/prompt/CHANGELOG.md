@@ -3,6 +3,62 @@
 One short section per finished phase: what later phases can rely on, and what was left open. It
 records only what still stands; the full story is in `git log`. Phase status is in `Prompt.md`.
 
+## Phase 31: Move to Flutter 3.50 (2026-12-29)
+
+The app is built with Flutter 3.50.4 in place of 3.47.7. Nothing under `lib/` or `test/` changed. No
+table, no migration, and no package was added or raised on purpose.
+
+- **The version** is named in `.github/workflows/pages.yml` and `tool/cloud_setup.sh`. That script now
+  also moves a Flutter that is already installed to its version: before, it left any it found.
+- **`pubspec.lock`**: `meta`, `test_api` and `vector_math` moved a small step and `listen` came in, all
+  brought by Flutter. Nothing had to be raised to build.
+- **The code check is `bash tool/analyze.sh`** (decision 37). It runs `flutter analyze` and passes only
+  when every issue is a notice that `package:flutter/material.dart` or `cupertino.dart` is deprecated.
+  There are 230: 229 and 1. A new deprecation, an error, or an analysis that broke off fails it.
+- **Android**: Gradle 9.5.0, the Android Gradle plugin 9.3.1, Kotlin 2.4.20. The last two are named
+  twice, in `android/settings.gradle.kts` and in `android/build.gradle.kts` (for the plugins that pin
+  their own): change them together.
+- **`EnableHcpp` is `false` in `AndroidManifest.xml`**: Flutter 3.50 has a new way to draw what Android
+  itself draws (ads, the video player, the scanner). It is off on the stable channel, but a Flutter
+  fetched by its tag, as `tool/cloud_setup.sh` does, counts as master, where it is on. The line keeps
+  the drawing as it was for both. Taking it out is a change to try on phones first.
+- **`tool/android_size.sh`** builds at the first try. Flutter's own Gradle build asks only the plugin
+  portal, which sends whatever is Maven Central's on to Maven Central, and that answers a cloud session
+  with "too many requests". The init script now puts the mirror and Google before the portal.
+- Android download: 21.55 MB before (21,553,589 bytes), 21.29 MB after (21,292,592 bytes); on the phone
+  44.12 MB before, 43.48 MB after. Read from the two built files: the same `minSdk` 24, target 36,
+  app id and permissions, and the same manifest but for the line above.
+- `main.dart.js`: 4,643,351 bytes before, 4,708,551 after (1,355,666 and 1,378,846 with `gzip -c`).
+
+**Measured** with `node tool/measure_start.mjs` on both builds after the publish step (three runs, the
+middle one). Slowed is as in Phase 15.
+
+| | 3.47.7 | 3.50.4 |
+| --- | --- | --- |
+| Downloaded to open, first visit | 4.67 MB (6.05 MB in all) | 4.70 MB (6.08 MB in all) |
+| Fast, first visit: frame, ledger | 0.55 s, 1.43 s | 0.57 s, 1.45 s |
+| Fast, repeat visit: frame, ledger | 0.48 s, 1.07 s | 0.47 s, 0.96 s |
+| Slowed, first visit: frame, ledger | 20.66 s, 23.34 s | 20.83 s, 23.45 s |
+| Slowed, repeat visit: frame, ledger | 1.55 s, 2.41 s | 1.61 s, 2.50 s |
+
+- Tests: none added; 261 pass, the same number as before.
+- The 1,947 pictures and 52 PDFs of `test/screenshots_test.dart`, made on both versions: 1,808 pictures
+  are the same to the pixel. In 110 only a clock time or a random receipt number differs, and 29 show a
+  random draw or order (Committee, Group Expenses) that differs as much between two runs of the old
+  version. The text of the PDFs is the same but for the time and those numbers.
+- Checked in release web builds in headless Chromium: a cash book and a Debt Tracker made in the build
+  before. With that page open the new build went live: a part it had not used yet still opened, the
+  notice came, and Reload opened the new build with no file missing and the same entries and totals.
+  There an entry was added, one edited and one deleted, and the PDF was previewed and made for
+  printing (no print dialog opens there).
+- Six scenes of the picture run stop half way, on both versions: `videos` (4) expects a computer
+  without internet, and `tailor phone` (2) does not find the field Amount received. Not looked into.
+- Open, because a later Flutter turns these warnings into failures: the app applies the Kotlin plugin
+  itself ("migrate to Built-in Kotlin"), and so does `firebase_core`, held at 5.0.0 together with
+  `firebase_messaging` 17.0.0.
+- Open: the move to `material_ui` and `cupertino_ui` is Phase 52. Not tried: the app on a phone, a
+  build signed with the real key, a build on the user's own computer.
+
 ## Phase 30: Fewer account types (2026-12-28)
 
 The type with the code `bills` is now **Bills, To-do and Subscriptions**: bills and things to do in

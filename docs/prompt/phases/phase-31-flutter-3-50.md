@@ -124,19 +124,21 @@ before the phase.
 ### Acceptance criteria
 
 - [ ] `.github/workflows/pages.yml` and `tool/cloud_setup.sh` name 3.50.4, and a fresh cloud
-      session shows that version.
-- [ ] `bash tool/analyze.sh` passes: the only issues are the import notices of 31.2, and the
+      session shows that version. (Both name it. A fresh session shows it once the user has pasted
+      the new script into the environment's settings; until then, running the script there moves
+      the session to it, which was tried.)
+- [x] `bash tool/analyze.sh` passes: the only issues are the import notices of 31.2, and the
       hand-over gives their number.
-- [ ] `flutter test` passes with the same number of tests as before the phase.
-- [ ] The web release builds and publishes, and `CHANGELOG.md` holds the start times before
+- [x] `flutter test` passes with the same number of tests as before the phase.
+- [x] The web release builds and publishes, and `CHANGELOG.md` holds the start times before
       and after.
-- [ ] A book made by the build before opens in the new web build with the same entries and
+- [x] A book made by the build before opens in the new web build with the same entries and
       totals.
-- [ ] The Android release builds with Gradle 9.5.0, the Android Gradle plugin 9.3.1 and
+- [x] The Android release builds with Gradle 9.5.0, the Android Gradle plugin 9.3.1 and
       Kotlin 2.4.20, and is not larger than before (rule 14).
-- [ ] The built app still has `minSdk` 24 and target 36, read from the built file.
-- [ ] Nothing under `lib/` changed, or each change is named with the reason the new version
+- [x] The built app still has `minSdk` 24 and target 36, read from the built file.
+- [x] Nothing under `lib/` changed, or each change is named with the reason the new version
       forced it.
-- [ ] `CHANGELOG.md` records what is left open: Built-in Kotlin, the two Firebase packages,
+- [x] `CHANGELOG.md` records what is left open: Built-in Kotlin, the two Firebase packages,
       and the move to `material_ui` (Phase 52).
-- [ ] The Expense Tracker and every type look and behave as before (rule 1).
+- [x] The Expense Tracker and every type look and behave as before (rule 1).

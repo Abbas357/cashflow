@@ -101,7 +101,7 @@ https://abbas357.github.io/cashflow/. Real people have real data in it.
     user said so on 2026-12-22, once the 22 phases were merged; the branch `account-types`
     that they were built on is gone and is not made again.
     - A push to `main` builds and publishes the web app, so a push is a release. Push only
-      work that is finished and checked: `flutter analyze` clean, `flutter test` passing, the
+      work that is finished and checked: `bash tool/analyze.sh` clean, `flutter test` passing, the
       screens looked at. Commit finished parts as you go, and push when the phase is done.
     - A cloud session also pushes straight to `main`, not to a new `claude/` branch, and opens
       no pull request. Only if that push is refused, push to `claude/phase-NN` and say so first
@@ -157,7 +157,8 @@ Every phase is looked at, at phone width and at desktop width, in light and dark
 handed over. How depends on where the session runs.
 
 **In a cloud session** (Linux, no screen the user can see):
-- If `flutter` is not found, run `bash tool/cloud_setup.sh` first.
+- If `flutter` is not found, or `flutter --version` is not the one in
+  `.github/workflows/pages.yml`, run `bash tool/cloud_setup.sh` first.
 - Render the phase's screens to pictures and look at them:
   `flutter test test/screenshots_test.dart --dart-define=SHOTS=<folder>
   --dart-define=FONTS=<flutter folder>/bin/cache/artifacts/material_fonts`
@@ -193,7 +194,7 @@ and everything it names are under `docs/prompt/` in the project.
 4. **Build part by part, in this order:** local tables and upgrade, cloud migration, models and
    repository, sync, state, screens, tests. Look at each screen as it
    takes shape.
-5. **Verify.** `flutter analyze` and `flutter test` pass. The phase is looked at as "Looking at
+5. **Verify.** `bash tool/analyze.sh` and `flutter test` pass. The phase is looked at as "Looking at
    the app" above says, at phone and desktop width. Run the `code-review` skill on the
    phase's diff and fix what it finds. Tick the phase file's acceptance criteria that are met.
 6. **Record progress.** Update the phase's row in `Prompt.md` (status and what is open; mark the
@@ -212,7 +213,7 @@ and everything it names are under `docs/prompt/` in the project.
 
 ## Definition of done
 
-The phase's acceptance criteria are met or reported as open; `flutter analyze` is clean for new
+The phase's acceptance criteria are met or reported as open; `bash tool/analyze.sh` is clean for new
 code and `flutter test` passes; rule 1 holds (an account made before the phase looks and syncs
 exactly as before; in a phase that adds tables, one test upgrades an old database); the phase was looked at, at phone
 and desktop width in light and dark; progress is recorded; the phase is committed and pushed

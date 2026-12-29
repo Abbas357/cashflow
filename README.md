@@ -28,6 +28,7 @@ Run these from this folder, in any terminal.
 | `flutter build web --release --no-web-resources-cdn` then `python tool/serve_web.py` | Builds the release web app and serves it on http://127.0.0.1:8080. See [Open the web app](#open-the-web-app). |
 | `python tool/serve_web.py` | Opens the web app you already built (in `build/web`) on http://127.0.0.1:8080, no rebuild. |
 | `flutter test` | Runs the tests. |
+| `bash tool/analyze.sh` | Checks the code with `flutter analyze`. It lets the notices that Flutter's Material and Cupertino libraries have moved to packages pass, and fails on anything else. On Windows, from Git Bash. |
 | `node tool/measure_start.mjs` | Measures how fast the web app in `build/web` starts, on a fast and on a slowed connection. See [Fast loading](#web). Needs Node and Playwright. |
 | `bash tool/android_size.sh` | Measures what an Android phone downloads and what the app takes on it, on Linux (a cloud session). The first run also downloads the Android build tools and takes about ten minutes. |
 
@@ -44,11 +45,11 @@ Run these from this folder, in any terminal.
 - Signing uses `android/key.properties` and `android/cashflow-release.jks`.
   Both are git-ignored, so **keep a backup**: without them, an update cannot
   be signed and phones will refuse to install it over the existing app.
-- Builds need no internet. The Android toolchain (Gradle 8.14, Android Gradle
-  Plugin 8.11.1, Kotlin 2.2.20) matches the HRM app, so it comes from the
-  same Gradle cache (`GRADLE_USER_HOME`, here `E:\dev\gradle`). Plugins that
-  pin other Android Gradle Plugin versions are built with these too
-  (`android/build.gradle.kts`).
+- The first Android build after a change of the Android toolchain (now Gradle
+  9.5.0, Android Gradle Plugin 9.3.1, Kotlin 2.4.20) downloads several hundred
+  MB into the Gradle cache (`GRADLE_USER_HOME`, here `E:\dev\gradle`). Builds
+  after it need no internet. Plugins that pin other Android Gradle Plugin
+  versions are built with these too (`android/build.gradle.kts`).
 - On Windows, Android and Windows builds need Developer Mode on
   (`start ms-settings:developers`) so Flutter can link plugins. Windows
   desktop builds also need Visual Studio with "Desktop development with C++".
