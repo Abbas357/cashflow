@@ -1,0 +1,39 @@
+# Expense Tracker
+
+## Main actions
+
+- [ ] New account, Expense Tracker, "Test". In the walkthrough: Cash In 1,000, note "Salary". Balance 1,000.
+- [ ] Cash Out 100, note "Milk", Save & exit. Total Cash In 1,000, Total Cash Out 100, Balance 900.
+- [ ] Open "Milk", Edit: 120, "Milk and bread". Balance 880. Its History shows 100 before and 120 after.
+- [ ] In the amount, open the calculator: 1200 + 350 x 2 - 50 / 5 gives 1,890. Leave without saving.
+- [ ] Make a second Expense Tracker, "Test two". In Test: More, Transfer money, 500 to Test two. Test 380, Test two 500.
+- [ ] Open the transfer in Test two and change it to 650. Test 230, Test two 650.
+- [ ] Delete it in Test. Test 880, Test two 0. Both sides are gone.
+- [ ] Daily, Weekly, Monthly, Yearly and the arrows: the totals follow the dates. Search "bread" finds one entry.
+- [ ] Save & continue: two entries one after the other without leaving the form, then delete them.
+- [ ] Typing a note offers notes used before, and the list does not lie under the keyboard.
+
+## Paper
+
+- [ ] Reports, PDF and CSV: preview, then PDF sent. Its totals are those on the screen.
+- [ ] Print opens the phone's print screen with the same paper.
+- [ ] Export CSV opens in a spreadsheet app.
+
+## No connection, and shared
+
+- [ ] No connection: Cash Out 50, "Bus". It is there after a restart, and arrives on B.
+- [ ] Share Test with B as Can edit with Show QR code to scan. On B: Sharing, Scan QR code. B sees 830.
+- [ ] B adds Cash Out 30. A shows 800, who added it, and a notification.
+- [ ] On B open Cash Out and type 250. On A change B to View only, and wait a minute. Save on B says "You can only view this account now. Nothing was saved." The 250 stays in the form, and no entry is added.
+- [ ] As View only, B has no Cash In and no Cash Out, and an entry opens without Edit and Delete.
+- [ ] B cannot choose Test in Transfer money.
+
+## Only a phone shows
+
+- [ ] Attach a photo: take one with the camera, save, open the entry and see it in full.
+- [ ] Refuse the camera the first time it asks: the app says what to do and does not close.
+- [ ] A long list scrolls smoothly, and the ad covers neither the last entry nor the buttons.
+
+## Known
+
+- [ ] Known: a photo stays on the phone that took it. It does not show on B.

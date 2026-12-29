@@ -52,7 +52,7 @@ const _topics = [
   HelpTopic(Icons.group_outlined, 'Sharing', [
     'Open an account in Accounts and choose Share.',
     'Type their Gmail address, or show them a QR code to scan, and choose Can edit or View only.',
-    'Invites are kept on this device and sent once cloud sync is turned on. The person signs in with that mobile number and accepts the invitation; then they see the account and every change.',
+    'Invites are kept on this device and sent once cloud sync is turned on. The person signs in with that Gmail address, or scans the code, and accepts the invitation; then they see the account and every change.',
     'Viewers see every entry, total and change, but cannot change anything.',
   ]),
   HelpTopic(Icons.handshake_outlined, 'Debt Tracker', [

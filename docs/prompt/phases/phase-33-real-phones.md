@@ -199,21 +199,21 @@ banner, TalkBack, a printer or WhatsApp, and cannot tell whether the build on Pl
 
 ### Acceptance criteria
 
-- [ ] After a walkthrough ends or is skipped, Ctrl+I opens Cash In with no click before it, and
+- [x] After a walkthrough ends or is skipped, Ctrl+I opens Cash In with no click before it, and
       a first run through the welcome into the walkthrough logs no error.
-- [ ] With a role changed to View only while the entry form is open, Save shows the message and
+- [x] With a role changed to View only while the entry form is open, Save shows the message and
       `entries` has no new row. No path writes an entry or a transfer for a viewer.
-- [ ] At 360 px the Shop's bottom bar does not overflow for a viewer, and an invoice line shows
+- [x] At 360 px the Shop's bottom bar does not overflow for a viewer, and an invoice line shows
       a unit price of 1,250,000.00 in full. At 1280 x 700 with two invitations nothing overflows.
-- [ ] Help says sharing is by Gmail address or QR code. Settings and Help show the version of
+- [x] Help says sharing is by Gmail address or QR code. Settings and Help show the version of
       `pubspec.yaml`.
-- [ ] A push with a failing test publishes nothing, and the hand-over says how the run ended.
-- [ ] Decision 40 answered yes: a preview opens on the web with no request to another site. Answered
+- [x] A push with a failing test publishes nothing, and the hand-over says how the run ended.
+- [x] Decision 40 answered yes: a preview opens on the web with no request to another site. Answered
       no: the policy and its web page name unpkg.com.
-- [ ] `minSdk` is 24 in the project. The hand-over gives the 16 KB result for each native
+- [x] `minSdk` is 24 in the project. The hand-over gives the 16 KB result for each native
       library, and the Android download before and after.
-- [ ] `docs/checklists/` holds the README, `whole-app.md`, the 17 type lists, `release.md` and
+- [x] `docs/checklists/` holds the README, `whole-app.md`, the 17 type lists, `release.md` and
       `findings.md`, and each type's list has the amounts to type and the totals to expect.
 - [ ] Part b: every line of `findings.md` is marked, and nothing was mended by hiding an error.
-- [ ] But for the viewer rule of 33.2, the Expense Tracker and every other type behave as
+- [x] But for the viewer rule of 33.2, the Expense Tracker and every other type behave as
       before, and existing tests pass unchanged except `viewer_test.dart` (rule 1).

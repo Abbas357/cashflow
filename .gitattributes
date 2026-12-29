@@ -1,2 +1,3 @@
 tool/cloud_setup.sh text eol=lf
 tool/analyze.sh text eol=lf
+web/pdfjs/* -text linguist-vendored

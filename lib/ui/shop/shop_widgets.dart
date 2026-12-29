@@ -332,13 +332,28 @@ class ViewOnlyNote extends StatelessWidget {
         color: Theme.of(context).colorScheme.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(AppTheme.radius),
       ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(Icons.visibility_outlined, size: 18, color: c.muted),
-          const SizedBox(width: 8),
-          Text('View only: shared with you', style: TextStyle(color: c.muted)),
-        ],
+      child: LayoutBuilder(
+        builder: (context, box) {
+          const icon = 18.0, gap = 8.0, whole = 'View only: shared with you';
+          final style = DefaultTextStyle.of(context).style.copyWith(color: c.muted);
+          final text = TextPainter(
+            text: TextSpan(text: whole, style: style),
+            textDirection: Directionality.of(context),
+            textScaler: MediaQuery.textScalerOf(context),
+          )..layout();
+          final fits = icon + gap + text.width <= box.maxWidth;
+          text.dispose();
+          return Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.visibility_outlined, size: icon, color: c.muted),
+              const SizedBox(width: gap),
+              Flexible(
+                child: Text(fits ? whole : 'View only', maxLines: 1, overflow: TextOverflow.ellipsis, style: style),
+              ),
+            ],
+          );
+        },
       ),
     );
   }

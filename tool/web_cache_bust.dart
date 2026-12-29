@@ -83,10 +83,12 @@ void main(List<String> args) {
   }
   parts.sort();
   modules.sort();
+  final viewer = pdfViewer(dir);
   // What the app asks for only when it is needed (a type's icon, the logo on a PDF, the italic font) is kept for offline use too. Not the licences text, which no screen shows, and not a tailor's pictures: opening a Tailor fetches them.
   final later = [
     for (final file in Directory('$dir/assets').listSync(recursive: true).whereType<File>())
       if (!file.path.endsWith('NOTICES') && !file.path.replaceAll(r'\', '/').contains('/assets/tailor/')) Uri.encodeFull(file.path.substring(dir.length + 1).replaceAll(r'\', '/')),
+    ...viewer,
   ]..sort();
 
   // Italic is drawn in one place: the app reads it after the first screen (lib/boot.dart), so the engine must not fetch it before the first frame.
@@ -120,6 +122,23 @@ const lateFont = 'assets/fonts/roboto-italic.ttf';
 
 /// What flutter.js puts on the window when it starts the WebAssembly build, and only then.
 const _runningWasm = '_flutter_skwasmInstance';
+
+/// The files of the PDF viewer. A viewer of another version than `printing` was made for may not open a preview, so that stops the build.
+List<String> pdfViewer(String dir) {
+  final config = jsonDecode(File('.dart_tool/package_config.json').readAsStringSync()) as Map;
+  final printing = (config['packages'] as List).cast<Map>().firstWhere((p) => p['name'] == 'printing')['rootUri'] as String;
+  final source = File.fromUri(Uri.parse('$printing/lib/printing_web.dart')).readAsStringSync();
+  final asked = RegExp(r"_pdfJsVersion = '([^']+)'").firstMatch(source)?.group(1);
+  final files = ['pdfjs/pdf.min.mjs', 'pdfjs/pdf.worker.min.mjs'];
+  for (final file in files) {
+    final here = RegExp(r'pdfjsVersion = (\S+)').firstMatch(File('$dir/$file').readAsStringSync())?.group(1);
+    if (here == null || here != asked) {
+      stderr.writeln('web/$file is pdf.js $here and the package printing asks for $asked: take both files from pdfjs-dist $asked');
+      exit(1);
+    }
+  }
+  return files;
+}
 
 List<String> fonts(String dir) {
   final manifest = jsonDecode(File('$dir/assets/FontManifest.json').readAsStringSync()) as List;

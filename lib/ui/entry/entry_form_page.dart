@@ -263,6 +263,8 @@ class _EntryFormPageState extends State<EntryFormPage> {
       });
       _amountFocus.requestFocus();
       _loadSuggestions();
+    } on ViewOnly catch (e) {
+      if (mounted) toast(context, '$e');
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -278,8 +280,12 @@ class _EntryFormPageState extends State<EntryFormPage> {
           : 'It will be removed from the account. The change log keeps a record.',
     );
     if (!ok || !mounted) return;
-    await context.read<LedgerController>().deleteEntry(e);
-    if (mounted) Navigator.of(context).pop(true);
+    try {
+      await context.read<LedgerController>().deleteEntry(e);
+      if (mounted) Navigator.of(context).pop(true);
+    } on ViewOnly catch (e) {
+      if (mounted) toast(context, '$e');
+    }
   }
 
   @override

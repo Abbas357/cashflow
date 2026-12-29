@@ -416,7 +416,8 @@ lib/
 assets/brand/  the logo (logo.svg), the app icon and its generated variants
 supabase/      cloud schema with RLS, sync stamps, contact matching
 docs/          SUPABASE_SYNC.md: how sync works and how to turn it on; videos.md: the how-to
-               videos on YouTube; prompt/: how each phase is built
+               videos on YouTube; prompt/: how each phase is built; checklists/: what to walk on
+               real phones, and release.md, the routine before each Android update
 tool/          build.dart, dev.dart, make_icons.dart, inline_logo.dart, serve_web.py,
                web_cache_bust.dart, measure_start.mjs, android_size.sh, videos/ (the how-to videos)
 test/          money, data, sync and privacy tests, screenshot harness
@@ -533,9 +534,12 @@ line at the end of Settings names the one that is running. Both keep the
 same books on the device. The page names, fetches and keeps the files of
 the running build only.
 
-One thing still needs the internet the first time: the on-screen PDF
-preview. The `printing` package draws its pages with pdf.js, which it
-fetches from unpkg.com; the browser keeps it after that.
+The on-screen PDF preview works offline too. The `printing` package draws
+its pages with pdf.js, which it would fetch from unpkg.com; the two files are
+in `web/pdfjs/` instead, and are fetched in the background after the first
+screen. They have to be of the version the package names. The publish step
+compares the two and stops when an upgrade of `printing` has moved it: then
+take both files from `pdfjs-dist` of the new version on npm.
 
 `node tool/measure_start.mjs` opens `build/web` in headless Chromium and
 prints, for a first and a repeat visit on a fast and on a slowed

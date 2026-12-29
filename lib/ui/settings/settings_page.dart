@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/config/brand.dart';
 import '../../core/routing/app_router.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
@@ -10,6 +11,7 @@ import '../../services/ads/ads.dart';
 import '../../services/cloud_sync.dart';
 import '../../services/install_report.dart';
 import '../../services/notifier.dart';
+import '../../services/update_check.dart';
 import '../../state/ledger_controller.dart';
 import '../../state/settings_controller.dart';
 import '../widgets/common.dart';
@@ -309,7 +311,11 @@ class SettingsPage extends StatelessWidget {
             ),
           const SizedBox(height: 8),
           Text(
-            'Cash Flow 2.0.0${kIsWeb ? '  ·  ${kIsWasm ? 'WebAssembly' : 'JavaScript'}' : ''}',
+            [
+              'Cash Flow $appVersion',
+              if (UpdateCheck.enabled) UpdateCheck.buildId.characters.take(7).string,
+              if (kIsWeb) kIsWasm ? 'WebAssembly' : 'JavaScript',
+            ].join('  ·  '),
             style: t.bodySmall,
             textAlign: TextAlign.center,
           ),

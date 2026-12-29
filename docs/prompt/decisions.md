@@ -11,8 +11,8 @@ user on 2026-12-20, each with its default. Decisions 15 to 19 were approved by t
 and holds up nothing. Decision 31 was made by the user on 2026-12-25. Decision 32 was approved
 by the user the same day, with its default. Decisions 33 to 35 were made by the user on 2026-12-28;
 35 with its default. Decisions 36 to 99 belong to phases 31 to 52, which were written on
-2026-12-28. The user asked for 36 that day and answered 37, 38 and 39 with their defaults on
-2026-12-29; the others wait for an answer. Each has a default,
+2026-12-28. The user asked for 36 that day, answered 37, 38, 39 and 41 with their defaults on
+2026-12-29, and 40 with its other choice; the others wait for an answer. Each has a default,
 and it is enough to tick the decisions of one phase before that phase starts. A phase follows
 them as written, and one that needs a decision is not started until it is ticked. To change one, edit it here before starting the phase it belongs to.
 
@@ -330,7 +330,7 @@ them as written, and one that needs a decision is not started until it is ticked
   Other choices: one or both are switched on later, after the user has tried the app there
   through the private switch.
 
-- [ ] **40. The PDF viewer files and the web app (Phase 33).**
+- [x] **40. The PDF viewer files and the web app (Phase 33).**
   Default: no, as today. The first time a report preview is opened on the web, the app fetches
   the two files of the PDF viewer from another site, unpkg.com, so that first preview needs the
   internet. Nothing is added to the web app. The privacy policy does not name unpkg.com today,
@@ -338,14 +338,16 @@ them as written, and one that needs a decision is not started until it is ticked
   Other choices: yes, the two files are kept with the web app. A preview then works offline and
   no other site is asked. It adds about 0.5 MB compressed for each web visitor, fetched in the
   background after the first screen. The Android download is the same either way.
+  Answered on 2026-12-29: yes, the two files are kept with the web app.
 
-- [ ] **41. A release routine for every Android update (Phase 33).**
+- [x] **41. A release routine for every Android update (Phase 33).**
   Default: yes. Each update goes to Google Play's internal testing track first. The user
   updates a phone that holds the released app with a real book in it and walks one short list.
   Then it goes to production as a staged rollout: 20% for two days, then everyone, halted if a
   fault shows. The walk of Phase 33 is done on such a build.
   Other choices: straight to production as today, which is quicker and puts each update on
   every phone at once; or a closed test with more testers first, which takes longer.
+  Answered on 2026-12-29: the default.
 
 - [ ] **42. Which crash report service (Phase 34).**
   Default: none, the app's own route. Errors of the Dart code on Android and on the web go to

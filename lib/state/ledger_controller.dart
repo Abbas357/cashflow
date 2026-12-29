@@ -31,6 +31,16 @@ class Totals {
   }
 }
 
+/// Nothing was written: the account can only be viewed, or a sync took it off this device ([gone]).
+class ViewOnly implements Exception {
+  final bool gone;
+
+  const ViewOnly({this.gone = false});
+
+  @override
+  String toString() => gone ? 'This account is no longer here. Nothing was saved.' : 'You can only view this account now. Nothing was saved.';
+}
+
 class LedgerController extends ChangeNotifier {
   final LedgerRepository repo;
   final SettingsController settings;
@@ -208,6 +218,14 @@ class LedgerController extends ChangeNotifier {
     await _refresh();
   }
 
+  /// Asked of what is saved, as a sync may have changed the role since the form was opened.
+  Future<void> _mustEdit(Set<String> accounts, {String? transferId}) async {
+    final all = {...accounts, if (transferId != null) ...await repo.transferAccounts(transferId)};
+    final saved = await repo.accounts();
+    if (!saved.map((a) => a.id).toSet().containsAll(accounts)) throw const ViewOnly(gone: true);
+    if (saved.any((a) => all.contains(a.id) && !a.canEdit)) throw const ViewOnly();
+  }
+
   Future<Entry> addEntry({
     required EntryType type,
     required double amount,
@@ -215,8 +233,10 @@ class LedgerController extends ChangeNotifier {
     required DateTime at,
     String? attachment,
   }) async {
+    final account = current!.id;
+    await _mustEdit({account});
     final e = await repo.addEntry(
-      accountId: current!.id,
+      accountId: account,
       type: type,
       amount: amount,
       note: note,
@@ -228,11 +248,13 @@ class LedgerController extends ChangeNotifier {
   }
 
   Future<void> updateEntry(Entry e) async {
+    await _mustEdit({e.accountId}, transferId: e.transferId);
     await repo.updateEntry(e);
     await _refresh();
   }
 
   Future<void> deleteEntry(Entry e) async {
+    await _mustEdit({e.accountId}, transferId: e.transferId);
     await repo.deleteEntry(e);
     await _refresh();
   }
@@ -244,6 +266,7 @@ class LedgerController extends ChangeNotifier {
     required DateTime at,
     String note = '',
   }) async {
+    await _mustEdit({from.id, to.id});
     await repo.transfer(from: from, to: to, amount: amount, at: at, note: note);
     await _refresh();
   }

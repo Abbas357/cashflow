@@ -40,7 +40,8 @@ android {
     defaultConfig {
         // Permanent once published on Google Play.
         applicationId = "com.finance.cash_flow"
-        minSdk = flutter.minSdkVersion
+        // Android 7.0. Never raised without the owner's yes: a phone below it that has the app gets no more updates.
+        minSdk = 24
         targetSdk = flutter.targetSdkVersion
         // From `version:` in pubspec.yaml (name+code, e.g. 1.0.0+1).
         versionCode = flutter.versionCode

@@ -295,6 +295,17 @@ class LedgerRepository {
     return rows.isEmpty ? null : Entry.fromRow(rows.first);
   }
 
+  /// Where the two halves of a transfer are.
+  Future<Set<String>> transferAccounts(String transferId) async {
+    final rows = await db.query(
+      'entries',
+      columns: ['account_id'],
+      where: 'transfer_id = ? AND deleted_at IS NULL',
+      whereArgs: [transferId],
+    );
+    return {for (final r in rows) r['account_id'] as String};
+  }
+
   Future<Entry> addEntry({
     String? id,
     required String accountId,

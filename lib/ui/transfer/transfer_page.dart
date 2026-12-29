@@ -57,13 +57,18 @@ class _TransferPageState extends State<TransferPage> {
     }
     final from = ledger.accounts.firstWhere((a) => a.id == _from);
     final to = ledger.accounts.firstWhere((a) => a.id == _to);
-    await ledger.transfer(
-      from: from,
-      to: to,
-      amount: double.parse(v.toStringAsFixed(2)),
-      at: _date,
-      note: _note.text,
-    );
+    try {
+      await ledger.transfer(
+        from: from,
+        to: to,
+        amount: double.parse(v.toStringAsFixed(2)),
+        at: _date,
+        note: _note.text,
+      );
+    } on ViewOnly catch (e) {
+      if (mounted) toast(context, '$e');
+      return;
+    }
     if (!mounted) return;
     toast(context, 'Moved ${Fmt.money(v)} from ${from.name} to ${to.name}');
     Navigator.pop(context);
@@ -73,8 +78,8 @@ class _TransferPageState extends State<TransferPage> {
   Widget build(BuildContext context) {
     final all = context.select((LedgerController l) => l.accounts);
     final t = Theme.of(context).textTheme;
-    // Only cash books keep Cash In and Cash Out entries.
-    final accounts = all.where((a) => a.canEdit && a.isCashBook).toList();
+    // Only cash books keep Cash In and Cash Out entries. The two that are picked stay when a sync makes one view only.
+    final accounts = all.where((a) => a.isCashBook && (a.canEdit || a.id == _from || a.id == _to)).toList();
 
     DropdownButtonFormField<String> picker(String label, String? value, ValueChanged<String?> on) =>
         DropdownButtonFormField<String>(

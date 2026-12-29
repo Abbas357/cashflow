@@ -264,7 +264,6 @@ Future<(SettingsController, LedgerController)> _seed({
   var open = flat;
   if (debts) {
     open = await repo.createAccount('Money lent', type: AccountType.debt);
-    if (viewer) await db.update('accounts', {'role': 'viewer', 'is_shared': 1}, where: 'id = ?', whereArgs: [open.id]);
     Future<Person> person(String name, {String phone = '', String email = ''}) =>
         repo.addPerson(accountId: open.id, name: name, phone: phone, email: email);
     Future<void> debt(Person p, DebtKind kind, double amount, int daysAgo, {int? dueIn, String note = ''}) =>
@@ -1195,6 +1194,7 @@ Future<(SettingsController, LedgerController)> _seed({
     await _seedInstalments(repo, open.id);
   }
 
+  if (viewer) await db.update('accounts', {'role': 'viewer', 'is_shared': 1}, where: 'id = ?', whereArgs: [open.id]);
   final ledger = LedgerController(repo, settings);
   await ledger.load();
   await ledger.selectAccount(ledger.accounts.firstWhere((a) => a.id == open.id));
@@ -1717,6 +1717,10 @@ Future<void> _walk(WidgetTester tester, String name, List<GuideStep> steps, {req
     await tester.pump();
   }
   expect(last, steps.length - 1);
+  // Selling reads its keys itself.
+  final focus = FocusManager.instance.primaryFocus?.context;
+  final keys = focus?.findAncestorWidgetOfExactType<CallbackShortcuts>() ?? focus?.findAncestorWidgetOfExactType<SellView>();
+  expect(keys, isNotNull, reason: 'the main screen has no keys');
 }
 
 void main() {
@@ -1914,6 +1918,22 @@ void main() {
         debugDisableShadows = true;
       }, skip: _out.isEmpty);
     }
+  }
+
+  // Someone who can only view, on a small phone.
+  for (final (width, dark) in [(320.0, false), (360.0, false), (360.0, true), (412.0, false)]) {
+    final tag = '${width.toInt()}_${dark ? 'dark' : 'light'}';
+    testWidgets('shop viewer $tag', (tester) async {
+      await _loadFonts();
+      tester.view.physicalSize = Size(width, 720);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final (s, l) = (await tester.runAsync(() => _seed(dark: dark, shop: true, viewer: true)))!;
+      await tester.pumpWidget(_app(s, l));
+      await _shot(tester, 'shop_viewer_$tag');
+      await tester.tap(find.text('No items yet'));
+      await _shot(tester, 'shop_viewer_${tag}_ticket');
+    }, skip: _out.isEmpty);
   }
 
   for (final dark in [false, true]) {
@@ -2939,6 +2959,32 @@ void main() {
     }
   }
 
+  // A long price on a small phone, with a currency of three letters.
+  for (final (width, dark) in [(360.0, false), (360.0, true), (430.0, false), (700.0, false)]) {
+    final tag = '${width.toInt()}_${dark ? 'dark' : 'light'}';
+    testWidgets('invoice line $tag', (tester) async {
+      await _loadFonts();
+      tester.view.physicalSize = Size(width, 720);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final (s, l) = (await tester.runAsync(() => _seed(dark: dark, invoices: true)))!;
+      await tester.runAsync(() => s.setCurrency('PKR'));
+      await tester.pumpWidget(_app(s, l));
+      await _shot(tester, 'invoice_line_${tag}_home');
+      await tester.tap(find.widgetWithText(DebtButton, 'New invoice').last);
+      await tester.pumpAndSettle();
+      final page = find.descendant(of: find.byType(InvoiceFormPage), matching: find.byType(Scrollable)).first;
+      await tester.scrollUntilVisible(find.widgetWithText(TextField, 'Unit price'), 200, scrollable: page);
+      await tester.enterText(find.widgetWithText(TextField, 'Line 1: what'), 'Marble floor');
+      await tester.enterText(find.widgetWithText(TextField, 'Unit price'), '1250000.00');
+      await tester.pumpAndSettle();
+      await _shot(tester, 'invoice_line_$tag');
+      final price = find.descendant(of: find.widgetWithText(TextField, 'Unit price'), matching: find.byType(EditableText));
+      final typed = tester.state<EditableTextState>(price).renderEditable;
+      expect(typed.maxScrollExtent, 0, reason: 'the unit price is cut');
+    }, skip: _out.isEmpty);
+  }
+
   // Phase 20: Grocery and Ration.
   for (final dark in [false, true]) {
     for (final entry in sizes.entries) {
@@ -3814,6 +3860,34 @@ void main() {
         }, skip: _out.isEmpty);
       }
     }
+  }
+
+  // Two invitations over every main screen, on a low window: with its examples, then as a new account.
+  for (final MapEntry(key: type, value: seed) in {
+    'expense': (bool dark) => _seed(dark: dark),
+    for (final e in typeReports.entries) e.key: e.value.$1,
+  }.entries) {
+    testWidgets('invited $type', (tester) async {
+      await _loadFonts();
+      tester.view.physicalSize = const Size(1280, 700);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final (s, l) = (await tester.runAsync(() => seed(false)))!;
+      await tester.pumpWidget(_app(s, l, cloud: _SignedIn(l, s)));
+      await _shot(tester, 'invited_$type');
+      if (type == 'shop') {
+        final tabs = tester.widget<ShopTabBar>(find.byType(ShopTabBar)).controller;
+        for (final t in ShopTab.values.skip(1)) {
+          tabs.index = t.index;
+          await tester.pump();
+          await _shot(tester, 'invited_shop_${t.name}');
+        }
+      }
+      await tester.runAsync(() async {
+        await l.selectAccount(await l.createAccount('New', type: AccountType.values.byName(type)));
+      });
+      await _shot(tester, 'invited_${type}_new');
+    }, skip: _out.isEmpty);
   }
 
   // Phase 25.

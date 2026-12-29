@@ -37,7 +37,7 @@ const _faq = [
   ),
   (
     'Can two people use the same account?',
-    'Yes, once cloud sync is on. Share the account with their mobile number and choose whether they can edit or only view. '
+    'Yes, once cloud sync is on. Share the account by their Gmail address or a QR code and choose whether they can edit or only view. '
         'They accept the invitation, then see every entry and change.',
     false,
   ),
@@ -80,7 +80,7 @@ class HelpPage extends StatelessWidget {
                 const SizedBox(height: 2),
                 Text(appTagline, style: t.bodyMedium, textAlign: TextAlign.center),
                 const SizedBox(height: 4),
-                Text('Version 2.0.0', style: t.bodySmall),
+                Text('Version $appVersion', style: t.bodySmall),
               ],
             ),
           ),

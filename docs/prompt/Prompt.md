@@ -13,7 +13,8 @@ Phases 31 to 52 were written on 2026-12-28, when the user asked for every propos
 file. They wait for the user's approval: none is started until the user starts it and its
 decisions (36 to 99 in `decisions.md`) are ticked. Phase 31, the move to Flutter 3.50, was started
 by the user and built on 2026-12-29, and so was Phase 32, WebAssembly for the web app; it is
-switched off until the user has tried it. Phases 49 to 52 are held until what their
+switched off until the user has tried it. Part a of Phase 33 was built the same day (decisions 40
+and 41); it now waits for the user's walk with the phones. Phases 49 to 52 are held until what their
 files name has happened. A phase is built when the start line below is pasted.
 
 The one main file. You use it to start a phase; the agent uses it to find the current phase and
@@ -87,7 +88,7 @@ part, with the line its file gives.
 | 12 Staff and Salary | `phase-12-staff-salary.md` | Done (2026-12-19) | Tried in a release web build in a headless browser, not on a phone (printing, the PDF share sheet, contact picker, WhatsApp) |
 | 13 Project | `phase-13-project.md` | Done (2026-12-19) | Tried in a release web build in a headless browser, not on a phone (printing, the PDF share sheet, contact picker, WhatsApp, bill photos). This was the last phase of the first round |
 | 14 Clean-up | `phase-14-clean-up.md` | Done (2026-12-20) | Nothing to try: the web build is the same to the byte. `LedgerController.addEntry` does not refuse a viewer on the device; one screen test still guards the address |
-| 15 Fast start | `phase-15-fast-start.md` | Done (2026-12-20) | Tried in release web builds in a headless browser, not on a phone: the APK was not built, so its size and the start on a real phone are yours to check. The on-screen PDF preview still needs unpkg.com the first time. WebAssembly left out (decision 11) |
+| 15 Fast start | `phase-15-fast-start.md` | Done (2026-12-20) | Tried in release web builds in a headless browser, not on a phone: the APK was not built, so its size and the start on a real phone are yours to check. WebAssembly left out (decision 11) |
 | 16 The menu | `phase-16-menu.md` | Done (2026-12-20) | Tried in a release web build in a headless browser, not on a phone or a real tablet |
 | 17 Reports: personal types | `phase-17-reports-personal.md` | Done (2026-12-20) | Tried in a release web build in a headless browser, not on a phone; the print dialog was not opened. `main.dart.js` grew 6,209 bytes (the menu entries, the address and the Transfer move), not by any report page. Also asked: Transfer left the menu for the cash books |
 | 18 Reports: business types | `phase-18-reports-business.md` | Done (2026-12-20) | Tried in a release web build in a headless browser (the address and a refresh), not on a phone; the print dialog was not opened. `main.dart.js` grew 4,233 bytes (the 13 menu entries and the new More menu), not by any report page. Also asked: compact three dot menus that hold only the screen's own actions |
@@ -105,7 +106,7 @@ part, with the line its file gives.
 | 30 Fewer account types | `phase-30-fewer-account-types.md` | Done (2026-12-28) | Not tried on a phone (a reminder that was already waiting, tapping one) or with the cloud. The Bills and the whole-app videos are to be made again by the user |
 | 31 Move to Flutter 3.50 | `phase-31-flutter-3-50.md` | Done (2026-12-29) | Tried in release web builds in headless Chromium; the Android release was built and measured, not tried on a phone. The user tries it there before the next upload. Built-in Kotlin and the two Firebase packages are open |
 | 32 WebAssembly again | `phase-32-webassembly-again.md` | Done (2026-12-29) | Published, but switched off for everyone: it waits for your try through `?engine=wasm` and your yes. Its numbers meet the bar: on the slowed connection a first visit opens in 21.53 s against 23.28 s and downloads 4.42 MB against 4.70 MB. Two older faults of the web app were found and are open (`CHANGELOG.md`) |
-| 33 Prove the app on real phones | `phase-33-real-phones.md` | Next | Decisions 40 and 41. Two parts: a session mends the recorded faults and writes the checklists, the user walks the phones, then a session mends what was found |
+| 33 Prove the app on real phones | `phase-33-real-phones.md` | In progress: part a done (2026-12-29) | The walk is yours: a build on the internal testing track, then `docs/checklists/README.md`. Part b mends what `findings.md` says and is started with `Implement docs/prompt/phases/phase-33-real-phones.md, part b`. Open from part a: `CHANGELOG.md`, Phase 33 |
 | 34 Crash reports and anonymous counts | `phase-34-crash-reports.md` | Not started | Decisions 42 to 46. One cloud migration. The privacy texts and the Play Store form change |
 | 35 Automatic backup, undo and a restore to trust | `phase-35-backup-undo-restore.md` | Not started | Decisions 47 to 50. Two parts. No table |
 | 36 App lock and hidden amounts | `phase-36-app-lock.md` | Not started | Decisions 51 to 54. Needs Phase 35. No table |

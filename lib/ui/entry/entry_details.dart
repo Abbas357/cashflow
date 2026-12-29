@@ -58,7 +58,12 @@ class EntryDetails extends StatelessWidget {
           : 'It will be removed from the account. The change log keeps a record.',
     );
     if (!ok) return;
-    await ledger.deleteEntry(entry);
+    try {
+      await ledger.deleteEntry(entry);
+    } on ViewOnly catch (e) {
+      // On the page under this sheet, which would lie over it.
+      if (context.mounted) toast(context, '$e');
+    }
     if (context.mounted) Navigator.pop(context);
   }
 

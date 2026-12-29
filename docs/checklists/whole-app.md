@@ -1,0 +1,48 @@
+# The whole app, once for each phone
+
+## The update
+
+- [ ] Before it: write down the name and the balance of every account, and take a backup (Backup and restore).
+- [ ] Install the new version over the one from Google Play. Do not remove the old one.
+- [ ] Settings, at the end, shows the new version. Every balance is the same as written down.
+- [ ] A reminder that was already waiting before the update still comes, and its tap opens the right account.
+
+## Start and screen
+
+- [ ] Close the app from the list of recent apps. Tap its icon: write down the seconds until the entries show.
+- [ ] Nothing lies under the status bar or the navigation bar, upright and sideways, light and dark.
+- [ ] The ad banner covers no button, no last line of a list and no field, and does not move what you are about to press.
+- [ ] Settings, theme: light, dark and as the phone. The bars at the top and bottom change with it.
+- [ ] Display size and Font size at the largest: every button can still be read and pressed.
+
+## Back and the keyboard
+
+- [ ] Back, as a button and as a gesture, closes one thing at a time: a dialog, a sheet, a form, the search, the menu.
+- [ ] Back out of a walkthrough closes the walkthrough, not the app.
+- [ ] Back on the first page leaves the app, and it opens again where it was.
+- [ ] The keyboard never lies over the field being typed in, also in the last field of a long form.
+- [ ] Turn the phone in the middle of a form: what was typed is still there.
+
+## Google and two phones
+
+- [ ] Sign in with Google. The first sync brings the books of that account, and nothing on the phone is lost.
+- [ ] A change on one phone reaches the other within a minute or two, with a notification that says who did it.
+- [ ] Tap that notification with the app closed: the right account opens.
+- [ ] Airplane mode for ten minutes with a few entries on both phones: afterwards both show all of them.
+- [ ] Sign out and in again: the same books, the same balances, nothing twice.
+
+## Backup, videos, leaving the app
+
+- [ ] Make a backup, add an entry, restore the backup: the entry is gone and every balance is as before.
+- [ ] Send the backup file to yourself, and restore it from there.
+- [ ] Help, How to use it, a video: it plays in its page, turns sideways, and Back stops it.
+- [ ] Take a call, or open another app for five minutes, in the middle of a form: it is as you left it.
+
+## TalkBack, once
+
+- [ ] With TalkBack on: add a Cash In, read the balance, open the entry, go back. Each button says what it does.
+- [ ] A walkthrough can be read, followed and skipped with TalkBack.
+
+## Known
+
+- [ ] Known: with TalkBack, the rest of a form can be reached while a walkthrough asks for one field.

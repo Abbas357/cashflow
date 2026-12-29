@@ -32,6 +32,10 @@ jobs:
 
       - run: flutter pub get
 
+      # Either failing stops here, and nothing is published.
+      - run: bash tool/analyze.sh
+      - run: flutter test
+
       # Served from /cashflow/, not the site root.
       - run: >-
           flutter build web --release --no-web-resources-cdn --wasm --enable-wasm-deferred-loading

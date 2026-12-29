@@ -291,21 +291,33 @@ class _InvoiceFormPageState extends State<InvoiceFormPage> {
             const SizedBox(height: 10),
             Padding(
               padding: const EdgeInsets.only(right: 12),
-              child: Row(
-                children: [
-                  SizedBox(width: 108, child: _moneyField(l.quantity, 'Quantity')),
-                  const SizedBox(width: 10),
-                  Expanded(child: _moneyField(l.price, 'Unit price', prefix: Fmt.currency.isEmpty ? null : '${Fmt.currency} ')),
-                  const SizedBox(width: 12),
-                  ConstrainedBox(
-                    constraints: const BoxConstraints(minWidth: 90),
-                    child: Text(
-                      Fmt.money(amount),
-                      textAlign: TextAlign.right,
-                      style: moneyStyle(t.titleSmall, color: amount > 0 ? null : c.muted),
-                    ),
-                  ),
-                ],
+              child: LayoutBuilder(
+                builder: (context, box) {
+                  final narrow = box.maxWidth < 420;
+                  final sum = Text(
+                    Fmt.money(amount),
+                    textAlign: TextAlign.right,
+                    style: moneyStyle(t.titleSmall, color: amount > 0 ? null : c.muted),
+                  );
+                  final fields = Row(
+                    children: [
+                      SizedBox(width: 108, child: _moneyField(l.quantity, 'Quantity')),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: _moneyField(l.price, 'Unit price', prefix: Fmt.currency.isEmpty ? null : '${Fmt.currency} '),
+                      ),
+                      if (!narrow) ...[
+                        const SizedBox(width: 12),
+                        ConstrainedBox(constraints: const BoxConstraints(minWidth: 90), child: sum),
+                      ],
+                    ],
+                  );
+                  if (!narrow) return fields;
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [fields, const SizedBox(height: 10), sum],
+                  );
+                },
               ),
             ),
           ],

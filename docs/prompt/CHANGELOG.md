@@ -3,6 +3,70 @@
 One short section per finished phase: what later phases can rely on, and what was left open. It
 records only what still stands; the full story is in `git log`. Phase status is in `Prompt.md`.
 
+## Phase 33: Prove the app on real phones (part a, 2026-12-29)
+
+Part a of two: the recorded faults and the checklists. The walk with the phones is the user's
+(33.8), and part b mends what it finds. No table, no migration, no package.
+
+- **A viewer is refused on the device.** `LedgerController.addEntry`, `updateEntry`, `deleteEntry` and
+  `transfer` read the role that is saved now (`_mustEdit`), so a role changed by a sync under an open
+  form counts, and throw `ViewOnly` before anything is written. For a transfer both accounts must be
+  ones that can be edited, also when only one half is changed or deleted. An account that a sync took
+  off the device is refused too (`ViewOnly.gone`). The entry form, the entry's details and the transfer
+  page show the message and keep what was typed.
+- **The walkthrough's two old faults** (dead keys after it, "Null check" in the log) were seen in builds
+  of Flutter 3.47.7 with the screen reader layer on. The error came from Flutter's own focus code.
+  **On 3.50.4 neither could be made to happen**: at the end, by Skip, by Back, on a change of account,
+  on becoming a viewer, on a slow connection, with and without a screen reader. So nothing in
+  `lib/ui/guide/` was changed. The picture run now fails if the main screen of any type has no keys
+  after its walkthrough.
+- **Three layouts**: `ViewOnlyNote` says "View only" where the sentence does not fit; an invoice line
+  under 420 px has its amount on a line of its own; the pane that overflowed by 57 px was the Shop's
+  empty ticket, which now scrolls. Scenes `shop viewer`, `invoice line` and `invited <type>` keep them.
+- **`appVersion`** in `lib/core/config/brand.dart` is what Settings and Help show, and a test fails when
+  it differs from `pubspec.yaml`: raise both. On the web, Settings adds seven letters of the build.
+- **A push is not always a release now**: `pages.yml` runs `tool/analyze.sh` and `flutter test` first,
+  and either failing publishes nothing. Look at the run after a push.
+- **pdf.js 6.2.108 is in `web/pdfjs/`** (decision 40), 0.5 MB compressed, fetched after the first screen
+  and kept for offline use. `window.dartPdfJsBaseUrl` in `web/index.html` points `printing` to it. After
+  an upgrade of `printing`, `tool/web_cache_bust.dart` stops the build if it asks for another version.
+- **`minSdk` is 24**, written out in `android/app/build.gradle.kts`.
+- **`docs/checklists/`**: `README.md` says how, `whole-app.md`, one list for each type, `findings.md`, and
+  `release.md`, the routine before every Android update (decision 41). A phase that changes a type
+  changes its list.
+
+**16 KB memory pages** (Google Play asks for them from 1 February 2027): every library passes, in arm64 and
+in x86_64, and `zipalign -c -P 16` passes for both APKs.
+
+| Library | Brought by | LOAD alignment | End of the read-only part |
+| --- | --- | --- | --- |
+| `libapp.so` | the app's own code | 64 KB | none |
+| `libflutter.so` | Flutter 3.50.4 | 64 KB | with its segment |
+| `libsqlite3.so` | `sqlite3` 3.5.2 | 16 KB | with its segment |
+| `libdartjni.so` | `jni` 1.1.0 | 16 KB | on a 16 KB page |
+| `libbarhopper_v3.so` | ML Kit 17.3.0, by `mobile_scanner` | 16 KB | on a 16 KB page, or with its segment |
+| `libimage_processing_util_jni.so`, `libsurface_util_jni.so` | CameraX 1.6.1, by `mobile_scanner` | 16 KB | on a 16 KB page, or with its segment |
+| `libdatastore_shared_counter.so` | DataStore 1.1.7, by `shared_preferences_android` | 16 KB | see below |
+
+`libdatastore_shared_counter.so` meets none of Google's three tests for the read-only part to the letter:
+it ends 3 KB after its segment. Nothing that is written to shares its last page (the next segment starts
+on a later one), which is what the tests are for. Play Console has the last word at the first upload.
+
+- **Android download**: 21.30 MB (21,297,176 bytes), 4,578 bytes more than before; 43.48 MB on the phone,
+  as before. Measured before the refusal for an account that is gone was added, a few lines.
+- Checked: `flutter test`, 264 pass; `tool/analyze.sh`; 97 scenes of the picture run (every walkthrough,
+  the three layouts, transfer, help); the published folder in headless Chromium in both builds: a PDF
+  preview online and with the server stopped, with no request to another site, and the version line.
+- Not tried, because no session can: a phone, Google sign-in, a push message, the ad banner, TalkBack,
+  a printer, WhatsApp, Play Console. The two Play Console Help pages could not be opened from here;
+  `release.md` follows what a web search showed of them.
+- Open:
+  - Read in the code, not tried: when a sync takes away the open account while a **new** entry is being
+    typed, the app moves to another account and Save writes the entry there. An edit is refused.
+  - The controllers of the other types still refuse a viewer only by their screens (33.2).
+  - At 320 px an invoice price of seven digits with paisa scrolls inside its field.
+  - In the Shop's ticket the total is not in line with the amounts above it.
+
 ## Phase 32: WebAssembly again (2026-12-29)
 
 The published web app now holds two builds from one commit: JavaScript, as before, and WebAssembly in
@@ -439,9 +503,8 @@ when closing a trip. New package: `share_plus` (decision 24).
   restart, closing with a cash book line, and the Day report.
 - Open: not tried on a phone (the camera scan, the share sheet with WhatsApp, a receipt printer,
   the photo picker), and the print dialog was not opened. Migration 0024 was run in Supabase on
-  2026-12-25; a sync with it was not tried. Seen but not from this phase: when a walkthrough ends or is skipped, the keys of the
-  main screen (Ctrl+I) do nothing until something is clicked, and a "Null check" error is logged
-  when the welcome gives way to the first walkthrough.
+  2026-12-25; a sync with it was not tried. The two faults of the
+  walkthrough that were written down here are gone since Flutter 3.50.4 (Phase 33).
 
 ## Phase 27: Guided start (2026-12-24)
 
@@ -492,8 +555,7 @@ No database change, no migration and no package. Built before phases 23 to 26.
 - Open: not tried on a phone (its keyboard, Back, TalkBack, the banner) nor with a real first
   sync. In Committee and Group Expenses, with very large text or at 320 px, the box lies over Add
   until the keyboard is closed. A screen reader can reach the rest of a form while a field is
-  filled in. Seen but not from this phase: at 360 px the Shop's bottom bar overflows for someone
-  who can only view, and the unit price box of an invoice cuts off 4 digits.
+  filled in.
 
 ## Small changes asked for between phases (2026-12-24)
 
@@ -514,8 +576,6 @@ No database change, no migration and no package. Built before phases 23 to 26.
 - Checked: `flutter test`; pictures of every type's bar at 320, 340, 360 and 384 px, light, and
   the cash book and Bills in dark; a release web build in headless Chromium at phone size (search
   tapped and typed into, ? opens Help). Not tried on a phone.
-- Open: with two invitations waiting and a window 700 px high, one pane at 1280 px width overflows
-  by 57 px. It did before these changes too.
 
 ## Phase 22: Clinic (2026-12-21)
 
@@ -894,8 +954,7 @@ No table, no database version, no migration, no package: a report only reads.
   report's PDF drawn from the same `ReportDoc`); a release web build in headless Chromium: a
   Debt Tracker made there, `/report/debt-due-dates` opened and refreshed.
 - Open: not tried on a phone; the print dialog and the on-screen PDF preview were not opened
-  in a browser (the preview still needs unpkg.com the first time, as since Phase 15). The
-  `frontend-design` skill is not available in a cloud session; the look follows the
+  in a browser. The `frontend-design` skill is not available in a cloud session; the look follows the
   existing report pages.
 
 ## Phase 16: The menu (2026-12-20)
@@ -1040,11 +1099,7 @@ released app's `main.dart.js` is 5.11 MB, 1.51 MB compressed.
   the error, Try again and Copy details inside the frame. `flutter test`: 151 pass, and the
   523 pictures render (the picture run calls `warmParts` first: inside a scene a part would
   wait for ever on an earlier scene's fake clock).
-- Open: the on-screen PDF preview on the web draws pages with pdf.js, which `printing`
-  fetches from unpkg.com the first time, as in the released app. Offline it opens only after
-  it was opened once online (here it was tried with the same two files served in unpkg's
-  place). Hosting them with the app would fix that: 0.5 MB compressed, fetched in the
-  background, and it needs the user's yes as a new file to ship. Not built or measured here:
+- Open: not built or measured here:
   the APK (no Android SDK), so its size and the start on a real phone are for the user.
   A phone that installs a per-processor APK takes only those afterwards. A type opens with
   30 to 55 small part files; the compiler offers no way to merge them from `flutter build`.
@@ -1070,13 +1125,9 @@ package.
   `routing`, `sidebar`, `system_bars`, `usage_stats`, `welcome`), and the screen tests inside
   `privacy_policy_test` and `delete_account_test`. `flutter test` now runs 151 tests in 18
   files, plus `screenshots_test.dart`, which decision 10 keeps as the way to look at screens.
-- **`test/viewer_test.dart`** is new and holds the one screen test that stays: a viewer cannot
-  open Cash In by its address. Nothing below the screen refuses a viewer's entry on the device
-  (`LedgerController.addEntry` and the repository do not check the role; the cloud refuses it
-  on upload).
-- Open: making `LedgerController.addEntry`, `updateEntry` and `deleteEntry` refuse a viewer
-  would let that last screen test become a plain one. It is a code change, so it was left for
-  the user to ask for. Phase 15 rebuilds the start-up screen: the trap its deleted test
+- **`test/viewer_test.dart`** is new. Since Phase 33 it is plain tests of the refusal below the
+  screens.
+- Phase 15 rebuilds the start-up screen: the trap its deleted test
   guarded (no Navigator before the real router, or the web address is overwritten) is now a
   one-line comment on `_BootShell` in `lib/boot.dart` and a line in `phase-15-fast-start.md`.
 

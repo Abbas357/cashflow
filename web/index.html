@@ -41,6 +41,11 @@
       window.cashFlowWasm = allowed;
     })();
   </script>
+  <script>
+    // Where a PDF preview finds its viewer, pdf.js. Without this, the package `printing` asks unpkg.com for it.
+    // It has to be the version that package names: tool/web_cache_bust.dart compares the two.
+    window.dartPdfJsBaseUrl = new URL('pdfjs/', document.baseURI).href;
+  </script>
   <style>
     /* Loading screen: the app's frame (the menu or the top bar) with the
        logo and a progress bar where the page will be, shown while the app's
