@@ -139,6 +139,50 @@ class SettingsController extends ChangeNotifier {
   bool get backupSaved => _prefs.getBool(_kBackupSaved) ?? false;
   Future<void> setBackupSaved() => _prefs.setBool(_kBackupSaved, true);
 
+  static const _kBackupMark = 'backup_mark';
+  static const _kCopyOut = 'copy_out';
+  static const _kCopyAsked = 'copy_asked';
+  static const _kStorageAsked = 'storage_asked';
+  static const _kBackupsLeft = 'backups_left';
+
+  /// The state of the books at the last automatic backup (`LedgerRepository.mark`).
+  String? get backupMark => _prefs.getString(_kBackupMark);
+  Future<void> setBackupMark(String v) => _prefs.setString(_kBackupMark, v);
+
+  DateTime? _time(String key) => switch (_prefs.getInt(key)) {
+    null => null,
+    final ms => DateTime.fromMillisecondsSinceEpoch(ms),
+  };
+
+  /// When the newest backup that was sent or saved outside the app was made.
+  DateTime? get copyOut => _time(_kCopyOut);
+  Future<void> setCopyOut(DateTime made) async {
+    if (copyOut?.isAfter(made) ?? false) return;
+    await _set(_prefs.setInt(_kCopyOut, made.millisecondsSinceEpoch));
+  }
+
+  Future<void> setCopyAsked(DateTime at) => _prefs.setInt(_kCopyAsked, at.millisecondsSinceEpoch);
+
+  static bool _lately(DateTime? t, DateTime now) => t != null && now.difference(t).abs() < const Duration(days: 14);
+
+  bool copyIsOld(DateTime now) => !_lately(copyOut, now);
+
+  bool copyToAsk(DateTime now) => copyIsOld(now) && !_lately(_time(_kCopyAsked), now);
+
+  /// Backups of erased books are still to be removed.
+  bool get backupsLeft => _prefs.getBool(_kBackupsLeft) ?? false;
+  Future<void> setBackupsLeft(bool v) => _prefs.setBool(_kBackupsLeft, v);
+
+  bool get storageAsked => _prefs.getBool(_kStorageAsked) ?? false;
+  Future<void> setStorageAsked() => _prefs.setBool(_kStorageAsked, true);
+
+  /// They were about books that are being erased.
+  Future<void> forgetBackups() async {
+    await _prefs.remove(_kBackupMark);
+    await _prefs.remove(_kCopyAsked);
+    await _set(_prefs.remove(_kCopyOut));
+  }
+
   /// The counts as they were sent last.
   String? get countsReported => _prefs.getString(_kCountsReported);
   Future<void> setCountsReported(String what) => _prefs.setString(_kCountsReported, what);
@@ -193,8 +237,9 @@ class SettingsController extends ChangeNotifier {
 
   /// The list of how-to videos stays: it is the app's, not the person's.
   Future<void> eraseAll() async {
-    final (videos, due) = (howToVideos, howToVideosDue);
+    final (videos, due, left) = (howToVideos, howToVideosDue, backupsLeft);
     await _set(_prefs.clear());
+    if (left) await setBackupsLeft(true);
     if (due != null) await setHowToVideos(videos, due: due);
   }
 
@@ -265,10 +310,7 @@ class SettingsController extends ChangeNotifier {
   };
 
   /// When the list is read from the cloud again.
-  DateTime? get howToVideosDue => switch (_prefs.getInt(_kVideosDue)) {
-    null => null,
-    final ms => DateTime.fromMillisecondsSinceEpoch(ms),
-  };
+  DateTime? get howToVideosDue => _time(_kVideosDue);
 
   Future<void> setHowToVideos(Map<String, String> v, {required DateTime due}) async {
     await _prefs.setInt(_kVideosDue, due.millisecondsSinceEpoch);

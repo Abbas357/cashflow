@@ -286,8 +286,9 @@ const _topics = [
     'Settling a debt or changing its date updates its reminders, and so does finishing or putting off a thing to do. Turn them all off in Settings.',
   ]),
   HelpTopic(Icons.cloud_sync_outlined, 'Backup', [
-    'Backup and restore saves everything to one file you can keep safe or move to another device.',
-    'Restoring replaces what is in the app with the backup.',
+    'The app makes a backup by itself, once a day when something has changed, and keeps the newest 7. Backup and restore in the menu lists them.',
+    'Those copies are lost with the device, so keep one outside it: Send a backup to myself passes everything as one file to another app, and Export backup saves it where you choose.',
+    'Restoring replaces what is in the app with the backup. A copy of what was there is kept first, under Automatic backups.',
   ]),
 ];
 

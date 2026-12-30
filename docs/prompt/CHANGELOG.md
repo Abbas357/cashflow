@@ -3,6 +3,54 @@
 One short section per finished phase: what later phases can rely on, and what was left open. It
 records only what still stands; the full story is in `git log`. Phase status is in `Prompt.md`.
 
+## Phase 35: Automatic backup, undo and a restore to trust (part a, 2026-12-30)
+
+Decisions 47 to 50 with their defaults. Part a is 35.1 to 35.4: no table, no migration, no package, and the local
+version stays 21. Part b (35.5 to 35.7) is not started. **No Android release between the two parts**: until 35.7
+narrows it, Android's own backup would take the new folder too, and it copies nothing of an app over 25 MB.
+
+- **`Backups`** (`lib/services/backups.dart`), one instance: `daily`, `beforeUpdate`, `beforeRestore`, `list`, `read`.
+  The files are kept by a `BackupSaver` (`lib/data/backup/`): a folder on the device, an IndexedDB database
+  `cash_flow_backups` on the web. A file's name holds its kind and time. `writeBackupFile` and `readBackupFile`
+  are the one writer and reader, for Export too; the writer gives the screen room every 8 ms.
+- **"Older than a day" is a calendar day**, and it is looked at again when a phone returns to the app, or an app
+  that is never closed would make none. Books without a single record are not backed up. "Changed" is
+  `LedgerRepository.mark`: the last number of the sync queue, and how far the sync has read.
+- **Before an update**: `AppDatabase.open(beforeUpgrade:)` runs inside `onUpgrade`, before the first step, with the
+  tables as they were. A normal start pays nothing.
+- **Whatever erases the books goes through `Backups.forget`** (Delete all data, sign out, account deleted, a second
+  person). A removal that fails is tried again at the next look, and no backup is shown until then. When a
+  shared account is taken away, `leaveOut` takes it out of the backups as well.
+- **`offerUndo`** (`lib/ui/widgets/common.dart`) is the bar with Undo, on a messenger taken before the form closes.
+  **`LedgerRepository.restoreEntry`** puts an entry back, for a transfer both halves; `LedgerController.restoreEntry`
+  asks first whether this person may. Phase 37 uses both. An entry that came back shows as Edited: that mark
+  counts versions.
+- **A new type whose rows point at a cash book line with `entry_id` adds its table to
+  `LedgerRepository.linkedTables`** (a test fails otherwise). Recently deleted leaves out a line that went because its
+  sale or payment was undone. A bus trip that is opened again keeps no such pointer; its lines are known by
+  their note.
+- **`sendFiles` and `saveFiles`** (`lib/ui/widgets/send_files.dart`) came out of `PaperPage`. No browser passes a
+  .json file on, so on the web Send a backup downloads it. `warnColor` moved to `common.dart`; `shop_widgets.dart`
+  still exports it.
+- **For part b**: Restore on a listed backup already works, through the old `LedgerRepository.restore` and with a
+  "Before a restore" copy first. It is hidden while the books belong to a Google account, because of the faults in
+  35.1; Restore from file is as it was. The privacy policy already has the line about the app's own backups; only
+  the sentence of decision 47 is still to come.
+- **"Sent or saved outside the app"** is the day that backup was made, not the day it was sent. Who exported one
+  before this version reads "never": no date was kept.
+- **Checked** on release builds in Chromium, both engines: a new device, a restore from a file, the backup after the
+  next start and none after the one after it, Undo, Recently deleted, a restore from the list, Send, Export,
+  Delete all data in one tab with a second one open, and the update of a book made by the app of version 20.
+- **A book of 10,000 entries** makes a backup of 10.6 MB. With the processor slowed four times the page was held up
+  once, for 57 ms, and its start took 2.65 s (2.52 s before, within the spread). **The start** on the slowed
+  connection, JavaScript: first visit 23.46 s (23.37 s before), repeat 2.07 s (2.26 s); the middle of 3 runs each.
+  `main.dart.js` is 39,562 bytes larger, 9,942 packed; `main.dart.wasm` 144,218, 45,300 packed.
+- **Android download**: 21.36 MB (21,360,671 bytes), 29,925 bytes more than before; 43.68 MB on the phone, 43.55 MB
+  before.
+- Tests: `backup_undo_test.dart`, 13. Scenes `backup <size>_<look>` in the picture run.
+- **Not tried**: a real phone (the share sheet, the folder, an update installed over an older app), the live cloud (an
+  entry put back that shows on a second phone), and whether Safari and Firefox agree to keep the storage.
+
 ## Phase 34: Crash reports and anonymous counts (2026-12-29)
 
 Decisions 42 to 46 with their defaults. One migration, `0029_crash_reports.sql`, still to be run on the live

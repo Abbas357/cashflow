@@ -8,6 +8,7 @@ import '../../core/routing/app_router.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../services/ads/ads.dart';
+import '../../services/backups.dart';
 import '../../services/cloud_sync.dart';
 import '../../services/install_report.dart';
 import '../../services/notifier.dart';
@@ -45,14 +46,16 @@ class SettingsPage extends StatelessWidget {
       confirmLabel: 'Delete everything',
     );
     if (!ok) return;
-    if (synced) {
-      // Marked deleted rather than erased, so the deletion syncs to the cloud and every other device signed in.
-      for (final a in ledger.accounts.where((a) => a.role.canManage)) {
-        await ledger.repo.deleteAccount(a.id);
+    await Backups.instance.forget(ledger.settings, () async {
+      if (synced) {
+        // Marked deleted rather than erased, so the deletion syncs to the cloud and every other device signed in.
+        for (final a in ledger.accounts.where((a) => a.role.canManage)) {
+          await ledger.repo.deleteAccount(a.id);
+        }
+      } else {
+        await ledger.repo.wipe();
       }
-    } else {
-      await ledger.repo.wipe();
-    }
+    });
     await ledger.reload();
     if (context.mounted) toast(context, 'All data deleted');
   }

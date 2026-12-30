@@ -16,6 +16,7 @@ import '../data/models/models.dart';
 import '../state/ledger_controller.dart';
 import '../state/settings_controller.dart';
 import 'auth_popup_io.dart' if (dart.library.js_interop) 'auth_popup_web.dart';
+import 'backups.dart';
 import 'install_report.dart';
 import 'notifier.dart';
 import 'push.dart';
@@ -927,6 +928,7 @@ class CloudSync extends ChangeNotifier with WidgetsBindingObserver {
         if (!visible.contains(r['id'])) r['id'] as String,
     ];
     if (lost.isEmpty) return false;
+    await Backups.instance.leaveOut({...lost});
     final marks = _marks(lost.length);
     await _db.transaction((txn) => _applying(txn, () async {
       for (final t in AppDatabase.syncedTables.reversed) {
@@ -1238,7 +1240,7 @@ class CloudSync extends ChangeNotifier with WidgetsBindingObserver {
     await txn.delete('sync_meta', where: 'key = ?', whereArgs: ['applying']);
   }
 
-  Future<void> _wipeLocal() async {
+  Future<void> _wipeLocal() => Backups.instance.forget(settings, () async {
     await _db.transaction((txn) async {
       await _applying(txn, () async {
         for (final t in AppDatabase.syncedTables.reversed) {
@@ -1248,7 +1250,7 @@ class CloudSync extends ChangeNotifier with WidgetsBindingObserver {
       await txn.delete('sync_outbox');
       await txn.delete('sync_meta');
     });
-  }
+  });
 
   /// Rows waiting for a table the cloud lacks are not counted: they are not late. Nor are those of Project, which the
   /// app no longer syncs.

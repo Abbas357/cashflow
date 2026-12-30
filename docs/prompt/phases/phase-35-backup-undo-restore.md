@@ -204,12 +204,12 @@ in `test/delete_account_test.dart`:
 
 ### Acceptance criteria
 
-- [ ] After the app was opened on 8 days, each with a new entry, there are 7 automatic backups,
+- [x] After the app was opened on 8 days, each with a new entry, there are 7 automatic backups,
       and a "Before an update" copy made in between is still there.
-- [ ] In a book with a balance of 2,000, a Cash In of 500 is deleted: the balance is 1,500. Undo
+- [x] In a book with a balance of 2,000, a Cash In of 500 is deleted: the balance is 1,500. Undo
       makes it 2,000 with the same note, day and photo, and the history reads Added, Deleted,
       Added. A deleted transfer of 1,000 comes back in both accounts.
-- [ ] Recently deleted lists that entry for 30 days with Put back. A viewer does not see it.
+- [x] Recently deleted lists that entry for 30 days with Put back. A viewer does not see it.
 - [ ] A book of 251 entries and 9,300 is put back from a backup of 214 entries and 12,500:
       nothing is written before the look is confirmed; then it shows 12,500, the 37 newer
       entries are in Recently deleted, every other account is as it was, and Undo shows 9,300.

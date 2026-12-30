@@ -284,9 +284,12 @@ class _EntryFormPageState extends State<EntryFormPage> {
           : 'It will be removed from the account. The change log keeps a record.',
     );
     if (!ok || !mounted) return;
+    final ledger = context.read<LedgerController>();
+    final bar = ScaffoldMessenger.of(context);
     try {
-      await context.read<LedgerController>().deleteEntry(e);
+      await ledger.deleteEntry(e);
       if (mounted) Navigator.of(context).pop(true);
+      offerUndo(bar, 'Entry deleted', () => ledger.restoreEntry(e));
     } on ViewOnly catch (e) {
       if (mounted) toast(context, '$e');
     }

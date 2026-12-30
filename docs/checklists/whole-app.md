@@ -31,12 +31,15 @@
 - [ ] Save an entry in a shared account and leave the app at once with the home button: it still reaches the other phone.
 - [ ] Tap that notification with the app closed: the right account opens.
 - [ ] Airplane mode for ten minutes with a few entries on both phones: afterwards both show all of them.
+- [ ] Delete an entry on one phone, wait until the other shows it gone, then Put back: it is on both again, once.
 - [ ] Sign out and in again: the same books, the same balances, nothing twice.
 
 ## Backup, videos, leaving the app
 
 - [ ] Make a backup, add an entry, restore the backup: the entry is gone and every balance is as before.
-- [ ] Send the backup file to yourself, and restore it from there.
+- [ ] Send a backup to myself opens the phone's share sheet with the file. Restore it from there.
+- [ ] Not signed in: the page warns that the books are only on this phone, until a backup was sent or exported.
+- [ ] Open the app on two days with a new entry on each: Automatic backups lists both days.
 - [ ] Help, How to use it, a video: it plays in its page, turns sideways, and Back stops it.
 - [ ] Take a call, or open another app for five minutes, in the middle of a form: it is as you left it.
 

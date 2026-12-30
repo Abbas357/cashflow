@@ -15,7 +15,7 @@ class PolicySection {
   });
 }
 
-const privacyUpdated = '29 December 2026';
+const privacyUpdated = '30 December 2026';
 const privacyEmails = ['abbaskhan357@gmail.com', 'azaz.hussain619@gmail.com'];
 const privacyUrl = 'https://abbas357.github.io/cashflow/privacy/';
 const deleteAccountUrl = 'https://abbas357.github.io/cashflow/delete-account/';
@@ -58,9 +58,10 @@ const privacySections = <PolicySection>[
       'Your address and phone number, which are printed on the reports, rent receipts, fee receipts, salary slips, booking slips, visit receipts, bus tickets, tailor receipts, instalment papers and payment receipts you create, and a Shop\'s address and phone, printed on its receipts.',
       'Your name, which is also printed on reports. If you sign in, it is stored with the changes you make, as described below.',
       'Your settings, such as currency and theme.',
+      'Backups the app makes by itself: copies of your accounts, entries and the people in them, without the photos, kept in the app\'s own storage. The newest seven stay, and up to three made before an update of the app and three before a restore. All of them are removed when you delete all data, sign out, delete your account or remove the app.',
     ],
     outro:
-        'Backup, PDF and CSV files are saved or shared only where you choose.',
+        'A backup you send or export, and PDF and CSV files, are saved or shared only where you choose.',
   ),
   PolicySection(
     'Usage statistics',

@@ -19,6 +19,7 @@ import 'data/db/app_database.dart';
 import 'data/models/models.dart';
 import 'data/repositories/ledger_repository.dart';
 import 'services/ads/ads.dart';
+import 'services/backups.dart';
 import 'services/cloud_sync.dart';
 import 'services/crash_report.dart';
 import 'services/due_sources.dart';
@@ -131,7 +132,7 @@ class _BootAppState extends State<BootApp> {
     });
     try {
       // Opening the books takes longest, so it starts first and everything else runs beside it.
-      final database = _run(_database, AppDatabase.open);
+      final database = _run(_database, () => AppDatabase.open(beforeUpgrade: Backups.instance.beforeUpdate));
       final dates = _run(_dates, () => initializeDateFormatting('en'));
       final logo = BrandMark.preload().timeout(const Duration(seconds: 2)).catchError((_) {});
       final settings = SettingsController(await _run(_settings, SharedPreferences.getInstance));
@@ -226,6 +227,7 @@ class _BootAppState extends State<BootApp> {
     pageMark('cashflow-ready');
     if (!widget.cloud) return;
     if (CloudConfig.enabled) CrashReport.instance.start(settings);
+    Backups.instance.start(ledger, settings);
     unawaited(_loadItalic());
     // Sync registers the phone for pushes, so Firebase comes before it.
     await Push.initialize();

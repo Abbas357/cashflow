@@ -1,11 +1,9 @@
 import 'dart:ui' as ui;
 
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:provider/provider.dart';
-import 'package:share_plus/share_plus.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/responsive.dart';
@@ -15,6 +13,7 @@ import '../../state/settings_controller.dart';
 import '../people/send_reminder.dart';
 import '../widgets/common.dart';
 import '../widgets/part.dart';
+import '../widgets/send_files.dart';
 import 'pdf_door.dart';
 
 export '../../services/paper.dart';
@@ -104,58 +103,28 @@ class _PaperPageState extends State<PaperPage> {
     }
   }
 
-  Future<List<(String, Uint8List, String)>> _asPicture() async {
+  Future<List<OutFile>> _asPicture() async {
     final all = await _pictures();
     return [for (final (i, b) in all.indexed) ('$_file${all.length == 1 ? '' : '_${i + 1}'}.png', b, 'image/png')];
   }
 
-  Future<List<(String, Uint8List, String)>> _asPdf() async {
+  Future<List<OutFile>> _asPdf() async {
     if (!await loadPart(context, Pdf.part)) return const [];
     return [('$_file.pdf', await (await _maker(_paper.sizes.first))(), 'application/pdf')];
   }
 
-  Future<bool> _save(List<(String, Uint8List, String)> files) async {
-    var saved = false;
-    for (final (name, bytes, mime) in files) {
-      final uri = await FilePicker.saveFile(
-        fileName: name,
-        bytes: bytes,
-        mimeType: mime,
-        type: FileType.custom,
-        allowedExtensions: [name.split('.').last],
-      );
-      // A browser downloads it and gives no address back.
-      saved = saved || kIsWeb || uri != null;
-    }
-    return saved;
-  }
-
-  Future<void> _send(Future<List<(String, Uint8List, String)>> Function() make) => _run(() async {
+  Future<void> _send(Future<List<OutFile>> Function() make) => _run(() async {
     final files = await make();
     if (files.isEmpty || !mounted) return;
-    final box = context.findRenderObject()! as RenderBox;
-    try {
-      await SharePlus.instance.share(
-        ShareParams(
-          files: [for (final (name, bytes, mime) in files) XFile.fromData(bytes, name: name, mimeType: mime)],
-          fileNameOverrides: [for (final (name, _, _) in files) name],
-          subject: _paper.title,
-          downloadFallbackEnabled: false,
-          sharePositionOrigin: box.localToGlobal(Offset.zero) & Size(box.size.width, box.size.height / 2),
-        ),
-      );
-    } on Object {
-      // Not every browser or computer can pass a file on.
-      final saved = await _save(files);
-      if (saved && mounted) {
-        toast(context, 'Files cannot be shared from here, so it was ${files.length == 1 ? 'downloaded' : 'downloaded, ${files.length} pictures'}. Attach it in the chat.');
-      }
+    final done = await sendFiles(context, files, subject: _paper.title);
+    if (done == SentFiles.saved && mounted) {
+      toast(context, 'Files cannot be shared from here, so it was ${files.length == 1 ? 'downloaded' : 'downloaded, ${files.length} pictures'}. Attach it in the chat.');
     }
   });
 
-  Future<void> _keep(Future<List<(String, Uint8List, String)>> Function() make) => _run(() async {
+  Future<void> _keep(Future<List<OutFile>> Function() make) => _run(() async {
     final files = await make();
-    if (files.isNotEmpty && await _save(files) && mounted) toast(context, 'Saved');
+    if (files.isNotEmpty && await saveFiles(files) && mounted) toast(context, 'Saved');
   });
 
   Future<void> _print(PaperSize size) => _run(() async {

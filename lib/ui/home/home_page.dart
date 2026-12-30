@@ -8,6 +8,7 @@ import '../../core/utils/responsive.dart';
 import '../../data/models/models.dart';
 import '../../services/ads/ads.dart';
 import '../../state/ledger_controller.dart';
+import '../entry/recently_deleted_page.dart';
 import '../navigation/app_menu.dart';
 import '../reports/report_actions.dart';
 import '../sharing/invite_widgets.dart';
@@ -262,7 +263,7 @@ class _SearchBoxState extends State<_SearchBox> {
   }
 }
 
-enum _MenuAction { range, print, transfer }
+enum _MenuAction { range, print, transfer, deleted }
 
 /// The cash book's own actions only; backup and your name and address are in the side menu and Settings.
 class _MoreMenu extends StatelessWidget {
@@ -287,13 +288,17 @@ class _MoreMenu extends StatelessWidget {
         _MenuAction.range => onPickRange(),
         _MenuAction.print => ReportActions.printAccount(context),
         _MenuAction.transfer => context.go(Routes.transfer),
+        _MenuAction.deleted => openAdaptive<void>(context, const RecentlyDeletedPage()),
       },
       itemBuilder: (_) => [
         const _SortChoice(),
         const PopupMenuDivider(height: 8),
         item(_MenuAction.range, Icons.date_range_outlined, 'Select date range'),
         item(_MenuAction.print, Icons.print_outlined, 'Print'),
-        if (canEdit) item(_MenuAction.transfer, Icons.swap_horiz_rounded, 'Transfer money'),
+        if (canEdit) ...[
+          item(_MenuAction.transfer, Icons.swap_horiz_rounded, 'Transfer money'),
+          item(_MenuAction.deleted, Icons.restore_from_trash_outlined, 'Recently deleted'),
+        ],
       ],
     );
   }

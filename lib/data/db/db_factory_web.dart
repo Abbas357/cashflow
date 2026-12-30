@@ -13,6 +13,8 @@ import 'package:sqflite_common_ffi_web/sqflite_ffi_web.dart';
 import 'package:sqflite_common_ffi_web/src/import.dart' show SqfliteDatabaseFactoryMixin, buildDatabaseFactory;
 import 'package:web/web.dart' as web;
 
+import 'idb_web.dart';
+
 Future<(DatabaseFactory, String)> openFactory(String name) async => (_factory, name);
 
 /// All tabs share one worker. Its address must never change: two workers would write over each other's books.
@@ -144,12 +146,12 @@ Future<bool> fileSaved(String name) async {
 
 /// Reads what `sqlite3` keeps in the browser (its IndexedDbFileSystem): the files, and their blocks by file and offset.
 Future<bool> _sameOnDevice(String path) async {
-  final db = await _result(web.window.indexedDB.open('sqflite_databases')) as web.IDBDatabase;
+  final db = await idbResult(web.window.indexedDB.open('sqflite_databases')) as web.IDBDatabase;
   try {
     final names = db.transaction('files'.toJS).objectStore('files').index('fileName');
     final [id, unfinished] = await Future.wait([
-      _result(names.getKey(path.toJS)),
-      _result(names.getKey('$path-journal'.toJS)),
+      idbResult(names.getKey(path.toJS)),
+      idbResult(names.getKey('$path-journal'.toJS)),
     ]);
     if (id == null || unfinished != null) return false;
     final book = await _factory.readDatabaseBytes(path);
@@ -158,10 +160,10 @@ Future<bool> _sameOnDevice(String path) async {
     final files = stores.objectStore('files');
     final range = web.IDBKeyRange.bound([id, 0.toJS].toJS, [id, book.length.toJS].toJS);
     final [file, journal, keys, blocks] = await Future.wait([
-      _result(files.get(id)),
-      _result(files.index('fileName').getKey('$path-journal'.toJS)),
-      _result(stores.objectStore('blocks').getAllKeys(range)),
-      _result(stores.objectStore('blocks').getAll(range)),
+      idbResult(files.get(id)),
+      idbResult(files.index('fileName').getKey('$path-journal'.toJS)),
+      idbResult(stores.objectStore('blocks').getAllKeys(range)),
+      idbResult(stores.objectStore('blocks').getAll(range)),
     ]);
     // With its journal still there, the next start would go back to the book before.
     if (journal != null || (file as _SavedFile?)?.length != book.length) return false;
@@ -183,11 +185,4 @@ Future<bool> _sameOnDevice(String path) async {
 
 extension type _SavedFile._(JSObject _) implements JSObject {
   external int get length;
-}
-
-Future<JSAny?> _result(web.IDBRequest request) {
-  final done = Completer<JSAny?>();
-  request.onsuccess = ((web.Event _) => done.complete(request.result)).toJS;
-  request.onerror = ((web.Event _) => done.completeError(StateError('${request.error?.message}'))).toJS;
-  return done.future;
 }

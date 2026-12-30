@@ -125,15 +125,19 @@ class AppDatabase {
     'instalment_payments',
   ];
 
-  static Future<Database> open() async {
+  static Future<Database> open({Future<void> Function(Database old)? beforeUpgrade}) async {
     final (factory, path) = await openFactory(fileName);
-    return openWith(factory, path);
+    return openWith(factory, path, beforeUpgrade: beforeUpgrade);
   }
 
   /// True when all that was written is on the device, so that a browser tab can be closed.
   static Future<bool> saved() => fileSaved(fileName);
 
-  static Future<Database> openWith(DatabaseFactory factory, String path) {
+  static Future<Database> openWith(
+    DatabaseFactory factory,
+    String path, {
+    Future<void> Function(Database old)? beforeUpgrade,
+  }) {
     return factory.openDatabase(
       path,
       options: OpenDatabaseOptions(
@@ -162,6 +166,7 @@ class AppDatabase {
           await _createInstalments(db);
         },
         onUpgrade: (db, from, _) async {
+          await beforeUpgrade?.call(db);
           if (from < 2) {
             await _createSync(db);
             // Everything written before the outbox existed still has to reach the cloud on the first sign-in.

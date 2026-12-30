@@ -471,6 +471,15 @@ The menu's **Sharing** page (signed in only) lists invitations waiting for
 you, accounts shared with you, and everyone you shared with: whether they
 accepted, their role, and how many entries they made.
 
+## A deleted entry that comes back
+
+Nothing is erased: a deleted entry has `deleted_at` set. Undo and Put back
+(`LedgerRepository.restoreEntry`) clear it, raise `version` and add a line to
+`entry_changes`, all of it an ordinary change that uploads like an edit. The
+line's action is `created`, because the cloud takes only `created`, `updated`
+and `deleted`. Other devices show the entry again after their next sync, and
+the people it is shared with read that it was added.
+
 ## Notifications
 
 The **bell** next to the light/dark switch counts changes other people

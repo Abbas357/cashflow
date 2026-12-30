@@ -290,6 +290,7 @@ class AppTheme {
             : const Color(0xFF212121),
         actionTextColor: accentColor,
         contentTextStyle: const TextStyle(color: Colors.white),
+        closeIconColor: Colors.white,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(radius),
         ),
