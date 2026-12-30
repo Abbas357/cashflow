@@ -130,8 +130,8 @@ Widget allTransactionsPage() => reports.AllTransactionsPage();
 Widget reportsPage() => reports.ReportsPage();
 
 final chartsPart = Part(charts.loadLibrary);
-Widget inOutBarChart(List<Bucket> buckets, {required double height}) =>
-    charts.InOutBarChart(buckets: buckets, height: height);
+Widget inOutBarChart(List<Bucket> buckets, {required double height, bool numbers = true}) =>
+    charts.InOutBarChart(buckets: buckets, height: height, numbers: numbers);
 
 final helpPart = Part(help.loadLibrary);
 Widget helpPage() => help.HelpPage();

@@ -292,7 +292,7 @@ class OrderTile extends StatelessWidget {
                         Expanded(child: OrderPills(o)),
                         const SizedBox(width: 8),
                         if (o.owing)
-                          Text('${Fmt.money(o.balance)} to pay', style: moneyStyle(t.bodySmall, color: cash.outText))
+                          Text('${veiled(context, Fmt.money(o.balance))} to pay', style: moneyStyle(t.bodySmall, color: cash.outText))
                         else if (o.counts)
                           Text('Paid', style: t.bodySmall?.copyWith(color: cash.inText, fontWeight: FontWeight.w600)),
                       ],

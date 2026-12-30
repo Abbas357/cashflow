@@ -5,6 +5,7 @@ import '../../core/utils/formatters.dart';
 import '../../data/models/models.dart';
 import '../../state/savings_controller.dart';
 import '../shop/shop_widgets.dart' show moneyStyle, tint, warnColor;
+import '../widgets/common.dart';
 
 export '../shop/shop_widgets.dart' show categoryColors, moneyStyle, tint, warnColor;
 
@@ -124,7 +125,7 @@ class GoalBar extends StatelessWidget {
               Align(
                 alignment: Alignment(tick * 2 - 1, 0),
                 child: Tooltip(
-                  message: 'Pace: ${Fmt.money(pace!)} by now',
+                  message: 'Pace: ${veiled(context, Fmt.money(pace!))} by now',
                   child: Container(width: 2, height: height + 6, color: scheme.onSurface.withValues(alpha: 0.55)),
                 ),
               ),
@@ -135,23 +136,25 @@ class GoalBar extends StatelessWidget {
   }
 }
 
-String goalPlanLine(GoalProgress g) {
+String goalPlanLine(BuildContext context, GoalProgress g) {
   if (g.goal.finished) return 'Finished on ${Fmt.dayShort(g.goal.finishedAt!)}';
   if (g.reached) {
     final when = g.reachedOn == null ? 'Reached' : 'Reached on ${Fmt.dayShort(g.reachedOn!)}';
-    return g.over >= 0.005 ? '$when  ·  ${Fmt.money(g.over)} over' : when;
+    return g.over >= 0.005 ? '$when  ·  ${veiled(context, Fmt.money(g.over))} over' : when;
   }
   final days = g.daysLeft;
   if (days == null) {
     final eta = g.eta;
     if (eta == null) return 'No date set';
-    return 'About ${Fmt.money(g.averagePerMonth.roundToDouble())} a month  ·  there by ${Fmt.month(eta)}';
+    return 'About ${veiled(context, Fmt.money(g.averagePerMonth.roundToDouble()))} a month  ·  there by ${Fmt.month(eta)}';
   }
   if (days < 0) return 'Date passed ${-days} ${days == -1 ? 'day' : 'days'} ago';
   if (days == 0) return 'Due today';
   final left = '$days ${days == 1 ? 'day' : 'days'} left';
   final pace = g.perMonthShown!;
-  return g.monthsLeft == 1 ? '$left  ·  save ${Fmt.money(pace)}' : '$left  ·  save ${Fmt.money(pace)} a month';
+  return g.monthsLeft == 1
+      ? '$left  ·  save ${veiled(context, Fmt.money(pace))}'
+      : '$left  ·  save ${veiled(context, Fmt.money(pace))} a month';
 }
 
 class GoalCard extends StatelessWidget {
@@ -216,10 +219,16 @@ class GoalCard extends StatelessWidget {
                   crossAxisAlignment: WrapCrossAlignment.end,
                   spacing: 6,
                   children: [
-                    Text(Fmt.money(g.saved), style: moneyStyle(t.headlineSmall, weight: FontWeight.w800)),
+                    Text(
+                      veiled(context, Fmt.money(g.saved)),
+                      style: moneyStyle(t.headlineSmall, weight: FontWeight.w800),
+                    ),
                     Padding(
                       padding: const EdgeInsets.only(bottom: 3),
-                      child: Text('of ${Fmt.money(g.target)}', style: t.bodyMedium?.copyWith(color: c.muted)),
+                      child: Text(
+                        'of ${veiled(context, Fmt.money(g.target))}',
+                        style: t.bodyMedium?.copyWith(color: c.muted),
+                      ),
                     ),
                   ],
                 ),
@@ -231,7 +240,7 @@ class GoalCard extends StatelessWidget {
                     Text('${g.percent}%', style: moneyStyle(t.labelLarge, color: stateColor)),
                     const Spacer(),
                     Text(
-                      g.reached ? 'Target reached' : '${Fmt.money(g.left)} left',
+                      g.reached ? 'Target reached' : '${veiled(context, Fmt.money(g.left))} left',
                       style: moneyStyle(t.bodySmall, weight: FontWeight.w600),
                     ),
                   ],
@@ -245,7 +254,7 @@ class GoalCard extends StatelessWidget {
                     const SizedBox(width: 6),
                     Expanded(
                       child: Text(
-                        goalPlanLine(g),
+                        goalPlanLine(context, g),
                         style: t.bodySmall?.copyWith(color: c.muted),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,

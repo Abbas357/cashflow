@@ -382,6 +382,12 @@ Run these from this folder, in any terminal.
   for Google Play: https://abbas357.github.io/cashflow/delete-account/ (see
   [docs/SUPABASE_SYNC.md](docs/SUPABASE_SYNC.md#deleting-an-account)).
 * **Backup and restore** to a JSON file.
+* **App lock** (off until it is turned on in Settings): a PIN of 4 to 8 digits, and on Android
+  the fingerprint, face or lock of the phone too, at every start and after a time away. A
+  forgotten PIN never erases anything: the phone's own lock or the same Google account opens
+  it. It closes the screen; it does not encrypt the books.
+* **Hide amounts**: the eye in the top bar puts dots in place of the amounts on the first
+  screen of every account. Opened pages, papers and files still show them.
 * **Light and dark** themes (toggle on the main screen). Over 60 currencies
   to pick from, each with its usual number grouping (4,78,940 / 478,940 /
   478.940 / 478 940 / 478'940), which can be changed on its own.

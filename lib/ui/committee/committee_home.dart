@@ -352,9 +352,9 @@ class _CommitteeBar extends StatelessWidget {
                       IntrinsicHeight(
                         child: Row(
                           children: [
-                            _Total('Pot each round', Fmt.money(book.pot), scheme.onSurface),
+                            _Total('Pot each round', veiled(context, Fmt.money(book.pot)), scheme.onSurface),
                             VerticalDivider(width: 1, color: cash.hairline),
-                            _Total('Collected', Fmt.money(book.collected), cash.inText),
+                            _Total('Collected', veiled(context, Fmt.money(book.collected)), cash.inText),
                             VerticalDivider(width: 1, color: cash.hairline),
                             _Total('Rounds paid out', '${book.roundsDone} of ${book.roundCount}', scheme.onSurface),
                           ],

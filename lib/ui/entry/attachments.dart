@@ -6,6 +6,8 @@ import 'package:image_picker/image_picker.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
+import '../../state/app_lock.dart';
+
 /// Copied into the app's own folder so they survive the original being deleted from the gallery.
 class Attachments {
   Attachments._();
@@ -17,6 +19,7 @@ class Attachments {
 
   static Future<String?> pick(ImageSource source) async {
     if (!supported) return null;
+    AppLock.errand();
     final file = await ImagePicker().pickImage(
       source: source,
       imageQuality: 75,

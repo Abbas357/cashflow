@@ -8,6 +8,7 @@ import '../../state/settings_controller.dart';
 import '../people/person_fields.dart';
 import '../people/send_reminder.dart';
 import '../shop/shop_widgets.dart' show moneyStyle, warnColor;
+import '../widgets/common.dart';
 import 'collect_form.dart';
 import 'committee_widgets.dart';
 import 'round_page.dart';
@@ -77,13 +78,13 @@ class CurrentRoundCard extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               Text(
-                '${Fmt.money(book.collected)} collected and ${Fmt.money(book.paidOut)} paid out over ${book.roundCount} rounds.',
+                '${veiled(context, Fmt.money(book.collected))} collected and ${veiled(context, Fmt.money(book.paidOut))} paid out over ${book.roundCount} rounds.',
                 style: t.bodySmall,
               ),
               if (owing.isNotEmpty) ...[
                 const SizedBox(height: 8),
                 Text(
-                  'Still owed: ${owing.map((m) => '${m.person.name} ${Fmt.money(book.lateBy(m))}').join(', ')}',
+                  'Still owed: ${owing.map((m) => '${m.person.name} ${veiled(context, Fmt.money(book.lateBy(m)))}').join(', ')}',
                   style: t.bodySmall?.copyWith(color: cash.outText, fontWeight: FontWeight.w600),
                 ),
               ],
@@ -132,13 +133,13 @@ class CurrentRoundCard extends StatelessWidget {
                 textBaseline: TextBaseline.alphabetic,
                 children: [
                   Text(
-                    Fmt.money(r.collected),
+                    veiled(context, Fmt.money(r.collected)),
                     style: moneyStyle(t.headlineSmall, color: cash.inText, weight: FontWeight.w800),
                   ),
                   const SizedBox(width: 6),
                   Expanded(
                     child: Text(
-                      'of ${Fmt.money(book.pot)} collected',
+                      'of ${veiled(context, Fmt.money(book.pot))} collected',
                       style: t.bodyMedium?.copyWith(color: cash.muted),
                     ),
                   ),
@@ -235,7 +236,7 @@ class _UnpaidChip extends StatelessWidget {
             style: TextStyle(fontWeight: FontWeight.w600, color: color, fontSize: 13),
           ),
           const SizedBox(width: 6),
-          Text(Fmt.money(missing), style: TextStyle(color: color, fontSize: 12)),
+          Text(veiled(context, Fmt.money(missing)), style: TextStyle(color: color, fontSize: 12)),
         ],
       ),
     );
@@ -298,7 +299,7 @@ class RoundTimeline extends StatelessWidget {
                                   ),
                                   const SizedBox(height: 2),
                                   Text(
-                                    _line(book, r, draws),
+                                    _line(context, book, r, draws),
                                     style: t.bodySmall,
                                     maxLines: 2,
                                     overflow: TextOverflow.ellipsis,
@@ -321,11 +322,11 @@ class RoundTimeline extends StatelessWidget {
     );
   }
 
-  static String _line(CommitteeBook book, CommitteeRound r, bool draws) {
+  static String _line(BuildContext context, CommitteeBook book, CommitteeRound r, bool draws) {
     final who = r.taker == null ? null : book.memberOf(r.taker!)!.person.name;
     return switch (r.state) {
       RoundState.done =>
-        '$who took ${Fmt.money(r.payout!.amount)}${r.allPaid ? '' : ' · ${Fmt.money(r.missing)} still owed'}',
+        '$who took ${veiled(context, Fmt.money(r.payout!.amount))}${r.allPaid ? '' : ' · ${veiled(context, Fmt.money(r.missing))} still owed'}',
       RoundState.current =>
         '${who == null ? (draws ? 'Not drawn yet' : 'Not set') : '$who takes the pot'} · '
             '${r.paidShares} of ${book.shares.length} paid',
@@ -357,7 +358,7 @@ class MemberList extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
               ),
               subtitle: Text(
-                '${Fmt.money(book.totalPaid(m))} paid · ${_left(book.roundsLeft(m))}\n${takesLine(book, m)}',
+                '${veiled(context, Fmt.money(book.totalPaid(m)))} paid · ${_left(book.roundsLeft(m))}\n${takesLine(book, m)}',
                 style: t.bodySmall,
               ),
               isThreeLine: true,
@@ -565,7 +566,7 @@ class RoundGrid extends StatelessWidget {
           children: [
             Icon(Icons.timelapse_rounded, color: color, size: 18),
             Text(
-              '-${Fmt.compact(book.missingIn(m, r.number))}',
+              veiled(context, '-${Fmt.compact(book.missingIn(m, r.number))}'),
               style: TextStyle(fontSize: 10, color: color, fontWeight: FontWeight.w700),
             ),
           ],
@@ -581,7 +582,7 @@ class RoundGrid extends StatelessWidget {
       };
       final tip =
           '${m.person.name}, round ${r.number}: ${late && state != PayState.paid ? 'Late' : state.label}'
-          '${state == PayState.paid ? '' : ', ${Fmt.money(book.missingIn(m, r.number))} to pay'}'
+          '${state == PayState.paid ? '' : ', ${veiled(context, Fmt.money(book.missingIn(m, r.number)))} to pay'}'
           '${takes ? '. Takes the pot.' : ''}';
       return Tooltip(
         message: tip,
@@ -699,7 +700,7 @@ class RoundGrid extends StatelessWidget {
                                 height: _row,
                                 child: Center(
                                   child: Text(
-                                    r.collected < 0.005 ? '' : Fmt.compact(r.collected),
+                                    r.collected < 0.005 ? '' : veiled(context, Fmt.compact(r.collected)),
                                     style: t.labelMedium?.copyWith(
                                       color: r.allPaid ? cash.inText : null,
                                       fontWeight: FontWeight.w700,

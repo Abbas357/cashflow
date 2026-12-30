@@ -265,9 +265,9 @@ class _Heading extends StatelessWidget {
           Expanded(
             child: Text('$text  $count', style: t.titleSmall?.copyWith(color: late ? cash.outText : cash.muted)),
           ),
-          if (come > 0) Text('+${Fmt.money(come)}', style: moneyStyle(t.labelLarge, color: cash.inText)),
+          if (come > 0) Text(veiled(context, '+${Fmt.money(come)}'), style: moneyStyle(t.labelLarge, color: cash.inText)),
           if (come > 0 && out > 0) const SizedBox(width: 10),
-          if (out > 0) Text('-${Fmt.money(out)}', style: moneyStyle(t.labelLarge, color: cash.outText)),
+          if (out > 0) Text(veiled(context, '-${Fmt.money(out)}'), style: moneyStyle(t.labelLarge, color: cash.outText)),
         ],
       ),
     );
@@ -362,7 +362,7 @@ class _BillTile extends StatelessWidget {
       bill: s,
       selected: selected,
       onTap: onTap,
-      amount: s.bill.varies && s.expected < 0.005 ? 'Varies' : Fmt.money(s.expected),
+      amount: s.bill.varies && s.expected < 0.005 ? 'Varies' : veiled(context, Fmt.money(s.expected)),
       below: s.bill.varies ? '${everyShort(s.bill)}, varies' : everyShort(s.bill),
       tone: s.bill.active ? null : c.muted,
       under: Row(
@@ -402,7 +402,7 @@ class _PaymentTile extends StatelessWidget {
       bill: bill,
       selected: selected,
       onTap: onTap,
-      amount: p.skipped ? '' : Fmt.money(p.amount),
+      amount: p.skipped ? '' : veiled(context, Fmt.money(p.amount)),
       below: p.skipped ? '' : everyShort(bill.bill),
       tone: c.muted,
       under: Text(
@@ -455,7 +455,7 @@ class BillsTotals extends StatelessWidget {
             FittedBox(
               fit: BoxFit.scaleDown,
               child: Text(
-                Fmt.money(amount),
+                veiled(context, Fmt.money(amount)),
                 style: moneyStyle(t.titleMedium, weight: FontWeight.w800, color: amount >= 0.005 ? color : cash.muted),
               ),
             ),
@@ -496,7 +496,7 @@ class BillsTotals extends StatelessWidget {
         'Bills a month',
         book.bills.perMonth,
         Theme.of(context).colorScheme.onSurface,
-        under: '${Fmt.money(book.bills.perYear)} a year',
+        under: '${veiled(context, Fmt.money(book.bills.perYear))} a year',
       ),
     ];
     return Card(
@@ -543,7 +543,7 @@ class BillsCost extends StatelessWidget {
               crossAxisAlignment: WrapCrossAlignment.end,
               spacing: 6,
               children: [
-                Text(Fmt.money(book.perMonth), style: moneyStyle(t.headlineSmall, weight: FontWeight.w800)),
+                Text(veiled(context, Fmt.money(book.perMonth)), style: moneyStyle(t.headlineSmall, weight: FontWeight.w800)),
                 Padding(
                   padding: const EdgeInsets.only(bottom: 3),
                   child: Text('a month', style: t.bodyMedium?.copyWith(color: c.muted)),
@@ -552,7 +552,7 @@ class BillsCost extends StatelessWidget {
             ),
             const SizedBox(height: 2),
             Text(
-              ['${Fmt.money(book.perYear)} a year', '$running repeating', if (paused > 0) '$paused paused'].join('  ·  '),
+              ['${veiled(context, Fmt.money(book.perYear))} a year', '$running repeating', if (paused > 0) '$paused paused'].join('  ·  '),
               style: t.bodySmall,
             ),
             if (split.isNotEmpty) const SizedBox(height: 12),
@@ -561,7 +561,7 @@ class BillsCost extends StatelessWidget {
                 label: code.isEmpty ? 'No category' : billCategory(code).$2,
                 value: amount,
                 max: split.first.$2,
-                trailing: Fmt.money(amount),
+                trailing: veiled(context, Fmt.money(amount)),
                 color: tint(context, billCategory(code).$3),
               ),
           ],

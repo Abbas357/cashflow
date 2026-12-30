@@ -8,7 +8,7 @@ import '../../../state/settings_controller.dart';
 import '../../guide/spot.dart';
 import '../../sharing/notifications_page.dart';
 
-/// The right of every account's top bar: the bell, Help and light or dark, then the screen's own buttons.
+/// The right of every account's top bar: the bell, Help, the eye and light or dark, then the screen's own buttons.
 class AccountActions extends StatelessWidget {
   static const iconSize = 22.0;
 
@@ -34,6 +34,11 @@ class AccountActions extends StatelessWidget {
           ),
         ),
         IconButton(
+          tooltip: settings.hideAmounts ? 'Show amounts' : 'Hide amounts',
+          icon: Icon(settings.hideAmounts ? Icons.visibility_off_outlined : Icons.visibility_outlined),
+          onPressed: () => settings.setHideAmounts(!settings.hideAmounts),
+        ),
+        IconButton(
           tooltip: dark ? 'Light mode' : 'Dark mode',
           icon: Icon(dark ? Icons.light_mode_outlined : Icons.dark_mode_outlined),
           onPressed: () => settings.toggleDark(context),
@@ -45,19 +50,32 @@ class AccountActions extends StatelessWidget {
 }
 
 class CompactActions extends StatelessWidget {
+  static const _usual = 40.0, _least = 32.0;
+
+  /// The menu button and the name of the account: on a narrow phone the buttons give way to these.
+  static const _others = 160.0;
+
   final List<Widget> children;
 
   const CompactActions(this.children, {super.key});
 
   @override
   Widget build(BuildContext context) {
-    final base = IconButtonTheme.of(context).style ?? const ButtonStyle();
+    final base = (IconButtonTheme.of(context).style ?? const ButtonStyle()).copyWith(
+      iconSize: const WidgetStatePropertyAll(AccountActions.iconSize),
+      visualDensity: VisualDensity.compact,
+    );
+    final width = ((MediaQuery.sizeOf(context).width - _others) / children.length).clamp(_least, _usual);
     return IconButtonTheme(
       data: IconButtonThemeData(
-        style: base.copyWith(
-          iconSize: const WidgetStatePropertyAll(AccountActions.iconSize),
-          visualDensity: VisualDensity.compact,
-        ),
+        style: width == _usual
+            ? base
+            : base.copyWith(
+                visualDensity: VisualDensity.standard,
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                minimumSize: WidgetStatePropertyAll(Size(width, _usual)),
+                padding: const WidgetStatePropertyAll(EdgeInsets.zero),
+              ),
       ),
       child: Row(mainAxisSize: MainAxisSize.min, children: children),
     );

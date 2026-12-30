@@ -26,10 +26,10 @@ class AccountScreen extends StatelessWidget {
     if (type == null || !type.ready) {
       return context.select<LedgerController, bool>((l) => l.current!.isProject) ? const _ProjectNotice() : _UpdateNotice(type);
     }
-    if (type == AccountType.expense) return const HomePage();
+    if (type == AccountType.expense) return const AmountVeil(child: HomePage());
     return PartView(
       typeParts[type]!,
-      () => typeHome(type),
+      () => AmountVeil(child: typeHome(type)),
       key: ValueKey(type),
       frame: (body) => _TypeFrame(body: body),
     );

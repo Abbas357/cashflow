@@ -3,6 +3,51 @@
 One short section per finished phase: what later phases can rely on, and what was left open. It
 records only what still stands; the full story is in `git log`. Phase status is in `Prompt.md`.
 
+## Phase 36: App lock and hidden amounts (2026-12-30)
+
+Built before Phase 35, as the user chose, with the defaults of decisions 51 to 54. No table, no migration. New
+packages: `local_auth`, and `crypto`, which was there already through others.
+
+- **The lock's settings are in a file of their own on Android**, in the folder that Android never backs up
+  (`LockFile` in `lib/services/lock_phone.dart`, `MainActivity.kt`). So Phase 35 needs no rule for them, and the
+  rest of what Android backs up is as before. In a browser they are in `SharedPreferences`; another tab may
+  change them, so `rereadLock` comes before every write.
+- **`AppLock`** (`lib/state/app_lock.dart`) decides, `LockHost` in the `builder` of `app.dart` draws. The app
+  under it stays as it was and is neither drawn nor read out. There is no Overlay above it: nothing on the lock
+  screen may use a text field, a tooltip or a dialog.
+- **`AppLock.errand()` before anything that sends the person out of the app** and brings them back: camera,
+  files, share, print, contacts, WhatsApp, sign in. With "At once" the app then stays open for one minute. A new
+  place of this kind needs the call.
+- **A question to the phone may never be answered** when Android stops the app under it. Two seconds after coming
+  back it is given up and a late yes counts for nothing, or the app would never lock again.
+- **Forgot PIN does not use Supabase's client** (`lib/services/google_check.dart`): it asks for the id over plain
+  HTTP and ends that session again. Another account so never reaches `CloudSync._adopt`, which empties the device.
+- **In a browser the page is made see-through while it is away**, so that its last picture is not seen before the
+  lock is drawn. `opacity`, not `visibility`: the second takes the keyboard away from the field in use.
+- **Hidden amounts**: `AccountScreen` puts an `AmountVeil` around the first screen of a type, and `veiled(context, text)`
+  gives dots under it. A new first screen writes its amounts with `veiled`, or with `AmountText`, `BalanceText` or
+  `StatTile`. Pages, dialogs and sheets open outside the veil and show amounts. On a wide screen the page beside
+  a list is covered by `BesideList` until a row is tapped. Shop is veiled in all its tabs, prices and cart too;
+  in Bus Fare the seats stay and only their amounts go. The scenes `hidden <type> <size>_<look>` fail when an
+  amount is left on a first screen: run them for a new type.
+- **`SettingsController.plainNotices`** is true with the lock on or amounts hidden. `Notifier` then swaps every
+  text of the app's own notifications in one place. Whatever shows amounts outside the app reads it too.
+- **The buttons of the top bar are narrower on a narrow phone** (`CompactActions`: under 360, or 400 signed in), so that the account's name
+  has the room it had before the eye. At 320, signed in, only the plus is left of it, as before this phase.
+- **Signing out turns the lock off** where the phone's own lock is no way back in.
+- **Checked** on a release build in Chromium, both engines, with a stand-in for Google: the lock at a start with
+  nothing shown before it, a half filled form, the wait after five wrong PINs over a reload, Forgot PIN with
+  another account and with the right one, in a window and in the same tab.
+- **Android download**: 21.66 MB (21,664,267 bytes) after 21.33 MB (21,330,703 bytes), 0.33 MB more, most of it
+  `local_auth`; 44.10 MB on the phone after 43.55 MB.
+- **Known limits**: who moves the clock of the phone forward skips the wait after five wrong PINs. Google may not
+  ask for its password again on a device where that account is signed in, so Forgot PIN is as safe as the device
+  itself; Help says so. A push while the app is closed still names the account, the amount and the note.
+- Tests: `app_lock_test.dart`, 6. Scenes `hidden`, `lock` and `bar` in the picture run.
+- **Not tried**: a real phone (fingerprint, the recent apps picture, the camera, files, ads and sign in now that
+  the activity is a `FlutterFragmentActivity`), the live Google sign in, Safari and Firefox. The steps are in
+  `docs/checklists/whole-app.md`.
+
 ## Phase 34: Crash reports and anonymous counts (2026-12-29)
 
 Decisions 42 to 46 with their defaults. One migration, `0029_crash_reports.sql`, still to be run on the live

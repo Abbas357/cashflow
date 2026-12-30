@@ -223,10 +223,14 @@ class _FeesViewState extends State<_FeesView> {
                                       title: 'No member chosen',
                                       message: 'Choose a member on the list to see their months and payments.',
                                     )
-                                  : MemberPane(
-                                      key: ValueKey(selected),
-                                      memberId: selected,
-                                      onGone: () => setState(() => _selected = null),
+                                  : BesideList(
+                                      id: selected,
+                                      picked: _selected == selected,
+                                      child: MemberPane(
+                                        key: ValueKey(selected),
+                                        memberId: selected,
+                                        onGone: () => setState(() => _selected = null),
+                                      ),
                                     ),
                             ),
                           ),
@@ -449,10 +453,10 @@ class _MonthCard extends StatelessWidget {
               crossAxisAlignment: WrapCrossAlignment.end,
               spacing: 6,
               children: [
-                Text(Fmt.money(settled), style: moneyStyle(t.headlineSmall, weight: FontWeight.w800, color: c.inText)),
+                Text(veiled(context, Fmt.money(settled)), style: moneyStyle(t.headlineSmall, weight: FontWeight.w800, color: c.inText)),
                 Padding(
                   padding: const EdgeInsets.only(bottom: 3),
-                  child: Text('of ${Fmt.money(totals.expected)} in', style: t.bodyMedium?.copyWith(color: c.muted)),
+                  child: Text('of ${veiled(context, Fmt.money(totals.expected))} in', style: t.bodyMedium?.copyWith(color: c.muted)),
                 ),
               ],
             ),
@@ -511,10 +515,10 @@ class _MemberTile extends StatelessWidget {
         if ((m.person?.phone ?? '').isNotEmpty) m.person!.phone,
     ].join('  ·  ');
     final (amount, under) = switch (status) {
-      DueStatus.overdue => (Fmt.money(m.owed), 'owed'),
-      DueStatus.partPaid => (Fmt.money(m.owed), 'left'),
-      DueStatus.notPaid => (Fmt.money(m.owed), current == null || m.dues.owed < 0.005 ? 'owed' : 'due ${dayMonth(current.dueOn)}'),
-      DueStatus.paid || DueStatus.notStarted => (Fmt.money(m.feeNow), 'a month'),
+      DueStatus.overdue => (veiled(context, Fmt.money(m.owed)), 'owed'),
+      DueStatus.partPaid => (veiled(context, Fmt.money(m.owed)), 'left'),
+      DueStatus.notPaid => (veiled(context, Fmt.money(m.owed)), current == null || m.dues.owed < 0.005 ? 'owed' : 'due ${dayMonth(current.dueOn)}'),
+      DueStatus.paid || DueStatus.notStarted => (veiled(context, Fmt.money(m.feeNow)), 'a month'),
       DueStatus.settled => ('', ''),
     };
     final amountColor = switch (status) {

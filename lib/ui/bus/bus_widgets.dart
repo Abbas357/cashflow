@@ -370,7 +370,7 @@ class SeatBadge extends StatelessWidget {
 }
 
 /// How a seat of [t] looks. [chosen] seats are the ones being booked now.
-SeatFace faceOf(TripState t, BusSeat seat, {bool chosen = false}) {
+SeatFace faceOf(BuildContext context, TripState t, BusSeat seat, {bool chosen = false}) {
   if (chosen) return const SeatFace(look: SeatLook.reserved, chosen: true, said: 'chosen');
   final s = t.seat(seat.name)!;
   if (s.free) {
@@ -396,8 +396,8 @@ SeatFace faceOf(TripState t, BusSeat seat, {bool chosen = false}) {
       if (s.twice) 'Booked twice',
       for (final x in all) ...[
         'Seat ${seat.name}, ${x.name}${x.seat.boarded ? ', boarded' : ''}',
-        '${x.seat.from} to ${x.seat.to}, ${Fmt.money(x.seat.fare)}',
-        x.ticket.payText,
+        '${x.seat.from} to ${x.seat.to}, ${veiled(context, Fmt.money(x.seat.fare))}',
+        if (!amountsHidden(context)) x.ticket.payText,
       ],
     ].join('\n'),
     said: [

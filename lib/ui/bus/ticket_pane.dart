@@ -653,7 +653,7 @@ class _MovePageState extends State<_MovePage> {
             ),
             const SizedBox(height: 12),
             if (to.plan.levels > 1) ...[LevelSwitch(level: _level, onLevel: (v) => setState(() => _level = v)), const SizedBox(height: 12)],
-            SeatMap(plan: to.plan, level: _level, face: (s) => faceOf(to, s, chosen: _seats.containsValue(s.name)), onSeat: _tap),
+            SeatMap(plan: to.plan, level: _level, face: (s) => faceOf(context, to, s, chosen: _seats.containsValue(s.name)), onSeat: _tap),
           ],
         ],
       ),

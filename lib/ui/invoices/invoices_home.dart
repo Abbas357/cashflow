@@ -203,10 +203,14 @@ class _InvoicesViewState extends State<_InvoicesView> {
                               constraints: const BoxConstraints(maxWidth: 760),
                               child: selected == null
                                   ? const EmptyState(icon: Icons.filter_alt_off_outlined, title: 'Nothing here', message: 'No invoice matches.')
-                                  : InvoicePane(
-                                      key: ValueKey(selected),
-                                      invoiceId: selected,
-                                      onGone: () => setState(() => _selected = null),
+                                  : BesideList(
+                                      id: selected,
+                                      picked: _selected == selected,
+                                      child: InvoicePane(
+                                        key: ValueKey(selected),
+                                        invoiceId: selected,
+                                        onGone: () => setState(() => _selected = null),
+                                      ),
                                     ),
                             ),
                           ),
@@ -368,11 +372,11 @@ class _MonthCard extends StatelessWidget {
               crossAxisAlignment: WrapCrossAlignment.end,
               spacing: 6,
               children: [
-                Text(Fmt.money(owed), style: moneyStyle(t.headlineSmall, weight: FontWeight.w800)),
+                Text(veiled(context, Fmt.money(owed)), style: moneyStyle(t.headlineSmall, weight: FontWeight.w800)),
                 if (late >= 0.005)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 3),
-                    child: Text('${Fmt.money(late)} overdue', style: t.bodyMedium?.copyWith(color: c.outText, fontWeight: FontWeight.w600)),
+                    child: Text('${veiled(context, Fmt.money(late))} overdue', style: t.bodyMedium?.copyWith(color: c.outText, fontWeight: FontWeight.w600)),
                   ),
               ],
             ),
@@ -386,7 +390,7 @@ class _MonthCard extends StatelessWidget {
               owing == 0
                   ? 'Every invoice is paid.'
                   : '$owing ${owing == 1 ? 'customer owes' : 'customers owe'}. In ${Fmt.month(book.today)}: '
-                        '${Fmt.money(book.invoicedThisMonth)} invoiced, ${Fmt.money(book.receivedThisMonth)} received.',
+                        '${veiled(context, Fmt.money(book.invoicedThisMonth))} invoiced, ${veiled(context, Fmt.money(book.receivedThisMonth))} received.',
               style: t.bodySmall,
             ),
           ],
@@ -411,10 +415,10 @@ class _InvoiceTile extends StatelessWidget {
     final i = invoice;
     final cancelled = i.invoice.cancelled;
     final (amount, under) = switch (i.status) {
-      InvoiceStatus.partPaid || InvoiceStatus.overdue || InvoiceStatus.unpaid => (Fmt.money(i.balance), 'due ${dayMonth(i.invoice.dueOn)}'),
-      InvoiceStatus.paid => (Fmt.money(i.total), 'paid'),
-      InvoiceStatus.estimate => (Fmt.money(i.total), 'estimate'),
-      InvoiceStatus.cancelled => (Fmt.money(i.total), 'cancelled'),
+      InvoiceStatus.partPaid || InvoiceStatus.overdue || InvoiceStatus.unpaid => (veiled(context, Fmt.money(i.balance)), 'due ${dayMonth(i.invoice.dueOn)}'),
+      InvoiceStatus.paid => (veiled(context, Fmt.money(i.total)), 'paid'),
+      InvoiceStatus.estimate => (veiled(context, Fmt.money(i.total)), 'estimate'),
+      InvoiceStatus.cancelled => (veiled(context, Fmt.money(i.total)), 'cancelled'),
     };
     return Material(
       color: selected ? scheme.primary.withValues(alpha: 0.08) : Colors.transparent,

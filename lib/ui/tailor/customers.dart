@@ -174,7 +174,7 @@ class ClientTile extends StatelessWidget {
         ].join('  ·  '),
         style: t.bodySmall?.copyWith(color: cash.muted),
       ),
-      trailing: client.owing ? Text(Fmt.money(client.owed), style: moneyStyle(t.titleSmall, color: cash.outText)) : null,
+      trailing: client.owing ? Text(veiled(context, Fmt.money(client.owed)), style: moneyStyle(t.titleSmall, color: cash.outText)) : null,
       onTap: onTap,
     );
   }

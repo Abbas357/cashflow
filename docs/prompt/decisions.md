@@ -12,8 +12,8 @@ and holds up nothing. Decision 31 was made by the user on 2026-12-25. Decision 3
 by the user the same day, with its default. Decisions 33 to 35 were made by the user on 2026-12-28;
 35 with its default. Decisions 36 to 99 belong to phases 31 to 52, which were written on
 2026-12-28. The user asked for 36 that day, answered 37, 38, 39 and 41 with their defaults on
-2026-12-29, and 40 with its other choice, and 42 to 46 with their defaults the same day; the others
-wait for an answer. Each has a default,
+2026-12-29, and 40 with its other choice, 42 to 46 with their defaults the same day, and 51 to 54 with
+theirs on 2026-12-30; the others wait for an answer. Each has a default,
 and it is enough to tick the decisions of one phase before that phase starts. A phase follows
 them as written, and one that needs a decision is not started until it is ticked. To change one, edit it here before starting the phase it belongs to.
 
@@ -432,7 +432,7 @@ them as written, and one that needs a decision is not started until it is ticked
   Other choices: an optional password. It needs an encryption package, to be chosen and
   measured in a decision of its own, and a file whose password is forgotten opens for nobody.
 
-- [ ] **51. The packages for the lock: `local_auth` and `crypto` (Phase 36).**
+- [x] **51. The packages for the lock: `local_auth` and `crypto` (Phase 36).**
   Default: add `local_auth` (3.0.4 on 2026-12-28, published by flutter.dev), so that on Android
   a fingerprint, a face or the phone's own PIN opens the app. It changes the app's Android
   activity and launch theme and needs Android 7 or later. What it adds to the download has not
@@ -442,8 +442,9 @@ them as written, and one that needs a decision is not started until it is ticked
   Other choices: no `local_auth`, only the app's own PIN, on Android as on the web. Nothing is
   added and nothing in the Android project changes, but there is no fingerprint, and with the
   default of decision 52 only people who are signed in can then turn the lock on.
+  Answered on 2026-12-30: the default.
 
-- [ ] **52. What happens when the PIN is forgotten (Phase 36).**
+- [x] **52. What happens when the PIN is forgotten (Phase 36).**
   Default: nothing is ever erased. The way back in is the phone's own lock (Android) or signing
   in with Google again with the same account. The lock can be turned on only where one of the
   two exists: someone who is not signed in, on the web or on a phone without a screen lock, is
@@ -453,19 +454,22 @@ them as written, and one that needs a decision is not started until it is ticked
   book whose only other copy is a backup file that left the phone, if there is one. Or a
   recovery code shown once when the lock is turned on: it works offline and without signing
   in, but it is one more thing to lose and one more thing that opens the app.
+  Answered on 2026-12-30: the default.
 
-- [ ] **53. Whether the lock is offered at the first start (Phase 36).**
+- [x] **53. Whether the lock is offered at the first start (Phase 36).**
   Default: no. The lock is off and is found in Settings; the first start stays as short as it
   is.
   Other choices: offer it once after the first entries, in a line that can be dismissed.
+  Answered on 2026-12-30: the default.
 
-- [ ] **54. Whether hiding the app in recent apps may also block screenshots (Phase 36).**
+- [x] **54. Whether hiding the app in recent apps may also block screenshots (Phase 36).**
   Default: the switch "Hide in recent apps" is off until the person turns it on. On Android 13
   and later it hides only that picture. On Android 12 and lower the only way also stops
   screenshots and screen recording of Cash Flow, and the switch says so.
   Other choices: never block screenshots, so the switch is shown only on Android 13 and later;
   or block them on every phone while the switch is on, which is one way for all phones and
   stops people sending a screenshot of their book.
+  Answered on 2026-12-30: the default.
 
 - [ ] **55. Which changes part a makes to the cash book (Phase 37).**
   Default: all of them. (1) Picking an earlier note switches to Cash In or Cash Out when every

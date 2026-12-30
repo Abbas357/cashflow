@@ -8,6 +8,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/days.dart';
 import '../../core/utils/formatters.dart';
 import '../../state/analytics.dart';
+import '../widgets/common.dart' show veiled;
 
 /// Charts never rely on colour alone, so every two-series chart carries a legend.
 class LegendDot extends StatelessWidget {
@@ -65,6 +66,7 @@ FlTitlesData _titles(
   required Widget Function(double, TitleMeta) bottom,
   required double interval,
   double? bottomInterval,
+  bool numbers = true,
 }) {
   final style = Theme.of(context).textTheme.labelSmall;
   return FlTitlesData(
@@ -72,7 +74,7 @@ FlTitlesData _titles(
     rightTitles: const AxisTitles(),
     leftTitles: AxisTitles(
       sideTitles: SideTitles(
-        showTitles: true,
+        showTitles: numbers,
         reservedSize: _moneyWidth,
         interval: interval,
         getTitlesWidget: (v, meta) => (v / interval - (v / interval).round()).abs() > 0.001
@@ -102,7 +104,10 @@ class InOutBarChart extends StatelessWidget {
   final List<Bucket> buckets;
   final double height;
 
-  const InOutBarChart({super.key, required this.buckets, this.height = 240});
+  /// False while Hide amounts is on: the bars stay, without the scale beside them and without what a tap on one says.
+  final bool numbers;
+
+  const InOutBarChart({super.key, required this.buckets, this.height = 240, this.numbers = true});
 
   @override
   Widget build(BuildContext context) {
@@ -148,6 +153,7 @@ class InOutBarChart extends StatelessWidget {
                   titlesData: _titles(
                     context,
                     interval: interval,
+                    numbers: numbers,
                     bottom: (v, meta) {
                       final i = v.toInt();
                       if (!named(i)) return const SizedBox.shrink();
@@ -158,6 +164,7 @@ class InOutBarChart extends StatelessWidget {
                     },
                   ),
                   barTouchData: BarTouchData(
+                    enabled: numbers,
                     touchTooltipData: BarTouchTooltipData(
                       getTooltipColor: (_) => _tooltipBg(context),
                       tooltipBorderRadius: BorderRadius.circular(8),
@@ -423,7 +430,7 @@ class RankBar extends StatelessWidget {
     final t = Theme.of(context).textTheme;
     final frac = max <= 0 ? 0.0 : (value / max).clamp(0.0, 1.0);
     return Tooltip(
-      message: '$label: ${Fmt.money(value)}',
+      message: '$label: ${veiled(context, Fmt.money(value))}',
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 6),
         child: Column(

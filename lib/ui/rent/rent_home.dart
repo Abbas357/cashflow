@@ -178,17 +178,21 @@ class _RentViewState extends State<_RentView> {
                     final left = box.maxWidth >= 1340 ? 440.0 : 400.0;
                     return Row(
                       children: [
-                        SizedBox(width: left, child: list),
+                        SizedBox(width: left, child: ClipRect(child: list)),
                         VerticalDivider(width: 1, color: Theme.of(context).dividerTheme.color),
                         Expanded(
                           child: Align(
                             alignment: Alignment.topLeft,
                             child: ConstrainedBox(
                               constraints: const BoxConstraints(maxWidth: 760),
-                              child: UnitPane(
-                                key: ValueKey(chosen.unit.id),
-                                unitId: chosen.unit.id,
-                                onGone: () => setState(() => _selected = null),
+                              child: BesideList(
+                                id: chosen.unit.id,
+                                picked: _selected == chosen.unit.id,
+                                child: UnitPane(
+                                  key: ValueKey(chosen.unit.id),
+                                  unitId: chosen.unit.id,
+                                  onGone: () => setState(() => _selected = null),
+                                ),
                               ),
                             ),
                           ),
@@ -342,10 +346,10 @@ class _MonthCard extends StatelessWidget {
               crossAxisAlignment: WrapCrossAlignment.end,
               spacing: 6,
               children: [
-                Text(Fmt.money(settled), style: moneyStyle(t.headlineSmall, weight: FontWeight.w800, color: c.inText)),
+                Text(veiled(context, Fmt.money(settled)), style: moneyStyle(t.headlineSmall, weight: FontWeight.w800, color: c.inText)),
                 Padding(
                   padding: const EdgeInsets.only(bottom: 3),
-                  child: Text('of ${Fmt.money(expected)} in', style: t.bodyMedium?.copyWith(color: c.muted)),
+                  child: Text('of ${veiled(context, Fmt.money(expected))} in', style: t.bodyMedium?.copyWith(color: c.muted)),
                 ),
               ],
             ),
@@ -388,14 +392,14 @@ class _UnitTile extends StatelessWidget {
     final owed = s?.dues.owed ?? 0;
     final current = s?.dues.current;
     final detail = s == null
-        ? (u.owedByOthers >= 0.005 ? 'Earlier tenant owes ${Fmt.money(u.owedByOthers)}' : 'No tenant')
+        ? (u.owedByOthers >= 0.005 ? 'Earlier tenant owes ${veiled(context, Fmt.money(u.owedByOthers))}' : 'No tenant')
         : s.name;
     final (amount, under) = switch (s?.dues.status) {
       null => ('', ''),
-      DueStatus.overdue => (Fmt.money(owed), 'owed'),
-      DueStatus.partPaid => (Fmt.money(owed), 'left'),
-      DueStatus.notPaid => (Fmt.money(owed), current == null ? 'owed' : 'due ${dayMonth(current.dueOn)}'),
-      DueStatus.paid || DueStatus.settled || DueStatus.notStarted => (Fmt.money(s!.rentNow), 'a month'),
+      DueStatus.overdue => (veiled(context, Fmt.money(owed)), 'owed'),
+      DueStatus.partPaid => (veiled(context, Fmt.money(owed)), 'left'),
+      DueStatus.notPaid => (veiled(context, Fmt.money(owed)), current == null ? 'owed' : 'due ${dayMonth(current.dueOn)}'),
+      DueStatus.paid || DueStatus.settled || DueStatus.notStarted => (veiled(context, Fmt.money(s!.rentNow)), 'a month'),
     };
     final amountColor = switch (s?.dues.status) {
       DueStatus.overdue => c.outText,

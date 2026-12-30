@@ -227,14 +227,22 @@ class _TailorViewState extends State<_TailorView> {
                             child: ConstrainedBox(
                               constraints: const BoxConstraints(maxWidth: 780),
                               child: client != null
-                                  ? CustomerPane(
-                                      key: ValueKey(client),
-                                      personId: client,
-                                      onGone: () => setState(() => _client = null),
-                                      onOrder: _openOrder,
+                                  ? BesideList(
+                                      id: client,
+                                      picked: true,
+                                      child: CustomerPane(
+                                        key: ValueKey(client),
+                                        personId: client,
+                                        onGone: () => setState(() => _client = null),
+                                        onOrder: _openOrder,
+                                      ),
                                     )
                                   : order != null
-                                  ? OrderPane(key: ValueKey(order), orderId: order, onCustomer: _openClient)
+                                  ? BesideList(
+                                      id: order,
+                                      picked: _order == order,
+                                      child: OrderPane(key: ValueKey(order), orderId: order, onCustomer: _openClient),
+                                    )
                                   : const EmptyState(
                                       icon: Icons.checkroom_rounded,
                                       title: 'No order chosen',
@@ -516,7 +524,7 @@ class _TodayCard extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 4),
               child: Text(
-                book.toCollect >= 0.005 ? '${Fmt.money(book.toCollect)} still to collect' : 'Nothing is owed to you.',
+                book.toCollect >= 0.005 ? '${veiled(context, Fmt.money(book.toCollect))} still to collect' : 'Nothing is owed to you.',
                 style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w600, color: book.toCollect >= 0.005 ? cash.outText : cash.muted),
               ),
             ),

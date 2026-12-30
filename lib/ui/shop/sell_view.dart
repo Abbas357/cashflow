@@ -9,6 +9,7 @@ import '../../core/utils/formatters.dart';
 import '../../core/utils/responsive.dart';
 import '../../data/models/models.dart';
 import '../../services/scan_feedback.dart';
+import '../../state/settings_controller.dart';
 import '../../state/shop_controller.dart';
 import '../guide/spot.dart';
 import '../widgets/common.dart';
@@ -79,7 +80,10 @@ class _SellViewState extends State<SellView> {
     ScanFeedback.found();
     final p = result.product!;
     if (result.sale != null) {
-      if (mounted) toast(context, 'Sold ${p.name} for ${Fmt.money(result.sale!.total)}');
+      if (mounted) {
+        final hidden = context.read<SettingsController>().hideAmounts;
+        toast(context, 'Sold ${p.name} for ${hidden ? hiddenAmount : Fmt.money(result.sale!.total)}');
+      }
       return 'Sold ${p.name}: ${Fmt.money(result.sale!.total)}';
     }
     final q = shop.ticket.line(p.id)?.quantity ?? 1;
@@ -677,8 +681,8 @@ class _ProductTile extends StatelessWidget {
                             alignment: Alignment.centerLeft,
                             child: Text(
                               product.unit == ShopUnit.piece
-                                  ? Fmt.money(price)
-                                  : '${Fmt.money(price)}/${product.unit.short}',
+                                  ? veiled(context, Fmt.money(price))
+                                  : '${veiled(context, Fmt.money(price))}/${product.unit.short}',
                               style: moneyStyle(t.bodyMedium, weight: FontWeight.w800),
                             ),
                           ),
@@ -780,15 +784,15 @@ class TodayStrip extends StatelessWidget {
             _StripTile(
               icon: Icons.trending_up_rounded,
               label: "Today's sales",
-              value: Fmt.money(s.sales),
+              value: veiled(context, Fmt.money(s.sales)),
               color: c.inText,
             ),
             VerticalDivider(width: 1, color: c.hairline),
             _StripTile(icon: Icons.receipt_outlined, label: 'Sales', value: '${s.count}'),
             VerticalDivider(width: 1, color: c.hairline),
-            _StripTile(icon: Icons.savings_outlined, label: 'Profit', value: Fmt.money(s.profit)),
+            _StripTile(icon: Icons.savings_outlined, label: 'Profit', value: veiled(context, Fmt.money(s.profit))),
             VerticalDivider(width: 1, color: c.hairline),
-            _StripTile(icon: Icons.shopping_basket_outlined, label: 'Average sale', value: Fmt.money(s.average)),
+            _StripTile(icon: Icons.shopping_basket_outlined, label: 'Average sale', value: veiled(context, Fmt.money(s.average))),
             VerticalDivider(width: 1, color: c.hairline),
             _StripTile(
               icon: Icons.inventory_outlined,
@@ -951,7 +955,7 @@ class TicketPanel extends StatelessWidget {
                     customer == null
                         ? 'Customer'
                         : (owes != null && owes.theyOwe
-                              ? '${customer.name}  owes ${Fmt.money(owes.balance)}'
+                              ? '${customer.name}  owes ${veiled(context, Fmt.money(owes.balance))}'
                               : customer.name),
                   ),
                   onPressed: shop.canEdit
@@ -1003,14 +1007,14 @@ class TicketPanel extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(18, 10, 18, 0),
             child: Column(
               children: [
-                _SumRow('Subtotal', Fmt.money(ticket.subtotal)),
+                _SumRow('Subtotal', veiled(context, Fmt.money(ticket.subtotal))),
                 InkWell(
                   onTap: ticket.isEmpty || !shop.canEdit ? null : () => askDiscount(context),
                   borderRadius: BorderRadius.circular(6),
                   child: ticket.discountAmount > 0
                       ? _SumRow(
                           ticket.percent ? 'Discount (${qtyText(ticket.discount)}%)' : 'Discount',
-                          '-${Fmt.money(ticket.discountAmount)}',
+                          veiled(context, '-${Fmt.money(ticket.discountAmount)}'),
                           color: c.outText,
                         )
                       : Padding(
@@ -1040,7 +1044,7 @@ class TicketPanel extends StatelessWidget {
                       child: FittedBox(
                         fit: BoxFit.scaleDown,
                         child: Text(
-                          Fmt.money(ticket.total),
+                          veiled(context, Fmt.money(ticket.total)),
                           style: moneyStyle(t.headlineSmall, weight: FontWeight.w800),
                         ),
                       ),
@@ -1139,8 +1143,8 @@ class _TicketLineRow extends StatelessWidget {
                   const SizedBox(height: 2),
                   Text(
                     loose
-                        ? '${qtyText(line.quantity)} ${line.unit.short} at ${Fmt.money(line.price)}'
-                        : '${Fmt.money(line.price)} each',
+                        ? '${qtyText(line.quantity)} ${line.unit.short} at ${veiled(context, Fmt.money(line.price))}'
+                        : '${veiled(context, Fmt.money(line.price))} each',
                     style: moneyStyle(t.bodySmall, color: c.muted, weight: FontWeight.w400),
                   ),
                 ],
@@ -1177,7 +1181,7 @@ class _TicketLineRow extends StatelessWidget {
               child: FittedBox(
                 fit: BoxFit.scaleDown,
                 alignment: Alignment.centerRight,
-                child: Text(Fmt.money(line.total), style: moneyStyle(t.bodyMedium, weight: FontWeight.w700)),
+                child: Text(veiled(context, Fmt.money(line.total)), style: moneyStyle(t.bodyMedium, weight: FontWeight.w700)),
               ),
             ),
           ],
@@ -1229,7 +1233,7 @@ class ChargeButton extends StatelessWidget {
             Flexible(
               child: FittedBox(
                 fit: BoxFit.scaleDown,
-                child: Text(Fmt.money(total), style: const TextStyle(fontFeatures: [FontFeature.tabularFigures()])),
+                child: Text(veiled(context, Fmt.money(total)), style: const TextStyle(fontFeatures: [FontFeature.tabularFigures()])),
               ),
             ),
           ],
@@ -1291,7 +1295,7 @@ class _TicketBar extends StatelessWidget {
                                   fit: BoxFit.scaleDown,
                                   alignment: Alignment.centerLeft,
                                   child: Text(
-                                    Fmt.money(ticket.total),
+                                    veiled(context, Fmt.money(ticket.total)),
                                     style: moneyStyle(t.titleLarge, weight: FontWeight.w800),
                                   ),
                                 ),

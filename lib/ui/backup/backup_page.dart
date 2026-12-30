@@ -10,6 +10,7 @@ import 'package:provider/provider.dart';
 import '../../core/theme/app_theme.dart';
 import '../../data/db/app_database.dart';
 import '../../services/cloud_sync.dart';
+import '../../state/app_lock.dart';
 import '../../state/ledger_controller.dart';
 import '../navigation/profile_footer.dart';
 import '../widgets/common.dart';
@@ -39,6 +40,7 @@ class _BackupPageState extends State<BackupPage> {
         'data': dump,
       });
       final stamp = DateFormat('yyyy-MM-dd_HHmm').format(DateTime.now());
+      AppLock.errand();
       final uri = await FilePicker.saveFile(
         fileName: 'cash_flow_backup_$stamp.json',
         bytes: Uint8List.fromList(utf8.encode(json)),
@@ -58,6 +60,7 @@ class _BackupPageState extends State<BackupPage> {
 
   Future<void> _import() async {
     final ledger = context.read<LedgerController>();
+    AppLock.errand();
     final file = await FilePicker.pickFile(
       type: FileType.custom,
       allowedExtensions: ['json'],

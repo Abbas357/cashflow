@@ -25,6 +25,7 @@ class SummaryPanel extends StatelessWidget {
     if (acc == null) return const SizedBox.shrink();
     final t = Theme.of(context).textTheme;
     final c = context.cash;
+    final hidden = amountsHidden(context);
     final all = Totals.of(entries);
     final now = DateTime.now();
     final month = Totals.of(
@@ -75,7 +76,7 @@ class SummaryPanel extends StatelessWidget {
                     fit: BoxFit.scaleDown,
                     alignment: Alignment.centerLeft,
                     child: Text(
-                      Fmt.money(all.balance),
+                      veiled(context, Fmt.money(all.balance)),
                       style: t.displaySmall?.copyWith(color: Colors.white),
                     ),
                   ),
@@ -132,7 +133,7 @@ class SummaryPanel extends StatelessWidget {
             // The chart is 170 high with its legend under it: the loader keeps that room.
             child: PartView(
               chartsPart,
-              () => inOutBarChart(months, height: 170),
+              () => inOutBarChart(months, height: 170, numbers: !hidden),
               frame: (body) => SizedBox(height: 203, child: body),
             ),
           ),
@@ -147,7 +148,7 @@ class SummaryPanel extends StatelessWidget {
                       label: s.$1,
                       value: s.$2,
                       max: top.first.$2,
-                      trailing: Fmt.money(s.$2),
+                      trailing: veiled(context, Fmt.money(s.$2)),
                       color: c.outChart,
                     ),
                 ],

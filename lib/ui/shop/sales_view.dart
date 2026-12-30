@@ -13,6 +13,7 @@ import '../../core/utils/formatters.dart';
 import '../../core/utils/responsive.dart';
 import '../../data/models/models.dart';
 import '../../data/repositories/shop_repository.dart';
+import '../../state/app_lock.dart';
 import '../../state/ledger_controller.dart';
 import '../../state/settings_controller.dart';
 import '../../state/shop_controller.dart';
@@ -172,7 +173,7 @@ class _SalesViewState extends State<SalesView> {
                     children: [
                       Text('${sales.length} ${sales.length == 1 ? 'sale' : 'sales'}', style: t.labelLarge),
                       const Spacer(),
-                      Text(Fmt.money(total), style: moneyStyle(t.titleSmall, color: c.inText)),
+                      Text(veiled(context, Fmt.money(total)), style: moneyStyle(t.titleSmall, color: c.inText)),
                     ],
                   ),
                 ),
@@ -204,7 +205,11 @@ class _SalesViewState extends State<SalesView> {
                           title: 'Pick a sale',
                           message: 'Its receipt shows here, with print, return and undo.',
                         )
-                      : ReceiptView(key: ValueKey(chosen.id), saleId: chosen.id, embedded: true),
+                      : BesideList(
+                          id: chosen.id,
+                          picked: _selected == chosen.id,
+                          child: ReceiptView(key: ValueKey(chosen.id), saleId: chosen.id, embedded: true),
+                        ),
                 ),
               ],
             );
@@ -310,7 +315,7 @@ class _SaleList extends StatelessWidget {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
-                      Text(Fmt.money(s.total), style: moneyStyle(t.bodyLarge)),
+                      Text(veiled(context, Fmt.money(s.total)), style: moneyStyle(t.bodyLarge)),
                       const SizedBox(height: 3),
                       if (s.returns.isNotEmpty)
                         Tag('Returned', color: warnColor(context))
@@ -395,6 +400,7 @@ class _ReceiptViewState extends State<ReceiptView> {
       return;
     }
     final messenger = ScaffoldMessenger.of(context);
+    AppLock.errand();
     final opened = await launchUrl(
       Uri.parse('https://wa.me/?text=${Uri.encodeComponent(text)}'),
       mode: LaunchMode.externalApplication,

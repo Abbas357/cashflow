@@ -352,7 +352,7 @@ class TripBoardState extends State<TripBoard> {
                     title: Text(t.name),
                     subtitle: Text(t.seatsText),
                     trailing: Text(
-                      t.toGiveBack >= 0.005 ? '${Fmt.money(t.toGiveBack)} to give back' : 'nothing paid',
+                      t.toGiveBack >= 0.005 ? '${veiled(context, Fmt.money(t.toGiveBack))} to give back' : 'nothing paid',
                       style: TextStyle(color: t.toGiveBack >= 0.005 ? c.outText : c.muted, fontWeight: FontWeight.w600),
                     ),
                     onTap: () => widget.panel ? setState(() => _ticket = t.id) : openTicketPage(context, t.id),
@@ -424,7 +424,7 @@ class TripBoardState extends State<TripBoard> {
           child: SeatMap(
             plan: trip.plan,
             level: _level < trip.plan.levels ? _level : 0,
-            face: (s) => faceOf(trip, s, chosen: _chosen.contains(s.name)),
+            face: (s) => faceOf(context, trip, s, chosen: _chosen.contains(s.name)),
             onSeat: (s) => _tap(trip, s),
           ),
         ),
@@ -445,7 +445,7 @@ class TripBoardState extends State<TripBoard> {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            n == 0 ? 'Tap a green seat to book it' : '${n == 1 ? '1 seat' : '$n seats'}, ${Fmt.money(_fares(trip))}',
+            n == 0 ? 'Tap a green seat to book it' : '${n == 1 ? '1 seat' : '$n seats'}, ${veiled(context, Fmt.money(_fares(trip)))}',
             style: n == 0 ? t.bodyMedium?.copyWith(color: c.muted) : t.titleMedium?.copyWith(fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 8),
@@ -457,7 +457,7 @@ class TripBoardState extends State<TripBoard> {
         children: [
           Expanded(
             child: Text(
-              '${Fmt.money(trip.collected)} collected, ${Fmt.money(trip.leftOver)} left',
+              '${veiled(context, Fmt.money(trip.collected))} collected, ${veiled(context, Fmt.money(trip.leftOver))} left',
               style: t.bodyMedium?.copyWith(color: c.muted),
             ),
           ),
@@ -501,7 +501,7 @@ class TripBoardState extends State<TripBoard> {
       children: [
         Expanded(
           child: _chosen.isEmpty
-              ? TripMoney(tripId: trip.id)
+              ? BesideList(id: trip.id, picked: false, child: TripMoney(tripId: trip.id))
               : ListView(
                   padding: const EdgeInsets.fromLTRB(18, 0, 18, 20),
                   children: [

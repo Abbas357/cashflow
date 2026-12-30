@@ -323,6 +323,7 @@ class _AccountSwitcherState extends State<_AccountSwitcher> {
                                       child: BalanceText(
                                         balance,
                                         style: t.titleSmall,
+                                        veil: true,
                                       ),
                                     ),
                                     Text(

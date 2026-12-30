@@ -1,6 +1,6 @@
 # Cash Flow: Master Build Prompt
 
-Status: phases 1 to 34 are Done. Phases 14 to 18 and decisions 9 to 14 (`decisions.md`) were
+Status: phases 1 to 34 and 36 are Done. Phases 14 to 18 and decisions 9 to 14 (`decisions.md`) were
 approved by the user on 2026-12-20. Phases 19 to 22, four more account types, and decisions 15
 to 19 were approved by the user on 2026-12-20. Phases 23 to 26, four more account types, were
 approved by the user on 2026-12-24 (decision 20), and decisions 27 and 29 the same day. Phase 27, a guided start for every type, was approved (decision 30) and
@@ -15,7 +15,8 @@ decisions (36 to 99 in `decisions.md`) are ticked. Phase 31, the move to Flutter
 by the user and built on 2026-12-29, and so was Phase 32, WebAssembly for the web app; it is
 switched off until the user has tried it. Phase 33 was built the same day (decisions 40 and 41) and
 closed by the user without the walk on real phones: a fault is mended when it shows. Phase 34 was
-built the same day too (decisions 42 to 46). Phases 49 to 52 are held until what their files name has
+built the same day too (decisions 42 to 46). Phase 36 was built before Phase 35 on 2026-12-30, as the
+user chose (decisions 51 to 54). Phases 49 to 52 are held until what their files name has
 happened. A phase is built when the start line below is pasted.
 
 The one main file. You use it to start a phase; the agent uses it to find the current phase and
@@ -110,7 +111,7 @@ part, with the line its file gives.
 | 33 Prove the app on real phones | `phase-33-real-phones.md` | Done (2026-12-29) | Closed by the user without the walk: no checklist in `docs/checklists/` was walked and nothing was tried on a real phone. A fault that shows later gets a line in `findings.md` and is mended then. All the known lines there are mended; not used on the live cloud yet: a changed role, an invitation |
 | 34 Crash reports and anonymous counts | `phase-34-crash-reports.md` | Done (2026-12-29) | The migration `0029_crash_reports.sql` is still to be run on the live cloud, and the data safety form of Google Play changes with the next Android release. Not seen yet: a report from a real phone |
 | 35 Automatic backup, undo and a restore to trust | `phase-35-backup-undo-restore.md` | Next | Decisions 47 to 50. Two parts. No table |
-| 36 App lock and hidden amounts | `phase-36-app-lock.md` | Not started | Decisions 51 to 54. Needs Phase 35. No table |
+| 36 App lock and hidden amounts | `phase-36-app-lock.md` | Done (2026-12-30) | Built before Phase 35, as you chose. Not tried on a real phone or with the live Google sign in: the steps are in `docs/checklists/whole-app.md`. A push while the app is closed still names the account, the amount and the note |
 | 37 Faster entry in the cash book | `phase-37-faster-entry.md` | Not started | Decisions 55 to 58. Two parts. Needs the Undo of Phase 35. No table |
 | 38 Right for each country | `phase-38-right-for-each-country.md` | Not started | Decisions 59 and 60. Two parts; part b adds one table and one migration |
 | 39 Categories, one simple budget and insights | `phase-39-categories-budget-insights.md` | Not started | Decisions 61 to 64. Two parts. Three tables in one migration. Needs Phases 37 and 38 |

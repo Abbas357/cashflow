@@ -6,6 +6,7 @@ import '../../core/config/cloud_config.dart';
 import '../../core/routing/app_router.dart';
 import '../../core/theme/app_theme.dart';
 import '../../services/cloud_sync.dart';
+import '../../state/app_lock.dart';
 import '../../state/settings_controller.dart';
 import '../widgets/common.dart';
 import '../widgets/google_button.dart';
@@ -179,11 +180,13 @@ class ProfileFooter extends StatelessWidget {
             ? ''
             : ' ${_changes(waiting)} ${waiting == 1 ? 'has' : 'have'} not reached the cloud yet '
                 'and will be lost if this device is offline.';
+        final lock = context.read<AppLock?>();
+        final unlocks = lock != null && lock.settings.lock.on && !lock.phoneOpens;
         final ok = await confirm(
           context,
           title: 'Sign out?',
           message: 'Your books stay in the cloud and come back when you sign in again. '
-              'The copy on this device is removed.$lost',
+              'The copy on this device is removed.$lost${unlocks ? ' App lock is turned off.' : ''}',
           confirmLabel: 'Sign out',
           destructive: waiting > 0,
         );

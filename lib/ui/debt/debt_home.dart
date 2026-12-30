@@ -187,10 +187,14 @@ class _DebtHomeState extends State<DebtHome> {
                                 )
                               : MaxWidth(
                                   maxWidth: 720,
-                                  child: PersonPane(
-                                    key: ValueKey(chosen.person.id),
-                                    personId: chosen.person.id,
-                                    onGone: () => setState(() => _selected = null),
+                                  child: BesideList(
+                                    id: chosen.person.id,
+                                    picked: _selected == chosen.person.id,
+                                    child: PersonPane(
+                                      key: ValueKey(chosen.person.id),
+                                      personId: chosen.person.id,
+                                      onGone: () => setState(() => _selected = null),
+                                    ),
                                   ),
                                 ),
                         ),
@@ -463,11 +467,11 @@ class _DebtBar extends StatelessWidget {
                       IntrinsicHeight(
                         child: Row(
                           children: [
-                            _Total('You will get', Fmt.money(book.toGet), c.inText),
+                            _Total('You will get', veiled(context, Fmt.money(book.toGet)), c.inText),
                             VerticalDivider(width: 1, color: c.hairline),
-                            _Total('You will give', Fmt.money(book.toGive), c.outText),
+                            _Total('You will give', veiled(context, Fmt.money(book.toGive)), c.outText),
                             VerticalDivider(width: 1, color: c.hairline),
-                            _Total('Net', Fmt.money(book.net), book.net < 0 ? c.outText : scheme.onSurface),
+                            _Total('Net', veiled(context, Fmt.money(book.net)), book.net < 0 ? c.outText : scheme.onSurface),
                           ],
                         ),
                       ),

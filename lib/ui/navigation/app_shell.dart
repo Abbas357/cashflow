@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/platform.dart';
 import '../../core/utils/responsive.dart';
+import '../../state/app_lock.dart';
 import '../../state/settings_controller.dart';
 import 'app_menu.dart';
 import 'menu_search.dart';
@@ -83,7 +84,7 @@ class _SidebaredState extends State<_Sidebared> {
     final ctrl =
         HardwareKeyboard.instance.isControlPressed ||
         HardwareKeyboard.instance.isMetaPressed;
-    if (!ctrl || !mounted) return false;
+    if (!ctrl || !mounted || (context.read<AppLock?>()?.locked ?? false)) return false;
     if (e.logicalKey == LogicalKeyboardKey.keyK) {
       // Only when no popup is already open over the page.
       if (ModalRoute.of(context)?.isCurrent ?? true) showMenuSearch(context);

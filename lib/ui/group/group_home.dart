@@ -340,11 +340,15 @@ class _GroupBar extends StatelessWidget {
                       IntrinsicHeight(
                         child: Row(
                           children: [
-                            _Total('Total spent', money(book.spent), scheme.onSurface),
+                            _Total('Total spent', veiled(context, money(book.spent)), scheme.onSurface),
                             VerticalDivider(width: 1, color: cash.hairline),
                             me == null
                                 ? _Total('People', '${book.members.length}', scheme.onSurface)
-                                : _Total('Your share', money(book.balanceOf(me.id).share), cash.outText),
+                                : _Total(
+                                    'Your share',
+                                    veiled(context, money(book.balanceOf(me.id).share)),
+                                    cash.outText,
+                                  ),
                             VerticalDivider(width: 1, color: cash.hairline),
                             _Total(
                               'To settle up',

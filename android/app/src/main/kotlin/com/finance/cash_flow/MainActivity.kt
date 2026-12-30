@@ -6,12 +6,16 @@ import android.content.Intent
 import android.os.Build
 import android.provider.ContactsContract
 import android.telephony.TelephonyManager
-import io.flutter.embedding.android.FlutterActivity
+import android.util.AtomicFile
+import android.view.WindowManager
+import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
+import java.io.File
 import java.util.TimeZone
 
-class MainActivity : FlutterActivity() {
+// A fragment activity: the fingerprint prompt (local_auth) opens over nothing else.
+class MainActivity : FlutterFragmentActivity() {
     private var contactResult: MethodChannel.Result? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
@@ -43,6 +47,25 @@ class MainActivity : FlutterActivity() {
                     return@setMethodCallHandler
                 }
                 result.success(mapOf("model" to Build.MODEL, "android" to Build.VERSION.RELEASE))
+            }
+
+        // The app lock (lib/services/lock_phone.dart).
+        MethodChannel(messenger, "com.finance.cash_flow/lock")
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "read" -> result.success(readLock())
+                    "write" -> {
+                        writeLock(call.arguments as String?)
+                        result.success(null)
+                    }
+                    "hidingStopsScreenshots" -> result.success(Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU)
+                    "hideInRecents" -> {
+                        hideInRecents(call.arguments as Boolean)
+                        result.success(null)
+                    }
+                    "leave" -> result.success(moveTaskToBack(true))
+                    else -> result.notImplemented()
+                }
             }
 
         // Opens the phone's own contact list to pick one person.
@@ -93,6 +116,37 @@ class MainActivity : FlutterActivity() {
             // Nothing picked: the form stays as it was.
         }
         result.success(picked)
+    }
+
+    // Android leaves this folder out of its backup, so a new phone starts without a lock.
+    private fun lockFile() = AtomicFile(File(noBackupFilesDir, "app_lock.json"))
+
+    private fun readLock(): String? {
+        val file = lockFile()
+        return if (file.baseFile.exists()) file.readFully().decodeToString() else null
+    }
+
+    private fun writeLock(text: String?) {
+        val file = lockFile()
+        if (text == null) return file.delete()
+        val out = file.startWrite()
+        try {
+            out.write(text.encodeToByteArray())
+            file.finishWrite(out)
+        } catch (e: Exception) {
+            file.failWrite(out)
+            throw e
+        }
+    }
+
+    private fun hideInRecents(hide: Boolean) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            setRecentsScreenshotEnabled(!hide)
+        } else if (hide) {
+            window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        } else {
+            window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        }
     }
 
     private companion object {

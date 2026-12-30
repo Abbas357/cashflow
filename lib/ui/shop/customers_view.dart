@@ -80,7 +80,7 @@ class _CustomersViewState extends State<CustomersView> {
           Expanded(
             child: Kpi(
               label: 'Customers owe you',
-              value: Fmt.money(shop.credit.toGet),
+              value: veiled(context, Fmt.money(shop.credit.toGet)),
               color: c.inText,
               icon: takeIcon,
             ),
@@ -89,7 +89,7 @@ class _CustomersViewState extends State<CustomersView> {
           Expanded(
             child: Kpi(
               label: 'You owe suppliers',
-              value: Fmt.money(shop.credit.toGive),
+              value: veiled(context, Fmt.money(shop.credit.toGive)),
               color: c.outText,
               icon: giveIcon,
             ),
@@ -203,7 +203,11 @@ class _CustomersViewState extends State<CustomersView> {
                         title: 'Pick someone',
                         message: 'What they owe, or what you owe them, shows here.',
                       )
-                    : _PersonPane(key: ValueKey(chosen.person.id), personId: chosen.person.id),
+                    : BesideList(
+                        id: chosen.person.id,
+                        picked: _selected == chosen.person.id,
+                        child: _PersonPane(key: ValueKey(chosen.person.id), personId: chosen.person.id),
+                      ),
               ),
             ],
           );
@@ -390,7 +394,7 @@ class _PersonPaneState extends State<_PersonPane> {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      Fmt.money(d.balance.abs()),
+                      veiled(context, Fmt.money(d.balance.abs())),
                       style: moneyStyle(t.headlineSmall, color: d.theyOwe ? c.inText : (d.iOwe ? c.outText : null)),
                     ),
                   ],

@@ -66,7 +66,7 @@ class Reminders with WidgetsBindingObserver {
   static final late = [1, 2, 3, 4, 5, 6, 7, 10, 14, 21, 30, for (var d = 60; d <= 720; d += 30) d];
 
   int _seen = -1;
-  bool? _wanted;
+  (bool, bool)? _wanted;
   String? _lastPlan;
   Timer? _soon;
   Timer? _hourly;
@@ -97,9 +97,11 @@ class Reminders with WidgetsBindingObserver {
 
   void _onChange() {
     if (ledger.loading) return;
-    if (_seen == ledger.revision && _wanted == settings.remindMe) return;
+    // Whether they name the thing is decided when they are set (`Notifier.plain`), so that sets them again too.
+    final wanted = (settings.remindMe, settings.plainNotices);
+    if (_seen == ledger.revision && _wanted == wanted) return;
     _seen = ledger.revision;
-    _wanted = settings.remindMe;
+    _wanted = wanted;
     // A run of writes (a sync) rebuilds the reminders once.
     _soon?.cancel();
     _soon = Timer(const Duration(seconds: 2), refresh);
@@ -125,7 +127,10 @@ class Reminders with WidgetsBindingObserver {
       final now = DateTime.now();
       if (Notifier.canSchedule) {
         final planned = plan(items, now);
-        final signature = planned.map((p) => '${p.$1}|${p.$2.toIso8601String()}|${p.$4}|${p.$5}').join('\n');
+        final signature = [
+          settings.plainNotices,
+          for (final p in planned) '${p.$1}|${p.$2.toIso8601String()}|${p.$4}|${p.$5}',
+        ].join('\n');
         if (signature == _lastPlan) return;
         _lastPlan = signature;
         await Notifier.schedule(planned, firstId: firstId);

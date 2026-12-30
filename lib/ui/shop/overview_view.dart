@@ -152,7 +152,7 @@ class _OverviewViewState extends State<OverviewView> {
       Kpi(
         icon: Icons.trending_up_rounded,
         label: 'Sales',
-        value: Fmt.money(s.sales),
+        value: veiled(context, Fmt.money(s.sales)),
         color: c.inText,
         note: _period.label,
       ),
@@ -160,21 +160,21 @@ class _OverviewViewState extends State<OverviewView> {
         icon: Icons.receipt_outlined,
         label: 'Number of sales',
         value: '${s.count}',
-        note: 'Average ${Fmt.money(s.average)}',
+        note: 'Average ${veiled(context, Fmt.money(s.average))}',
       ),
       Kpi(
         icon: Icons.savings_outlined,
         label: 'Profit',
-        value: Fmt.money(s.profit),
+        value: veiled(context, Fmt.money(s.profit)),
         color: s.profit >= 0 ? null : c.outText,
         note: 'Margin ${margin.toStringAsFixed(0)}%',
       ),
-      Kpi(icon: Icons.sell_outlined, label: 'Discounts', value: Fmt.money(s.discounts)),
-      Kpi(icon: Icons.assignment_return_outlined, label: 'Refunds', value: Fmt.money(s.refunds)),
+      Kpi(icon: Icons.sell_outlined, label: 'Discounts', value: veiled(context, Fmt.money(s.discounts))),
+      Kpi(icon: Icons.assignment_return_outlined, label: 'Refunds', value: veiled(context, Fmt.money(s.refunds))),
       Kpi(
         icon: Icons.schedule_rounded,
         label: 'Sold on credit',
-        value: Fmt.money(s.onCredit),
+        value: veiled(context, Fmt.money(s.onCredit)),
         color: s.onCredit > 0 ? warnColor(context) : null,
       ),
     ];
@@ -358,7 +358,7 @@ class _Trend extends StatelessWidget {
                   for (final (label, v) in bars)
                     Expanded(
                       child: Tooltip(
-                        message: '${byDay ? 'Day $label' : '$label:00'}: ${Fmt.money(v)}',
+                        message: '${byDay ? 'Day $label' : '$label:00'}: ${veiled(context, Fmt.money(v))}',
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.end,
                           children: [
@@ -414,7 +414,7 @@ class _Methods extends StatelessWidget {
                   _BarRow(
                     leading: Icon(icon, size: 18, color: c.muted),
                     label: label,
-                    value: Fmt.money(v),
+                    value: veiled(context, Fmt.money(v)),
                     share: all == 0 ? 0 : v / all,
                     color: label == 'On credit' ? warnColor(context) : c.inButton,
                   ),
@@ -446,7 +446,7 @@ class _Categories extends StatelessWidget {
                     return _BarRow(
                       leading: CircleAvatar(radius: 5, backgroundColor: tint(context, cat?.color)),
                       label: cat?.name ?? 'No category',
-                      value: Fmt.money(r.value),
+                      value: veiled(context, Fmt.money(r.value)),
                       share: all == 0 ? 0 : r.value / all,
                       color: tint(context, cat?.color),
                     );
@@ -498,7 +498,7 @@ class _Best extends StatelessWidget {
                         SizedBox(
                           width: 92,
                           child: Text(
-                            Fmt.money(b.revenue),
+                            veiled(context, Fmt.money(b.revenue)),
                             textAlign: TextAlign.right,
                             style: moneyStyle(t.bodyMedium, weight: FontWeight.w600),
                           ),
@@ -591,14 +591,14 @@ class _Stock extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          line('Worth at cost', Fmt.money(v.cost)),
-          line('Worth at selling price', Fmt.money(v.value)),
-          line('Profit in it', Fmt.money(v.value - v.cost), color: c.inText),
+          line('Worth at cost', veiled(context, Fmt.money(v.cost))),
+          line('Worth at selling price', veiled(context, Fmt.money(v.value))),
+          line('Profit in it', veiled(context, Fmt.money(v.value - v.cost)), color: c.inText),
           const Divider(height: 20),
           line('Not sold in 30 days', '${dead.length} products', color: dead.isEmpty ? null : warnColor(context)),
           if (dead.isNotEmpty) ...[
             Text(
-              '${Fmt.money(deadValue)} at cost: ${dead.take(4).map((p) => p.name).join(', ')}${dead.length > 4 ? ' and more' : ''}',
+              '${veiled(context, Fmt.money(deadValue))} at cost: ${dead.take(4).map((p) => p.name).join(', ')}${dead.length > 4 ? ' and more' : ''}',
               style: t.bodySmall?.copyWith(color: c.muted),
             ),
           ],
@@ -669,14 +669,14 @@ class _Owed extends StatelessWidget {
           Row(
             children: [
               Expanded(child: Text('Customers owe you', style: t.bodyMedium)),
-              Text(Fmt.money(shop.credit.toGet), style: moneyStyle(t.bodyMedium, color: c.inText)),
+              Text(veiled(context, Fmt.money(shop.credit.toGet)), style: moneyStyle(t.bodyMedium, color: c.inText)),
             ],
           ),
           const SizedBox(height: 8),
           Row(
             children: [
               Expanded(child: Text('You owe suppliers', style: t.bodyMedium)),
-              Text(Fmt.money(shop.credit.toGive), style: moneyStyle(t.bodyMedium, color: c.outText)),
+              Text(veiled(context, Fmt.money(shop.credit.toGive)), style: moneyStyle(t.bodyMedium, color: c.outText)),
             ],
           ),
           if (owe.isNotEmpty) ...[
@@ -689,7 +689,10 @@ class _Owed extends StatelessWidget {
                     Expanded(
                       child: Text(p.person.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: t.bodySmall),
                     ),
-                    Text(Fmt.money(p.balance), style: moneyStyle(t.bodySmall, weight: FontWeight.w600)),
+                    Text(
+                      veiled(context, Fmt.money(p.balance)),
+                      style: moneyStyle(t.bodySmall, weight: FontWeight.w600),
+                    ),
                   ],
                 ),
               ),
@@ -718,7 +721,7 @@ class _Staff extends StatelessWidget {
           for (final r in rows)
             _BarRow(
               label: '${names[r.key] ?? 'Someone else'}  ·  ${r.value.$1} ${r.value.$1 == 1 ? 'sale' : 'sales'}',
-              value: Fmt.money(r.value.$2),
+              value: veiled(context, Fmt.money(r.value.$2)),
               share: all == 0 ? 0 : r.value.$2 / all,
               color: c.inButton,
             ),

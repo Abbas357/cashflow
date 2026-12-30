@@ -213,12 +213,16 @@ class _StaffViewState extends State<_StaffView> {
                                       title: 'No employee chosen',
                                       message: 'Choose an employee on the list to see their month and history.',
                                     )
-                                  : EmployeePane(
-                                      key: ValueKey(selected),
-                                      memberId: selected,
-                                      month: month,
-                                      onMonth: (m) => setState(() => _month = m),
-                                      onGone: () => setState(() => _selected = null),
+                                  : BesideList(
+                                      id: selected,
+                                      picked: _selected == selected,
+                                      child: EmployeePane(
+                                        key: ValueKey(selected),
+                                        memberId: selected,
+                                        month: month,
+                                        onMonth: (m) => setState(() => _month = m),
+                                        onGone: () => setState(() => _selected = null),
+                                      ),
                                     ),
                             ),
                           ),
@@ -430,10 +434,10 @@ class _MonthCard extends StatelessWidget {
               crossAxisAlignment: WrapCrossAlignment.end,
               spacing: 6,
               children: [
-                Text(Fmt.money(settled), style: moneyStyle(t.headlineSmall, weight: FontWeight.w800, color: c.inText)),
+                Text(veiled(context, Fmt.money(settled)), style: moneyStyle(t.headlineSmall, weight: FontWeight.w800, color: c.inText)),
                 Padding(
                   padding: const EdgeInsets.only(bottom: 3),
-                  child: Text('of ${Fmt.money(totals.payable)} paid', style: t.bodyMedium?.copyWith(color: c.muted)),
+                  child: Text('of ${veiled(context, Fmt.money(totals.payable))} paid', style: t.bodyMedium?.copyWith(color: c.muted)),
                 ),
               ],
             ),
@@ -457,7 +461,7 @@ class _MonthCard extends StatelessWidget {
                 icon: const Icon(paySalaryIcon, size: 18),
                 label: FittedBox(
                   fit: BoxFit.scaleDown,
-                  child: Text('Pay everyone: ${owed.length}, ${Fmt.money(totals.left)}'),
+                  child: Text('Pay everyone: ${owed.length}, ${veiled(context, Fmt.money(totals.left))}'),
                 ),
               ),
             ],
@@ -490,13 +494,13 @@ class _StaffTile extends StatelessWidget {
       if (s.daily) 'Daily wage',
     ].join('  ·  ');
     final (amount, under) = balance >= 0.005
-        ? (Fmt.money(balance), status == DueStatus.partPaid ? 'left' : 'to pay')
+        ? (veiled(context, Fmt.money(balance)), status == DueStatus.partPaid ? 'left' : 'to pay')
         : balance <= -0.005
-        ? (Fmt.money(-balance), 'they owe')
+        ? (veiled(context, Fmt.money(-balance)), 'they owe')
         : status == DueStatus.paid
-        ? (Fmt.money(s.paidIn(month)), 'paid')
+        ? (veiled(context, Fmt.money(s.paidIn(month))), 'paid')
         : status == DueStatus.notStarted
-        ? (Fmt.money(s.salaryIn(month)), s.daily ? 'a day' : 'a month')
+        ? (veiled(context, Fmt.money(s.salaryIn(month))), s.daily ? 'a day' : 'a month')
         : ('', '');
     final amountColor = switch (status) {
       DueStatus.overdue => c.outText,

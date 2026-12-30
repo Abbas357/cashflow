@@ -9,6 +9,7 @@ import 'package:provider/provider.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/responsive.dart';
 import '../../data/models/models.dart';
+import '../../state/app_lock.dart';
 import '../../state/bus_controller.dart';
 import '../entry/attachments.dart';
 import '../guide/spot.dart';
@@ -327,6 +328,7 @@ class _BusFormState extends State<_BusForm> {
   Future<void> _pick(ImageSource source) async {
     final Uint8List? small;
     try {
+      AppLock.errand();
       final file = await ImagePicker().pickImage(source: source, maxWidth: 640, imageQuality: 70);
       if (file == null) return;
       small = await smallPhoto(await file.readAsBytes());

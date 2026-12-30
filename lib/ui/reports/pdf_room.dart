@@ -3,6 +3,8 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:printing/printing.dart';
 
+import '../../state/app_lock.dart';
+
 export '../../services/booking_pdf.dart';
 export '../../services/bus_pdf.dart';
 export '../../services/invoice_pdf.dart';
@@ -12,7 +14,10 @@ export '../../services/receipt_pdf.dart';
 export '../../services/sheet_pdf.dart';
 export '../../services/shop_pdf.dart';
 
-Future<void> printPdf(String name, Uint8List bytes) => Printing.layoutPdf(name: name, onLayout: (_) async => bytes);
+Future<void> printPdf(String name, Uint8List bytes) async {
+  AppLock.errand();
+  await Printing.layoutPdf(name: name, onLayout: (_) async => bytes);
+}
 
 class PdfPreviewPage extends StatelessWidget {
   final Uint8List bytes;

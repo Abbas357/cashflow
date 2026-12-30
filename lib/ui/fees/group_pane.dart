@@ -71,7 +71,7 @@ class GroupPane extends StatelessWidget {
                 if (i > 0) Divider(height: 1, indent: 60, color: c.hairline),
                 _GroupTile(
                   name: g.name,
-                  detail: groupTerms(g, book.feeNow(g.id)),
+                  detail: groupTerms(context, g, book.feeNow(g.id)),
                   next: book.nextFee(g.id),
                   members: [for (final m in book.members) if (!m.left && m.group?.id == g.id) m],
                   selected: groupId == g.id,
@@ -138,7 +138,7 @@ class _GroupTile extends StatelessWidget {
                     Text(detail, style: t.bodySmall?.copyWith(color: c.muted), maxLines: 2, overflow: TextOverflow.ellipsis),
                     if (next != null)
                       Text(
-                        '${Fmt.money(next!.amount!)} from ${Fmt.month(next!.fromMonth)}',
+                        '${veiled(context, Fmt.money(next!.amount!))} from ${Fmt.month(next!.fromMonth)}',
                         style: t.bodySmall?.copyWith(color: scheme.primary),
                       ),
                     const SizedBox(height: 6),

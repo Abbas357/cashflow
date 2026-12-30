@@ -9,6 +9,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../data/models/models.dart';
 import '../../data/repositories/shop_repository.dart';
+import '../../state/app_lock.dart';
 import '../../state/ledger_controller.dart';
 import '../../state/shop_controller.dart';
 import '../entry/attachments.dart';
@@ -94,6 +95,7 @@ class _ProductsViewState extends State<ProductsView> {
 
   Future<void> _import() async {
     final shop = shopOf(context);
+    AppLock.errand();
     final file = await FilePicker.pickFile(type: FileType.custom, allowedExtensions: ['csv']);
     if (file == null || !mounted) return;
     try {
@@ -217,7 +219,7 @@ class _ProductsViewState extends State<ProductsView> {
                 children: [
                   Text('${list.length} ${list.length == 1 ? 'product' : 'products'}', style: t.labelLarge),
                   Text(
-                    'Stock worth ${Fmt.money(value.cost)} at cost, ${Fmt.money(value.value)} to sell',
+                    'Stock worth ${veiled(context, Fmt.money(value.cost))} at cost, ${veiled(context, Fmt.money(value.value))} to sell',
                     style: t.bodySmall?.copyWith(color: c.muted),
                   ),
                   if ((_filter == _Filter.low || _filter == _Filter.out) && list.isNotEmpty && shop.canEdit)
@@ -384,14 +386,14 @@ class _ProductRow extends StatelessWidget {
               SizedBox(
                 width: 110,
                 child: Text(
-                  Fmt.money(product.cost),
+                  veiled(context, Fmt.money(product.cost)),
                   textAlign: TextAlign.right,
                   style: moneyStyle(t.bodyMedium, color: c.muted, weight: FontWeight.w500),
                 ),
               ),
               SizedBox(
                 width: 120,
-                child: Text(Fmt.money(product.price), textAlign: TextAlign.right, style: moneyStyle(t.bodyLarge)),
+                child: Text(veiled(context, Fmt.money(product.price)), textAlign: TextAlign.right, style: moneyStyle(t.bodyLarge)),
               ),
               const SizedBox(width: 18),
               SizedBox(
@@ -402,7 +404,7 @@ class _ProductRow extends StatelessWidget {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  Text(Fmt.money(product.price), style: moneyStyle(t.bodyLarge)),
+                  Text(veiled(context, Fmt.money(product.price)), style: moneyStyle(t.bodyLarge)),
                   const SizedBox(height: 4),
                   stock,
                 ],

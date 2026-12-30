@@ -5,11 +5,14 @@ import 'package:uuid/uuid.dart';
 
 import '../core/utils/currencies.dart';
 import '../core/utils/formatters.dart';
+import '../services/lock_phone.dart';
+import 'lock_settings.dart';
 
 class SettingsController extends ChangeNotifier {
   final SharedPreferences _prefs;
+  final LockFile? _lockFile;
 
-  SettingsController(this._prefs) {
+  SettingsController(this._prefs, {this._lockFile}) {
     _apply();
   }
 
@@ -194,6 +197,8 @@ class SettingsController extends ChangeNotifier {
   /// The list of how-to videos stays: it is the app's, not the person's.
   Future<void> eraseAll() async {
     final (videos, due) = (howToVideos, howToVideosDue);
+    lock = LockSettings.off;
+    await _saveLock();
     await _set(_prefs.clear());
     if (due != null) await setHowToVideos(videos, due: due);
   }
@@ -296,6 +301,57 @@ class SettingsController extends ChangeNotifier {
   bool get pendingDeleteAccount => _prefs.getBool(_kPendingDelete) ?? false;
   Future<void> setPendingDeleteAccount(bool v) =>
       v ? _prefs.setBool(_kPendingDelete, true) : _prefs.remove(_kPendingDelete);
+
+  static const _kLock = 'app_lock';
+  static const _kPinQuestion = 'pin_question';
+  static const _kHideAmounts = 'hide_amounts';
+  static const _kHideInRecents = 'hide_in_recents';
+
+  /// On this device only: in no table and in no backup.
+  late LockSettings lock = LockSettings.read(_lockFile == null ? _prefs.getString(_kLock) : _lockFile.text);
+
+  Future<void> setLock(LockSettings v) async {
+    lock = v;
+    try {
+      await _saveLock();
+    } finally {
+      notifyListeners();
+    }
+  }
+
+  /// In a browser another tab may have changed it: writing an old copy back would bring an old PIN back.
+  Future<void> rereadLock() async {
+    if (_lockFile != null) return;
+    await _prefs.reload();
+    final kept = LockSettings.read(_prefs.getString(_kLock));
+    if (kept.write() == lock.write()) return;
+    lock = kept;
+    notifyListeners();
+  }
+
+  Future<void> _saveLock() async {
+    final text = lock.write();
+    if (_lockFile != null) {
+      await _lockFile.write(text);
+    } else {
+      text == null ? await _prefs.remove(_kLock) : await _prefs.setString(_kLock, text);
+    }
+  }
+
+  /// "Forgot PIN?" went to Google and waits for the answer (lib/services/google_check.dart). Not a preference, so it does not notify listeners.
+  String? get pinQuestion => _prefs.getString(_kPinQuestion);
+  Future<void> setPinQuestion(String? verifier) =>
+      verifier == null ? _prefs.remove(_kPinQuestion) : _prefs.setString(_kPinQuestion, verifier);
+
+  /// Dots in place of amounts on the first screens, see `veiled` in lib/ui/widgets/common.dart.
+  bool get hideAmounts => _prefs.getBool(_kHideAmounts) ?? false;
+  Future<void> setHideAmounts(bool v) => _set(_prefs.setBool(_kHideAmounts, v));
+
+  bool get hideInRecents => _prefs.getBool(_kHideInRecents) ?? false;
+  Future<void> setHideInRecents(bool v) => _set(_prefs.setBool(_kHideInRecents, v));
+
+  /// What may not be read over a shoulder may not be read in a notification either.
+  bool get plainNotices => lock.on || hideAmounts;
 
   bool isDark(BuildContext context) => switch (themeMode) {
     ThemeMode.dark => true,

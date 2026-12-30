@@ -2,7 +2,6 @@ import 'package:flutter/foundation.dart';
 
 import '../../core/routing/app_router.dart';
 import '../../data/models/models.dart';
-import '../../services/ads/ads.dart';
 import '../../services/cloud_sync.dart';
 import '../../state/ledger_controller.dart';
 import '../../state/settings_controller.dart';
@@ -99,7 +98,6 @@ class GuideController extends ChangeNotifier {
     _account = a;
     steps = typeGuide(type);
     run++;
-    Ads.covered.value = true;
     notifyListeners();
     return true;
   }
@@ -117,7 +115,6 @@ class GuideController extends ChangeNotifier {
   void _close() {
     steps = null;
     _account = null;
-    Ads.covered.value = false;
     notifyListeners();
   }
 

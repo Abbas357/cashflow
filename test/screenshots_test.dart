@@ -30,7 +30,9 @@ import 'package:cash_flow/data/repositories/savings_repository.dart';
 import 'package:cash_flow/data/repositories/shop_repository.dart';
 import 'package:cash_flow/data/repositories/staff_repository.dart';
 import 'package:cash_flow/services/cloud_sync.dart';
+import 'package:cash_flow/services/google_check.dart' show GoogleAnswer;
 import 'package:cash_flow/services/pdf_report.dart' show PdfReport, ReportProfile;
+import 'package:cash_flow/state/app_lock.dart';
 import 'package:cash_flow/state/bills.dart';
 import 'package:cash_flow/state/committee_controller.dart';
 import 'package:cash_flow/state/group.dart' show splitExpense, toCents;
@@ -4047,6 +4049,127 @@ void main() {
       expect(await tester.runAsync(() => l.repo.db.query('rent_payments')), before);
       await tester.tap(find.text('OK'));
       await _shot(tester, 'refused_${tag}_after');
+    }, skip: _out.isEmpty);
+  }
+
+  // Hide amounts: the first screen of every type as dots.
+  for (final MapEntry(key: type, value: seed) in {
+    'expense': (bool dark) => _seed(dark: dark),
+    for (final e in typeReports.entries) e.key: e.value.$1,
+  }.entries) {
+    for (final (size, area, dark) in [
+      ('phone', const Size(412, 900), false),
+      ('narrow', const Size(320, 640), true),
+      ('desktop', const Size(1500, 920), true),
+    ]) {
+      final tag = '${size}_${dark ? 'dark' : 'light'}';
+      testWidgets('hidden $type $tag', (tester) async {
+        await _loadFonts();
+        tester.view.physicalSize = area;
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        final (s, l) = (await tester.runAsync(() => seed(dark)))!;
+        await tester.runAsync(() => s.setHideAmounts(true));
+        await tester.pumpWidget(_app(s, l));
+        Future<void> look(String name) async {
+          await _shot(tester, 'hidden_${type}_$tag$name');
+          expect([
+            for (final e in find.byType(RichText).evaluate()) (e.widget as RichText).text.toPlainText(),
+            for (final e in find.byType(Tooltip).evaluate()) (e.widget as Tooltip).message ?? '',
+            for (final e in find.byType(Semantics).evaluate()) (e.widget as Semantics).properties.label ?? '',
+          ].where((w) => RegExp(r'\$ ?-?\d|\d,\d').hasMatch(w)), isEmpty);
+        }
+
+        await look('');
+        if (type == 'shop') {
+          for (final tab in ['Products', 'Sales', 'Customers', 'Overview']) {
+            await tester.tap(find.text(tab).last);
+            await look('_$tab');
+          }
+        }
+      }, skip: _out.isEmpty);
+    }
+  }
+
+  // The top bar on narrow phones, signed out and in: the name of the account beside the buttons.
+  for (final width in [320.0, 360.0, 412.0]) {
+    for (final bell in [false, true]) {
+      testWidgets('bar ${width.round()} ${bell ? 'in' : 'out'}', (tester) async {
+        await _loadFonts();
+        tester.view.physicalSize = Size(width, 640);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        final (s, l) = (await tester.runAsync(() => _seed()))!;
+        final cloud = bell ? (_SignedIn(l, s)..invitations = []) : _Cloud(l, s);
+        await tester.pumpWidget(_app(s, l, cloud: cloud));
+        await _shot(tester, 'bar_${width.round()}_${bell ? 'in' : 'out'}');
+      }, skip: _out.isEmpty);
+    }
+  }
+
+  // The lock: its screen, a wait, Forgot PIN, a new PIN and its group in Settings.
+  for (final (size, area, dark) in [
+    ('phone', const Size(412, 900), false),
+    ('narrow', const Size(320, 568), true),
+    ('side', const Size(740, 360), false),
+    ('desktop', const Size(1500, 920), true),
+  ]) {
+    final tag = '${size}_${dark ? 'dark' : 'light'}';
+    testWidgets('lock $tag', (tester) async {
+      await _loadFonts();
+      tester.view.physicalSize = area;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final (s, l) = (await tester.runAsync(() => _seed(dark: dark)))!;
+      await tester.pumpWidget(_app(s, l, cloud: _SignedIn(l, s)..invitations = []));
+      await tester.pumpAndSettle();
+      GoRouter.of(tester.element(find.byType(Scaffold).first)).go('/settings');
+      await tester.pumpAndSettle();
+      Future<void> group(String name) async {
+        await tester.ensureVisible(find.text('Hide amounts'));
+        await tester.pumpAndSettle();
+        await _shot(tester, 'lock_${tag}_$name');
+      }
+
+      await group('settings_no_way_back');
+      await tester.runAsync(() => s.setCloudUser('f0000000-0000-4000-8000-000000000001'));
+      await group('settings_off');
+      final on = find.widgetWithText(SwitchListTile, 'App lock');
+      await tester.ensureVisible(on);
+      await tester.pumpAndSettle();
+      await tester.tap(on);
+      await _shot(tester, 'lock_${tag}_choose');
+      await tester.ensureVisible(find.text('Cancel'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+      final lock = tester.element(find.byWidgetPredicate((w) => '${w.runtimeType}' == 'GuideHost')).read<AppLock>();
+      await tester.runAsync(() => lock.setPin('4821'));
+      await group('settings_on');
+      lock.lockNow();
+      await _shot(tester, 'lock_${tag}_pin');
+      for (var i = 0; i < 5; i++) {
+        for (var n = 0; n < 4; n++) {
+          await tester.tap(find.text('1'));
+        }
+        await tester.pump();
+        await tester.tap(find.byIcon(Icons.check_rounded));
+        for (var n = 0; n < 5; n++) {
+          await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 60)));
+          await tester.pump();
+        }
+      }
+      await _shot(tester, 'lock_${tag}_wait', settle: false);
+      lock.showForgot(true);
+      await _shot(tester, 'lock_${tag}_forgot');
+      lock.answer = GoogleAnswer.another;
+      lock.notifyListeners();
+      await _shot(tester, 'lock_${tag}_another');
+      lock.newPin = true;
+      lock.notifyListeners();
+      await _shot(tester, 'lock_${tag}_new_pin');
+      await tester.runAsync(() => lock.setPin('9753'));
+      await _shot(tester, 'lock_${tag}_open');
     }, skip: _out.isEmpty);
   }
 

@@ -5,6 +5,7 @@ import '../../core/utils/formatters.dart';
 import '../../data/models/models.dart';
 import '../../state/grocery_controller.dart';
 import '../shop/shop_widgets.dart' show moneyStyle, tint, warnColor;
+import '../widgets/common.dart';
 
 const buyIcon = Icons.shopping_basket_outlined;
 const addItemIcon = Icons.playlist_add_rounded;
@@ -106,11 +107,11 @@ class MonthNumbers extends StatelessWidget {
               crossAxisAlignment: WrapCrossAlignment.end,
               spacing: 6,
               children: [
-                Text(Fmt.money(m.spent), style: moneyStyle(t.headlineSmall, weight: FontWeight.w800)),
+                Text(veiled(context, Fmt.money(m.spent)), style: moneyStyle(t.headlineSmall, weight: FontWeight.w800)),
                 if (hasBudget)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 3),
-                    child: Text('of ${Fmt.money(m.budget)}', style: t.bodyMedium?.copyWith(color: c.muted)),
+                    child: Text('of ${veiled(context, Fmt.money(m.budget))}', style: t.bodyMedium?.copyWith(color: c.muted)),
                   ),
               ],
             ),
@@ -123,9 +124,9 @@ class MonthNumbers extends StatelessWidget {
             IntrinsicHeight(
               child: Row(
                 children: [
-                  _Figure(over ? 'Over by' : 'Left', hasBudget ? Fmt.money(m.left.abs()) : 'No budget', over ? c.outText : c.inText),
+                  _Figure(over ? 'Over by' : 'Left', hasBudget ? veiled(context, Fmt.money(m.left.abs())) : 'No budget', over ? c.outText : c.inText),
                   VerticalDivider(width: 1, color: c.hairline),
-                  _Figure('Planned', Fmt.money(m.planned), null),
+                  _Figure('Planned', veiled(context, Fmt.money(m.planned)), null),
                   VerticalDivider(width: 1, color: c.hairline),
                   _Figure('Bought', '${m.doneCount} of ${m.itemCount}', null),
                 ],
@@ -205,8 +206,8 @@ class CategoryBars extends StatelessWidget {
                   Expanded(
                     child: Text(r.category.label, style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w600)),
                   ),
-                  Text(Fmt.money(r.spent), style: moneyStyle(t.bodyMedium, color: r.spent > r.planned + 0.004 && r.planned > 0 ? c.outText : null)),
-                  Text('  of ${Fmt.money(r.planned)}', style: t.bodySmall?.copyWith(color: c.muted)),
+                  Text(veiled(context, Fmt.money(r.spent)), style: moneyStyle(t.bodyMedium, color: r.spent > r.planned + 0.004 && r.planned > 0 ? c.outText : null)),
+                  Text('  of ${veiled(context, Fmt.money(r.planned))}', style: t.bodySmall?.copyWith(color: c.muted)),
                 ],
               ),
               const SizedBox(height: 6),
@@ -277,9 +278,9 @@ class LineTile extends StatelessWidget {
     } else if (l.partly) {
       sub = '${l.qty(l.bought)} of ${l.qty(l.planned)}, ${l.qty(l.left)} to buy';
     } else {
-      sub = l.lastPrice > 0 ? '${l.qty(l.planned)} at ${Fmt.money(l.lastPrice)}' : '${l.qty(l.planned)}, no price yet';
+      sub = l.lastPrice > 0 ? '${l.qty(l.planned)} at ${veiled(context, Fmt.money(l.lastPrice))}' : '${l.qty(l.planned)}, no price yet';
     }
-    final amount = finished || l.partly ? Fmt.money(l.spent) : (l.plannedCost > 0 ? Fmt.money(l.plannedCost) : '');
+    final amount = finished || l.partly ? veiled(context, Fmt.money(l.spent)) : (l.plannedCost > 0 ? veiled(context, Fmt.money(l.plannedCost)) : '');
     final tick = Icon(
       finished ? Icons.check_circle_rounded : (l.partly ? Icons.timelapse_rounded : Icons.radio_button_unchecked_rounded),
       size: large ? 30 : 24,

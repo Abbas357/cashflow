@@ -202,8 +202,8 @@ class MonthView extends StatelessWidget {
           marks.isEmpty
               ? 'Nothing falls in ${Fmt.month(first)}.'
               : [
-                  if (out > 0) 'Out ${Fmt.money(out)}',
-                  if (come > 0) 'In ${Fmt.money(come)}',
+                  if (out > 0) 'Out ${veiled(context, Fmt.money(out))}',
+                  if (come > 0) 'In ${veiled(context, Fmt.money(come))}',
                   if (bills > 0) '$bills ${bills == 1 ? 'bill' : 'bills'}',
                   if (things > 0) '$things ${things == 1 ? 'thing' : 'things'} to do',
                 ].join('  ·  '),
@@ -302,7 +302,7 @@ class _MonthPageState extends State<MonthPage> {
                       ),
                       subtitle: Text('${Fmt.day(l.day)}  ·  ${_word(l)}'),
                       trailing: Text(
-                        l.mark == DayMark.skipped || l.amount < 0.005 ? '' : Fmt.money(l.amount),
+                        l.mark == DayMark.skipped || l.amount < 0.005 ? '' : veiled(context, Fmt.money(l.amount)),
                         style: moneyStyle(t.titleSmall, color: dayMarkColor(context, l.mark)),
                       ),
                       onTap: () => l.on is ListedThing ? openTodoPage(context, l.on.id) : openBillPage(context, l.on.id),

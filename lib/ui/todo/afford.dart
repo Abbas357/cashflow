@@ -8,6 +8,7 @@ import '../../state/bills_and_todo.dart';
 import '../../state/bills_controller.dart';
 import '../../state/settings_controller.dart';
 import '../../state/todo_controller.dart';
+import '../widgets/common.dart';
 import 'todo_widgets.dart';
 
 /// The cash book chosen here before, or the only one there is, with what is in it.
@@ -65,7 +66,7 @@ class AffordRow extends StatelessWidget {
               ),
               if (sum != null) ...[
                 const SizedBox(width: 8),
-                Text(Fmt.money(sum.left), style: moneyStyle(t.titleMedium, weight: FontWeight.w800, color: sum.left < 0 ? cash.outText : cash.inText)),
+                Text(veiled(context, Fmt.money(sum.left)), style: moneyStyle(t.titleMedium, weight: FontWeight.w800, color: sum.left < 0 ? cash.outText : cash.inText)),
               ],
               if (c.balances.isNotEmpty) Icon(Icons.chevron_right_rounded, color: cash.muted),
             ],

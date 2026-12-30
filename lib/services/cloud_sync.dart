@@ -13,6 +13,7 @@ import '../core/config/cloud_config.dart';
 import '../core/utils/formatters.dart';
 import '../data/db/app_database.dart';
 import '../data/models/models.dart';
+import '../state/app_lock.dart';
 import '../state/ledger_controller.dart';
 import '../state/settings_controller.dart';
 import 'auth_popup_io.dart' if (dart.library.js_interop) 'auth_popup_web.dart';
@@ -193,6 +194,7 @@ class CloudSync extends ChangeNotifier with WidgetsBindingObserver {
       return;
     }
     _setSigningIn(true);
+    AppLock.errand();
     try {
       if (kIsWeb) {
         await _signInOnWeb();

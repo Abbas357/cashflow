@@ -39,6 +39,12 @@ and browser the person signs in on.
   and say so. Use the web app on a computer.
 * There are no passwords. Supabase keeps the session on the device and
   refreshes it.
+* **Forgot PIN** (the app lock) asks Google who is there without signing
+  anyone in: `lib/services/google_check.dart` talks to `/auth/v1` itself, with
+  the same redirect addresses, compares the id with the owner's and ends that
+  session again. So another account never reaches `CloudSync`, which would
+  empty the device for it. While it waits, `isSignIn` keeps the answer away
+  from Supabase's own client.
 
 ## How sync works (`lib/services/cloud_sync.dart`)
 
@@ -75,7 +81,8 @@ and browser the person signs in on.
    a Realtime broadcast to a channel named after a hash of the guest's
    address, and the guest's app looks for invitations.
 6. **Sign out** uploads what it can, then removes the device's copy. The
-   books come back on the next sign-in.
+   books come back on the next sign-in. It also turns the app lock off where
+   Google was the only way back from a forgotten PIN.
 
 History (`entry_changes`) is written by the device at the moment of each
 change, offline or not, and uploaded like everything else. The server

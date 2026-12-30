@@ -5,6 +5,7 @@ import '../../core/utils/formatters.dart';
 import '../../data/models/models.dart';
 import '../../state/group.dart';
 import '../shop/shop_widgets.dart' show categoryColors, moneyStyle, tint;
+import '../widgets/common.dart';
 
 const addExpenseIcon = Icons.add_shopping_cart_rounded;
 const settleUpIcon = Icons.handshake_outlined;
@@ -133,7 +134,7 @@ class SignedAmount extends StatelessWidget {
       crossAxisAlignment: align,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(money(cents), style: moneyStyle(style ?? t.titleMedium, color: color)),
+        Text(veiled(context, money(cents)), style: moneyStyle(style ?? t.titleMedium, color: color)),
         Text(label, style: t.labelSmall?.copyWith(color: color)),
       ],
     );

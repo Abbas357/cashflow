@@ -302,14 +302,18 @@ class _ClinicViewState extends State<_ClinicView> {
                                       title: 'No visit chosen',
                                       message: 'Choose a token to see the visit and the patient\'s earlier visits.',
                                     )
-                                  : VisitPane(
-                                      key: ValueKey(selected),
-                                      visitId: selected,
-                                      onGone: () => setState(() => _selected = null),
-                                      onOpen: (id) => setState(() {
-                                        _selected = id;
-                                        _day = book.visit(id)?.day ?? _day;
-                                      }),
+                                  : BesideList(
+                                      id: selected,
+                                      picked: _selected == selected,
+                                      child: VisitPane(
+                                        key: ValueKey(selected),
+                                        visitId: selected,
+                                        onGone: () => setState(() => _selected = null),
+                                        onOpen: (id) => setState(() {
+                                          _selected = id;
+                                          _day = book.visit(id)?.day ?? _day;
+                                        }),
+                                      ),
                                     ),
                             ),
                           ),
@@ -393,9 +397,9 @@ class _DayCard extends StatelessWidget {
             Row(
               children: [
                 figure('${day.patients}', day.patients == 1 ? 'patient' : 'patients', null),
-                figure(Fmt.compact(day.collected), 'collected', day.collected >= 0.005 ? c.inText : null),
-                figure(Fmt.compact(day.discounts), 'discounts', null),
-                figure(Fmt.compact(day.owed), 'owed', day.owed >= 0.005 ? c.outText : null),
+                figure(veiled(context, Fmt.compact(day.collected)), 'collected', day.collected >= 0.005 ? c.inText : null),
+                figure(veiled(context, Fmt.compact(day.discounts)), 'discounts', null),
+                figure(veiled(context, Fmt.compact(day.owed)), 'owed', day.owed >= 0.005 ? c.outText : null),
               ],
             ),
             if (day.byDoctor.length > 1) ...[
@@ -410,7 +414,7 @@ class _DayCard extends StatelessWidget {
               child: TextButton.icon(
                 onPressed: onClose,
                 icon: const Icon(Icons.point_of_sale_outlined, size: 18),
-                label: Text('Close the day: ${Fmt.money(day.drawer)} in cash'),
+                label: Text('Close the day: ${veiled(context, Fmt.money(day.drawer))} in cash'),
               ),
             ),
           ],

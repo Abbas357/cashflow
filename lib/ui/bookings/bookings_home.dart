@@ -270,10 +270,14 @@ class _BookingsViewState extends State<_BookingsView> {
                                             title: 'Free',
                                             message: 'Nothing is booked on ${Fmt.dayShort(_day)}.',
                                           )
-                                        : BookingPane(
-                                            key: ValueKey(selected),
-                                            bookingId: selected,
-                                            onGone: () => setState(() => _selected = null),
+                                        : BesideList(
+                                            id: selected,
+                                            picked: _selected == selected,
+                                            child: BookingPane(
+                                              key: ValueKey(selected),
+                                              bookingId: selected,
+                                              onGone: () => setState(() => _selected = null),
+                                            ),
                                           ),
                                   ),
                                 ],
@@ -399,12 +403,12 @@ class _TodayCard extends StatelessWidget {
               children: [
                 figure('$going', 'going out', null),
                 figure('$back', late > 0 ? 'back, $late late' : 'coming back', late > 0 ? c.outText : null),
-                figure(Fmt.compact(due), 'to collect', due >= 0.005 ? c.outText : null),
+                figure(veiled(context, Fmt.compact(due)), 'to collect', due >= 0.005 ? c.outText : null),
               ],
             ),
             if (book.depositsHeld >= 0.005) ...[
               const SizedBox(height: 10),
-              Text('${Fmt.money(book.depositsHeld)} in deposits held, to give back on return.', style: t.bodySmall),
+              Text('${veiled(context, Fmt.money(book.depositsHeld))} in deposits held, to give back on return.', style: t.bodySmall),
             ],
           ],
         ),

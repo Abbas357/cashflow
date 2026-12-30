@@ -185,13 +185,21 @@ class _HomeViewState extends State<_HomeView> {
                             child: ConstrainedBox(
                               constraints: const BoxConstraints(maxWidth: 780),
                               child: person != null
-                                  ? PersonPane(key: ValueKey(person), personId: person, onPlan: _openPlan)
+                                  ? BesideList(
+                                      id: person,
+                                      picked: true,
+                                      child: PersonPane(key: ValueKey(person), personId: person, onPlan: _openPlan),
+                                    )
                                   : plan != null
-                                  ? PlanPane(
-                                      key: ValueKey(plan),
-                                      planId: plan,
-                                      onGone: () => setState(() => _plan = null),
-                                      onPerson: (id) => setState(() => _person = id),
+                                  ? BesideList(
+                                      id: plan,
+                                      picked: _plan == plan,
+                                      child: PlanPane(
+                                        key: ValueKey(plan),
+                                        planId: plan,
+                                        onGone: () => setState(() => _plan = null),
+                                        onPerson: (id) => setState(() => _person = id),
+                                      ),
                                     )
                                   : const EmptyState(icon: planIcon, title: 'No plan chosen', message: 'Choose a plan to see it here.'),
                             ),
@@ -397,7 +405,7 @@ class _MonthCard extends StatelessWidget {
           FittedBox(
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,
-            child: Text(Fmt.money(v), style: moneyStyle(t.titleSmall, weight: FontWeight.w800, color: v < 0.005 ? cash.muted : color)),
+            child: Text(veiled(context, Fmt.money(v)), style: moneyStyle(t.titleSmall, weight: FontWeight.w800, color: v < 0.005 ? cash.muted : color)),
           ),
         ],
       ),

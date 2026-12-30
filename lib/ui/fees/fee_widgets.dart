@@ -6,6 +6,7 @@ import '../../data/models/models.dart';
 import '../../state/fees.dart';
 import '../dues/due_widgets.dart';
 import '../people/person_fields.dart';
+import '../widgets/common.dart';
 
 export '../dues/due_widgets.dart';
 
@@ -29,8 +30,8 @@ class FeeStatusPill extends StatelessWidget {
   Widget build(BuildContext context) => DueStatusPill(member.status, feeStatusLabel(member));
 }
 
-String groupTerms(FeeGroup g, double fee) =>
-    '${Fmt.money(fee)} a month, due ${g.dueDay == FeeGroup.joiningDay ? 'on the day each joined' : 'on ${dueDayText(g.dueDay)}'}';
+String groupTerms(BuildContext context, FeeGroup g, double fee) =>
+    '${veiled(context, Fmt.money(fee))} a month, due ${g.dueDay == FeeGroup.joiningDay ? 'on the day each joined' : 'on ${dueDayText(g.dueDay)}'}';
 
 class MemberAvatar extends StatelessWidget {
   final MemberState member;

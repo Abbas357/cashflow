@@ -5,14 +5,17 @@ import 'package:provider/provider.dart';
 import 'core/routing/app_router.dart';
 import 'core/theme/app_theme.dart';
 import 'data/models/models.dart';
+import 'services/ads/ads.dart';
 import 'services/cloud_sync.dart';
 import 'services/notifier.dart';
 import 'services/update_check.dart';
+import 'state/app_lock.dart';
 import 'state/ledger_controller.dart';
 import 'state/open_thing.dart';
 import 'state/settings_controller.dart';
 import 'ui/guide/guide_controller.dart';
 import 'ui/guide/guide_host.dart';
+import 'ui/lock/lock_host.dart';
 import 'ui/welcome/usage_notice.dart';
 import 'ui/welcome/welcome_dialog.dart';
 
@@ -30,11 +33,14 @@ class _CashFlowAppState extends State<CashFlowApp> {
   late final SettingsController _settings = context.read<SettingsController>();
   late final CloudSync? _cloud = context.read<CloudSync?>();
   late final GoRouter _router = buildRouter(_ledger, initialLocation: widget.initialLocation);
+  late final AppLock _lock = context.read<AppLock?>() ?? AppLock(_settings);
   bool _mirrorQueued = false;
   bool _welcomeChecked = false;
   final _messenger = GlobalKey<ScaffoldMessengerState>();
   late final _updates = UpdateCheck(_offerReload);
-  late final _guide = GuideController(_ledger, _settings, _cloud)..addListener(_afterGuide);
+  late final _guide = GuideController(_ledger, _settings, _cloud)
+    ..addListener(_afterGuide)
+    ..addListener(_coverAds);
   bool _reloadWaits = false;
   bool _refusing = false;
   bool _telling = false;
@@ -43,6 +49,11 @@ class _CashFlowAppState extends State<CashFlowApp> {
   void initState() {
     super.initState();
     _updates.start();
+    _lock
+      ..onTell = _tell
+      ..addListener(_coverAds)
+      ..start();
+    _coverAds();
     _cloud?.addListener(_offerPendingJoin);
     _cloud?.addListener(_queueMirror);
     _cloud?.onOpenAccount = _openAccount;
@@ -65,8 +76,15 @@ class _CashFlowAppState extends State<CashFlowApp> {
     _router.routerDelegate.removeListener(_queueMirror);
     _router.dispose();
     _guide.dispose();
+    _lock.dispose();
     super.dispose();
   }
+
+  /// An ad may not be covered, so it is taken away.
+  void _coverAds() => Ads.covered.value = _lock.locked || _guide.steps != null;
+
+  void _tell(String text) =>
+      _messenger.currentState?.showSnackBar(SnackBar(content: Text(text), duration: const Duration(seconds: 12)));
 
   void _queueMirror() {
     if (_mirrorQueued) return;
@@ -202,7 +220,7 @@ class _CashFlowAppState extends State<CashFlowApp> {
       themeMode: mode,
       routerConfig: _router,
       scaffoldMessengerKey: _messenger,
-      builder: (_, child) => GuideHost(_guide, child: child!),
+      builder: (_, child) => LockHost(_lock, child: GuideHost(_guide, child: child!)),
     );
   }
 }

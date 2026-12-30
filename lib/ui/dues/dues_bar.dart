@@ -5,6 +5,7 @@ import '../../core/utils/formatters.dart';
 import '../../core/utils/responsive.dart';
 import '../debt/debt_widgets.dart' show DebtButton;
 import '../guide/spot.dart';
+import '../widgets/common.dart';
 import 'due_widgets.dart';
 
 /// [spot] is the button's name in the walkthrough.
@@ -99,13 +100,13 @@ class DuesBar extends StatelessWidget {
                         IntrinsicHeight(
                           child: Row(
                             children: [
-                              _Total(labels.$1, Fmt.money(expected), scheme.onSurface),
+                              _Total(labels.$1, veiled(context, Fmt.money(expected)), scheme.onSurface),
                               VerticalDivider(width: 1, color: c.hairline),
-                              _Total(labels.$2, Fmt.money(collected), c.inText),
+                              _Total(labels.$2, veiled(context, Fmt.money(collected)), c.inText),
                               VerticalDivider(width: 1, color: c.hairline),
-                              _Total(labels.$3, Fmt.money(outstanding), outstanding >= 0.005 ? warnColor(context) : scheme.onSurface),
+                              _Total(labels.$3, veiled(context, Fmt.money(outstanding)), outstanding >= 0.005 ? warnColor(context) : scheme.onSurface),
                               VerticalDivider(width: 1, color: c.hairline),
-                              _Total(labels.$4, Fmt.money(arrears), lastColor ?? (arrears >= 0.005 ? c.outText : scheme.onSurface)),
+                              _Total(labels.$4, veiled(context, Fmt.money(arrears)), lastColor ?? (arrears >= 0.005 ? c.outText : scheme.onSurface)),
                             ],
                           ),
                         ),

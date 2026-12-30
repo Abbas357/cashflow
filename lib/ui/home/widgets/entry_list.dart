@@ -148,14 +148,14 @@ class _DayHeader extends StatelessWidget {
           ),
           if (totals.cashIn > 0)
             Text(
-              'In ${Fmt.number(totals.cashIn)}',
+              'In ${veiled(context, Fmt.number(totals.cashIn))}',
               style: small?.copyWith(color: c.inText),
             ),
           if (totals.cashIn > 0 && totals.cashOut > 0)
             const SizedBox(width: 10),
           if (totals.cashOut > 0)
             Text(
-              'Out ${Fmt.number(totals.cashOut)}',
+              'Out ${veiled(context, Fmt.number(totals.cashOut))}',
               style: small?.copyWith(color: c.outText),
             ),
         ],

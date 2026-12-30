@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../data/models/models.dart';
+import '../../state/app_lock.dart';
 
 /// Cash Flow sends nothing itself, so it needs no sign-in and no setup.
 Future<void> showSendReminder(
@@ -95,6 +96,7 @@ class _SendReminderState extends State<_SendReminder> {
     if (!_walk) Navigator.pop(context);
     var ok = false;
     try {
+      AppLock.errand();
       ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
     } catch (_) {}
     if (!ok) {

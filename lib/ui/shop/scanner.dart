@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:provider/provider.dart';
 
+import '../../state/app_lock.dart';
 import '../parts.dart';
 import '../widgets/common.dart';
 import '../widgets/part.dart';
@@ -51,7 +53,7 @@ class _ScanCatcherState extends State<ScanCatcher> {
   }
 
   bool _onKey(KeyEvent e) {
-    if (!widget.enabled || !mounted || e is! KeyDownEvent) return false;
+    if (!widget.enabled || !mounted || e is! KeyDownEvent || (context.read<AppLock?>()?.locked ?? false)) return false;
     if (_typingInField || !_onTop) {
       _buffer.clear();
       return false;

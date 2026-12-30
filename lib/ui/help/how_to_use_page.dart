@@ -285,6 +285,16 @@ const _topics = [
     'On the web they show while the app is open, once a day for each.',
     'Settling a debt or changing its date updates its reminders, and so does finishing or putting off a thing to do. Turn them all off in Settings.',
   ]),
+  HelpTopic(Icons.lock_outline_rounded, 'App lock and hidden amounts', [
+    'Tap the eye at the top of an account to put dots in place of its amounts, and once more to show them. A page you open from there, a report and a paper still show them.',
+    'App lock, in Settings, asks for a PIN of 4 to 8 digits when Cash Flow starts, and when it comes back after the time you choose under Lock after.',
+    'On Android your fingerprint, face or the lock of the phone opens it too.',
+    'Taking a photo, choosing a file or sending a paper does not lock it, unless you stay away longer than a minute.',
+    'Forgot the PIN? Open it with the lock of the phone, or press Forgot PIN and sign in with the same Google account. Nothing is ever erased.',
+    'Google may not ask for its password again on a device where that account is signed in. Someone who holds such a device unlocked could use Forgot PIN too, so lock the device itself as well.',
+    'While it is on, reminders do not name a person or an amount. It closes the screen to others, but it does not encrypt your books.',
+    'It belongs to this device: it does not sync, and a backup file does not hold it.',
+  ]),
   HelpTopic(Icons.cloud_sync_outlined, 'Backup', [
     'Backup and restore saves everything to one file you can keep safe or move to another device.',
     'Restoring replaces what is in the app with the backup.',

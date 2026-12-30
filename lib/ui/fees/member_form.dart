@@ -266,7 +266,7 @@ class _MemberFormPageState extends State<MemberFormPage> {
             if (group != null)
               Padding(
                 padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
-                child: Text(groupTerms(group, fees.book.feeNow(group.id)), style: t.bodySmall?.copyWith(color: c.muted)),
+                child: Text(groupTerms(context, group, fees.book.feeNow(group.id)), style: t.bodySmall?.copyWith(color: c.muted)),
               ),
             if (_groupId == null) ...[
               if (groups.isNotEmpty) const SizedBox(height: 14),

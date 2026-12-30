@@ -360,7 +360,7 @@ class StaffState {
     return today.isAfter(mo.payDay) ? DueStatus.overdue : DueStatus.notPaid;
   }
 
-  String statusLabelIn(DateTime m) {
+  String statusLabelIn(DateTime m, {String Function(double)? amount}) {
     final status = statusIn(m);
     final mo = at(m);
     return switch (status) {
@@ -374,7 +374,7 @@ class StaffState {
       DueStatus.notStarted => 'Joins ${DateFormat('d MMM').format(member.joinedOn)}',
       DueStatus.settled =>
         balanceIn(m) <= -0.005
-            ? 'Owes ${Fmt.money(-balanceIn(m))}'
+            ? 'Owes ${(amount ?? Fmt.money)(-balanceIn(m))}'
             : (after(m) || left ? 'Left' : 'Nothing to pay'),
     };
   }

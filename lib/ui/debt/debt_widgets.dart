@@ -4,6 +4,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../state/debts.dart';
 import '../people/person_fields.dart';
+import '../widgets/common.dart';
 
 Color debtStatusColor(BuildContext context, DebtStatus status) {
   final c = context.cash;
@@ -87,7 +88,7 @@ class OwedAmount extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(
-          Fmt.money(debt.balance.abs()),
+          veiled(context, Fmt.money(debt.balance.abs())),
           style: (style ?? t.titleMedium)?.copyWith(
             color: color,
             fontWeight: FontWeight.w700,

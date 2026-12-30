@@ -15,7 +15,7 @@ class PolicySection {
   });
 }
 
-const privacyUpdated = '29 December 2026';
+const privacyUpdated = '30 December 2026';
 const privacyEmails = ['abbaskhan357@gmail.com', 'azaz.hussain619@gmail.com'];
 const privacyUrl = 'https://abbas357.github.io/cashflow/privacy/';
 const deleteAccountUrl = 'https://abbas357.github.io/cashflow/delete-account/';
@@ -210,7 +210,10 @@ const privacySections = <PolicySection>[
     intro:
         'Data travels over encrypted HTTPS connections. In the cloud, access rules let only you and the people '
         'you share an account with read it. Data on your device relies on your device\'s own security, such as '
-        'its screen lock. No system is completely secure, so keep your device and Google account protected.',
+        'its screen lock. The app lock you can turn on in Settings keeps the app closed to someone who picks up '
+        'your device. It does not encrypt your books. Its PIN is not stored, only a value worked out from it, '
+        'on this device, and a fingerprint or face stays with the phone: the app learns only yes or no. '
+        'No system is completely secure, so keep your device and Google account protected.',
   ),
   PolicySection(
     'How long data is kept, and deleting it',

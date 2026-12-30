@@ -17,6 +17,7 @@ import '../../state/ledger_controller.dart';
 import '../../state/settings_controller.dart';
 import '../widgets/common.dart';
 import '../widgets/currency_picker.dart';
+import 'app_lock_tiles.dart';
 import 'profile_page.dart';
 
 class SettingsPage extends StatelessWidget {
@@ -272,6 +273,7 @@ class SettingsPage extends StatelessWidget {
               ),
             ],
           ),
+          const _Group(title: 'App lock', children: [AppLockTiles()]),
           _Group(
             title: 'Data',
             children: [

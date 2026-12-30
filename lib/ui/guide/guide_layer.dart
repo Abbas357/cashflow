@@ -6,9 +6,11 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
+import 'package:provider/provider.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/responsive.dart';
+import '../../state/app_lock.dart';
 import '../widgets/common.dart' show toast;
 import 'guide_controller.dart';
 import 'spot.dart';
@@ -506,7 +508,10 @@ class _GuideLayerState extends State<GuideLayer> with SingleTickerProviderStateM
     });
   }
 
+  bool get _locked => context.read<AppLock?>()?.locked ?? false;
+
   void _onPointer(PointerEvent e) {
+    if (_locked) return;
     final hole = _hole;
     if (e is PointerDownEvent) {
       final onBox = hole != null && (_box.context?.mounted ?? false) && _box.rect.contains(e.position);
@@ -526,7 +531,7 @@ class _GuideLayerState extends State<GuideLayer> with SingleTickerProviderStateM
 
   KeyEventResult _onKey(KeyEvent e) {
     final spot = _hole == null ? null : _find(_step)?.$1;
-    if (spot == null || e is KeyUpEvent) return KeyEventResult.ignored;
+    if (spot == null || e is KeyUpEvent || _locked) return KeyEventResult.ignored;
     final k = e.logicalKey;
     final keys = HardwareKeyboard.instance;
     final ctrl = keys.isControlPressed || keys.isMetaPressed;

@@ -86,12 +86,13 @@ class EntryTile extends StatelessWidget {
                   entry.amount,
                   isIn: entry.isIn,
                   signed: true,
+                  veil: true,
                   style: t.titleMedium?.copyWith(fontWeight: FontWeight.w700),
                 ),
                 if (balance != null) ...[
                   const SizedBox(height: 3),
                   Text(
-                    'Bal ${Fmt.money(balance!)}',
+                    'Bal ${veiled(context, Fmt.money(balance!), always: true)}',
                     style: t.bodySmall?.copyWith(
                       fontFeatures: const [FontFeature.tabularFigures()],
                     ),

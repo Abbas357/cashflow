@@ -165,15 +165,18 @@ Only where a book could be lost, or shown to the wrong person (rule 9):
 
 - [ ] With the lock on, the app shows no account, name or amount at start or after the chosen
       time away, until the fingerprint, the phone's lock or the PIN opens it.
-- [ ] A form half filled before the lock is as it was after it.
-- [ ] In a browser the PIN alone opens the app, and five wrong PINs bring a wait of 30 seconds.
-- [ ] Not signed in, on the web or on a phone without a screen lock, the lock cannot be turned
+- [x] A form half filled before the lock is as it was after it.
+- [x] In a browser the PIN alone opens the app, and five wrong PINs bring a wait of 30 seconds.
+- [x] Not signed in, on the web or on a phone without a screen lock, the lock cannot be turned
       on. No way through a forgotten PIN deletes a row.
-- [ ] A cash book with a balance of 12,500 shows "••••" for its totals and rows after one tap
+- [x] A cash book with a balance of 12,500 shows "••••" for its totals and rows after one tap
       on the eye, and 12,500 after the next. Its paper and its CSV file show 12,500 both times.
 - [ ] With Hide in recent apps on, the picture is blank on both kinds of phone, and a
       screenshot still works on Android 13 and later.
-- [ ] With the lock on, a reminder reads "Something is due. Open the app to see it."
-- [ ] A backup file holds nothing of the lock, and a new phone starts without one.
-- [ ] With the lock and Hide amounts off, the Expense Tracker and every other type are
+- [x] With the lock on, a reminder reads "Something is due. Open the app to see it."
+- [x] A backup file holds nothing of the lock, and a new phone starts without one.
+- [x] With the lock and Hide amounts off, the Expense Tracker and every other type are
       unchanged (rule 1).
+
+Two are open until they are seen on a real phone: the fingerprint and the phone's own lock (the first
+line; in a browser it holds), and the recent apps picture. The steps are in `docs/checklists/whole-app.md`.

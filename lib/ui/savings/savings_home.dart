@@ -164,10 +164,14 @@ class _SavingsViewState extends State<_SavingsView> {
                         VerticalDivider(width: 1, color: Theme.of(context).dividerTheme.color),
                         SizedBox(
                           width: box.maxWidth >= 1340 ? 520 : 460,
-                          child: GoalPane(
-                            key: ValueKey(chosen.goal.id),
-                            goalId: chosen.goal.id,
-                            onGone: () => setState(() => _selected = null),
+                          child: BesideList(
+                            id: chosen.goal.id,
+                            picked: _selected == chosen.goal.id,
+                            child: GoalPane(
+                              key: ValueKey(chosen.goal.id),
+                              goalId: chosen.goal.id,
+                              onGone: () => setState(() => _selected = null),
+                            ),
                           ),
                         ),
                       ],
@@ -377,13 +381,13 @@ class _SavingsBar extends StatelessWidget {
                       IntrinsicHeight(
                         child: Row(
                           children: [
-                            _Total('Total saved', Fmt.money(book.saved), scheme.onSurface),
+                            _Total('Total saved', veiled(context, Fmt.money(book.saved)), scheme.onSurface),
                             VerticalDivider(width: 1, color: c.hairline),
-                            _Total('Still to save', Fmt.money(book.left), scheme.onSurface),
+                            _Total('Still to save', veiled(context, Fmt.money(book.left)), scheme.onSurface),
                             VerticalDivider(width: 1, color: c.hairline),
                             _Total(
                               'This month',
-                              Fmt.money(month, signed: true),
+                              veiled(context, Fmt.money(month, signed: true)),
                               month < 0 ? c.outText : (month > 0 ? c.inText : scheme.onSurface),
                             ),
                           ],

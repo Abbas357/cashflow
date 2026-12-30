@@ -6,6 +6,7 @@ import '../../../core/utils/formatters.dart';
 import '../../../core/utils/responsive.dart';
 import '../../../state/ledger_controller.dart';
 import '../../guide/spot.dart';
+import '../../widgets/common.dart';
 
 class CashBar extends StatelessWidget {
   final VoidCallback onCashIn;
@@ -111,19 +112,19 @@ class CashBar extends StatelessWidget {
                           children: [
                             _Total(
                               'Total Cash In',
-                              Fmt.money(tot.cashIn),
+                              veiled(context, Fmt.money(tot.cashIn)),
                               c.inText,
                             ),
                             VerticalDivider(width: 1, color: c.hairline),
                             _Total(
                               'Total Cash Out',
-                              Fmt.money(tot.cashOut),
+                              veiled(context, Fmt.money(tot.cashOut)),
                               c.outText,
                             ),
                             VerticalDivider(width: 1, color: c.hairline),
                             _Total(
                               'Balance',
-                              Fmt.money(tot.balance),
+                              veiled(context, Fmt.money(tot.balance)),
                               tot.balance < 0 ? c.outText : scheme.onSurface,
                             ),
                           ],

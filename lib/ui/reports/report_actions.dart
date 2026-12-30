@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../../services/report.dart';
+import '../../state/app_lock.dart';
 import '../../state/ledger_controller.dart';
 import '../../state/settings_controller.dart';
 import '../navigation/app_menu.dart';
@@ -56,6 +57,7 @@ class ReportActions {
 
   static Future<void> saveCsv(BuildContext context, String csv, String name) async {
     try {
+      AppLock.errand();
       final uri = await FilePicker.saveFile(
         fileName: '${Pdf.slug(name)}.csv',
         bytes: Uint8List.fromList(utf8.encode(csv)),

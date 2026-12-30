@@ -351,11 +351,11 @@ class TodoTile extends StatelessWidget {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    Text(Fmt.money(s.dropped ? s.planned ?? 0 : money), style: moneyStyle(t.titleSmall, color: s.isOpen ? color : cash.muted)),
+                    Text(veiled(context, Fmt.money(s.dropped ? s.planned ?? 0 : money)), style: moneyStyle(t.titleSmall, color: s.isOpen ? color : cash.muted)),
                     if (s.isOpen && s.paid > 0)
-                      Text('of ${Fmt.money(s.planned ?? 0)}', style: t.labelSmall?.copyWith(color: cash.muted))
+                      Text('of ${veiled(context, Fmt.money(s.planned ?? 0))}', style: t.labelSmall?.copyWith(color: cash.muted))
                     else if (over != null && over != 0)
-                      Text(overText(s), style: t.labelSmall?.copyWith(color: overColor(context, s))),
+                      Text(overText(context, s), style: t.labelSmall?.copyWith(color: overColor(context, s))),
                   ],
                 ),
               ],
@@ -375,9 +375,9 @@ class TodoTile extends StatelessWidget {
 }
 
 /// "1,200 over" or "500 under" the plan.
-String overText(TodoState s) {
+String overText(BuildContext context, TodoState s) {
   final over = s.over ?? 0;
-  return over == 0 ? 'As planned' : '${Fmt.money(over.abs())} ${over > 0 ? 'over' : 'under'}';
+  return over == 0 ? 'As planned' : '${veiled(context, Fmt.money(over.abs()))} ${over > 0 ? 'over' : 'under'}';
 }
 
 /// More than planned is good when it was collected, and bad when it was spent.

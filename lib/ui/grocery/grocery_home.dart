@@ -430,13 +430,13 @@ class _MonthList extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (toBuy.isNotEmpty)
-          section('Still to buy', '${toBuy.length} ${toBuy.length == 1 ? 'item' : 'items'}${month.stillToSpend > 0 ? ', about ${Fmt.money(month.stillToSpend)}' : ''}', toBuy)
+          section('Still to buy', '${toBuy.length} ${toBuy.length == 1 ? 'item' : 'items'}${month.stillToSpend > 0 ? ', about ${veiled(context, Fmt.money(month.stillToSpend))}' : ''}', toBuy)
         else if (month.itemCount > 0)
           Padding(
             padding: const EdgeInsets.fromLTRB(4, 18, 4, 0),
             child: Text('Everything on the list is bought.', style: t.titleSmall?.copyWith(color: c.inText)),
           ),
-        if (bought.isNotEmpty) section('Bought', Fmt.money(month.spent), bought),
+        if (bought.isNotEmpty) section('Bought', veiled(context, Fmt.money(month.spent)), bought),
       ],
     );
   }

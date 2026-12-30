@@ -81,7 +81,7 @@ class YourSideCard extends StatelessWidget {
                         fit: BoxFit.scaleDown,
                         alignment: Alignment.centerLeft,
                         child: Text(
-                          mine == null ? money(book.spent) : money(mine.cents),
+                          mine == null ? veiled(context, money(book.spent)) : veiled(context, money(mine.cents)),
                           style: moneyStyle(
                             t.headlineMedium,
                             color: mine == null ? null : balanceColor(context, mine.cents),
@@ -100,9 +100,9 @@ class YourSideCard extends StatelessWidget {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
-                      figure('Total spent', money(book.spent)),
+                      figure('Total spent', veiled(context, money(book.spent))),
                       const SizedBox(height: 8),
-                      figure('Your share', money(mine.share)),
+                      figure('Your share', veiled(context, money(mine.share))),
                     ],
                   ),
               ],
@@ -130,7 +130,7 @@ class YourSideCard extends StatelessWidget {
                           style: t.bodyMedium,
                         ),
                       ),
-                      Text(money(s.cents), style: moneyStyle(t.bodyMedium)),
+                      Text(veiled(context, money(s.cents)), style: moneyStyle(t.bodyMedium)),
                     ],
                   ),
                 ),
@@ -253,7 +253,7 @@ class SettleCard extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: t.bodyMedium,
                         ),
-                        Text(money(s.cents), style: moneyStyle(t.titleMedium, weight: FontWeight.w800)),
+                        Text(veiled(context, money(s.cents)), style: moneyStyle(t.titleMedium, weight: FontWeight.w800)),
                       ],
                     ),
                   ),
@@ -324,7 +324,7 @@ class BalanceList extends StatelessWidget {
                               ],
                             ),
                             Text(
-                              'Paid ${money(book.balanceOf(p.id).paid)} · Share ${money(book.balanceOf(p.id).share)}',
+                              'Paid ${veiled(context, money(book.balanceOf(p.id).paid))} · Share ${veiled(context, money(book.balanceOf(p.id).share))}',
                               style: t.bodySmall?.copyWith(color: cash.muted),
                             ),
                           ],
@@ -463,7 +463,7 @@ class _ExpenseTile extends StatelessWidget {
                   const SizedBox(height: 2),
                   Text(
                     line.complete
-                        ? '${paidByLine(book, line)} ${money(toCents(e.amount))}'
+                        ? '${paidByLine(book, line)} ${veiled(context, money(toCents(e.amount)))}'
                         : 'Still arriving from another device',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -477,7 +477,7 @@ class _ExpenseTile extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 Text(
-                  money(me == null || !inIt ? toCents(e.amount) : mine),
+                  veiled(context, money(me == null || !inIt ? toCents(e.amount) : mine)),
                   style: moneyStyle(
                     t.titleSmall,
                     color: me == null || !inIt || !line.complete ? null : balanceColor(context, mine),
@@ -543,7 +543,7 @@ class _SettlementTile extends StatelessWidget {
             Column(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                Text(money(toCents(s.amount)), style: moneyStyle(t.titleSmall, color: color)),
+                Text(veiled(context, money(toCents(s.amount))), style: moneyStyle(t.titleSmall, color: color)),
                 Text('Settled up', style: t.labelSmall?.copyWith(color: color)),
               ],
             ),

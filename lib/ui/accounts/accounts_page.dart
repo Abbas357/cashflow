@@ -125,7 +125,7 @@ class _AccountsPageState extends State<AccountsPage> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       if (!context.isPhone && a.isCashBook) ...[
-                        BalanceText(balance),
+                        BalanceText(balance, veil: true),
                         const SizedBox(width: 8),
                       ],
                       PopupMenuButton<String>(

@@ -11,6 +11,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/responsive.dart';
 import '../../data/models/models.dart';
 import '../../services/paper.dart';
+import '../../state/app_lock.dart';
 import '../../state/settings_controller.dart';
 import '../people/send_reminder.dart';
 import '../widgets/common.dart';
@@ -117,6 +118,7 @@ class _PaperPageState extends State<PaperPage> {
   Future<bool> _save(List<(String, Uint8List, String)> files) async {
     var saved = false;
     for (final (name, bytes, mime) in files) {
+      AppLock.errand();
       final uri = await FilePicker.saveFile(
         fileName: name,
         bytes: bytes,
@@ -135,6 +137,7 @@ class _PaperPageState extends State<PaperPage> {
     if (files.isEmpty || !mounted) return;
     final box = context.findRenderObject()! as RenderBox;
     try {
+      AppLock.errand();
       await SharePlus.instance.share(
         ShareParams(
           files: [for (final (name, bytes, mime) in files) XFile.fromData(bytes, name: name, mimeType: mime)],

@@ -355,7 +355,7 @@ class _DayPane extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
             child: Text(
-              '${Fmt.money(l.payment.amount)} ${l.payment.refund ? 'given back to' : 'received from'} ${l.ticket.name} for ${Fmt.dayShort(l.ticket.trip.day)}',
+              '${veiled(context, Fmt.money(l.payment.amount))} ${l.payment.refund ? 'given back to' : 'received from'} ${l.ticket.name} for ${Fmt.dayShort(l.ticket.trip.day)}',
               style: t.bodySmall?.copyWith(color: cash.muted),
             ),
           ),
@@ -399,15 +399,15 @@ class _DayCard extends StatelessWidget {
               children: [
                 figure('${s.trips}', s.trips == 1 ? 'trip' : 'trips'),
                 figure('${s.booked}/${s.seats}', 'seats booked'),
-                figure(Fmt.compact(s.collected), 'collected', s.collected >= 0.005 ? c.inText : null),
+                figure(veiled(context, Fmt.compact(s.collected)), 'collected', s.collected >= 0.005 ? c.inText : null),
               ],
             ),
             const SizedBox(height: 12),
             Row(
               children: [
-                figure(Fmt.compact(s.toCollect), 'to collect', s.toCollect >= 0.005 ? warnColor(context) : null),
-                figure(Fmt.compact(s.costs), 'costs', s.costs >= 0.005 ? c.outText : null),
-                figure(Fmt.compact(s.left), 'left', s.left < 0 ? c.outText : null),
+                figure(veiled(context, Fmt.compact(s.toCollect)), 'to collect', s.toCollect >= 0.005 ? warnColor(context) : null),
+                figure(veiled(context, Fmt.compact(s.costs)), 'costs', s.costs >= 0.005 ? c.outText : null),
+                figure(veiled(context, Fmt.compact(s.left)), 'left', s.left < 0 ? c.outText : null),
               ],
             ),
             if (s.seats > 0) ...[const SizedBox(height: 12), FullBar.of(s, height: 8)],
@@ -500,7 +500,7 @@ class TripRow extends StatelessWidget {
                       padding: const EdgeInsets.only(right: 8),
                       child: Text(warn, style: t.bodySmall?.copyWith(color: c.outText, fontWeight: FontWeight.w700)),
                     ),
-                  Text(Fmt.money(trip.collected), style: moneyStyle(t.bodyMedium, color: trip.collected >= 0.005 ? c.inText : c.muted)),
+                  Text(veiled(context, Fmt.money(trip.collected)), style: moneyStyle(t.bodyMedium, color: trip.collected >= 0.005 ? c.inText : c.muted)),
                 ],
               ),
             ],

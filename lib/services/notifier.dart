@@ -142,11 +142,22 @@ class Notifier {
 
   static int _next = 1;
 
+  /// The lock is on or the amounts are hidden: no notification of the app's own names a thing or an amount.
+  static bool Function() plain = () => false;
+  static const _plainTitle = 'Cash Flow';
+  static const plainReminder = 'Something is due. Open the app to see it.';
+  static const plainChange = 'Something changed in a shared account.';
+
+  /// All plain ones of a kind say the same, so a new one takes the place of the last.
+  static const _plainReminderId = 600000, _plainChangeId = 600001;
+
   static Future<void> show(String title, String body, {bool reminder = false, String? address}) async {
     if (!await _init()) return;
+    final plain = Notifier.plain();
+    if (plain) (title, body) = (_plainTitle, reminder ? plainReminder : plainChange);
     try {
       await _plugin.show(
-        id: _next++,
+        id: !plain ? _next++ : (reminder ? _plainReminderId : _plainChangeId),
         title: title,
         body: body,
         notificationDetails: reminder ? _reminders : _changes,
@@ -163,6 +174,13 @@ class Notifier {
   /// Replaces every reminder set before with an id from [firstId] up; those below are [show]'s.
   static Future<void> schedule(List<(int, DateTime, String, String, String?)> reminders, {required int firstId}) async {
     if (!canSchedule || !await _init()) return;
+    if (plain()) {
+      final moments = <DateTime>{};
+      reminders = [
+        for (final (id, time, _, _, address) in reminders)
+          if (moments.add(time)) (id, time, _plainTitle, plainReminder, address),
+      ];
+    }
     try {
       for (final pending in await _plugin.pendingNotificationRequests()) {
         if (pending.id >= firstId) await _plugin.cancel(id: pending.id);

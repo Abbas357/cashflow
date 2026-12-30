@@ -254,7 +254,7 @@ class PlanBar extends StatelessWidget {
     final cash = context.cash;
     final paid = p.plan.stopped ? cash.muted : cash.inText;
     return Semantics(
-      label: '${p.side.done} ${Fmt.money(p.moved)} of ${Fmt.money(p.total)}',
+      label: '${p.side.done} ${veiled(context, Fmt.money(p.moved))} of ${veiled(context, Fmt.money(p.total))}',
       child: CustomPaint(
         size: Size(double.infinity, height),
         painter: _Pieces(
@@ -475,7 +475,7 @@ class PlanTile extends StatelessWidget {
                         ),
                         const SizedBox(width: 8),
                         Text(
-                          next == null ? p.status.label : Fmt.money(late ? p.lateAmount : next.left),
+                          next == null ? p.status.label : veiled(context, Fmt.money(late ? p.lateAmount : next.left)),
                           style: moneyStyle(t.titleSmall, weight: FontWeight.w700, color: next == null || late ? color : null),
                         ),
                       ],
@@ -507,7 +507,7 @@ class PlanTile extends StatelessWidget {
                     Row(
                       children: [
                         Expanded(
-                          child: Text('${p.side.done} ${Fmt.money(p.moved)} of ${Fmt.money(p.total)}', style: t.bodySmall?.copyWith(color: cash.muted)),
+                          child: Text('${p.side.done} ${veiled(context, Fmt.money(p.moved))} of ${veiled(context, Fmt.money(p.total))}', style: t.bodySmall?.copyWith(color: cash.muted)),
                         ),
                         if (sided) PlanPill(p.side.label, p.collecting ? cash.inText : planTone(context)),
                       ],

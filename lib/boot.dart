@@ -25,10 +25,12 @@ import 'services/due_sources.dart';
 import 'services/goal_notices.dart' deferred as goal_notices;
 import 'services/how_to_videos.dart';
 import 'services/install_report.dart';
+import 'services/lock_phone.dart';
 import 'services/notifier.dart';
 import 'services/push.dart';
 import 'services/reminders.dart';
 import 'services/todo_notices.dart' deferred as todo_notices;
+import 'state/app_lock.dart';
 import 'state/ledger_controller.dart';
 import 'state/settings_controller.dart';
 import 'ui/navigation/app_menu.dart';
@@ -71,6 +73,7 @@ class _BootAppState extends State<BootApp> {
   StackTrace? _stack;
   Widget? _app;
   Future<void>? _cloud;
+  late AppLock _lock;
 
   @override
   void initState() {
@@ -134,7 +137,13 @@ class _BootAppState extends State<BootApp> {
       final database = _run(_database, AppDatabase.open);
       final dates = _run(_dates, () => initializeDateFormatting('en'));
       final logo = BrandMark.preload().timeout(const Duration(seconds: 2)).catchError((_) {});
-      final settings = SettingsController(await _run(_settings, SharedPreferences.getInstance));
+      final lockFile = LockFile.open();
+      final settings = SettingsController(
+        await _run(_settings, SharedPreferences.getInstance),
+        lockFile: await lockFile,
+      );
+      final lock = _lock = AppLock(settings);
+      Notifier.plain = () => settings.plainNotices;
       await logo;
       setState(() => _prefs = settings);
       _show();
@@ -148,6 +157,8 @@ class _BootAppState extends State<BootApp> {
                 // Desktop apps never get a sign-in link back.
                 authOptions: FlutterAuthClientOptions(
                   detectSessionInUri: CloudConfig.signInSupported,
+                  // Asked of the lock of the last start: Supabase keeps this over a second try.
+                  detectSessionInUriPredicate: (uri) => _lock.google.isSignIn(uri),
                 ),
               ),
             )
@@ -172,6 +183,7 @@ class _BootAppState extends State<BootApp> {
             ChangeNotifierProvider.value(value: settings),
             ChangeNotifierProvider.value(value: ledger),
             ChangeNotifierProvider.value(value: cloud),
+            ChangeNotifierProvider.value(value: lock),
           ],
           child: const CashFlowApp(),
         );

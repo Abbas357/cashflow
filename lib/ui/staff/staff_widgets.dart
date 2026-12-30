@@ -8,6 +8,7 @@ import '../../state/staff_controller.dart';
 import '../../state/settings_controller.dart';
 import '../dues/due_widgets.dart';
 import '../people/person_fields.dart';
+import '../widgets/common.dart';
 import '../widgets/note_field.dart';
 import '../dues/cash_book_choice.dart';
 
@@ -36,7 +37,10 @@ class StaffStatusPill extends StatelessWidget {
   const StaffStatusPill(this.staff, this.month, {super.key});
 
   @override
-  Widget build(BuildContext context) => DueStatusPill(staff.statusIn(month), staff.statusLabelIn(month));
+  Widget build(BuildContext context) => DueStatusPill(
+    staff.statusIn(month),
+    staff.statusLabelIn(month, amount: (v) => veiled(context, Fmt.money(v))),
+  );
 }
 
 class StaffAvatar extends StatelessWidget {

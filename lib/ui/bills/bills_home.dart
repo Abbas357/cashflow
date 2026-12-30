@@ -343,11 +343,19 @@ class _BillsViewState extends State<_BillsView> {
                       title: 'Nothing chosen',
                       message: 'Choose one from the list to see it here.',
                     ),
-                    ListedThing(:final id) => TodoPane(key: ValueKey(id), id: id),
-                    ListedBill(:final id) || ListedPayment(:final id) => BillPane(
-                      key: ValueKey(id),
-                      billId: id,
-                      onGone: () => setState(() => _chosen = null),
+                    ListedThing(:final id) => BesideList(
+                      id: id,
+                      picked: _chosen == id,
+                      child: TodoPane(key: ValueKey(id), id: id),
+                    ),
+                    ListedBill(:final id) || ListedPayment(:final id) => BesideList(
+                      id: id,
+                      picked: _chosen == id,
+                      child: BillPane(
+                        key: ValueKey(id),
+                        billId: id,
+                        onGone: () => setState(() => _chosen = null),
+                      ),
                     ),
                   },
                 ),

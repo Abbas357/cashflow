@@ -1,3 +1,4 @@
+import '../state/app_lock.dart';
 import 'contact_picker_io.dart' if (dart.library.js_interop) 'contact_picker_web.dart' as platform;
 
 class PickedContact {
@@ -15,5 +16,8 @@ class ContactPicker {
   static bool get supported => platform.contactsSupported;
 
   /// Android lists people by number or by email address, not both at once.
-  static Future<PickedContact?> pick({bool email = false}) => platform.pickContact(email: email);
+  static Future<PickedContact?> pick({bool email = false}) {
+    AppLock.errand();
+    return platform.pickContact(email: email);
+  }
 }

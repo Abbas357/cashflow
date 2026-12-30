@@ -1,11 +1,78 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
 
 import '../../core/routing/app_router.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/responsive.dart';
+import '../../state/settings_controller.dart';
 import '../help/videos.dart';
+
+/// What stands for an amount while Hide amounts is on, whatever the amount.
+const hiddenAmount = '••••';
+
+/// Around the first screen of an account: under it amounts turn to dots while Hide amounts is on. What is opened from
+/// there is another route, so it shows them.
+class AmountVeil extends InheritedWidget {
+  final bool on;
+
+  const AmountVeil({super.key, this.on = true, required super.child});
+
+  @override
+  bool updateShouldNotify(AmountVeil old) => on != old.on;
+}
+
+/// Watches the setting, so call it while building. [always] is for the lists that hide wherever they are drawn.
+bool amountsHidden(BuildContext context, {bool always = false}) {
+  final here = always || (context.dependOnInheritedWidgetOfExactType<AmountVeil>()?.on ?? false);
+  return here && (context.watch<SettingsController?>()?.hideAmounts ?? false);
+}
+
+/// [amount] as it is written, or the dots.
+String veiled(BuildContext context, String amount, {bool always = false}) =>
+    amountsHidden(context, always: always) ? hiddenAmount : amount;
+
+/// A page beside its list on a wide screen. Nobody may have opened it, so with Hide amounts on it is covered until its row is tapped, as on a phone.
+class BesideList extends StatefulWidget {
+  final String id;
+
+  /// Its row was tapped, so it is not only there because it is the first.
+  final bool picked;
+  final Widget child;
+
+  const BesideList({super.key, required this.id, required this.picked, required this.child});
+
+  @override
+  State<BesideList> createState() => _BesideListState();
+}
+
+class _BesideListState extends State<BesideList> {
+  bool _open = false;
+  bool _hidden = false;
+
+  @override
+  void didUpdateWidget(BesideList old) {
+    super.didUpdateWidget(old);
+    if (old.id != widget.id || !old.picked && widget.picked) _open = widget.picked;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final hidden = amountsHidden(context);
+    if (hidden != _hidden) {
+      _hidden = hidden;
+      _open = false;
+    }
+    if (!hidden || _open) return AmountVeil(on: false, child: widget.child);
+    return EmptyState(
+      icon: Icons.visibility_off_outlined,
+      title: 'Amounts are hidden',
+      message: 'This page shows them.',
+      action: OutlinedButton(onPressed: () => setState(() => _open = true), child: const Text('Open it')),
+    );
+  }
+}
 
 class AmountText extends StatelessWidget {
   final double value;
@@ -13,12 +80,16 @@ class AmountText extends StatelessWidget {
   final TextStyle? style;
   final bool signed;
 
+  /// Hidden also outside an [AmountVeil].
+  final bool veil;
+
   const AmountText(
     this.value, {
     super.key,
     required this.isIn,
     this.style,
     this.signed = false,
+    this.veil = false,
   });
 
   @override
@@ -26,7 +97,7 @@ class AmountText extends StatelessWidget {
     final c = context.cash;
     final sign = signed ? (isIn ? '+' : '-') : '';
     return Text(
-      '$sign${Fmt.money(value.abs())}',
+      veiled(context, '$sign${Fmt.money(value.abs())}', always: veil),
       style: (style ?? Theme.of(context).textTheme.titleMedium)?.copyWith(
         color: isIn ? c.inText : c.outText,
         fontFeatures: const [FontFeature.tabularFigures()],
@@ -39,13 +110,16 @@ class BalanceText extends StatelessWidget {
   final double value;
   final TextStyle? style;
 
-  const BalanceText(this.value, {super.key, this.style});
+  /// Hidden also outside an [AmountVeil].
+  final bool veil;
+
+  const BalanceText(this.value, {super.key, this.style, this.veil = false});
 
   @override
   Widget build(BuildContext context) {
     final c = context.cash;
     return Text(
-      Fmt.money(value),
+      veiled(context, Fmt.money(value), always: veil),
       style: (style ?? Theme.of(context).textTheme.titleMedium)?.copyWith(
         color: value < 0 ? c.outText : c.inText,
         fontFeatures: const [FontFeature.tabularFigures()],

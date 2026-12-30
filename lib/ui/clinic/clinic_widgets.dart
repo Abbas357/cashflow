@@ -4,6 +4,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../state/clinic.dart';
 import '../dues/due_widgets.dart';
+import '../widgets/common.dart';
 
 export '../dues/due_widgets.dart';
 
@@ -89,8 +90,8 @@ class VisitTile extends StatelessWidget {
     final v = visit;
     final scheme = Theme.of(context).colorScheme;
     final money = v.owing
-        ? (Fmt.money(v.owed), v.payText.toLowerCase(), c.outText)
-        : (Fmt.money(v.charged), v.payText.toLowerCase(), v.visit.free ? c.muted : null);
+        ? (veiled(context, Fmt.money(v.owed)), v.payText.toLowerCase(), c.outText)
+        : (veiled(context, Fmt.money(v.charged)), v.payText.toLowerCase(), v.visit.free ? c.muted : null);
     return Material(
       color: selected ? scheme.primary.withValues(alpha: 0.08) : Colors.transparent,
       child: InkWell(

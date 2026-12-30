@@ -5,6 +5,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../state/bookings.dart';
 import '../dues/due_widgets.dart';
+import '../widgets/common.dart';
 
 export '../dues/due_widgets.dart';
 
@@ -116,8 +117,8 @@ class BookingTile extends StatelessWidget {
     final b = booking;
     final cancelled = b.booking.cancelled;
     final (amount, note) = b.owing
-        ? (Fmt.money(b.balance), 'to collect')
-        : (Fmt.money(b.value), cancelled ? (b.paid >= 0.005 ? 'kept' : 'cancelled') : 'paid');
+        ? (veiled(context, Fmt.money(b.balance)), 'to collect')
+        : (veiled(context, Fmt.money(b.value)), cancelled ? (b.paid >= 0.005 ? 'kept' : 'cancelled') : 'paid');
     return Material(
       color: selected ? scheme.primary.withValues(alpha: 0.08) : Colors.transparent,
       child: InkWell(

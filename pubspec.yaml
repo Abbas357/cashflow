@@ -42,6 +42,9 @@ dependencies:
   vector_graphics: ^1.3.2
   timezone: ^0.11.2
   share_plus: ^13.3.1
+  local_auth: ^3.0.4
+  # Came with other packages before: the PIN of the app lock is kept as a hash.
+  crypto: ^3.0.7
   # Both came with other packages before: the player of the how-to videos.
   webview_flutter: ^4.14.1
   web: ^1.1.1
