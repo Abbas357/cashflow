@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android's own backup, up to Android 11: the books and nothing else. The same list is in data_extraction_rules.xml.
+     No settings (they hold the sign in), no photos (over 25 MB nothing is copied), no backups the app made. -->
+<full-backup-content>
+    <include domain="database" path="cash_flow.db" />
+    <include domain="database" path="cash_flow.db-journal" />
+    <include domain="database" path="cash_flow.db-wal" />
+    <include domain="database" path="cash_flow.db-shm" />
+</full-backup-content>

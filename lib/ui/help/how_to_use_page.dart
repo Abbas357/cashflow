@@ -288,7 +288,9 @@ const _topics = [
   HelpTopic(Icons.cloud_sync_outlined, 'Backup', [
     'The app makes a backup by itself, once a day when something has changed, and keeps the newest 7. Backup and restore in the menu lists them.',
     'Those copies are lost with the device, so keep one outside it: Send a backup to myself passes everything as one file to another app, and Export backup saves it where you choose.',
-    'Restoring replaces what is in the app with the backup. A copy of what was there is kept first, under Automatic backups.',
+    'Restore shows each account in the backup beside the one you have now, and you choose which to put back. The others stay as they are.',
+    'An account that was changed since goes back to the backup. A copy of everything is kept first, under Automatic backups, and Undo is there for a few seconds.',
+    'On a new phone, sign in with Google and your books come by themselves. Without that, open Backup and restore there, Restore from file. Anyone who has the file can read your books.',
   ]),
 ];
 

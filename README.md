@@ -387,8 +387,12 @@ Run these from this folder, in any terminal.
 * **Backup and restore**: the app keeps backups by itself, at most one a day
   when something changed (the newest 7, and 3 each from before an update and
   before a restore). They stay in the app's own storage. Send a backup to
-  myself and Export give everything as one JSON file. Someone who is not
-  signed in is reminded every 14 days that the books are nowhere else.
+  myself and Export give everything as one JSON file, a few settings
+  included. Someone who is not signed in is reminded every 14 days that the
+  books are nowhere else. Restore shows each account in a file beside the
+  one on the device; the ticked ones are put back, a copy is kept first, and
+  Undo takes it back. Android's own backup keeps the database only
+  (`android/app/src/main/res/xml/`).
 * **Light and dark** themes (toggle on the main screen). Over 60 currencies
   to pick from, each with its usual number grouping (4,78,940 / 478,940 /
   478.940 / 478 940 / 478'940), which can be changed on its own.

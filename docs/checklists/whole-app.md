@@ -36,7 +36,9 @@
 
 ## Backup, videos, leaving the app
 
-- [ ] Make a backup, add an entry, restore the backup: the entry is gone and every balance is as before.
+- [ ] Make a backup, add an entry, restore that account: the entry is in Recently deleted and every balance is as before. Undo brings it back.
+- [ ] Signed in, restore an account that is shared: the other person still has it, and sees the same balance.
+- [ ] Android's own backup (the commands are at the end of this file): the book is back, once never signed in and once signed in; after signing in, nothing is lost and nothing is there twice.
 - [ ] Send a backup to myself opens the phone's share sheet with the file. Restore it from there.
 - [ ] Not signed in: the page warns that the books are only on this phone, until a backup was sent or exported.
 - [ ] Open the app on two days with a new entry on each: Automatic backups lists both days.
@@ -57,3 +59,17 @@
 ## Known
 
 - [ ] Known: with TalkBack, the rest of a form can be reached while a walkthrough asks for one field.
+
+## Android's own backup, the commands
+
+From [Test backup and restore](https://developer.android.com/identity/data/testingbackup), with the phone on a cable
+and `adb` on the computer. Removing the app and installing it again does what a new phone does.
+
+```
+adb shell bmgr enable true
+adb shell bmgr backupnow com.finance.cash_flow
+adb shell pm uninstall --user 0 com.finance.cash_flow
+```
+
+Then install the app again, from the internal test or with `adb install`, and open it. Take a backup and send it to
+yourself before this: if Android did not keep a copy, the book on the phone is gone.

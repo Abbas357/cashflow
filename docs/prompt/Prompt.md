@@ -15,8 +15,8 @@ decisions (36 to 99 in `decisions.md`) are ticked. Phase 31, the move to Flutter
 by the user and built on 2026-12-29, and so was Phase 32, WebAssembly for the web app; it is
 switched off until the user has tried it. Phase 33 was built the same day (decisions 40 and 41) and
 closed by the user without the walk on real phones: a fault is mended when it shows. Phase 34 was
-built the same day too (decisions 42 to 46). Part a of Phase 35 was built on 2026-12-30
-(decisions 47 to 50); part b is next. Phases 49 to 52 are held until what their files name has
+built the same day too (decisions 42 to 46). Phase 35 was built in two parts on 2026-12-30
+(decisions 47 to 50); Phase 36 is next. Phases 49 to 52 are held until what their files name has
 happened. A phase is built when the start line below is pasted.
 
 The one main file. You use it to start a phase; the agent uses it to find the current phase and
@@ -110,8 +110,8 @@ part, with the line its file gives.
 | 32 WebAssembly again | `phase-32-webassembly-again.md` | Done (2026-12-29) | Published, but switched off for everyone: it waits for your try through `?engine=wasm` and your yes. Its numbers meet the bar: on the slowed connection a first visit opens in 21.53 s against 23.28 s and downloads 4.42 MB against 4.70 MB. The two older faults of the web app it found are mended (Phase 33) |
 | 33 Prove the app on real phones | `phase-33-real-phones.md` | Done (2026-12-29) | Closed by the user without the walk: no checklist in `docs/checklists/` was walked and nothing was tried on a real phone. A fault that shows later gets a line in `findings.md` and is mended then. All the known lines there are mended; not used on the live cloud yet: a changed role, an invitation |
 | 34 Crash reports and anonymous counts | `phase-34-crash-reports.md` | Done (2026-12-29) | The migration `0029_crash_reports.sql` is still to be run on the live cloud, and the data safety form of Google Play changes with the next Android release. Not seen yet: a report from a real phone |
-| 35 Automatic backup, undo and a restore to trust | `phase-35-backup-undo-restore.md` | In progress (part a done 2026-12-30) | Part b, the restore and Android's own backup (35.5 to 35.7), is next, with its own start line at the top of the file. No Android release between the two parts. Not tried: real phones, the share sheet, Safari and Firefox |
-| 36 App lock and hidden amounts | `phase-36-app-lock.md` | Not started | Decisions 51 to 54. Needs Phase 35. No table |
+| 35 Automatic backup, undo and a restore to trust | `phase-35-backup-undo-restore.md` | Done (2026-12-30) | Built in two parts. Not tried: Android's own backup on two real phones, the share sheet, a restore against the live cloud, Safari and Firefox; the list is 35.8 of the phase file |
+| 36 App lock and hidden amounts | `phase-36-app-lock.md` | Next | Decisions 51 to 54. Needs Phase 35. No table |
 | 37 Faster entry in the cash book | `phase-37-faster-entry.md` | Not started | Decisions 55 to 58. Two parts. Needs the Undo of Phase 35. No table |
 | 38 Right for each country | `phase-38-right-for-each-country.md` | Not started | Decisions 59 and 60. Two parts; part b adds one table and one migration |
 | 39 Categories, one simple budget and insights | `phase-39-categories-budget-insights.md` | Not started | Decisions 61 to 64. Two parts. Three tables in one migration. Needs Phases 37 and 38 |

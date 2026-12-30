@@ -183,6 +183,34 @@ class SettingsController extends ChangeNotifier {
     await _set(_prefs.remove(_kCopyOut));
   }
 
+  /// What a backup file carries of the settings: this list and nothing else. No id, nothing of the sign in.
+  Map<String, Object?> get forBackup => {
+    'currency': currencyInfo.code,
+    'symbol': currency,
+    'grouping': grouping.name,
+    'decimals': decimals,
+    'week_start': weekStart,
+    'name': name,
+    'address': address,
+    'phone': phone,
+    'theme': themeMode.name,
+  };
+
+  /// Whatever this app does not know stays as it is here.
+  Future<void> takeFromBackup(Map<String, Object?> saved) async {
+    if (saved['currency'] case final String code when Currency.byCode(code) != null) await _prefs.setString(_kCurrencyCode, code);
+    if (saved['symbol'] case final String symbol) await _prefs.setString(_kCurrency, symbol);
+    if (saved['grouping'] case final String g when NumberGrouping.values.any((v) => v.name == g)) await _prefs.setString(_kGrouping, g);
+    if (saved['decimals'] case final int d when d >= 0 && d <= 2) await _prefs.setInt(_kDecimals, d);
+    if (saved['week_start'] case final int d when d >= DateTime.monday && d <= DateTime.sunday) await _prefs.setInt(_kWeekStart, d);
+    for (final (key, value) in [(_kName, saved['name']), (_kAddress, saved['address']), (_kPhone, saved['phone'])]) {
+      if (value is String) await _prefs.setString(key, value);
+    }
+    if (saved['theme'] case final String t when ThemeMode.values.any((v) => v.name == t)) await _prefs.setString(_kTheme, t);
+    _apply();
+    notifyListeners();
+  }
+
   /// The counts as they were sent last.
   String? get countsReported => _prefs.getString(_kCountsReported);
   Future<void> setCountsReported(String what) => _prefs.setString(_kCountsReported, what);

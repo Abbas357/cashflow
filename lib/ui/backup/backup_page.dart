@@ -1,7 +1,8 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:file_picker/file_picker.dart';
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show defaultTargetPlatform, kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -9,15 +10,16 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/platform.dart';
 import '../../data/backup/backup_file.dart';
-import '../../data/db/app_database.dart';
 import '../../services/backups.dart';
 import '../../services/cloud_sync.dart';
+import '../../services/restore.dart';
 import '../../state/ledger_controller.dart';
 import '../../state/settings_controller.dart';
 import '../navigation/profile_footer.dart';
 import '../widgets/common.dart';
 import '../widgets/google_button.dart';
 import '../widgets/send_files.dart';
+import 'restore_page.dart';
 import 'send_backup.dart';
 
 class BackupPage extends StatefulWidget {
@@ -86,29 +88,25 @@ class _BackupPageState extends State<BackupPage> {
       type: FileType.custom,
       allowedExtensions: ['json'],
     );
-    if (file != null) await _restore(file.xFile.readAsString);
+    if (file != null && mounted) await _restore(file.xFile.readAsString);
   }
 
-  Future<void> _restore(Future<String> Function() read) async {
+  Future<void> _restore(Future<String> Function() read) => _run('Restore', (ledger) async {
+    final cloud = context.read<CloudSync?>();
+    final restore = Restore(ledger, cloud, readBackupFile(await read()));
     if (!mounted) return;
-    final ok = await confirm(
-      context,
-      title: 'Restore this backup?',
-      message: 'Everything currently in the app is replaced by the backup. '
-          'A copy of what is here now is kept first, under Automatic backups.',
-      confirmLabel: 'Restore',
-    );
-    if (!ok) return;
-    await _run('Restore', (ledger) async {
-      final data = readBackupFile(await read());
-      await _backups.beforeRestore(ledger.repo);
-      await ledger.repo.restore(data);
-      await ledger.reload();
-      final saved = await AppDatabase.saved();
-      if (!mounted) return;
-      toast(context, saved ? 'Backup restored' : 'Backup restored, but not saved yet. Keep this page open for now.');
-    });
-  }
+    if (restore.refusal case final why?) {
+      return showDialog<void>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: Text(why.title),
+          content: Text(why.message),
+          actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('OK'))],
+        ),
+      );
+    }
+    unawaited(Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => RestorePage(restore))));
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -135,13 +133,13 @@ class _BackupPageState extends State<BackupPage> {
                 _Last(
                   icon: kIsWeb ? Icons.language_rounded : (isDesktopLike ? Icons.computer_rounded : Icons.smartphone_rounded),
                   label: '${onThisDevice.characters.first.toUpperCase()}${onThisDevice.substring(1)}',
-                  value: _kept.isEmpty ? 'never' : '${_day(_kept.first.at)}, ${Fmt.time(_kept.first.at)}',
+                  value: _kept.isEmpty ? 'never' : '${Fmt.dayAgo(_kept.first.at)}, ${Fmt.time(_kept.first.at)}',
                 ),
                 const SizedBox(height: 10),
                 _Last(
                   icon: Icons.ios_share_rounded,
                   label: 'Sent or saved outside the app',
-                  value: out == null ? 'never' : _day(out),
+                  value: out == null ? 'never' : Fmt.dayAgo(out),
                 ),
                 const SizedBox(height: 16),
                 FilledButton.icon(
@@ -159,8 +157,9 @@ class _BackupPageState extends State<BackupPage> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  'Save every account, entry and change history to a single file. '
-                  'Keep it on a USB drive, email it to yourself, or move it to a new phone.',
+                  'Save every account, entry, change history and your settings to a single file. '
+                  'Keep it on a USB drive, email it to yourself, or move it to a new phone. '
+                  'Anyone who has this file can read your books.',
                   style: t.bodySmall,
                 ),
                 const SizedBox(height: 16),
@@ -186,9 +185,7 @@ class _BackupPageState extends State<BackupPage> {
           _KeptCard(
             _kept,
             onSend: _busy ? null : _send,
-            // Not signed in only: today's restore also overwrites the cloud, and can take an account from people it is shared with.
-            onRestore: _busy || signedIn ? null : (b) => _restore(() async => utf8.decode(await _backups.read(b))),
-            canRestore: !signedIn,
+            onRestore: _busy ? null : (b) => _restore(() async => utf8.decode(await _backups.read(b))),
           ),
           const SizedBox(height: 12),
           const _CloudCard(),
@@ -196,16 +193,6 @@ class _BackupPageState extends State<BackupPage> {
       ),
     );
   }
-}
-
-String _day(DateTime d) {
-  final now = DateTime.now();
-  final ago = DateTime.utc(now.year, now.month, now.day).difference(DateTime.utc(d.year, d.month, d.day)).inDays;
-  return switch (ago) {
-    0 => 'today',
-    1 => 'yesterday',
-    _ => d.year == now.year ? Fmt.yearDay(d) : Fmt.dayShort(d),
-  };
 }
 
 class _Warning extends StatelessWidget {
@@ -274,9 +261,8 @@ class _KeptCard extends StatelessWidget {
   final List<KeptBackup> kept;
   final void Function(KeptBackup)? onSend;
   final void Function(KeptBackup)? onRestore;
-  final bool canRestore;
 
-  const _KeptCard(this.kept, {required this.onSend, required this.onRestore, required this.canRestore});
+  const _KeptCard(this.kept, {required this.onSend, required this.onRestore});
 
   static String _size(int bytes) =>
       bytes < 1000000 ? '${(bytes / 1000).ceil()} KB' : '${(bytes / 1000000).toStringAsFixed(1)} MB';
@@ -317,11 +303,10 @@ class _KeptCard extends StatelessWidget {
                       onPressed: onSend == null ? null : () => onSend!(b),
                       icon: const Icon(Icons.send_rounded, size: 20),
                     ),
-                    if (canRestore)
-                      TextButton(
-                        onPressed: onRestore == null ? null : () => onRestore!(b),
-                        child: const Text('Restore'),
-                      ),
+                    TextButton(
+                      onPressed: onRestore == null ? null : () => onRestore!(b),
+                      child: const Text('Restore'),
+                    ),
                   ],
                 ),
               ),
@@ -330,6 +315,13 @@ class _KeptCard extends StatelessWidget {
             Text(
               'These copies are $onThisDevice. They bring back a wrong restore, a bad update or a deleted account. '
               '${kIsWeb ? 'When the browser clears its data they go too: that needs a copy kept outside it.' : 'A lost, broken or reset ${isDesktopLike ? 'computer' : 'phone'} needs a copy that left it.'}',
+              style: t.bodySmall,
+            ),
+          ],
+          if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) ...[
+            const SizedBox(height: 8),
+            Text(
+              "If backup is on in this phone's settings, Android also keeps a copy in your Google account.",
               style: t.bodySmall,
             ),
           ],

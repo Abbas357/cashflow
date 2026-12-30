@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
 
 import '../../data/backup/backup_file.dart';
+import '../../services/backups.dart';
 import '../../state/ledger_controller.dart';
 import '../widgets/common.dart';
 import '../widgets/send_files.dart';
@@ -29,5 +30,5 @@ Future<void> sendBackup(BuildContext context, LedgerController ledger, {(Uint8Li
 
 Future<(Uint8List, DateTime)> newBackup(LedgerController ledger) async {
   final at = DateTime.now();
-  return (await writeBackupFile(await ledger.repo.dump(), at), at);
+  return (await writeBackupFile(await ledger.repo.dump(), at, backupMaker(ledger.settings)), at);
 }

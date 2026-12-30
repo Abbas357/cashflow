@@ -3,11 +3,13 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:sqflite_common_ffi/sqflite_ffi.dart' show Database;
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart' show Database, SqfliteDatabaseExecutorExt;
 
 import '../data/backup/backup_file.dart';
 import '../data/backup/backup_saver.dart';
 import '../data/backup/backup_saver_io.dart' if (dart.library.js_interop) '../data/backup/backup_saver_web.dart';
+import '../data/db/app_database.dart';
 import '../data/models/models.dart';
 import '../data/repositories/ledger_repository.dart';
 import '../state/ledger_controller.dart';
@@ -40,6 +42,14 @@ class KeptBackup {
     return kind == null ? null : KeptBackup(name, kind, DateTime.fromMillisecondsSinceEpoch(int.parse(m![2]!)), size);
   }
 }
+
+/// What a backup file says about where it comes from.
+BackupMaker backupMaker(SettingsController? settings, {int dbVersion = AppDatabase.version}) => BackupMaker(
+  dbVersion: dbVersion,
+  userId: settings?.userId,
+  signedIn: settings?.cloudUserId != null,
+  settings: settings?.forBackup,
+);
 
 /// The backups the app makes by itself. They go where the books go: whatever erases the books does it through [forget].
 class Backups extends ChangeNotifier {
@@ -74,9 +84,9 @@ class Backups extends ChangeNotifier {
 
   Future<Uint8List> read(KeptBackup backup) => _saver.read(backup.name);
 
-  Future<void> _keepBooks(BackupKind kind, LedgerRepository repo, DateTime at) async {
-    final data = await repo.dump();
-    final name = await _keep(kind, data, at);
+  Future<void> _keepBooks(BackupKind kind, LedgerRepository repo, BackupFile books) async {
+    final data = books.data;
+    final name = await _keep(kind, books);
     // Another browser tab may have erased the books meanwhile. A copy written before that is removed by its [forget].
     final live = {for (final a in await repo.accounts()) a.id};
     if (data['accounts']!.every((a) => a['deleted_at'] != null || live.contains(a['id']))) return;
@@ -85,9 +95,9 @@ class Backups extends ChangeNotifier {
     throw StateError('An account was deleted while its backup was written');
   }
 
-  Future<String> _keep(BackupKind kind, BackupData data, DateTime at) async {
-    final name = '${kind.name}_${at.millisecondsSinceEpoch}.json';
-    await _saver.write(name, await writeBackupFile(data, at));
+  Future<String> _keep(BackupKind kind, BackupFile books) async {
+    final name = '${kind.name}_${books.at.millisecondsSinceEpoch}.json';
+    await _saver.write(name, await writeBackupFile(books.data, books.at, books.maker));
     final same = [for (final b in await list()) if (b.kind == kind) b];
     for (final old in same.skip(kind.keep)) {
       await _saver.delete(old.name);
@@ -104,7 +114,7 @@ class Backups extends ChangeNotifier {
     // Read before the books: what is written meanwhile makes the next one due.
     final mark = await repo.mark();
     if (kept.isNotEmpty && mark == settings.backupMark || await _blank(repo)) return false;
-    await _keepBooks(BackupKind.daily, repo, at);
+    await _keepBooks(BackupKind.daily, repo, BackupFile(at, backupMaker(settings), await repo.dump()));
     await settings.setBackupMark(mark);
     return true;
   });
@@ -119,15 +129,19 @@ class Backups extends ChangeNotifier {
         ))
           r['name'] as String,
       ];
-      await _keep(BackupKind.update, await readTables(old, tables), DateTime.now());
+      final settings = SettingsController(await SharedPreferences.getInstance());
+      final maker = backupMaker(settings, dbVersion: await old.getVersion());
+      await _keep(BackupKind.update, BackupFile(DateTime.now(), maker, await readTables(old, tables)));
     } catch (e) {
       debugPrint('Cash Flow: no backup before the update: $e');
     }
   });
 
-  /// Throws when it cannot be kept, and then nothing may be restored.
-  Future<void> beforeRestore(LedgerRepository repo) => _inTurn(() async {
-    if (!await _blank(repo)) await _keepBooks(BackupKind.restore, repo, DateTime.now());
+  /// Everything as it is before a restore. Throws when it cannot be kept, and then nothing may be restored.
+  Future<BackupFile> beforeRestore(LedgerRepository repo, [SettingsController? settings]) => _inTurn(() async {
+    final books = BackupFile(DateTime.now(), backupMaker(settings), await repo.dump());
+    if (!await _blank(repo)) await _keepBooks(BackupKind.restore, repo, books);
+    return books;
   });
 
   /// Before the books, so that an app stopped in between never leaves copies of books that are gone, and once more after
@@ -157,7 +171,8 @@ class Backups extends ChangeNotifier {
       for (final b in await list()) {
         final text = utf8.decode(await read(b));
         if (!accounts.any(text.contains)) continue;
-        final data = readBackupFile(text);
+        final books = readBackupFile(text);
+        final data = books.data;
         final gone = {
           for (final a in data['accounts'] ?? const [])
             if (accounts.contains(a['id']) && a['role'] != AccountRole.owner.name) a['id'],
@@ -166,7 +181,7 @@ class Backups extends ChangeNotifier {
         for (final MapEntry(key: table, value: rows) in data.entries) {
           rows.removeWhere((r) => gone.contains(r[table == 'accounts' ? 'id' : 'account_id']));
         }
-        await _saver.write(b.name, await writeBackupFile(data, b.at));
+        await _saver.write(b.name, await writeBackupFile(data, books.at, books.maker));
       }
       notifyListeners();
     } catch (e) {

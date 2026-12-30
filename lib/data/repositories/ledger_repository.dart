@@ -97,37 +97,17 @@ class LedgerRepository {
   }
 
   /// A soft delete, so sync can pass the deletion on to other devices.
-  Future<void> deleteAccount(String id) async {
+  Future<void> deleteAccount(String id, {Transaction? txn}) async {
     final now = isoNow();
-    await db.transaction((txn) async {
+    Future<void> write(Transaction txn) async {
       await txn.update(
         'accounts',
         {'deleted_at': now, 'updated_at': now},
         where: 'id = ?',
         whereArgs: [id],
       );
-      for (final t in [
-        'entries',
-        'account_types',
-        'people',
-        'debt_entries',
-        ...AppDatabase.shopTables,
-        ...AppDatabase.savingsTables,
-        ...AppDatabase.committeeTables,
-        ...AppDatabase.billsTables,
-        ...AppDatabase.groupTables,
-        ...AppDatabase.rentTables,
-        ...AppDatabase.feeTables,
-        ...AppDatabase.staffTables,
-        ...AppDatabase.invoiceTables,
-        ...AppDatabase.groceryTables,
-        ...AppDatabase.bookingTables,
-        ...AppDatabase.clinicTables,
-        ...AppDatabase.busTables,
-        ...AppDatabase.tailorTables,
-        ...AppDatabase.todoTables,
-        ...AppDatabase.instalmentTables,
-      ]) {
+      for (final t in _tables) {
+        if (const {'accounts', 'account_members', 'entry_changes'}.contains(t)) continue;
         await txn.update(
           t,
           {'deleted_at': now, 'updated_at': now},
@@ -135,7 +115,9 @@ class LedgerRepository {
           whereArgs: [id],
         );
       }
-    });
+    }
+
+    txn == null ? await db.transaction(write) : await write(txn);
   }
 
   Future<Map<String, (double, double, int)>> accountTotals() async {
@@ -690,9 +672,9 @@ class LedgerRepository {
     ChangeAction action,
     Map<String, Object?>? before,
     Map<String, Object?>? after,
-  ) {
-    return ex.insert(
-      'entry_changes',
+  ) => ex.insert('entry_changes', historyLine(entry, action, before, after));
+
+  Map<String, Object?> historyLine(Entry entry, ChangeAction action, Map<String, Object?>? before, Map<String, Object?>? after) =>
       EntryChange(
         id: newId(),
         accountId: entry.accountId,
@@ -703,9 +685,7 @@ class LedgerRepository {
         changedBy: actor.id,
         changedByName: actor.name,
         changedAt: DateTime.now(),
-      ).toRow(),
-    );
-  }
+      ).toRow();
 
   Future<List<EntryChange>> historyOf(String entryId) async {
     final rows = await db.query(
@@ -763,31 +743,77 @@ class LedgerRepository {
   }
 
   /// A backup made before a table existed has no rows for it, and still restores.
-  static const _tables = [
-    'accounts',
-    'account_members',
-    'entries',
-    'entry_changes',
-    'account_types',
-    'people',
-    'debt_entries',
-    ...AppDatabase.shopTables,
-    ...AppDatabase.savingsTables,
-    ...AppDatabase.committeeTables,
-    ...AppDatabase.billsTables,
-    ...AppDatabase.groupTables,
-    ...AppDatabase.rentTables,
-    ...AppDatabase.feeTables,
-    ...AppDatabase.staffTables,
-    ...AppDatabase.invoiceTables,
-    ...AppDatabase.groceryTables,
-    ...AppDatabase.bookingTables,
-    ...AppDatabase.clinicTables,
-    ...AppDatabase.busTables,
-    ...AppDatabase.tailorTables,
-    ...AppDatabase.todoTables,
-    ...AppDatabase.instalmentTables,
-  ];
+  static const _tables = AppDatabase.syncedTables;
+
+  /// Every column that says who wrote a row, or whose it is.
+  static const personColumns = {
+    'accounts': ['owner_id'],
+    'account_members': ['user_id'],
+    'entries': ['created_by', 'updated_by'],
+    'entry_changes': ['changed_by'],
+    'shop_purchases': _by,
+    'shop_sales': _by,
+    'shop_stock_moves': _by,
+    'shop_payments': _by,
+    'shop_shifts': _by,
+    'savings_entries': _by,
+    'committee_draws': _by,
+    'committee_payments': _by,
+    'committee_payouts': _by,
+    'bill_payments': _by,
+    'group_members': ['user_id'],
+    'group_expenses': _by,
+    'group_settlements': _by,
+    'rent_payments': _by,
+    'rent_costs': _by,
+    'fee_charges': _by,
+    'fee_payments': _by,
+    'staff_adjustments': _by,
+    'staff_payments': _by,
+    'invoices': _by,
+    'invoice_payments': _by,
+    'grocery_purchases': _by,
+    'bookings': _by,
+    'booking_payments': _by,
+    'clinic_visits': _by,
+    'clinic_payments': _by,
+    'clinic_costs': _by,
+    'clinic_payouts': _by,
+    'bus_trips': _by,
+    'bus_tickets': _by,
+    'bus_payments': _by,
+    'bus_costs': _by,
+    'tailor_sets': _by,
+    'tailor_orders': _by,
+    'tailor_payments': _by,
+    'todo_items': ['finished_by'],
+    'todo_payments': _by,
+    'instalment_plans': _by,
+    'instalment_changes': _by,
+    'instalment_payments': _by,
+  };
+  static const _by = ['created_by'];
+
+  /// What one person wrote is another id's from here on: they signed in, or the books came from another install.
+  static Future<void> movePerson(Transaction txn, String from, String to) async {
+    // Someone who restored the file of an account that was shared with them is in it twice. Not a removal to upload.
+    final twice = [
+      for (final r in await txn.rawQuery(
+        'SELECT id FROM account_members WHERE user_id = ? AND account_id IN (SELECT account_id FROM account_members WHERE user_id = ?)',
+        [from, to],
+      ))
+        r['id'],
+    ];
+    for (final id in twice) {
+      await txn.delete('account_members', where: 'id = ?', whereArgs: [id]);
+      await txn.delete('sync_outbox', where: "tbl = 'account_members' AND row_id = ?", whereArgs: [id]);
+    }
+    for (final MapEntry(key: table, value: columns) in personColumns.entries) {
+      for (final c in columns) {
+        await txn.rawUpdate('UPDATE $table SET $c = ? WHERE $c = ?', [to, from]);
+      }
+    }
+  }
 
   /// In a transaction, so that nothing is written between one table and the next.
   Future<BackupData> dump() => db.transaction((txn) => readTables(txn, _tables));
@@ -834,6 +860,8 @@ class LedgerRepository {
       for (final t in _tables.reversed) {
         await txn.delete(t);
       }
+      // Or a later sign in would remove the people of a shared account in the cloud.
+      await txn.delete('sync_outbox');
     });
   }
 }

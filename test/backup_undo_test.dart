@@ -109,7 +109,7 @@ void main() {
           'data': data,
         }),
       );
-      expect(readBackupFile(text), data);
+      expect(readBackupFile(text).data, data);
       expect(() => readBackupFile('{"format": "other"}'), throwsFormatException);
     });
 
@@ -136,7 +136,7 @@ void main() {
       expect(kept.map((b) => b.kind).toSet(), BackupKind.values.toSet());
 
       final newest = kept.firstWhere((b) => b.kind == BackupKind.daily);
-      expect(readBackupFile(utf8.decode(await backups.read(newest))), await repo().dump());
+      expect(readBackupFile(utf8.decode(await backups.read(newest))).data, await repo().dump());
     });
 
     test('an older database is copied as it was before it is upgraded', () async {
@@ -179,7 +179,7 @@ void main() {
       final db = await AppDatabase.openWith(databaseFactoryFfi, path, beforeUpgrade: backups.beforeUpdate);
       expect(await db.getVersion(), AppDatabase.version);
       expect(await kinds(), [BackupKind.update]);
-      expect(readBackupFile(utf8.decode(await backups.read((await backups.list()).single))), before);
+      expect(readBackupFile(utf8.decode(await backups.read((await backups.list()).single))).data, before);
       await db.close();
 
       final again = await AppDatabase.openWith(databaseFactoryFfi, path, beforeUpgrade: backups.beforeUpdate);
@@ -213,7 +213,7 @@ void main() {
 
       await backups.leaveOut({mine.id, theirs.id});
 
-      final data = readBackupFile(utf8.decode(await backups.read((await backups.list()).single)));
+      final data = readBackupFile(utf8.decode(await backups.read((await backups.list()).single))).data;
       expect([for (final a in data['accounts']!) a['id']], [mine.id]);
       expect([for (final e in data['entries']!) e['account_id']], [mine.id]);
       expect(jsonEncode(data), isNot(contains(theirs.id)));

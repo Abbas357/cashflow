@@ -29,6 +29,7 @@ import 'services/install_report.dart';
 import 'services/notifier.dart';
 import 'services/push.dart';
 import 'services/reminders.dart';
+import 'services/restore.dart';
 import 'services/todo_notices.dart' deferred as todo_notices;
 import 'state/ledger_controller.dart';
 import 'state/settings_controller.dart';
@@ -161,7 +162,14 @@ class _BootAppState extends State<BootApp> {
       await signIn;
       final repo = LedgerRepository(await database, Actor(settings.userId, settings.displayName));
       final ledger = LedgerController(repo, settings);
-      await _run(_accounts, ledger.load);
+      await _run(_accounts, () async {
+        try {
+          await claimBooks(ledger);
+        } catch (e) {
+          debugPrint('Cash Flow: could not see whose the books are: $e');
+        }
+        await ledger.load();
+      });
       // On the very first run the country sets the currency: worth a moment, never a long wait.
       await country?.timeout(const Duration(milliseconds: 800), onTimeout: () {});
       _slowTimer?.cancel();

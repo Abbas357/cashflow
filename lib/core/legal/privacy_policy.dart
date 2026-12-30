@@ -28,7 +28,7 @@ const privacySections = <PolicySection>[
   PolicySection(
     'The short version',
     bullets: [
-      'Until you sign in, your accounts and entries stay on your device.',
+      "Until you sign in, your accounts and entries stay on your device. If backup is on in your phone's settings, Android keeps a copy of them in your own Google account. The developer cannot see it.",
       'To count users and find faults, the app sends a random ID, your country, currency and device type, a few counts of how the app is used, and a crash report when something breaks. Never your name, amounts or entries. You can turn this off or delete it in Settings.',
       'If you sign in with Google, your accounts and entries are also stored in the cloud, so they stay safe and reach your other devices and the people you share with.',
       'The Android app shows one small ad banner, from Google AdMob. Ads never see your accounts or entries, and your data is not sold.',
