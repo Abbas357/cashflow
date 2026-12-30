@@ -24,6 +24,9 @@ class Bucket {
   }
 }
 
+/// One line of what money was spent on: a category, or the note of entries that have none.
+typedef Spending = ({String name, CashCategory? category, double total, int count});
+
 class Analytics {
   Analytics._();
 
@@ -62,23 +65,36 @@ class Analytics {
     return buckets;
   }
 
-  static List<(String, double, int)> topSpending(List<Entry> entries, {int limit = 8}) {
-    final map = <String, (String, double, int)>{};
+  static bool _isSpending(Entry e) => !e.isIn && e.transferId == null;
+
+  /// [categories] is by entry. Those of the same name in different books are one line.
+  static List<Spending> topSpending(List<Entry> entries, {Map<String, CashCategory> categories = const {}, int limit = 8}) {
+    final map = <(bool, String), Spending>{};
     for (final e in entries) {
-      if (e.isIn || e.transferId != null) continue;
-      final name = e.note.trim().isEmpty ? 'No note' : e.note.trim();
-      final key = name.toLowerCase();
+      if (!_isSpending(e)) continue;
+      final category = categories[e.id];
+      final name = category?.name ?? (e.note.trim().isEmpty ? 'No note' : e.note.trim());
+      final key = (category != null, name.toLowerCase());
       final cur = map[key];
-      map[key] = (cur?.$1 ?? name, (cur?.$2 ?? 0) + e.amount, (cur?.$3 ?? 0) + 1);
+      map[key] = (
+        name: cur?.name ?? name,
+        category: cur?.category ?? category,
+        total: (cur?.total ?? 0) + e.amount,
+        count: (cur?.count ?? 0) + 1,
+      );
     }
-    final list = map.values.toList()..sort((a, b) => b.$2.compareTo(a.$2));
+    final list = map.values.toList()..sort((a, b) => b.total.compareTo(a.total));
     return list.take(limit).toList();
   }
+
+  /// Whether any of what [topSpending] counts has a category.
+  static bool anyFiled(List<Entry> entries, Map<String, CashCategory> categories) =>
+      entries.any((e) => _isSpending(e) && categories.containsKey(e.id));
 
   static List<double> byWeekday(List<Entry> entries) {
     final out = List<double>.filled(7, 0);
     for (final e in entries) {
-      if (!e.isIn && e.transferId == null) out[e.occurredAt.weekday - 1] += e.amount;
+      if (_isSpending(e)) out[e.occurredAt.weekday - 1] += e.amount;
     }
     return out;
   }

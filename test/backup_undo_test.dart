@@ -334,7 +334,7 @@ void main() {
     test('a line that went with its payment is not offered', () async {
       final db = repo().db;
       final pointing = await db.rawQuery('''SELECT m.name FROM sqlite_master m JOIN pragma_table_info(m.name) c
-        WHERE m.type = 'table' AND c.name = 'entry_id' AND m.name != 'entry_changes' ''');
+        WHERE m.type = 'table' AND c.name = 'entry_id' AND m.name NOT IN ('entry_changes', 'cash_entry_categories') ''');
       expect(LedgerRepository.linkedTables, unorderedEquals([for (final r in pointing) r['name']]));
 
       Future<List<String>> offered() async =>

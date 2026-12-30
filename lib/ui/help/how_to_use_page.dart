@@ -24,6 +24,7 @@ const _topics = [
     'Tap the green Cash In button for money received, or the red Cash Out button for money spent.',
     'Type the amount. You can type sums like 250+120 or open the calculator. 12,5 is 12.5 and 1,500 is 1500: the line under the amount shows how it was read.',
     'Add a note. Notes you used before are suggested as you type. One you pick changes the form to Cash In or Cash Out when it always was that before; Change back undoes it.',
+    'Choose a category under the note if you like, such as Food. The next entry with the same note has it already, and the cross takes it off. The same list has New category and Edit the list: an entry whose category is removed stays, with none.',
     'Entries you make often are in a row above the amount, and the usual amount of a note is there to tap while the amount is empty. A tap only fills the form.',
     'Use the arrows beside the date to move a day back or forward, or tap it to pick any date.',
     'Save & continue keeps the form open for the next entry. Save & exit goes back.',
@@ -35,7 +36,7 @@ const _topics = [
   HelpTopic(Icons.edit_note_rounded, 'Editing and history', [
     'Tap any entry to see its details, the balance after it, and its full history.',
     'Edit or delete it from there. The old value is always kept in the history.',
-    'Repeat there starts a new entry with the same amount and note, dated now.',
+    'Repeat there starts a new entry with the same amount, note and category, dated now.',
     'Activity log in the menu lists every change across your accounts.',
   ], {AccountType.expense}),
   HelpTopic(Icons.filter_alt_outlined, 'Finding entries', [
@@ -47,6 +48,7 @@ const _topics = [
   ], {AccountType.expense}),
   HelpTopic(Icons.insights_outlined, 'Reports', [
     'Insights shows monthly charts, your balance trend, where the money went and the biggest expenses.',
+    'Entries of one category are one line there, whatever their notes say. The PDF and the CSV have a column for it once an entry has one.',
     'Account summary compares all accounts at a glance.',
     'Reports in the menu opens these pages. PDF and CSV builds a PDF or CSV for any dates, and Print sends the current view to a printer.',
     'Set your name and address in Settings so they appear on printed reports.',

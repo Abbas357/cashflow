@@ -7,12 +7,14 @@ import '../../core/utils/responsive.dart';
 import '../../data/models/models.dart';
 import '../../data/repositories/shop_repository.dart';
 import '../../state/ledger_controller.dart';
+import '../widgets/category_icons.dart';
 import '../widgets/common.dart';
 import 'attachments.dart';
 import 'entry_form_page.dart';
 
-Future<void> showEntryDetails(BuildContext context, Entry entry, {bool readOnly = false}) {
-  final body = EntryDetails(entry: entry, readOnly: readOnly);
+/// [category] is for an entry of a book that need not be the open one.
+Future<void> showEntryDetails(BuildContext context, Entry entry, {bool readOnly = false, CashCategory? category}) {
+  final body = EntryDetails(entry: entry, readOnly: readOnly, category: category);
   if (context.isPhone) {
     return showModalBottomSheet(
       context: context,
@@ -21,7 +23,7 @@ Future<void> showEntryDetails(BuildContext context, Entry entry, {bool readOnly 
         expand: false,
         initialChildSize: 0.7,
         maxChildSize: 0.95,
-        builder: (_, scroll) => EntryDetails(entry: entry, readOnly: readOnly, scroll: scroll),
+        builder: (_, scroll) => EntryDetails(entry: entry, readOnly: readOnly, category: category, scroll: scroll),
       ),
     );
   }
@@ -37,9 +39,10 @@ Future<void> showEntryDetails(BuildContext context, Entry entry, {bool readOnly 
 class EntryDetails extends StatelessWidget {
   final Entry entry;
   final bool readOnly;
+  final CashCategory? category;
   final ScrollController? scroll;
 
-  const EntryDetails({super.key, required this.entry, this.readOnly = false, this.scroll});
+  const EntryDetails({super.key, required this.entry, this.readOnly = false, this.category, this.scroll});
 
   Future<void> _open(BuildContext context, EntryFormPage form) async {
     // This sheet closes first, so open the form from the navigator, whose context outlives it.
@@ -74,6 +77,7 @@ class EntryDetails extends StatelessWidget {
     final ledger = context.watch<LedgerController>();
     final t = Theme.of(context).textTheme;
     final symbol = ledger.symbolOf(entry.accountId);
+    final filed = category ?? ledger.filed[entry.id];
     final canEdit = !readOnly && ledger.canEdit && entry.accountId == ledger.current?.id;
 
     return Material(
@@ -111,6 +115,7 @@ class EntryDetails extends StatelessWidget {
                 ),
                 const SizedBox(height: 20),
                 _Line(icon: Icons.notes_rounded, label: 'Notes', value: entry.note.isEmpty ? 'No notes' : entry.note),
+                if (filed != null) _Line(icon: categoryIcon(filed.icon), label: 'Category', value: filed.name),
                 _Line(
                   icon: Icons.event_outlined,
                   label: 'Date',

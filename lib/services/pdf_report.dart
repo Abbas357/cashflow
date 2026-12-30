@@ -54,7 +54,12 @@ class PdfReport {
             pw.SizedBox(height: 18),
           ],
           for (final s in sections)
-            ..._section(s, showName: sections.length > 1, showCurrency: severalCurrencies(sections)),
+            ..._section(
+              s,
+              showName: sections.length > 1,
+              showCurrency: severalCurrencies(sections),
+              showCategory: anyCategory(sections),
+            ),
         ],
       ),
     );
@@ -243,7 +248,12 @@ class PdfReport {
 
   static String _name(ReportSection s, bool several) => several ? '${s.accountName} (${s.currency?.code})' : s.accountName;
 
-  static List<pw.Widget> _section(ReportSection s, {required bool showName, required bool showCurrency}) {
+  static List<pw.Widget> _section(
+    ReportSection s, {
+    required bool showName,
+    required bool showCurrency,
+    required bool showCategory,
+  }) {
     String money(double v) => Fmt.money(v, symbol: s.currency?.symbol);
     final sorted = [...s.entries]..sort((a, b) => a.occurredAt.compareTo(b.occurredAt));
     final tot = Totals.of(sorted);
@@ -254,11 +264,15 @@ class PdfReport {
       rows.add([
         '${Fmt.dayShort(e.occurredAt)}\n${Fmt.time(e.occurredAt)}',
         e.title,
+        if (showCategory) s.categories[e.id]?.name ?? '',
         e.isIn ? Fmt.number(e.amount) : '',
         e.isIn ? '' : Fmt.number(e.amount),
         Fmt.number(running),
       ]);
     }
+
+    // Where the amounts begin.
+    final cashIn = showCategory ? 3 : 2;
 
     return [
       if (showName)
@@ -285,7 +299,7 @@ class PdfReport {
         pw.Text('No entries in this period.', style: const pw.TextStyle(fontSize: 10, color: _muted))
       else
         pw.TableHelper.fromTextArray(
-          headers: ['Date', 'Notes', 'Cash In', 'Cash Out', 'Balance'],
+          headers: ['Date', 'Notes', if (showCategory) 'Category', 'Cash In', 'Cash Out', 'Balance'],
           data: rows,
           headerStyle: pw.TextStyle(fontSize: 9, fontWeight: pw.FontWeight.bold),
           cellStyle: const pw.TextStyle(fontSize: 9),
@@ -294,22 +308,24 @@ class PdfReport {
           columnWidths: {
             0: const pw.FixedColumnWidth(72),
             1: const pw.FlexColumnWidth(),
-            2: const pw.FixedColumnWidth(66),
-            3: const pw.FixedColumnWidth(66),
-            4: const pw.FixedColumnWidth(72),
+            if (showCategory) 2: const pw.FixedColumnWidth(76),
+            cashIn: const pw.FixedColumnWidth(66),
+            cashIn + 1: const pw.FixedColumnWidth(66),
+            cashIn + 2: const pw.FixedColumnWidth(72),
           },
           cellAlignments: {
             0: pw.Alignment.centerLeft,
             1: pw.Alignment.centerLeft,
-            2: pw.Alignment.centerRight,
-            3: pw.Alignment.centerRight,
-            4: pw.Alignment.centerRight,
+            if (showCategory) 2: pw.Alignment.centerLeft,
+            cashIn: pw.Alignment.centerRight,
+            cashIn + 1: pw.Alignment.centerRight,
+            cashIn + 2: pw.Alignment.centerRight,
           },
           cellDecoration: (col, data, row) => const pw.BoxDecoration(),
           textStyleBuilder: (col, data, row) {
             if (row == 0) return null;
-            if (col == 2) return const pw.TextStyle(fontSize: 9, color: _green);
-            if (col == 3) return const pw.TextStyle(fontSize: 9, color: _red);
+            if (col == cashIn) return const pw.TextStyle(fontSize: 9, color: _green);
+            if (col == cashIn + 1) return const pw.TextStyle(fontSize: 9, color: _red);
             return null;
           },
         ),

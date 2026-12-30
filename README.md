@@ -73,6 +73,11 @@ Run these from this folder, in any terminal.
   made often are there to tap, and Repeat on an entry starts a new one like it.
   A question comes before a likely duplicate and before an amount five times
   the usual or more.
+* **Categories**: one optional row under the note, never asked for. The app
+  remembers which one a note had last time and shows it before the entry is saved.
+  A book starts with twelve (Food, Transport, Bills and so on), and who may write in it
+  can rename, add and remove them. Insights then has one line for each category and the
+  PDF and CSV a column. An entry without one is grouped by its note, as before.
 * **Quick line**: the keyboard button beside Cash In and Cash Out takes an
   entry as one line, such as `500 petrol`, `in 2000 salary` or `5 hazar kiraya`,
   and shows how it was read before it is saved.

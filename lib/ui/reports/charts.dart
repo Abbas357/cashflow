@@ -410,6 +410,7 @@ class BalanceLineChart extends StatelessWidget {
 }
 
 class RankBar extends StatelessWidget {
+  final IconData? icon;
   final String label;
   final double value;
   final double max;
@@ -418,6 +419,7 @@ class RankBar extends StatelessWidget {
 
   const RankBar({
     super.key,
+    this.icon,
     required this.label,
     required this.value,
     required this.max,
@@ -438,6 +440,7 @@ class RankBar extends StatelessWidget {
           children: [
             Row(
               children: [
+                if (icon != null) ...[Icon(icon, size: 18, color: context.cash.muted), const SizedBox(width: 8)],
                 Expanded(
                   child: Text(label, style: t.bodyMedium, overflow: TextOverflow.ellipsis),
                 ),

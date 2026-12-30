@@ -6,6 +6,7 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:cash_flow/core/utils/formatters.dart' show Fmt;
+import 'package:cash_flow/ui/entry/category_sheet.dart';
 import 'package:cash_flow/ui/entry/entry_form_page.dart' show EntryFormPage;
 import 'package:cash_flow/ui/backup/restore_page.dart';
 import 'package:cash_flow/services/restore.dart';
@@ -4956,6 +4957,164 @@ void main() {
         );
       }, skip: _out.isEmpty);
     }
+  }
+
+  // Phase 39: the category on the form, its list, and what follows it.
+  for (final (size, at, dark) in [
+    ('phone', sizes['phone']!, false),
+    ('phone', sizes['phone']!, true),
+    ('narrow', const Size(320, 640), false),
+    ('desktop', sizes['desktop']!, false),
+    ('desktop', sizes['desktop']!, true),
+  ]) {
+    final tag = '${size}_${dark ? 'dark' : 'light'}';
+    testWidgets('categories $tag', (tester) async {
+      await _loadFonts();
+      debugDisableShadows = false;
+      tester.view.physicalSize = at;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      Future<void> settle() async {
+        for (var i = 0; i < 5; i++) {
+          await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 40)));
+          await tester.pump(const Duration(milliseconds: 100));
+        }
+        await tester.pumpAndSettle();
+      }
+
+      Future<void> tap(Finder what) async {
+        await tester.ensureVisible(what);
+        await tester.tap(what);
+        await settle();
+      }
+
+      final (s, l) = (await tester.runAsync(() => _seed(dark: dark)))!;
+      await tester.pumpWidget(_app(s, l));
+      await settle();
+      Future<int> rows(String table) async => (await tester.runAsync(() => l.repo.db.query(table)))!.length;
+      Future<void> pdf(String name) async {
+        if (size != 'desktop' || dark) return;
+        final bytes = (await tester.runAsync(
+          () => PdfReport.build(
+            title: 'All transactions',
+            periodLabel: 'All time',
+            profile: const ReportProfile(name: 'Abbas Khan'),
+            sections: [ReportSection(l.current!.name, l.allEntries, categories: l.filed)],
+          ),
+        ))!;
+        await tester.runAsync(() async => (await File('$_out/categories_$name.pdf').create(recursive: true)).writeAsBytes(bytes));
+      }
+
+      await pdf('none');
+      final amount = find.byWidgetPredicate((w) => w is TextField && (w.decoration?.labelText ?? '').startsWith('Cash'));
+      final note = find.widgetWithText(TextField, 'Notes');
+      final empty = find.text('Category (optional)');
+      await tap(find.text('Cash Out').last);
+      await _shot(tester, 'categories_${tag}_form');
+      await tester.enterText(amount, '250');
+      await tester.enterText(note, 'Milk 2 litres');
+      await settle();
+      await tap(empty);
+      await _shot(tester, 'categories_${tag}_sheet');
+      expect(await rows('cash_categories'), 0);
+      await tap(find.text('Food'));
+      await _shot(tester, 'categories_${tag}_chosen');
+      expect(await rows('cash_categories'), 0, reason: 'nothing is written before the entry is saved');
+      await tap(find.text('Save & continue'));
+      expect((await rows('cash_categories'), l.filed.values.single.name), (12, 'Food'));
+      expect(empty, findsOneWidget);
+      ScaffoldMessenger.of(tester.element(amount)).clearSnackBars();
+
+      await tester.enterText(note, 'milk 2 litres');
+      await settle();
+      expect(find.textContaining('Food, as last time', findRichText: true), findsOneWidget);
+      await _shot(tester, 'categories_${tag}_as_last_time');
+      await tester.enterText(note, 'milk 2');
+      await settle();
+      await tap(find.descendant(of: find.byType(NoteField), matching: find.byIcon(Icons.history_rounded)).first);
+      expect(FocusManager.instance.primaryFocus!.context!.findAncestorWidgetOfExactType<CategoryRow>(), isNotNull);
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.control);
+      await tester.sendKeyEvent(LogicalKeyboardKey.keyS);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.control);
+      await settle();
+      expect(find.text('Enter an amount greater than zero'), findsOneWidget, reason: 'the keys still work after a pick');
+      await tester.enterText(note, 'milk 2 litres');
+      await settle();
+      await tap(find.byTooltip('Clear the category'));
+      expect(empty, findsOneWidget);
+      await tester.enterText(amount, '90');
+      await tap(find.text('Save & continue'));
+      expect((l.allEntries.last.amount, l.filed.length), (90.0, 1));
+      ScaffoldMessenger.of(tester.element(amount)).clearSnackBars();
+
+      await tap(empty);
+      await tap(find.text('New category'));
+      final name = find.widgetWithText(TextField, 'Name');
+      await tester.enterText(name, 'food');
+      await tap(find.widgetWithText(FilledButton, 'Save'));
+      await _shot(tester, 'categories_${tag}_twice');
+      await tester.enterText(name, 'Milk and bread from the corner');
+      await tap(find.bySemanticsLabel('groceries picture'));
+      await _shot(tester, 'categories_${tag}_new');
+      await tap(find.widgetWithText(FilledButton, 'Save'));
+      await _shot(tester, 'categories_${tag}_made');
+      await tester.enterText(amount, '340');
+      await tester.enterText(note, 'Milk and bread');
+      await settle();
+      await tap(find.text('Save & exit'));
+      expect((l.categories.length, l.filed.length), (13, 2));
+
+      for (final (note, name) in [('Rent', 'Rent'), ('Fare to office', 'Transport'), ('Groceries', 'Food'), ('Nashta', 'Food')]) {
+        await tester.runAsync(() async {
+          for (final e in l.allEntries.where((e) => e.note == note).toList()) {
+            await l.setCategory(e, l.categories.singleWhere((c) => c.name == name));
+          }
+        });
+      }
+      await _shot(tester, 'categories_${tag}_home');
+      await pdf('some');
+
+      l.setSearch('Milk 2 litres');
+      await settle();
+      await tap(find.text('Milk 2 litres').first);
+      await _shot(tester, 'categories_${tag}_details');
+      expect(find.text('Category'), findsOneWidget);
+      await tap(find.text('Repeat'));
+      await tap(find.descendant(of: find.byType(CategoryRow), matching: find.text('Food')));
+      await tap(find.text('Edit the list'));
+      await _shot(tester, 'categories_${tag}_edit');
+      await tap(find.byTooltip('Remove').first);
+      await _shot(tester, 'categories_${tag}_remove');
+      await tap(find.widgetWithText(FilledButton, 'Remove'));
+      await tap(find.widgetWithText(ListTile, 'Transport'));
+      await tester.enterText(name, 'Bus and rickshaw');
+      await tap(find.widgetWithText(FilledButton, 'Save'));
+      expect(l.categories.map((c) => c.name), allOf(contains('Bus and rickshaw'), isNot(contains('Food'))));
+      await tap(find.text('Done'));
+      await tester.binding.handlePopRoute();
+      await settle();
+      expect(empty, findsOneWidget, reason: 'the chosen one was removed');
+      await _shot(tester, 'categories_${tag}_removed');
+      debugDisableShadows = true;
+    }, skip: _out.isEmpty);
+
+    testWidgets('categories insights $tag', (tester) async {
+      await _loadFonts();
+      tester.view.physicalSize = Size(at.width, 1900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final (s, l) = (await tester.runAsync(() => _seed(dark: dark)))!;
+      await tester.runAsync(() async {
+        for (final (note, name) in [('Rent', 'Rent'), ('Fare to office', 'Transport'), ('Groceries', 'Food'), ('Milk', 'Food')]) {
+          for (final e in l.allEntries.where((e) => e.note == note).toList()) {
+            await l.setCategory(e, l.categories.singleWhere((c) => c.name == name));
+          }
+        }
+      });
+      await tester.pumpWidget(_app(s, l, home: const InsightsPage()));
+      await _shot(tester, 'categories_${tag}_insights');
+      expect(find.textContaining('category and note'), findsOneWidget);
+    }, skip: _out.isEmpty);
   }
 
   testWidgets('insights desktop', (tester) async {

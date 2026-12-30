@@ -264,6 +264,30 @@ void main() {
     expect((cloud.guest['status'], cloud.guest['user_id'], cloud.guest['role']), ('active', _guest, 'viewer'));
   });
 
+  test('two members who start the categories of a book at the same time make one list, and a change to it stays', () async {
+    await b.acceptInvitation(b.invitations.single);
+    await b.sync();
+    CashCategory named(_Device d, String name) => d.ledger.categories.singleWhere((c) => c.name == name);
+    Future<Entry> file(_Device d, double amount) async {
+      await d.ledger.selectAccount(d.named('Shared')!);
+      return d.ledger.addEntry(type: EntryType.cashOut, amount: amount, at: DateTime(2026, 12, 4), category: named(d, 'Food'));
+    }
+
+    // The guest starts without having heard of the owner's list.
+    final (mine, theirs) = (await file(a, 120), await file(b, 250));
+    await a.ledger.changeCategory(named(a, 'Food'), name: 'Kitchen', icon: 'food');
+    await a.ledger.removeCategory(named(a, 'Rent'));
+    await a.syncNow();
+    await b.syncNow();
+    await a.syncNow();
+    expect((a.error, b.error, a.rejected + b.rejected), (null, null, 0));
+    expect(cloud.of('cash_categories'), hasLength(12));
+    for (final d in [a, b]) {
+      expect(d.ledger.categories, hasLength(11));
+      expect([for (final e in [mine, theirs]) d.ledger.filed[e.id]?.name], ['Kitchen', 'Kitchen']);
+    }
+  });
+
   Future<Future<void> Function()> restored(_Device d, BackupFile file, String id, {required bool settingsToo}) async {
     final restore = Restore(d.ledger, d, file);
     return restore.run({id}, seen: await restore.look(), settingsToo: settingsToo);

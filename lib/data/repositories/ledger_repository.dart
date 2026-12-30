@@ -496,6 +496,7 @@ class LedgerRepository {
   }
 
   /// The tables whose rows point at the cash book line they wrote. A trip of Bus Fare points with its own two columns.
+  /// Not `cash_entry_categories`: an entry whose category was taken off can still come back.
   static const linkedTables = [
     'shop_sales',
     'shop_stock_moves',
@@ -762,11 +763,11 @@ class LedgerRepository {
     return rows.map((r) => r['note'] as String).toList();
   }
 
-  /// Nothing has been written in the account yet; its members, type, currency and settings do not count.
+  /// Nothing has been written in the account yet; its members, type, currency, settings, categories and limit do not count.
   Future<bool> isEmpty(String accountId) async {
     final tables = AppDatabase.syncedTables.where(
       (t) =>
-          !const {'accounts', 'account_members', 'account_types', 'account_currencies'}.contains(t) &&
+          !const {'accounts', 'account_members', 'account_types', 'account_currencies', ...AppDatabase.cashTables}.contains(t) &&
           !t.endsWith('_settings'),
     );
     final rows = await db.rawQuery(

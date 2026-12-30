@@ -104,9 +104,12 @@ class RestoreRepository {
 
   static const _linkColumns = ['entry_id', 'cash_in_id', 'cash_out_id'];
 
-  static bool _isRecord(String table) => !table.endsWith('_settings') && !const {'clinic_details', _currencies}.contains(table);
+  static bool _isRecord(String table) => !table.endsWith('_settings') && !const {'clinic_details', ..._later}.contains(table);
 
   static const _currencies = 'account_currencies';
+
+  /// What an account can have beside its records. These tables came late: a file without one says nothing about it.
+  static const _later = {_currencies, ...AppDatabase.cashTables};
 
   /// All but the account itself, who shares it, its type and its history, which follow rules of their own.
   static final _rowTables = [
@@ -302,18 +305,20 @@ class RestoreRepository {
     plan.keepsName = left != null && here != null && !_same(here, left);
     final own = (await txn.query(_currencies, where: 'account_id = ?', whereArgs: [id])).firstOrNull;
     plan.currencyHere = _currency(own);
-    final told = books.hasCurrencies && (undone?.hasCurrencies ?? true);
-    if (told) {
-      plan.currency = _currency(rows[_currencies]?.firstOrNull);
-    } else {
-      // The app that made the file had no such table: the account keeps the one it has, or had when it was deleted.
-      final back = own != null && !_live(here) && own['deleted_at'] == here?['deleted_at'];
-      final then = back ? {...own, 'deleted_at': null} : own;
-      if (back) plan.steps.add(_Step(_currencies, own, then));
-      plan.currency = _currency(then);
+    // A book whose list was not written yet had the starters, which only show where there are no rows.
+    bool told(String table) =>
+        books.has(table) && (undone?.has(table) ?? true) && (table != 'cash_categories' || (rows[table]?.isNotEmpty ?? false));
+    // The file says nothing about it: the account keeps its rows, or gets back those that were deleted with it.
+    for (final t in _later) {
+      if (told(t) || here == null || _live(here)) continue;
+      final gone = await txn.query(t, where: 'account_id = ? AND deleted_at = ?', whereArgs: [id, here['deleted_at']]);
+      plan.steps.addAll([for (final r in gone) _Step(t, r, {...r, 'deleted_at': null})]);
     }
+    plan.currency = told(_currencies)
+        ? _currency(rows[_currencies]?.firstOrNull)
+        : _currency(plan.steps.where((s) => s.table == _currencies).firstOrNull?.then ?? own);
     for (final t in _rowTables) {
-      if (t == _currencies && !told) continue;
+      if (_later.contains(t) && !told(t)) continue;
       final then = {for (final r in rows[t] ?? const <_Row>[]) r['id'] as String: r};
       then.values.forEach(plan.then.add(t));
       if (here != null) {
@@ -507,8 +512,11 @@ class _Books {
   final rows = <String, Map<String, List<_Row>>>{};
   final transfers = <String, List<_Row>>{};
 
-  /// False for a file from before an account could have a currency of its own.
-  final bool hasCurrencies;
+  final Set<String> _tables;
+
+  /// False for a file that an app made which did not have the [table] yet.
+  bool has(String table) => _tables.contains(table);
+
   late final _byId = {
     for (final of in rows.values)
       for (final MapEntry(key: table, value: list) in of.entries)
@@ -518,7 +526,7 @@ class _Books {
   /// Whether a row is not as a restore of this backup left it.
   bool changedSince(String table, _Row now) => RestoreRepository._differ(now, _byId[(table, now['id'])]);
 
-  _Books.of(BackupFile file, String me) : hasCurrencies = file.data.containsKey('account_currencies') {
+  _Books.of(BackupFile file, String me) : _tables = {...file.data.keys} {
     final all = file.data['accounts'] ?? const <_Row>[];
     // An account with the role owner is the maker's own, also where an older app brought it from one more install.
     final makers = {

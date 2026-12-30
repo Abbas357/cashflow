@@ -3,6 +3,39 @@
 One short section per finished phase: what later phases can rely on, and what was left open. It
 records only what still stands; the full story is in `git log`. Phase status is in `Prompt.md`.
 
+## Phase 39, part a: Categories in the cash book (2026-12-30)
+
+39.1 to 39.4, decisions 61 to 64 with their defaults (63 and 64 are for part b). Tables `cash_categories`,
+`cash_entry_categories` and `cash_limits` (`AppDatabase.cashTables`), local version 23, migration `0031_cash_categories.sql`.
+No package and no picture file.
+
+- **`CategoryRepository`** writes only these tables, never `entries` or its history. `LedgerController` holds `categories` and
+  `filed` (by entry, the one saved last at the end) of the open book, and `AllData.categories` those of every book.
+- **For part b**: the id of a limit is the v5 uuid of `cashflow:cash:<account>:limit` (`cash_limit_id` in SQL), which the
+  migration checks. `Analytics.topSpending` takes the `categories` and gives a `Spending`. In a restore,
+  `restore_page.dart` says "Its categories will be as in the backup": the limit belongs in that line too.
+- **The starters are written with the first category that is saved in a book**, with ids made from the name. One that is
+  still as it was made does not go over the row in the cloud (`CloudSync._asMade`), which may have been renamed since.
+- **A book whose categories were all removed has rows, and does not get the starters again.** A backup from before a book had
+  any row therefore leaves the list alone in a restore; without that rule the list came back empty.
+- **`cash_entry_categories` is not in `LedgerRepository.linkedTables`**, though it has an `entry_id`: an entry whose category was
+  taken off would else be missing from Recently deleted.
+- **The three tables are not counted as records**, and do not make an account written in (`isEmpty`).
+- **When only the category of an entry changes**, the form calls `setCategory` and not `updateEntry`.
+- **The suggestions of Notes leave the category row free when it says something** (`NoteField.leave`), so "Food, as last time" is
+  seen before saving. The row keeps its place in the tree: moved into the field, it made a screen reader in the browser
+  lose what was typed.
+- **The quick line saves no category**, because the phase does not name it. Neither do lines that another account writes.
+- **Android download**: 21.84 MB (21,843,164 bytes) after 21.82 MB (21,819,443 bytes); 44.50 MB on the phone, as before.
+- Tests: `categories_test.dart`, 7, and one in `sharing_sync_test.dart` with two devices on the pretend cloud. The upgrade
+  tests of the types drop the new tables too. Scenes `categories <size>_<look>` and `categories insights <size>_<look>`.
+- **Checked**: the migration on a local Postgres 16 after 0001 to 0030, twice, with the rules for owner, editor, viewer and
+  stranger, and the ids against those of the app. The release web build in Chromium, as JavaScript and as WebAssembly: a
+  book written with the app from before this phase, opened with this one, then a category chosen, offered again and
+  cleared, and Insights after a reload. The whole picture run passes but the 4 `videos` scenes, as before.
+- **Not tried**: two signed in devices, a shared book opened with an app from before, a phone, and the migration on the live
+  cloud. The steps are under "Categories" in `docs/checklists/expense.md`.
+
 ## Phase 38, part b: A currency for a book (2026-12-30)
 
 38.7 to 38.9, with decision 59 as it stood: a total for each currency, never one sum. Table `account_currencies`, local version

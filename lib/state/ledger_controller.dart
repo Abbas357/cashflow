@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart' show Transaction;
 
 import '../core/utils/calculator.dart';
 import '../core/utils/currencies.dart';
 import '../core/utils/formatters.dart';
 import '../data/models/models.dart';
+import '../data/repositories/category_repository.dart';
 import '../data/repositories/ledger_repository.dart';
 import 'debts.dart';
 import 'period.dart';
@@ -57,6 +59,14 @@ class LedgerController extends ChangeNotifier {
   List<Entry> _entries = [];
 
   Map<String, double> _running = {};
+
+  late final _filing = CategoryRepository(repo);
+
+  /// Those of the open cash book.
+  List<CashCategory> categories = const [];
+
+  /// The category of each entry of the open cash book that has one, the one saved last at the end.
+  Map<String, CashCategory> filed = const {};
 
   List<Person> _people = const [];
   DebtBook _debts = DebtBook.empty;
@@ -196,6 +206,9 @@ class LedgerController extends ChangeNotifier {
     _running = {
       for (final e in _entries) e.id: bal += e.signed,
     };
+    final book = acc != null && acc.isCashBook;
+    categories = book ? await _filing.of(acc.id) : const [];
+    filed = book ? await _filing.byEntry(accountId: acc.id) : const {};
     if (acc?.type == AccountType.debt) {
       _people = await repo.people(accountId: acc!.id);
       _debts = DebtBook.of(_people, await repo.debtEntries(accountId: acc.id));
@@ -325,6 +338,7 @@ class LedgerController extends ChangeNotifier {
   }
 
   /// [account] is the one the form was opened in: when a sync takes that away, another one is open by the time of saving.
+  /// [category] is saved with the entry or not at all.
   Future<Entry> addEntry({
     String? account,
     required EntryType type,
@@ -332,19 +346,51 @@ class LedgerController extends ChangeNotifier {
     String note = '',
     required DateTime at,
     String? attachment,
+    CashCategory? category,
   }) async {
     final into = account ?? current!.id;
     await _mustEdit({into});
-    final e = await repo.addEntry(
+    Future<Entry> add([Transaction? txn]) => repo.addEntry(
       accountId: into,
       type: type,
       amount: amount,
       note: note,
       occurredAt: at,
       attachment: attachment,
+      txn: txn,
     );
+    final e = category == null
+        ? await add()
+        : await repo.db.transaction((txn) async {
+            final e = await add(txn);
+            await _filing.file(txn, e, category.id);
+            return e;
+          });
     await _refresh();
     return e;
+  }
+
+  /// Null takes it off. The entry itself is not written: its history would gain a change with nothing in it.
+  Future<void> setCategory(Entry e, CashCategory? category) async {
+    await _mustEdit({e.accountId});
+    await repo.db.transaction((txn) => _filing.file(txn, e, category?.id));
+    await _refresh();
+  }
+
+  Future<CashCategory> addCategory(String account, {required String name, required String icon}) async {
+    final c = await write(account, () => _filing.add(account, name: name, icon: icon));
+    await _refresh();
+    return c;
+  }
+
+  Future<void> changeCategory(CashCategory c, {required String name, required String icon}) async {
+    await write(c.accountId, () => _filing.change(c, name: name, icon: icon));
+    await _refresh();
+  }
+
+  Future<void> removeCategory(CashCategory c) async {
+    await write(c.accountId, () => _filing.remove(c));
+    await _refresh();
   }
 
   Future<void> updateEntry(Entry e) async {

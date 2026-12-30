@@ -34,24 +34,27 @@ class _NoteUse {
 
 /// What a book's own entries say about its notes. Made in one pass, so make it when a form opens and not on each key.
 class EntryMemory {
-  static const none = EntryMemory._({}, {});
+  static const none = EntryMemory._({}, {}, {});
 
   final Map<String, _NoteUse> _notes;
   final Map<EntryType, List<OftenMade>> _often;
+  final Map<String, String> _categories;
 
-  const EntryMemory._(this._notes, this._often);
+  const EntryMemory._(this._notes, this._often, this._categories);
 
-  /// [entries] are oldest first, as `LedgerController.allEntries` is.
-  factory EntryMemory.of(Iterable<Entry> entries, {DateTime? now}) {
+  /// [entries] are oldest first, as `LedgerController.allEntries` is, and [categories] by entry in the order they were saved.
+  factory EntryMemory.of(Iterable<Entry> entries, {Map<String, CashCategory> categories = const {}, DateTime? now}) {
     final today = _day(now ?? DateTime.now());
     final from = DateTime(today.year, today.month, today.day - 90);
     final until = DateTime(today.year, today.month, today.day + 1);
     final notes = <String, _NoteUse>{};
     final made = <(EntryType, String, int), (int, int, Entry)>{};
+    final filed = <String, String>{};
     for (final (i, e) in entries.indexed) {
       final key = noteKey(e.note);
       if (key.isEmpty || e.transferId != null) continue;
       (notes[key] ??= _NoteUse()).add(e);
+      if (categories.containsKey(e.id)) filed[e.id] = key;
       if (e.occurredAt.isBefore(from) || !e.occurredAt.isBefore(until)) continue;
       final same = (e.type, key, (e.amount * 100).round());
       made[same] = ((made[same]?.$1 ?? 0) + 1, i, e);
@@ -63,8 +66,13 @@ class EntryMemory {
         t: [
           for (final (_, _, e) in often.where((m) => m.$3.type == t).take(6)) OftenMade(e.note.trim(), e.amount),
         ],
+    }, {
+      for (final MapEntry(key: entry, value: category) in categories.entries) ?filed[entry]: category.id,
     });
   }
+
+  /// The id of the category last saved with this note.
+  String? category(String note) => _categories[noteKey(note)];
 
   /// At most six, the one made most often first.
   List<OftenMade> often(EntryType type) => _often[type] ?? const [];

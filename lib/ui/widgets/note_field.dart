@@ -19,6 +19,9 @@ class NoteField extends StatefulWidget {
   /// Only for a note taken from the list, not for one that is typed.
   final ValueChanged<String>? onPicked;
 
+  /// Room under the field that the list does not cover.
+  final double leave;
+
   const NoteField({
     super.key,
     required this.controller,
@@ -28,6 +31,7 @@ class NoteField extends StatefulWidget {
     this.hint = 'What was it for?',
     this.suffixIcon,
     this.onPicked,
+    this.leave = 0,
   });
 
   @override
@@ -174,13 +178,14 @@ class _NoteFieldState extends State<NoteField> {
       MediaQuery.viewInsetsOf(context).deflateRect(Offset.zero & info.overlaySize),
     );
     final local = MatrixUtils.transformRect(info.childPaintTransform.clone()..invert(), area);
-    final below = local.bottom - field.height - _gap;
+    final under = field.height + widget.leave + _gap;
+    final below = local.bottom - under;
     final above = -local.top - _gap;
     final wanted = math.min(_maxHeight, _matches.length * _rowHeight);
     // Below the field, unless it does not fit there and there is more room above (a phone keyboard).
     final up = below < wanted && above > below;
     final height = math.min(wanted, math.max(up ? above : below, _rowHeight));
-    final y = up ? -_gap - height : field.height + _gap;
+    final y = up ? -_gap - height : under;
     return Transform(
       transform: info.childPaintTransform.clone()..translateByDouble(0, y, 0, 1),
       child: Align(

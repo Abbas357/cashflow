@@ -26,7 +26,8 @@ An entry with no category, and a book with no limit, are shown exactly as today.
 
 Part a is sections 39.1 to 39.4: the tables and categories. Part b is 39.5 to 39.8: the limit
 and Insights. 39.9, 39.10 and the acceptance list belong to both. Each part is one conversation
-and ends with its own hand-over. The line that starts part b:
+and ends with its own hand-over. Part a was built on 2026-12-30: its three criteria below are
+ticked, and the others wait for part b or for two devices. The line that starts part b:
 `Implement docs/prompt/phases/phase-39-categories-budget-insights.md, part b`
 
 ### 39.1 Tables
@@ -190,11 +191,11 @@ with the numbers of the examples; saving a category alone adds no row to `entry_
 
 - [ ] An entry is saved with no category in the same taps as today, and its row in `entries`
       is the same. A book where nobody uses categories or a limit looks exactly as before.
-- [ ] After "Milk" was saved once as Food, a new entry with the note "Milk" shows "Food, as
+- [x] After "Milk" was saved once as Food, a new entry with the note "Milk" shows "Food, as
       last time"; one tap clears it; the entry is then saved with none.
-- [ ] With Milk 120 and "milk 2 litres" 250 both Food, "Where the money went" shows one line,
+- [x] With Milk 120 and "milk 2 litres" 250 both Food, "Where the money went" shows one line,
       Food, Rs 370. With no category on either, it shows two lines, as today.
-- [ ] The CSV and the PDF of a book with categories have a Category column; those of a book
+- [x] The CSV and the PDF of a book with categories have a Category column; those of a book
       with none are the same files as before this phase.
 - [ ] A category set on one device shows on another, for an editor and for a viewer. An app
       from before this phase shows the same entries, totals and balance.

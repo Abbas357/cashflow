@@ -21,6 +21,7 @@ import '../widgets/common.dart';
 import '../widgets/note_field.dart';
 import 'attachments.dart';
 import 'calculator_sheet.dart';
+import 'category_sheet.dart';
 import 'entry_questions.dart';
 
 class EntryFormPage extends StatefulWidget {
@@ -72,6 +73,15 @@ class _EntryFormPageState extends State<EntryFormPage> {
   String? _changedFor;
   late bool _repeated = widget.repeat != null;
 
+  late final CashCategory? _had = _from == null ? null : context.read<LedgerController>().filed[_from.id];
+
+  /// Once [_filed], what the person chose, or what the entry had. Until then the note says which it had last time.
+  late String? _categoryId = _had?.id;
+  late bool _filed = _editing || _had != null;
+
+  final _row = GlobalKey();
+  double _rowHeight = 0;
+
   /// What is typed began in the other direction, and a shortcut turned it round.
   bool _turned = false;
 
@@ -107,7 +117,31 @@ class _EntryFormPageState extends State<EntryFormPage> {
     _note.addListener(_onNote);
     if (widget.repeat != null) _selectAmount();
     _own = _type;
-    _memory = EntryMemory.of(_book);
+    _memory = EntryMemory.of(_book, categories: ledger.filed);
+  }
+
+  /// Null as well when the chosen one is no longer in the list.
+  CashCategory? get _category {
+    final id = _filed ? _categoryId : _memory.category(_note.text);
+    return id == null ? null : context.read<LedgerController>().categories.where((c) => c.id == id).firstOrNull;
+  }
+
+  void _file(CashCategory? category) {
+    setState(() {
+      _filed = true;
+      _categoryId = category?.id;
+    });
+    _saveDraft();
+  }
+
+  void _measureRow(_) {
+    final height = _row.currentContext?.size?.height ?? 0;
+    if (mounted && height != _rowHeight) setState(() => _rowHeight = height);
+  }
+
+  Future<void> _pickCategory() async {
+    final c = await pickCategory(context, account: _account, chosen: _category?.id);
+    if (c != null && mounted) _file(c);
   }
 
   bool get _typed => _amount.text.isNotEmpty || _note.text.isNotEmpty;
@@ -117,7 +151,7 @@ class _EntryFormPageState extends State<EntryFormPage> {
   void didUpdateWidget(EntryFormPage old) {
     super.didUpdateWidget(old);
     if (widget.asked == old.asked) return;
-    final blank = !_typed && _attachment == null && _date == _given;
+    final blank = !_typed && _attachment == null && _date == _given && !_filed;
     if (blank) {
       _date = _given = DateTime.now();
       _error = null;
@@ -159,6 +193,10 @@ class _EntryFormPageState extends State<EntryFormPage> {
       _amount.text = d['amount'] as String? ?? '';
       _note.text = d['note'] as String? ?? '';
       _date = DateTime.tryParse(d['at'] as String? ?? '') ?? _date;
+      if (d.containsKey('category')) {
+        _filed = true;
+        _categoryId = d['category'] as String?;
+      }
     } catch (_) {
       _settings.setEntryDraft(null);
     }
@@ -177,6 +215,7 @@ class _EntryFormPageState extends State<EntryFormPage> {
       'amount': _amount.text,
       'note': _note.text,
       'at': _date.toIso8601String(),
+      if (_filed) 'category': _categoryId,
       'saved': DateTime.now().toIso8601String(),
     }));
   }
@@ -358,17 +397,29 @@ class _EntryFormPageState extends State<EntryFormPage> {
         _selectAmount();
       }
       if (sure != Sure.yes) return;
+      final category = _category;
       if (_editing) {
-        await ledger.updateEntry(
-          widget.entry!.copyWith(
-            type: type,
-            amount: amount,
-            note: note,
-            occurredAt: _date,
-            attachment: _attachment,
-            clearAttachment: _attachment == null,
-          ),
-        );
+        final e = widget.entry!;
+        final refiled = category?.id != _had?.id;
+        final same =
+            type == e.type &&
+            _amount.text == amountText(e.amount) &&
+            note == e.note.trim() &&
+            _date == e.occurredAt &&
+            _attachment == e.attachment;
+        if (!refiled || !same) {
+          await ledger.updateEntry(
+            e.copyWith(
+              type: type,
+              amount: amount,
+              note: note,
+              occurredAt: _date,
+              attachment: _attachment,
+              clearAttachment: _attachment == null,
+            ),
+          );
+        }
+        if (refiled) await ledger.setCategory(e, category);
       } else {
         await ledger.addEntry(
           account: _account,
@@ -377,6 +428,7 @@ class _EntryFormPageState extends State<EntryFormPage> {
           note: note,
           at: _date,
           attachment: _attachment,
+          category: category,
         );
       }
       if (!mounted) return;
@@ -393,7 +445,8 @@ class _EntryFormPageState extends State<EntryFormPage> {
         _error = null;
         _date = _given = DateTime.now();
         _repeated = false;
-        _memory = EntryMemory.of(_book);
+        _filed = false;
+        _memory = EntryMemory.of(_book, categories: ledger.filed);
       });
       _amountFocus.requestFocus();
       _loadSuggestions();
@@ -428,6 +481,8 @@ class _EntryFormPageState extends State<EntryFormPage> {
   @override
   Widget build(BuildContext context) {
     _accountName = context.select<LedgerController, String?>((l) => l.nameOf(_account)) ?? _accountName;
+    // Renamed or removed in the sheet, or by a sync.
+    context.select<LedgerController, List<CashCategory>>((l) => l.categories);
     final t = Theme.of(context).textTheme;
     final c = context.cash;
     final color = _type.isIn ? c.inText : c.outText;
@@ -567,21 +622,47 @@ class _EntryFormPageState extends State<EntryFormPage> {
               },
             ),
             const SizedBox(height: 16),
-            Spot(
-              'note',
-              child: NoteField(
-                controller: _note,
-                focusNode: _noteFocus,
-                notes: _suggestions,
-                onPicked: _picked,
-                suffixIcon: Attachments.supported
-                    ? IconButton(
-                        tooltip: 'Attach a photo',
-                        icon: const Icon(Icons.photo_camera_outlined),
-                        onPressed: _attach,
-                      )
-                    : null,
-              ),
+            ListenableBuilder(
+              listenable: _note,
+              builder: (context, _) {
+                final category = _category;
+                // One that says something is seen before saving, so the list of notes leaves it free.
+                final says = category != null || (_editing ? _had != null : _filed);
+                WidgetsBinding.instance.addPostFrameCallback(_measureRow);
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Spot(
+                      'note',
+                      child: NoteField(
+                        controller: _note,
+                        focusNode: _noteFocus,
+                        notes: _suggestions,
+                        onPicked: _picked,
+                        leave: says ? _rowHeight : 0,
+                        suffixIcon: Attachments.supported
+                            ? IconButton(
+                                tooltip: 'Attach a photo',
+                                icon: const Icon(Icons.photo_camera_outlined),
+                                onPressed: _attach,
+                              )
+                            : null,
+                      ),
+                    ),
+                    if (_from?.transferId == null)
+                      Padding(
+                        key: _row,
+                        padding: const EdgeInsets.only(top: 8),
+                        child: CategoryRow(
+                          category,
+                          asLastTime: !_filed,
+                          onTap: _pickCategory,
+                          onClear: () => _file(null),
+                        ),
+                      ),
+                  ],
+                );
+              },
             ),
             if (_attachment != null) ...[
               const SizedBox(height: 12),
@@ -607,7 +688,7 @@ class _EntryFormPageState extends State<EntryFormPage> {
                 ],
               ),
             ],
-            const SizedBox(height: 16),
+            SizedBox(height: _attachment == null && _from?.transferId == null ? 8 : 16),
             Row(
               children: [
                 Expanded(

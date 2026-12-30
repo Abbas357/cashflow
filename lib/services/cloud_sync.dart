@@ -823,9 +823,11 @@ class CloudSync extends ChangeNotifier with WidgetsBindingObserver {
 
   /// The next of a repeating thing to do, just as this device made it. One already in the cloud may have been finished since, and must not be replaced.
   /// History is never changed: a row whose answer was lost is in the cloud already, which refuses it as a change.
+  /// The starter categories have the same ids on every device: another member may have renamed or removed one since.
   static bool _asMade(String table, Map<String, Object?> row) =>
       table == 'entry_changes' ||
-      (table == 'todo_items' || table == 'todo_steps') && row['after_id'] != null && row['created_at'] == row['updated_at'];
+      (table == 'cash_categories' || (table == 'todo_items' || table == 'todo_steps') && row['after_id'] != null) &&
+          row['created_at'] == row['updated_at'];
 
   /// False when the cloud has no such table yet: the rows stay queued for when it does.
   Future<bool> _upload(String table, List<Map<String, Object?>> all) async {

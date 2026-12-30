@@ -10,6 +10,7 @@ import '../../../state/ledger_controller.dart';
 import '../../accounts/sharing_page.dart';
 import '../../parts.dart';
 import '../../reports/charts.dart' show RankBar;
+import '../../widgets/category_icons.dart';
 import '../../widgets/common.dart';
 import '../../widgets/part.dart';
 
@@ -19,8 +20,8 @@ class SummaryPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // The money format is part of what is watched: a new currency has to redraw the amounts.
-    final (acc, entries, _, _, _, _) = context.select(
-      (LedgerController l) => (l.current, l.allEntries, Fmt.currency, Fmt.grouping, Fmt.decimals, Fmt.symbolAfter),
+    final (acc, entries, filed, _, _, _, _) = context.select(
+      (LedgerController l) => (l.current, l.allEntries, l.filed, Fmt.currency, Fmt.grouping, Fmt.decimals, Fmt.symbolAfter),
     );
     if (acc == null) return const SizedBox.shrink();
     final t = Theme.of(context).textTheme;
@@ -46,6 +47,7 @@ class SummaryPanel extends StatelessWidget {
                 e.occurredAt.month == now.month,
           )
           .toList(),
+      categories: filed,
       limit: 4,
     );
 
@@ -145,10 +147,11 @@ class SummaryPanel extends StatelessWidget {
                 children: [
                   for (final s in top)
                     RankBar(
-                      label: s.$1,
-                      value: s.$2,
-                      max: top.first.$2,
-                      trailing: veiled(context, Fmt.money(s.$2)),
+                      icon: s.category == null ? null : categoryIcon(s.category!.icon),
+                      label: s.name,
+                      value: s.total,
+                      max: top.first.total,
+                      trailing: veiled(context, Fmt.money(s.total)),
                       color: c.outChart,
                     ),
                 ],

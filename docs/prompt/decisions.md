@@ -12,7 +12,7 @@ and holds up nothing. Decision 31 was made by the user on 2026-12-25. Decision 3
 by the user the same day, with its default. Decisions 33 to 35 were made by the user on 2026-12-28;
 35 with its default. Decisions 36 to 99 belong to phases 31 to 52, which were written on
 2026-12-28. The user asked for 36 that day, answered 37, 38, 39 and 41 with their defaults on
-2026-12-29, and 40 with its other choice, 42 to 46 with their defaults the same day, and 47 to 60 with
+2026-12-29, and 40 with its other choice, 42 to 46 with their defaults the same day, and 47 to 64 with
 theirs on 2026-12-30; the others wait for an answer. Each has a default,
 and it is enough to tick the decisions of one phase before that phase starts. A phase follows
 them as written, and one that needs a decision is not started until it is ticked. To change one, edit it here before starting the phase it belongs to.
@@ -525,30 +525,34 @@ them as written, and one that needs a decision is not started until it is ticked
   Other choices: no: Monday for every new install, as today.
   Answered on 2026-12-30: the default.
 
-- [ ] **61. Whether the entry form gets an optional category row (Phase 39).**
+- [x] **61. Whether the entry form gets an optional category row (Phase 39).**
   Default: yes: one row under the note, never required, filled from what the same note had
   last time and cleared with one tap.
   Other choices: the row stays hidden until the person turns categories on for that book, on
   Insights; no row on the form, a category is given from an entry's details only. For either,
   section 39.2 is rewritten before the phase starts.
+  Answered on 2026-12-30: the default.
 
-- [ ] **62. The starter list of categories (Phase 39).**
+- [x] **62. The starter list of categories (Phase 39).**
   Default: twelve: Food, Transport, Bills, Rent, Phone, Health, School, Clothes, Family,
   Charity, Work, Other. Each can be renamed or removed by the person.
   Other choices: the user's own list; six (Food, Transport, Bills, Health, Family, Other);
   none, so each person makes their own.
+  Answered on 2026-12-30: the default.
 
-- [ ] **63. Where the money left of the monthly limit is shown (Phase 39).**
+- [x] **63. Where the money left of the monthly limit is shown (Phase 39).**
   Default: on a card at the top of Insights, and as one line under the period bar on the cash
   book's home screen. Both only in a book where a limit is set.
   Other choices: on Insights only, so the home screen never changes.
+  Answered on 2026-12-30: the default.
 
-- [ ] **64. Whether a transfer between two books counts as spending on Insights (Phase 39).**
+- [x] **64. Whether a transfer between two books counts as spending on Insights (Phase 39).**
   Default: no. The four figures at the top, the monthly limit and the new sentences leave
   transfers out, as the lists under them already do. "Spent this month" gets smaller for
   someone who moved money to another book this month.
   Other choices: yes, as today: the four figures stay as they are, and the limit and the
   sentences count transfers too.
+  Answered on 2026-12-30: the default.
 
 - [ ] **65. Whether the app is translated at all (Phases 40 to 43).**
   Default: yes. Phase 40 is then built in four conversations that touch most files of `lib/`

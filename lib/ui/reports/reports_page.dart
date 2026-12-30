@@ -55,6 +55,7 @@ class _ReportsPageState extends State<ReportsPage> {
                 ? 0
                 : data.of(a.id).where((e) => e.occurredAt.isBefore(b.$1)).fold(0.0, (s, e) => s + e.signed),
             currency: settings.currencyOf(a),
+            categories: data.categories,
           ),
     ];
   }

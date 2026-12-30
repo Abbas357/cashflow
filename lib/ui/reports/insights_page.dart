@@ -9,6 +9,7 @@ import '../../core/utils/responsive.dart';
 import '../../data/models/models.dart';
 import '../../state/analytics.dart';
 import '../../state/ledger_controller.dart';
+import '../widgets/category_icons.dart';
 import '../widgets/common.dart';
 import 'charts.dart';
 import 'report_data.dart';
@@ -63,7 +64,7 @@ class _InsightsPageState extends State<InsightsPage> {
                   message: 'Insights appear once a few entries are recorded.',
                 )
               else
-                _Insights(entries: entries, months: _months),
+                _Insights(entries: entries, categories: data.categories, months: _months),
             ],
           );
         },
@@ -74,9 +75,10 @@ class _InsightsPageState extends State<InsightsPage> {
 
 class _Insights extends StatelessWidget {
   final List<Entry> entries;
+  final Map<String, CashCategory> categories;
   final int months;
 
-  const _Insights({required this.entries, required this.months});
+  const _Insights({required this.entries, required this.categories, required this.months});
 
   @override
   Widget build(BuildContext context) {
@@ -99,7 +101,7 @@ class _Insights extends StatelessWidget {
     final change = lastMonth == null || lastMonth.cashOut == 0
         ? null
         : (thisMonth.cashOut - lastMonth.cashOut) / lastMonth.cashOut * 100;
-    final top = Analytics.topSpending(window);
+    final top = Analytics.topSpending(window, categories: categories);
     final weekdays = Analytics.byWeekday(window);
     final wdMax = weekdays.fold<double>(0, math.max);
     final biggest = (window.where((e) => !e.isIn && e.transferId == null).toList()
@@ -148,17 +150,18 @@ class _Insights extends StatelessWidget {
     );
     final where = SectionCard(
       title: 'Where the money went',
-      trailing: Text('by note', style: t.bodySmall),
+      trailing: Text(Analytics.anyFiled(window, categories) ? 'by category and note' : 'by note', style: t.bodySmall),
       child: top.isEmpty
           ? Text('No cash out in this window.', style: t.bodySmall)
           : Column(
               children: [
                 for (final s in top)
                   RankBar(
-                    label: '${s.$1}  (${s.$3}x)',
-                    value: s.$2,
-                    max: top.first.$2,
-                    trailing: Fmt.money(s.$2),
+                    icon: s.category == null ? null : categoryIcon(s.category!.icon),
+                    label: '${s.name}  (${s.count}x)',
+                    value: s.total,
+                    max: top.first.total,
+                    trailing: Fmt.money(s.total),
                     color: c.outChart,
                   ),
               ],

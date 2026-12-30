@@ -6,6 +6,7 @@ export 'account_type.dart';
 export 'bill.dart';
 export 'booking.dart';
 export 'bus.dart';
+export 'cash_category.dart';
 export 'clinic.dart';
 export 'committee.dart';
 export 'debt.dart';

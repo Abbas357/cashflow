@@ -149,7 +149,7 @@ class _AllTransactionsPageState extends State<AllTransactionsPage> {
                                 entry: e,
                                 showDate: true,
                                 accountName: byId[e.accountId]?.name,
-                                onTap: () => showEntryDetails(context, e, readOnly: true),
+                                onTap: () => showEntryDetails(context, e, readOnly: true, category: data.categories[e.id]),
                               ),
                             ),
                           );

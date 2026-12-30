@@ -5,7 +5,7 @@ import 'db_factory_io.dart' if (dart.library.js_interop) 'db_factory_web.dart';
 /// The tables mirror `supabase/migrations` column for column, and a later version only ever adds tables.
 class AppDatabase {
   static const fileName = 'cash_flow.db';
-  static const version = 22;
+  static const version = 23;
 
   static const baseTables = ['accounts', 'account_members', 'entries', 'entry_changes'];
 
@@ -32,6 +32,7 @@ class AppDatabase {
     ...tailorTables,
     ...todoTables,
     ...instalmentTables,
+    ...cashTables,
   ];
 
   static const shopTables = [
@@ -126,6 +127,8 @@ class AppDatabase {
     'instalment_payments',
   ];
 
+  static const cashTables = ['cash_categories', 'cash_entry_categories', 'cash_limits'];
+
   static Future<Database> open({Future<void> Function(Database old)? beforeUpgrade}) async {
     final (factory, path) = await openFactory(fileName);
     return openWith(factory, path, beforeUpgrade: beforeUpgrade);
@@ -166,6 +169,7 @@ class AppDatabase {
           await _createTodo(db);
           await _createInstalments(db);
           await _createCurrencies(db);
+          await _createCash(db);
         },
         onUpgrade: (db, from, _) async {
           await beforeUpgrade?.call(db);
@@ -198,6 +202,7 @@ class AppDatabase {
           if (from < 20) await _createTodo(db);
           if (from < 21) await _createInstalments(db);
           if (from < 22) await _createCurrencies(db);
+          if (from < 23) await _createCash(db);
         },
       ),
     );
@@ -960,6 +965,24 @@ class AppDatabase {
     }
     for (final t in const ['instalment_people', 'instalment_changes', 'instalment_dues', 'instalment_payments']) {
       batch.execute('CREATE INDEX idx_${t}_plan ON $t(plan_id)');
+    }
+    await batch.commit(noResult: true);
+  }
+
+  /// The ids of an entry's row and of a book's limit come from the entry and the account, so every device writes the same row.
+  static Future<void> _createCash(Database db) async {
+    const account = 'account_id TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE';
+    const stamps = 'created_at TEXT NOT NULL, updated_at TEXT NOT NULL, deleted_at TEXT';
+    const tables = {
+      'cash_categories': "name TEXT NOT NULL, icon TEXT NOT NULL DEFAULT '', sort_order INTEGER NOT NULL DEFAULT 0",
+      'cash_entry_categories': 'entry_id TEXT NOT NULL, category_id TEXT NOT NULL',
+      'cash_limits': 'monthly REAL NOT NULL DEFAULT 0 CHECK (monthly >= 0)',
+    };
+    final batch = db.batch();
+    for (final t in cashTables) {
+      batch.execute('CREATE TABLE $t (id TEXT PRIMARY KEY, $account, ${tables[t]}, $stamps)');
+      batch.execute('CREATE INDEX idx_${t}_account ON $t(account_id)');
+      _outboxTriggers(batch, t);
     }
     await batch.commit(noResult: true);
   }

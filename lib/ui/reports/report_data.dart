@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../data/models/models.dart';
+import '../../data/repositories/category_repository.dart';
 import '../../state/ledger_controller.dart';
 
 /// Cash books only: other account types are left out.
@@ -10,7 +11,10 @@ class AllData {
   final List<Account> accounts;
   final List<Entry> entries;
 
-  const AllData(this.accounts, this.entries);
+  /// By entry.
+  final Map<String, CashCategory> categories;
+
+  const AllData(this.accounts, this.entries, [this.categories = const {}]);
 
   Map<String, Account> get byId => {for (final a in accounts) a.id: a};
 
@@ -23,7 +27,7 @@ class AllData {
     final some = [for (final a in accounts) if (ledger.settings.currencyOf(a).code == code) a];
     if (some.length == accounts.length) return this;
     final ids = {for (final a in some) a.id};
-    return AllData(some, [for (final e in entries) if (ids.contains(e.accountId)) e]);
+    return AllData(some, [for (final e in entries) if (ids.contains(e.accountId)) e], categories);
   }
 }
 
@@ -43,9 +47,10 @@ class _AllDataBuilderState extends State<AllDataBuilder> {
   Future<void> _load(LedgerController ledger) async {
     final accounts = (await ledger.repo.accounts()).where((a) => a.isCashBook).toList();
     final entries = await ledger.repo.entries();
+    final categories = await CategoryRepository(ledger.repo).byEntry();
     final ids = accounts.map((a) => a.id).toSet();
     if (mounted) {
-      setState(() => _data = AllData(accounts, entries.where((e) => ids.contains(e.accountId)).toList()));
+      setState(() => _data = AllData(accounts, entries.where((e) => ids.contains(e.accountId)).toList(), categories));
     }
   }
 

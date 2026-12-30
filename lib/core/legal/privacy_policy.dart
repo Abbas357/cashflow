@@ -38,7 +38,7 @@ const privacySections = <PolicySection>[
     'What stays on your device',
     intro: 'These are kept in the app on your device:',
     bullets: [
-      'Your accounts, entries, notes and change history, until you sign in.',
+      'Your accounts, entries, notes and change history, and the categories and monthly limit of a cash book, if you set them, until you sign in.',
       'People you record in a Debt Tracker, with the phone number and email you enter for them, until you sign in.',
       "A Shop's products, stock, sales and till counts, and the customers and suppliers you record in it with the phone number you enter for them, until you sign in.",
       "A Committee's members, with the phone number and email you enter for them, and their payments, draws and payouts, until you sign in.",
@@ -97,7 +97,7 @@ const privacySections = <PolicySection>[
     intro: 'Signing in is optional. If you do, the following is stored in the cloud so your books stay in step on every device:',
     bullets: [
       'From Google: your name, email address, profile photo and account ID. Cash Flow never sees your Google password.',
-      "Your accounts, each account's currency if you set one, entries, amounts, dates, notes and change history, including the name shown with each change.",
+      "Your accounts, each account's currency if you set one, the categories and monthly limit of a cash book, if you set them, entries, amounts, dates, notes and change history, including the name shown with each change.",
       'People you record in a Debt Tracker (their name, and the phone number and email if you enter them), and the money given, taken and returned with them.',
       "A Shop's products, stock, sales, receipts and till counts, and its customers and suppliers (their name, and the phone number if you enter it) with what they owe or are owed.",
       "A Committee's members (their name, and the phone number and email if you enter them), what each paid in every round, the draws of who takes the pot and the payouts.",

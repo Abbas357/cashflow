@@ -34,6 +34,19 @@
 - [ ] Undo beside the saved message: the entry is in Recently deleted.
 - [ ] Speak "500 petrol" with the microphone of the keyboard, in English and in Urdu, and write down what it typed.
 
+## Categories
+
+Run `0031_cash_categories.sql` in Supabase first.
+
+- [ ] In Test two, Cash Out 120 "Milk": the row under the note says "Category (optional)". Save it without touching the row, as before.
+- [ ] Cash Out 120 "Milk" again, tap the row, Food, Save & exit. Open the entry: it has a line Category, Food. Its History has nothing new.
+- [ ] A new Cash Out with the note "milk" shows "Food, as last time". The cross takes it off, and the entry is saved with none.
+- [ ] Tap the row, New category, "food": "There is already a Food". "Petrol" with the pump is saved and is on the form.
+- [ ] Edit the list: give Transport another name and picture. Remove Clothes. An entry that had it stays, with none.
+- [ ] Reports, Insights: "Where the money went" has one line for Food, with its picture. The PDF and the CSV of Test two have a Category column, those of a book without categories do not.
+- [ ] Share Test two with B as Can edit. The category is on B's screen too. B changes it, and A sees the change. As View only, B sees it and cannot change it.
+- [ ] On B with the app from before this update: every entry, total and balance of Test two is the same.
+
 ## Paper
 
 - [ ] Reports, PDF and CSV: preview, then PDF sent. Its totals are those on the screen.
