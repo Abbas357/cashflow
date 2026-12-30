@@ -6,6 +6,8 @@ import '../../core/routing/app_router.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/responsive.dart';
+import '../../data/models/models.dart' show ViewOnly;
+import '../../state/app_lock.dart';
 import '../../state/settings_controller.dart';
 import '../help/videos.dart';
 
@@ -160,6 +162,9 @@ class EntryTypeIcon extends StatelessWidget {
     );
   }
 }
+
+Color warnColor(BuildContext context) =>
+    Theme.of(context).brightness == Brightness.dark ? const Color(0xFFFBBF24) : const Color(0xFFB45309);
 
 class SectionCard extends StatelessWidget {
   final String? title;
@@ -399,6 +404,36 @@ void toast(BuildContext context, String message) {
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
     ..showSnackBar(SnackBar(content: Text(message)));
+}
+
+/// Says what was done, with a way back. The app's own messenger is taken before the form closes, so the bar outlives it.
+Future<void> offerUndo(ScaffoldMessengerState bar, String message, Future<void> Function() undo) async {
+  final lock = bar.context.read<AppLock?>();
+  // The messenger is above the lock: the bar would come and go behind it.
+  if (lock != null && lock.locked) await lock.whenOpen;
+  if (!bar.mounted) return;
+  bar
+    ..hideCurrentSnackBar()
+    ..showSnackBar(
+      SnackBar(
+        content: Text(message),
+        duration: const Duration(seconds: 8),
+        persist: false,
+        // It lies over the totals of a cash book.
+        showCloseIcon: true,
+        actionOverflowThreshold: 0.5,
+        action: SnackBarAction(
+          label: 'Undo',
+          onPressed: () async {
+            try {
+              await undo();
+            } on ViewOnly catch (e) {
+              bar.showSnackBar(SnackBar(content: Text('$e')));
+            }
+          },
+        ),
+      ),
+    );
 }
 
 Future<T?> openAdaptive<T>(

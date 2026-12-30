@@ -1,6 +1,7 @@
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:uuid/uuid.dart';
 
+import '../backup/backup_file.dart';
 import '../db/app_database.dart';
 import '../models/models.dart';
 
@@ -10,6 +11,8 @@ class Actor {
   final String name;
   const Actor(this.id, this.name);
 }
+
+typedef DeletedEntry = ({Entry entry, DateTime at, String by});
 
 /// Each write to an entry records an [EntryChange] in the same transaction, so history never drifts from the data.
 class LedgerRepository {
@@ -94,37 +97,17 @@ class LedgerRepository {
   }
 
   /// A soft delete, so sync can pass the deletion on to other devices.
-  Future<void> deleteAccount(String id) async {
+  Future<void> deleteAccount(String id, {Transaction? txn}) async {
     final now = isoNow();
-    await db.transaction((txn) async {
+    Future<void> write(Transaction txn) async {
       await txn.update(
         'accounts',
         {'deleted_at': now, 'updated_at': now},
         where: 'id = ?',
         whereArgs: [id],
       );
-      for (final t in [
-        'entries',
-        'account_types',
-        'people',
-        'debt_entries',
-        ...AppDatabase.shopTables,
-        ...AppDatabase.savingsTables,
-        ...AppDatabase.committeeTables,
-        ...AppDatabase.billsTables,
-        ...AppDatabase.groupTables,
-        ...AppDatabase.rentTables,
-        ...AppDatabase.feeTables,
-        ...AppDatabase.staffTables,
-        ...AppDatabase.invoiceTables,
-        ...AppDatabase.groceryTables,
-        ...AppDatabase.bookingTables,
-        ...AppDatabase.clinicTables,
-        ...AppDatabase.busTables,
-        ...AppDatabase.tailorTables,
-        ...AppDatabase.todoTables,
-        ...AppDatabase.instalmentTables,
-      ]) {
+      for (final t in _tables) {
+        if (const {'accounts', 'account_members', 'entry_changes'}.contains(t)) continue;
         await txn.update(
           t,
           {'deleted_at': now, 'updated_at': now},
@@ -132,7 +115,9 @@ class LedgerRepository {
           whereArgs: [id],
         );
       }
-    });
+    }
+
+    txn == null ? await db.transaction(write) : await write(txn);
   }
 
   Future<Map<String, (double, double, int)>> accountTotals() async {
@@ -295,12 +280,12 @@ class LedgerRepository {
     return rows.isEmpty ? null : Entry.fromRow(rows.first);
   }
 
-  /// Where the two halves of a transfer are.
-  Future<Set<String>> transferAccounts(String transferId) async {
+  /// Where the two halves of a transfer are, or would be back when it was [deleted].
+  Future<Set<String>> transferAccounts(String transferId, {bool deleted = false}) async {
     final rows = await db.query(
       'entries',
       columns: ['account_id'],
-      where: 'transfer_id = ? AND deleted_at IS NULL',
+      where: 'transfer_id = ? AND ${deleted ? _canComeBack : 'deleted_at IS NULL'}',
       whereArgs: [transferId],
     );
     return {for (final r in rows) r['account_id'] as String};
@@ -450,6 +435,80 @@ class LedgerRepository {
       await db.transaction(write);
     }
   }
+
+  /// One half of a transfer may have gone with its account, and stays gone.
+  static const _canComeBack = 'deleted_at IS NOT NULL AND $_liveAccount';
+
+  /// Puts a deleted entry back as it was, for a transfer both halves. A change of its own, so that it syncs like one:
+  /// the cloud takes only created, updated and deleted, and in the history it was added again.
+  Future<void> restoreEntry(Entry entry, {Transaction? txn}) async {
+    Future<void> write(Transaction txn) async {
+      final rows = await txn.query(
+        'entries',
+        where: '${entry.transferId == null ? 'id' : 'transfer_id'} = ? AND $_canComeBack',
+        whereArgs: [entry.transferId ?? entry.id],
+      );
+      final now = isoNow();
+      for (final e in rows.map(Entry.fromRow)) {
+        await txn.update(
+          'entries',
+          {'deleted_at': null, 'updated_at': now, 'updated_by': actor.id, 'version': e.version + 1},
+          where: 'id = ?',
+          whereArgs: [e.id],
+        );
+        await _log(txn, e, ChangeAction.created, null, e.snapshot());
+      }
+    }
+
+    txn == null ? await db.transaction(write) : await write(txn);
+  }
+
+  /// The tables whose rows point at the cash book line they wrote. A trip of Bus Fare points with its own two columns.
+  static const linkedTables = [
+    'shop_sales',
+    'shop_stock_moves',
+    'shop_payments',
+    'shop_purchases',
+    'bill_payments',
+    'todo_payments',
+    'staff_adjustments',
+    'staff_payments',
+    'invoice_payments',
+    'grocery_purchases',
+    'booking_payments',
+    'clinic_payments',
+    'tailor_payments',
+    'instalment_payments',
+  ];
+
+  /// A line that went because its sale or payment was undone would come back without it. A trip that was opened again
+  /// has let go of its lines, which are then known by their note alone.
+  static final _notUndone = [
+    for (final t in linkedTables) 'e.id NOT IN (SELECT entry_id FROM $t WHERE entry_id IS NOT NULL AND deleted_at IS NOT NULL)',
+    '''(NOT (e.note GLOB 'Bus Fare: *, [0-9]* [A-Z][a-z][a-z] [0-9][0-9][0-9][0-9], *'
+       OR e.note GLOB 'Bus Fare costs: *, [0-9]* [A-Z][a-z][a-z] [0-9][0-9][0-9][0-9], *')
+       OR EXISTS (SELECT 1 FROM bus_trips WHERE e.id IN (cash_in_id, cash_out_id)))''',
+  ].join(' AND ');
+
+  /// Newest first, with who deleted each.
+  Future<List<DeletedEntry>> deletedEntries(String accountId, {required DateTime since}) async {
+    final rows = await db.rawQuery(
+      '''SELECT e.*, (SELECT c.changed_by_name FROM entry_changes c
+                      WHERE c.entry_id = e.id AND c.action = 'deleted'
+                      ORDER BY c.changed_at DESC LIMIT 1) AS deleted_by
+         FROM entries e WHERE e.account_id = ? AND e.deleted_at >= ? AND $_notUndone
+         ORDER BY e.deleted_at DESC, e.occurred_at DESC''',
+      [accountId, toIso(since)],
+    );
+    return [
+      for (final r in rows)
+        // Deleting counted as a version, and would show each as edited.
+        (entry: Entry.fromRow({...r, 'version': (r['version'] as int) - 1}), at: fromIso(r['deleted_at'] as String), by: r['deleted_by'] as String? ?? ''),
+    ];
+  }
+
+  Future<int> entryCount() async =>
+      _firstInt(await db.rawQuery('SELECT COUNT(*) FROM entries WHERE deleted_at IS NULL AND $_liveAccount'));
 
   Future<Map<String, (String, bool)>> entryAccounts(Iterable<String> entryIds) async {
     final ids = entryIds.toSet().toList();
@@ -613,9 +672,9 @@ class LedgerRepository {
     ChangeAction action,
     Map<String, Object?>? before,
     Map<String, Object?>? after,
-  ) {
-    return ex.insert(
-      'entry_changes',
+  ) => ex.insert('entry_changes', historyLine(entry, action, before, after));
+
+  Map<String, Object?> historyLine(Entry entry, ChangeAction action, Map<String, Object?>? before, Map<String, Object?>? after) =>
       EntryChange(
         id: newId(),
         accountId: entry.accountId,
@@ -626,9 +685,7 @@ class LedgerRepository {
         changedBy: actor.id,
         changedByName: actor.name,
         changedAt: DateTime.now(),
-      ).toRow(),
-    );
-  }
+      ).toRow();
 
   Future<List<EntryChange>> historyOf(String entryId) async {
     final rows = await db.query(
@@ -686,38 +743,90 @@ class LedgerRepository {
   }
 
   /// A backup made before a table existed has no rows for it, and still restores.
-  static const _tables = [
-    'accounts',
-    'account_members',
-    'entries',
-    'entry_changes',
-    'account_types',
-    'people',
-    'debt_entries',
-    ...AppDatabase.shopTables,
-    ...AppDatabase.savingsTables,
-    ...AppDatabase.committeeTables,
-    ...AppDatabase.billsTables,
-    ...AppDatabase.groupTables,
-    ...AppDatabase.rentTables,
-    ...AppDatabase.feeTables,
-    ...AppDatabase.staffTables,
-    ...AppDatabase.invoiceTables,
-    ...AppDatabase.groceryTables,
-    ...AppDatabase.bookingTables,
-    ...AppDatabase.clinicTables,
-    ...AppDatabase.busTables,
-    ...AppDatabase.tailorTables,
-    ...AppDatabase.todoTables,
-    ...AppDatabase.instalmentTables,
-  ];
+  static const _tables = AppDatabase.syncedTables;
 
-  Future<Map<String, List<Map<String, Object?>>>> dump() async {
-    final out = <String, List<Map<String, Object?>>>{};
-    for (final t in _tables) {
-      out[t] = await db.query(t);
+  /// Every column that says who wrote a row, or whose it is.
+  static const personColumns = {
+    'accounts': ['owner_id'],
+    'account_members': ['user_id'],
+    'entries': ['created_by', 'updated_by'],
+    'entry_changes': ['changed_by'],
+    'shop_purchases': _by,
+    'shop_sales': _by,
+    'shop_stock_moves': _by,
+    'shop_payments': _by,
+    'shop_shifts': _by,
+    'savings_entries': _by,
+    'committee_draws': _by,
+    'committee_payments': _by,
+    'committee_payouts': _by,
+    'bill_payments': _by,
+    'group_members': ['user_id'],
+    'group_expenses': _by,
+    'group_settlements': _by,
+    'rent_payments': _by,
+    'rent_costs': _by,
+    'fee_charges': _by,
+    'fee_payments': _by,
+    'staff_adjustments': _by,
+    'staff_payments': _by,
+    'invoices': _by,
+    'invoice_payments': _by,
+    'grocery_purchases': _by,
+    'bookings': _by,
+    'booking_payments': _by,
+    'clinic_visits': _by,
+    'clinic_payments': _by,
+    'clinic_costs': _by,
+    'clinic_payouts': _by,
+    'bus_trips': _by,
+    'bus_tickets': _by,
+    'bus_payments': _by,
+    'bus_costs': _by,
+    'tailor_sets': _by,
+    'tailor_orders': _by,
+    'tailor_payments': _by,
+    'todo_items': ['finished_by'],
+    'todo_payments': _by,
+    'instalment_plans': _by,
+    'instalment_changes': _by,
+    'instalment_payments': _by,
+  };
+  static const _by = ['created_by'];
+
+  /// What one person wrote is another id's from here on: they signed in, or the books came from another install.
+  static Future<void> movePerson(Transaction txn, String from, String to) async {
+    // Someone who restored the file of an account that was shared with them is in it twice. Not a removal to upload.
+    final twice = [
+      for (final r in await txn.rawQuery(
+        'SELECT id FROM account_members WHERE user_id = ? AND account_id IN (SELECT account_id FROM account_members WHERE user_id = ?)',
+        [from, to],
+      ))
+        r['id'],
+    ];
+    for (final id in twice) {
+      await txn.delete('account_members', where: 'id = ?', whereArgs: [id]);
+      await txn.delete('sync_outbox', where: "tbl = 'account_members' AND row_id = ?", whereArgs: [id]);
     }
-    return out;
+    for (final MapEntry(key: table, value: columns) in personColumns.entries) {
+      for (final c in columns) {
+        await txn.rawUpdate('UPDATE $table SET $c = ? WHERE $c = ?', [to, from]);
+      }
+    }
+  }
+
+  /// In a transaction, so that nothing is written between one table and the next.
+  Future<BackupData> dump() => db.transaction((txn) => readTables(txn, _tables));
+
+  /// Another one once anything was written here, or a sync brought something: the queue's numbers and the cursors
+  /// only ever go up.
+  Future<String> mark() async {
+    final rows = await db.rawQuery(
+      '''SELECT (SELECT seq FROM sqlite_sequence WHERE name = 'sync_outbox') AS written,
+                (SELECT SUM(julianday(value)) FROM sync_meta WHERE key LIKE 'cursor:%') AS synced,
+                (SELECT COUNT(*) FROM accounts) AS accounts''',
+    );
+    return rows.first.values.join(' ');
   }
 
   Future<void> restore(Map<String, List<Map<String, Object?>>> data) async {
@@ -751,6 +860,8 @@ class LedgerRepository {
       for (final t in _tables.reversed) {
         await txn.delete(t);
       }
+      // Or a later sign in would remove the people of a shared account in the cloud.
+      await txn.delete('sync_outbox');
     });
   }
 }

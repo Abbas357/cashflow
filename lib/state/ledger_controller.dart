@@ -227,8 +227,8 @@ class LedgerController extends ChangeNotifier {
   }
 
   /// Asked of what is saved, as a sync may have changed the role since the form was opened.
-  Future<void> _mustEdit(Set<String> accounts, {String? transferId}) async {
-    final all = {...accounts, if (transferId != null) ...await repo.transferAccounts(transferId)};
+  Future<void> _mustEdit(Set<String> accounts, {String? transferId, bool deleted = false}) async {
+    final all = {...accounts, if (transferId != null) ...await repo.transferAccounts(transferId, deleted: deleted)};
     final saved = await repo.accounts();
     if (!saved.map((a) => a.id).toSet().containsAll(accounts)) throw const ViewOnly(gone: true);
     if (saved.any((a) => all.contains(a.id) && !a.canEdit)) throw const ViewOnly();
@@ -266,6 +266,12 @@ class LedgerController extends ChangeNotifier {
   Future<void> deleteEntry(Entry e) async {
     await _mustEdit({e.accountId}, transferId: e.transferId);
     await repo.deleteEntry(e);
+    await _refresh();
+  }
+
+  Future<void> restoreEntry(Entry e) async {
+    await _mustEdit({e.accountId}, transferId: e.transferId, deleted: true);
+    await repo.restoreEntry(e);
     await _refresh();
   }
 

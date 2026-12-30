@@ -137,6 +137,7 @@ this, following the types already built (Rent and Tenants is the closest model):
   when the phase is built, so two such phases are never built at the same time.
 - **Built once**: how a payment was made is Shop's `PayMethod`, units are Shop's `ShopUnit`,
   and the tick that also writes a cash book line is the one Bills and Staff have (rule 5).
+  A table with an `entry_id` is also named in `LedgerRepository.linkedTables` (Phase 35).
 - **Its book**: the money logic in `lib/state/`, apart from the screens, with the phase's tests
   written against it.
 - **Its screen**: loaded as its own part (`lib/ui/parts.dart`,

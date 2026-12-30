@@ -74,6 +74,17 @@ class Fmt {
 
   static String yearDay(DateTime d) => _yearDay.format(d);
 
+  /// Inside a sentence: "today", "yesterday", "3 December", or "3 Dec 2025" for another year.
+  static String dayAgo(DateTime d) {
+    final now = DateTime.now();
+    final ago = DateTime.utc(now.year, now.month, now.day).difference(DateTime.utc(d.year, d.month, d.day)).inDays;
+    return switch (ago) {
+      0 => 'today',
+      1 => 'yesterday',
+      _ => d.year == now.year ? yearDay(d) : dayShort(d),
+    };
+  }
+
   static String relativeDay(DateTime d) {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);

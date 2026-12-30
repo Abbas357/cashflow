@@ -3,9 +3,116 @@
 One short section per finished phase: what later phases can rely on, and what was left open. It
 records only what still stands; the full story is in `git log`. Phase status is in `Prompt.md`.
 
+## Phases 35 and 36 joined (2026-12-30)
+
+Phase 35 was built on a branch of its own because its session could not push to `main`, and Phase 36 on `main`
+without it. The two sections below were written apart; this one is what is different with both.
+
+- **What would be missed behind the lock waits for it**: `AppLock.whenOpen`. The bar of `offerUndo` and the reminder to
+  send a backup show once the lock is open, because the messenger is above the lock and would let them run out unseen.
+- **A file that is ready only after the app has locked is not sent or saved before the PIN**: `sendFiles` and
+  `saveFiles` wait, and call `AppLock.errand()`, so a page that uses them needs neither. `saveFiles` takes a context.
+- **Recently deleted shows its amounts with Hide amounts on** (`EntryTile(veil: false)`): its rows do not open.
+- **A restore does what the look said or nothing**: `Restore.run` takes the look that was `seen` and stops with
+  `BooksChanged` when a sync or another tab has changed the account since. The page then shows the new look.
+- **The lock is not in a backup file**, seen in an exported file with the lock on.
+- **Checked** on a release build in Chromium, both engines: a newer file refused, a file with the four base tables onto a
+  new device, a reload, Undo, Recently deleted, all of it under Hide amounts, Export, and with the lock on a start that
+  shows nothing before the PIN.
+- **Android download**: 21.75 MB (21,746,401 bytes), 44.30 MB on the phone. Phase 36 alone was 21.66 MB and 44.10 MB.
+- Tests: one new in `restore_test.dart`; the one for a row that cannot be written now fails in the middle of the write.
+
+## Phase 35, part b: A restore to trust and Android's own backup (2026-12-30)
+
+35.5 to 35.7: no table, no migration, no package, and the local version stays 21.
+
+- **`RestoreRepository`** (`lib/data/repositories/restore_repository.dart`): `look` compares a file with the books
+  account by account, `write` puts accounts back in one transaction. An account that is here changes by ordinary
+  edits; one that is not is written as the file has it. **`Restore`** (`lib/services/restore.dart`) is what a page
+  uses: the refusals, the look, the copy first, and `run`, which returns the way back. `LedgerRepository.restore` is
+  called by tests only.
+- **Undo of a restore takes back only what the restore did**: what was written or changed after it, here or by
+  somebody else, stays. An account that the restore brought goes without a trace while the cloud has not seen it,
+  and is marked deleted after that.
+- **`CloudSync.hold(work)`** runs work while no sync does. Restore, signing out, deleting the Cash Flow account and
+  taking over the books at a sign in all go through it.
+- **A new table needs nothing here** as long as it is in `AppDatabase.syncedTables`. A new column that names a person
+  goes in `LedgerRepository.personColumns` (a test fails otherwise): both a restore and a sign in move people
+  through `movePerson`.
+- **The file** has `db_version`, `made_by`, `signed_in` and `settings` beside the old keys (`BackupMaker`). A new
+  setting that should travel is added to `forBackup` and `takeFromBackup` of `SettingsController`; nothing else does.
+- **New keys in `sync_meta`**, `brought_in`, `brought_in_cloud` and `user`: see "A restored account" in
+  `docs/SUPABASE_SYNC.md`. Of books that came from elsewhere, only what was changed on this device since, or is newer
+  than the cloud's, goes up over what the cloud has.
+- **A line in a cash book that another account wrote** (a bill, a sale) is only warned about: the look says which
+  account it belongs to, on both sides, and that account stays as it is.
+- **Android's own backup** is narrowed to `cash_flow.db` and the files SQLite keeps beside it, in
+  `android/app/src/main/res/xml/`. `claimBooks`, at the start, makes such books this install's, or ties them to the
+  Google account they were synced with.
+- **Mended on the way**: "Delete all data" left the sync queue behind, and a later sign in could then have removed
+  the people of a shared account in the cloud. `wipe` now empties it.
+- **Known and left**: a new phone's empty "Personal" account stays beside the restored ones (the first restored one
+  opens). A file made while signed in, restored while signed out and then signed in under another Google account
+  cannot be saved online; the look says so first. History that other people wrote does not go up again to a cloud
+  that lost it.
+- **Checked** on release builds in Chromium, both engines, phone light and desktop dark: a newer file refused, a file
+  of the released app onto a new device, a newer account put back, Undo, and the balance after a reload.
+- **The start** on the slowed connection, JavaScript, beside part a on the same machine (4 runs each, by turns): first
+  visit 23.43 s (23.48 s before), repeat 1.90 s (1.98 s). `main.dart.js` is 68,792 bytes larger, 21,937 packed;
+  `main.dart.wasm` 87,646, 29,738 packed.
+- **Android download**: 21.41 MB (21,410,215 bytes), 49,544 bytes more than part a; 43.74 MB on the phone, 43.68 MB
+  before. The release APK carries `allowBackup` and both sets of rules.
+- Tests: `restore_test.dart`, 10, and 6 new in `sharing_sync_test.dart`. Scenes `restore <size>_<look>`.
+- **Not tried**: Android's own backup on real phones (the commands are at the end of `docs/checklists/whole-app.md`),
+  a restore against the live cloud, Safari and Firefox. The help of Google Play's data safety form could not be
+  opened from here.
+
+## Phase 35, part a: Automatic backup and undo (2026-12-30)
+
+Decisions 47 to 50 with their defaults. 35.1 to 35.4: no table, no migration, no package, and the local version
+stays 21.
+
+- **`Backups`** (`lib/services/backups.dart`), one instance: `daily`, `beforeUpdate`, `beforeRestore`, `list`, `read`.
+  The files are kept by a `BackupSaver` (`lib/data/backup/`): a folder on the device, an IndexedDB database
+  `cash_flow_backups` on the web. A file's name holds its kind and time. `writeBackupFile` and `readBackupFile`
+  are the one writer and reader, for Export too; the writer gives the screen room every 8 ms.
+- **"Older than a day" is a calendar day**, and it is looked at again when a phone returns to the app, or an app
+  that is never closed would make none. Books without a single record are not backed up. "Changed" is
+  `LedgerRepository.mark`: the last number of the sync queue, and how far the sync has read.
+- **Before an update**: `AppDatabase.open(beforeUpgrade:)` runs inside `onUpgrade`, before the first step, with the
+  tables as they were. A normal start pays nothing.
+- **Whatever erases the books goes through `Backups.forget`** (Delete all data, sign out, account deleted, a second
+  person). A removal that fails is tried again at the next look, and no backup is shown until then. When a
+  shared account is taken away, `leaveOut` takes it out of the backups as well.
+- **`offerUndo`** (`lib/ui/widgets/common.dart`) is the bar with Undo, on a messenger taken before the form closes.
+  **`LedgerRepository.restoreEntry`** puts an entry back, for a transfer both halves; `LedgerController.restoreEntry`
+  asks first whether this person may. Phase 37 uses both. An entry that came back shows as Edited: that mark
+  counts versions.
+- **A new type whose rows point at a cash book line with `entry_id` adds its table to
+  `LedgerRepository.linkedTables`** (a test fails otherwise). Recently deleted leaves out a line that went because its
+  sale or payment was undone. A bus trip that is opened again keeps no such pointer; its lines are known by
+  their note.
+- **`sendFiles` and `saveFiles`** (`lib/ui/widgets/send_files.dart`) came out of `PaperPage`. No browser passes a
+  .json file on, so on the web Send a backup downloads it. `warnColor` moved to `common.dart`; `shop_widgets.dart`
+  still exports it.
+- **"Sent or saved outside the app"** is the day that backup was made, not the day it was sent. Who exported one
+  before this version reads "never": no date was kept.
+- **Checked** on release builds in Chromium, both engines: a new device, a restore from a file, the backup after the
+  next start and none after the one after it, Undo, Recently deleted, a restore from the list, Send, Export,
+  Delete all data in one tab with a second one open, and the update of a book made by the app of version 20.
+- **A book of 10,000 entries** makes a backup of 10.6 MB. With the processor slowed four times the page was held up
+  once, for 57 ms, and its start took 2.65 s (2.52 s before, within the spread). **The start** on the slowed
+  connection, JavaScript: first visit 23.46 s (23.37 s before), repeat 2.07 s (2.26 s); the middle of 3 runs each.
+  `main.dart.js` is 39,562 bytes larger, 9,942 packed; `main.dart.wasm` 144,218, 45,300 packed.
+- **Android download**: 21.36 MB (21,360,671 bytes), 29,925 bytes more than before; 43.68 MB on the phone, 43.55 MB
+  before.
+- Tests: `backup_undo_test.dart`, 13. Scenes `backup <size>_<look>` in the picture run.
+- **Not tried**: a real phone (the share sheet, the folder, an update installed over an older app), the live cloud (an
+  entry put back that shows on a second phone), and whether Safari and Firefox agree to keep the storage.
+
 ## Phase 36: App lock and hidden amounts (2026-12-30)
 
-Built before Phase 35, as the user chose, with the defaults of decisions 51 to 54. No table, no migration. New
+Built without Phase 35, which was not on `main` yet, with the defaults of decisions 51 to 54. No table, no migration. New
 packages: `local_auth`, and `crypto`, which was there already through others.
 
 - **The lock's settings are in a file of their own on Android**, in the folder that Android never backs up

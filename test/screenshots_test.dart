@@ -5,6 +5,9 @@ import 'dart:io';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import 'package:cash_flow/ui/backup/restore_page.dart';
+import 'package:cash_flow/services/restore.dart';
+import 'package:cash_flow/data/backup/backup_file.dart';
 import 'package:cash_flow/app.dart';
 import 'package:cash_flow/core/theme/app_theme.dart';
 import 'package:cash_flow/data/db/app_database.dart';
@@ -29,6 +32,8 @@ import 'package:cash_flow/data/repositories/rent_repository.dart';
 import 'package:cash_flow/data/repositories/savings_repository.dart';
 import 'package:cash_flow/data/repositories/shop_repository.dart';
 import 'package:cash_flow/data/repositories/staff_repository.dart';
+import 'package:cash_flow/data/backup/backup_saver_io.dart' show FolderSaver;
+import 'package:cash_flow/services/backups.dart';
 import 'package:cash_flow/services/cloud_sync.dart';
 import 'package:cash_flow/services/google_check.dart' show GoogleAnswer;
 import 'package:cash_flow/services/pdf_report.dart' show PdfReport, ReportProfile;
@@ -205,10 +210,12 @@ Future<(SettingsController, LedgerController)> _seed({
   bool todo = false,
   bool instalments = false,
   bool told = true,
+  bool reminded = true,
 }) async {
   SharedPreferences.setMockInitialValues({
     if (tailor || instalments) 'country_code': 'PK',
     'theme_mode': dark ? 'dark' : 'light',
+    if (reminded) 'copy_asked': DateTime.now().millisecondsSinceEpoch,
     if (!fresh) ...{'profile_name': 'Abbas Khan', 'onboarded': true, 'usage_told': told},
   });
   final prefs = await SharedPreferences.getInstance();
@@ -3950,6 +3957,179 @@ void main() {
       await tester.ensureVisible(find.text('Send feedback'));
       await _shot(tester, 'usage_${tag}_feedback');
       debugDisableShadows = true;
+    }, skip: _out.isEmpty);
+  }
+
+  // Backups and undo: the reminder, a deleted entry with its bar, Recently deleted, and the Backup page in each state.
+  for (final (size, dark) in [('phone', false), ('phone', true), ('desktop', false), ('desktop', true)]) {
+    final tag = '${size}_${dark ? 'dark' : 'light'}';
+    testWidgets('backup $tag', (tester) async {
+      await _loadFonts();
+      tester.view.physicalSize = sizes[size]!;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      Future<void> settle() async {
+        for (var i = 0; i < 5; i++) {
+          await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 40)));
+          await tester.pump(const Duration(milliseconds: 100));
+        }
+      }
+
+      final folder = Directory.systemTemp.createTempSync('kept');
+      // Its queue would wait on the scene's fake clock.
+      final backups = Backups.instance = (await tester.runAsync(() async => Backups(FolderSaver(() async => folder))))!;
+      final (s, l) = (await tester.runAsync(() => _seed(dark: dark, reminded: false)))!;
+      await tester.pumpWidget(_app(s, l, cloud: _Cloud(l, s)));
+      await _shot(tester, 'backup_${tag}_reminder');
+      await tester.pump(const Duration(seconds: 11));
+      await settle();
+      expect(find.text('Send a backup'), findsNothing);
+
+      await tester.tap(find.text('Freelance payment'));
+      await settle();
+      await tester.tap(find.text('Delete').last);
+      await settle();
+      await tester.tap(find.text('Delete').last);
+      await _shot(tester, 'backup_${tag}_undo');
+      await tester.tap(find.text('Undo'));
+      await _shot(tester, 'backup_${tag}_undone');
+      expect(find.text('Freelance payment'), findsOneWidget);
+
+      await tester.runAsync(() async {
+        final flat = l.current!;
+        await l.transfer(from: flat, to: l.accounts.firstWhere((a) => a.name == 'Construction'), amount: 5000, at: DateTime.now());
+        for (final note in ['Nashta', 'Milk', 'Electricity bill']) {
+          await l.deleteEntry(Entry.fromRow((await l.repo.db.query('entries', where: 'note = ?', whereArgs: [note])).first));
+        }
+        await l.deleteEntry(Entry.fromRow((await l.repo.db.query('entries', where: 'transfer_id IS NOT NULL')).first));
+        await l.repo.db.update('entry_changes', {'changed_by_name': 'Sara Ahmed'}, where: "action = 'deleted' AND old_data LIKE '%Milk%'");
+      });
+      await settle();
+      await tester.tap(find.byTooltip('More'));
+      await _shot(tester, 'backup_${tag}_more');
+      await tester.tap(find.text('Recently deleted'));
+      await _shot(tester, 'backup_${tag}_deleted');
+      for (var left = 3; left >= 0; left--) {
+        await tester.tap(find.text('Put back').first);
+        await _shot(tester, 'backup_${tag}_deleted_$left');
+      }
+      await tester.binding.handlePopRoute();
+      await settle();
+
+      tester.view.physicalSize = Size(sizes[size]!.width, 1750);
+      GoRouter.of(tester.element(find.byType(Scaffold).first)).go('/backup');
+      await _shot(tester, 'backup_${tag}_page_new');
+      await tester.runAsync(() async {
+        final now = DateTime.now();
+        for (var d = 8; d >= 0; d--) {
+          await l.repo.addEntry(accountId: l.current!.id, type: EntryType.cashIn, amount: 1, note: '', occurredAt: now);
+          await backups.daily(l.repo, s, now: now.subtract(Duration(days: d, minutes: 50 * d)));
+        }
+        await backups.beforeUpdate(l.repo.db);
+        await backups.beforeRestore(l.repo);
+        await s.setCopyOut(now.subtract(const Duration(days: 27)));
+      });
+      await _shot(tester, 'backup_${tag}_page');
+      final cloud = _SignedIn(l, s);
+      await tester.pumpWidget(_app(s, l, cloud: cloud));
+      await settle();
+      GoRouter.of(tester.element(find.byType(Scaffold).first)).go('/backup');
+      await _shot(tester, 'backup_${tag}_page_signed_in');
+    }, skip: _out.isEmpty);
+  }
+
+  // A restore: the look with an account in each state, what the ticks say, the bar with Undo, a new phone, and a refusal.
+  for (final (size, dark) in [('phone', false), ('phone', true), ('desktop', false), ('desktop', true)]) {
+    final tag = '${size}_${dark ? 'dark' : 'light'}';
+    testWidgets('restore $tag', (tester) async {
+      await _loadFonts();
+      tester.view.physicalSize = Size(sizes[size]!.width, 1300);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      Future<void> settle() async {
+        for (var i = 0; i < 8; i++) {
+          await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 60)));
+          await tester.pump(const Duration(milliseconds: 100));
+        }
+      }
+
+      // Every answer of the database needs a turn of the scene's clock.
+      Future<void> until(Finder what) async {
+        for (var i = 0; i < 6000 && what.evaluate().isEmpty; i++) {
+          await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+          await tester.pump(const Duration(milliseconds: 1));
+        }
+        await tester.pump(const Duration(milliseconds: 400));
+      }
+
+      final folder = Directory.systemTemp.createTempSync('kept');
+      final backups = Backups.instance = (await tester.runAsync(() async => Backups(FolderSaver(() async => folder))))!;
+      final (s, l) = (await tester.runAsync(() => _seed(dark: dark, shop: true)))!;
+      await tester.runAsync(() async {
+        final db = l.repo.db;
+        Account named(String name) => l.accounts.firstWhere((a) => a.name == name);
+        final now = DateTime.now();
+        final flat = named('Flat Expenditures');
+        final office = await l.createAccount('Office kitty');
+        await l.repo.addEntry(accountId: office.id, type: EntryType.cashIn, amount: 900, note: 'Tea', occurredAt: now);
+        final trip = await l.createAccount('Trip to Swat');
+        await l.repo.addEntry(accountId: trip.id, type: EntryType.cashOut, amount: 7400, note: 'Hotel', occurredAt: now);
+        await l.transfer(from: flat, to: named('Construction'), amount: 5000, at: now);
+        await db.update('accounts', {'role': 'editor', 'owner_id': 'sara'}, where: 'id = ?', whereArgs: [office.id]);
+        for (final t in ['accounts', 'entries']) {
+          await db.rawUpdate("UPDATE $t SET updated_at = '2026-12-03T06:00:00.000000Z'");
+        }
+        await backups.daily(l.repo, s, now: DateTime(2026, 12, 3, 18, 40));
+        final salary = (await l.repo.entries(accountId: flat.id)).first;
+        await l.repo.updateEntry(salary.copyWith(amount: 1));
+        await l.deleteEntry(Entry.fromRow((await db.query('entries', where: 'transfer_id IS NOT NULL')).first));
+        for (var i = 0; i < 37; i++) {
+          await l.repo.addEntry(accountId: flat.id, type: EntryType.cashOut, amount: 120, note: 'Milk', occurredAt: now);
+        }
+        final bills = await l.createAccount('House bills', type: AccountType.bills);
+        await db.insert('bill_payments', {
+          'id': 'paid-1', 'account_id': bills.id, 'bill_id': 'bill-1', 'kind': 'paid', 'period': '2026-12-01', 'amount': 120.0, //
+          'entry_id': (await l.repo.entries(accountId: flat.id)).lastWhere((e) => e.note == 'Milk' && e.amount == 120).id,
+          'occurred_at': isoNow(), 'created_by': 'u', 'created_at': isoNow(), 'updated_at': isoNow(),
+        });
+        await l.deleteAccount(named('Home Expenses'));
+        await db.delete('accounts', where: 'id = ?', whereArgs: [trip.id]);
+        await l.reload();
+      });
+      await tester.pumpWidget(_app(s, l, cloud: _Cloud(l, s)));
+      await settle();
+      GoRouter.of(tester.element(find.byType(Scaffold).first)).go('/backup');
+      await settle();
+      await tester.ensureVisible(find.text('Restore').last);
+      await settle();
+      await tester.tap(find.text('Restore').last);
+      await until(find.textContaining('In the backup: '));
+      await _shot(tester, 'restore_${tag}_look');
+      await tester.tap(find.text('Flat Expenditures').last);
+      await tester.tap(find.text('Home Expenses').last);
+      await _shot(tester, 'restore_${tag}_ticked');
+      await tester.tap(find.textContaining('Restore 3 accounts'));
+      await until(find.text('Undo'));
+      await _shot(tester, 'restore_${tag}_done', settle: false);
+      await tester.tap(find.text('Undo'));
+      await until(find.textContaining('Everything is as it was'));
+      await _shot(tester, 'restore_${tag}_undone', settle: false);
+
+      final data = (await tester.runAsync(l.repo.dump))!;
+      const saved = {'name': 'Abbas Khan'};
+      const maker = BackupMaker(userId: 'google-1', signedIn: true, settings: saved);
+      final (s2, l2) = (await tester.runAsync(() => _seed(dark: dark, fresh: true)))!;
+      await tester.runAsync(() async {
+        await l2.repo.db.delete('accounts');
+        await l2.reload();
+      });
+      tester.view.physicalSize = sizes[size]!;
+      await tester.pumpWidget(_app(s2, l2, cloud: _Cloud(l2, s2)));
+      await settle();
+      final nav = Navigator.of(tester.element(find.byType(Scaffold).first), rootNavigator: true);
+      unawaited(nav.push(MaterialPageRoute<void>(builder: (_) => RestorePage(Restore(l2, null, BackupFile(DateTime(2026, 12, 3, 18, 40), maker, data))))));
+      await until(find.textContaining('In the backup: '));
+      await _shot(tester, 'restore_${tag}_new_phone');
     }, skip: _out.isEmpty);
   }
 

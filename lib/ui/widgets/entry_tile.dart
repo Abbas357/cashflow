@@ -12,6 +12,9 @@ class EntryTile extends StatelessWidget {
   final bool showDate;
   final VoidCallback? onTap;
 
+  /// Hides the amounts also outside an [AmountVeil], for a list whose rows open the entry.
+  final bool veil;
+
   const EntryTile({
     super.key,
     required this.entry,
@@ -19,6 +22,7 @@ class EntryTile extends StatelessWidget {
     this.accountName,
     this.showDate = false,
     this.onTap,
+    this.veil = true,
   });
 
   @override
@@ -86,13 +90,13 @@ class EntryTile extends StatelessWidget {
                   entry.amount,
                   isIn: entry.isIn,
                   signed: true,
-                  veil: true,
+                  veil: veil,
                   style: t.titleMedium?.copyWith(fontWeight: FontWeight.w700),
                 ),
                 if (balance != null) ...[
                   const SizedBox(height: 3),
                   Text(
-                    'Bal ${veiled(context, Fmt.money(balance!), always: true)}',
+                    'Bal ${veiled(context, Fmt.money(balance!), always: veil)}',
                     style: t.bodySmall?.copyWith(
                       fontFeatures: const [FontFeature.tabularFigures()],
                     ),

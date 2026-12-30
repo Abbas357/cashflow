@@ -90,6 +90,20 @@ class AppLock extends ChangeNotifier {
   /// Before the camera, a file picker, the share sheet and other apps: with "At once" that would lock at every photo.
   static void errand() => _errandAt = DateTime.now();
 
+  /// At once when it is not locked.
+  Future<void> get whenOpen {
+    if (!locked) return Future.value();
+    final open = Completer<void>();
+    void look() {
+      if (locked) return;
+      removeListener(look);
+      open.complete();
+    }
+
+    addListener(look);
+    return open.future;
+  }
+
   void _moved(AppLifecycleState state) {
     final away = switch (state) {
       AppLifecycleState.hidden || AppLifecycleState.paused || AppLifecycleState.detached => true,

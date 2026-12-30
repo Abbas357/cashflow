@@ -2,10 +2,14 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:cash_flow/data/backup/backup_file.dart';
+import 'package:cash_flow/data/backup/backup_saver_io.dart';
 import 'package:cash_flow/data/db/app_database.dart';
 import 'package:cash_flow/data/models/models.dart';
 import 'package:cash_flow/data/repositories/ledger_repository.dart';
+import 'package:cash_flow/services/backups.dart';
 import 'package:cash_flow/services/cloud_sync.dart';
+import 'package:cash_flow/services/restore.dart';
 import 'package:cash_flow/state/ledger_controller.dart';
 import 'package:cash_flow/state/settings_controller.dart';
 import 'package:flutter/widgets.dart';
@@ -127,8 +131,9 @@ void main() {
   late _FakeCloud cloud;
   late _Device a, b;
   late Account shared;
+  final more = <_Device>[];
 
-  Future<_Device> device(String id, String token) async {
+  Future<_Device> device(String id, String token, {String? file}) async {
     final client = SupabaseClient(
       'http://127.0.0.1:${cloud.server.port}',
       'test',
@@ -148,11 +153,28 @@ void main() {
     }));
     SharedPreferences.setMockInitialValues({});
     final settings = SettingsController(await SharedPreferences.getInstance());
-    final db = await AppDatabase.openWith(databaseFactoryFfi, '${dir.path}/$token.db');
+    final db = await AppDatabase.openWith(databaseFactoryFfi, '${dir.path}/${file ?? token}.db');
     final ledger = LedgerController(LedgerRepository(db, Actor(settings.userId, token)), settings);
+    await claimBooks(ledger);
     await ledger.load();
-    return _Device(ledger, settings, client);
+    final made = _Device(ledger, settings, client);
+    if (file != null) more.add(made);
+    return made;
   }
+
+  /// A new phone of the owner's, not signed in to the app yet, with the database that Android brought from another one.
+  Future<_Device> arrival(String from) async {
+    await File('${dir.path}/$from.db').copy('${dir.path}/arrived.db');
+    return device(_owner, 'owner', file: 'arrived');
+  }
+
+  String sorted(Iterable<num> amounts) => ([for (final a in amounts) a.toInt()]..sort()).join(' ');
+  Future<String> amounts(_Device d, String account) async =>
+      sorted([for (final e in await d.ledger.repo.entries(accountId: account)) e.amount]);
+  String inCloud(String account) => sorted([
+    for (final e in cloud.of('entries').values)
+      if (e['account_id'] == account && e['deleted_at'] == null) e['amount'] as num,
+  ]);
 
   Future<void> setRole(AccountRole role) async {
     final member = (await a.ledger.repo.members(shared.id)).singleWhere((m) => m.role != AccountRole.owner);
@@ -179,12 +201,13 @@ void main() {
 
   tearDown(() async {
     cloud.left = null;
-    for (final d in [a, b]) {
+    for (final d in [a, b, ...more]) {
       await d.syncNow();
       d.dispose();
       await d.client.dispose();
       await d.ledger.repo.db.close();
     }
+    more.clear();
     await cloud.server.close(force: true);
     await dir.delete(recursive: true);
   });
@@ -239,6 +262,117 @@ void main() {
     await b.acceptInvitation(b.invitations.single);
     await setRole(AccountRole.viewer);
     expect((cloud.guest['status'], cloud.guest['user_id'], cloud.guest['role']), ('active', _guest, 'viewer'));
+  });
+
+  Future<Future<void> Function()> restored(_Device d, BackupFile file, String id, {required bool settingsToo}) async {
+    final restore = Restore(d.ledger, d, file);
+    return restore.run({id}, seen: await restore.look(), settingsToo: settingsToo);
+  }
+
+  test('a restore puts nobody out, and what it takes away goes in the cloud too', () async {
+    Backups.instance = Backups(FolderSaver(() async => Directory('${dir.path}/backups')));
+    await b.acceptInvitation(b.invitations.single);
+    await a.sync();
+    final then = BackupFile(DateTime.now(), backupMaker(a.settings), await a.ledger.repo.dump());
+    await a.ledger.addEntry(account: shared.id, type: EntryType.cashIn, amount: 70, at: DateTime(2026, 12, 3));
+    await a.syncNow();
+    await b.sync();
+    expect(await amounts(b, shared.id), '70 1000');
+    final members = jsonEncode([...cloud.members]);
+
+    final undo = await restored(a, then, shared.id, settingsToo: false);
+    final waiting = await a.ledger.repo.db.query('sync_outbox');
+    expect({for (final w in waiting) w['tbl']}, {'entries', 'entry_changes'});
+    await a.syncNow();
+    await b.sync();
+    expect((inCloud(shared.id), await amounts(b, shared.id)), ('1000', '1000'));
+    expect(jsonEncode([...cloud.members]), members);
+
+    await undo();
+    await a.syncNow();
+    await b.sync();
+    expect(await amounts(b, shared.id), '70 1000');
+  });
+
+  test('signing out while the Undo of a restore is still at work sends what that brings back', () async {
+    Backups.instance = Backups(FolderSaver(() async => Directory('${dir.path}/backups')));
+    final then = BackupFile(DateTime.now(), backupMaker(a.settings), await a.ledger.repo.dump());
+    await a.ledger.addEntry(account: shared.id, type: EntryType.cashIn, amount: 70, at: DateTime(2026, 12, 3));
+    await a.syncNow();
+    final undo = await restored(a, then, shared.id, settingsToo: false);
+    await a.syncNow();
+    expect(inCloud(shared.id), '1000');
+    await Future.wait([undo(), a.signOut()]);
+    expect((inCloud(shared.id), a.signedIn), ('70 1000', false));
+  });
+
+  test("Android's own backup of signed in books goes on after the sign in, and what is newer in the cloud stays", () async {
+    final entry = (await a.ledger.repo.entries(accountId: shared.id)).single;
+    await a.ledger.repo.updateEntry(entry.copyWith(amount: 1100));
+    await a.ledger.repo.addEntry(accountId: shared.id, type: EntryType.cashIn, amount: 50, occurredAt: DateTime(2026, 12, 3));
+    final c = await arrival('owner');
+    expect((c.settings.cloudUserId, await amounts(c, shared.id)), (_owner, '50 1100'));
+    cloud._clock = DateTime.now().toUtc().add(const Duration(hours: 1));
+    cloud._put('entries', {...cloud.of('entries')[entry.id]!, 'amount': 1200});
+    await c.start();
+    expect((c.status, c.error, c.pending), (SyncState.synced, null, 0));
+    expect((inCloud(shared.id), await amounts(c, shared.id)), ('50 1200', '50 1200'));
+  });
+
+  test("Android's own backup of books that were never signed in is this phone's, and doubles nothing", () async {
+    final first = await device(_owner, 'owner', file: 'first');
+    final flat = await first.ledger.createAccount('Flat');
+    final gone = await first.ledger.createAccount('Gone');
+    final entry = await first.ledger.addEntry(account: flat.id, type: EntryType.cashIn, amount: 700, at: DateTime(2026, 12, 3));
+    final other = await first.ledger.addEntry(account: flat.id, type: EntryType.cashIn, amount: 40, at: DateTime(2026, 12, 3));
+    final c = await arrival('first');
+    expect(c.settings.cloudUserId, isNull);
+    final owners = await c.ledger.repo.db.rawQuery('SELECT DISTINCT owner_id FROM accounts UNION SELECT DISTINCT created_by FROM entries');
+    expect(owners.single.values, [c.settings.userId]);
+    await c.ledger.repo.addEntry(accountId: flat.id, type: EntryType.cashIn, amount: 30, occurredAt: DateTime(2026, 12, 4));
+    await c.ledger.repo.updateEntry(other.copyWith(amount: 45));
+
+    // The other phone goes up later, with what is older here, and with changes of its own.
+    cloud._clock = DateTime.now().toUtc().add(const Duration(hours: 1));
+    await first.start();
+    await first.ledger.updateEntry(entry.copyWith(amount: 900));
+    await first.ledger.deleteAccount(gone);
+    await first.syncNow();
+    await c.start();
+    expect((c.status, c.error, c.pending), (SyncState.synced, null, 0));
+    expect((inCloud(flat.id), await amounts(c, flat.id)), ('30 45 900', '30 45 900'));
+    expect(c.named('Gone'), isNull);
+    expect(cloud.of('accounts')[gone.id]!['deleted_at'], isNotNull);
+  });
+
+  test('somebody who restored the file of an account shared with them can still sign in', () async {
+    Backups.instance = Backups(FolderSaver(() async => Directory('${dir.path}/backups')));
+    await b.acceptInvitation(b.invitations.single);
+    await a.sync();
+    final file = BackupFile(DateTime.now(), backupMaker(a.settings), await a.ledger.repo.dump());
+    final c = await device(_guest, 'guest', file: 'second');
+    final own = await c.ledger.createAccount('Own');
+    await c.ledger.addEntry(account: own.id, type: EntryType.cashIn, amount: 8, at: DateTime(2026, 12, 3));
+    await restored(c, file, shared.id, settingsToo: false);
+    await c.start();
+    await c.sync();
+    expect((c.status, c.error, c.named('Shared')!.role), (SyncState.synced, null, AccountRole.editor));
+    expect((await amounts(c, shared.id), cloud.guest['status']), ('1000', 'active'));
+    expect((c.settings.cloudUserId, c.named('Own')?.role, inCloud(own.id)), (_guest, AccountRole.owner, '8'));
+  });
+
+  test('a book that came by file is in the cloud after the sign in, and still on the phone', () async {
+    Backups.instance = Backups(FolderSaver(() async => Directory('${dir.path}/backups')));
+    final first = await device(_owner, 'owner', file: 'first');
+    final flat = await first.ledger.createAccount('Flat');
+    await first.ledger.addEntry(account: flat.id, type: EntryType.cashIn, amount: 700, at: DateTime(2026, 12, 3));
+    final c = await device(_owner, 'owner', file: 'second');
+    final file = BackupFile(DateTime.now(), backupMaker(first.settings), await first.ledger.repo.dump());
+    await restored(c, file, flat.id, settingsToo: true);
+    await c.start();
+    await c.sync();
+    expect((c.named('Flat')!.role, await amounts(c, flat.id), inCloud(flat.id)), (AccountRole.owner, '700', '700'));
+    expect((cloud.of('entries').values.last['created_by'], cloud.refused.length), (_owner, 0));
   });
 
   test('a device from before 2026-12-30 gets the older entries it was not sent', () async {

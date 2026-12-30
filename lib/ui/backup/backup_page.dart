@@ -1,20 +1,27 @@
+import 'dart:async';
 import 'dart:convert';
-import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show defaultTargetPlatform, kIsWeb;
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/theme/app_theme.dart';
-import '../../data/db/app_database.dart';
+import '../../core/utils/formatters.dart';
+import '../../core/utils/platform.dart';
+import '../../data/backup/backup_file.dart';
+import '../../services/backups.dart';
 import '../../services/cloud_sync.dart';
+import '../../services/restore.dart';
 import '../../state/app_lock.dart';
 import '../../state/ledger_controller.dart';
+import '../../state/settings_controller.dart';
 import '../navigation/profile_footer.dart';
 import '../widgets/common.dart';
 import '../widgets/google_button.dart';
+import '../widgets/send_files.dart';
+import 'restore_page.dart';
+import 'send_backup.dart';
 
 class BackupPage extends StatefulWidget {
   const BackupPage({super.key});
@@ -24,100 +31,141 @@ class BackupPage extends StatefulWidget {
 }
 
 class _BackupPageState extends State<BackupPage> {
+  final _backups = Backups.instance;
   bool _busy = false;
+  List<KeptBackup> _kept = const [];
 
-  static const _format = 'cash_flow_backup';
+  @override
+  void initState() {
+    super.initState();
+    _backups.addListener(_load);
+    _load();
+  }
 
-  Future<void> _export() async {
+  @override
+  void dispose() {
+    _backups.removeListener(_load);
+    super.dispose();
+  }
+
+  Future<void> _load() async {
+    try {
+      final kept = await _backups.list();
+      if (mounted) setState(() => _kept = kept);
+    } catch (e) {
+      debugPrint('Cash Flow: could not list the backups: $e');
+    }
+  }
+
+  Future<void> _run(String what, Future<void> Function(LedgerController ledger) work) async {
+    if (_busy) return;
     final ledger = context.read<LedgerController>();
     setState(() => _busy = true);
     try {
-      final dump = await ledger.repo.dump();
-      final json = const JsonEncoder.withIndent(' ').convert({
-        'format': _format,
-        'version': 1,
-        'created_at': DateTime.now().toUtc().toIso8601String(),
-        'data': dump,
-      });
-      final stamp = DateFormat('yyyy-MM-dd_HHmm').format(DateTime.now());
-      AppLock.errand();
-      final uri = await FilePicker.saveFile(
-        fileName: 'cash_flow_backup_$stamp.json',
-        bytes: Uint8List.fromList(utf8.encode(json)),
-        mimeType: 'application/json',
-        type: FileType.custom,
-        allowedExtensions: ['json'],
-      );
-      // The web hands the file to the browser and never says where it went.
-      if (uri != null || kIsWeb) await ledger.settings.setBackupSaved();
-      if (uri != null && mounted) toast(context, 'Backup saved');
+      await work(ledger);
     } catch (e) {
-      if (mounted) toast(context, 'Backup failed: $e');
+      if (mounted) toast(context, '$what failed: $e');
     } finally {
       if (mounted) setState(() => _busy = false);
     }
   }
 
+  Future<void> _export() => _run('Backup', (ledger) async {
+    final (bytes, at) = await newBackup(ledger);
+    // On the web it goes to the browser, which never says where it went.
+    if (!mounted || !await saveFiles(context, [backupFile(bytes, at)])) return;
+    await ledger.settings.setBackupSaved();
+    await ledger.settings.setCopyOut(at);
+    if (!kIsWeb && mounted) toast(context, 'Backup saved');
+  });
+
+  Future<void> _send([KeptBackup? kept]) => _run('Backup', (ledger) async {
+    final copy = kept == null ? null : (await _backups.read(kept), kept.at);
+    if (mounted) await sendBackup(context, ledger, copy: copy);
+  });
+
   Future<void> _import() async {
-    final ledger = context.read<LedgerController>();
     AppLock.errand();
     final file = await FilePicker.pickFile(
       type: FileType.custom,
       allowedExtensions: ['json'],
     );
-    if (file == null || !mounted) return;
-    final ok = await confirm(
-      context,
-      title: 'Restore this backup?',
-      message: 'Everything currently in the app is replaced by the backup. '
-          'Export a backup first if you want to keep it.',
-      confirmLabel: 'Restore',
-    );
-    if (!ok) return;
-    setState(() => _busy = true);
-    try {
-      final text = await file.xFile.readAsString();
-      final root = jsonDecode(text) as Map<String, dynamic>;
-      if (root['format'] != _format) throw const FormatException('Not a Cash Flow backup');
-      final data = (root['data'] as Map<String, dynamic>).map(
-        (table, rows) => MapEntry(
-          table,
-          (rows as List).map((r) => (r as Map).cast<String, Object?>()).toList(),
+    if (file != null && mounted) await _restore(file.xFile.readAsString);
+  }
+
+  Future<void> _restore(Future<String> Function() read) => _run('Restore', (ledger) async {
+    final cloud = context.read<CloudSync?>();
+    final restore = Restore(ledger, cloud, readBackupFile(await read()));
+    if (!mounted) return;
+    if (restore.refusal case final why?) {
+      return showDialog<void>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: Text(why.title),
+          content: Text(why.message),
+          actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('OK'))],
         ),
       );
-      await ledger.repo.restore(data);
-      await ledger.reload();
-      final saved = await AppDatabase.saved();
-      if (!mounted) return;
-      toast(context, saved ? 'Backup restored' : 'Backup restored, but not saved yet. Keep this page open for now.');
-    } catch (e) {
-      if (mounted) toast(context, 'Restore failed: $e');
-    } finally {
-      if (mounted) setState(() => _busy = false);
     }
-  }
+    unawaited(Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => RestorePage(restore))));
+  });
 
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
+    final settings = context.watch<SettingsController>();
+    // Also when the sign in ran out by itself: the next one goes on with the same books.
+    final signedIn = (context.watch<CloudSync?>()?.signedIn ?? false) || settings.cloudUserId != null;
+    final out = settings.copyOut;
 
     return Scaffold(
       appBar: AppBar(title: const Text('Backup and restore')),
       body: PageBody(
         maxWidth: 640,
         children: [
+          if (!signedIn && settings.copyIsOld(DateTime.now())) ...[
+            const _Warning(),
+            const SizedBox(height: 12),
+          ],
+          SectionCard(
+            title: 'Last backup',
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _Last(
+                  icon: kIsWeb ? Icons.language_rounded : (isDesktopLike ? Icons.computer_rounded : Icons.smartphone_rounded),
+                  label: '${onThisDevice.characters.first.toUpperCase()}${onThisDevice.substring(1)}',
+                  value: _kept.isEmpty ? 'never' : '${Fmt.dayAgo(_kept.first.at)}, ${Fmt.time(_kept.first.at)}',
+                ),
+                const SizedBox(height: 10),
+                _Last(
+                  icon: Icons.ios_share_rounded,
+                  label: 'Sent or saved outside the app',
+                  value: out == null ? 'never' : Fmt.dayAgo(out),
+                ),
+                const SizedBox(height: 16),
+                FilledButton.icon(
+                  onPressed: _busy ? null : _send,
+                  icon: const Icon(Icons.send_rounded),
+                  label: const Text('Send a backup to myself'),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
           SectionCard(
             title: 'On this device',
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  'Save every account, entry and change history to a single file. '
-                  'Keep it on a USB drive, email it to yourself, or move it to a new phone.',
+                  'Save every account, entry, change history and your settings to a single file. '
+                  'Keep it on a USB drive, email it to yourself, or move it to a new phone. '
+                  'Anyone who has this file can read your books.',
                   style: t.bodySmall,
                 ),
                 const SizedBox(height: 16),
-                FilledButton.icon(
+                OutlinedButton.icon(
                   onPressed: _busy ? null : _export,
                   icon: const Icon(Icons.download_rounded),
                   label: const Text('Export backup'),
@@ -136,7 +184,149 @@ class _BackupPageState extends State<BackupPage> {
             ),
           ),
           const SizedBox(height: 12),
+          _KeptCard(
+            _kept,
+            onSend: _busy ? null : _send,
+            onRestore: _busy ? null : (b) => _restore(() async => utf8.decode(await _backups.read(b))),
+          ),
+          const SizedBox(height: 12),
           const _CloudCard(),
+        ],
+      ),
+    );
+  }
+}
+
+class _Warning extends StatelessWidget {
+  const _Warning();
+
+  @override
+  Widget build(BuildContext context) {
+    final tone = warnColor(context);
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: tone.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(AppTheme.radius),
+        border: Border.all(color: tone.withValues(alpha: 0.4)),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(Icons.warning_amber_rounded, color: tone),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              'Your books are only $onThisDevice. '
+              '${kIsWeb ? 'If its data is cleared' : 'If it is lost, broken or reset'}, they are gone. '
+              'Sign in with Google, or send a backup to yourself.',
+              style: Theme.of(context).textTheme.bodyMedium,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Last extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final String value;
+
+  const _Last({required this.icon, required this.label, required this.value});
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(icon, size: 20, color: Theme.of(context).colorScheme.primary),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Text.rich(
+            TextSpan(
+              text: '$label: ',
+              children: [TextSpan(text: value, style: const TextStyle(fontWeight: FontWeight.w600))],
+            ),
+            style: t.bodyMedium,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// The copies the app made by itself.
+class _KeptCard extends StatelessWidget {
+  final List<KeptBackup> kept;
+  final void Function(KeptBackup)? onSend;
+  final void Function(KeptBackup)? onRestore;
+
+  const _KeptCard(this.kept, {required this.onSend, required this.onRestore});
+
+  static String _size(int bytes) =>
+      bytes < 1000000 ? '${(bytes / 1000).ceil()} KB' : '${(bytes / 1000000).toStringAsFixed(1)} MB';
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    final hairline = context.cash.hairline;
+    return SectionCard(
+      title: 'Automatic backups',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (kept.isEmpty)
+            Text(
+              'None yet. The app makes one a day by itself, when you open it and something has changed.',
+              style: t.bodyMedium,
+            )
+          else ...[
+            for (final (i, b) in kept.indexed) ...[
+              if (i > 0) Divider(height: 1, color: hairline),
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(Fmt.stamp(b.at), style: t.bodyLarge),
+                          const SizedBox(height: 2),
+                          Text('${b.kind.label}  ·  ${_size(b.size)}', style: t.bodySmall),
+                        ],
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: 'Send',
+                      onPressed: onSend == null ? null : () => onSend!(b),
+                      icon: const Icon(Icons.send_rounded, size: 20),
+                    ),
+                    TextButton(
+                      onPressed: onRestore == null ? null : () => onRestore!(b),
+                      child: const Text('Restore'),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+            const SizedBox(height: 8),
+            Text(
+              'These copies are $onThisDevice. They bring back a wrong restore, a bad update or a deleted account. '
+              '${kIsWeb ? 'When the browser clears its data they go too: that needs a copy kept outside it.' : 'A lost, broken or reset ${isDesktopLike ? 'computer' : 'phone'} needs a copy that left it.'}',
+              style: t.bodySmall,
+            ),
+          ],
+          if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) ...[
+            const SizedBox(height: 8),
+            Text(
+              "If backup is on in this phone's settings, Android also keeps a copy in your Google account.",
+              style: t.bodySmall,
+            ),
+          ],
         ],
       ),
     );

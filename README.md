@@ -64,6 +64,9 @@ Run these from this folder, in any terminal.
   keypad), a Notes field that lists earlier notes as soon as it is tapped
   and narrows them as you type (words in any order; arrow keys and Enter
   pick one), receipt photo, date stepper and time. Save & continue for quick entry.
+* **Undo**: deleting an entry shows a bar with Undo for 8 seconds, and Recently
+  deleted in the cash book's three dot menu keeps it for 30 days with Put back.
+  A transfer comes back in both accounts.
 * **History on every entry**: each add, edit and delete is kept with the old
   and new values. The Activity log lists them all.
 * **Accounts**: switch, search, add, rename, reorder and delete. Adding one
@@ -363,8 +366,8 @@ Run these from this folder, in any terminal.
   shop's tabs, a salary slip (tap an employee in Payroll).
 * **Three dot menus** hold only the open screen's own actions, in short
   rows (`MoreRow` in `lib/ui/widgets/common.dart`). A cash book's has sort
-  and order as two rows of choices, the date range, Print and Transfer
-  money; backup and your name and address are in the side menu and Settings.
+  and order as two rows of choices, the date range, Print, Transfer money
+  and Recently deleted; backup and your name and address are in the side menu and Settings.
 * **Sharing** (signed in): invite someone by their Gmail address or show a
   QR code, as Can edit or View only. They accept in the app and see every
   entry from then on. The Sharing page shows who accepted and how many
@@ -381,7 +384,15 @@ Run these from this folder, in any terminal.
   Google details held in Supabase and everything on the device. Public page
   for Google Play: https://abbas357.github.io/cashflow/delete-account/ (see
   [docs/SUPABASE_SYNC.md](docs/SUPABASE_SYNC.md#deleting-an-account)).
-* **Backup and restore** to a JSON file.
+* **Backup and restore**: the app keeps backups by itself, at most one a day
+  when something changed (the newest 7, and 3 each from before an update and
+  before a restore). They stay in the app's own storage. Send a backup to
+  myself and Export give everything as one JSON file, a few settings
+  included. Someone who is not signed in is reminded every 14 days that the
+  books are nowhere else. Restore shows each account in a file beside the
+  one on the device; the ticked ones are put back, a copy is kept first, and
+  Undo takes it back. Android's own backup keeps the database only
+  (`android/app/src/main/res/xml/`).
 * **App lock** (off until it is turned on in Settings): a PIN of 4 to 8 digits, and on Android
   the fingerprint, face or lock of the phone too, at every start and after a time away. A
   forgotten PIN never erases anything: the phone's own lock or the same Google account opens

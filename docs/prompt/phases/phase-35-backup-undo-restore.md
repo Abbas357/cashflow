@@ -204,23 +204,23 @@ in `test/delete_account_test.dart`:
 
 ### Acceptance criteria
 
-- [ ] After the app was opened on 8 days, each with a new entry, there are 7 automatic backups,
+- [x] After the app was opened on 8 days, each with a new entry, there are 7 automatic backups,
       and a "Before an update" copy made in between is still there.
-- [ ] In a book with a balance of 2,000, a Cash In of 500 is deleted: the balance is 1,500. Undo
+- [x] In a book with a balance of 2,000, a Cash In of 500 is deleted: the balance is 1,500. Undo
       makes it 2,000 with the same note, day and photo, and the history reads Added, Deleted,
       Added. A deleted transfer of 1,000 comes back in both accounts.
-- [ ] Recently deleted lists that entry for 30 days with Put back. A viewer does not see it.
-- [ ] A book of 251 entries and 9,300 is put back from a backup of 214 entries and 12,500:
+- [x] Recently deleted lists that entry for 30 days with Put back. A viewer does not see it.
+- [x] A book of 251 entries and 9,300 is put back from a backup of 214 entries and 12,500:
       nothing is written before the look is confirmed; then it shows 12,500, the 37 newer
       entries are in Recently deleted, every other account is as it was, and Undo shows 9,300.
-- [ ] A backup file of the released app restores, and so does one with only the four base
+- [x] A backup file of the released app restores, and so does one with only the four base
       tables. One from a newer version is refused with nothing changed.
-- [ ] A book moved to another phone by file is still there, and in the cloud, after signing in.
-- [ ] Signed in, a restore removes nobody from a shared account, and no entry stays alive in the
+- [x] A book moved to another phone by file is still there, and in the cloud, after signing in.
+- [x] Signed in, a restore removes nobody from a shared account, and no entry stays alive in the
       cloud that this device shows as gone.
 - [ ] Not signed in, the Backup page shows the warning, and Send a backup to myself opens the
       share sheet. Delete all data and signing out leave no backup on the device.
 - [ ] With the default of decision 47 a second phone gets the book back from Android's own backup,
       signed in and not, and both privacy texts carry the new sentence.
-- [ ] Apart from what this file names, the Expense Tracker and every other type are unchanged
+- [x] Apart from what this file names, the Expense Tracker and every other type are unchanged
       (rule 1).

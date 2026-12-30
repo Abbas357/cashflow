@@ -31,12 +31,17 @@
 - [ ] Save an entry in a shared account and leave the app at once with the home button: it still reaches the other phone.
 - [ ] Tap that notification with the app closed: the right account opens.
 - [ ] Airplane mode for ten minutes with a few entries on both phones: afterwards both show all of them.
+- [ ] Delete an entry on one phone, wait until the other shows it gone, then Put back: it is on both again, once.
 - [ ] Sign out and in again: the same books, the same balances, nothing twice.
 
 ## Backup, videos, leaving the app
 
-- [ ] Make a backup, add an entry, restore the backup: the entry is gone and every balance is as before.
-- [ ] Send the backup file to yourself, and restore it from there.
+- [ ] Make a backup, add an entry, restore that account: the entry is in Recently deleted and every balance is as before. Undo brings it back.
+- [ ] Signed in, restore an account that is shared: the other person still has it, and sees the same balance.
+- [ ] Android's own backup (the commands are at the end of this file): the book is back, once never signed in and once signed in; after signing in, nothing is lost and nothing is there twice.
+- [ ] Send a backup to myself opens the phone's share sheet with the file. Restore it from there.
+- [ ] Not signed in: the page warns that the books are only on this phone, until a backup was sent or exported.
+- [ ] Open the app on two days with a new entry on each: Automatic backups lists both days.
 - [ ] Help, How to use it, a video: it plays in its page, turns sideways, and Back stops it.
 - [ ] Take a call, or open another app for five minutes, in the middle of a form: it is as you left it.
 
@@ -49,6 +54,7 @@
 - [ ] Forgot PIN with another Google account: it stays locked and nothing is gone. With the right one it asks for a new PIN.
 - [ ] Hide in recent apps on: the list of recent apps shows no picture of the books. On Android 13 or later a screenshot still works; on Android 12 or older it does not, and the switch says so.
 - [ ] The same switch on: send a paper as a picture, the picture is not blank.
+- [ ] Lock after, At once, and a book with a few thousand entries: tap Send a backup to myself and press the home button at once. Nothing can be sent before the PIN.
 - [ ] With the lock on, a reminder reads "Something is due. Open the app to see it." and its tap opens the right thing after the lock.
 - [ ] The eye in the top bar: dots on the first screen of two kinds of account, and a report still shows the amounts.
 
@@ -66,3 +72,17 @@
 ## Known
 
 - [ ] Known: with TalkBack, the rest of a form can be reached while a walkthrough asks for one field.
+
+## Android's own backup, the commands
+
+From [Test backup and restore](https://developer.android.com/identity/data/testingbackup), with the phone on a cable
+and `adb` on the computer. Removing the app and installing it again does what a new phone does.
+
+```
+adb shell bmgr enable true
+adb shell bmgr backupnow com.finance.cash_flow
+adb shell pm uninstall --user 0 com.finance.cash_flow
+```
+
+Then install the app again, from the internal test or with `adb install`, and open it. Take a backup and send it to
+yourself before this: if Android did not keep a copy, the book on the phone is gone.

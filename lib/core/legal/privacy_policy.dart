@@ -28,7 +28,7 @@ const privacySections = <PolicySection>[
   PolicySection(
     'The short version',
     bullets: [
-      'Until you sign in, your accounts and entries stay on your device.',
+      "Until you sign in, your accounts and entries stay on your device. If backup is on in your phone's settings, Android keeps a copy of them in your own Google account. The developer cannot see it.",
       'To count users and find faults, the app sends a random ID, your country, currency and device type, a few counts of how the app is used, and a crash report when something breaks. Never your name, amounts or entries. You can turn this off or delete it in Settings.',
       'If you sign in with Google, your accounts and entries are also stored in the cloud, so they stay safe and reach your other devices and the people you share with.',
       'The Android app shows one small ad banner, from Google AdMob. Ads never see your accounts or entries, and your data is not sold.',
@@ -58,9 +58,10 @@ const privacySections = <PolicySection>[
       'Your address and phone number, which are printed on the reports, rent receipts, fee receipts, salary slips, booking slips, visit receipts, bus tickets, tailor receipts, instalment papers and payment receipts you create, and a Shop\'s address and phone, printed on its receipts.',
       'Your name, which is also printed on reports. If you sign in, it is stored with the changes you make, as described below.',
       'Your settings, such as currency and theme.',
+      'Backups the app makes by itself: copies of your accounts, entries and the people in them, without the photos, kept in the app\'s own storage. The newest seven stay, and up to three made before an update of the app and three before a restore. All of them are removed when you delete all data, sign out, delete your account or remove the app.',
     ],
     outro:
-        'Backup, PDF and CSV files are saved or shared only where you choose.',
+        'A backup you send or export, and PDF and CSV files, are saved or shared only where you choose.',
   ),
   PolicySection(
     'Usage statistics',

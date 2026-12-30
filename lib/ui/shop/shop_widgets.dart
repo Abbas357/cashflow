@@ -15,6 +15,9 @@ import '../home/widgets/account_actions.dart';
 import '../home/widgets/account_switcher.dart';
 import '../navigation/app_menu.dart';
 import '../sharing/invite_widgets.dart';
+import '../widgets/common.dart' show warnColor;
+
+export '../widgets/common.dart' show warnColor;
 
 const categoryColors = [
   0xFF0F766E,
@@ -42,9 +45,6 @@ IconData payIcon(PayMethod? m) => switch (m) {
   PayMethod.wallet => Icons.phone_iphone_rounded,
   null => Icons.schedule_rounded,
 };
-
-Color warnColor(BuildContext context) =>
-    Theme.of(context).brightness == Brightness.dark ? const Color(0xFFFBBF24) : const Color(0xFFB45309);
 
 Color levelColor(BuildContext context, StockLevel level) => switch (level) {
   StockLevel.ok => context.cash.muted,

@@ -13,10 +13,13 @@ import '../core/config/cloud_config.dart';
 import '../core/utils/formatters.dart';
 import '../data/db/app_database.dart';
 import '../data/models/models.dart';
+import '../data/repositories/ledger_repository.dart';
+import '../data/repositories/restore_repository.dart';
 import '../state/app_lock.dart';
 import '../state/ledger_controller.dart';
 import '../state/settings_controller.dart';
 import 'auth_popup_io.dart' if (dart.library.js_interop) 'auth_popup_web.dart';
+import 'backups.dart';
 import 'install_report.dart';
 import 'notifier.dart';
 import 'push.dart';
@@ -122,7 +125,9 @@ class CloudSync extends ChangeNotifier with WidgetsBindingObserver {
   Timer? _signInBackedOut;
   bool _running = false;
   Future<void>? _run;
-  bool _deleting = false;
+  int _holding = 0;
+  Future<void> _held = Future.value();
+  bool _missed = false;
   bool _showingArrivals = false;
   bool _again = false;
 
@@ -276,25 +281,39 @@ class CloudSync extends ChangeNotifier with WidgetsBindingObserver {
 
   Future<void> signOut() async {
     try {
+      // While something holds the sync, it would return at once with nothing sent.
+      await _held;
       await sync();
     } catch (_) {}
-    await _leave(settings.forgetCloudUser);
+    await hold(() => _leave(settings.forgetCloudUser));
   }
 
-  /// Throws with nothing changed if the cloud cannot be reached or refuses.
-  Future<void> deleteAccount() async {
-    // No sync may run alongside: one finishing after the wipe below would write downloaded rows back to the device.
-    _deleting = true;
+  /// Runs [work] with no sync alongside, one at a time. A sync asked for meanwhile follows it.
+  Future<T> hold<T>(Future<T> Function() work) {
+    _holding++;
+    final result = _held
+        .then((_) async {
+          while (_running) {
+            await Future<void>.delayed(const Duration(milliseconds: 50));
+          }
+          return work();
+        })
+        .whenComplete(() {
+          _holding--;
+          if (_holding > 0 || !_missed) return;
+          _missed = false;
+          if (signedIn) _schedule(Duration.zero);
+        });
+    // Counted down by then, or whoever waits for this would still find the sync held.
+    _held = result.then((_) {}, onError: (_) {});
+    return result;
+  }
+
+  /// Throws with nothing changed if the cloud cannot be reached or refuses. A sync that finished after the wipe would
+  /// write downloaded rows back to the device.
+  Future<void> deleteAccount() => hold(() async {
     _debounce?.cancel();
-    try {
-      while (_running) {
-        await Future<void>.delayed(const Duration(milliseconds: 50));
-      }
-      await deleteFromCloud();
-    } catch (_) {
-      _deleting = false;
-      rethrow;
-    }
+    await deleteFromCloud();
     // Before the wipe, which takes the only id that can find this record.
     try {
       await InstallReport.delete(settings);
@@ -305,8 +324,7 @@ class CloudSync extends ChangeNotifier with WidgetsBindingObserver {
     rejected = 0;
     error = null;
     await _leave(settings.eraseAll);
-    _deleting = false;
-  }
+  });
 
   @protected
   Future<void> deleteFromCloud() => _client.rpc<void>('delete_my_account');
@@ -347,7 +365,8 @@ class CloudSync extends ChangeNotifier with WidgetsBindingObserver {
       notifyListeners();
       return;
     }
-    await _adopt(u);
+    await hold(() => _adopt(u));
+    if (_uid != u.id) return;
     _listenForChanges();
     _periodic?.cancel();
     _periodic = Timer.periodic(_checkEvery, (_) => _scheduleAll());
@@ -374,68 +393,28 @@ class CloudSync extends ChangeNotifier with WidgetsBindingObserver {
   /// Books left by someone who never signed out are removed first, so one person's entries never upload into another's account.
   Future<void> _adopt(User u) async {
     final tied = settings.cloudUserId;
-    if (tied == u.id) return;
+    if (tied == u.id) {
+      if (await _meta(_db, 'user') != u.id) await _setMeta(_db, 'user', u.id);
+      // Android's own backup brings the books without the settings.
+      if ((await RestoreRepository.broughtIn(_db)).isNotEmpty) await _takeName(u);
+      return;
+    }
     if (tied != null) await _wipeLocal();
 
     final old = settings.userId;
     await _db.transaction((txn) async {
-      await txn.rawUpdate('UPDATE accounts SET owner_id = ? WHERE owner_id = ?', [u.id, old]);
-      await txn.rawUpdate('UPDATE entries SET created_by = ? WHERE created_by = ?', [u.id, old]);
-      await txn.rawUpdate('UPDATE entries SET updated_by = ? WHERE updated_by = ?', [u.id, old]);
-      await txn.rawUpdate('UPDATE entry_changes SET changed_by = ? WHERE changed_by = ?', [u.id, old]);
-      await txn.rawUpdate('UPDATE account_members SET user_id = ? WHERE user_id = ?', [u.id, old]);
-      for (final t in [
-        'shop_purchases',
-        'shop_sales',
-        'shop_stock_moves',
-        'shop_payments',
-        'shop_shifts',
-        'savings_entries',
-        'committee_draws',
-        'committee_payments',
-        'committee_payouts',
-        'bill_payments',
-        'group_expenses',
-        'group_settlements',
-        'rent_payments',
-        'rent_costs',
-        'fee_charges',
-        'fee_payments',
-        'staff_adjustments',
-        'staff_payments',
-        'invoices',
-        'invoice_payments',
-        'grocery_purchases',
-        'bookings',
-        'booking_payments',
-        'clinic_visits',
-        'clinic_payments',
-        'clinic_costs',
-        'clinic_payouts',
-        'bus_trips',
-        'bus_tickets',
-        'bus_payments',
-        'bus_costs',
-        'tailor_sets',
-        'tailor_orders',
-        'tailor_payments',
-        'todo_payments',
-        'instalment_plans',
-        'instalment_changes',
-        'instalment_payments',
-      ]) {
-        await txn.rawUpdate('UPDATE $t SET created_by = ? WHERE created_by = ?', [u.id, old]);
-      }
-      await txn.rawUpdate('UPDATE group_members SET user_id = ? WHERE user_id = ?', [u.id, old]);
-      await txn.rawUpdate('UPDATE todo_items SET finished_by = ? WHERE finished_by = ?', [u.id, old]);
+      await LedgerRepository.movePerson(txn, old, u.id);
+      await _setMeta(txn, 'user', u.id);
       await _setMeta(txn, 'fresh', '1');
     });
     await settings.setCloudUser(u.id);
-    if (settings.name.trim().isEmpty && name != (u.email ?? 'You')) {
-      await settings.setName(name);
-    }
+    await _takeName(u);
     await ledger.reload();
     _seenRevision = ledger.revision;
+  }
+
+  Future<void> _takeName(User u) async {
+    if (settings.name.trim().isEmpty && name != (u.email ?? 'You')) await settings.setName(name);
   }
 
   void _onLedger() {
@@ -609,7 +588,11 @@ class CloudSync extends ChangeNotifier with WidgetsBindingObserver {
   Future<void> syncNow() => _sync();
 
   Future<void> _sync() {
-    if (!signedIn || _deleting) return Future.value();
+    if (!signedIn) return Future.value();
+    if (_holding > 0) {
+      _missed = true;
+      return Future.value();
+    }
     if (_running) {
       _again = true;
       return _run ?? Future.value();
@@ -630,8 +613,10 @@ class CloudSync extends ChangeNotifier with WidgetsBindingObserver {
         _changed.clear();
         try {
           var arrived = await _dropStarterBooks();
+          final older = await _yieldToNewer();
           await _push();
-          arrived = await _pull(all: all, named: named) || arrived;
+          arrived = await _pull(all: all, named: named, older: older) || arrived;
+          if (older.isNotEmpty) await RestoreRepository.metTheCloud(_db);
           // After each round, so nobody waits for the next one to see what came.
           if (arrived) await _showArrivals();
         } catch (_) {
@@ -699,6 +684,70 @@ class CloudSync extends ChangeNotifier with WidgetsBindingObserver {
       await txn.delete('sync_meta', where: 'key = ?', whereArgs: ['fresh']);
     });
     return drop;
+  }
+
+  /// An account that came from a file or from Android's own backup is as old as that copy. Where the cloud has it, only
+  /// what was changed here since it came, or is newer than the cloud's, is sent. Returns those accounts: they have to
+  /// come down whole.
+  Future<Set<String>> _yieldToNewer() async {
+    final brought = await RestoreRepository.broughtIn(_db);
+    if (brought.isEmpty) return const {};
+    final there = await _client.from('accounts').select('id, deleted_at').timeout(_patience);
+    final both = [
+      for (final r in there)
+        // Deleted since, one that somebody chose to restore comes back, and one that came with a whole database does not.
+        if (brought[r['id']] case final b? when r['deleted_at'] == null || !b.chosen) r['id'] as String,
+    ];
+    for (final table in AppDatabase.syncedTables) {
+      if (both.isEmpty) break;
+      final account = table == 'accounts' ? 'id' : 'account_id';
+      // Who shares it is the cloud's to say.
+      if (table == 'account_members') {
+        await _db.delete(
+          'sync_outbox',
+          where: 'tbl = ? AND row_id IN (SELECT id FROM $table WHERE $account IN (${_marks(both.length)}))',
+          whereArgs: [table, ...both],
+        );
+        continue;
+      }
+      final here = {
+        for (final r in await _db.rawQuery(
+          '''SELECT id, $account AS account, ${table == 'entry_changes' ? 'changed_at' : 'updated_at'} AS at FROM $table
+             WHERE $account IN (${_marks(both.length)}) AND id IN (SELECT row_id FROM sync_outbox WHERE tbl = ?)''',
+          [...both, table],
+        ))
+          r['id'] as String: (account: r['account'] as String, at: DateTime.parse(r['at'] as String)),
+      };
+      if (here.isEmpty || _lacks(table)) continue;
+      var after = _nilId;
+      while (true) {
+        final List<Map<String, dynamic>> rows;
+        try {
+          rows = await _client
+              .from(table)
+              .select('id, updated_at')
+              .inFilter(account, both)
+              .gt('id', after)
+              .order('id', ascending: true)
+              .limit(_pageSize)
+              .timeout(_patience);
+        } on PostgrestException catch (e) {
+          if (_waitsForCloud(table, e)) break;
+          rethrow;
+        }
+        final batch = _db.batch();
+        for (final r in rows) {
+          final h = here[r['id']];
+          if (h == null || h.at.isAfter(brought[h.account]!.at) || h.at.isAfter(DateTime.parse(r['updated_at'] as String))) continue;
+          batch.delete('sync_outbox', where: 'tbl = ? AND row_id = ?', whereArgs: [table, r['id']]);
+        }
+        await batch.commit(noResult: true);
+        if (rows.length < _pageSize) break;
+        after = rows.last['id'] as String;
+      }
+    }
+    await RestoreRepository.foundInCloud(_db, {...both});
+    return {...both};
   }
 
   Future<void> _push() async {
@@ -837,8 +886,9 @@ class CloudSync extends ChangeNotifier with WidgetsBindingObserver {
     return r;
   }
 
-  /// Asks for the [named] tables and those whose changes the cloud is not reporting, or for [all].
-  Future<bool> _pull({required bool all, required Set<String> named}) async {
+  /// Asks for the [named] tables and those whose changes the cloud is not reporting, or for [all]. The [older] accounts
+  /// come down whole.
+  Future<bool> _pull({required bool all, required Set<String> named, required Set<String> older}) async {
     var arrived = false;
     final first = await _meta(_db, 'cursor:accounts') == null;
     final tables = [
@@ -864,7 +914,7 @@ class CloudSync extends ChangeNotifier with WidgetsBindingObserver {
         ? {for (final r in rows) if (r['role'] != AccountRole.owner.name) r['id'] as String}
         : {...?marked?.split(',')};
     // Accounts shared with this user since the last time come down whole.
-    final missing = {...visible.difference(here), ...unfinished.intersection(visible)};
+    final missing = {...visible.difference(here), ...unfinished.intersection(visible), if (!first) ...older.intersection(visible)};
     if (missing.isNotEmpty) {
       await _setMeta(_db, 'getting', missing.join(','));
       await _pullAccounts(missing);
@@ -929,6 +979,7 @@ class CloudSync extends ChangeNotifier with WidgetsBindingObserver {
         if (!visible.contains(r['id'])) r['id'] as String,
     ];
     if (lost.isEmpty) return false;
+    await Backups.instance.leaveOut({...lost});
     final marks = _marks(lost.length);
     await _db.transaction((txn) => _applying(txn, () async {
       for (final t in AppDatabase.syncedTables.reversed) {
@@ -1240,7 +1291,7 @@ class CloudSync extends ChangeNotifier with WidgetsBindingObserver {
     await txn.delete('sync_meta', where: 'key = ?', whereArgs: ['applying']);
   }
 
-  Future<void> _wipeLocal() async {
+  Future<void> _wipeLocal() => Backups.instance.forget(settings, () async {
     await _db.transaction((txn) async {
       await _applying(txn, () async {
         for (final t in AppDatabase.syncedTables.reversed) {
@@ -1250,7 +1301,7 @@ class CloudSync extends ChangeNotifier with WidgetsBindingObserver {
       await txn.delete('sync_outbox');
       await txn.delete('sync_meta');
     });
-  }
+  });
 
   /// Rows waiting for a table the cloud lacks are not counted: they are not late. Nor are those of Project, which the
   /// app no longer syncs.

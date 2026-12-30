@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import 'core/routing/app_router.dart';
 import 'core/theme/app_theme.dart';
+import 'core/utils/platform.dart';
 import 'data/models/models.dart';
 import 'services/ads/ads.dart';
 import 'services/cloud_sync.dart';
@@ -13,6 +14,7 @@ import 'state/app_lock.dart';
 import 'state/ledger_controller.dart';
 import 'state/open_thing.dart';
 import 'state/settings_controller.dart';
+import 'ui/backup/send_backup.dart';
 import 'ui/guide/guide_controller.dart';
 import 'ui/guide/guide_host.dart';
 import 'ui/lock/lock_host.dart';
@@ -44,6 +46,7 @@ class _CashFlowAppState extends State<CashFlowApp> {
   bool _reloadWaits = false;
   bool _refusing = false;
   bool _telling = false;
+  bool _copyLooked = false;
 
   @override
   void initState() {
@@ -52,6 +55,7 @@ class _CashFlowAppState extends State<CashFlowApp> {
     _lock
       ..onTell = _tell
       ..addListener(_coverAds)
+      ..addListener(_queueMirror)
       ..start();
     _coverAds();
     _cloud?.addListener(_offerPendingJoin);
@@ -94,7 +98,7 @@ class _CashFlowAppState extends State<CashFlowApp> {
       _mirrorQueued = false;
       _mirror();
       _welcomeOnFirstOpen();
-      if (mounted) _guide.look(_router.routerDelegate.currentConfiguration.uri.path).then((_) => _tellUsage());
+      if (mounted) _guide.look(_router.routerDelegate.currentConfiguration.uri.path).then((_) => _tellUsage()).then((_) => _offerCopy());
     });
   }
 
@@ -125,6 +129,37 @@ class _CashFlowAppState extends State<CashFlowApp> {
     await _settings.chooseUsage(await showUsageNotice(context));
     _telling = _guide.held = false;
     _queueMirror();
+  }
+
+  /// Looked at once a run, for books that are nowhere else.
+  Future<void> _offerCopy() async {
+    // Under the lock the bar would come and go unseen.
+    if (_copyLooked || _lock.locked || _telling || !mounted || !_settings.onboarded || _guide.busy || _reloadWaits) return;
+    final context = _router.routerDelegate.navigatorKey.currentContext;
+    if (context == null || !Routes.isLedger(_router.routerDelegate.currentConfiguration.uri.path)) return;
+    if (Navigator.of(context).canPop()) return;
+    _copyLooked = true;
+    // Books tied to an account stay in the cloud when the sign in runs out by itself.
+    if ((_cloud?.signedIn ?? false) || _settings.cloudUserId != null) return;
+    if (!_settings.copyToAsk(DateTime.now())) return;
+    if (await _ledger.repo.entryCount() < 20 || !mounted) return;
+    await _settings.setCopyAsked(DateTime.now());
+    _messenger.currentState?.showSnackBar(
+      SnackBar(
+        content: Text('Your books are only $onThisDevice.'),
+        duration: const Duration(seconds: 10),
+        persist: false,
+        showCloseIcon: true,
+        actionOverflowThreshold: 0.5,
+        action: SnackBarAction(
+          label: 'Send a backup',
+          onPressed: () {
+            final context = _router.routerDelegate.navigatorKey.currentContext;
+            if (context != null) sendBackup(context, _ledger);
+          },
+        ),
+      ),
+    );
   }
 
   /// replaceState, not pushState, so Back leaves the page instead of stepping through every filter tap.

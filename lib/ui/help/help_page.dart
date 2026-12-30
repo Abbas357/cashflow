@@ -36,8 +36,8 @@ const _faq = [
   ),
   (
     'I deleted an entry by mistake.',
-    'Open Activity log from the menu to see what it was, then add it again. '
-        'Regular backups protect you from bigger mistakes.',
+    'Tap Undo on the bar that shows right after. Later, tap the three dots at the top of the cash book and choose '
+        'Recently deleted: an entry stays there for 30 days, and Put back returns it just as it was.',
     true,
   ),
   (

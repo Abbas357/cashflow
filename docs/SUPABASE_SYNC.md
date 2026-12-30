@@ -478,6 +478,39 @@ The menu's **Sharing** page (signed in only) lists invitations waiting for
 you, accounts shared with you, and everyone you shared with: whether they
 accepted, their role, and how many entries they made.
 
+## A deleted entry that comes back
+
+Nothing is erased: a deleted entry has `deleted_at` set. Undo and Put back
+(`LedgerRepository.restoreEntry`) clear it, raise `version` and add a line to
+`entry_changes`, all of it an ordinary change that uploads like an edit. The
+line's action is `created`, because the cloud takes only `created`, `updated`
+and `deleted`. Other devices show the entry again after their next sync, and
+the people it is shared with read that it was added.
+
+## A restored account
+
+`RestoreRepository` puts an account back from a backup file. Restored where it already is, it changes by
+ordinary edits: a row the file lacks gets `deleted_at`, an entry that changes gets its line in
+`entry_changes`, and all of it uploads. `account_members` is not touched, so nobody loses a shared
+account. No sync runs while a restore writes (`CloudSync.hold`).
+
+An account that was not on the device is written as the file has it, and Android's own backup brings the
+whole database of another phone. Both are as old as that copy, so their ids are noted in `sync_meta`
+under `brought_in`, with the time. At the next sync, for those of them that are in the cloud, a waiting
+row goes up only when it was changed here after that time or is newer than the cloud's. Then the accounts
+come down whole and the note is removed. An account that was deleted in the cloud meanwhile comes back
+when somebody chose to restore it, and stays deleted when it came with a whole database. The ids that
+were in the cloud are kept under `brought_in_cloud`: Undo does not remove such an account.
+
+The cloud takes a line of `entry_changes` only from the one who wrote it. Restored to a cloud that no
+longer has them, the lines of other people stay on this device.
+
+`sync_meta` also holds `user`, the id of the Google account the books are tied to. A database that
+Android brought has it while the settings, which are never copied, do not: `claimBooks`, at the start,
+then ties the books to that account as after a sign in that ran out. The same person goes on where the
+copy was; for another person they are removed first. Books that were never signed in become this
+install's instead.
+
 ## Notifications
 
 The **bell** next to the light/dark switch counts changes other people

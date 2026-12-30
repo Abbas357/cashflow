@@ -8,7 +8,8 @@
 - [ ] In the amount, open the calculator: 1200 + 350 x 2 - 50 / 5 gives 1,890. Leave without saving.
 - [ ] Make a second Expense Tracker, "Test two". In Test: More, Transfer money, 500 to Test two. Test 380, Test two 500.
 - [ ] Open the transfer in Test two and change it to 650. Test 230, Test two 650.
-- [ ] Delete it in Test. Test 880, Test two 0. Both sides are gone.
+- [ ] Delete it in Test. Test 880, Test two 0. Both sides are gone. Undo on the bar: 230 and 650 again. Delete it once more.
+- [ ] More, Recently deleted, lists the transfer with who deleted it. Put back, and delete it again.
 - [ ] Daily, Weekly, Monthly, Yearly and the arrows: the totals follow the dates. Search "bread" finds one entry.
 - [ ] Save & continue: two entries one after the other without leaving the form, then delete them.
 - [ ] Typing a note offers notes used before, and the list does not lie under the keyboard.
@@ -27,7 +28,7 @@
 - [ ] On B open Cash Out and type 250. On A change B to View only, and wait a minute. Save on B says "You can only view this account now. Nothing was saved." The 250 stays in the form, and no entry is added.
 - [ ] A makes B Can edit again. On B open Cash Out and type 250. On A remove B from Test, and wait a minute. Save on B says "This account is no longer here. Nothing was saved.", and B's own accounts have no new entry. Then share Test with B again, as View only.
 - [ ] As View only, B has no Cash In and no Cash Out, and an entry opens without Edit and Delete.
-- [ ] B cannot choose Test in Transfer money.
+- [ ] B cannot choose Test in Transfer money, and has no Recently deleted in it.
 
 ## Only a phone shows
 

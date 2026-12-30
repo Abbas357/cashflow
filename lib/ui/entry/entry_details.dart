@@ -50,6 +50,7 @@ class EntryDetails extends StatelessWidget {
 
   Future<void> _delete(BuildContext context) async {
     final ledger = context.read<LedgerController>();
+    final bar = ScaffoldMessenger.of(context);
     final ok = await confirm(
       context,
       title: 'Delete this entry?',
@@ -60,6 +61,7 @@ class EntryDetails extends StatelessWidget {
     if (!ok) return;
     try {
       await ledger.deleteEntry(entry);
+      offerUndo(bar, 'Entry deleted', () => ledger.restoreEntry(entry));
     } on ViewOnly catch (e) {
       // On the page under this sheet, which would lie over it.
       if (context.mounted) toast(context, '$e');

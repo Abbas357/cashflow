@@ -12,7 +12,7 @@ and holds up nothing. Decision 31 was made by the user on 2026-12-25. Decision 3
 by the user the same day, with its default. Decisions 33 to 35 were made by the user on 2026-12-28;
 35 with its default. Decisions 36 to 99 belong to phases 31 to 52, which were written on
 2026-12-28. The user asked for 36 that day, answered 37, 38, 39 and 41 with their defaults on
-2026-12-29, and 40 with its other choice, 42 to 46 with their defaults the same day, and 51 to 54 with
+2026-12-29, and 40 with its other choice, 42 to 46 with their defaults the same day, and 47 to 54 with
 theirs on 2026-12-30; the others wait for an answer. Each has a default,
 and it is enough to tick the decisions of one phase before that phase starts. A phase follows
 them as written, and one that needs a decision is not started until it is ticked. To change one, edit it here before starting the phase it belongs to.
@@ -398,7 +398,7 @@ them as written, and one that needs a decision is not started until it is ticked
   can then see; or leave the button out.
   Answered on 2026-12-29: the default.
 
-- [ ] **47. Android's own backup of the books (Phase 35).**
+- [x] **47. Android's own backup of the books (Phase 35).**
   When backup is on in a phone's settings, Android keeps a copy of an app's data in the person's
   own Google account (25 MB at most, the newest copy only) and puts it back when the app is
   installed again. The app has never said yes or no, so Android's rule applies today: on.
@@ -410,8 +410,9 @@ them as written, and one that needs a decision is not started until it is ticked
   Other choices: off. The policy line then stays true as written, and someone who is not signed
   in and loses the phone has only the backups they sent or exported. On some phones with
   Android 12 or later a move from the old phone to a new one may still copy the data.
+  Answered on 2026-12-30: the default.
 
-- [ ] **48. How often the app backs up by itself, and how many it keeps (Phase 35).**
+- [x] **48. How often the app backs up by itself, and how many it keeps (Phase 35).**
   Default: at most one a day, when the app is opened and the books have changed. The newest 7
   are kept, and apart from them the newest 3 made before an update and before a restore. They
   are in the app's private storage on a phone and in the browser's storage on the web: no
@@ -419,18 +420,21 @@ them as written, and one that needs a decision is not started until it is ticked
   Other choices: keep 3 (less storage, a shorter way back) or 30; or save them in a folder the
   person picks once, so that they survive removing the app, at the price of a question from
   Android and of files that any file manager shows.
+  Answered on 2026-12-30: the default.
 
-- [ ] **49. Whether Undo replaces the question before one entry is deleted (Phase 35).**
+- [x] **49. Whether Undo replaces the question before one entry is deleted (Phase 35).**
   Default: the question "Delete this entry?" stays and Undo is added after it, so nothing
   changes in what people tap today.
   Other choices: Undo replaces the question for a single entry: one tap fewer, and a slip is
   put right with Undo. A transfer keeps its question, because it deletes in two accounts.
+  Answered on 2026-12-30: the default.
 
-- [ ] **50. A password on a backup file (Phase 35).**
+- [x] **50. A password on a backup file (Phase 35).**
   Default: none. The file stays readable as today, the page says that anyone who has the file
   can read the books, and no package is added.
   Other choices: an optional password. It needs an encryption package, to be chosen and
   measured in a decision of its own, and a file whose password is forgotten opens for nobody.
+  Answered on 2026-12-30: the default.
 
 - [x] **51. The packages for the lock: `local_auth` and `crypto` (Phase 36).**
   Default: add `local_auth` (3.0.4 on 2026-12-28, published by flutter.dev), so that on Android
