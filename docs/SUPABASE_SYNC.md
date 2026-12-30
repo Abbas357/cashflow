@@ -404,8 +404,9 @@ of an entry is a row beside it, with an id made from the entry
 one row on every device, and the later change wins. The entry and its history
 are never written for it. When the entry is deleted the row stays, so an entry
 that is put back has its category again. A row must name an entry and a category
-of its own account. The limit is one row for each account (`cash_limit_id`); 0 is
-none. Members read; owners and editors write; nothing is ever hard-deleted.
+of its own account. The limit is one row for each account (`cash_limit_id`,
+`CategoryRepository.limitId` in the app); 0 is none, and what is spent of it is
+worked out on the device. Members read; owners and editors write; nothing is ever hard-deleted.
 Until 0031 is run, the rows stay on the device and wait to upload, without an
 error; an app from before it never asks for the tables and shows every entry as
 before.

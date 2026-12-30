@@ -408,6 +408,14 @@ Future<String?> promptText(
   );
 }
 
+/// Closes the dialog that [context] is in and no other: a refused save has put its message over it, and somebody may
+/// have closed it while it was saving.
+void closeDialog(BuildContext context, [Object? result]) {
+  final route = ModalRoute.of(context);
+  if (route == null || !route.isActive) return;
+  route.isCurrent ? Navigator.pop(context, result) : Navigator.of(context).removeRoute(route);
+}
+
 void toast(BuildContext context, String message) {
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()

@@ -19,6 +19,7 @@ import 'widgets/account_switcher.dart';
 import 'widgets/cash_bar.dart';
 import 'widgets/entry_list.dart';
 import 'widgets/filter_line.dart';
+import 'widgets/limit_bar.dart';
 import 'widgets/period_bar.dart';
 import 'widgets/summary_panel.dart';
 
@@ -162,20 +163,24 @@ class _LedgerState extends State<_Ledger> {
 
     final body = loading
         ? const Center(child: CircularProgressIndicator())
-        : Column(
-            children: [
-              const InvitationBanner(),
-              PeriodBar(onPickRange: _pickRange),
-              const FilterLine(),
-              const Expanded(child: EntryList()),
-              CashBar(
-                onCashIn: () => _newEntry(EntryType.cashIn),
-                onCashOut: () => _newEntry(EntryType.cashOut),
-                onQuickLine: _quickLine,
-                // Not while typing a search: the keyboard has the room.
-                footer: _searching ? null : const AdBanner(),
-              ),
-            ],
+        : LayoutBuilder(
+            builder: (_, box) => Column(
+              children: [
+                const InvitationBanner(),
+                PeriodBar(onPickRange: _pickRange),
+                // Not where it would take the last room of the entries: a phone on its side, or with the keyboard up.
+                if (box.maxHeight >= 440) const LimitBar(),
+                const FilterLine(),
+                const Expanded(child: EntryList()),
+                CashBar(
+                  onCashIn: () => _newEntry(EntryType.cashIn),
+                  onCashOut: () => _newEntry(EntryType.cashOut),
+                  onQuickLine: _quickLine,
+                  // Not while typing a search: the keyboard has the room.
+                  footer: _searching ? null : const AdBanner(),
+                ),
+              ],
+            ),
           );
 
     return CallbackShortcuts(

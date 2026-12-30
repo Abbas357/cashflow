@@ -26,9 +26,8 @@ An entry with no category, and a book with no limit, are shown exactly as today.
 
 Part a is sections 39.1 to 39.4: the tables and categories. Part b is 39.5 to 39.8: the limit
 and Insights. 39.9, 39.10 and the acceptance list belong to both. Each part is one conversation
-and ends with its own hand-over. Part a was built on 2026-12-30: its three criteria below are
-ticked, and the others wait for part b or for two devices. The line that starts part b:
-`Implement docs/prompt/phases/phase-39-categories-budget-insights.md, part b`
+and ends with its own hand-over. Both were built on 2026-12-30. The one criterion below that is
+not ticked waits for two devices.
 
 ### 39.1 Tables
 
@@ -189,7 +188,7 @@ with the numbers of the examples; saving a category alone adds no row to `entry_
 
 ### Acceptance criteria
 
-- [ ] An entry is saved with no category in the same taps as today, and its row in `entries`
+- [x] An entry is saved with no category in the same taps as today, and its row in `entries`
       is the same. A book where nobody uses categories or a limit looks exactly as before.
 - [x] After "Milk" was saved once as Food, a new entry with the note "Milk" shows "Food, as
       last time"; one tap clears it; the entry is then saved with none.
@@ -199,15 +198,15 @@ with the numbers of the examples; saving a category alone adds no row to `entry_
       with none are the same files as before this phase.
 - [ ] A category set on one device shows on another, for an editor and for a viewer. An app
       from before this phase shows the same entries, totals and balance.
-- [ ] Limit 20,000, Cash Out 13,500 this month and a transfer out of 5,000: the line reads
+- [x] Limit 20,000, Cash Out 13,500 this month and a transfer out of 5,000: the line reads
       "Rs 6,500 left of Rs 20,000" with six blocks filled. With Cash Out 21,200 it reads
       "Rs 1,200 over the limit of Rs 20,000". A Grocery and Ration budget is unchanged.
-- [ ] Cash In 60,000 and Cash Out 45,500 in December give sentence 1 with "Rs 14,500 is left
+- [x] Cash In 60,000 and Cash Out 45,500 in December give sentence 1 with "Rs 14,500 is left
       over". With 41,300 spent by the same day of November, sentence 3 says "Rs 4,200 more".
-- [ ] Rs 3,100 in the last 7 days and Rs 9,600 in the 28 days before give "A usual week:
+- [x] Rs 3,100 in the last 7 days and Rs 9,600 in the 28 days before give "A usual week:
       Rs 2,400. That is Rs 700 more." A book 20 days old shows no week line.
-- [ ] No percent is left in the four figures. No screen shows a streak or a count of days
+- [x] No percent is left in the four figures. No screen shows a streak or a count of days
       missed. Rent saved in three months running is listed, and no entry is added by itself.
-- [ ] The hand-over gives the Android download before and after (rule 14).
-- [ ] `entries` and `entry_changes` hold the same rows as without this phase, and the Expense
+- [x] The hand-over gives the Android download before and after (rule 14).
+- [x] `entries` and `entry_changes` hold the same rows as without this phase, and the Expense
       Tracker and every type are otherwise unchanged (rule 1).

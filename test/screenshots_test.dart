@@ -5,6 +5,7 @@ import 'dart:io';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import 'package:cash_flow/core/utils/currencies.dart';
 import 'package:cash_flow/core/utils/formatters.dart' show Fmt;
 import 'package:cash_flow/ui/entry/category_sheet.dart';
 import 'package:cash_flow/ui/entry/entry_form_page.dart' show EntryFormPage;
@@ -42,6 +43,7 @@ import 'package:cash_flow/services/google_check.dart' show GoogleAnswer;
 import 'package:cash_flow/services/icon_shortcuts.dart';
 import 'package:cash_flow/services/pdf_report.dart' show PdfReport, ReportProfile;
 import 'package:cash_flow/services/report.dart' show ReportSection;
+import 'package:cash_flow/state/analytics.dart';
 import 'package:cash_flow/state/app_lock.dart';
 import 'package:cash_flow/state/bills.dart';
 import 'package:cash_flow/state/committee_controller.dart';
@@ -111,6 +113,7 @@ import 'package:cash_flow/ui/tailor/measure_page.dart' show MeasurePage;
 import 'package:cash_flow/ui/tailor/order_form.dart' show OrderForm;
 import 'package:cash_flow/ui/tailor/order_pane.dart' show OrderPane;
 import 'package:cash_flow/ui/widgets/lazy_rows.dart' show LazyList;
+import 'package:cash_flow/ui/widgets/limit_words.dart' show LimitWords;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
@@ -5114,6 +5117,126 @@ void main() {
       await tester.pumpWidget(_app(s, l, home: const InsightsPage()));
       await _shot(tester, 'categories_${tag}_insights');
       expect(find.textContaining('category and note'), findsOneWidget);
+    }, skip: _out.isEmpty);
+  }
+
+  // Phase 39: the monthly limit, and Insights in plain words.
+  for (final (size, at, dark) in [
+    ('phone', sizes['phone']!, false),
+    ('phone', sizes['phone']!, true),
+    ('narrow', const Size(320, 640), true),
+    ('desktop', sizes['desktop']!, false),
+    ('desktop', sizes['desktop']!, true),
+  ]) {
+    final tag = '${size}_${dark ? 'dark' : 'light'}';
+    testWidgets('limit $tag', (tester) async {
+      await _loadFonts();
+      debugDisableShadows = false;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final (s, l) = (await tester.runAsync(() => _seed(dark: dark)))!;
+      final book = l.current!;
+      Future<void> shot(String name, {double? height}) async {
+        tester.view.physicalSize = Size(at.width, height ?? at.height);
+        await _shot(tester, 'limit_${tag}_$name');
+      }
+
+      Future<void> settle() async {
+        for (var i = 0; i < 5; i++) {
+          await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 40)));
+          await tester.pump(const Duration(milliseconds: 100));
+        }
+        await tester.pumpAndSettle();
+      }
+
+      Future<void> tap(Finder what) async {
+        await tester.ensureVisible(what);
+        await tester.pumpAndSettle();
+        await tester.tap(what);
+        await settle();
+      }
+
+      void go(String path) => GoRouter.of(tester.element(find.byType(Scaffold).first)).go(path);
+      Future<void> limit(String amount) async {
+        await tester.enterText(find.widgetWithText(TextField, 'Limit for a month'), amount);
+        await tap(find.widgetWithText(FilledButton, 'Save'));
+      }
+
+      final out = Analytics.spentThisMonth(l.allEntries);
+      tester.view.physicalSize = at;
+      await tester.pumpWidget(_app(s, l));
+      await shot('none_home');
+      expect(find.byType(LimitWords), findsNothing);
+      go('/insights');
+      await shot('none', height: 2300);
+      await shot('none_top');
+      await tap(find.text('Set a monthly limit'));
+      await shot('dialog');
+      await limit('0');
+      await shot('error');
+      await limit('${out + 6500}');
+      expect(find.textContaining('6,500 left of'), findsOneWidget);
+      expect(find.text('Set a monthly limit'), findsNothing);
+      await shot('left', height: 2300);
+      await tap(find.text('All accounts'));
+      expect(find.byType(LimitWords), findsNothing);
+      await shot('all_accounts');
+      go('/');
+      await shot('left_home');
+      await tester.runAsync(() => s.setHideAmounts(true));
+      expect(find.textContaining('6,500 left'), findsOneWidget);
+      await shot('hidden_home');
+      expect(find.textContaining('6,500 left'), findsNothing);
+      await tester.runAsync(() => s.setHideAmounts(false));
+      await tester.runAsync(() => l.setMonthlyLimit(book.id, out - 1200));
+      await shot('over_home');
+      await tap(find.textContaining('over the limit'));
+      await shot('over', height: 2300);
+      await tap(find.text('Change'));
+      await shot('change');
+      await tap(find.text('Remove'));
+      expect(l.monthlyLimit, 0);
+      tester.view.physicalSize = Size(at.width, 2300);
+      await settle();
+      await shot('removed', height: 2300);
+      // In a currency of its own: once the new account is open, this book is not on the page any more.
+      await tester.runAsync(() => l.setCurrency(book, Currency.byCode('AED')));
+      await settle();
+      await tap(find.widgetWithText(OutlinedButton, 'Add account'));
+      await shot('add_account');
+      await tap(find.text(AccountType.bills.label).last);
+      await tester.enterText(find.byType(TextField).last, 'House bills');
+      await tap(find.widgetWithText(FilledButton, 'Create'));
+      expect(l.current!.name, 'House bills');
+      expect(find.byType(InsightsPage), findsNothing);
+
+      // A save that is refused: the form closes and the reason stays.
+      await tester.runAsync(() async {
+        await l.selectAccount(l.accounts.firstWhere((a) => a.id == book.id));
+        await l.setMonthlyLimit(book.id, 1250000.5);
+      });
+      go('/insights');
+      await settle();
+      await tap(find.text('Change'));
+      await tester.runAsync(() => l.repo.db.update('accounts', {'role': 'viewer'}, where: 'id = ?', whereArgs: [book.id]));
+      await limit('900');
+      expect((find.text('Not saved').evaluate().length, find.text('Limit for a month').evaluate().length), (1, 0));
+      await shot('refused');
+      await tap(find.text('OK'));
+
+      // Somebody who may only look, and a phone on its side.
+      expect(l.canEdit, isFalse);
+      go('/');
+      await shot('viewer_home');
+      tester.view.physicalSize = Size(at.width + 300, 336);
+      await settle();
+      expect(find.byType(LimitWords), findsNothing);
+      go('/insights');
+      await shot('viewer', height: 2300);
+      expect(find.text('Change'), findsNothing);
+      await tap(find.text('Open House bills'));
+      expect(l.current!.name, 'House bills');
+      debugDisableShadows = true;
     }, skip: _out.isEmpty);
   }
 

@@ -277,12 +277,16 @@ void main() {
     final (mine, theirs) = (await file(a, 120), await file(b, 250));
     await a.ledger.changeCategory(named(a, 'Food'), name: 'Kitchen', icon: 'food');
     await a.ledger.removeCategory(named(a, 'Rent'));
+    await a.ledger.setMonthlyLimit(shared.id, 20000);
+    await b.ledger.setMonthlyLimit(shared.id, 25000);
     await a.syncNow();
     await b.syncNow();
     await a.syncNow();
     expect((a.error, b.error, a.rejected + b.rejected), (null, null, 0));
     expect(cloud.of('cash_categories'), hasLength(12));
+    expect(cloud.of('cash_limits'), hasLength(1));
     for (final d in [a, b]) {
+      expect(d.ledger.monthlyLimit, 25000, reason: 'the later change wins');
       expect(d.ledger.categories, hasLength(11));
       expect([for (final e in [mine, theirs]) d.ledger.filed[e.id]?.name], ['Kitchen', 'Kitchen']);
     }

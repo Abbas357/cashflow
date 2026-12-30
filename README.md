@@ -78,6 +78,10 @@ Run these from this folder, in any terminal.
   A book starts with twelve (Food, Transport, Bills and so on), and who may write in it
   can rename, add and remove them. Insights then has one line for each category and the
   PDF and CSV a column. An entry without one is grouped by its note, as before.
+* **One monthly limit**: what you mean to spend in a month in a cash book, set
+  on Insights. "Rs 6,500 left of Rs 20,000" then shows there and as one line on
+  the home screen, with ten small blocks. Each month starts again from zero, a
+  transfer to another book does not count, and nothing is sent when it is passed.
 * **Quick line**: the keyboard button beside Cash In and Cash Out takes an
   entry as one line, such as `500 petrol`, `in 2000 salary` or `5 hazar kiraya`,
   and shows how it was read before it is saved.
@@ -356,8 +360,10 @@ Run these from this folder, in any terminal.
 * **Transfers** between cash book accounts as a linked pair, from where money
   moves: Transfer money in a cash book's More menu, in a cash book's Options
   in Accounts, and on a shop's Sales tab. Other account types have none.
-* **Reports**: Insights (monthly in/out chart, balance trend, where the money
-  went, spending by weekday, largest expenses), Account summary, Transactions
+* **Reports**: Insights (this month in a few plain sentences, against the same day
+  of last month and against a usual week; monthly in/out chart, balance trend, where the
+  money went, spending by weekday, largest expenses, and what comes back every
+  month), Account summary, Transactions
   across all accounts, PDF and CSV export, printing with your name, address
   and the app icon in the header. The personal types have their own:
   Debt Tracker (Balances, Due dates), Savings Goal (Progress, Saved by

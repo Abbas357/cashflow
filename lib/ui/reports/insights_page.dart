@@ -1,17 +1,22 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/routing/app_router.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/responsive.dart';
 import '../../data/models/models.dart';
 import '../../state/analytics.dart';
+import '../../state/insight_words.dart';
 import '../../state/ledger_controller.dart';
+import '../accounts/new_account_page.dart';
 import '../widgets/category_icons.dart';
 import '../widgets/common.dart';
 import 'charts.dart';
+import 'limit_card.dart';
 import 'report_data.dart';
 
 class InsightsPage extends StatefulWidget {
@@ -25,9 +30,26 @@ class _InsightsPageState extends State<InsightsPage> {
   bool _all = false;
   int _months = 6;
 
+  /// Left open, it may come back in another month.
+  late final AppLifecycleListener _life;
+
+  @override
+  void initState() {
+    super.initState();
+    _life = AppLifecycleListener(onResume: () => setState(() {}));
+  }
+
+  @override
+  void dispose() {
+    _life.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
-    final (current, _) = context.select<LedgerController, (String?, BookCurrency)>((l) => (l.current?.id, l.openCurrency));
+    final (current, _, monthly, canEdit) = context.select<LedgerController, (String?, BookCurrency, double, bool)>(
+      (l) => (l.current?.id, l.openCurrency, l.monthlyLimit, l.canEdit),
+    );
     final all = _all || !cashBookOpen(context);
     return Scaffold(
       appBar: AppBar(title: const Text('Insights')),
@@ -53,10 +75,20 @@ class _InsightsPageState extends State<InsightsPage> {
                     selected: {_months},
                     onSelectionChanged: (s) => setState(() => _months = s.first),
                   ),
+                  if (!all && canEdit && monthly == 0)
+                    TextButton.icon(
+                      onPressed: () => editMonthlyLimit(context),
+                      icon: const Icon(Icons.flag_outlined),
+                      label: const Text('Set a monthly limit'),
+                    ),
                 ],
               ),
               const SizedBox(height: 16),
               if (leftOut != null) ...[ReportNotice(leftOut), const SizedBox(height: 16)],
+              if (!all && monthly > 0) ...[
+                LimitCard(MonthlyLimit(monthly, Analytics.spentThisMonth(entries)), canEdit: canEdit),
+                const SizedBox(height: 12),
+              ],
               if (entries.isEmpty)
                 const EmptyState(
                   icon: Icons.insights_outlined,
@@ -85,22 +117,19 @@ class _Insights extends StatelessWidget {
     final t = Theme.of(context).textTheme;
     final c = context.cash;
     final now = DateTime.now();
-    final buckets = Analytics.lastMonths(
-      entries,
-      months,
-      (d) => Fmt.monthShort(d).split(' ').first,
-    );
+    List<Bucket> byMonth(List<Entry> some) => Analytics.lastMonths(some, months, (d) => Fmt.monthShort(d).split(' ').first, now: now);
+    // The charts keep the transfers: a balance is only true with them.
+    final buckets = byMonth(entries);
+    final own = byMonth(Analytics.own(entries));
     final windowStart = buckets.first.start;
     final window = entries.where((e) => !e.occurredAt.isBefore(windowStart)).toList();
-    final thisMonth = buckets.last;
-    final lastMonth = buckets.length > 1 ? buckets[buckets.length - 2] : null;
-    final avgOut = buckets.fold<double>(0, (s, b) => s + b.cashOut) / buckets.length;
-    final avgIn = buckets.fold<double>(0, (s, b) => s + b.cashIn) / buckets.length;
+    final thisMonth = own.last;
+    final avgOut = own.fold<double>(0, (s, b) => s + b.cashOut) / own.length;
+    final avgIn = own.fold<double>(0, (s, b) => s + b.cashIn) / own.length;
     final dailySpend = thisMonth.cashOut / now.day;
-    final saved = thisMonth.cashIn == 0 ? null : (thisMonth.net / thisMonth.cashIn * 100);
-    final change = lastMonth == null || lastMonth.cashOut == 0
-        ? null
-        : (thisMonth.cashOut - lastMonth.cashOut) / lastMonth.cashOut * 100;
+    final byThisDay = Analytics.byThisDay(entries, now: now);
+    final kept = keptWords(thisMonth);
+    final everyMonth = Analytics.everyMonth(entries, now: now);
     final top = Analytics.topSpending(window, categories: categories);
     final weekdays = Analytics.byWeekday(window);
     final wdMax = weekdays.fold<double>(0, math.max);
@@ -114,10 +143,8 @@ class _Insights extends StatelessWidget {
       _Kpi(
         label: 'Spent this month',
         value: Fmt.money(thisMonth.cashOut),
-        note: change == null
-            ? 'No spending last month to compare'
-            : '${change >= 0 ? 'Up' : 'Down'} ${change.abs().toStringAsFixed(0)}% on last month',
-        icon: change != null && change > 0 ? Icons.trending_up_rounded : Icons.trending_down_rounded,
+        note: spentNote(byThisDay),
+        icon: byThisDay != null && byThisDay.now > byThisDay.before ? Icons.trending_up_rounded : Icons.trending_down_rounded,
       ),
       _Kpi(
         label: 'Daily average spend',
@@ -127,8 +154,8 @@ class _Insights extends StatelessWidget {
       ),
       _Kpi(
         label: 'Kept this month',
-        value: saved == null ? 'n/a' : '${saved.toStringAsFixed(0)}%',
-        note: saved == null ? 'No cash in this month yet' : 'Of cash in, after cash out',
+        value: kept.amount,
+        note: kept.note,
         icon: Icons.savings_outlined,
       ),
       _Kpi(
@@ -215,14 +242,23 @@ class _Insights extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        _InShort(entries: entries, categories: categories, month: thisMonth, byThisDay: byThisDay, now: now),
         LayoutBuilder(
           builder: (_, box) {
             final cols = box.maxWidth > 900 ? 4 : 2;
-            final w = (box.maxWidth - (cols - 1) * 12) / cols;
-            return Wrap(
+            return Column(
               spacing: 12,
-              runSpacing: 12,
-              children: [for (final k in kpis) SizedBox(width: w, child: k)],
+              children: [
+                for (var i = 0; i < kpis.length; i += cols)
+                  // A note of two lines makes its whole row as high.
+                  IntrinsicHeight(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: 12,
+                      children: [for (final k in kpis.skip(i).take(cols)) Expanded(child: k)],
+                    ),
+                  ),
+              ],
             );
           },
         ),
@@ -231,8 +267,118 @@ class _Insights extends StatelessWidget {
         const SizedBox(height: 12),
         pair(where, days),
         const SizedBox(height: 12),
-        big,
+        everyMonth.isEmpty ? big : pair(big, _EveryMonth(everyMonth)),
       ],
+    );
+  }
+}
+
+/// This month in sentences. Not there when none of them has anything to say.
+class _InShort extends StatelessWidget {
+  final List<Entry> entries;
+  final Map<String, CashCategory> categories;
+  final Bucket month;
+  final ({double now, double before})? byThisDay;
+  final DateTime now;
+
+  const _InShort({required this.entries, required this.categories, required this.month, required this.byThisDay, required this.now});
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    final c = context.cash;
+    final most = Analytics.most(entries, categories: categories, now: now);
+    final week = Analytics.week(entries, now: now);
+    final days = Analytics.daysRecorded(entries, now: now);
+
+    Widget line(IconData icon, String text, [double more = 0]) => Padding(
+      padding: const EdgeInsets.only(top: 10),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(padding: const EdgeInsets.only(top: 2), child: Icon(icon, size: 20, color: c.muted)),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text.rich(
+              TextSpan(
+                children: [
+                  for (final (i, part) in unbroken(text).split(RegExp('</?b>')).indexed)
+                    TextSpan(
+                      text: part,
+                      style: i.isEven ? null : TextStyle(color: more > 0 ? c.outText : c.inText, fontWeight: FontWeight.w600),
+                    ),
+                ],
+              ),
+              style: t.bodyLarge,
+            ),
+          ),
+        ],
+      ),
+    );
+    Widget compared(IconData icon, Compared s) => line(icon, s.text, s.more);
+
+    final lines = [
+      if (month.count > 0) line(Icons.account_balance_wallet_outlined, monthWords(month)),
+      if (most != null) line(most.category == null ? Icons.north_east_rounded : categoryIcon(most.category!.icon), mostWords(most)),
+      if (byThisDay != null) compared(Icons.compare_arrows_rounded, byThisDayWords(byThisDay!)),
+      if (week != null) compared(Icons.date_range_outlined, weekWords(week)),
+      if (days > 0) line(Icons.edit_calendar_outlined, daysWords(days)),
+    ];
+    if (lines.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: SectionCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [Text('This month in short', style: t.titleMedium), ...lines],
+        ),
+      ),
+    );
+  }
+}
+
+class _EveryMonth extends StatelessWidget {
+  /// The latest entry of each.
+  final List<Entry> entries;
+
+  const _EveryMonth(this.entries);
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    final bills = context.select<LedgerController, Account?>(
+      (l) => l.accounts.where((a) => a.type == AccountType.bills && a.canEdit).firstOrNull,
+    );
+    return SectionCard(
+      title: 'Comes back every month',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (final e in entries)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: Row(
+                children: [
+                  EntryTypeIcon(isIn: e.isIn, size: 36),
+                  const SizedBox(width: 12),
+                  Expanded(child: Text(unbroken(everyMonthWords(e)), style: t.bodyLarge)),
+                ],
+              ),
+            ),
+          const SizedBox(height: 2),
+          Text('To be reminded of one, keep it in a ${AccountType.bills.label} account.', style: t.bodySmall),
+          const SizedBox(height: 8),
+          OutlinedButton(
+            onPressed: () async {
+              // The new account is open before this goes on, and this card may be gone with the book it was about.
+              final router = GoRouter.of(context);
+              final to = bills ?? await addAccount(context);
+              if (to != null) router.go(Routes.account(to.id));
+            },
+            child: Text(bills == null ? 'Add account' : 'Open ${bills.name}', overflow: TextOverflow.ellipsis),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -259,7 +405,7 @@ class _Kpi extends StatelessWidget {
             value: Text(value, style: t.headlineSmall),
           ),
           const SizedBox(height: 4),
-          Text(note, style: t.bodySmall, maxLines: 2, overflow: TextOverflow.ellipsis),
+          Text(unbroken(note), style: t.bodySmall, maxLines: 3, overflow: TextOverflow.ellipsis),
         ],
       ),
     );

@@ -307,7 +307,7 @@ class _AccountRow extends StatelessWidget {
       if (a.nameHere case final name?) ('It is named $name now, and gets its old name back.', false),
       if (recurrency) ('It is in ${of(a.currencyHere)} now, and will be in ${of(a.currency)} again. No amount is converted.', false),
       if (a.back > 0 && a.state != AccountState.missing) ('${_count(a.back, what)} will come back.', false),
-      if (onlySettings) ('Its ${a.isCashBook ? 'categories' : 'settings'} will be as in the backup.', false),
+      if (onlySettings) ('Its ${a.isCashBook ? 'categories and monthly limit' : 'settings'} will be as in the backup.', false),
       if (a.leavesLines) ('The lines it wrote in your cash books stay as they are.', false),
       for (final MapEntry(key: name, value: n) in a.linesOf.entries)
         ('${Fmt.number(n)} of these entries ${n == 1 ? 'is the line of a payment' : 'are lines of payments'} in $name, which stays as it is.', true),

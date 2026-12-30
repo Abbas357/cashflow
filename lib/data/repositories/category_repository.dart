@@ -4,7 +4,7 @@ import 'package:uuid/uuid.dart';
 import '../models/models.dart';
 import 'ledger_repository.dart';
 
-/// The categories of a cash book. Nothing here writes to `entries` or to its history.
+/// The categories and the monthly limit of a cash book. Nothing here writes to `entries` or to its history.
 class CategoryRepository {
   final LedgerRepository ledger;
 
@@ -18,6 +18,9 @@ class CategoryRepository {
 
   /// The same on every device (`cash_entry_category_id` in SQL gives the same).
   static String rowId(String entryId) => const Uuid().v5(Namespace.url.value, 'cashflow:cash:entry:$entryId:category');
+
+  /// The same on every device (`cash_limit_id` in SQL gives the same).
+  static String limitId(String accountId) => const Uuid().v5(Namespace.url.value, 'cashflow:cash:$accountId:limit');
 
   static List<CashCategory> starters(String accountId) => [
     for (final (i, (name, icon)) in CashCategory.starters.indexed)
@@ -103,5 +106,19 @@ class CategoryRepository {
   Future<void> _write(CashCategory c, Map<String, Object?> values) => db.transaction((txn) async {
     await _begin(txn, c.accountId);
     await txn.update('cash_categories', {...values, 'updated_at': isoNow()}, where: 'id = ? AND account_id = ?', whereArgs: [c.id, c.accountId]);
+  });
+
+  /// What a person means to spend in a month in this book; 0 is no limit.
+  Future<double> limit(String accountId) async {
+    final rows = await db.query('cash_limits', where: 'id = ? AND deleted_at IS NULL', whereArgs: [limitId(accountId)]);
+    return rows.isEmpty ? 0 : (rows.first['monthly'] as num).toDouble();
+  }
+
+  Future<void> setLimit(String accountId, double monthly) => db.transaction((txn) async {
+    final now = isoNow();
+    final id = limitId(accountId);
+    final row = {'monthly': double.parse(monthly.toStringAsFixed(2)), 'updated_at': now, 'deleted_at': null};
+    final had = await txn.update('cash_limits', row, where: 'id = ?', whereArgs: [id]);
+    if (had == 0) await txn.insert('cash_limits', {...row, 'id': id, 'account_id': accountId, 'created_at': now});
   });
 }
