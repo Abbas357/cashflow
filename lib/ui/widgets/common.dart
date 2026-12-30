@@ -408,6 +408,14 @@ Future<String?> promptText(
   );
 }
 
+/// Closes the dialog that [context] is in and nothing else. After a wait another one may be over it, such as "Not saved",
+/// or it may be closing already, and a pop would take the page under it.
+void closeDialog(BuildContext context, [Object? result]) {
+  final route = ModalRoute.of(context);
+  if (route == null || !route.isActive) return;
+  route.isCurrent ? Navigator.pop(context, result) : Navigator.of(context).removeRoute(route, result);
+}
+
 void toast(BuildContext context, String message) {
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()

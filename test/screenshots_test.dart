@@ -103,6 +103,7 @@ import 'package:cash_flow/ui/staff/employee_form.dart' show EmployeeFormPage;
 import 'package:cash_flow/ui/staff/employee_pane.dart' show EmployeePane;
 import 'package:cash_flow/ui/staff/staff_forms.dart' show AdvancePage, PayAllPage, PaySalaryPage;
 import 'package:cash_flow/ui/shop/shop_widgets.dart';
+import 'package:cash_flow/state/analytics.dart';
 import 'package:cash_flow/state/instalments.dart' show InstalmentBook, instalmentDay, instalmentDays, splitPrice;
 import 'package:cash_flow/ui/instalments/plan_pane.dart' show PlanPane;
 import 'package:cash_flow/ui/tailor/customers.dart' show CustomerPane;
@@ -5116,6 +5117,161 @@ void main() {
       expect(find.textContaining('category and note'), findsOneWidget);
     }, skip: _out.isEmpty);
   }
+
+  // Phase 39, part b: the monthly limit on Insights and at home, and Insights in plain words.
+  for (final (size, at, dark, scale) in [
+    ('phone', sizes['phone']!, false, 1.0),
+    ('phone', sizes['phone']!, true, 1.0),
+    ('narrow', const Size(320, 640), false, 1.0),
+    ('narrow_big', const Size(320, 640), true, 1.5),
+    ('desktop', sizes['desktop']!, false, 1.0),
+    ('desktop', sizes['desktop']!, true, 1.0),
+  ]) {
+    final tag = '${size}_${dark ? 'dark' : 'light'}';
+    testWidgets('limit $tag', (tester) async {
+      await _loadFonts();
+      debugDisableShadows = false;
+      tester.view.physicalSize = at;
+      tester.view.devicePixelRatio = 1;
+      tester.platformDispatcher.textScaleFactorTestValue = scale;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      Future<void> settle() async {
+        for (var i = 0; i < 5; i++) {
+          await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 40)));
+          await tester.pump(const Duration(milliseconds: 100));
+        }
+        await tester.pumpAndSettle();
+      }
+
+      Future<void> tap(Finder what) async {
+        await tester.ensureVisible(what);
+        await tester.pumpAndSettle();
+        await tester.tap(what);
+        await settle();
+      }
+
+      final (s, l) = (await tester.runAsync(() => _seed(dark: dark)))!;
+      final flat = l.current!;
+      final now = DateTime.now();
+      await tester.runAsync(() async {
+        for (final e in l.allEntries.where((e) => e.note == 'Groceries').toList()) {
+          await l.setCategory(e, l.categories.singleWhere((c) => c.name == 'Food'));
+        }
+        for (var month = 3; month >= 0; month--) {
+          final first = DateTime(now.year, now.month - month);
+          await l.addEntry(type: EntryType.cashOut, amount: 2500, note: 'Internet', at: first);
+          await l.addEntry(type: EntryType.cashOut, amount: 1200.0 + month, note: 'Water and rubbish collection of the building', at: first);
+        }
+        await l.transfer(from: flat, to: l.accounts.last, amount: 5000, at: now);
+      });
+      await tester.pumpWidget(_app(s, l));
+      await settle();
+      void go(String to) => GoRouter.of(tester.element(find.byType(Scaffold).first)).go(to);
+      final line = find.textContaining(RegExp('left of|over the limit of'));
+      Future<void> page(String name) async {
+        tester.view.physicalSize = Size(at.width, size == 'desktop' ? 1900 : 3600 * scale);
+        await _shot(tester, 'limit_${tag}_$name');
+        tester.view.physicalSize = at;
+        await settle();
+      }
+
+      expect(line, findsNothing);
+      go('/insights');
+      await settle();
+      expect(line, findsNothing);
+      await page('none');
+      await tap(find.text('Set a monthly limit'));
+      final amount = find.widgetWithText(TextField, 'Amount');
+      await tap(find.widgetWithText(FilledButton, 'Save'));
+      expect(find.text('Enter an amount greater than zero'), findsOneWidget);
+      final spent = Analytics.spent(l.allEntries, DateTime(now.year, now.month), DateTime(now.year, now.month + 1, 0));
+      await tester.enterText(amount, '${(spent * 1.5).round()}');
+      await _shot(tester, 'limit_${tag}_dialog');
+      await tap(find.widgetWithText(FilledButton, 'Save'));
+      expect(l.monthlyLimit, (spent * 1.5).round());
+      expect(line, findsOneWidget);
+      await page('set');
+
+      await tap(find.text('All accounts'));
+      expect(line, findsNothing);
+      await page('all');
+      go('/');
+      await settle();
+      expect(line, findsOneWidget);
+      await _shot(tester, 'limit_${tag}_home');
+      await tester.runAsync(() => s.setHideAmounts(true));
+      await _shot(tester, 'limit_${tag}_hidden');
+      expect(find.text('•••• left of ••••'), findsOneWidget);
+      await tester.runAsync(() => s.setHideAmounts(false));
+      await settle();
+      await tap(line);
+      expect(find.byType(InsightsPage), findsOneWidget);
+
+      await tap(find.text('Change'));
+      await tester.enterText(amount, '${(spent / 2).round()}.5');
+      await tap(find.widgetWithText(FilledButton, 'Save'));
+      await page('over');
+      go('/');
+      await settle();
+      expect(find.textContaining('over the limit of'), findsOneWidget);
+      await _shot(tester, 'limit_${tag}_home_over');
+
+      go('/insights');
+      await settle();
+      await tap(find.text('Change'));
+      await tester.enterText(amount, '9' * 15);
+      await tap(find.widgetWithText(FilledButton, 'Save'));
+      expect(find.text('This amount is too large'), findsOneWidget);
+      await tester.enterText(amount, '900');
+      // The role changed while the dialog was open: it goes, and what says so stays.
+      await tester.runAsync(() => l.repo.db.update('accounts', {'role': 'viewer'}, where: 'id = ?', whereArgs: [flat.id]));
+      await tap(find.widgetWithText(FilledButton, 'Save'));
+      expect((find.text('Not saved').evaluate().length, amount.evaluate().length), (1, 0));
+      await _shot(tester, 'limit_${tag}_refused');
+      await tap(find.text('OK'));
+      expect(find.byType(InsightsPage), findsOneWidget);
+      expect((line.evaluate().length, find.text('Change').evaluate().length), (1, 0));
+      await tester.runAsync(() => l.repo.db.update('accounts', {'role': 'owner'}, where: 'id = ?', whereArgs: [flat.id]));
+      await tester.runAsync(l.reload);
+      await settle();
+      await tap(find.text('Change'));
+      await _shot(tester, 'limit_${tag}_change');
+      await tap(find.text('Remove'));
+      expect((l.monthlyLimit, line.evaluate().length), (0, 0));
+      expect(find.text('Set a monthly limit'), findsOneWidget);
+
+      // The grid of Add account does not fit text this large at 320 yet (Phase 47).
+      if (scale == 1) {
+        await tap(find.text('Add an account'));
+        await _shot(tester, 'limit_${tag}_add_account');
+        await tester.binding.handlePopRoute();
+        await settle();
+      }
+      await tester.runAsync(() => l.createAccount('My bills', type: AccountType.bills));
+      await settle();
+      await _shot(tester, 'limit_${tag}_bills');
+      await tap(find.text('Open My bills'));
+      expect(l.current!.name, 'My bills');
+      debugDisableShadows = true;
+    }, skip: _out.isEmpty);
+  }
+
+  testWidgets('limit shop', (tester) async {
+    await _loadFonts();
+    tester.view.physicalSize = sizes['phone']!;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final (s, l) = (await tester.runAsync(() => _seed(shop: true)))!;
+    await tester.runAsync(() => l.setMonthlyLimit(l.current!.id, 50000));
+    await tester.pumpWidget(_app(s, l));
+    await _shot(tester, 'limit_shop_sell');
+    await tester.ensureVisible(find.text('Cash book').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Cash book').last);
+    await _shot(tester, 'limit_shop_cash_book');
+    expect(find.textContaining('left of'), findsOneWidget);
+  }, skip: _out.isEmpty);
 
   testWidgets('insights desktop', (tester) async {
     await _loadFonts();

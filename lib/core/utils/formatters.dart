@@ -55,6 +55,9 @@ class Fmt {
     return symbolAfter ? '$sign$body $currency' : '$sign$currency $body';
   }
 
+  /// [money] inside a sentence, where a line must not break between the symbol and the number.
+  static String moneyInText(num value) => money(value).replaceAll(' ', '\u00A0');
+
   /// [write], a text with amounts of a book that need not be the open one.
   static T inBook<T>(String symbol, T Function() write) {
     final was = _other;

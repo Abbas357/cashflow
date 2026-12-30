@@ -3,6 +3,42 @@
 One short section per finished phase: what later phases can rely on, and what was left open. It
 records only what still stands; the full story is in `git log`. Phase status is in `Prompt.md`.
 
+## Phase 39, part b: A monthly limit, and Insights in plain words (2026-12-30)
+
+39.5 to 39.8, with decisions 63 and 64 at their defaults. No table, no migration, no package and no picture file: the limit is
+the `cash_limits` of part a, and the local version stays 23.
+
+- **`InWords`** (`lib/state/in_words.dart`) writes every sentence of Insights, each as one whole `Sentence` with the part to colour
+  beside it (`mark`, `more`). The sums are in `Analytics`: `MonthlyLimit`, `spent`, `byThisDay`, `week`, `daysRecorded`,
+  `comesBack`. Phase 40 translates the first and leaves the second.
+- **Transfers** are left out of the limit, the four figures and every sentence, and are still in the two charts. "Out this
+  month" in the Overview at home still counts them, because the phase does not name it.
+- **An amount inside a sentence** goes through `Fmt.moneyInText`, which keeps the symbol and the number on one line.
+- **`LimitLine`** (text and ten blocks) is used by the card on Insights and by `HomeLimit` under `PeriodBar`. At home it is always the
+  current month, whichever period is open. With Hide amounts the blocks stay and the amounts are dots.
+- **With no limit** Insights shows an owner or an editor one row, "Set a monthly limit", since there has to be a way in. A viewer
+  sees nothing, and the home screen shows nothing to anybody.
+- **Removing a limit saves 0 in the same row** (`CategoryRepository.setLimit`). A limit is always written, also when it is the same
+  as before, so the last one saved wins between two devices.
+- **"Comes back every month"** goes by book: the same note in two books is two lines, with the book's name when all accounts
+  are chosen. It is hidden when nothing comes back.
+- **`closeDialog`** (`common.dart`) closes a dialog that waited for a save. `Navigator.pop` closed whatever was on top: when a save
+  was refused, that was the "Not saved" message and the form stayed, and after a quick Back it was the page below. The
+  category form and the currency of an account had the same fault and are mended.
+- **Android download**: 21.86 MB (21,857,470 bytes) after 21.84 MB (21,843,164 bytes), 14 KB more; 44.57 MB on the phone after
+  44.50 MB.
+- Tests: `insights_test.dart`, 6, and one in `sharing_sync_test.dart` with two devices on the pretend cloud. Scenes
+  `limit <size>_<look>` and `limit shop`.
+- **Checked**: the release web build in Chromium, as JavaScript and as WebAssembly, 390 and 1440 wide, light and dark, without a
+  connection: a backup written by the app of part a is restored, then a limit is set, read again after a reload and at home,
+  passed and removed, and the sums are compared with ones made by hand. 502 pictures of the cash book, its form, the menu,
+  help, Hide amounts and a Shop beside those of part a: only the clock and the Insights page differ. The whole picture run
+  passes but the 4 `videos` scenes, as before.
+- **Not tried**: two signed in devices, a shared book opened with an app from before, and a phone. Nobody has read the sentences in
+  a book of their own yet (39.9). The steps are under "Monthly limit and Insights" in `docs/checklists/expense.md`.
+- **Found, for Phase 47**: the types on the Add account page are 10 pixels too tall for their boxes at 320 wide with text at
+  1.5 times. It is older than this phase.
+
 ## Phase 39, part a: Categories in the cash book (2026-12-30)
 
 39.1 to 39.4, decisions 61 to 64 with their defaults (63 and 64 are for part b). Tables `cash_categories`,
@@ -12,8 +48,7 @@ No package and no picture file.
 - **`CategoryRepository`** writes only these tables, never `entries` or its history. `LedgerController` holds `categories` and
   `filed` (by entry, the one saved last at the end) of the open book, and `AllData.categories` those of every book.
 - **For part b**: the id of a limit is the v5 uuid of `cashflow:cash:<account>:limit` (`cash_limit_id` in SQL), which the
-  migration checks. `Analytics.topSpending` takes the `categories` and gives a `Spending`. In a restore,
-  `restore_page.dart` says "Its categories will be as in the backup": the limit belongs in that line too.
+  migration checks. `Analytics.topSpending` takes the `categories` and gives a `Spending`.
 - **The starters are written with the first category that is saved in a book**, with ids made from the name. One that is
   still as it was made does not go over the row in the cloud (`CloudSync._asMade`), which may have been renamed since.
 - **A book whose categories were all removed has rows, and does not get the starters again.** A backup from before a book had

@@ -68,6 +68,9 @@ class LedgerController extends ChangeNotifier {
   /// The category of each entry of the open cash book that has one, the one saved last at the end.
   Map<String, CashCategory> filed = const {};
 
+  /// What the person means to spend in a month in the open cash book; 0 is no limit.
+  double monthlyLimit = 0;
+
   List<Person> _people = const [];
   DebtBook _debts = DebtBook.empty;
 
@@ -209,6 +212,7 @@ class LedgerController extends ChangeNotifier {
     final book = acc != null && acc.isCashBook;
     categories = book ? await _filing.of(acc.id) : const [];
     filed = book ? await _filing.byEntry(accountId: acc.id) : const {};
+    monthlyLimit = book ? await _filing.limit(acc.id) : 0;
     if (acc?.type == AccountType.debt) {
       _people = await repo.people(accountId: acc!.id);
       _debts = DebtBook.of(_people, await repo.debtEntries(accountId: acc.id));
@@ -390,6 +394,12 @@ class LedgerController extends ChangeNotifier {
 
   Future<void> removeCategory(CashCategory c) async {
     await write(c.accountId, () => _filing.remove(c));
+    await _refresh();
+  }
+
+  /// 0 takes it off.
+  Future<void> setMonthlyLimit(String account, double monthly) async {
+    await write(account, () => _filing.setLimit(account, monthly));
     await _refresh();
   }
 

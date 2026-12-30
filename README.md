@@ -78,6 +78,11 @@ Run these from this folder, in any terminal.
   A book starts with twelve (Food, Transport, Bills and so on), and who may write in it
   can rename, add and remove them. Insights then has one line for each category and the
   PDF and CSV a column. An entry without one is grouped by its note, as before.
+* **Monthly limit and Insights in plain words**: one amount for a cash book,
+  set at the top of Insights, with what is left of it there and in one line on the
+  main screen. Insights says the month in a few sentences, compares it with last
+  month by the same day and the last 7 days with a usual week, and lists what
+  comes back every month. All of it is worked out on the device by fixed rules.
 * **Quick line**: the keyboard button beside Cash In and Cash Out takes an
   entry as one line, such as `500 petrol`, `in 2000 salary` or `5 hazar kiraya`,
   and shows how it was read before it is saved.

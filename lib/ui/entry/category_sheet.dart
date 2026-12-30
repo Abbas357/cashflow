@@ -309,7 +309,7 @@ class _CategoryDialogState extends State<_CategoryDialog> {
     } on ViewOnly {
       // Said by the app.
     }
-    if (mounted) Navigator.pop(context, made);
+    if (mounted) closeDialog(context, made);
   }
 
   @override

@@ -47,7 +47,9 @@ const _topics = [
     'It can show only Cash In or only Cash Out, or an amount range. A line under the period names what is on, with a cross to clear it.',
   ], {AccountType.expense}),
   HelpTopic(Icons.insights_outlined, 'Reports', [
-    'Insights shows monthly charts, your balance trend, where the money went and the biggest expenses.',
+    'Insights starts with the month in a few sentences: what came in and went out, where most of it went, and whether you spent more or less than by this day last month. Under them are monthly charts, your balance, where the money went and the biggest expenses.',
+    'Set a monthly limit at the top of Insights to see what is left to spend, there and under the period on the main screen. A new month starts from zero. Transfers to your other books are not counted.',
+    'Comes back every month in Insights lists what you wrote once in each of the last three months, such as rent. For a reminder, keep it in a Bills, To-do and Subscriptions account.',
     'Entries of one category are one line there, whatever their notes say. The PDF and the CSV have a column for it once an entry has one.',
     'Account summary compares all accounts at a glance.',
     'Reports in the menu opens these pages. PDF and CSV builds a PDF or CSV for any dates, and Print sends the current view to a printer.',

@@ -38,7 +38,7 @@ class _BookCurrencyDialogState extends State<_BookCurrencyDialog> {
       await _ledger.setCurrency(widget.account, to);
     } on ViewOnly {
       // Said by the app.
-      if (mounted) Navigator.pop(context);
+      if (mounted) closeDialog(context);
       return;
     }
     if (!mounted) return;

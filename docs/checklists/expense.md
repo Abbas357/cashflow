@@ -47,6 +47,17 @@ Run `0031_cash_categories.sql` in Supabase first.
 - [ ] Share Test two with B as Can edit. The category is on B's screen too. B changes it, and A sees the change. As View only, B sees it and cannot change it.
 - [ ] On B with the app from before this update: every entry, total and balance of Test two is the same.
 
+## Monthly limit and Insights
+
+- [ ] Reports, Insights in Test two: "Set a monthly limit" is at the top. Set 20,000. "Rs ... left of Rs 20,000" shows there with ten small blocks, and as one line under the period on the main screen. A tap on that line opens Insights.
+- [ ] Cash Out 500: 500 less is left. Transfer 500 to Test: the line does not change.
+- [ ] Change the limit to an amount under what was spent: the line says "over the limit" in red, with all ten blocks filled. Remove it: the line is gone from the main screen.
+- [ ] With Hide amounts on, the line on the main screen shows dots.
+- [ ] With the limit set, B sees the same line in Test two. As View only, B has no Change on it.
+- [ ] Read "This month in short" in your own book, aloud, to someone who does not keep accounts. Write down each sentence that they ask about.
+- [ ] "Comes back every month" lists your rent or a bill with the right amount and day, and its button opens your Bills, To-do and Subscriptions account.
+- [ ] A budget in Grocery and Ration is as it was, and is not in the limit.
+
 ## Paper
 
 - [ ] Reports, PDF and CSV: preview, then PDF sent. Its totals are those on the screen.

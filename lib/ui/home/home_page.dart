@@ -19,6 +19,7 @@ import 'widgets/account_switcher.dart';
 import 'widgets/cash_bar.dart';
 import 'widgets/entry_list.dart';
 import 'widgets/filter_line.dart';
+import 'widgets/home_limit.dart';
 import 'widgets/period_bar.dart';
 import 'widgets/summary_panel.dart';
 
@@ -166,6 +167,7 @@ class _LedgerState extends State<_Ledger> {
             children: [
               const InvitationBanner(),
               PeriodBar(onPickRange: _pickRange),
+              const HomeLimit(),
               const FilterLine(),
               const Expanded(child: EntryList()),
               CashBar(

@@ -288,6 +288,27 @@ void main() {
     }
   });
 
+  test('the monthly limit of a shared book is one for both, and who may only view cannot change it', () async {
+    await b.acceptInvitation(b.invitations.single);
+    await b.sync();
+    for (final d in [a, b]) {
+      await d.ledger.selectAccount(d.named('Shared')!);
+    }
+    // The guest sets one without having heard of the owner's.
+    await a.ledger.setMonthlyLimit(shared.id, 20000);
+    await b.ledger.setMonthlyLimit(shared.id, 15000);
+    await a.syncNow();
+    await b.syncNow();
+    await a.syncNow();
+    expect((a.error, b.error, a.rejected + b.rejected), (null, null, 0));
+    expect(cloud.of('cash_limits'), hasLength(1));
+    expect((a.ledger.monthlyLimit, b.ledger.monthlyLimit), (15000, 15000));
+    await setRole(AccountRole.viewer);
+    await b.sync();
+    await expectLater(b.ledger.setMonthlyLimit(shared.id, 0), throwsA(isA<ViewOnly>()));
+    expect(b.ledger.monthlyLimit, 15000);
+  });
+
   Future<Future<void> Function()> restored(_Device d, BackupFile file, String id, {required bool settingsToo}) async {
     final restore = Restore(d.ledger, d, file);
     return restore.run({id}, seen: await restore.look(), settingsToo: settingsToo);
