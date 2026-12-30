@@ -51,7 +51,6 @@ void remindPlan(BuildContext context, PlanState p) => showSendReminder(
   person: p.other.person,
   message: instalmentAskText(p, context.read<InstalmentController>().shop),
   subject: p.title,
-  country: context.read<SettingsController>().country,
 );
 
 /// One after another, as in Fee Collection.
@@ -62,7 +61,6 @@ void remindAll(BuildContext context, List<PlanState> plans) {
     context,
     to: [for (final p in plans) (person: p.other.person, name: p.name, message: instalmentAskText(p, shop))],
     subject: 'Instalment reminder',
-    country: context.read<SettingsController>().country,
   );
 }
 
@@ -72,7 +70,6 @@ void remindGuarantors(BuildContext context, PlanState p) {
     context,
     to: [for (final g in p.guarantors) (person: g.person, name: g.name, message: guarantorAskText(p, g, shop))],
     subject: 'Instalment reminder',
-    country: context.read<SettingsController>().country,
   );
 }
 

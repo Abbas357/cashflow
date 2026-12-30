@@ -3,10 +3,13 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
 
+import '../core/utils/country_formats.dart';
 import '../core/utils/currencies.dart';
 import '../core/utils/formatters.dart';
+import '../core/utils/phone_countries.dart';
 import '../services/lock_phone.dart';
 import 'lock_settings.dart';
+import 'period.dart';
 
 class SettingsController extends ChangeNotifier {
   final SharedPreferences _prefs;
@@ -21,7 +24,11 @@ class SettingsController extends ChangeNotifier {
   static const _kCurrencyCode = 'currency_code';
   static const _kGrouping = 'grouping';
   static const _kDecimals = 'decimals';
+  static const _kSymbolAfter = 'symbol_after';
   static const _kWeekStart = 'week_start';
+  static const _kClock24 = 'clock_24';
+  static const _kYearStart = 'year_start';
+  static const _kPhoneCountry = 'phone_country';
   static const _kName = 'profile_name';
   static const _kAddress = 'profile_address';
   static const _kPhone = 'profile_phone';
@@ -38,19 +45,24 @@ class SettingsController extends ChangeNotifier {
   Currency get currencyInfo {
     final picked = Currency.byCode(_prefs.getString(_kCurrencyCode));
     if (picked != null) return picked;
+    // Not in the list when an install that never picked one was welcomed: it keeps what it has shown since.
+    Currency? known(Currency? c) => onboarded && const {'MMK', 'GNF', 'XOF'}.contains(c?.code) ? null : c;
     final symbol = _prefs.getString(_kCurrency);
     if (symbol != null) {
-      return currencies.where((c) => c.symbol == symbol).firstOrNull ?? Currency.byCode('PKR')!;
+      return known(currencies.where((c) => c.symbol == symbol).firstOrNull) ?? Currency.byCode('PKR')!;
     }
-    return Currency.forCountry(country) ??
-        Currency.forCountry(PlatformDispatcher.instance.locale.countryCode) ??
-        Currency.byCode('USD')!;
+    return known(Currency.forCountry(country)) ?? known(Currency.forCountry(_languageRegion)) ?? Currency.byCode('USD')!;
   }
+
+  static String? get _languageRegion => PlatformDispatcher.instance.locale.countryCode;
 
   static const _kCountry = 'country_code';
 
   String? get country => _prefs.getString(_kCountry);
   Future<void> setCountry(String code) => _set(_prefs.setString(_kCountry, code));
+
+  /// Whose week and clock are shown until the Welcome is over. An install from before they came from the country has none.
+  String? get _newIn => onboarded ? null : country ?? _languageRegion;
 
   static const _kInstallId = 'install_id';
   static const _kInstallReported = 'install_reported';
@@ -202,10 +214,15 @@ class SettingsController extends ChangeNotifier {
     'address': address,
     'phone': phone,
     'theme': themeMode.name,
+    // Only what was chosen: elsewhere the rest stays as it is.
+    'symbol_after': ?_prefs.getBool(_kSymbolAfter),
+    'clock_24': ?chosenClock,
+    'year_start': ?_prefs.getInt(_kYearStart),
+    'phone_country': ?_prefs.getString(_kPhoneCountry),
   };
 
-  /// Whatever this app does not know stays as it is here.
-  Future<void> takeFromBackup(Map<String, Object?> saved) async {
+  /// Whatever this app does not know stays as it is here. For [undo], what was not chosen before is not chosen again.
+  Future<void> takeFromBackup(Map<String, Object?> saved, {bool undo = false}) async {
     if (saved['currency'] case final String code when Currency.byCode(code) != null) await _prefs.setString(_kCurrencyCode, code);
     if (saved['symbol'] case final String symbol) await _prefs.setString(_kCurrency, symbol);
     if (saved['grouping'] case final String g when NumberGrouping.values.any((v) => v.name == g)) await _prefs.setString(_kGrouping, g);
@@ -214,6 +231,13 @@ class SettingsController extends ChangeNotifier {
     for (final (key, value) in [(_kName, saved['name']), (_kAddress, saved['address']), (_kPhone, saved['phone'])]) {
       if (value is String) await _prefs.setString(key, value);
     }
+    for (final key in [_kSymbolAfter, _kClock24, _kYearStart, _kPhoneCountry]) {
+      if (undo && !saved.containsKey(key)) await _prefs.remove(key);
+    }
+    if (saved['symbol_after'] case final bool v) await _prefs.setBool(_kSymbolAfter, v);
+    if (saved['clock_24'] case final bool v) await _prefs.setBool(_kClock24, v);
+    if (saved['year_start'] case final int m when m >= DateTime.january && m <= DateTime.december) await _prefs.setInt(_kYearStart, m);
+    if (saved['phone_country'] case final String code when PhoneCountry.byCode(code) != null) await _prefs.setString(_kPhoneCountry, code);
     if (saved['theme'] case final String t when ThemeMode.values.any((v) => v.name == t)) await _prefs.setString(_kTheme, t);
     _apply();
     notifyListeners();
@@ -237,7 +261,30 @@ class SettingsController extends ChangeNotifier {
   );
   int get decimals => _prefs.getInt(_kDecimals) ?? 0;
 
-  int get weekStart => _prefs.getInt(_kWeekStart) ?? DateTime.monday;
+  bool get symbolAfter => _prefs.getBool(_kSymbolAfter) ?? false;
+
+  int get weekStart =>
+      _prefs.getInt(_kWeekStart) ?? switch (_newIn) {
+        null => DateTime.monday,
+        final country => weekStartIn(country),
+      };
+
+  /// Null where none was ever saved: times are then as [clock24] says, and the time pickers follow the phone.
+  bool? get chosenClock => _prefs.getBool(_kClock24);
+  bool get clock24 =>
+      chosenClock ?? switch (_newIn) {
+        null => false,
+        final country => clock24In(country),
+      };
+
+  /// The month the year starts in. Never from the country: when a tax year starts is its tax law.
+  int get yearStart => _prefs.getInt(_kYearStart) ?? DateTime.january;
+
+  Period period(PeriodKind kind, {DateTime? anchor, DateTimeRange? range}) =>
+      Period(kind: kind, anchor: anchor ?? DateTime.now(), range: range, weekStart: weekStart, yearStart: yearStart);
+
+  /// Where phone numbers saved without a country code are from.
+  String? get phoneCountry => _prefs.getString(_kPhoneCountry) ?? country;
 
   String get name => _prefs.getString(_kName) ?? '';
   String get address => _prefs.getString(_kAddress) ?? '';
@@ -439,6 +486,8 @@ class SettingsController extends ChangeNotifier {
     Fmt.currency = currency;
     Fmt.grouping = grouping;
     Fmt.decimals = decimals;
+    Fmt.symbolAfter = symbolAfter;
+    Fmt.clock24 = clock24;
   }
 
   Future<void> _set(Future<bool> write) async {
@@ -462,15 +511,22 @@ class SettingsController extends ChangeNotifier {
     await _set(_prefs.setString(_kCurrency, c.symbol));
   }
 
-  /// So a currency guessed from the device's region stays put.
-  Future<void> keepCurrency() async {
+  /// So what was guessed from the device's region stays put.
+  Future<void> keepFormats() async {
+    final (week, clock) = (weekStart, clock24);
     if (_prefs.getString(_kCurrency) == null) await setCurrencyCode(currencyInfo.code);
+    if (_prefs.getInt(_kWeekStart) == null) await setWeekStart(week);
+    if (chosenClock == null) await setClock24(clock);
   }
 
   Future<void> setGrouping(NumberGrouping g) =>
       _set(_prefs.setString(_kGrouping, g.name));
   Future<void> setDecimals(int d) => _set(_prefs.setInt(_kDecimals, d));
+  Future<void> setSymbolAfter(bool v) => _set(_prefs.setBool(_kSymbolAfter, v));
   Future<void> setWeekStart(int d) => _set(_prefs.setInt(_kWeekStart, d));
+  Future<void> setClock24(bool v) => _set(_prefs.setBool(_kClock24, v));
+  Future<void> setYearStart(int month) => _set(_prefs.setInt(_kYearStart, month));
+  Future<void> setPhoneCountry(String code) => _set(_prefs.setString(_kPhoneCountry, code));
   Future<void> setOnboarded() => _set(_prefs.setBool(_kOnboarded, true));
 
   Future<void> setProfile({

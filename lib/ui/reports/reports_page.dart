@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../services/report.dart';
 import '../../state/period.dart';
+import '../../state/settings_controller.dart';
 import '../widgets/common.dart';
 import 'pdf_door.dart';
 import 'report_actions.dart';
@@ -25,14 +27,14 @@ class _ReportsPageState extends State<ReportsPage> {
 
   Period get _period {
     final now = DateTime.now();
+    final s = context.read<SettingsController>();
     return switch (_range) {
-      _Range.thisMonth => Period(kind: PeriodKind.monthly, anchor: now),
-      _Range.lastMonth => Period(kind: PeriodKind.monthly, anchor: DateTime(now.year, now.month - 1)),
-      _Range.thisYear => Period(kind: PeriodKind.yearly, anchor: now),
-      _Range.all => Period(kind: PeriodKind.all, anchor: now),
-      _Range.custom => Period(
-        kind: PeriodKind.custom,
-        anchor: now,
+      _Range.thisMonth => s.period(PeriodKind.monthly),
+      _Range.lastMonth => s.period(PeriodKind.monthly, anchor: DateTime(now.year, now.month - 1)),
+      _Range.thisYear => s.period(PeriodKind.yearly),
+      _Range.all => s.period(PeriodKind.all),
+      _Range.custom => s.period(
+        PeriodKind.custom,
         range: _custom ?? DateTimeRange(start: DateTime(now.year, now.month), end: now),
       ),
     };

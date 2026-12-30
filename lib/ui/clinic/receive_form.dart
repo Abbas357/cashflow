@@ -352,7 +352,6 @@ class _VisitReceiptSheet extends StatelessWidget {
               receipt: receipt,
               person: v.person,
               color: clinicColors(context).add,
-              country: context.read<SettingsController>().country,
             ),
           ],
         ),
@@ -425,7 +424,7 @@ class _ReceiptSheet extends StatelessWidget {
                 ),
               ),
             const SizedBox(height: 14),
-            ReceiptButtons(receipt: receipt, person: r.person, color: clinicColors(context).add, country: context.read<SettingsController>().country),
+            ReceiptButtons(receipt: receipt, person: r.person, color: clinicColors(context).add),
             if (c.canEdit && !fresh)
               Align(
                 alignment: Alignment.centerLeft,

@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../core/utils/formatters.dart';
 import '../../state/instalment_controller.dart';
 import '../../state/ledger_controller.dart';
+import '../../state/settings_controller.dart';
 import '../reports/type_report.dart';
 import 'plan_pane.dart';
 
@@ -50,7 +51,7 @@ class _Collection extends StatefulWidget {
 }
 
 class _CollectionState extends State<_Collection> {
-  Period _period = Period(kind: PeriodKind.yearly, anchor: DateTime.now());
+  late Period _period = context.read<SettingsController>().period(PeriodKind.yearly);
 
   @override
   Widget build(BuildContext context) {
@@ -58,8 +59,7 @@ class _CollectionState extends State<_Collection> {
     const title = 'Collection';
     if (c.loading) return const ReportView(title: title, doc: null);
     final book = c.book;
-    final year = _period.bounds!.$1.year;
-    List<DateTime> months(SideTotals s) => [for (final m in s.pastMonths.reversed) if (m.year == year) m];
+    List<DateTime> months(SideTotals s) => [for (final m in s.pastMonths.reversed) if (_period.contains(m)) m];
     double sum(SideTotals s, double Function(DateTime) of) => months(s).fold(0.0, (v, m) => v + of(m));
     return ReportView(
       title: title,

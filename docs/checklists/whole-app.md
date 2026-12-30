@@ -67,6 +67,16 @@
 - [ ] After a shortcut, close the app from the list of recent apps and open it from its icon: no form opens by itself.
 - [ ] Chrome, Install app, then a long press on the icon of the web app: the same two.
 
+## Formats of a country
+
+- [ ] After the update every amount, time, week and year reads as before, and the time picker follows the phone.
+- [ ] Set the region of the phone to India (or put in a SIM from there), and install the app fresh: the Welcome offers the rupee, Settings has the week from Sunday and the 24 hour clock off.
+- [ ] Settings, 24 hour clock on: the list, a receipt and the time picker have no AM and PM. Off again: all three have them, also on a phone that is set to 24 hours.
+- [ ] Settings, Symbol, After the amount: "1,500 Rs" in the list and in a paper.
+- [ ] Settings, Year starts in, July: Yearly in a cash book and in a yearly report runs from July to June.
+- [ ] Send a reminder by WhatsApp to a number saved without a country code: it opens the chat of that person. Try one with a leading 0 and one with +.
+- [ ] Settings, Phone numbers are from, another country: the sheet shows the number with that code before anything is sent.
+
 ## Usage statistics and feedback
 
 - [ ] Settings, Usage statistics, shows every count. Turn the switch off and on: it stays as you left it after the app is closed.

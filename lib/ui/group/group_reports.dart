@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../core/utils/formatters.dart';
 import '../../state/group_controller.dart';
 import '../../state/ledger_controller.dart';
+import '../../state/settings_controller.dart';
 import '../reports/type_report.dart';
 
 Widget groupReport(String name) => _Provide(name == 'group-spending' ? const _Spending() : const _Balances());
@@ -122,7 +123,7 @@ class _Spending extends StatefulWidget {
 }
 
 class _SpendingState extends State<_Spending> {
-  Period _period = Period(kind: PeriodKind.all, anchor: DateTime.now());
+  late Period _period = context.read<SettingsController>().period(PeriodKind.all);
 
   @override
   Widget build(BuildContext context) {

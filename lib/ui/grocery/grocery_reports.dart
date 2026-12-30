@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../core/utils/formatters.dart';
 import '../../state/grocery_controller.dart';
 import '../../state/ledger_controller.dart';
+import '../../state/settings_controller.dart';
 import '../reports/type_report.dart';
 import 'item_page.dart';
 
@@ -53,7 +54,7 @@ class _ThisMonthState extends State<_ThisMonth> {
     const title = 'This month';
     if (c.loading) return const ReportView(title: title, doc: null);
     final book = c.book;
-    final period = _period ?? Period(kind: PeriodKind.monthly, anchor: book.current?.start ?? DateTime.now());
+    final period = _period ?? context.read<SettingsController>().period(PeriodKind.monthly, anchor: book.current?.start);
     final start = period.bounds!.$1;
     final m = book.monthAt(start);
     final bar = ReportPeriodBar(period: period, kinds: const [PeriodKind.monthly], onChanged: (p) => setState(() => _period = p));
@@ -189,17 +190,16 @@ class _ByMonth extends StatefulWidget {
 }
 
 class _ByMonthState extends State<_ByMonth> {
-  Period _period = Period(kind: PeriodKind.yearly, anchor: DateTime.now());
+  late Period _period = context.read<SettingsController>().period(PeriodKind.yearly);
 
   @override
   Widget build(BuildContext context) {
     final c = context.watch<GroceryController>();
     const title = 'By month';
     if (c.loading) return const ReportView(title: title, doc: null);
-    final year = _period.bounds!.$1.year;
     final months = [
       for (final m in c.book.months)
-        if (m.start.year == year) m,
+        if (_period.contains(m.start)) m,
     ];
     double sum(double Function(GroceryMonthState) f) => months.fold(0, (s, m) => (s * 100 + f(m) * 100).round() / 100);
     final budget = sum((m) => m.budget), spent = sum((m) => m.spent), planned = sum((m) => m.planned);
@@ -248,7 +248,7 @@ class _ByMonthState extends State<_ByMonth> {
                     ReportCell(Fmt.money(spent)),
                     _leftCell(leftOfBudgeted, budgeted: budgeted.isNotEmpty),
                   ],
-            empty: 'No month was started in $year.',
+            empty: 'No month was started in ${_period.label}.',
           ),
         ],
       ),

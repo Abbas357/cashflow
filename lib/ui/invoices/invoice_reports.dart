@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../core/utils/formatters.dart';
 import '../../state/invoice_controller.dart';
 import '../../state/ledger_controller.dart';
+import '../../state/settings_controller.dart';
 import '../reports/type_report.dart';
 import 'customer_page.dart';
 import 'invoice_pane.dart';
@@ -48,7 +49,7 @@ class _Year extends StatefulWidget {
 }
 
 class _YearState extends State<_Year> {
-  Period _period = Period(kind: PeriodKind.yearly, anchor: DateTime.now());
+  late Period _period = context.read<SettingsController>().period(PeriodKind.yearly);
 
   @override
   Widget build(BuildContext context) {
@@ -58,13 +59,12 @@ class _YearState extends State<_Year> {
     final book = c.book;
     final now = DateTime.now();
     final thisMonth = DateTime(now.year, now.month);
-    final year = _period.bounds!.$1.year;
     final first = book.firstMonth;
     final latest = book.lastMonth;
     final last = latest != null && latest.isAfter(thisMonth) ? latest : thisMonth;
     final months = [
-      for (var m = DateTime(year); m.year == year && !m.isAfter(last); m = DateTime(m.year, m.month + 1))
-        if (first != null && !m.isBefore(first)) book.monthSales(m),
+      for (final m in _period.months)
+        if (first != null && !m.isBefore(first) && !m.isAfter(last)) book.monthSales(m),
     ];
     double sum(double Function(MonthSales) f) => months.fold(0.0, (s, m) => s + f(m));
     final invoiced = sum((m) => m.invoiced), received = sum((m) => m.received), owed = sum((m) => m.owed), tax = sum((m) => m.tax);

@@ -56,6 +56,7 @@ const currencies = <Currency>[
   Currency('EGP', 'Egyptian pound', 'E£', _million, ['EG']),
   Currency('ETB', 'Ethiopian birr', 'Br', _million, ['ET']),
   Currency('GHS', 'Ghanaian cedi', 'GHS', _million, ['GH']),
+  Currency('GNF', 'Guinean franc', 'FG', _space, ['GN']),
   Currency('HKD', 'Hong Kong dollar', 'HK\$', _million, ['HK']),
   Currency('HUF', 'Hungarian forint', 'Ft', _space, ['HU']),
   Currency('IDR', 'Indonesian rupiah', 'Rp', _dot, ['ID']),
@@ -68,6 +69,7 @@ const currencies = <Currency>[
   Currency('KRW', 'South Korean won', '₩', _million, ['KR']),
   Currency('KZT', 'Kazakhstani tenge', '₸', _space, ['KZ']),
   Currency('MAD', 'Moroccan dirham', 'MAD', _space, ['MA']),
+  Currency('MMK', 'Myanmar kyat', 'K', _million, ['MM']),
   Currency('MXN', 'Mexican peso', 'MX\$', _million, ['MX']),
   Currency('MYR', 'Malaysian ringgit', 'RM', _million, ['MY']),
   Currency('NGN', 'Nigerian naira', '₦', _million, ['NG']),
@@ -89,5 +91,6 @@ const currencies = <Currency>[
   Currency('UGX', 'Ugandan shilling', 'USh', _million, ['UG']),
   Currency('UZS', 'Uzbekistani som', 'soʻm', _space, ['UZ']),
   Currency('VND', 'Vietnamese dong', '₫', _dot, ['VN']),
+  Currency('XOF', 'West African CFA franc', 'F CFA', _space, ['CI', 'SN', 'ML', 'BF', 'BJ', 'TG', 'NE', 'GW']),
   Currency('ZAR', 'South African rand', 'R', _space, ['ZA', 'NA', 'LS']),
 ];

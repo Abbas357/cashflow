@@ -4,7 +4,6 @@ import 'package:provider/provider.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../state/committee_controller.dart';
-import '../../state/settings_controller.dart';
 import '../people/person_fields.dart';
 import '../people/send_reminder.dart';
 import '../shop/shop_widgets.dart' show moneyStyle, warnColor;
@@ -468,7 +467,6 @@ Future<void> showMemberSheet(BuildContext context, CommitteeMember member) {
                         showSendReminder(
                           context,
                           person: m.person,
-                          country: context.read<SettingsController>().country,
                           message: memberReminderText(book, m, r.number, c.title),
                           subject: '${c.title}: round ${r.number}',
                         );
@@ -484,7 +482,6 @@ Future<void> showMemberSheet(BuildContext context, CommitteeMember member) {
                         showSendReminder(
                           context,
                           person: m.person,
-                          country: context.read<SettingsController>().country,
                           message: turnText(book, m, r.number, c.title),
                           subject: '${c.title}: your turn',
                           title: 'Tell ${m.person.name}',

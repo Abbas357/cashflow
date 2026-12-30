@@ -3,6 +3,43 @@
 One short section per finished phase: what later phases can rely on, and what was left open. It
 records only what still stands; the full story is in `git log`. Phase status is in `Prompt.md`.
 
+## Phase 38, part a: Formats on one device (2026-12-30)
+
+Decisions 59 and 60 with their defaults (59 is for part b). 38.1 to 38.6: no table, no migration, no package, and the local
+version stays 21. Nothing is fetched, and no amount is stored differently.
+
+- **`country_formats.dart`** (`weekStartIn`, `clock24In`) and **`phone_countries.dart`** (`PhoneCountry`), both in
+  `lib/core/utils/`, are the two tables, with the day and the place they were read. `PhoneCountry.international` makes the number
+  that WhatsApp wants, for Phase 45; `whatsappNumber` handles + and 00 before it.
+- **The table also holds how long a number is in each country**, which the phase did not ask for. Without it a second code went
+  before 65 9123 4567 in Singapore, and two numbers in one field became one. What fits no number of the country gives none, and
+  WhatsApp asks who to send to, as before. Argentina gets the 9 that WhatsApp wants there.
+- **`showSendReminder` and `showSendReminders` take no country any more**: the sheet reads `SettingsController.phoneCountry`.
+- **A `Period` is made by `SettingsController.period`**, so that it has the week and the year of Settings. `Period.months` are
+  the months in it, for a report month by month; `Period.at` is another period of the same week and year.
+- **`SettingsController.chosenClock` is null where nobody chose**: the time pickers then follow the phone. `_Formats` in
+  `lib/app.dart` tells them otherwise, and draws the open pages again when a format changes. Before, a page under
+  Settings showed the old symbol beside the new one until it was opened again.
+- **`keepFormats`** (`keepCurrency` before) writes the currency, the week and the clock when the Welcome is saved, and also for
+  someone who comes in by an invitation and never sees it.
+- **An install that was welcomed before and never chose a currency does not turn to MMK, GNF or XOF** (`currencyInfo`).
+- **A backup file carries the four new settings only when they were chosen**, and Undo of a restore takes them back.
+- **The quick line in kyat or kwacha**: with the symbol after the amount "1,500 K" is 1,500, and "5k" is still 5,000.
+- **Who had chosen Saturday or Sunday sees one difference**: All transactions and the reports of the types started their weeks
+  on Monday whatever Settings said, and now follow it.
+- **Left as it was, because the phase does not name it**: This week in Shop (always from Monday), the weekday columns in Bus Fare
+  and Bookings, and What it earns in Rent (the calendar year).
+- **Android download**: 21.81 MB (21,806,972 bytes) after 21.80 MB (21,795,403 bytes); 44.37 MB on the phone, as before.
+- Tests: `each_country_test.dart`, 8. One window in `backup_undo_test.dart` is taller, because Settings is. Scenes
+  `country <size>_<look>` and `country year <report>` in the picture run.
+- **Checked** on a release build in Chromium with the cloud blocked, JavaScript and WebAssembly: fresh installs in the time zones
+  of India, Indonesia, Myanmar and Ivory Coast and one that comes in by an invitation address, an install from before, the
+  time picker in 12 and 24 hours, the symbol changed under an open Debt Tracker, and the address WhatsApp is opened with. "1,500 Rs"
+  and "15:05" were read in a PDF and in a CSV file. The whole picture run passes but `videos`, 4 scenes, which want a web view
+  that the test runner does not have; they fail in the same way on the code of Phase 37.
+- **Not tried**: a phone set to India, a reminder that WhatsApp really opens, and a phone set to 24 hours. The steps are under
+  "Formats of a country" in `docs/checklists/whole-app.md`.
+
 ## Phase 37, part b: The quick line and the icon shortcuts (2026-12-30)
 
 37.7 and 37.8: no table, no migration, one package (`quick_actions`), and the local version stays 21.

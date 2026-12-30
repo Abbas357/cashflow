@@ -92,12 +92,7 @@ class LedgerController extends ChangeNotifier {
   /// Null once the account is no longer here.
   String? nameOf(String account) => accounts.where((a) => a.id == account).firstOrNull?.name;
 
-  Period get period => Period(
-    kind: _kind,
-    anchor: _anchor,
-    range: _range,
-    weekStart: settings.weekStart,
-  );
+  Period get period => settings.period(_kind, anchor: _anchor, range: _range);
 
   /// A cash book this person may write to. Other types open their own screens, or a notice to update.
   bool get canEdit => (current?.canEdit ?? false) && (current?.isCashBook ?? false);

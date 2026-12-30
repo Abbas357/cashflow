@@ -6,6 +6,7 @@ import '../../data/models/models.dart';
 import '../../state/bills_and_todo.dart';
 import '../../state/bills_controller.dart';
 import '../../state/ledger_controller.dart';
+import '../../state/settings_controller.dart';
 import '../../state/todo_controller.dart';
 import '../reports/type_report.dart';
 import '../todo/todo_pane.dart';
@@ -261,7 +262,7 @@ class _Real extends StatefulWidget {
 }
 
 class _RealState extends State<_Real> {
-  Period _period = Period(kind: PeriodKind.monthly, anchor: DateTime.now());
+  late Period _period = context.read<SettingsController>().period(PeriodKind.monthly);
 
   @override
   Widget build(BuildContext context) {

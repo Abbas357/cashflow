@@ -5,7 +5,6 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../data/models/models.dart';
 import '../../state/invoice_controller.dart';
-import '../../state/settings_controller.dart';
 import '../people/send_reminder.dart';
 import '../reports/pdf_door.dart';
 import '../widgets/common.dart';
@@ -108,7 +107,6 @@ class InvoicePane extends StatelessWidget {
       title: 'Send ${i.invoice.estimate ? 'the estimate' : 'invoice ${i.number}'}',
       subject: '${i.invoice.estimate ? 'Estimate' : 'Invoice ${i.number}'} from ${c.business}',
       message: invoiceText(i, c.book.settings, c.name),
-      country: context.read<SettingsController>().country,
     );
   }
 
@@ -119,7 +117,6 @@ class InvoicePane extends StatelessWidget {
       person: i.person,
       subject: 'Invoice ${i.number}',
       message: invoiceAskText(i, c.business),
-      country: context.read<SettingsController>().country,
     );
   }
 

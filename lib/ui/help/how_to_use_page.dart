@@ -274,6 +274,13 @@ const _topics = [
     'Press a name to see all the plans of that person together. My details for papers, in the three dot menu, is what is printed about you.',
     'Reports in the menu has Collection, month by month, Late, Coming months and Plans.',
   ], {AccountType.instalments}),
+  HelpTopic(Icons.public_rounded, 'Currency, clock, week and year', [
+    'Settings, under Numbers, has the currency, how numbers are grouped, and whether the symbol stands before or after the amount: Rs 1,500 or 1,500 Rs.',
+    '24 hour clock writes 15:05 in place of 03:05 PM, on the screen, in papers and in files.',
+    'Year starts in is for a year that does not start in January. With July, Yearly shows Jul 2026 to Jun 2027, and so do the yearly reports.',
+    'Phone numbers are from is the country of the numbers you save without a code. Its code is added when WhatsApp opens. A number saved with + is used as it is.',
+    'These belong to this device. They change how amounts and times are shown, not what is saved.',
+  ]),
   HelpTopic(Icons.alarm_outlined, 'Reminders', [
     'With a due date you are reminded the day before, three times on the day, and while it is overdue.',
     'A savings goal can remind you to save every week or every month, on the day you choose.',

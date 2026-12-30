@@ -22,6 +22,8 @@ class Fmt {
   static String currency = '';
   static NumberGrouping grouping = NumberGrouping.lakh;
   static int decimals = 0;
+  static bool symbolAfter = false;
+  static bool clock24 = false;
 
   static NumberFormat get _number {
     final fraction = decimals == 0 ? '' : '.${'0' * decimals}';
@@ -36,7 +38,8 @@ class Fmt {
   static String money(num value, {bool signed = false}) {
     final sign = value < 0 ? '-' : (signed && value > 0 ? '+' : '');
     final body = number(value.abs());
-    return currency.isEmpty ? '$sign$body' : '$sign$currency $body';
+    if (currency.isEmpty) return '$sign$body';
+    return symbolAfter ? '$sign$body $currency' : '$sign$currency $body';
   }
 
   static String compact(num value) {
@@ -58,19 +61,23 @@ class Fmt {
   static final _day = DateFormat('EEE, d MMM yyyy');
   static final _dayShort = DateFormat('d MMM yyyy');
   static final _time = DateFormat('hh:mm a');
+  static final _time24 = DateFormat('HH:mm');
   static final _formDate = DateFormat('dd-MMM-yyyy');
   static final _month = DateFormat('MMMM yyyy');
   static final _monthShort = DateFormat('MMM yy');
+  static final _monthYear = DateFormat('MMM yyyy');
+  static final _monthName = DateFormat('MMMM');
   static final _yearDay = DateFormat('d MMMM');
-  static final _stamp = DateFormat('d MMM yyyy, hh:mm a');
 
   static String day(DateTime d) => _day.format(d);
   static String dayShort(DateTime d) => _dayShort.format(d);
-  static String time(DateTime d) => _time.format(d);
+  static String time(DateTime d) => (clock24 ? _time24 : _time).format(d);
   static String formDate(DateTime d) => _formDate.format(d);
   static String month(DateTime d) => _month.format(d);
   static String monthShort(DateTime d) => _monthShort.format(d);
-  static String stamp(DateTime d) => _stamp.format(d);
+  static String monthYear(DateTime d) => _monthYear.format(d);
+  static String monthName(DateTime d) => _monthName.format(d);
+  static String stamp(DateTime d) => '${dayShort(d)}, ${time(d)}';
 
   static String yearDay(DateTime d) => _yearDay.format(d);
 

@@ -416,6 +416,11 @@ Run these from this folder, in any terminal.
 * **Light and dark** themes (toggle on the main screen). Over 60 currencies
   to pick from, each with its usual number grouping (4,78,940 / 478,940 /
   478.940 / 478 940 / 478'940), which can be changed on its own.
+* **Right for each country**: in Settings the symbol goes before or after the amount, times
+  are in 12 or 24 hours, and the week starts on Monday, Saturday or Sunday. A new install takes
+  the clock and the week of its country. The year can start in any month, for Yearly, This year
+  and the yearly reports. A phone number saved without a country code gets the one of the
+  chosen country when WhatsApp opens.
 * **Responsive**: phone layout with a drawer and menu search. On desktop and
   web, a sidebar that stays beside every page: drag its edge to resize,
   fold it to icons (`Ctrl+B`), search everything (`Ctrl+K`). Folded, the
@@ -669,7 +674,8 @@ URLs).
 ## Users per country
 
 The first time the app opens, it works out the country on the device and
-uses it to preselect the currency:
+uses it to preselect the currency, the first day of the week, the clock and
+where phone numbers are from:
 
 - Android: the SIM's country, then the mobile network's, then the time zone.
 - Web: the browser's time zone.

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../../core/utils/formatters.dart';
+import '../../state/settings_controller.dart';
 import '../reports/type_report.dart';
 
 typedef MonthCollection = ({double expected, double collected, double outstanding});
@@ -24,18 +26,17 @@ class CollectionReport extends StatefulWidget {
 }
 
 class _CollectionReportState extends State<CollectionReport> {
-  Period _period = Period(kind: PeriodKind.yearly, anchor: DateTime.now());
+  late Period _period = context.read<SettingsController>().period(PeriodKind.yearly);
 
   @override
   Widget build(BuildContext context) {
     const title = 'Collection';
     final now = DateTime.now();
     final thisMonth = DateTime(now.year, now.month);
-    final year = _period.bounds!.$1.year;
     final first = widget.first;
     final months = [
-      for (var m = DateTime(year); m.year == year && !m.isAfter(thisMonth); m = DateTime(m.year, m.month + 1))
-        if (first != null && !m.isBefore(DateTime(first.year, first.month))) (m, widget.of(m)),
+      for (final m in _period.months)
+        if (first != null && !m.isBefore(DateTime(first.year, first.month)) && !m.isAfter(thisMonth)) (m, widget.of(m)),
     ];
     double sum(double Function(MonthCollection) f) => months.fold(0.0, (s, m) => s + f(m.$2));
     final expected = sum((m) => m.expected), collected = sum((m) => m.collected), outstanding = sum((m) => m.outstanding);

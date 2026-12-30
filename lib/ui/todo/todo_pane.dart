@@ -4,7 +4,6 @@ import 'package:provider/provider.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../data/models/models.dart';
-import '../../state/settings_controller.dart';
 import '../../state/todo_controller.dart';
 import '../debt/debt_widgets.dart' show DebtButton;
 import '../people/send_reminder.dart';
@@ -311,7 +310,6 @@ class TodoPane extends StatelessWidget {
                       person: s.person,
                       message: todoAskText(s),
                       subject: i.title,
-                      country: context.read<SettingsController>().country,
                     ),
                   ),
                 action(Icons.do_not_disturb_on_outlined, 'Drop', () => _drop(context, s)),

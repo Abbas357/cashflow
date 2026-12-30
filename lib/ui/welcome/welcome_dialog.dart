@@ -14,7 +14,7 @@ import '../navigation/app_menu.dart';
 import '../widgets/currency_picker.dart';
 import '../widgets/google_button.dart';
 
-/// It can only be left through its buttons, which keep the currency showing.
+/// It can only be left through its buttons, which keep the currency, the week and the clock showing.
 Future<void> showWelcome(BuildContext context) {
   return showDialog(
     context: context,
@@ -65,7 +65,7 @@ class _WelcomeDialogState extends State<_WelcomeDialog> {
 
   Future<void> _save() async {
     await _settings.setProfile(name: _name.text, address: _address.text, phone: _settings.phone);
-    await _settings.keepCurrency();
+    await _settings.keepFormats();
   }
 
   Future<void> _close() async {

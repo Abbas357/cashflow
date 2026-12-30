@@ -3,13 +3,11 @@ import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
-import 'package:provider/provider.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/responsive.dart';
 import '../../data/models/models.dart';
 import '../../services/paper.dart';
-import '../../state/settings_controller.dart';
 import '../people/send_reminder.dart';
 import '../widgets/common.dart';
 import '../widgets/part.dart';
@@ -248,7 +246,6 @@ class _PaperPageState extends State<PaperPage> {
                               message: message,
                               subject: p.title,
                               title: 'Send as a message',
-                              country: context.read<SettingsController>().country,
                             ),
                           ),
                         ),

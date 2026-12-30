@@ -22,7 +22,8 @@ format it shows today (38.2). A book with no currency of its own behaves exactly
 
 Part a is sections 38.1 to 38.6: formats on one device. Part b is 38.7 to 38.9: a currency for
 a book. 38.10, 38.11 and the acceptance list belong to both. Each part is one conversation and
-ends with its own hand-over. The line that starts part b:
+ends with its own hand-over. Part a was built on 2026-12-30: its six criteria below are ticked, and
+the others wait for part b. The line that starts part b:
 `Implement docs/prompt/phases/phase-38-right-for-each-country.md, part b`
 
 ### 38.1 Where it stands
@@ -207,14 +208,14 @@ set and nothing saved keeps Monday and 12 hour times.
 
 ### Acceptance criteria
 
-- [ ] An install that exists shows every amount, time, week and year as before the update.
-- [ ] A fresh install with the country India starts its week on Sunday with a 12 hour clock;
+- [x] An install that exists shows every amount, time, week and year as before the update.
+- [x] A fresh install with the country India starts its week on Sunday with a 12 hour clock;
       with Indonesia, on Sunday with a 24 hour clock; with Myanmar its currency is the kyat.
-- [ ] With **Symbol** set to after, Rs 1,500 reads "1,500 Rs" on the screen and in a PDF.
-- [ ] With **24 hour clock** on, an entry of 3:05 in the afternoon reads "15:05" in the list,
+- [x] With **Symbol** set to after, Rs 1,500 reads "1,500 Rs" on the screen and in a PDF.
+- [x] With **24 hour clock** on, an entry of 3:05 in the afternoon reads "15:05" in the list,
       in the PDF and in the CSV, and the time picker has no AM and PM.
-- [ ] With **Year starts in** July, Yearly on 28 Dec 2026 holds 1 Jul 2026 to 30 Jun 2027.
-- [ ] WhatsApp opens with 919876543210 for "098765 43210" in India, with 2250712345678 for
+- [x] With **Year starts in** July, Yearly on 28 Dec 2026 holds 1 Jul 2026 to 30 Jun 2027.
+- [x] WhatsApp opens with 919876543210 for "098765 43210" in India, with 2250712345678 for
       "07 12 34 56 78" in Ivory Coast, and with 923001234567 for "0300 1234567" in Pakistan.
 - [ ] A book set to AED shows "AED" on every device that syncs it, whatever the device's own
       currency. A book with no row shows the device's currency, as today.

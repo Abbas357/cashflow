@@ -5,7 +5,6 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/responsive.dart';
 import '../../state/committee_controller.dart';
-import '../../state/settings_controller.dart';
 import '../people/send_reminder.dart';
 import '../widgets/common.dart';
 import 'collect_form.dart';
@@ -59,7 +58,6 @@ class RoundPage extends StatelessWidget {
     return showSendReminder(
       context,
       person: m.person,
-      country: context.read<SettingsController>().country,
       message: memberReminderText(c.book, m, round, c.title),
       subject: '${c.title}: round $round',
     );
@@ -205,7 +203,6 @@ class RoundPage extends StatelessWidget {
                         onPressed: () => showSendReminder(
                           context,
                           person: taker.person,
-                          country: context.read<SettingsController>().country,
                           message: turnText(book, taker, round, c.title),
                           subject: '${c.title}: your turn',
                           title: 'Tell ${taker.person.name}',

@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../core/utils/formatters.dart';
 import '../../data/models/models.dart';
 import '../../state/ledger_controller.dart';
+import '../../state/settings_controller.dart';
 import '../../state/tailor_controller.dart';
 import '../reports/type_report.dart';
 import 'customers.dart';
@@ -48,7 +49,7 @@ class _Orders extends StatefulWidget {
 }
 
 class _OrdersState extends State<_Orders> {
-  Period _period = Period(kind: PeriodKind.yearly, anchor: DateTime.now());
+  late Period _period = context.read<SettingsController>().period(PeriodKind.yearly);
 
   @override
   Widget build(BuildContext context) {
@@ -57,10 +58,9 @@ class _OrdersState extends State<_Orders> {
     if (c.loading) return const ReportView(title: title, doc: null);
     final book = c.book;
     final now = monthOf(book.today), first = book.firstMonth;
-    final year = _period.bounds!.$1.year;
     final months = [
-      for (var m = DateTime(year); m.year == year && !m.isAfter(now); m = monthAfter(m, 1))
-        if (first != null && !m.isBefore(first)) book.monthOrders(m),
+      for (final m in _period.months)
+        if (first != null && !m.isBefore(first) && !m.isAfter(now)) book.monthOrders(m),
     ];
     int count(int Function(MonthOrders) f) => months.fold(0, (s, m) => s + f(m));
     double sum(double Function(MonthOrders) f) => months.fold(0.0, (s, m) => s + f(m));
@@ -185,7 +185,7 @@ class _Garments extends StatefulWidget {
 }
 
 class _GarmentsState extends State<_Garments> {
-  Period _period = Period(kind: PeriodKind.monthly, anchor: DateTime.now());
+  late Period _period = context.read<SettingsController>().period(PeriodKind.monthly);
 
   @override
   Widget build(BuildContext context) {

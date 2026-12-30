@@ -1,10 +1,13 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../core/utils/phone_countries.dart';
 import '../../data/models/models.dart';
 import '../../state/app_lock.dart';
+import '../../state/settings_controller.dart';
 
 /// Cash Flow sends nothing itself, so it needs no sign-in and no setup.
 Future<void> showSendReminder(
@@ -13,7 +16,6 @@ Future<void> showSendReminder(
   required String message,
   String subject = 'Payment reminder',
   String? title,
-  String? country,
 }) => showModalBottomSheet<void>(
   context: context,
   showDragHandle: true,
@@ -23,7 +25,6 @@ Future<void> showSendReminder(
     to: [(person: person, name: person?.name ?? '', message: message)],
     subject: subject,
     title: title,
-    country: country,
   ),
 );
 
@@ -33,32 +34,30 @@ Future<void> showSendReminders(
   BuildContext context, {
   required List<ReminderTo> to,
   String subject = 'Payment reminder',
-  String? country,
 }) => showModalBottomSheet<void>(
   context: context,
   showDragHandle: true,
   isScrollControlled: true,
   isDismissible: false,
   constraints: const BoxConstraints(maxWidth: 560),
-  builder: (_) => _SendReminder(to: to, subject: subject, country: country),
+  builder: (_) => _SendReminder(to: to, subject: subject),
 );
 
-/// Empty when the number has no country code this phone can supply; WhatsApp then asks who to send it to.
+/// Empty when the number has no country code and [country] does not tell it; WhatsApp then asks who to send it to.
 String whatsappNumber(String phone, {String? country}) {
-  final digits = phone.replaceAll(RegExp(r'[^0-9+]'), '');
-  if (digits.startsWith('+')) return digits.substring(1).replaceAll('+', '');
-  if (digits.startsWith('00')) return digits.substring(2);
-  if (digits.startsWith('0') && country == 'PK') return normalizePhone(digits).substring(1);
-  return '';
+  final typed = phone.replaceAll(RegExp(r'[^0-9+]'), '');
+  final digits = typed.replaceAll('+', '');
+  if (typed.startsWith('+')) return digits;
+  if (typed.startsWith('00')) return digits.substring(2);
+  return PhoneCountry.byCode(country)?.international(digits) ?? '';
 }
 
 class _SendReminder extends StatefulWidget {
   final List<ReminderTo> to;
   final String subject;
   final String? title;
-  final String? country;
 
-  const _SendReminder({required this.to, required this.subject, this.title, this.country});
+  const _SendReminder({required this.to, required this.subject, this.title});
 
   @override
   State<_SendReminder> createState() => _SendReminderState();
@@ -122,7 +121,7 @@ class _SendReminderState extends State<_SendReminder> {
     final number = p?.phone ?? '';
     final email = p?.email ?? '';
     final phone = number.replaceAll(RegExp(r'[^0-9+]'), '');
-    final wa = whatsappNumber(number, country: widget.country);
+    final wa = whatsappNumber(number, country: context.select<SettingsController, String?>((s) => s.phoneCountry));
     final mobile = defaultTargetPlatform == TargetPlatform.android || defaultTargetPlatform == TargetPlatform.iOS;
     // Spaces as %20: a + from the usual query encoding shows as a plus in some apps.
     String body() => Uri.encodeComponent(_text.text);

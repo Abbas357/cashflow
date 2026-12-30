@@ -353,7 +353,6 @@ class _ReceiptSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.watch<BookingController>();
-    final settings = context.read<SettingsController>();
     final t = Theme.of(context).textTheme;
     final cash = context.cash;
     final r = c.book.receipt(receiptId);
@@ -393,7 +392,7 @@ class _ReceiptSheet extends StatelessWidget {
                 ),
               ),
             const SizedBox(height: 14),
-            ReceiptButtons(receipt: receipt, person: r.booking.person, color: bookingColors(context).add, country: settings.country),
+            ReceiptButtons(receipt: receipt, person: r.booking.person, color: bookingColors(context).add),
             if (c.canEdit && !fresh && !r.booking.booking.cancelled)
               Align(
                 alignment: Alignment.centerLeft,

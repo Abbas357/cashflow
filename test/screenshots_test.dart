@@ -46,6 +46,7 @@ import 'package:cash_flow/state/committee_controller.dart';
 import 'package:cash_flow/state/group.dart' show splitExpense, toCents;
 import 'package:cash_flow/state/ledger_controller.dart';
 import 'package:cash_flow/ui/widgets/note_field.dart';
+import 'package:cash_flow/state/period.dart';
 import 'package:cash_flow/state/settings_controller.dart';
 import 'package:cash_flow/state/shop.dart';
 import 'package:cash_flow/ui/accounts/accounts_page.dart';
@@ -4701,6 +4702,111 @@ void main() {
       await _shot(tester, 'lock_${tag}_new_pin');
       await tester.runAsync(() => lock.setPin('9753'));
       await _shot(tester, 'lock_${tag}_open');
+    }, skip: _out.isEmpty);
+  }
+
+  // What each country writes: its rows in Settings, then the book, the form, a time picker and a report with all of them changed.
+  for (final (size, area, dark) in [
+    ('phone', const Size(412, 900), false),
+    ('phone', const Size(412, 900), true),
+    ('narrow', const Size(320, 640), true),
+    ('desktop', const Size(1500, 920), false),
+    ('desktop', const Size(1500, 920), true),
+  ]) {
+    final tag = '${size}_${dark ? 'dark' : 'light'}';
+    testWidgets('country $tag', (tester) async {
+      await _loadFonts();
+      tester.view.physicalSize = area;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final (s, l) = (await tester.runAsync(() => _seed(dark: dark, fees: true)))!;
+      final fees = l.current!;
+      await tester.runAsync(() async {
+        await s.setCountry('PK');
+        await l.selectAccount(l.accounts.firstWhere((a) => a.name == 'Flat Expenditures'));
+      });
+      await tester.pumpWidget(_app(s, l));
+      await tester.pumpAndSettle();
+      void go(String path) => GoRouter.of(tester.element(find.byType(Scaffold).first)).go(path);
+      Future<void> pick(String now, String next) async {
+        await tester.ensureVisible(find.text(now));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(now));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(next).last);
+        await tester.pumpAndSettle();
+      }
+
+      go('/settings');
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Always show decimals'));
+      await _shot(tester, 'country_${tag}_settings');
+      await tester.ensureVisible(find.text('Pakistan (+92)'));
+      await _shot(tester, 'country_${tag}_settings_end');
+      await pick('Before the amount', 'After the amount');
+      await pick('January', 'July');
+      await tester.ensureVisible(find.text('24 hour clock'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('24 hour clock'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Pakistan (+92)'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.widgetWithText(TextField, 'Pakistan (+92)'), 'ivory');
+      await _shot(tester, 'country_${tag}_phone_from');
+      await tester.tap(find.text('Ivory Coast (+225)').last);
+      await _shot(tester, 'country_${tag}_changed');
+      expect((s.symbolAfter, s.clock24, s.yearStart, s.phoneCountry), (true, true, 7, 'CI'));
+
+      // A new start: a form opened after a change in Settings trips Flutter's semantics (docs/checklists/findings.md).
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpWidget(_app(s, l));
+      await tester.pumpAndSettle();
+      l.setPeriodKind(PeriodKind.yearly);
+      await _shot(tester, 'country_${tag}_book');
+      expect(find.textContaining(RegExp(r'\d [AP]M')), findsNothing);
+      await tester.tap(find.text('Cash Out').last);
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.byIcon(Icons.schedule_rounded));
+      await _shot(tester, 'country_${tag}_form');
+      await tester.tap(find.byIcon(Icons.schedule_rounded));
+      await _shot(tester, 'country_${tag}_picker');
+      expect(find.text('AM'), findsNothing);
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+
+      go('/');
+      await tester.pumpAndSettle();
+      await tester.runAsync(() => l.selectAccount(fees));
+      go('/report/fees-collection');
+      await _shot(tester, 'country_${tag}_report');
+    }, skip: _out.isEmpty);
+  }
+
+  // Every report of a year, from July to June.
+  for (final (type, name) in [
+    ('rent', 'rent-collection'),
+    ('fees', 'fees-collection'),
+    ('invoices', 'invoices-sales'),
+    ('invoices', 'invoices-tax'),
+    ('grocery', 'grocery-by-month'),
+    ('bookings', 'bookings-by-month'),
+    ('tailor', 'tailor-orders'),
+    ('instalments', 'instalments-collection'),
+  ]) {
+    testWidgets('country year $name', (tester) async {
+      await _loadFonts();
+      tester.view.physicalSize = const Size(900, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final (s, l) = (await tester.runAsync(() => typeReports[type]!.$1(false)))!;
+      await tester.runAsync(() => s.setYearStart(DateTime.july));
+      await tester.pumpWidget(_app(s, l));
+      await tester.pump();
+      GoRouter.of(tester.element(find.byType(Scaffold).first)).go('/report/$name');
+      await _shot(tester, 'country_year_$name');
+      expect(find.textContaining(RegExp(r'^Jul \d{4} to Jun \d{4}$')), findsWidgets);
+      await tester.tap(find.byTooltip('Earlier'));
+      await _shot(tester, 'country_year_${name}_before');
     }, skip: _out.isEmpty);
   }
 

@@ -7,7 +7,6 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/responsive.dart';
 import '../../state/rent_controller.dart';
-import '../../state/settings_controller.dart';
 import '../debt/debt_widgets.dart' show DebtButton;
 import '../dues/month_grid.dart';
 import '../people/person_fields.dart';
@@ -263,7 +262,6 @@ class TenancyCard extends StatelessWidget {
         person: tenancy.person,
         message: rentAskText(tenancy, unit?.unit.name ?? 'your unit'),
         subject: 'Rent reminder',
-        country: context.read<SettingsController>().country,
       ),
     );
   }

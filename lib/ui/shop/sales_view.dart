@@ -395,7 +395,6 @@ class _ReceiptViewState extends State<ReceiptView> {
         person: customer,
         message: text,
         subject: 'Receipt ${s.number}',
-        country: context.read<SettingsController>().country,
       );
       return;
     }

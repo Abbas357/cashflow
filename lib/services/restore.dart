@@ -71,14 +71,14 @@ class Restore {
     }
     return () => _alone(() async {
       await _repo.write(before, accounts, undoes: file);
-      await _show(before, settingsToo: settingsToo);
+      await _show(before, settingsToo: settingsToo, undo: true);
     });
   });
 
   Future<T> _alone<T>(Future<T> Function() work) => cloud?.hold(work) ?? work();
 
-  Future<void> _show(BackupFile from, {required bool settingsToo}) async {
-    if (from.maker.settings case final saved? when settingsToo) await _settings.takeFromBackup(saved);
+  Future<void> _show(BackupFile from, {required bool settingsToo, bool undo = false}) async {
+    if (from.maker.settings case final saved? when settingsToo) await _settings.takeFromBackup(saved, undo: undo);
     await ledger.reload();
   }
 }

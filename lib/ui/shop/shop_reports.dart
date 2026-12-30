@@ -6,6 +6,7 @@ import '../../data/models/shop.dart';
 import '../../state/debts.dart' show PersonDebt;
 import '../../state/dues.dart';
 import '../../state/ledger_controller.dart';
+import '../../state/settings_controller.dart';
 import '../../state/shop_controller.dart';
 import '../reports/type_report.dart';
 import '../widgets/common.dart';
@@ -53,7 +54,7 @@ class _Sales extends StatefulWidget {
 }
 
 class _SalesState extends State<_Sales> {
-  Period _period = Period(kind: PeriodKind.monthly, anchor: DateTime.now());
+  late Period _period = context.read<SettingsController>().period(PeriodKind.monthly);
   (Period, int)? _asked;
   List<ShopSale>? _sales;
   bool _failed = false;

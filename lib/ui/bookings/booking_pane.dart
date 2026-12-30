@@ -5,7 +5,6 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../data/models/models.dart';
 import '../../state/booking_controller.dart';
-import '../../state/settings_controller.dart';
 import '../people/send_reminder.dart';
 import '../reports/pdf_door.dart';
 import '../widgets/common.dart';
@@ -72,7 +71,6 @@ class BookingPane extends StatelessWidget {
       title: 'Send the ${p.title.toLowerCase()}',
       subject: '${p.title} ${p.number}',
       message: p.text,
-      country: context.read<SettingsController>().country,
     );
   }
 
@@ -81,7 +79,6 @@ class BookingPane extends StatelessWidget {
     person: b.person,
     subject: 'Booking ${bookingNumber(b.id)}',
     message: bookingAskText(b, context.read<BookingController>().name),
-    country: context.read<SettingsController>().country,
   );
 
   @override

@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import 'core/routing/app_router.dart';
 import 'core/theme/app_theme.dart';
+import 'core/utils/formatters.dart';
 import 'core/utils/platform.dart';
 import 'data/models/models.dart';
 import 'services/ads/ads.dart';
@@ -118,7 +119,8 @@ class _CashFlowAppState extends State<CashFlowApp> {
       _settings.usageTold ? _settings.welcomed() : _settings.setOnboarded();
       return;
     }
-    if (Routes.isLedger(path)) showWelcome(context);
+    // Whoever comes in by an invitation signs in without the Welcome, and is not a new install at the next start.
+    Routes.isLedger(path) ? showWelcome(context) : _settings.keepFormats();
   }
 
   /// Once, for whoever used the app before there were crash reports and counts. None is sent before.
@@ -282,7 +284,56 @@ class _CashFlowAppState extends State<CashFlowApp> {
       themeMode: mode,
       routerConfig: _router,
       scaffoldMessengerKey: _messenger,
-      builder: (_, child) => LockHost(_lock, child: GuideHost(_guide, child: child!)),
+      builder: (_, child) => _Formats(child: LockHost(_lock, child: GuideHost(_guide, child: child!))),
     );
+  }
+}
+
+/// What Settings says of amounts and times, for the pages that are open and for the time pickers.
+class _Formats extends StatefulWidget {
+  final Widget child;
+
+  const _Formats({required this.child});
+
+  @override
+  State<_Formats> createState() => _FormatsState();
+}
+
+class _FormatsState extends State<_Formats> {
+  late final SettingsController _settings = context.read<SettingsController>();
+  Object _shown = _now;
+
+  static Object get _now => (Fmt.currency, Fmt.grouping, Fmt.decimals, Fmt.symbolAfter, Fmt.clock24);
+
+  @override
+  void initState() {
+    super.initState();
+    _settings.addListener(_look);
+  }
+
+  @override
+  void dispose() {
+    _settings.removeListener(_look);
+    super.dispose();
+  }
+
+  /// Nobody listens to [Fmt], so the pages under Settings are drawn again. They keep what is typed in them.
+  void _look() {
+    if (_shown == _now) return;
+    _shown = _now;
+    void again(Element e) {
+      e.markNeedsBuild();
+      e.visitChildren(again);
+    }
+
+    context.visitChildElements(again);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    // Until a clock is chosen, the time pickers follow the phone.
+    final chosen = context.select<SettingsController, bool?>((s) => s.chosenClock);
+    final media = MediaQuery.of(context);
+    return MediaQuery(data: chosen == null ? media : media.copyWith(alwaysUse24HourFormat: chosen), child: widget.child);
   }
 }

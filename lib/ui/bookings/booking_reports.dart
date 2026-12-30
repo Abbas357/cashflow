@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../core/utils/formatters.dart';
 import '../../state/booking_controller.dart';
 import '../../state/ledger_controller.dart';
+import '../../state/settings_controller.dart';
 import '../reports/type_report.dart';
 import 'booking_pane.dart';
 
@@ -45,7 +46,7 @@ class _ByMonth extends StatefulWidget {
 }
 
 class _ByMonthState extends State<_ByMonth> {
-  Period _period = Period(kind: PeriodKind.yearly, anchor: DateTime.now());
+  late Period _period = context.read<SettingsController>().period(PeriodKind.yearly);
 
   @override
   Widget build(BuildContext context) {
@@ -54,14 +55,13 @@ class _ByMonthState extends State<_ByMonth> {
     if (c.loading) return const ReportView(title: title, doc: null);
     final book = c.book;
     final now = DateTime.now();
-    final year = _period.bounds!.$1.year;
     final first = book.firstMonth;
     final latest = book.bookings.isEmpty ? null : DateTime(book.bookings.last.starts.year, book.bookings.last.starts.month);
     final thisMonth = DateTime(now.year, now.month);
     final last = latest != null && latest.isAfter(thisMonth) ? latest : thisMonth;
     final months = [
-      for (var m = DateTime(year); m.year == year && !m.isAfter(last); m = DateTime(m.year, m.month + 1))
-        if (first != null && !m.isBefore(first)) book.month(m),
+      for (final m in _period.months)
+        if (first != null && !m.isBefore(first) && !m.isAfter(last)) book.month(m),
     ];
     double sum(double Function(MonthBookings) f) => months.fold(0.0, (s, m) => s + f(m));
     final value = sum((m) => m.value), received = sum((m) => m.received), owed = sum((m) => m.toCollect);
@@ -122,7 +122,7 @@ class _Use extends StatefulWidget {
 }
 
 class _UseState extends State<_Use> {
-  Period _period = Period(kind: PeriodKind.monthly, anchor: DateTime.now());
+  late Period _period = context.read<SettingsController>().period(PeriodKind.monthly);
 
   @override
   Widget build(BuildContext context) {
@@ -278,7 +278,7 @@ class _Deposits extends StatefulWidget {
 }
 
 class _DepositsState extends State<_Deposits> {
-  Period _period = Period(kind: PeriodKind.monthly, anchor: DateTime.now());
+  late Period _period = context.read<SettingsController>().period(PeriodKind.monthly);
 
   @override
   Widget build(BuildContext context) {

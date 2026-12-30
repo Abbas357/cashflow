@@ -8,7 +8,6 @@ import '../../core/utils/responsive.dart';
 import '../../services/ads/ads.dart';
 import '../../state/fee_controller.dart';
 import '../../state/ledger_controller.dart';
-import '../../state/settings_controller.dart';
 import '../dues/dues_bar.dart';
 import '../guide/spot.dart';
 import '../home/widgets/account_actions.dart';
@@ -114,7 +113,6 @@ class _FeesViewState extends State<_FeesView> {
       context,
       to: [for (final m in list) (person: m.person, name: m.name, message: feeAskText(m, from: from))],
       subject: 'Fee reminder',
-      country: context.read<SettingsController>().country,
     );
   }
 

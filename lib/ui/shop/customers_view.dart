@@ -437,7 +437,6 @@ class _PersonPaneState extends State<_PersonPane> {
                 context,
                 person: person,
                 message: debtReminderMessage(d, shop.ledger.current?.name ?? settings.displayName),
-                country: settings.country,
               );
             },
             style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(46)),

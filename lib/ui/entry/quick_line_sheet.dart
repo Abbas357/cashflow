@@ -128,7 +128,7 @@ class _QuickLineSheetState extends State<_QuickLineSheet> {
     });
   }
 
-  QuickLine _readOf(String line) => QuickLine.read(line, _memory, pick: _pick, currency: Fmt.currency);
+  QuickLine _readOf(String line) => QuickLine.read(line, _memory, pick: _pick, currency: Fmt.currency, symbolAfter: Fmt.symbolAfter);
 
   QuickLine get _read => _readOf(_line.text);
 

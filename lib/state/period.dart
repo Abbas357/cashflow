@@ -20,12 +20,20 @@ class Period {
   final DateTimeRange? range;
   final int weekStart;
 
+  /// The month the year starts in.
+  final int yearStart;
+
   const Period({
     required this.kind,
     required this.anchor,
     this.range,
     this.weekStart = DateTime.monday,
+    this.yearStart = DateTime.january,
   });
+
+  /// Another period of the same week and year.
+  Period at(PeriodKind kind, DateTime anchor) =>
+      Period(kind: kind, anchor: anchor, range: range, weekStart: weekStart, yearStart: yearStart);
 
   static DateTime _day(DateTime d) => DateTime(d.year, d.month, d.day);
 
@@ -44,7 +52,8 @@ class Period {
       case PeriodKind.monthly:
         return (DateTime(a.year, a.month), DateTime(a.year, a.month + 1));
       case PeriodKind.yearly:
-        return (DateTime(a.year), DateTime(a.year + 1));
+        final year = a.month < yearStart ? a.year - 1 : a.year;
+        return (DateTime(year, yearStart), DateTime(year + 1, yearStart));
       case PeriodKind.custom:
         final r = range!;
         final end = _day(r.end);
@@ -58,6 +67,15 @@ class Period {
     return !d.isBefore(b.$1) && d.isBefore(b.$2);
   }
 
+  /// The first day of each month in it. None for "All".
+  Iterable<DateTime> get months sync* {
+    final b = bounds;
+    if (b == null) return;
+    for (var m = DateTime(b.$1.year, b.$1.month); m.isBefore(b.$2); m = DateTime(m.year, m.month + 1)) {
+      yield m;
+    }
+  }
+
   bool get canStep => kind != PeriodKind.all && kind != PeriodKind.custom;
 
   Period step(int by) {
@@ -66,10 +84,10 @@ class Period {
       PeriodKind.daily => DateTime(a.year, a.month, a.day + by),
       PeriodKind.weekly => DateTime(a.year, a.month, a.day + 7 * by),
       PeriodKind.monthly => DateTime(a.year, a.month + by, 1),
-      PeriodKind.yearly => DateTime(a.year + by, 1, 1),
+      PeriodKind.yearly => DateTime(bounds!.$1.year + by, yearStart),
       _ => a,
     };
-    return Period(kind: kind, anchor: next, range: range, weekStart: weekStart);
+    return at(kind, next);
   }
 
   String get label {
@@ -85,7 +103,9 @@ class Period {
       case PeriodKind.monthly:
         return Fmt.month(anchor);
       case PeriodKind.yearly:
-        return '${anchor.year}';
+        final (start, end) = b!;
+        if (yearStart == DateTime.january) return '${start.year}';
+        return '${Fmt.monthYear(start)} to ${Fmt.monthYear(DateTime(end.year, end.month - 1))}';
       case PeriodKind.custom:
         final end = b!.$2.subtract(const Duration(days: 1));
         return '${Fmt.dayShort(b.$1)}  to  ${Fmt.dayShort(end)}';

@@ -19,8 +19,8 @@ class SummaryPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // The money format is part of what is watched: a new currency has to redraw the amounts.
-    final (acc, entries, _, _, _) = context.select(
-      (LedgerController l) => (l.current, l.allEntries, Fmt.currency, Fmt.grouping, Fmt.decimals),
+    final (acc, entries, _, _, _, _) = context.select(
+      (LedgerController l) => (l.current, l.allEntries, Fmt.currency, Fmt.grouping, Fmt.decimals, Fmt.symbolAfter),
     );
     if (acc == null) return const SizedBox.shrink();
     final t = Theme.of(context).textTheme;

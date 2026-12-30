@@ -8,7 +8,6 @@ import '../../core/utils/responsive.dart';
 import '../../services/ads/ads.dart';
 import '../../state/clinic_controller.dart';
 import '../../state/ledger_controller.dart';
-import '../../state/settings_controller.dart';
 import '../dues/dues_bar.dart';
 import '../guide/spot.dart';
 import '../home/widgets/account_actions.dart';
@@ -434,7 +433,6 @@ class _DueBack extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.read<ClinicController>();
-    final country = context.read<SettingsController>().country;
     final t = Theme.of(context).textTheme;
     return Card(
       margin: EdgeInsets.zero,
@@ -471,7 +469,6 @@ class _DueBack extends StatelessWidget {
                       title: 'Remind about the next visit',
                       subject: 'Your next visit',
                       message: nextVisitText(v, c.issuer),
-                      country: country,
                     ),
                   ),
                 ],

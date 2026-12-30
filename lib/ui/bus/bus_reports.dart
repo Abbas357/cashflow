@@ -6,6 +6,7 @@ import '../../core/utils/formatters.dart';
 import '../../core/utils/responsive.dart';
 import '../../state/bus_controller.dart';
 import '../../state/ledger_controller.dart';
+import '../../state/settings_controller.dart';
 import '../reports/type_report.dart';
 import '../widgets/common.dart';
 import 'bus_widgets.dart';
@@ -345,7 +346,7 @@ class _Destinations extends StatefulWidget {
 }
 
 class _DestinationsState extends State<_Destinations> {
-  Period _period = Period(kind: PeriodKind.monthly, anchor: DateTime.now());
+  late Period _period = context.read<SettingsController>().period(PeriodKind.monthly);
 
   @override
   Widget build(BuildContext context) {
@@ -415,7 +416,7 @@ class _ByMonth extends StatefulWidget {
 }
 
 class _ByMonthState extends State<_ByMonth> {
-  Period _period = Period(kind: PeriodKind.monthly, anchor: DateTime.now());
+  late Period _period = context.read<SettingsController>().period(PeriodKind.monthly);
 
   @override
   Widget build(BuildContext context) {
@@ -483,7 +484,7 @@ class _RoutesAndBuses extends StatefulWidget {
 }
 
 class _RoutesAndBusesState extends State<_RoutesAndBuses> {
-  Period _period = Period(kind: PeriodKind.monthly, anchor: DateTime.now());
+  late Period _period = context.read<SettingsController>().period(PeriodKind.monthly);
 
   @override
   Widget build(BuildContext context) {

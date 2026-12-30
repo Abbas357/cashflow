@@ -12,9 +12,8 @@ class ReceiptButtons extends StatelessWidget {
   final MoneyReceipt receipt;
   final Person? person;
   final Color color;
-  final String? country;
 
-  const ReceiptButtons({super.key, required this.receipt, required this.person, required this.color, this.country});
+  const ReceiptButtons({super.key, required this.receipt, required this.person, required this.color});
 
   @override
   Widget build(BuildContext context) {
@@ -48,7 +47,6 @@ class ReceiptButtons extends StatelessWidget {
               message: r.text,
               subject: '${r.title} ${r.number}',
               title: 'Send the receipt',
-              country: country,
             ),
             icon: const Icon(Icons.send_outlined, size: 18),
             label: const Text('Send'),

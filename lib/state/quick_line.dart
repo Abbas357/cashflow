@@ -38,9 +38,10 @@ class QuickLine {
   /// The other numbers, each with its place in [numbers], in case one of them was the amount.
   List<(int, double)> get others => [for (final (i, n) in numbers.indexed) if (i != _at) (i, n)];
 
-  /// [pick] is the place of the number that is the amount. [currency] is the book's own mark, such as "AED".
-  factory QuickLine.read(String line, EntryMemory memory, {int pick = 0, String currency = ''}) {
-    final words = _withoutMarks(line, currency).split(RegExp(r'\s+')).where((w) => w.isNotEmpty).toList();
+  /// [pick] is the place of the number that is the amount. [currency] is the book's own mark, such as "AED",
+  /// and [symbolAfter] whether it is written after the amount.
+  factory QuickLine.read(String line, EntryMemory memory, {int pick = 0, String currency = '', bool symbolAfter = false}) {
+    final words = _withoutMarks(line, currency, symbolAfter).split(RegExp(r'\s+')).where((w) => w.isNotEmpty).toList();
     final said = words.isEmpty ? null : _directions[words.first.toLowerCase()];
     if (said != null) words.removeAt(0);
 
@@ -76,11 +77,11 @@ class QuickLine {
   }
 
   /// "Rs 500", "\$50" and "500/-" as 500: the mark is no part of the note either.
-  static String _withoutMarks(String line, String currency) {
+  static String _withoutMarks(String line, String currency, bool symbolAfter) {
     final own = currency.trim().toLowerCase();
     final marks = [r'rs\.?', r'\p{Sc}', if (own.isNotEmpty) RegExp.escape(own)];
-    // With the kwacha's K, "5k" is still 5,000.
-    final after = [...marks.take(_times.containsKey(own) ? 2 : 3), '/[-=]'];
+    // With the K of the kwacha and the kyat, "5k" is still 5,000. Written after the amount, "1,500 K" is 1,500.
+    final after = [...marks.take(_times.containsKey(own) ? 2 : 3), '/[-=]', if (symbolAfter && _times.containsKey(own)) '(?<=\\s)$own'];
     RegExp mark(String pattern) => RegExp(pattern, caseSensitive: false, unicode: true);
     return line
         .replaceAllMapped(mark('(^|\\s)(?:${marks.join('|')})\\s*(?=\\p{Nd})'), (m) => m[1]!)

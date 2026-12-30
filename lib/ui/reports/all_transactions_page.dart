@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
@@ -6,6 +7,7 @@ import '../../core/utils/responsive.dart';
 import '../../data/models/models.dart';
 import '../../state/ledger_controller.dart';
 import '../../state/period.dart';
+import '../../state/settings_controller.dart';
 import '../entry/entry_details.dart';
 import '../widgets/common.dart';
 import '../widgets/entry_tile.dart';
@@ -24,7 +26,7 @@ class _AllTransactionsPageState extends State<AllTransactionsPage> {
   String _query = '';
   EntryType? _type;
 
-  Period get _period => Period(kind: _kind, anchor: _anchor);
+  Period get _period => context.read<SettingsController>().period(_kind, anchor: _anchor);
 
   @override
   Widget build(BuildContext context) {

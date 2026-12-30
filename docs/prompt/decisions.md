@@ -12,7 +12,7 @@ and holds up nothing. Decision 31 was made by the user on 2026-12-25. Decision 3
 by the user the same day, with its default. Decisions 33 to 35 were made by the user on 2026-12-28;
 35 with its default. Decisions 36 to 99 belong to phases 31 to 52, which were written on
 2026-12-28. The user asked for 36 that day, answered 37, 38, 39 and 41 with their defaults on
-2026-12-29, and 40 with its other choice, 42 to 46 with their defaults the same day, and 47 to 58 with
+2026-12-29, and 40 with its other choice, 42 to 46 with their defaults the same day, and 47 to 60 with
 theirs on 2026-12-30; the others wait for an answer. Each has a default,
 and it is enough to tick the decisions of one phase before that phase starts. A phase follows
 them as written, and one that needs a decision is not started until it is ticked. To change one, edit it here before starting the phase it belongs to.
@@ -511,17 +511,19 @@ them as written, and one that needs a decision is not started until it is ticked
   widget then has no number to wait on); no shortcuts.
   Answered on 2026-12-30: the default.
 
-- [ ] **59. How totals look when books hold different currencies (Phase 38).**
+- [x] **59. How totals look when books hold different currencies (Phase 38).**
   Default: one line for each currency ("Rs 12,000" and "AED 300"), never added together, on
   Account summary and in the Total row of the PDF. No exchange rate anywhere.
   Other choices: total only the books in the open book's currency and say how many are left
   out; show no total at all when the currencies differ.
+  Answered on 2026-12-30: the default.
 
-- [ ] **60. Whether a new install takes the first day of its week from its country (Phase 38).**
+- [x] **60. Whether a new install takes the first day of its week from its country (Phase 38).**
   Default: yes: Sunday in Pakistan, India, Bangladesh, Nepal, Indonesia and others, Saturday in
   Afghanistan, Iraq and Egypt, as the Unicode data says. An install that exists keeps Monday,
   or what the person chose.
   Other choices: no: Monday for every new install, as today.
+  Answered on 2026-12-30: the default.
 
 - [ ] **61. Whether the entry form gets an optional category row (Phase 39).**
   Default: yes: one row under the note, never required, filled from what the same note had

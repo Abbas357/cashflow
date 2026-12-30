@@ -18,6 +18,7 @@ import '../../state/ledger_controller.dart';
 import '../../state/settings_controller.dart';
 import '../widgets/common.dart';
 import '../widgets/currency_picker.dart';
+import '../widgets/phone_country_picker.dart';
 import 'app_lock_tiles.dart';
 import 'profile_page.dart';
 
@@ -136,6 +137,19 @@ class SettingsPage extends StatelessWidget {
                 onTap: () => _currency(context, s),
               ),
               ListTile(
+                leading: const Icon(Icons.swap_horiz_rounded),
+                title: const Text('Symbol'),
+                trailing: DropdownButton<bool>(
+                  value: s.symbolAfter,
+                  underline: const SizedBox.shrink(),
+                  items: const [
+                    DropdownMenuItem(value: false, child: Text('Before the amount')),
+                    DropdownMenuItem(value: true, child: Text('After the amount')),
+                  ],
+                  onChanged: (v) => v == null ? null : s.setSymbolAfter(v),
+                ),
+              ),
+              ListTile(
                 leading: const Icon(Icons.format_list_numbered_rounded),
                 title: const Text('Number grouping'),
                 subtitle: const Text(
@@ -188,6 +202,36 @@ class SettingsPage extends StatelessWidget {
                   ],
                   onChanged: (v) => v == null ? null : s.setWeekStart(v),
                 ),
+              ),
+              SwitchListTile(
+                secondary: const Icon(Icons.schedule_rounded),
+                title: const Text('24 hour clock'),
+                subtitle: Text('Example: ${Fmt.time(DateTime(2026, 1, 1, 15, 5))}'),
+                value: s.clock24,
+                onChanged: s.setClock24,
+              ),
+              ListTile(
+                leading: const Icon(Icons.calendar_month_outlined),
+                title: const Text('Year starts in'),
+                subtitle: const Text('For Yearly, This year and the yearly reports'),
+                trailing: DropdownButton<int>(
+                  value: s.yearStart,
+                  underline: const SizedBox.shrink(),
+                  items: [
+                    for (var m = DateTime.january; m <= DateTime.december; m++)
+                      DropdownMenuItem(value: m, child: Text(Fmt.monthName(DateTime(2026, m)))),
+                  ],
+                  onChanged: (v) => v == null ? null : s.setYearStart(v),
+                ),
+              ),
+              const ListTile(
+                leading: Icon(Icons.phone_outlined),
+                title: Text('Phone numbers are from'),
+                subtitle: Text('Added to numbers saved without a country code when WhatsApp opens'),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                child: PhoneCountryPicker(settings: s),
               ),
             ],
           ),

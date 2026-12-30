@@ -5,7 +5,6 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/responsive.dart';
 import '../../data/models/models.dart';
-import '../../state/settings_controller.dart';
 import '../../state/tailor_controller.dart';
 import '../people/send_reminder.dart';
 import '../debt/debt_widgets.dart' show DebtButton;
@@ -238,7 +237,6 @@ class CustomerPane extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.watch<TailorController>();
-    final country = context.select<SettingsController, String?>((s) => s.country) ?? '';
     final t = Theme.of(context).textTheme;
     final cash = context.cash;
     final client = c.book.customer(personId);
@@ -358,7 +356,7 @@ class CustomerPane extends StatelessWidget {
               PaneAction(
                 Icons.notifications_active_outlined,
                 'Send a reminder',
-                () => showSendReminder(context, person: client.person, message: tailorDuesText(client, c.shop), country: country),
+                () => showSendReminder(context, person: client.person, message: tailorDuesText(client, c.shop)),
               ),
             if (edit) PaneAction(Icons.edit_outlined, 'Edit', () => openCustomerForm(context, personId: client.id)),
           ],

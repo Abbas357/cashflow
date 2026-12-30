@@ -4,7 +4,6 @@ import 'package:provider/provider.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../state/clinic_controller.dart';
-import '../../state/settings_controller.dart';
 import '../people/person_fields.dart';
 import '../people/send_reminder.dart';
 import '../widgets/common.dart';
@@ -84,14 +83,12 @@ class VisitPane extends StatelessWidget {
     title: 'Remind about the next visit',
     subject: 'Your next visit',
     message: nextVisitText(v, context.read<ClinicController>().issuer),
-    country: context.read<SettingsController>().country,
   );
 
   void _remindDues(BuildContext context, PatientDue d) => showSendReminder(
     context,
     person: d.person,
     message: duesAskText(d, context.read<ClinicController>().issuer),
-    country: context.read<SettingsController>().country,
   );
 
   @override

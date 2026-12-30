@@ -8,7 +8,6 @@ import '../../core/utils/responsive.dart';
 import '../../data/models/models.dart';
 import '../../state/bus_controller.dart';
 import '../../state/bus_paper.dart';
-import '../../state/settings_controller.dart';
 import '../debt/debt_widgets.dart' show DebtButton;
 import '../people/send_reminder.dart';
 import '../widgets/common.dart';
@@ -272,7 +271,6 @@ class _TicketPaneState extends State<TicketPane> {
     person: _c.passenger(t),
     message: busReminder(t, company: _c.company, settings: _c.setup.settings),
     subject: 'Your bus on ${Fmt.dayShort(t.trip.day)}',
-    country: context.read<SettingsController>().country,
   );
 
   Future<void> _unpay(BusPayment p) async {

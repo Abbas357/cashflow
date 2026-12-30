@@ -8,7 +8,6 @@ import '../../core/utils/formatters.dart';
 import '../../core/utils/responsive.dart';
 import '../../data/models/models.dart';
 import '../../state/fee_controller.dart';
-import '../../state/settings_controller.dart';
 import '../debt/debt_widgets.dart' show DebtButton;
 import '../dues/month_grid.dart';
 import '../people/send_reminder.dart';
@@ -112,7 +111,6 @@ class _MemberCard extends StatelessWidget {
         person: member.person,
         message: feeAskText(member, from: fees.ledger.current?.name ?? ''),
         subject: 'Fee reminder',
-        country: context.read<SettingsController>().country,
       ),
     );
   }

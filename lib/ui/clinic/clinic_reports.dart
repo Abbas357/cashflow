@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../core/utils/formatters.dart';
 import '../../state/clinic_controller.dart';
 import '../../state/ledger_controller.dart';
+import '../../state/settings_controller.dart';
 import '../reports/type_report.dart';
 import 'visit_pane.dart';
 
@@ -45,7 +46,7 @@ class _Daily extends StatefulWidget {
 }
 
 class _DailyState extends State<_Daily> {
-  Period _period = Period(kind: PeriodKind.monthly, anchor: DateTime.now());
+  late Period _period = context.read<SettingsController>().period(PeriodKind.monthly);
 
   @override
   Widget build(BuildContext context) {
@@ -116,7 +117,7 @@ class _ByDoctor extends StatefulWidget {
 }
 
 class _ByDoctorState extends State<_ByDoctor> {
-  Period _period = Period(kind: PeriodKind.monthly, anchor: DateTime.now());
+  late Period _period = context.read<SettingsController>().period(PeriodKind.monthly);
 
   @override
   Widget build(BuildContext context) {
@@ -197,7 +198,7 @@ class _ByService extends StatefulWidget {
 }
 
 class _ByServiceState extends State<_ByService> {
-  Period _period = Period(kind: PeriodKind.monthly, anchor: DateTime.now());
+  late Period _period = context.read<SettingsController>().period(PeriodKind.monthly);
 
   @override
   Widget build(BuildContext context) {

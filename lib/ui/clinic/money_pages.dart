@@ -71,7 +71,7 @@ class DoctorsPage extends StatefulWidget {
 }
 
 class _DoctorsPageState extends State<DoctorsPage> {
-  Period _period = Period(kind: PeriodKind.monthly, anchor: DateTime.now());
+  late Period _period = context.read<SettingsController>().period(PeriodKind.monthly);
 
   Future<void> _takeBack(ClinicPayout p, String name) async {
     final c = context.read<ClinicController>();
@@ -318,7 +318,7 @@ class CostsPage extends StatefulWidget {
 }
 
 class _CostsPageState extends State<CostsPage> {
-  Period _period = Period(kind: PeriodKind.monthly, anchor: DateTime.now());
+  late Period _period = context.read<SettingsController>().period(PeriodKind.monthly);
 
   @override
   Widget build(BuildContext context) {
@@ -677,7 +677,6 @@ class DuesPage extends StatelessWidget {
                                   context,
                                   person: d.person,
                                   message: duesAskText(d, c.issuer),
-                                  country: context.read<SettingsController>().country,
                                 ),
                                 icon: const Icon(Icons.notifications_active_outlined, size: 18),
                                 label: const Text('Send a reminder'),

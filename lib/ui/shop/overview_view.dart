@@ -6,6 +6,8 @@ import '../../core/utils/days.dart';
 import '../../core/utils/formatters.dart';
 import '../../data/models/models.dart';
 import '../../state/ledger_controller.dart';
+import '../../state/period.dart';
+import '../../state/settings_controller.dart';
 import '../../state/shop_controller.dart';
 import '../widgets/common.dart';
 import 'products_view.dart';
@@ -21,7 +23,7 @@ enum _Period {
   final String label;
   const _Period(this.label);
 
-  (DateTime, DateTime) get bounds {
+  (DateTime, DateTime) bounds(SettingsController settings) {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
     final tomorrow = dayAfter(today, 1);
@@ -30,7 +32,7 @@ enum _Period {
       _Period.week => (dayAfter(today, 1 - today.weekday), tomorrow),
       _Period.month => (DateTime(now.year, now.month), tomorrow),
       _Period.lastMonth => (DateTime(now.year, now.month - 1), DateTime(now.year, now.month)),
-      _Period.year => (DateTime(now.year), tomorrow),
+      _Period.year => (settings.period(PeriodKind.yearly).bounds!.$1, tomorrow),
     };
   }
 }
@@ -50,10 +52,10 @@ typedef _Data = ({List<ShopSale> sales, ShopStats stats, Set<String> sold, Map<S
 class _OverviewViewState extends State<OverviewView> {
   _Period _period = _Period.today;
   Future<_Data>? _data;
-  int _loadedAt = -1;
+  (int, int)? _loadedAt;
 
   Future<_Data> _load(ShopController shop) async {
-    final (from, to) = _period.bounds;
+    final (from, to) = _period.bounds(shop.ledger.settings);
     final sales = await shop.sales(from: from, to: to);
     final sold = await shop.repo.soldSince(shop.accountId, dayAfter(DateTime.now(), -30));
     final me = shop.ledger.repo.actor.id;
@@ -70,9 +72,12 @@ class _OverviewViewState extends State<OverviewView> {
   @override
   Widget build(BuildContext context) {
     final shop = context.watch<ShopController>();
-    final revision = context.select<LedgerController, int>((l) => l.revision);
-    if (_data == null || revision != _loadedAt) {
-      _loadedAt = revision;
+    final at = (
+      context.select<LedgerController, int>((l) => l.revision),
+      context.select<SettingsController, int>((s) => s.yearStart),
+    );
+    if (at != _loadedAt) {
+      _loadedAt = at;
       _data = _load(shop);
     }
     return ShopScaffold(

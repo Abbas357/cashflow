@@ -188,7 +188,6 @@ class PersonPane extends StatelessWidget {
                         context,
                         person: person,
                         message: debtReminderMessage(debt, settings.displayName),
-                        country: settings.country,
                       );
                     },
                     icon: const Icon(Icons.send_outlined, size: 18),

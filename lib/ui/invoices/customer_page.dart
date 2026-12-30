@@ -4,7 +4,6 @@ import 'package:provider/provider.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../state/invoice_controller.dart';
-import '../../state/settings_controller.dart';
 import '../people/person_fields.dart';
 import '../people/send_reminder.dart';
 import '../reports/pdf_door.dart';
@@ -102,7 +101,7 @@ class CustomerPage extends StatelessWidget {
         ? invoiceAskText(oldest.single, c.business)
         : 'Hello $first, a reminder that ${Fmt.money(cu.owed)} is still owed to ${c.business} on '
               '${oldest.length} invoices (${[for (final i in oldest) i.number].join(', ')}). Thank you.';
-    showSendReminder(context, person: cu.person, message: message, country: context.read<SettingsController>().country);
+    showSendReminder(context, person: cu.person, message: message);
   }
 
   Future<void> _edit(BuildContext context, CustomerState cu) async {

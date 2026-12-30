@@ -4,7 +4,6 @@ import 'package:provider/provider.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../data/models/models.dart';
-import '../../state/settings_controller.dart';
 import '../../state/tailor_controller.dart';
 import '../../state/tailor_paper.dart' show clothText;
 import '../debt/debt_widgets.dart' show DebtButton;
@@ -243,7 +242,6 @@ class OrderPane extends StatelessWidget {
                   person: o.person,
                   message: tailorAskText(o, c.shop),
                   subject: 'Order ${o.number}',
-                  country: context.read<SettingsController>().country,
                 ),
               ),
             if (edit && o.counts) action(Icons.edit_outlined, 'Edit', () => openOrderForm(context, orderId: o.id)),

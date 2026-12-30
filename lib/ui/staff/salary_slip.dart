@@ -72,7 +72,6 @@ class _SlipSheet extends StatelessWidget {
               receipt: slip,
               person: s.person,
               color: staffColors(context).advance,
-              country: context.read<SettingsController>().country,
             ),
           ],
         ),

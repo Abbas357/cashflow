@@ -471,7 +471,6 @@ class _ReceiptSheet extends StatelessWidget {
               receipt: receipt,
               person: r.rows.first.$1.person,
               color: tailorColors(context).add,
-              country: context.read<SettingsController>().country,
             ),
             if (c.canEdit && !fresh)
               Align(

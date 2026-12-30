@@ -355,7 +355,6 @@ class _ReceiptSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.watch<InvoiceController>();
-    final settings = context.read<SettingsController>();
     final t = Theme.of(context).textTheme;
     final cash = context.cash;
     final r = c.book.receipt(receiptId);
@@ -404,7 +403,6 @@ class _ReceiptSheet extends StatelessWidget {
               receipt: receipt,
               person: r.rows.first.$1.person,
               color: invoiceColors(context).add,
-              country: settings.country,
             ),
             if (c.canEdit && !fresh)
               Align(

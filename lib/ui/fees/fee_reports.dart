@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../core/utils/formatters.dart';
 import '../../state/fee_controller.dart';
 import '../../state/ledger_controller.dart';
+import '../../state/settings_controller.dart';
 import '../dues/collection_report.dart';
 import '../reports/type_report.dart';
 
@@ -135,7 +136,7 @@ class _ByGroup extends StatefulWidget {
 }
 
 class _ByGroupState extends State<_ByGroup> {
-  Period _period = Period(kind: PeriodKind.monthly, anchor: DateTime.now());
+  late Period _period = context.read<SettingsController>().period(PeriodKind.monthly);
 
   @override
   Widget build(BuildContext context) {

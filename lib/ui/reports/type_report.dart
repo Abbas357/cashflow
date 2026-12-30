@@ -356,7 +356,7 @@ class ReportPeriodBar extends StatelessWidget {
                 ButtonSegment(value: k, label: Text(k == PeriodKind.all ? 'All time' : k.label)),
             ],
             selected: {period.kind},
-            onSelectionChanged: (s) => onChanged(Period(kind: s.first, anchor: now)),
+            onSelectionChanged: (s) => onChanged(period.at(s.first, now)),
           ),
         if (period.canStep)
           Row(
