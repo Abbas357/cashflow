@@ -58,12 +58,21 @@ Run these from this folder, in any terminal.
 
 * **Ledger**: entries grouped by day, newest first, with running balance.
   Filter by All, Daily, Weekly, Monthly, Yearly or any date range. Search
-  notes and amounts. Sort by date or notes.
+  notes and amounts. Sort by date or notes. Show only Cash In or Cash Out, or
+  an amount range, named in a line under the period while it is on.
 * **Big Cash In / Cash Out buttons** with totals for the period on screen.
 * **Entry form**: amount with built-in calculator (type `250+120` or use the
   keypad), a Notes field that lists earlier notes as soon as it is tapped
   and narrows them as you type (words in any order; arrow keys and Enter
   pick one), receipt photo, date stepper and time. Save & continue for quick entry.
+  The amount takes commas (`12,5` is 12.5, `1,500` is 1500, `1.250,50` is 1250.50)
+  and Urdu, Arabic, Hindi and Bengali digits.
+* **Faster entry**: worked out on the device from the book's own entries
+  (`lib/state/entry_memory.dart`), with nothing stored or sent. A picked note
+  switches to the direction it always had, its usual amount and the entries
+  made often are there to tap, and Repeat on an entry starts a new one like it.
+  A question comes before a likely duplicate and before an amount five times
+  the usual or more.
 * **Undo**: deleting an entry shows a bar with Undo for 8 seconds, and Recently
   deleted in the cash book's three dot menu keeps it for 30 days with Put back.
   A transfer comes back in both accounts.

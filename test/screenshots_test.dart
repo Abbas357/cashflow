@@ -42,6 +42,7 @@ import 'package:cash_flow/state/bills.dart';
 import 'package:cash_flow/state/committee_controller.dart';
 import 'package:cash_flow/state/group.dart' show splitExpense, toCents;
 import 'package:cash_flow/state/ledger_controller.dart';
+import 'package:cash_flow/ui/widgets/note_field.dart';
 import 'package:cash_flow/state/settings_controller.dart';
 import 'package:cash_flow/state/shop.dart';
 import 'package:cash_flow/ui/accounts/accounts_page.dart';
@@ -1787,6 +1788,180 @@ void main() {
         debugDisableShadows = true;
       }, skip: _out.isEmpty);
     }
+  }
+
+  // Phase 37: the form that fills itself, its two questions, Repeat and the filter.
+  for (final (size, at, dark) in [
+    ('phone', sizes['phone']!, false),
+    ('phone', sizes['phone']!, true),
+    ('desktop', sizes['desktop']!, false),
+    ('desktop', sizes['desktop']!, true),
+  ]) {
+    final tag = '${size}_${dark ? 'dark' : 'light'}';
+    testWidgets('faster $tag', (tester) async {
+      await _loadFonts();
+      debugDisableShadows = false;
+      tester.view.physicalSize = at;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      Future<void> settle() async {
+        for (var i = 0; i < 5; i++) {
+          await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 40)));
+          await tester.pump(const Duration(milliseconds: 100));
+        }
+        await tester.pumpAndSettle();
+      }
+
+      Future<void> tap(Finder what) async {
+        await tester.tap(what);
+        await settle();
+      }
+
+      final (s, l) = (await tester.runAsync(() => _seed(dark: dark)))!;
+      await tester.runAsync(() async {
+        final now = DateTime.now();
+        for (final (amount, note, days) in [
+          (500.0, 'Petrol', [5, 12, 20, 33]),
+          (700.0, 'Petrol', [40]),
+          (180.0, 'Milk and bread from the shop at the corner', [4, 6, 9]),
+          (60.0, 'Bus', [2, 5, 7, 8, 9]),
+          (1200.0, 'Milkman', [2, 32, 62]),
+          (350.0, 'Lunch', [6, 13, 20]),
+        ]) {
+          for (final d in days) {
+            await l.repo.addEntry(
+              accountId: l.current!.id,
+              type: EntryType.cashOut,
+              amount: amount,
+              note: note,
+              occurredAt: DateTime(now.year, now.month, now.day - d, 9),
+            );
+          }
+        }
+        await l.reload();
+      });
+      await tester.pumpWidget(_app(s, l));
+      await settle();
+      int count(String note) => l.allEntries.where((e) => e.note == note).length;
+      final amount = find.byWidgetPredicate((w) => w is TextField && (w.decoration?.labelText ?? '').startsWith('Cash'));
+      final note = find.widgetWithText(TextField, 'Notes');
+      String textOf(Finder f) => tester.widget<TextField>(f).controller!.text;
+
+      await tap(find.text('Cash Out').last);
+      await _shot(tester, 'faster_${tag}_form');
+      final before = l.allEntries.length;
+      await tap(find.widgetWithText(ActionChip, 'Petrol'));
+      expect((textOf(amount), textOf(note)), ('500', 'Petrol'));
+      expect(l.allEntries.length, before, reason: 'a chip never saves');
+      await _shot(tester, 'faster_${tag}_filled');
+      await tap(find.text('Save & continue'));
+      expect(count('Petrol'), 6);
+      ScaffoldMessenger.of(tester.element(amount)).clearSnackBars();
+
+      await tap(find.widgetWithText(ActionChip, 'Petrol'));
+      await tap(find.text('Save & continue'));
+      await _shot(tester, 'faster_${tag}_twice');
+      await tap(find.text('Do not save'));
+      expect(count('Petrol'), 6);
+      await tap(find.text('Save & continue'));
+      await tap(find.text('Save anyway'));
+      expect(count('Petrol'), 7);
+      ScaffoldMessenger.of(tester.element(amount)).clearSnackBars();
+
+      await tester.enterText(note, 'petrol');
+      await settle();
+      expect(textOf(amount), '');
+      await _shot(tester, 'faster_${tag}_usual');
+      await tap(find.textContaining('as usual'));
+      expect(textOf(amount), '500');
+      await tester.enterText(amount, '2000');
+      await tester.enterText(amount, '5000');
+      await tap(find.text('Save & continue'));
+      await _shot(tester, 'faster_${tag}_far');
+      await tap(find.text('Change the amount'));
+      expect(count('petrol'), 0);
+      await tester.enterText(amount, '1.250,50');
+      await _shot(tester, 'faster_${tag}_comma');
+      await tester.enterText(amount, '۱۲۵۰');
+      expect(textOf(amount), '1250');
+
+      await tester.enterText(amount, '');
+      await tester.enterText(note, 'sal');
+      await settle();
+      final salary = find.descendant(of: find.byType(NoteField), matching: find.byIcon(Icons.history_rounded)).first;
+      bool isOut() => tester.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'Cash Out')).selected;
+      await tap(salary);
+      expect(find.textContaining('Changed to Cash In'), findsOneWidget);
+      await tester.enterText(note, 'Salary May');
+      await settle();
+      expect(isOut(), isFalse);
+      await tester.enterText(note, 'Lunch');
+      await settle();
+      expect((isOut(), find.textContaining('Changed to').evaluate().length), (true, 0));
+      await tester.enterText(note, 'sal');
+      await settle();
+      await tap(salary);
+      await _shot(tester, 'faster_${tag}_changed');
+      await tap(find.textContaining('as usual'));
+      await tap(find.text('Save & continue'));
+      final salaried = l.allEntries.lastWhere((e) => e.note == 'Salary');
+      expect((salaried.type, salaried.amount), (EntryType.cashIn, 92000.0));
+      expect(isOut(), isTrue, reason: 'the next entry is in the direction the person chose');
+      ScaffoldMessenger.of(tester.element(amount)).clearSnackBars();
+      await tester.enterText(note, 'sal');
+      await settle();
+      await tap(salary);
+      await tap(find.text('Change back'));
+      expect(find.textContaining('Changed to'), findsNothing);
+      expect(isOut(), isTrue);
+      await tap(find.byTooltip('Back'));
+
+      await tap(find.byTooltip('More'));
+      await tap(find.text('Cash Out').last);
+      await _shot(tester, 'faster_${tag}_menu');
+      await tap(find.text('Amount range'));
+      await tester.enterText(find.widgetWithText(TextField, 'From'), '2000');
+      await tester.enterText(find.widgetWithText(TextField, 'To'), '500');
+      await tap(find.text('Show'));
+      await _shot(tester, 'faster_${tag}_range');
+      await tester.enterText(find.widgetWithText(TextField, 'From'), '500');
+      await tester.enterText(find.widgetWithText(TextField, 'To'), '2,000');
+      await tap(find.text('Show'));
+      await _shot(tester, 'faster_${tag}_filtered');
+      final kept = l.allEntries.where((e) => !e.isIn && e.amount >= 500 && e.amount <= 2000);
+      expect(l.visible.toSet(), kept.toSet());
+      expect(kept.map((e) => e.amount), containsAll([500, 2000]));
+      expect(l.visibleTotals.cashOut, Totals.of(kept).cashOut);
+      expect(l.viewQuery, containsPair('only', 'out'));
+      l.setAmountRange(999999, null);
+      await _shot(tester, 'faster_${tag}_nothing');
+      for (final _ in [1, 2]) {
+        await tap(find.byTooltip('Clear').first);
+      }
+      expect(l.visible.length, l.allEntries.length);
+
+      final last = l.allEntries.lastWhere((e) => e.note == 'Milkman');
+      l.setSearch('Milkman');
+      await settle();
+      await tap(find.text('Milkman').first);
+      await _shot(tester, 'faster_${tag}_details');
+      await tap(find.text('Repeat'));
+      await _shot(tester, 'faster_${tag}_repeat');
+      expect((textOf(amount), textOf(note)), ('1200', 'Milkman'));
+      await tap(find.text('Save & exit'));
+      expect(count('Milkman'), 4);
+      final made = l.allEntries.lastWhere((e) => e.note == 'Milkman');
+      expect((made.type, made.amount, made.id == last.id), (EntryType.cashOut, 1200.0, false));
+      expect(DateTime.now().difference(made.occurredAt).inMinutes, 0);
+
+      await tester.runAsync(() => l.transfer(from: l.current!, to: l.accounts.last, amount: 5000, at: DateTime.now()));
+      l.setSearch('Transfer to');
+      await settle();
+      await tap(find.textContaining('Transfer to').first);
+      expect(find.text('Delete'), findsOneWidget);
+      expect(find.text('Repeat'), findsNothing);
+      debugDisableShadows = true;
+    }, skip: _out.isEmpty);
   }
 
   for (final dark in [false, true]) {

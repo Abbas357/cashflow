@@ -3,6 +3,34 @@
 One short section per finished phase: what later phases can rely on, and what was left open. It
 records only what still stands; the full story is in `git log`. Phase status is in `Prompt.md`.
 
+## Phase 37, part a: Faster entry in the cash book (2026-12-30)
+
+Decisions 55 to 58 with their defaults. 37.1 to 37.6: no table, no migration, no package, and the local version stays 21.
+Nothing new is stored and nothing is sent.
+
+- **`EntryMemory`** (`lib/state/entry_memory.dart`) is what a book's own entries say about a note: `usualType`,
+  `usualAmount`, `onlyType`, `often` and `farAbove`. It is made in one pass, when a form opens and after each save in it,
+  and not on a key. **`likelyDuplicate`** beside it is the duplicate rule, for Phase 46. Two notes are the same when `noteKey` is.
+- **The usual amount is that of the form's direction**: a note that was only ever Cash In offers none on Cash Out.
+- **`readAmount`** and `plainAmount` (`lib/core/utils/calculator.dart`) read a comma and the digits of other keyboards;
+  `amountInput` (`lib/ui/widgets/amount_input.dart`) is what a field needs to let them through. The entry form and the
+  amount range use them, and the quick line of part b will. `evaluateExpression` and every other form are as before.
+- **A direction that a picked note changed goes away with the note**: `_own` in the form is the direction the person
+  chose, and it is back when the note is cleared or replaced, and after Save & continue. "Salary May" keeps it.
+- **`EntryFormPage(repeat:)`** starts a new entry with the values of another; `entry:` still changes that entry. The form of a
+  Repeat asks nothing about a duplicate until its first save.
+- **`confirm` takes a `cancelLabel`**, and `NoteField` an `onPicked`, called only for a note taken from its list.
+- **The filter** is `onlyType`, `minAmount` and `maxAmount` of `LedgerController`, in the address as `only`, `min` and `max`.
+  They are null for who may only view, as the phase says that a viewer sees none of it. `FilterLine` names them.
+- **Checked** on a release build in Chromium with real text and no connection, JavaScript and WebAssembly: the chips, both
+  questions, a comma and Urdu digits, Salary and Change back, the filter and a reload with it, and Repeat, at 390 and 1440
+  wide, light and dark, and at 320. What each of them saves, and clearing the filter, is checked in the scenes and tests.
+  The walkthrough and Hide amounts pass their scenes as before.
+- **Android download**: 21.77 MB (21,769,512 bytes) after 21.75 MB (21,746,437 bytes); 44.36 MB on the phone after 44.30 MB.
+- Tests: `faster_entry_test.dart`, 5. Scenes `faster <size>_<look>` in the picture run.
+- **Not tried**: a real phone, and there an Urdu or Arabic keyboard. The steps are under "Faster entry" in
+  `docs/checklists/expense.md`.
+
 ## Phases 35 and 36 joined (2026-12-30)
 
 Phase 35 was built on a branch of its own because its session could not push to `main`, and Phase 36 on `main`

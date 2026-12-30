@@ -198,19 +198,19 @@ Few (rule 9), all on plain functions with numbers:
 
 ### Acceptance criteria
 
-- [ ] In a book where "Salary" was saved twice as Cash In, opening Cash Out and picking "Salary"
+- [x] In a book where "Salary" was saved twice as Cash In, opening Cash Out and picking "Salary"
       switches to Cash In, says so, and **Change back** returns to Cash Out.
-- [ ] After "Petrol" at 500, 500 and 700, picking "Petrol" with an empty amount offers "Rs 500,
+- [x] After "Petrol" at 500, 500 and 700, picking "Petrol" with an empty amount offers "Rs 500,
       as usual"; a tap fills 500; without a tap the amount stays empty.
-- [ ] "Petrol 500" saved three times in 90 days is a chip on a new Cash Out; a tap fills the
+- [x] "Petrol 500" saved three times in 90 days is a chip on a new Cash Out; a tap fills the
       form and saves nothing. An empty book shows no chip row.
-- [ ] **Repeat** on a Cash Out of 1,200 "Milk" opens a new Cash Out with 1,200, "Milk" and
+- [x] **Repeat** on a Cash Out of 1,200 "Milk" opens a new Cash Out with 1,200, "Milk" and
       today's date; the old entry is unchanged; a transfer has no Repeat.
-- [ ] Saving Cash Out 500 "Petrol" twice on one day asks before the second; **Save anyway**
+- [x] Saving Cash Out 500 "Petrol" twice on one day asks before the second; **Save anyway**
       saves it. Rs 5,000 for "Petrol", usually 500, asks; Rs 2,000 does not.
-- [ ] In the amount field "12,5" saves 12.5, "1,500" saves 1500, "1.250,50" saves 1250.50, and
+- [x] In the amount field "12,5" saves 12.5, "1,500" saves 1500, "1.250,50" saves 1250.50, and
       1250 typed in Urdu digits saves 1250.
-- [ ] With Cash Out only and Rs 500 to Rs 2,000, the list and the totals hold only those
+- [x] With Cash Out only and Rs 500 to Rs 2,000, the list and the totals hold only those
       entries, the line under the period says so, and clearing it brings every entry back.
 - [ ] "5 hazar kiraya" saves Cash Out 5,000 "kiraya"; "in 2000 salary" saves Cash In 2,000
       "salary"; "500 petrol" saves Cash Out 500 with the note spelt as before, "Petrol".

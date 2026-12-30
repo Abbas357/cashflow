@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../core/utils/calculator.dart';
+import '../core/utils/formatters.dart';
 import '../data/models/models.dart';
 import '../data/repositories/ledger_repository.dart';
 import 'debts.dart';
@@ -65,6 +67,27 @@ class LedgerController extends ChangeNotifier {
   String search = '';
   SortField sortField = SortField.date;
   bool ascending = false;
+
+  EntryType? _onlyType;
+  double? _minAmount;
+  double? _maxAmount;
+
+  /// The filter of the home screen: one direction, and amounts from one to another, both included. Null is no limit.
+  /// Who may only view has no filter.
+  EntryType? get onlyType => canEdit ? _onlyType : null;
+  double? get minAmount => canEdit ? _minAmount : null;
+  double? get maxAmount => canEdit ? _maxAmount : null;
+
+  bool get filtered => onlyType != null || minAmount != null || maxAmount != null;
+
+  String? get typeFilterLabel => onlyType == null ? null : '${onlyType!.label} only';
+
+  String? get amountFilterLabel => switch ((minAmount, maxAmount)) {
+    (null, null) => null,
+    (final from?, null) => '${Fmt.money(from)} or more',
+    (null, final to?) => '${Fmt.money(to)} or less',
+    (final from?, final to?) => '${Fmt.money(from)} to ${Fmt.money(to)}',
+  };
 
   /// Null once the account is no longer here.
   String? nameOf(String account) => accounts.where((a) => a.id == account).firstOrNull?.name;
@@ -388,10 +411,26 @@ class LedgerController extends ChangeNotifier {
     notifyListeners();
   }
 
+  void setOnlyType(EntryType? type) {
+    _onlyType = type;
+    notifyListeners();
+  }
+
+  void setAmountRange(double? from, double? to) {
+    _minAmount = from;
+    _maxAmount = to;
+    notifyListeners();
+  }
+
   static String _ymd(DateTime d) =>
       '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 
-  static const viewKeys = {'period', 'date', 'from', 'to', 'q', 'sort', 'order'};
+  static const viewKeys = {'period', 'date', 'from', 'to', 'q', 'only', 'min', 'max', 'sort', 'order'};
+
+  static double? _amount(String? text) {
+    final v = double.tryParse(text ?? '');
+    return v != null && v.isFinite && v > 0 ? v : null;
+  }
 
   /// Defaults are left out, so a plain view keeps a short address.
   Map<String, String> get viewQuery {
@@ -404,6 +443,9 @@ class LedgerController extends ChangeNotifier {
         'to': _ymd(r.end),
       },
       if (search.trim().isNotEmpty) 'q': search.trim(),
+      'only': ?onlyType?.code,
+      if (minAmount != null) 'min': amountText(minAmount!),
+      if (maxAmount != null) 'max': amountText(maxAmount!),
       if (sortField == SortField.notes) 'sort': 'notes',
       // Dates default to newest first, notes to A to Z.
       if (ascending != (sortField == SortField.notes)) 'order': ascending ? 'asc' : 'desc',
@@ -429,6 +471,11 @@ class LedgerController extends ChangeNotifier {
     }
 
     search = q['q'] ?? '';
+    _onlyType = EntryType.values.where((t) => t.code == q['only']).firstOrNull;
+    final (min, max) = (_amount(q['min']), _amount(q['max']));
+    final wrong = min != null && max != null && max < min;
+    _minAmount = wrong ? null : min;
+    _maxAmount = wrong ? null : max;
     sortField = q['sort'] == 'notes' ? SortField.notes : SortField.date;
     ascending = switch (q['order']) {
       'asc' => true,
@@ -443,8 +490,11 @@ class LedgerController extends ChangeNotifier {
   List<Entry> get visible {
     final p = period;
     final q = search.trim().toLowerCase();
+    final (only, min, max) = (onlyType, minAmount, maxAmount);
     final list = _entries.where((e) {
       if (!p.contains(e.occurredAt)) return false;
+      if (only != null && e.type != only) return false;
+      if (min != null && e.amount < min || max != null && e.amount > max) return false;
       if (q.isEmpty) return true;
       return e.note.toLowerCase().contains(q) ||
           e.amount.toString().contains(q);

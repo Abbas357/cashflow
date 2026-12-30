@@ -14,6 +14,17 @@
 - [ ] Save & continue: two entries one after the other without leaving the form, then delete them.
 - [ ] Typing a note offers notes used before, and the list does not lie under the keyboard.
 
+## Faster entry
+
+- [ ] All of this in Test two, so the amounts of Test stay. Cash In 1,000 "Salary" twice: the second asks first, Save anyway. Open Cash Out, tap Notes and pick "Salary": the form changes to Cash In and says so. Change back returns to Cash Out.
+- [ ] Cash Out 500 "Petrol" on three different days. On a new Cash Out "Petrol 500" is in the row above the amount; a tap fills the form and saves nothing.
+- [ ] Leave the amount empty and pick "Petrol": "500, as usual" is there to tap.
+- [ ] Save Cash Out 500 "Petrol" twice today: the second asks first. Do not save leaves the form as it is.
+- [ ] Type 5000 for "Petrol": it asks first. 2000 does not.
+- [ ] Type 12,5 and 1,500 in the amount: "= 12.5" and "= 1,500" under it. With an Urdu or Arabic keyboard type 1250 in its own digits: 1250 shows.
+- [ ] Open an entry, Repeat: a new form with its amount and note and the time of now. The old entry stays as it was.
+- [ ] More, Cash Out, then Amount range 500 to 2,000: the list and the totals hold only those, and a line under the period says so. Its crosses bring every entry back.
+
 ## Paper
 
 - [ ] Reports, PDF and CSV: preview, then PDF sent. Its totals are those on the screen.

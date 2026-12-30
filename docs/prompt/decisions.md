@@ -12,7 +12,7 @@ and holds up nothing. Decision 31 was made by the user on 2026-12-25. Decision 3
 by the user the same day, with its default. Decisions 33 to 35 were made by the user on 2026-12-28;
 35 with its default. Decisions 36 to 99 belong to phases 31 to 52, which were written on
 2026-12-28. The user asked for 36 that day, answered 37, 38, 39 and 41 with their defaults on
-2026-12-29, and 40 with its other choice, 42 to 46 with their defaults the same day, and 47 to 54 with
+2026-12-29, and 40 with its other choice, 42 to 46 with their defaults the same day, and 47 to 58 with
 theirs on 2026-12-30; the others wait for an answer. Each has a default,
 and it is enough to tick the decisions of one phase before that phase starts. A phase follows
 them as written, and one that needs a decision is not started until it is ticked. To change one, edit it here before starting the phase it belongs to.
@@ -475,7 +475,7 @@ them as written, and one that needs a decision is not started until it is ticked
   stops people sending a screenshot of their book.
   Answered on 2026-12-30: the default.
 
-- [ ] **55. Which changes part a makes to the cash book (Phase 37).**
+- [x] **55. Which changes part a makes to the cash book (Phase 37).**
   Default: all of them. (1) Picking an earlier note switches to Cash In or Cash Out when every
   earlier entry with that note went the other way, and says so with "Change back". (2) The
   usual amount of a note is a chip to tap, never filled by itself. (3) A row of up to six
@@ -484,28 +484,32 @@ them as written, and one that needs a decision is not started until it is ticked
   (7) The amount field takes a comma and Urdu, Arabic, Hindi and Bengali digits. (8) A filter
   on the home screen: Cash In only, Cash Out only, an amount range.
   Other choices: strike any of the eight by its number; what is struck is not built.
+  Answered on 2026-12-30: the default.
 
-- [ ] **56. Where the quick line opens from (Phase 37).**
+- [x] **56. Where the quick line opens from (Phase 37).**
   Default: a small button at the right of Cash In and Cash Out on the cash book's home screen,
   which opens the line in a sheet.
   Other choices: a line always open above the two buttons (one tap fewer, but it takes height
   from the list on every phone); no quick line (part b is then the icon shortcuts only).
+  Answered on 2026-12-30: the default.
 
-- [ ] **57. The words the quick line knows (Phase 37).**
+- [x] **57. The words the quick line knows (Phase 37).**
   Default: a direction word counts only as the first word of the line. Cash In: in, received,
   got, mila, mili, aya. Cash Out: out, paid, spent, gave, diya, diye. Number words after a
   number: sau 100; hazar, hazaar, k 1,000; lakh, lac 100,000; crore, karor 10,000,000; and dedh
   1.5 and dhai 2.5 before one of them.
   Other choices: the user's own list (add or strike words); the same words in Urdu letters as
   well, written by the user; English words only.
+  Answered on 2026-12-30: the default.
 
-- [ ] **58. Icon shortcuts and the package `quick_actions` (Phase 37).**
+- [x] **58. Icon shortcuts and the package `quick_actions` (Phase 37).**
   Default: yes. A long press on the icon offers Cash In and Cash Out: on Android with the
   package `quick_actions` (far less than 0.1 MB, measured in the hand-over), in the installed
   web app with two lines in its manifest and no package. If Phase 34 built the anonymous
   counts, one more count says an entry was started from a shortcut.
   Other choices: the web only, with no package; yes without the count (the held home screen
   widget then has no number to wait on); no shortcuts.
+  Answered on 2026-12-30: the default.
 
 - [ ] **59. How totals look when books hold different currencies (Phase 38).**
   Default: one line for each currency ("Rs 12,000" and "AED 300"), never added together, on

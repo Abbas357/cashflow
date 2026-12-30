@@ -62,3 +62,38 @@ double? evaluateExpression(String input) {
   }
   return total;
 }
+
+/// An amount as it is typed: no currency and no grouping.
+String amountText(double v) => v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toString();
+
+const _otherDigits = [0x0660, 0x06F0, 0x0966, 0x09E6];
+
+/// Arabic, Urdu, Hindi and Bengali digits as 0 to 9, and the Arabic decimal mark as a dot. The length stays, so a cursor does too.
+String latinDigits(String text) => String.fromCharCodes(
+  text.codeUnits.map((c) {
+    if (c == 0x066B) return 0x2E;
+    for (final zero in _otherDigits) {
+      if (c >= zero && c <= zero + 9) return 0x30 + c - zero;
+    }
+    return c;
+  }),
+);
+
+/// [input] with each of its numbers as [evaluateExpression] reads it: "12,5" is 12.5, "1,500" is 1500, "1.250,50" is 1250.50.
+String plainAmount(String input) => latinDigits(input)
+    .replaceAll('\u066C', '')
+    .replaceAllMapped(RegExp(r'[0-9.,]+'), (m) => _plainNumber(m[0]!));
+
+String _plainNumber(String n) {
+  final last = n.lastIndexOf(',');
+  if (last < 0) return n;
+  if (n.endsWith('.')) return _plainNumber(n.substring(0, n.length - 1));
+  final before = n.substring(0, last), after = n.substring(last + 1);
+  if (after.isEmpty || after.contains('.')) return n.replaceAll(',', '');
+  final whole = before.replaceAll('.', '');
+  final decimals = !before.contains(',') && (after.length == 1 || after.length == 2);
+  return decimals ? '$whole.$after' : '$whole$after'.replaceAll(',', '');
+}
+
+/// The amount in the cash book's own form. Every other form keeps [evaluateExpression], which drops each comma.
+double? readAmount(String input) => evaluateExpression(plainAmount(input));

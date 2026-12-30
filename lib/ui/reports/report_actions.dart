@@ -29,13 +29,13 @@ class ReportActions {
     final profile = await profileOf(context);
     return Pdf.report(
       title: ledger.current?.name ?? 'Account',
-      periodLabel: ledger.period.label,
+      periodLabel: [ledger.period.label, ?ledger.typeFilterLabel, ?ledger.amountFilterLabel].join('  |  '),
       profile: profile,
       sections: [
         ReportSection(
           ledger.current?.name ?? '',
           ledger.visible,
-          opening: ledger.search.isEmpty ? ledger.openingBalance : 0,
+          opening: ledger.search.isEmpty && !ledger.filtered ? ledger.openingBalance : 0,
         ),
       ],
     );

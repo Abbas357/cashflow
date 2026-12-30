@@ -22,13 +22,15 @@ class EntryList extends StatelessWidget {
 
     if (entries.isEmpty) {
       final searching = ledger.search.trim().isNotEmpty;
+      final looking = searching || ledger.filtered;
+      final what = [if (searching) '"${ledger.search.trim()}"', if (ledger.filtered) 'the filter'].join(' and ');
       return EmptyState(
-        icon: searching
+        icon: looking
             ? Icons.search_off_rounded
             : Icons.receipt_long_outlined,
-        title: searching ? 'Nothing found' : 'No entries here yet',
-        message: searching
-            ? 'No entry matches "${ledger.search.trim()}" in this period.'
+        title: looking ? 'Nothing found' : 'No entries here yet',
+        message: looking
+            ? 'No entry matches $what in this period.'
             : ledger.canEdit
             ? 'Tap Cash In or Cash Out below to record your first entry.'
             : 'Entries added by the account owner will show up here.',

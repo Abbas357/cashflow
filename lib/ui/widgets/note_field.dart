@@ -16,6 +16,9 @@ class NoteField extends StatefulWidget {
   final String hint;
   final Widget? suffixIcon;
 
+  /// Only for a note taken from the list, not for one that is typed.
+  final ValueChanged<String>? onPicked;
+
   const NoteField({
     super.key,
     required this.controller,
@@ -24,6 +27,7 @@ class NoteField extends StatefulWidget {
     this.label = 'Notes',
     this.hint = 'What was it for?',
     this.suffixIcon,
+    this.onPicked,
   });
 
   @override
@@ -131,6 +135,7 @@ class _NoteFieldState extends State<NoteField> {
       if (now == null || !now.ancestors.contains(_keys)) break;
       node = now;
     }
+    widget.onPicked?.call(note);
   }
 
   KeyEventResult _onKey(FocusNode _, KeyEvent e) {

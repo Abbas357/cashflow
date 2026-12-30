@@ -17,7 +17,8 @@ switched off until the user has tried it. Phase 33 was built the same day (decis
 closed by the user without the walk on real phones: a fault is mended when it shows. Phase 34 was
 built the same day too (decisions 42 to 46). Phase 35 was built in two parts on 2026-12-30 (decisions
 47 to 50) on a branch of its own, and Phase 36 the same day on `main` without it (decisions 51 to 54);
-the two were joined on `main` after that. Phases 49 to 52 are held until what their files name has
+the two were joined on `main` after that. Part a of Phase 37 was built the same day (decisions 55 to
+58); part b is next. Phases 49 to 52 are held until what their files name has
 happened. A phase is built when the start line below is pasted.
 
 The one main file. You use it to start a phase; the agent uses it to find the current phase and
@@ -113,7 +114,7 @@ part, with the line its file gives.
 | 34 Crash reports and anonymous counts | `phase-34-crash-reports.md` | Done (2026-12-29) | The migration `0029_crash_reports.sql` is still to be run on the live cloud, and the data safety form of Google Play changes with the next Android release. Not seen yet: a report from a real phone |
 | 35 Automatic backup, undo and a restore to trust | `phase-35-backup-undo-restore.md` | Done (2026-12-30) | Built in two parts. Not tried: Android's own backup on two real phones, the share sheet, a restore against the live cloud, Safari and Firefox; the list is 35.8 of the phase file |
 | 36 App lock and hidden amounts | `phase-36-app-lock.md` | Done (2026-12-30) | Not tried on a real phone or with the live Google sign in: the steps are in `docs/checklists/whole-app.md`. A push while the app is closed still names the account, the amount and the note |
-| 37 Faster entry in the cash book | `phase-37-faster-entry.md` | Next | Decisions 55 to 58. Two parts. Needs the Undo of Phase 35. No table |
+| 37 Faster entry in the cash book | `phase-37-faster-entry.md` | In progress (part a done 2026-12-30) | Part b, the quick line and the icon shortcuts (37.7 and 37.8), is next, with its own start line at the top of the file. Not tried on a phone: an Urdu or Arabic keyboard, and the steps under "Faster entry" in `docs/checklists/expense.md` |
 | 38 Right for each country | `phase-38-right-for-each-country.md` | Not started | Decisions 59 and 60. Two parts; part b adds one table and one migration |
 | 39 Categories, one simple budget and insights | `phase-39-categories-budget-insights.md` | Not started | Decisions 61 to 64. Two parts. Three tables in one migration. Needs Phases 37 and 38 |
 | 40 Move the words out of the code | `phase-40-words-out-of-the-code.md` | Not started | Decisions 65 to 68. Four parts. Nothing changes for people; Phases 41 to 43 need it |

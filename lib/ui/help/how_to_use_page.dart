@@ -22,15 +22,18 @@ const _topics = [
   ]),
   HelpTopic(Icons.add_circle_outline_rounded, 'Adding entries', [
     'Tap the green Cash In button for money received, or the red Cash Out button for money spent.',
-    'Type the amount. You can type sums like 250+120 or open the calculator.',
-    'Add a note. Notes you used before are suggested as you type.',
+    'Type the amount. You can type sums like 250+120 or open the calculator. 12,5 is 12.5 and 1,500 is 1500: the line under the amount shows how it was read.',
+    'Add a note. Notes you used before are suggested as you type. One you pick changes the form to Cash In or Cash Out when it always was that before; Change back undoes it.',
+    'Entries you make often are in a row above the amount, and the usual amount of a note is there to tap while the amount is empty. A tap only fills the form.',
     'Use the arrows beside the date to move a day back or forward, or tap it to pick any date.',
     'Save & continue keeps the form open for the next entry. Save & exit goes back.',
+    'The app asks first when the same entry is already there on that day, or when the amount is five times what the note usually costs or more.',
     'On a computer: Ctrl+I opens Cash In, Ctrl+O opens Cash Out, Ctrl+Enter saves.',
   ], {AccountType.expense}),
   HelpTopic(Icons.edit_note_rounded, 'Editing and history', [
     'Tap any entry to see its details, the balance after it, and its full history.',
     'Edit or delete it from there. The old value is always kept in the history.',
+    'Repeat there starts a new entry with the same amount and note, dated now.',
     'Activity log in the menu lists every change across your accounts.',
   ], {AccountType.expense}),
   HelpTopic(Icons.filter_alt_outlined, 'Finding entries', [
@@ -38,6 +41,7 @@ const _topics = [
     'Tap the period name to jump to a date. The three dot menu has Select date range.',
     'Search with the magnifier icon. It matches notes and amounts.',
     'The three dot menu also sorts by notes or date, oldest or newest first.',
+    'It can show only Cash In or only Cash Out, or an amount range. A line under the period names what is on, with a cross to clear it.',
   ], {AccountType.expense}),
   HelpTopic(Icons.insights_outlined, 'Reports', [
     'Insights shows monthly charts, your balance trend, where the money went and the biggest expenses.',

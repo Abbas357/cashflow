@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:ui' show PointerDeviceKind;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -11,9 +12,11 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/calculator.dart';
 import '../../core/utils/formatters.dart';
 import '../../data/models/models.dart';
+import '../../state/entry_memory.dart';
 import '../../state/ledger_controller.dart';
 import '../../state/settings_controller.dart';
 import '../guide/spot.dart';
+import '../widgets/amount_input.dart';
 import '../widgets/common.dart';
 import '../widgets/note_field.dart';
 import 'attachments.dart';
@@ -21,7 +24,11 @@ import 'calculator_sheet.dart';
 
 class EntryFormPage extends StatefulWidget {
   final EntryType type;
+  /// The entry to change.
   final Entry? entry;
+
+  /// An entry whose direction, amount and note a new one starts with.
+  final Entry? repeat;
 
   final bool routed;
 
@@ -29,6 +36,7 @@ class EntryFormPage extends StatefulWidget {
     super.key,
     this.type = EntryType.cashIn,
     this.entry,
+    this.repeat,
     this.routed = false,
   });
 
@@ -37,11 +45,10 @@ class EntryFormPage extends StatefulWidget {
 }
 
 class _EntryFormPageState extends State<EntryFormPage> {
-  late EntryType _type = widget.entry?.type ?? widget.type;
-  late final _amount = TextEditingController(
-    text: widget.entry == null ? '' : _plain(widget.entry!.amount),
-  );
-  late final _note = TextEditingController(text: widget.entry?.note ?? '');
+  late final _from = widget.entry ?? widget.repeat;
+  late EntryType _type = _from?.type ?? widget.type;
+  late final _amount = TextEditingController(text: _from == null ? '' : amountText(_from.amount));
+  late final _note = TextEditingController(text: _from?.note ?? '');
   late DateTime _date = widget.entry?.occurredAt ?? DateTime.now();
   late String? _attachment = widget.entry?.attachment;
   final _amountFocus = FocusNode();
@@ -50,6 +57,15 @@ class _EntryFormPageState extends State<EntryFormPage> {
   String? _error;
   bool _saving = false;
   int _savedCount = 0;
+
+  EntryMemory _memory = EntryMemory.none;
+  late final _typing = Listenable.merge([_amount, _note]);
+
+  /// The direction the person opened or tapped. [_type] is another one only while [_changedFor] has the note that changed it.
+  late EntryType _own;
+  bool _tapped = false;
+  String? _changedFor;
+  late bool _repeated = widget.repeat != null;
 
   /// Kept from the start: a sync that takes the account away opens another one under this form.
   late final String _account;
@@ -61,9 +77,6 @@ class _EntryFormPageState extends State<EntryFormPage> {
 
   /// Drafts older than this are stale and not restored.
   static const _draftLife = Duration(hours: 2);
-
-  static String _plain(double v) =>
-      v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toString();
 
   @override
   void initState() {
@@ -77,7 +90,20 @@ class _EntryFormPageState extends State<EntryFormPage> {
       _amount.addListener(_saveDraft);
       _note.addListener(_saveDraft);
     }
+    _note.addListener(_onNote);
+    if (widget.repeat != null) _selectAmount();
+    _own = _type;
+    _memory = EntryMemory.of(_book);
   }
+
+  /// The other entries of the account. None when a sync has opened another account under this form.
+  Iterable<Entry> get _book {
+    final ledger = context.read<LedgerController>();
+    if (ledger.current?.id != _account) return const [];
+    return ledger.allEntries.where((e) => e.id != widget.entry?.id);
+  }
+
+  void _selectAmount() => _amount.selection = TextSelection(baseOffset: 0, extentOffset: _amount.text.length);
 
   void _restoreDraft() {
     final raw = _settings.entryDraft;
@@ -128,6 +154,46 @@ class _EntryFormPageState extends State<EntryFormPage> {
     }
   }
 
+  void _tapType(EntryType type) {
+    setState(() {
+      _tapped = true;
+      _own = type;
+      _changedFor = null;
+    });
+    _setType(type);
+  }
+
+  void _picked(String note) {
+    if (_editing || _tapped) return;
+    final to = _memory.onlyType(note) ?? _own;
+    setState(() => _changedFor = to == _own ? null : note);
+    _setType(to);
+  }
+
+  /// The note that changed the direction is gone, so its direction goes too. "Salary May" after "Salary" keeps it.
+  void _onNote() {
+    if (_changedFor == null) return;
+    final now = noteKey(_note.text), was = noteKey(_changedFor!);
+    if (now.isNotEmpty && (now.startsWith(was) || was.startsWith(now))) return;
+    setState(() => _changedFor = null);
+    _setType(_own);
+  }
+
+  static void _put(TextEditingController field, String text) =>
+      field.value = TextEditingValue(text: text, selection: TextSelection.collapsed(offset: text.length));
+
+  void _fill(double amount, [String? note]) {
+    _put(_amount, amountText(amount));
+    if (note != null) {
+      // It was made in the direction the form has now.
+      if (_changedFor != null) _changedFor = note;
+      _put(_note, note);
+      // Its list would open over the form.
+      if (_noteFocus.hasFocus) _amountFocus.requestFocus();
+    }
+    setState(() => _error = null);
+  }
+
   Future<void> _loadSuggestions() async {
     final s = await context.read<LedgerController>().repo.noteSuggestions(_account);
     if (mounted) setState(() => _suggestions = s);
@@ -144,12 +210,12 @@ class _EntryFormPageState extends State<EntryFormPage> {
     super.dispose();
   }
 
-  double? get _parsed => evaluateExpression(_amount.text);
+  double? get _parsed => readAmount(_amount.text);
 
   Future<void> _calculator() async {
-    final v = await showCalculator(context, initial: _amount.text);
+    final v = await showCalculator(context, initial: plainAmount(_amount.text));
     if (v != null) {
-      _amount.text = _plain(double.parse(v.toStringAsFixed(2)));
+      _amount.text = amountText(double.parse(v.toStringAsFixed(2)));
       setState(() => _error = null);
     }
   }
@@ -219,7 +285,49 @@ class _EntryFormPageState extends State<EntryFormPage> {
     }
   }
 
+  static String _brief(String note) {
+    final line = note.replaceAll(RegExp(r'\s+'), ' ');
+    final short = line.characters.take(60).string;
+    return short.length < line.length ? '${short.trimRight()}...' : line;
+  }
+
+  /// Asks before a likely mistake, at most one question for one save.
+  Future<bool> _sure(double amount) async {
+    final note = _note.text.trim();
+    if (!_editing && !_repeated) {
+      final there = likelyDuplicate(_book, type: _type, amount: amount, note: note, at: _date);
+      if (there != null) {
+        return confirm(
+          context,
+          title: 'Already saved?',
+          message: '${_type.label} of ${Fmt.money(amount)} ${note.isEmpty ? 'with no note' : 'for ${_brief(note)}'} '
+              'is already there on ${Fmt.dayShort(there.occurredAt)}.',
+          confirmLabel: 'Save anyway',
+          cancelLabel: 'Do not save',
+          destructive: false,
+        );
+      }
+    }
+    if (_editing && amount == widget.entry!.amount) return true;
+    final usual = _memory.farAbove(_type, amount, note);
+    if (usual == null) return true;
+    final ok = await confirm(
+      context,
+      title: '${Fmt.money(amount)} for ${_brief(note)}?',
+      message: 'It is usually about ${Fmt.money(usual)}.',
+      confirmLabel: 'Save anyway',
+      cancelLabel: 'Change the amount',
+      destructive: false,
+    );
+    if (!ok && mounted) {
+      _amountFocus.requestFocus();
+      _selectAmount();
+    }
+    return ok;
+  }
+
   Future<void> _save({required bool exit}) async {
+    if (_saving) return;
     final v = _parsed;
     if (v == null || v <= 0) {
       setState(() => _error = 'Enter an amount greater than zero');
@@ -230,6 +338,7 @@ class _EntryFormPageState extends State<EntryFormPage> {
     final ledger = context.read<LedgerController>();
     setState(() => _saving = true);
     try {
+      if (!await _sure(amount) || !mounted) return;
       if (_editing) {
         await ledger.updateEntry(
           widget.entry!.copyWith(
@@ -264,6 +373,8 @@ class _EntryFormPageState extends State<EntryFormPage> {
         _attachment = null;
         _error = null;
         _date = DateTime.now();
+        _repeated = false;
+        _memory = EntryMemory.of(_book);
       });
       _amountFocus.requestFocus();
       _loadSuggestions();
@@ -302,6 +413,7 @@ class _EntryFormPageState extends State<EntryFormPage> {
     final c = context.cash;
     final color = _type.isIn ? c.inText : c.outText;
     final button = _type.isIn ? c.inButton : c.outButton;
+    final often = _editing ? const <OftenMade>[] : _memory.often(_type);
 
     return CallbackShortcuts(
       bindings: {
@@ -343,7 +455,7 @@ class _EntryFormPageState extends State<EntryFormPage> {
                   ChoiceChip(
                     label: Text(type.label),
                     selected: _type == type,
-                    onSelected: (_) => _setType(type),
+                    onSelected: (_) => _tapType(type),
                     selectedColor: type.isIn ? c.inButton : c.outButton,
                     side: BorderSide(
                       color: _type == type ? Colors.transparent : Theme.of(context).colorScheme.outline,
@@ -359,7 +471,29 @@ class _EntryFormPageState extends State<EntryFormPage> {
                 ],
               ],
             ),
-            const SizedBox(height: 20),
+            if (_changedFor != null)
+              Semantics(
+                liveRegion: true,
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'Changed to ${_type.label}, as before for ${_brief(_changedFor!)}.',
+                          style: t.bodyMedium,
+                        ),
+                      ),
+                      TextButton(onPressed: () => _tapType(_own), child: const Text('Change back')),
+                    ],
+                  ),
+                ),
+              ),
+            SizedBox(height: _changedFor == null ? 20 : 8),
+            if (often.isNotEmpty) ...[
+              _OftenRow(often, onTap: (o) => _fill(o.amount, o.note)),
+              const SizedBox(height: 20),
+            ],
             Spot(
               'amount',
               child: TextField(
@@ -367,9 +501,7 @@ class _EntryFormPageState extends State<EntryFormPage> {
                 focusNode: _amountFocus,
                 autofocus: !_editing,
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                inputFormatters: [
-                  FilteringTextInputFormatter.allow(RegExp(r'[0-9.+\-*/×÷−]')),
-                ],
+                inputFormatters: amountInput,
                 style: t.headlineMedium?.copyWith(color: color),
                 onChanged: (_) => setState(() => _error = null),
                 // The walkthrough goes on to the notes instead.
@@ -380,7 +512,7 @@ class _EntryFormPageState extends State<EntryFormPage> {
                   floatingLabelStyle: TextStyle(color: color, fontWeight: FontWeight.w600),
                   prefixText: Fmt.currency.isEmpty ? null : '${Fmt.currency}  ',
                   errorText: _error,
-                  helperText: _amount.text.contains(RegExp(r'[+\-*/×÷−]')) && _parsed != null
+                  helperText: _amount.text.contains(RegExp(r'[,+\-*/×÷−]')) && _parsed != null
                       ? '= ${Fmt.number(_parsed!)}'
                       : null,
                   focusedBorder: OutlineInputBorder(
@@ -395,6 +527,24 @@ class _EntryFormPageState extends State<EntryFormPage> {
                 ),
               ),
             ),
+            ListenableBuilder(
+              listenable: _typing,
+              builder: (context, _) {
+                final usual = _amount.text.isEmpty ? _memory.usualAmount(_note.text, _type) : null;
+                if (usual == null) return const SizedBox.shrink();
+                return Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: ActionChip(
+                      avatar: const Icon(Icons.history_rounded),
+                      label: Text('${Fmt.money(usual)}, as usual'),
+                      onPressed: () => _fill(usual),
+                    ),
+                  ),
+                );
+              },
+            ),
             const SizedBox(height: 16),
             Spot(
               'note',
@@ -402,6 +552,7 @@ class _EntryFormPageState extends State<EntryFormPage> {
                 controller: _note,
                 focusNode: _noteFocus,
                 notes: _suggestions,
+                onPicked: _picked,
                 suffixIcon: Attachments.supported
                     ? IconButton(
                         tooltip: 'Attach a photo',
@@ -562,6 +713,44 @@ class _EntryFormPageState extends State<EntryFormPage> {
       ),
     );
   }
+}
+
+/// Entries made often, in one row that scrolls sideways.
+class _OftenRow extends StatelessWidget {
+  final List<OftenMade> often;
+  final ValueChanged<OftenMade> onTap;
+
+  const _OftenRow(this.often, {required this.onTap});
+
+  @override
+  Widget build(BuildContext context) => ScrollConfiguration(
+    // A plain mouse has no other way to the last ones.
+    behavior: ScrollConfiguration.of(context).copyWith(dragDevices: PointerDeviceKind.values.toSet(), scrollbars: false),
+    child: SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      clipBehavior: Clip.none,
+      child: Row(
+        children: [
+          for (final (i, o) in often.indexed) ...[
+            if (i > 0) const SizedBox(width: 8),
+            ActionChip(
+              label: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 160),
+                    child: Text(o.note.replaceAll('\n', ' '), maxLines: 1, overflow: TextOverflow.ellipsis),
+                  ),
+                  Text(' ${Fmt.number(o.amount)}'),
+                ],
+              ),
+              onPressed: () => onTap(o),
+            ),
+          ],
+        ],
+      ),
+    ),
+  );
 }
 
 class _FieldBox extends StatelessWidget {

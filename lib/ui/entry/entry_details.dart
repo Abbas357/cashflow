@@ -41,11 +41,11 @@ class EntryDetails extends StatelessWidget {
 
   const EntryDetails({super.key, required this.entry, this.readOnly = false, this.scroll});
 
-  Future<void> _edit(BuildContext context) async {
+  Future<void> _open(BuildContext context, EntryFormPage form) async {
     // This sheet closes first, so open the form from the navigator, whose context outlives it.
     final nav = Navigator.of(context);
     nav.pop();
-    await openAdaptive(nav.context, EntryFormPage(entry: entry), height: 640);
+    await openAdaptive(nav.context, form, height: 640);
   }
 
   Future<void> _delete(BuildContext context) async {
@@ -172,7 +172,12 @@ class EntryDetails extends StatelessWidget {
             ),
           ),
           if (canEdit)
-            _Actions(entry: entry, onEdit: () => _edit(context), onDelete: () => _delete(context)),
+            _Actions(
+              entry: entry,
+              onDelete: () => _delete(context),
+              onRepeat: entry.transferId == null ? () => _open(context, EntryFormPage(repeat: entry)) : null,
+              onEdit: () => _open(context, EntryFormPage(entry: entry)),
+            ),
         ],
       ),
     );
@@ -182,10 +187,11 @@ class EntryDetails extends StatelessWidget {
 /// A line a Shop wrote (a sale, say) is changed in the Shop instead, so its stock and credit stay right.
 class _Actions extends StatefulWidget {
   final Entry entry;
-  final VoidCallback onEdit;
   final VoidCallback onDelete;
+  final VoidCallback? onRepeat;
+  final VoidCallback onEdit;
 
-  const _Actions({required this.entry, required this.onEdit, required this.onDelete});
+  const _Actions({required this.entry, required this.onDelete, required this.onRepeat, required this.onEdit});
 
   @override
   State<_Actions> createState() => _ActionsState();
@@ -206,6 +212,10 @@ class _ActionsState extends State<_Actions> {
   @override
   Widget build(BuildContext context) {
     final c = context.cash;
+    // Three buttons on a narrow phone.
+    final tight = widget.onRepeat == null ? null : const EdgeInsets.symmetric(horizontal: 8);
+    final gap = widget.onRepeat == null ? 12.0 : 8.0;
+    Widget label(String text) => FittedBox(fit: BoxFit.scaleDown, child: Text(text, maxLines: 1, softWrap: false));
     return FutureBuilder<String?>(
       future: _madeBy,
       builder: (context, snap) {
@@ -235,17 +245,29 @@ class _ActionsState extends State<_Actions> {
                       Expanded(
                         child: OutlinedButton.icon(
                           onPressed: widget.onDelete,
-                          style: OutlinedButton.styleFrom(foregroundColor: AppTheme.errorColor),
+                          style: OutlinedButton.styleFrom(foregroundColor: AppTheme.errorColor, padding: tight),
                           icon: const Icon(Icons.delete_outline_rounded),
-                          label: const Text('Delete'),
+                          label: label('Delete'),
                         ),
                       ),
-                      const SizedBox(width: 12),
+                      if (widget.onRepeat != null) ...[
+                        SizedBox(width: gap),
+                        Expanded(
+                          child: OutlinedButton.icon(
+                            onPressed: widget.onRepeat,
+                            style: OutlinedButton.styleFrom(padding: tight),
+                            icon: const Icon(Icons.replay_rounded),
+                            label: label('Repeat'),
+                          ),
+                        ),
+                      ],
+                      SizedBox(width: gap),
                       Expanded(
                         child: FilledButton.icon(
                           onPressed: widget.onEdit,
+                          style: FilledButton.styleFrom(padding: tight),
                           icon: const Icon(Icons.edit_outlined),
-                          label: const Text('Edit'),
+                          label: label('Edit'),
                         ),
                       ),
                     ],
