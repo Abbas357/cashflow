@@ -48,6 +48,7 @@ dependencies:
   # Both came with other packages before: the player of the how-to videos.
   webview_flutter: ^4.14.1
   web: ^1.1.1
+  quick_actions: ^1.1.1
 
 dev_dependencies:
   flutter_test:

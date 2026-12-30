@@ -5,6 +5,8 @@ import 'dart:io';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import 'package:cash_flow/core/utils/formatters.dart' show Fmt;
+import 'package:cash_flow/ui/entry/entry_form_page.dart' show EntryFormPage;
 import 'package:cash_flow/ui/backup/restore_page.dart';
 import 'package:cash_flow/services/restore.dart';
 import 'package:cash_flow/data/backup/backup_file.dart';
@@ -36,6 +38,7 @@ import 'package:cash_flow/data/backup/backup_saver_io.dart' show FolderSaver;
 import 'package:cash_flow/services/backups.dart';
 import 'package:cash_flow/services/cloud_sync.dart';
 import 'package:cash_flow/services/google_check.dart' show GoogleAnswer;
+import 'package:cash_flow/services/icon_shortcuts.dart';
 import 'package:cash_flow/services/pdf_report.dart' show PdfReport, ReportProfile;
 import 'package:cash_flow/state/app_lock.dart';
 import 'package:cash_flow/state/bills.dart';
@@ -1788,6 +1791,179 @@ void main() {
         debugDisableShadows = true;
       }, skip: _out.isEmpty);
     }
+  }
+
+  // Phase 37: the quick line, and Cash In and Cash Out from the app's icon.
+  for (final (size, at, dark) in [
+    ('phone', sizes['phone']!, false),
+    ('narrow', const Size(320, 640), true),
+    ('desktop', sizes['desktop']!, false),
+    ('desktop', sizes['desktop']!, true),
+  ]) {
+    final tag = '${size}_${dark ? 'dark' : 'light'}';
+    testWidgets('quick line $tag', (tester) async {
+      await _loadFonts();
+      debugDisableShadows = false;
+      tester.view.physicalSize = at;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      Future<void> settle() async {
+        for (var i = 0; i < 5; i++) {
+          await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 40)));
+          await tester.pump(const Duration(milliseconds: 100));
+        }
+        await tester.pumpAndSettle();
+      }
+
+      Future<void> tap(Finder what) async {
+        await tester.tap(what);
+        await settle();
+      }
+
+      final (s, l) = (await tester.runAsync(() => _seed(dark: dark)))!;
+      await tester.runAsync(() async {
+        for (final d in [5, 12, 20]) {
+          await l.repo.addEntry(
+            accountId: l.current!.id,
+            type: EntryType.cashOut,
+            amount: 500,
+            note: 'Petrol',
+            occurredAt: DateTime.now().subtract(Duration(days: d)),
+          );
+        }
+        await l.reload();
+      });
+      await tester.pumpWidget(_app(s, l));
+      await _shot(tester, 'quick_line_${tag}_bar');
+      await tap(find.byTooltip('Quick line: type 500 petrol'));
+      if (size != 'desktop') tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+      await _shot(tester, 'quick_line_${tag}_empty');
+      final field = find.widgetWithText(TextField, 'Amount and note');
+      final before = l.allEntries.length;
+      Future<void> enter() async {
+        await tester.testTextInput.receiveAction(TextInputAction.done);
+        await settle();
+      }
+
+      await tester.enterText(field, 'petrol');
+      await enter();
+      expect(l.allEntries.length, before, reason: 'no number, nothing saved');
+      await _shot(tester, 'quick_line_${tag}_none');
+
+      await tester.enterText(field, '500 petrol');
+      await _shot(tester, 'quick_line_${tag}_read');
+      await enter();
+      var made = l.allEntries.last;
+      expect((l.allEntries.length, made.type, made.amount, made.note), (before + 1, EntryType.cashOut, 500.0, 'Petrol'));
+      expect((tester.widget<TextField>(field).controller!.text, tester.widget<TextField>(field).focusNode!.hasFocus), ('', true));
+      await _shot(tester, 'quick_line_${tag}_saved');
+      await tap(find.text('Undo'));
+      expect(l.allEntries.length, before);
+      expect(await tester.runAsync(() => l.repo.deletedEntries(l.current!.id, since: DateTime.now().subtract(const Duration(days: 1)))), isNotEmpty);
+      await _shot(tester, 'quick_line_${tag}_undone');
+
+      await tester.enterText(field, '500 petrol');
+      await enter();
+      await tester.enterText(field, '500 petrol');
+      await enter();
+      await _shot(tester, 'quick_line_${tag}_twice');
+      await tap(find.text('Do not save'));
+      expect(l.allEntries.length, before + 1);
+      await tester.enterText(field, '5k petrol');
+      await enter();
+      expect(find.textContaining('It is usually about'), findsOneWidget);
+      await tap(find.text('Change the amount'));
+      expect(l.allEntries.length, before + 1);
+
+      await tester.enterText(field, '2 litres milk for the family from the shop at the corner 340');
+      await settle();
+      await _shot(tester, 'quick_line_${tag}_other');
+      await tap(find.descendant(of: find.byType(Wrap), matching: find.textContaining('340')));
+      await tap(find.byTooltip('Change to Cash In'));
+      await _shot(tester, 'quick_line_${tag}_flipped');
+      await tap(find.widgetWithText(FilledButton, 'Save'));
+      made = l.allEntries.last;
+      expect((made.type, made.amount), (EntryType.cashIn, 340.0));
+      expect(made.note, '2 litres milk for the family from the shop at the corner');
+
+      tester.view.resetViewInsets();
+      Navigator.of(tester.element(field)).pop();
+      await _shot(tester, 'quick_line_${tag}_closed');
+      expect(l.allEntries.length, before + 2);
+      await tap(find.text('Undo'));
+      expect(l.allEntries.length, before + 1);
+
+      await tester.runAsync(() async {
+        await l.repo.db.update('accounts', {'role': 'viewer', 'is_shared': 1}, where: 'id = ?', whereArgs: [l.current!.id]);
+        await l.syncArrived();
+      });
+      await settle();
+      expect(find.byTooltip('Quick line: type 500 petrol'), findsNothing);
+      debugDisableShadows = true;
+    }, skip: _out.isEmpty);
+
+    testWidgets('shortcut $tag', (tester) async {
+      await _loadFonts();
+      tester.view.physicalSize = at;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final (s, l) = (await tester.runAsync(() => _seed(dark: dark, debts: true)))!;
+      Future<void> settle() async {
+        for (var i = 0; i < 5; i++) {
+          await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 40)));
+          await tester.pump(const Duration(milliseconds: 100));
+        }
+        await tester.pumpAndSettle();
+      }
+
+      Future<void> open(EntryType type) async {
+        // A start of the app tells it twice.
+        IconShortcuts.onOpen!(type);
+        IconShortcuts.onOpen!(type);
+        await settle();
+      }
+
+      final amount = find.byWidgetPredicate((w) => w is TextField && (w.decoration?.labelText ?? '').startsWith('Cash'));
+      String? label() => tester.widget<TextField>(amount).decoration!.labelText;
+      await tester.pumpWidget(_app(s, l));
+      await settle();
+      expect((l.current!.type, s.shortcutUsed), (AccountType.debt, false));
+
+      await open(EntryType.cashOut);
+      expect((l.current!.name, label(), s.shortcutUsed), ('Flat Expenditures', 'Cash Out', true));
+      await _shot(tester, 'shortcut_${tag}_form');
+
+      final turned = find.text('This was Cash In, and is not saved yet.');
+      await open(EntryType.cashIn);
+      expect((label(), turned.evaluate().length), ('Cash In', 0));
+      await tester.tap(find.byTooltip('Previous day'));
+      await settle();
+      final yesterday = Fmt.formDate(DateTime.now().subtract(const Duration(days: 1)));
+      expect(find.text(yesterday), findsOneWidget);
+      await tester.enterText(amount, '250');
+      await open(EntryType.cashOut);
+      expect((label(), tester.widget<TextField>(amount).controller!.text), ('Cash Out', '250'));
+      expect(find.text(yesterday), findsOneWidget, reason: 'a date the person chose stays');
+      expect(turned, findsOneWidget);
+      await _shot(tester, 'shortcut_${tag}_turned');
+      await tester.tap(find.text('Change back'));
+      await settle();
+      expect((label(), turned.evaluate().length), ('Cash In', 0));
+      await open(EntryType.cashOut);
+      await tester.tap(find.text('Save & exit'));
+      await settle();
+      expect((l.allEntries.last.type, l.allEntries.last.amount), (EntryType.cashOut, 250.0));
+
+      await tester.runAsync(() async {
+        await l.repo.db.update('accounts', {'role': 'viewer', 'is_shared': 1});
+        await l.syncArrived();
+      });
+      await settle();
+      await open(EntryType.cashIn);
+      expect(find.byType(EntryFormPage), findsNothing);
+      expect(find.text('There is no cash book to add to'), findsOneWidget);
+      await _shot(tester, 'shortcut_${tag}_none', settle: false);
+    }, skip: _out.isEmpty);
   }
 
   // Phase 37: the form that fills itself, its two questions, Repeat and the filter.

@@ -112,6 +112,7 @@ class SettingsController extends ChangeNotifier {
   static const _kTypesOpened = 'types_opened';
   static const _kGuideEnds = 'guide_ends';
   static const _kBackupSaved = 'backup_saved';
+  static const _kShortcutUsed = 'shortcut_used';
   static const _kCountsReported = 'counts_reported';
   static const _kCrashDay = 'crash_day';
 
@@ -141,6 +142,10 @@ class SettingsController extends ChangeNotifier {
 
   bool get backupSaved => _prefs.getBool(_kBackupSaved) ?? false;
   Future<void> setBackupSaved() => _prefs.setBool(_kBackupSaved, true);
+
+  /// An entry form was opened from a shortcut on the app's icon.
+  bool get shortcutUsed => _prefs.getBool(_kShortcutUsed) ?? false;
+  Future<void> setShortcutUsed() => _prefs.setBool(_kShortcutUsed, true);
 
   static const _kBackupMark = 'backup_mark';
   static const _kCopyOut = 'copy_out';

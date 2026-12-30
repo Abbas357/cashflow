@@ -73,6 +73,11 @@ Run these from this folder, in any terminal.
   made often are there to tap, and Repeat on an entry starts a new one like it.
   A question comes before a likely duplicate and before an amount five times
   the usual or more.
+* **Quick line**: the keyboard button beside Cash In and Cash Out takes an
+  entry as one line, such as `500 petrol`, `in 2000 salary` or `5 hazar kiraya`,
+  and shows how it was read before it is saved.
+* **Cash In and Cash Out from the app's icon**: a long press on it, on Android
+  and in the installed web app, opens the form in a cash book you can write in.
 * **Undo**: deleting an entry shows a bar with Undo for 8 seconds, and Recently
   deleted in the cash book's three dot menu keeps it for 30 days with Put back.
   A transfer comes back in both accounts.
@@ -724,6 +729,7 @@ told as (
   union all select 'type opened', unnest(string_to_array(types, ',')) from c
   union all select 'walkthrough', unnest(string_to_array(guides, ',')) from c
   union all select 'backup saved', backup::text from c
+  union all select 'icon shortcut', shortcut::text from c
 )
 select count, value, count(*) as installs,
        round(100.0 * count(*) / nullif((select count(*) from c), 0), 1) as percent

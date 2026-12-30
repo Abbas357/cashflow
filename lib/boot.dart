@@ -25,6 +25,7 @@ import 'services/crash_report.dart';
 import 'services/due_sources.dart';
 import 'services/goal_notices.dart' deferred as goal_notices;
 import 'services/how_to_videos.dart';
+import 'services/icon_shortcuts.dart';
 import 'services/install_report.dart';
 import 'services/lock_phone.dart';
 import 'services/notifier.dart';
@@ -247,6 +248,7 @@ class _BootAppState extends State<BootApp> {
     pageMark('cashflow-ready');
     if (!widget.cloud) return;
     if (CloudConfig.enabled) CrashReport.instance.start(settings);
+    unawaited(IconShortcuts.start());
     Backups.instance.start(ledger, settings);
     unawaited(_loadItalic());
     // Sync registers the phone for pushes, so Firebase comes before it.

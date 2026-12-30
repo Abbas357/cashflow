@@ -836,6 +836,10 @@ Approved on 2026-12-25 and added in Phase 29. Other packages brought both before
 
 - `webview_flutter` and `web`: the player of the how-to videos, on a phone and in the browser.
 
+Approved on 2026-12-30 and added in Phase 37.
+
+- `quick_actions`: Cash In and Cash Out on a long press of the Android icon (decision 58).
+
 ## What you do yourself
 
 The agent cannot do these; each phase's hand-over says which apply.

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Cash In on a long press of the app's icon, before Android 8. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FF16A34A"
+        android:pathData="M12,1a11,11 0,1 0,0 22a11,11 0,1 0,0 -22z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M12,5.5a1,1 0,0 1,1 1V11h4.5a1,1 0,0 1,0 2H13v4.5a1,1 0,0 1,-2 0V13H6.5a1,1 0,0 1,0 -2H11V6.5a1,1 0,0 1,1 -1z" />
+</vector>

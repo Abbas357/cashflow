@@ -1,6 +1,7 @@
 import 'package:cash_flow/core/utils/calculator.dart';
 import 'package:cash_flow/data/models/models.dart';
 import 'package:cash_flow/state/entry_memory.dart';
+import 'package:cash_flow/state/quick_line.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const out = EntryType.cashOut, into = EntryType.cashIn;
@@ -135,5 +136,81 @@ void main() {
     }
     expect(readAmount(','), isNull);
     expect(evaluateExpression('1,5'), 15, reason: 'the other forms read as before');
+  });
+
+  final memory = EntryMemory.of([
+    e(out, 500, 'petrol', ago(3)),
+    e(out, 500, 'Petrol', ago(2)),
+    e(into, 90000, 'Salary', ago(1)),
+  ], now: today);
+
+  test('the quick line reads a direction, an amount and a note', () {
+    const read = {
+      '500 petrol': (out, 500.0, 'Petrol'),
+      'in 2000 salary': (into, 2000.0, 'Salary'),
+      '2000 salary': (into, 2000.0, 'Salary'),
+      'Paid 2000 SALARY': (out, 2000.0, 'Salary'),
+      '5 hazar kiraya': (out, 5000.0, 'kiraya'),
+      'dhai lakh': (out, 250000.0, ''),
+      'dedh hazar chai': (out, 1500.0, 'chai'),
+      'mila 3 sau ali': (into, 300.0, 'ali'),
+      '1.5 crore plot': (out, 15000000.0, 'plot'),
+      '2 lac 5': (out, 200000.0, '5'),
+      '5k  bijli  bill': (out, 5000.0, 'bijli bill'),
+      'petrol 1,500': (out, 1500.0, 'Petrol'),
+      '12,5 chai': (out, 12.5, 'chai'),
+      '۵ hazar kiraya': (out, 5000.0, 'kiraya'),
+      'milk 500': (out, 500.0, 'milk'),
+      'income tax 500': (out, 500.0, 'income tax'),
+      'tax paid 500': (out, 500.0, 'tax paid'),
+      '500 vitamin k': (out, 500.0, 'vitamin k'),
+      'flat ۵b 900 rent': (out, 900.0, 'flat ۵b rent'),
+    };
+    for (final MapEntry(key: line, value: (type, amount, note)) in read.entries) {
+      final q = QuickLine.read(line, memory);
+      expect((q.type, q.amount, q.note), (type, amount, note), reason: line);
+    }
+  });
+
+  test('a line with no number has no amount', () {
+    for (final line in ['', '  ', 'petrol', 'in', 'dhai', 'sau petrol', '0 petrol']) {
+      expect(QuickLine.read(line, memory).amount, isNull, reason: line);
+    }
+  });
+
+  test("the money's own mark is not part of the line", () {
+    void says(String line, String currency, double amount, String note, int others) {
+      final q = QuickLine.read(line, memory, currency: currency);
+      expect((q.amount, q.note, q.others.length), (amount, note, others), reason: line);
+    }
+
+    says('Rs500 petrol 2 litres', 'Rs', 500, 'petrol 2 litres', 1);
+    says('rs. 500 petrol', r'$', 500, 'Petrol', 0);
+    says('500/- petrol', 'Rs', 500, 'Petrol', 0);
+    says(r'in $50 tips', '', 50, 'tips', 0);
+    says('petrol 500 aed', 'AED', 500, 'Petrol', 0);
+    says('5k petrol', 'K', 5000, 'Petrol', 0);
+    says('K5 petrol', 'K', 5, 'Petrol', 0);
+    says('500 rsvp card', 'Rs', 500, 'rsvp card', 0);
+  });
+
+  test('a picked number is followed when the line changes', () {
+    int follow(int pick, List<double> before, List<double> after) => QuickLine.follow(pick, before, after);
+    expect(follow(1, [2, 340], [3, 2, 340]), 2);
+    expect(follow(1, [2, 340], [2, 340, 7]), 1);
+    expect(follow(1, [2, 340], [2, 34]), 1, reason: 'its last digit was taken away');
+    expect(follow(1, [2, 340], [500, 3]), 0);
+    expect(follow(1, [2, 340], [2]), 0);
+  });
+
+  test('another number of the line can be the amount', () {
+    void says(int pick, double amount, String note, List<(int, double)> others) {
+      final q = QuickLine.read('2 litres milk 3 sau', memory, pick: pick);
+      expect((q.amount, q.note), (amount, note));
+      expect(q.others, others);
+    }
+
+    says(0, 2, 'litres milk 3 sau', [(1, 300)]);
+    says(1, 300, '2 litres milk', [(0, 2)]);
   });
 }

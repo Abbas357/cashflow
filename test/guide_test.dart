@@ -55,6 +55,8 @@ void main() {
       final personal = ledger.current!;
       expect(await starts(guide, personal), isFalse);
       await settings.setOnboarded();
+      await guide.look('/account/${personal.id}/cash-out');
+      expect(guide.steps, isNull, reason: 'it leads through Cash In first');
       expect(await starts(guide, personal), isTrue);
 
       guide = await open();

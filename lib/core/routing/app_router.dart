@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
@@ -55,6 +56,9 @@ class Routes {
 
   static String account(String id) => '/account/$id';
 
+  /// In place of an account's id, in the addresses of the icon's shortcuts (also in web/manifest.json).
+  static const openBook = 'open';
+
   /// A report of an account type other than the cash book, as `typeReports` lists them.
   static String report(String name) => '/report/$name';
 
@@ -98,7 +102,8 @@ class DialogPage<T> extends Page<T> {
         child: SizedBox(
           width: width,
           height: math.min(height, size.height - 48),
-          child: child,
+          // The page of now, which may be a newer one than this route was made for.
+          child: (ModalRoute.settingsOf(ctx)! as DialogPage<T>).child,
         ),
       );
     },
@@ -108,19 +113,22 @@ class DialogPage<T> extends Page<T> {
 GoRouter buildRouter(
   LedgerController ledger, {
   String initialLocation = Routes.home,
+  VoidCallback? onNoBook,
 }) {
   // The Cash In and Cash Out popups sit on the root navigator, so their backdrop covers the whole window.
   final rootKey = GlobalKey<NavigatorState>(debugLabel: 'root');
 
-  // Both popups share a key, so switching Cash In and Cash Out updates the address without reopening the form.
-  const entryKey = ValueKey('new-entry');
+  // How often a shortcut on the app's icon has asked for the form.
+  var asked = 0;
 
   Page<void> entryPage(
     BuildContext context,
     GoRouterState state,
     EntryType type,
   ) {
-    final form = EntryFormPage(type: type, routed: true);
+    final form = EntryFormPage(type: type, routed: true, asked: asked);
+    // Both popups of a book share a key, so switching Cash In and Cash Out updates the address without reopening the form.
+    final entryKey = ValueKey(('new-entry', state.pathParameters['id']));
     if (context.isPhone) {
       return MaterialPage(key: entryKey, name: state.uri.path, child: form);
     }
@@ -153,6 +161,19 @@ GoRouter buildRouter(
     return id == null ? null : Routes.withQuery(Routes.account(id), query);
   }
 
+  /// From a shortcut on the app's icon: the form in the open cash book, or in the first one this person may write to.
+  String shortcutRedirect(String form, Account current, Map<String, String> query) {
+    final settings = ledger.settings;
+    final book = settings.onboarded ? ledger.bookToAdd : null;
+    if (book == null) {
+      if (settings.onboarded) onNoBook?.call();
+      return Routes.withQuery(Routes.account(current.id), query);
+    }
+    asked++;
+    unawaited(settings.setShortcutUsed());
+    return Routes.withQuery('${Routes.account(book.id)}$form', query);
+  }
+
   Future<String?> accountRedirect(GoRouterState state) async {
     final id = state.pathParameters['id'];
     final account = ledger.accounts.where((a) => a.id == id).firstOrNull;
@@ -160,6 +181,7 @@ GoRouter buildRouter(
       final current = ledger.current;
       if (current == null) return null;
       final rest = state.uri.pathSegments.skip(2).map((s) => '/$s').join();
+      if (id == Routes.openBook && rest.isNotEmpty) return shortcutRedirect(rest, current, state.uri.queryParameters);
       return Routes.withQuery('${Routes.account(current.id)}$rest', state.uri.queryParameters);
     }
     if (account.id != ledger.current?.id) await ledger.selectAccount(account);

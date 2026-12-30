@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Asked for by name from lib/services/icon_shortcuts.dart, so a release would throw them out as unused. -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@drawable/ic_shortcut_in,@drawable/ic_shortcut_out" />

@@ -21,9 +21,11 @@ class _NoteUse {
   /// The last ten of each direction, oldest first.
   final last = {for (final t in EntryType.values) t: <double>[]};
   late EntryType latest;
+  late String spelling;
 
   void add(Entry e) {
     latest = e.type;
+    spelling = e.note.trim();
     count[e.type] = count[e.type]! + 1;
     final amounts = last[e.type]!..add(e.amount);
     if (amounts.length > 10) amounts.removeAt(0);
@@ -75,6 +77,9 @@ class EntryMemory {
     if (ins == outs) return use.latest;
     return ins > outs ? EntryType.cashIn : EntryType.cashOut;
   }
+
+  /// The note as it was written last. Null when it is not a note of this book.
+  String? spelling(String note) => _notes[noteKey(note)]?.spelling;
 
   /// The one direction this note ever had, once it was used twice.
   EntryType? onlyType(String note) {

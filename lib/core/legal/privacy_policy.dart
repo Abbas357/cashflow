@@ -88,7 +88,7 @@ const privacySections = <PolicySection>[
         'switch in Settings, under Usage statistics, turns both off. If you used the app before 29 December 2026, '
         'neither is sent until the app has told you about them.',
     bullets: [
-      'Counts, one set for this installation, kept with its random ID: the version of the app, your language, whether you are signed in, whether something was written the first time the app was used, which account types were opened, which walkthroughs were finished or skipped, and whether a backup file was saved. Settings shows them as they are sent.',
+      'Counts, one set for this installation, kept with its random ID: the version of the app, your language, whether you are signed in, whether something was written the first time the app was used, which account types were opened, which walkthroughs were finished or skipped, whether a backup file was saved, and whether an entry was started from a shortcut on the app\'s icon. Settings shows them as they are sent.',
       'A crash report, when something in the app breaks: the kind of error, the place in the code where it happened, the version of the app and the device type, and on Android the model of the phone and its Android version. It does not hold the text of the error, and no ID of any kind, not even the random one.',
     ],
   ),

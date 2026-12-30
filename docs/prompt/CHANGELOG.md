@@ -3,6 +3,40 @@
 One short section per finished phase: what later phases can rely on, and what was left open. It
 records only what still stands; the full story is in `git log`. Phase status is in `Prompt.md`.
 
+## Phase 37, part b: The quick line and the icon shortcuts (2026-12-30)
+
+37.7 and 37.8: no table, no migration, one package (`quick_actions`), and the local version stays 21.
+
+- **`QuickLine.read`** (`lib/state/quick_line.dart`) reads a line such as "5 hazar kiraya" by the rules of 37.7 into a
+  direction, an amount and a note, for Phase 51. Added to those rules: the money's own mark beside a number ("Rs 500",
+  "500/-", "$50", the currency of the book) is dropped, so it is not in the note either. Zero is not an amount.
+- **`openQuickLine`** (`lib/ui/entry/quick_line_sheet.dart`) shows the reading before it saves. The keyboard button beside
+  Cash In and Cash Out opens it. The number a person picked is followed while the line changes
+  (`QuickLine.follow`), and a line replaced as a whole is read from the start.
+- **`askIfSure`** (`lib/ui/entry/entry_questions.dart`) asks the two questions of 37.4, for the form and the line.
+- **`account/open/cash-in` and `account/open/cash-out`** are addresses that name no account: the router sends them to
+  `LedgerController.bookToAdd`, the open cash book or the first one the person may write in. `web/manifest.json` and
+  `IconShortcuts` (Android, `lib/services/icon_shortcuts.dart`) use them. Before the welcome is done they only open the app.
+- **A shortcut over an open form keeps what is in it**, a photo and a chosen date too. When it turns the direction, the
+  form says so, with Change back. A half typed entry that is opened again inside the app has the direction it was typed in.
+- **A shortcut waits for the lock**, does nothing during a walkthrough, and a walkthrough does not start over a Cash Out form.
+- **Traps of `quick_actions` on Android**: a start delivers one tap twice, which `_openShortcut` in `lib/app.dart` joins;
+  Android repeats the old tap when it brings the app back from the recent apps, which `MainActivity` stops; and the two
+  pictures are found by name, so `res/raw/keep.xml` keeps them in a release.
+- **`DialogPage` shows the page of now**: before, a routed dialog did not see a change of its address.
+- **One count more**, "Icon shortcut" (`p_shortcut`), under the rules and the switch of Phase 34. Migration 0029 takes it already.
+- **Checked** on a release build in Chromium, JavaScript at 390 wide and WebAssembly at 1440: both addresses on a first
+  visit, with a walkthrough due and with no connection, a half typed entry turned round, and the line with its number
+  chips, its question and Undo. Chrome reads both shortcuts from the manifest without an error. The two pictures are in
+  the release APK.
+- **On a web start that opens a form at once**, by a shortcut or a reload, the amount has to be tapped before typing. It
+  is so for every form address, and was not changed.
+- **Android download**: 21.80 MB (21,795,305 bytes) after 21.77 MB (21,769,512 bytes); 44.37 MB on the phone after 44.36 MB.
+- Tests: 5 more in `faster_entry_test.dart` and a line in `guide_test.dart`. Scenes `quick line <size>_<look>` and
+  `shortcut <size>_<look>` in the picture run, at 320 wide too.
+- **Not tried**: a long press on a real phone, with the app closed and open and the lock on and off; speaking into the
+  line in Urdu and in English; the icon of the installed web app. The steps are in `docs/checklists/`.
+
 ## Phase 37, part a: Faster entry in the cash book (2026-12-30)
 
 Decisions 55 to 58 with their defaults. 37.1 to 37.6: no table, no migration, no package, and the local version stays 21.

@@ -5,4 +5,7 @@
     <color name="splash_background">#F4F6F5</color>
     <!-- Push notifications, in the app's green. -->
     <color name="notification_color">#006B3C</color>
+    <!-- Cash In and Cash Out on a long press of the icon: the colours of their buttons. -->
+    <color name="shortcut_in">#16A34A</color>
+    <color name="shortcut_out">#E53935</color>
 </resources>

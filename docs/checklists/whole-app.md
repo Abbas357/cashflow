@@ -58,6 +58,15 @@
 - [ ] With the lock on, a reminder reads "Something is due. Open the app to see it." and its tap opens the right thing after the lock.
 - [ ] The eye in the top bar: dots on the first screen of two kinds of account, and a report still shows the amounts.
 
+## Shortcuts on the icon
+
+- [ ] App closed, a long press on its icon shows Cash In and Cash Out with their pictures. Cash Out opens that form in a cash book.
+- [ ] The same with the app open, and with an account open that is not a cash book: the first cash book opens with the form.
+- [ ] Type 250 in Cash In, leave the app, long press, Cash Out: the 250 is still there and the form says "This was Cash In, and is not saved yet."
+- [ ] App lock on: the PIN or the fingerprint comes first, then the form.
+- [ ] After a shortcut, close the app from the list of recent apps and open it from its icon: no form opens by itself.
+- [ ] Chrome, Install app, then a long press on the icon of the web app: the same two.
+
 ## Usage statistics and feedback
 
 - [ ] Settings, Usage statistics, shows every count. Turn the switch off and on: it stays as you left it after the app is closed.

@@ -110,6 +110,7 @@ class InstallReport {
         'p_types': ?counts.types,
         'p_guides': ?counts.guides,
         'p_backup': counts.backup,
+        'p_shortcut': counts.shortcut,
       };
       final what = jsonEncode(params);
       if (what == settings.countsReported) return;

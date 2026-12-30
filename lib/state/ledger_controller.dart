@@ -102,6 +102,9 @@ class LedgerController extends ChangeNotifier {
   /// A cash book this person may write to. Other types open their own screens, or a notice to update.
   bool get canEdit => (current?.canEdit ?? false) && (current?.isCashBook ?? false);
 
+  /// The cash book for an entry that is started outside the app: the open one, or else the first this person may write to.
+  Account? get bookToAdd => canEdit ? current : accounts.where((a) => a.canEdit && a.isCashBook).firstOrNull;
+
   bool get canEditDebts => current?.type == AccountType.debt && (current?.canEdit ?? false);
 
   void _onSettings() {

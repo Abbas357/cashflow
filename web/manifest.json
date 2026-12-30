@@ -8,6 +8,18 @@
     "description": "Cash Flow: all in one finance and expense management solution. Works offline.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
+    "shortcuts": [
+        {
+            "name": "Cash In",
+            "url": "account/open/cash-in",
+            "icons": [{ "src": "icons/shortcut-in.png", "sizes": "192x192", "type": "image/png" }]
+        },
+        {
+            "name": "Cash Out",
+            "url": "account/open/cash-out",
+            "icons": [{ "src": "icons/shortcut-out.png", "sizes": "192x192", "type": "image/png" }]
+        }
+    ],
     "icons": [
         {
             "src": "icons/Icon-192.png",

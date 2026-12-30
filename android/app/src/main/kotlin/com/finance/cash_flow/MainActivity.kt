@@ -4,6 +4,7 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import android.os.Bundle
 import android.provider.ContactsContract
 import android.telephony.TelephonyManager
 import android.util.AtomicFile
@@ -17,6 +18,14 @@ import java.util.TimeZone
 // A fragment activity: the fingerprint prompt (local_auth) opens over nothing else.
 class MainActivity : FlutterFragmentActivity() {
     private var contactResult: MethodChannel.Result? = null
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        // Android starts an app it had stopped, or one opened from the recent apps, with the intent of its first
+        // start. If that was a shortcut on the icon, it would open the form again without being asked.
+        val again = intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
+        if (savedInstanceState != null || again) intent.removeExtra(SHORTCUT)
+        super.onCreate(savedInstanceState)
+    }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -151,5 +160,8 @@ class MainActivity : FlutterFragmentActivity() {
 
     private companion object {
         const val PICK_CONTACT = 4701
+
+        // What the package quick_actions names a shortcut's extra (EXTRA_ACTION in its QuickActions.java).
+        const val SHORTCUT = "some unique action key"
     }
 }

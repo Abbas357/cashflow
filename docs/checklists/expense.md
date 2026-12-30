@@ -25,6 +25,15 @@
 - [ ] Open an entry, Repeat: a new form with its amount and note and the time of now. The old entry stays as it was.
 - [ ] More, Cash Out, then Amount range 500 to 2,000: the list and the totals hold only those, and a line under the period says so. Its crosses bring every entry back.
 
+## Quick line
+
+- [ ] In Test two, the keyboard button beside Cash Out: type "5 hazar kiraya". It reads Cash Out, 5,000, kiraya. Enter saves it and the line stays open.
+- [ ] "in 2000 salary" reads Cash In, 2,000, Salary, with the capital S of before. A tap on Cash In turns it to Cash Out, and back.
+- [ ] "2 litres milk 340": 340 is offered under it. A tap makes it the amount, and the note is "2 litres milk".
+- [ ] "petrol" alone says "Type an amount, like 500 petrol" and saves nothing.
+- [ ] Undo beside the saved message: the entry is in Recently deleted.
+- [ ] Speak "500 petrol" with the microphone of the keyboard, in English and in Urdu, and write down what it typed.
+
 ## Paper
 
 - [ ] Reports, PDF and CSV: preview, then PDF sent. Its totals are those on the screen.

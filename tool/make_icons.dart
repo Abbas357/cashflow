@@ -56,6 +56,29 @@ void main() {
   for (final s in [192, 512]) {
     _write(copyResize(safe, width: s, height: s, interpolation: Interpolation.cubic), 'web/icons/Icon-maskable-$s.png');
   }
+
+  // The shortcuts of the installed web app (web/manifest.json), in the colours of the two buttons.
+  _write(_shortcut(ColorRgba8(0x16, 0xA3, 0x4A, 255), plus: true), 'web/icons/shortcut-in.png');
+  _write(_shortcut(ColorRgba8(0xE5, 0x39, 0x35, 255), plus: false), 'web/icons/shortcut-out.png');
+}
+
+/// A sign on a disc, drawn four times as large and made smaller, so its edges are smooth.
+Image _shortcut(Color color, {required bool plus}) {
+  const size = 192 * 4, centre = size ~/ 2, long = 176, thick = 32;
+  final big = Image(width: size, height: size, numChannels: 4);
+  fillCircle(big, x: centre, y: centre, radius: 352, color: color);
+  void bar(int dx, int dy) => fillRect(
+    big,
+    x1: centre - dx,
+    y1: centre - dy,
+    x2: centre + dx,
+    y2: centre + dy,
+    color: ColorRgba8(255, 255, 255, 255),
+    radius: thick,
+  );
+  bar(long, thick);
+  if (plus) bar(thick, long);
+  return copyResize(big, width: 192, height: 192, interpolation: Interpolation.average);
 }
 
 /// Mint is the only colour where green clearly leads both red and blue; the blue leather and gold coins never do.

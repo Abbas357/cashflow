@@ -21,6 +21,7 @@ import '../widgets/common.dart';
 import '../widgets/note_field.dart';
 import 'attachments.dart';
 import 'calculator_sheet.dart';
+import 'entry_questions.dart';
 
 class EntryFormPage extends StatefulWidget {
   final EntryType type;
@@ -32,12 +33,16 @@ class EntryFormPage extends StatefulWidget {
 
   final bool routed;
 
+  /// Goes up each time a shortcut on the app's icon asks for this form. 0 until the first one.
+  final int asked;
+
   const EntryFormPage({
     super.key,
     this.type = EntryType.cashIn,
     this.entry,
     this.repeat,
     this.routed = false,
+    this.asked = 0,
   });
 
   @override
@@ -67,6 +72,12 @@ class _EntryFormPageState extends State<EntryFormPage> {
   String? _changedFor;
   late bool _repeated = widget.repeat != null;
 
+  /// What is typed began in the other direction, and a shortcut turned it round.
+  bool _turned = false;
+
+  /// The time the form gave itself, so a date the person chose can be told from it.
+  late DateTime _given;
+
   /// Kept from the start: a sync that takes the account away opens another one under this form.
   late final String _account;
   late String _accountName;
@@ -74,6 +85,8 @@ class _EntryFormPageState extends State<EntryFormPage> {
   late final SettingsController _settings = context.read<SettingsController>();
 
   bool get _editing => widget.entry != null;
+
+  EntryType get _other => _type.isIn ? EntryType.cashOut : EntryType.cashIn;
 
   /// Drafts older than this are stale and not restored.
   static const _draftLife = Duration(hours: 2);
@@ -84,6 +97,7 @@ class _EntryFormPageState extends State<EntryFormPage> {
     final ledger = context.read<LedgerController>();
     _account = widget.entry?.accountId ?? ledger.current!.id;
     _accountName = ledger.current?.name ?? '';
+    _given = _date;
     _loadSuggestions();
     if (widget.routed) {
       _restoreDraft();
@@ -94,6 +108,27 @@ class _EntryFormPageState extends State<EntryFormPage> {
     if (widget.repeat != null) _selectAmount();
     _own = _type;
     _memory = EntryMemory.of(_book);
+  }
+
+  bool get _typed => _amount.text.isNotEmpty || _note.text.isNotEmpty;
+
+  /// A shortcut asked for this form while it was open. What is in it stays; a blank one starts anew.
+  @override
+  void didUpdateWidget(EntryFormPage old) {
+    super.didUpdateWidget(old);
+    if (widget.asked == old.asked) return;
+    final blank = !_typed && _attachment == null && _date == _given;
+    if (blank) {
+      _date = _given = DateTime.now();
+      _error = null;
+      _amountFocus.requestFocus();
+    }
+    if (widget.type == _type) return;
+    _tapped = !blank;
+    _turned = _typed && !_turned;
+    _own = _type = widget.type;
+    _changedFor = null;
+    _saveDraft();
   }
 
   /// The other entries of the account. None when a sync has opened another account under this form.
@@ -115,7 +150,12 @@ class _EntryFormPageState extends State<EntryFormPage> {
         _settings.setEntryDraft(null);
         return;
       }
-      _type = EntryType.parse(d['type'] as String);
+      final type = EntryType.parse(d['type'] as String);
+      if (widget.asked == 0) {
+        _type = type;
+      } else {
+        _turned = _tapped = type != _type;
+      }
       _amount.text = d['amount'] as String? ?? '';
       _note.text = d['note'] as String? ?? '';
       _date = DateTime.tryParse(d['at'] as String? ?? '') ?? _date;
@@ -126,7 +166,8 @@ class _EntryFormPageState extends State<EntryFormPage> {
 
   void _saveDraft() {
     if (!widget.routed) return;
-    if (_amount.text.isEmpty && _note.text.isEmpty) {
+    if (!_typed) {
+      if (_turned) setState(() => _turned = false);
       _settings.setEntryDraft(null);
       return;
     }
@@ -159,6 +200,7 @@ class _EntryFormPageState extends State<EntryFormPage> {
       _tapped = true;
       _own = type;
       _changedFor = null;
+      _turned = false;
     });
     _setType(type);
   }
@@ -285,47 +327,6 @@ class _EntryFormPageState extends State<EntryFormPage> {
     }
   }
 
-  static String _brief(String note) {
-    final line = note.replaceAll(RegExp(r'\s+'), ' ');
-    final short = line.characters.take(60).string;
-    return short.length < line.length ? '${short.trimRight()}...' : line;
-  }
-
-  /// Asks before a likely mistake, at most one question for one save.
-  Future<bool> _sure(double amount) async {
-    final note = _note.text.trim();
-    if (!_editing && !_repeated) {
-      final there = likelyDuplicate(_book, type: _type, amount: amount, note: note, at: _date);
-      if (there != null) {
-        return confirm(
-          context,
-          title: 'Already saved?',
-          message: '${_type.label} of ${Fmt.money(amount)} ${note.isEmpty ? 'with no note' : 'for ${_brief(note)}'} '
-              'is already there on ${Fmt.dayShort(there.occurredAt)}.',
-          confirmLabel: 'Save anyway',
-          cancelLabel: 'Do not save',
-          destructive: false,
-        );
-      }
-    }
-    if (_editing && amount == widget.entry!.amount) return true;
-    final usual = _memory.farAbove(_type, amount, note);
-    if (usual == null) return true;
-    final ok = await confirm(
-      context,
-      title: '${Fmt.money(amount)} for ${_brief(note)}?',
-      message: 'It is usually about ${Fmt.money(usual)}.',
-      confirmLabel: 'Save anyway',
-      cancelLabel: 'Change the amount',
-      destructive: false,
-    );
-    if (!ok && mounted) {
-      _amountFocus.requestFocus();
-      _selectAmount();
-    }
-    return ok;
-  }
-
   Future<void> _save({required bool exit}) async {
     if (_saving) return;
     final v = _parsed;
@@ -335,16 +336,34 @@ class _EntryFormPageState extends State<EntryFormPage> {
       return;
     }
     final amount = double.parse(v.toStringAsFixed(2));
+    final type = _type;
+    final note = _note.text.trim();
     final ledger = context.read<LedgerController>();
     setState(() => _saving = true);
     try {
-      if (!await _sure(amount) || !mounted) return;
+      final sure = await askIfSure(
+        context,
+        type: type,
+        amount: amount,
+        note: note,
+        at: _date,
+        book: _book,
+        memory: _memory,
+        twice: !_editing && !_repeated,
+        far: !_editing || amount != widget.entry!.amount,
+      );
+      if (!mounted) return;
+      if (sure == Sure.changeAmount) {
+        _amountFocus.requestFocus();
+        _selectAmount();
+      }
+      if (sure != Sure.yes) return;
       if (_editing) {
         await ledger.updateEntry(
           widget.entry!.copyWith(
-            type: _type,
+            type: type,
             amount: amount,
-            note: _note.text.trim(),
+            note: note,
             occurredAt: _date,
             attachment: _attachment,
             clearAttachment: _attachment == null,
@@ -353,9 +372,9 @@ class _EntryFormPageState extends State<EntryFormPage> {
       } else {
         await ledger.addEntry(
           account: _account,
-          type: _type,
+          type: type,
           amount: amount,
-          note: _note.text.trim(),
+          note: note,
           at: _date,
           attachment: _attachment,
         );
@@ -366,13 +385,13 @@ class _EntryFormPageState extends State<EntryFormPage> {
         return;
       }
       _savedCount++;
-      toast(context, '${_type.label} of ${Fmt.money(amount)} saved');
+      toast(context, '${type.label} of ${Fmt.money(amount)} saved');
       _amount.clear();
       _note.clear();
       setState(() {
         _attachment = null;
         _error = null;
-        _date = DateTime.now();
+        _date = _given = DateTime.now();
         _repeated = false;
         _memory = EntryMemory.of(_book);
       });
@@ -449,9 +468,11 @@ class _EntryFormPageState extends State<EntryFormPage> {
         body: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            Row(
+            Wrap(
+              spacing: 10,
+              runSpacing: 8,
               children: [
-                for (final type in EntryType.values) ...[
+                for (final type in EntryType.values)
                   ChoiceChip(
                     label: Text(type.label),
                     selected: _type == type,
@@ -467,11 +488,9 @@ class _EntryFormPageState extends State<EntryFormPage> {
                     ),
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                   ),
-                  const SizedBox(width: 10),
-                ],
               ],
             ),
-            if (_changedFor != null)
+            if (_changedFor != null || _turned)
               Semantics(
                 liveRegion: true,
                 child: Padding(
@@ -480,16 +499,18 @@ class _EntryFormPageState extends State<EntryFormPage> {
                     children: [
                       Expanded(
                         child: Text(
-                          'Changed to ${_type.label}, as before for ${_brief(_changedFor!)}.',
+                          _turned
+                              ? 'This was ${_other.label}, and is not saved yet.'
+                              : 'Changed to ${_type.label}, as before for ${briefNote(_changedFor!)}.',
                           style: t.bodyMedium,
                         ),
                       ),
-                      TextButton(onPressed: () => _tapType(_own), child: const Text('Change back')),
+                      TextButton(onPressed: () => _tapType(_turned ? _other : _own), child: const Text('Change back')),
                     ],
                   ),
                 ),
               ),
-            SizedBox(height: _changedFor == null ? 20 : 8),
+            SizedBox(height: _changedFor == null && !_turned ? 20 : 8),
             if (often.isNotEmpty) ...[
               _OftenRow(often, onTap: (o) => _fill(o.amount, o.note)),
               const SizedBox(height: 20),

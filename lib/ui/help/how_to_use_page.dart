@@ -27,6 +27,8 @@ const _topics = [
     'Entries you make often are in a row above the amount, and the usual amount of a note is there to tap while the amount is empty. A tap only fills the form.',
     'Use the arrows beside the date to move a day back or forward, or tap it to pick any date.',
     'Save & continue keeps the form open for the next entry. Save & exit goes back.',
+    'The keyboard button beside Cash Out takes an entry in one line, like 500 petrol, in 2000 salary or 5 hazar kiraya. It shows how the line was read before you save.',
+    'Press and hold the icon of the app for Cash In and Cash Out. It works on Android, also for the web app installed from Chrome.',
     'The app asks first when the same entry is already there on that day, or when the amount is five times what the note usually costs or more.',
     'On a computer: Ctrl+I opens Cash In, Ctrl+O opens Cash Out, Ctrl+Enter saves.',
   ], {AccountType.expense}),

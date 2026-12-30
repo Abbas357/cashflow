@@ -11,6 +11,7 @@ import '../../widgets/common.dart';
 class CashBar extends StatelessWidget {
   final VoidCallback onCashIn;
   final VoidCallback onCashOut;
+  final VoidCallback onQuickLine;
 
   /// Below the totals rather than above the buttons, so a tap meant for Cash In or Cash Out cannot land on the ad.
   final Widget? footer;
@@ -19,6 +20,7 @@ class CashBar extends StatelessWidget {
     super.key,
     required this.onCashIn,
     required this.onCashOut,
+    required this.onQuickLine,
     this.footer,
   });
 
@@ -80,6 +82,8 @@ class CashBar extends StatelessWidget {
                                 ),
                               ),
                             ),
+                            const SizedBox(width: 8),
+                            _LineButton(onTap: onQuickLine),
                           ],
                         )
                       else
@@ -143,6 +147,32 @@ class CashBar extends StatelessWidget {
   }
 }
 
+class _LineButton extends StatelessWidget {
+  final VoidCallback onTap;
+
+  const _LineButton({required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return IconButton(
+      tooltip: 'Quick line: type 500 petrol',
+      onPressed: onTap,
+      // On a computer as low as the two buttons beside it.
+      visualDensity: Theme.of(context).visualDensity,
+      style: IconButton.styleFrom(
+        minimumSize: const Size(46, 50),
+        foregroundColor: scheme.primary,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(7),
+          side: BorderSide(color: scheme.outline),
+        ),
+      ),
+      icon: const Icon(Icons.keyboard_outlined, size: 24),
+    );
+  }
+}
+
 class _BigButton extends StatelessWidget {
   final String label;
   final IconData icon;
@@ -169,11 +199,12 @@ class _BigButton extends StatelessWidget {
           backgroundColor: color,
           foregroundColor: Colors.white,
           minimumSize: const Size.fromHeight(50),
+          padding: const EdgeInsets.symmetric(horizontal: 8),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(7)),
           textStyle: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
         ),
         icon: Icon(icon, size: 22),
-        label: Text(label),
+        label: FittedBox(fit: BoxFit.scaleDown, child: Text(label, maxLines: 1)),
       ),
     );
   }

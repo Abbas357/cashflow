@@ -8,6 +8,7 @@ import 'core/utils/platform.dart';
 import 'data/models/models.dart';
 import 'services/ads/ads.dart';
 import 'services/cloud_sync.dart';
+import 'services/icon_shortcuts.dart';
 import 'services/notifier.dart';
 import 'services/update_check.dart';
 import 'state/app_lock.dart';
@@ -34,7 +35,7 @@ class _CashFlowAppState extends State<CashFlowApp> {
   late final LedgerController _ledger = context.read<LedgerController>();
   late final SettingsController _settings = context.read<SettingsController>();
   late final CloudSync? _cloud = context.read<CloudSync?>();
-  late final GoRouter _router = buildRouter(_ledger, initialLocation: widget.initialLocation);
+  late final GoRouter _router = buildRouter(_ledger, initialLocation: widget.initialLocation, onNoBook: _sayNoBook);
   late final AppLock _lock = context.read<AppLock?>() ?? AppLock(_settings);
   bool _mirrorQueued = false;
   bool _welcomeChecked = false;
@@ -47,6 +48,7 @@ class _CashFlowAppState extends State<CashFlowApp> {
   bool _refusing = false;
   bool _telling = false;
   bool _copyLooked = false;
+  EntryType? _shortcut;
 
   @override
   void initState() {
@@ -62,6 +64,7 @@ class _CashFlowAppState extends State<CashFlowApp> {
     _cloud?.addListener(_queueMirror);
     _cloud?.onOpenAccount = _openAccount;
     Notifier.onOpenThing = _openThing;
+    IconShortcuts.onOpen = _openShortcut;
     _ledger.onRefused = _sayRefused;
     _ledger.addListener(_queueMirror);
     _router.routerDelegate.addListener(_queueMirror);
@@ -75,6 +78,7 @@ class _CashFlowAppState extends State<CashFlowApp> {
     _cloud?.removeListener(_queueMirror);
     _cloud?.onOpenAccount = null;
     Notifier.onOpenThing = null;
+    IconShortcuts.onOpen = null;
     _ledger.onRefused = null;
     _ledger.removeListener(_queueMirror);
     _router.routerDelegate.removeListener(_queueMirror);
@@ -206,6 +210,29 @@ class _CashFlowAppState extends State<CashFlowApp> {
     if (!_ledger.accounts.any((a) => a.id == accountId)) return;
     await _openAccount(accountId);
     openThing.value = (accountId, id);
+  }
+
+  /// The form waits for the lock: under it, its keyboard would open over the PIN.
+  Future<void> _openShortcut(EntryType type) async {
+    final waiting = _shortcut != null;
+    _shortcut = type;
+    if (waiting) return;
+    await _lock.whenOpen;
+    // Before the address changes: [_mirror] would write over it while the entries are read.
+    final book = _settings.onboarded ? _ledger.bookToAdd : null;
+    if (book != null && book.id != _ledger.current?.id) await _ledger.selectAccount(book);
+    final asked = _shortcut!;
+    _shortcut = null;
+    if (mounted && _guide.steps == null) _router.go(Routes.newEntry(asked, Routes.openBook));
+  }
+
+  Future<void> _sayNoBook() async {
+    // At a start on the web the messenger is not there yet.
+    await WidgetsBinding.instance.endOfFrame;
+    await _lock.whenOpen;
+    _messenger.currentState
+      ?..hideCurrentSnackBar()
+      ..showSnackBar(const SnackBar(content: Text('There is no cash book to add to')));
   }
 
   /// On the web the Google round trip lands on the start page, so a scanned invitation opens again once signed in.

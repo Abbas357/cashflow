@@ -8,6 +8,7 @@ import '../../core/utils/responsive.dart';
 import '../../data/models/models.dart';
 import '../../services/ads/ads.dart';
 import '../../state/ledger_controller.dart';
+import '../entry/quick_line_sheet.dart';
 import '../entry/recently_deleted_page.dart';
 import '../navigation/app_menu.dart';
 import '../reports/report_actions.dart';
@@ -107,6 +108,10 @@ class _LedgerState extends State<_Ledger> {
     );
   }
 
+  void _quickLine() {
+    if (context.read<LedgerController>().canEdit) openQuickLine(context);
+  }
+
   Future<void> _pickRange() async {
     final ledger = context.read<LedgerController>();
     final now = DateTime.now();
@@ -166,6 +171,7 @@ class _LedgerState extends State<_Ledger> {
               CashBar(
                 onCashIn: () => _newEntry(EntryType.cashIn),
                 onCashOut: () => _newEntry(EntryType.cashOut),
+                onQuickLine: _quickLine,
                 // Not while typing a search: the keyboard has the room.
                 footer: _searching ? null : const AdBanner(),
               ),

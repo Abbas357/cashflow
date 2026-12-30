@@ -212,11 +212,11 @@ Few (rule 9), all on plain functions with numbers:
       1250 typed in Urdu digits saves 1250.
 - [x] With Cash Out only and Rs 500 to Rs 2,000, the list and the totals hold only those
       entries, the line under the period says so, and clearing it brings every entry back.
-- [ ] "5 hazar kiraya" saves Cash Out 5,000 "kiraya"; "in 2000 salary" saves Cash In 2,000
+- [x] "5 hazar kiraya" saves Cash Out 5,000 "kiraya"; "in 2000 salary" saves Cash In 2,000
       "salary"; "500 petrol" saves Cash Out 500 with the note spelt as before, "Petrol".
 - [ ] A long press on the Android icon shows Cash In and Cash Out; each opens the form in a
       cash book the person may write in. The installed web app in Chrome shows the same two.
-- [ ] Nothing is sent anywhere by 37.1 to 37.7, and all of it works with no network. The
+- [x] Nothing is sent anywhere by 37.1 to 37.7, and all of it works with no network. The
       hand-over gives the Android download before and after (rule 14).
-- [ ] No table, row or total has changed. Every other form that takes an amount reads it as
+- [x] No table, row or total has changed. Every other form that takes an amount reads it as
       before, and the Expense Tracker and every type are otherwise unchanged (rule 1).

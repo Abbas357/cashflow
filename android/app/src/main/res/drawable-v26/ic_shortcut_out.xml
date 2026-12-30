@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Cash Out on a long press of the app's icon: the phone cuts it to the shape of its other icons. -->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/shortcut_out" />
+    <foreground android:drawable="@drawable/ic_shortcut_out_mark" />
+</adaptive-icon>

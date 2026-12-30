@@ -72,6 +72,8 @@ class GuideController extends ChangeNotifier {
     if (a == null || held || ledger.loading || !canShow || _firstSync) return null;
     // The form of an account that a sync took away is still open.
     if (Routes.isForm(_path) && !_path.startsWith(Routes.account(a.id))) return null;
+    // It leads through Cash In first, and a shortcut on the icon can open Cash Out.
+    if (_path.endsWith(Routes.newEntry(EntryType.cashOut, a.id))) return null;
     return settings.onboarded && Routes.carriesView(_path) && settings.guideDue.contains(a.id) ? a : null;
   }
 

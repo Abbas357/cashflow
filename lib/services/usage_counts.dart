@@ -13,6 +13,7 @@ import '../state/settings_controller.dart';
   String? types,
   String? guides,
   bool backup,
+  bool shortcut,
 })
 usageCounts(SettingsController settings, {required bool signedIn}) {
   final language = PlatformDispatcher.instance.locale.languageCode;
@@ -33,5 +34,6 @@ usageCounts(SettingsController settings, {required bool signedIn}) {
         if (ends[type.name] case final finished?) '${type.name}:${finished ? 'finished' : 'skipped'}',
     ]),
     backup: settings.backupSaved,
+    shortcut: settings.shortcutUsed,
   );
 }

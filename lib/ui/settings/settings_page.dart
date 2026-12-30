@@ -442,6 +442,7 @@ class _UsageStatsState extends State<_UsageStats> {
           'Types opened': counts.types?.replaceAll(',', ', ') ?? 'None yet',
           'Walkthroughs': counts.guides?.replaceAll(',', ', ').replaceAll(':', ' ') ?? 'None yet',
           'Backup saved': yes(counts.backup),
+          'Icon shortcut': counts.shortcut ? 'Used' : 'Not used',
         }),
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),

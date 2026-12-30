@@ -166,6 +166,7 @@ void main() {
       'p_types': 'expense,debt',
       'p_guides': 'expense:finished,debt:skipped',
       'p_backup': false,
+      'p_shortcut': false,
     });
 
     final sent = counts.length;
