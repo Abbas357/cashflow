@@ -5,7 +5,7 @@ import 'db_factory_io.dart' if (dart.library.js_interop) 'db_factory_web.dart';
 /// The tables mirror `supabase/migrations` column for column, and a later version only ever adds tables.
 class AppDatabase {
   static const fileName = 'cash_flow.db';
-  static const version = 21;
+  static const version = 22;
 
   static const baseTables = ['accounts', 'account_members', 'entries', 'entry_changes'];
 
@@ -13,6 +13,7 @@ class AppDatabase {
   static const syncedTables = [
     ...baseTables,
     'account_types',
+    'account_currencies',
     'people',
     'debt_entries',
     ...shopTables,
@@ -164,6 +165,7 @@ class AppDatabase {
           await _createTailor(db);
           await _createTodo(db);
           await _createInstalments(db);
+          await _createCurrencies(db);
         },
         onUpgrade: (db, from, _) async {
           await beforeUpgrade?.call(db);
@@ -195,6 +197,7 @@ class AppDatabase {
           if (from < 19) await _createTailor(db);
           if (from < 20) await _createTodo(db);
           if (from < 21) await _createInstalments(db);
+          if (from < 22) await _createCurrencies(db);
         },
       ),
     );
@@ -320,6 +323,23 @@ class AppDatabase {
         deleted_at TEXT
       )''');
     _outboxTriggers(batch, 'account_types');
+    await batch.commit(noResult: true);
+  }
+
+  /// An account with no row here, or with a deleted one, shows the currency of the device.
+  static Future<void> _createCurrencies(Database db) async {
+    final batch = db.batch();
+    batch.execute('''
+      CREATE TABLE account_currencies (
+        id TEXT PRIMARY KEY,
+        account_id TEXT NOT NULL UNIQUE REFERENCES accounts(id) ON DELETE CASCADE,
+        code TEXT NOT NULL,
+        symbol TEXT NOT NULL,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL,
+        deleted_at TEXT
+      )''');
+    _outboxTriggers(batch, 'account_currencies');
     await batch.commit(noResult: true);
   }
 

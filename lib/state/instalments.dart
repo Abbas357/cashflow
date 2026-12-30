@@ -461,11 +461,11 @@ List<DueItem> instalmentsDueOf(InstalmentBook book, String accountId, String acc
       final newest = late.map((l) => l.day).reduce((a, b) => a.isAfter(b) ? a : b);
       if (!_lateDays.contains(daysBetween(newest, day))) continue;
     }
-    final text = [
+    String text() => [
       if (due.isNotEmpty) '${_count(due)} due today, ${Fmt.money(_sum(due.map((l) => l.left)))}',
       if (late.isNotEmpty) '${_count(late)} late, ${Fmt.money(_sum(late.map((l) => l.left)))}',
     ].join('. ');
-    out.add(DueItem(key: 'instalments:collect:$accountId:${dayCode(day)}', due: day, title: account, say: (_) => text, once: true));
+    out.add(DueItem(key: 'instalments:collect:$accountId:${dayCode(day)}', due: day, title: account, account: accountId, say: (_) => text(), once: true));
   }
   for (final p in book.pay.plans) {
     for (final l in {?p.lateLines.firstOrNull, ?p.ahead}) {
@@ -474,6 +474,7 @@ List<DueItem> instalmentsDueOf(InstalmentBook book, String accountId, String acc
           key: 'instalments:pay:${p.id}:${dayCode(l.day)}',
           due: l.day,
           title: account,
+          account: accountId,
           before: p.plan.remindDays,
           say: (days) => '${dueIn(days)}: ${Fmt.money(days < 0 && l == p.next ? _owedBefore(p, dayAfter(l.day, -days)) : l.left)} to ${p.name}${_for(p)}',
         ),

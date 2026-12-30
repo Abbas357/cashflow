@@ -32,6 +32,7 @@ class _AllTransactionsPageState extends State<AllTransactionsPage> {
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
+    context.select<LedgerController, BookCurrency>((l) => l.openCurrency);
     return Scaffold(
       appBar: AppBar(title: const Text('All transactions')),
       body: AllDataBuilder(
@@ -45,7 +46,10 @@ class _AllTransactionsPageState extends State<AllTransactionsPage> {
             return e.note.toLowerCase().contains(q) ||
                 (byId[e.accountId]?.name.toLowerCase().contains(q) ?? false);
           }).toList();
-          final tot = Totals.of(list);
+          final ledger = context.read<LedgerController>();
+          final leftOut = ReportNotice.leftOut(ledger, data);
+          final summed = leftOut == null ? null : data.inOpenCurrency(ledger).byId;
+          final tot = Totals.of(summed == null ? list : list.where((e) => summed.containsKey(e.accountId)));
 
           return Column(
             children: [
@@ -163,18 +167,25 @@ class _AllTransactionsPageState extends State<AllTransactionsPage> {
                     padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
                     child: MaxWidth(
                       maxWidth: 900,
-                      child: Row(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        mainAxisSize: MainAxisSize.min,
                         children: [
-                          Expanded(
-                            child: StatTile(label: 'Cash in', value: AmountText(tot.cashIn, isIn: true)),
+                          if (leftOut != null) ...[Text(leftOut, style: t.bodySmall), const SizedBox(height: 8)],
+                          Row(
+                            children: [
+                              Expanded(
+                                child: StatTile(label: 'Cash in', value: AmountText(tot.cashIn, isIn: true)),
+                              ),
+                              Expanded(
+                                child: StatTile(label: 'Cash out', value: AmountText(tot.cashOut, isIn: false)),
+                              ),
+                              Expanded(
+                                child: StatTile(label: 'Net', value: BalanceText(tot.balance)),
+                              ),
+                              Text('${Fmt.number(tot.count)} entries', style: t.bodySmall),
+                            ],
                           ),
-                          Expanded(
-                            child: StatTile(label: 'Cash out', value: AmountText(tot.cashOut, isIn: false)),
-                          ),
-                          Expanded(
-                            child: StatTile(label: 'Net', value: BalanceText(tot.balance)),
-                          ),
-                          Text('${Fmt.number(tot.count)} entries', style: t.bodySmall),
                         ],
                       ),
                     ),

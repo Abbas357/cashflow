@@ -850,7 +850,7 @@ class _LineSheet extends StatelessWidget {
   Future<void> _undo(BuildContext context, GroceryPurchase p) async {
     final g = context.read<GroceryController>();
     final line = p.entryId == null ? null : g.lines[p.entryId];
-    final mine = line != null && !line.$2 && g.cashBooks.any((a) => a.id == line.$3);
+    final mine = line != null && !line.$2 && g.ledger.writableIds.contains(line.$3);
     final ok = await confirm(
       context,
       title: 'Take this purchase back?',

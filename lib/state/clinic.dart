@@ -582,7 +582,7 @@ Future<List<DueItem>> clinicDue(LedgerRepository repo) async {
     for (final v in latest.values) {
       final next = v.visit.nextOn;
       if (next == null || next.isBefore(book.today)) continue;
-      out.add(DueItem(key: 'clinic:next:${v.id}', due: next, title: name, say: (_) => nextDueText(v), nudge: true));
+      out.add(DueItem(key: 'clinic:next:${v.id}', due: next, title: name, account: id, say: (_) => nextDueText(v), nudge: true));
     }
   }
   return out;

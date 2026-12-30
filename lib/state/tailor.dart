@@ -494,15 +494,16 @@ MoneyReceipt tailorPayment(TailorReceipt r, TailorBook book, {required String sh
 }
 
 /// A delivery the day before, on the day, and while it is late; a trial the day before and on the day only.
-List<DueItem> tailorDueOf(TailorBook book, String account) => [
+List<DueItem> tailorDueOf(TailorBook book, Account account) => [
   for (final o in book.open) ...[
-    DueItem(key: 'tailor:delivery:${o.id}', due: o.order.deliveryOn, title: account, say: (days) => deliverySay(o, days)),
+    DueItem(key: 'tailor:delivery:${o.id}', due: o.order.deliveryOn, title: account.name, account: account.id, say: (days) => deliverySay(o, days)),
     if (o.order.trialOn case final trial?)
       for (final (ahead, day) in [(1, 'tomorrow'), (0, 'today')])
         DueItem(
           key: 'tailor:trial$ahead:${o.id}',
           due: dayAfter(trial, -ahead),
-          title: account,
+          title: account.name,
+          account: account.id,
           say: (_) => 'Trial $day: order ${o.number}, ${o.name}',
           nudge: true,
         ),
@@ -514,6 +515,6 @@ Future<List<DueItem>> tailorDue(LedgerRepository ledger) async {
   return [
     for (final a in await ledger.accounts())
       if (a.type == AccountType.tailor && a.canEdit)
-        ...tailorDueOf(TailorBook.of(await repo.read(a.id), await ledger.people(accountId: a.id)), a.name),
+        ...tailorDueOf(TailorBook.of(await repo.read(a.id), await ledger.people(accountId: a.id)), a),
   ];
 }

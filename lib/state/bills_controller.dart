@@ -25,7 +25,7 @@ class BillsController extends ChangeNotifier {
 
   BillsBook book = BillsBook.empty;
 
-  List<Account> cashBooks = const [];
+  List<Account> get cashBooks => ledger.cashBooksFor(accountId, shops: false);
 
   /// Lines in a cash book not on this device are missing.
   Map<String, (String, bool, String)> lines = const {};
@@ -73,10 +73,6 @@ class BillsController extends ChangeNotifier {
     if (_gone) return;
     book = next;
     final accounts = ledger.accounts;
-    cashBooks = [
-      for (final a in accounts)
-        if (a.type == AccountType.expense && a.canEdit) a,
-    ];
     final names = {for (final a in accounts) a.id: a.name};
     lines = {
       for (final MapEntry(key: id, value: (account, gone)) in written.entries)
@@ -134,11 +130,11 @@ class BillsController extends ChangeNotifier {
       _write(() => repo.skip(bill: bill, period: period));
 
   Future<void> undo(BillPayment payment) =>
-      _write(() => repo.undo(payment, cashBooks: {for (final a in cashBooks) a.id}));
+      _write(() => repo.undo(payment, cashBooks: ledger.writableIds));
 
   bool canTakeLine(BillPayment payment) {
     final line = payment.entryId == null ? null : lines[payment.entryId!];
-    return line != null && !line.$2 && cashBooks.any((a) => a.id == line.$3);
+    return line != null && !line.$2 && ledger.writableIds.contains(line.$3);
   }
 
   Future<Account?> lastCashBook(String billId) async {

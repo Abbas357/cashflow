@@ -25,7 +25,7 @@ class ClinicController extends ChangeNotifier {
 
   ClinicBook book = ClinicBook.empty;
 
-  List<Account> cashBooks = const [];
+  List<Account> get cashBooks => ledger.cashBooksFor(accountId);
 
   /// Each Cash In line a payment wrote: the cash book's name, whether it was deleted there, and its id.
   Map<String, (String, bool, String)> lines = const {};
@@ -60,10 +60,6 @@ class ClinicController extends ChangeNotifier {
     _seen = ledger.revision;
     book = await repo.book(accountId);
     final accounts = ledger.accounts;
-    cashBooks = [
-      for (final a in accounts)
-        if (a.isCashBook && a.canEdit) a,
-    ];
     final names = {for (final a in accounts) a.id: a.name};
     lines = {
       for (final MapEntry(key: id, value: (account, gone)) in (await ledger.repo.entryAccounts([
@@ -89,8 +85,6 @@ class ClinicController extends ChangeNotifier {
   }
 
   VisitState? visit(String id) => book.visit(id);
-
-  Set<String> get _books => {for (final a in cashBooks) a.id};
 
   Future<void> setUp(ClinicDetails details, List<DoctorDraft> doctors, List<ServiceSetup> services) =>
       _write(() => repo.setUp(accountId, details, doctors, services));
@@ -164,11 +158,11 @@ class ClinicController extends ChangeNotifier {
     () => repo.receive(accountId: accountId, personId: personId, amount: amount, at: at, method: method, note: note, cashBook: cashBook?.id),
   );
 
-  Future<void> deleteReceipt(String receiptId) => _write(() => repo.deleteReceipt(accountId, receiptId, cashBooks: _books));
+  Future<void> deleteReceipt(String receiptId) => _write(() => repo.deleteReceipt(accountId, receiptId, cashBooks: ledger.writableIds));
 
   bool canTakeLine(String? entryId) {
     final line = entryId == null ? null : lines[entryId];
-    return line != null && !line.$2 && cashBooks.any((a) => a.id == line.$3);
+    return line != null && !line.$2 && ledger.writableIds.contains(line.$3);
   }
 
   Future<ClinicCost> addCost({String? id, required String what, required double amount, required DateTime at, bool fromCash = true}) =>

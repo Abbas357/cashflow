@@ -57,7 +57,7 @@ and browser the person signs in on.
    has books and this device only has the empty starter "Personal" account,
    that account is dropped instead of uploaded, so it does not appear twice.
 3. **Upload.** Waiting rows go up with `upsert`, parents first (accounts,
-   members, entries, history, account types). A row the cloud refuses for good (for
+   members, entries, history, account types and currencies). A row the cloud refuses for good (for
    example an edit to an account shared as view only) is counted and
    skipped so it cannot block the rest; network errors leave everything
    queued for the next try. The people of an account do not go up as whole
@@ -382,6 +382,17 @@ worked out, not stored. Members read; owners and editors write; nothing is
 ever hard-deleted. Until 0027 is run, the plans stay on the device and wait to
 upload, without an error.
 
+**A currency for an account** (`account_currencies`, migration 0030). One row
+per account that was given a currency of its own: the three letters of its code
+and the symbol shown beside its amounts. No row, or one marked deleted, means the
+currency of the device that shows it, so every older account stays as it was.
+The id is made from the account's (`account_currency_id` on the server,
+`LedgerRepository.currencyId` in the app), so two devices write the same row.
+Members read it, only the owner writes it, and it never moves to another account.
+No amount is converted and no exchange rate is kept. Until 0030 is run, a
+currency stays on the device and waits to upload, without an error; an app from
+before it never asks for the table and shows its own currency.
+
 The how-to videos are not part of an account. `how_to_videos` (migration 0028)
 has one row for each account type, by its code, and one for the whole app
 (`cashflow`), with a title and a YouTube address. The rows `todo` and `project`
@@ -413,7 +424,8 @@ edits stay in the entry's history with their before and after values.
 Steps 1, 2 and 6 are done: the project is **cashflow**
 (`arkeaalomelhupqrkfec`, Mumbai), every migration from `0001_init.sql` to
 `0028_videos.sql` has been run (`0009` to `0023` on 2026-12-22, `0024` to
-`0028` on 2026-12-25; `0029_crash_reports.sql` is still to be run), the `notify-changes` and `notify-debts` functions are
+`0028` on 2026-12-25; `0029_crash_reports.sql` and `0030_account_currencies.sql` are
+still to be run), the `notify-changes` and `notify-debts` functions are
 deployed, and the app points at it.
 
 1. **Create a Supabase project** at https://supabase.com (free tier is fine).
@@ -427,7 +439,8 @@ deployed, and the app points at it.
    `0016_rent.sql`, `0017_fees.sql`, `0018_staff.sql`, `0019_project.sql`,
    `0020_invoices.sql`, `0021_grocery.sql`, `0022_bookings.sql`, `0023_clinic.sql`,
    `0024_bus.sql`, `0025_tailor.sql`, `0026_todo.sql`,
-   `0027_instalments.sql`, `0028_videos.sql`, `0029_crash_reports.sql`. Deploy `supabase/functions/notify-changes` and
+   `0027_instalments.sql`, `0028_videos.sql`, `0029_crash_reports.sql`,
+   `0030_account_currencies.sql`. Deploy `supabase/functions/notify-changes` and
    `supabase/functions/notify-debts` (both with JWT verification off: they
    check the caller themselves). Both use the `FIREBASE_SERVICE_ACCOUNT`
    secret; without it they send nothing and nothing fails.

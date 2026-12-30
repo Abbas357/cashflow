@@ -26,7 +26,7 @@ class InstalmentController extends ChangeNotifier {
 
   InstalmentBook book = InstalmentBook.empty;
 
-  List<Account> cashBooks = const [];
+  List<Account> get cashBooks => ledger.cashBooksFor(accountId);
 
   /// Each cash book line a payment wrote: the cash book's name, whether it was deleted there, and its id.
   Map<String, (String, bool, String)> lines = const {};
@@ -63,10 +63,6 @@ class InstalmentController extends ChangeNotifier {
     final written = await ledger.repo.entryAccounts([for (final p in rows.payments) ?p.entryId]);
     if (_gone) return;
     book = InstalmentBook.of(rows);
-    cashBooks = [
-      for (final a in ledger.accounts)
-        if (a.isCashBook && a.canEdit) a,
-    ];
     final names = {for (final a in ledger.accounts) a.id: a.name};
     lines = {
       for (final MapEntry(key: id, value: (account, gone)) in written.entries)
@@ -88,12 +84,10 @@ class InstalmentController extends ChangeNotifier {
     }
   }
 
-  Set<String> get _cashIds => {for (final a in cashBooks) a.id};
-
   Future<void> saveSettings(InstalmentSettings s) => _write(() => repo.saveSettings(s));
 
   Future<String> savePlan(PlanDraft draft, {String? id, required PlanMoney money}) =>
-      _write(() => repo.savePlan(accountId, draft, id: id, money: money, cashBooks: _cashIds));
+      _write(() => repo.savePlan(accountId, draft, id: id, money: money, cashBooks: ledger.writableIds));
 
   /// Each returns the receipt id.
   Future<String> pay(String planId, double amount, PlanMoney money) => _write(() => repo.pay(planId, amount, money));
@@ -108,15 +102,15 @@ class InstalmentController extends ChangeNotifier {
   Future<void> stop(String planId, {required DateTime day, double givenBack = 0, required PlanMoney money}) =>
       _write(() => repo.stop(planId, day: day, givenBack: givenBack, money: money));
 
-  Future<void> resume(String planId) => _write(() => repo.resume(planId, cashBooks: _cashIds));
+  Future<void> resume(String planId) => _write(() => repo.resume(planId, cashBooks: ledger.writableIds));
 
-  Future<void> takeBack(String planId, String receiptId) => _write(() => repo.takeBack(planId, receiptId, cashBooks: _cashIds));
+  Future<void> takeBack(String planId, String receiptId) => _write(() => repo.takeBack(planId, receiptId, cashBooks: ledger.writableIds));
 
-  Future<void> deletePlan(String planId) => _write(() => repo.deletePlan(planId, cashBooks: _cashIds));
+  Future<void> deletePlan(String planId) => _write(() => repo.deletePlan(planId, cashBooks: ledger.writableIds));
 
   bool canTakeLine(String? entryId) {
     final line = entryId == null ? null : lines[entryId];
-    return line != null && !line.$2 && cashBooks.any((a) => a.id == line.$3);
+    return line != null && !line.$2 && ledger.writableIds.contains(line.$3);
   }
 
   Future<Account?> lastCashBook() async {

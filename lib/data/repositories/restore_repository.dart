@@ -41,6 +41,10 @@ class AccountLook {
   /// Its name here, when a restore changes it.
   final String? nameHere;
 
+  /// Its own currency after a restore, and the one it has here. Null is that of the device.
+  final BookCurrency? currency;
+  final BookCurrency? currencyHere;
+
   /// By id, the other accounts that have the other half of a transfer that changes. One that is view only keeps its own.
   final Map<String, ({String name, int transfers, bool viewOnly})> alongside;
 
@@ -62,6 +66,8 @@ class AccountLook {
     required this.changed,
     required this.back,
     required this.nameHere,
+    required this.currency,
+    required this.currencyHere,
     required this.alongside,
     required this.leavesLines,
     required this.linesOf,
@@ -78,6 +84,7 @@ class AccountLook {
       changed == now.changed &&
       back == now.back &&
       nameHere == now.nameHere &&
+      (currency, currencyHere) == (now.currency, now.currencyHere) &&
       mapEquals(alongside, now.alongside) &&
       mapEquals(linesOf, now.linesOf);
 }
@@ -93,9 +100,13 @@ class RestoreRepository {
 
   static bool _live(_Row? r) => r != null && r['deleted_at'] == null;
 
+  static BookCurrency? _currency(_Row? r) => _live(r) ? (code: r!['code'] as String, symbol: r['symbol'] as String) : null;
+
   static const _linkColumns = ['entry_id', 'cash_in_id', 'cash_out_id'];
 
-  static bool _isRecord(String table) => !table.endsWith('_settings') && table != 'clinic_details';
+  static bool _isRecord(String table) => !table.endsWith('_settings') && !const {'clinic_details', _currencies}.contains(table);
+
+  static const _currencies = 'account_currencies';
 
   /// All but the account itself, who shares it, its type and its history, which follow rules of their own.
   static final _rowTables = [
@@ -151,6 +162,8 @@ class RestoreRepository {
           changed: changed,
           back: back,
           nameHere: _live(plan.here) && plan.here!['name'] != account['name'] ? plan.here!['name'] as String : null,
+          currency: plan.currency,
+          currencyHere: _live(plan.here) ? plan.currencyHere : null,
           alongside: {
             for (final MapEntry(key: other, value: n) in alongside.entries)
               other: (name: others[other]!['name'] as String, transfers: n, viewOnly: others[other]!['role'] == AccountRole.viewer.name),
@@ -287,7 +300,20 @@ class RestoreRepository {
     final plan = _Plan(id, books.accounts[id], here, type?['type'] as String?);
     final left = undone?.accounts[id];
     plan.keepsName = left != null && here != null && !_same(here, left);
+    final own = (await txn.query(_currencies, where: 'account_id = ?', whereArgs: [id])).firstOrNull;
+    plan.currencyHere = _currency(own);
+    final told = books.hasCurrencies && (undone?.hasCurrencies ?? true);
+    if (told) {
+      plan.currency = _currency(rows[_currencies]?.firstOrNull);
+    } else {
+      // The app that made the file had no such table: the account keeps the one it has, or had when it was deleted.
+      final back = own != null && !_live(here) && own['deleted_at'] == here?['deleted_at'];
+      final then = back ? {...own, 'deleted_at': null} : own;
+      if (back) plan.steps.add(_Step(_currencies, own, then));
+      plan.currency = _currency(then);
+    }
     for (final t in _rowTables) {
+      if (t == _currencies && !told) continue;
       final then = {for (final r in rows[t] ?? const <_Row>[]) r['id'] as String: r};
       then.values.forEach(plan.then.add(t));
       if (here != null) {
@@ -480,6 +506,9 @@ class _Books {
   final accounts = <String, _Row>{};
   final rows = <String, Map<String, List<_Row>>>{};
   final transfers = <String, List<_Row>>{};
+
+  /// False for a file from before an account could have a currency of its own.
+  final bool hasCurrencies;
   late final _byId = {
     for (final of in rows.values)
       for (final MapEntry(key: table, value: list) in of.entries)
@@ -489,7 +518,7 @@ class _Books {
   /// Whether a row is not as a restore of this backup left it.
   bool changedSince(String table, _Row now) => RestoreRepository._differ(now, _byId[(table, now['id'])]);
 
-  _Books.of(BackupFile file, String me) {
+  _Books.of(BackupFile file, String me) : hasCurrencies = file.data.containsKey('account_currencies') {
     final all = file.data['accounts'] ?? const <_Row>[];
     // An account with the role owner is the maker's own, also where an older app brought it from one more install.
     final makers = {
@@ -543,6 +572,9 @@ class _Plan {
   final steps = <_Step>[];
   final now = _Tally();
   final then = _Tally();
+
+  BookCurrency? currency;
+  BookCurrency? currencyHere;
 
   /// It was renamed after the restore that is undone.
   bool keepsName = false;

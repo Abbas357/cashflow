@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../data/models/models.dart';
+import '../../state/ledger_controller.dart';
 import 'common.dart';
 
 class EntryTile extends StatelessWidget {
@@ -29,6 +31,7 @@ class EntryTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     final c = context.cash;
+    final symbol = context.read<LedgerController>().symbolOf(entry.accountId);
     final meta = <String>[
       showDate ? Fmt.stamp(entry.occurredAt) : Fmt.time(entry.occurredAt),
       ?accountName,
@@ -91,12 +94,13 @@ class EntryTile extends StatelessWidget {
                   isIn: entry.isIn,
                   signed: true,
                   veil: veil,
+                  symbol: symbol,
                   style: t.titleMedium?.copyWith(fontWeight: FontWeight.w700),
                 ),
                 if (balance != null) ...[
                   const SizedBox(height: 3),
                   Text(
-                    'Bal ${veiled(context, Fmt.money(balance!), always: veil)}',
+                    'Bal ${veiled(context, Fmt.money(balance!, symbol: symbol), always: veil)}',
                     style: t.bodySmall?.copyWith(
                       fontFeatures: const [FontFeature.tabularFigures()],
                     ),

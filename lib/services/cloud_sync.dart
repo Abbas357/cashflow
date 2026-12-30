@@ -770,7 +770,7 @@ class CloudSync extends ChangeNotifier with WidgetsBindingObserver {
 
         if (upserts.isNotEmpty) {
           final rows = await _db.query(table, where: 'id IN (${_marks(upserts.length)})', whereArgs: upserts);
-          final owned = const {'accounts', 'account_members', 'account_types'}.contains(table)
+          final owned = const {'accounts', 'account_members', 'account_types', 'account_currencies'}.contains(table)
               ? await _ownedAccounts()
               : const <String>{};
           final payload = [
@@ -874,8 +874,8 @@ class CloudSync extends ChangeNotifier with WidgetsBindingObserver {
         // An invite has no user until the person accepts it.
         final user = r['user_id'] as String;
         if (user.startsWith('phone:') || user.startsWith('email:')) r['user_id'] = null;
-      case 'account_types':
-        // The type is the owner's, like the account.
+      case 'account_types' || 'account_currencies':
+        // The type and the currency are the owner's, like the account.
         if (!owned.contains(r['account_id'])) return null;
       case 'entry_changes':
         for (final k in ['old_data', 'new_data']) {
@@ -1275,7 +1275,7 @@ class CloudSync extends ChangeNotifier with WidgetsBindingObserver {
         };
         final kind = data['type'] == 'in' ? 'Cash In' : 'Cash Out';
         final note = (data['note'] as String? ?? '').trim();
-        final amount = data['amount'] is num ? ' ${Fmt.money(data['amount'] as num)}' : '';
+        final amount = data['amount'] is num ? ' ${Fmt.inBook(ledger.symbolOf(id), () => Fmt.money(data['amount'] as num))}' : '';
         await Notifier.show(account, '${who(n)} $did $kind$amount${note.isEmpty ? '' : ': $note'}');
       } else {
         final people = {for (final n in list) who(n)}.join(', ');

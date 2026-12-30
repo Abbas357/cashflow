@@ -488,6 +488,7 @@ Future<List<DueItem>> invoicesDue(LedgerRepository repo) async {
           key: 'invoices:${i.id}',
           due: i.invoice.dueOn,
           title: name,
+          account: id,
           say: (days) => invoiceReminderText(i, days),
           before: 0,
         ),

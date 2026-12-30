@@ -36,6 +36,7 @@ class ReportActions {
           ledger.current?.name ?? '',
           ledger.visible,
           opening: ledger.search.isEmpty && !ledger.filtered ? ledger.openingBalance : 0,
+          currency: ledger.openCurrency,
         ),
       ],
     );

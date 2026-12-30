@@ -417,6 +417,7 @@ Future<List<DueItem>> committeeDue(LedgerRepository repo) async {
           key: 'committee:$id:${r.number}',
           due: r.day,
           title: accounts[id]!,
+          account: id,
           say: (days) => roundReminderText(book, r, days),
         ),
       );

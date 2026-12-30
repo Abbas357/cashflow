@@ -450,6 +450,7 @@ Future<List<DueItem>> shopDue(LedgerRepository repo) async {
               key: 'shop:${lot.entry.id}',
               due: lot.dueOn!,
               title: a.name,
+              account: a.id,
               say: (days) => debtReminderText(
                 person: p.person.name,
                 amount: Fmt.money(lot.remaining),

@@ -40,6 +40,7 @@ import 'package:cash_flow/services/cloud_sync.dart';
 import 'package:cash_flow/services/google_check.dart' show GoogleAnswer;
 import 'package:cash_flow/services/icon_shortcuts.dart';
 import 'package:cash_flow/services/pdf_report.dart' show PdfReport, ReportProfile;
+import 'package:cash_flow/services/report.dart' show ReportSection;
 import 'package:cash_flow/state/app_lock.dart';
 import 'package:cash_flow/state/bills.dart';
 import 'package:cash_flow/state/committee_controller.dart';
@@ -4779,6 +4780,93 @@ void main() {
       await tester.runAsync(() => l.selectAccount(fees));
       go('/report/fees-collection');
       await _shot(tester, 'country_${tag}_report');
+    }, skip: _out.isEmpty);
+  }
+
+  // Books in two currencies: where one is set, and every page that shows more than one book.
+  for (final (size, area, dark) in [
+    ('phone', const Size(412, 900), false),
+    ('phone', const Size(412, 900), true),
+    ('narrow', const Size(320, 640), true),
+    ('desktop', const Size(1500, 920), false),
+    ('desktop', const Size(1500, 920), true),
+  ]) {
+    final tag = '${size}_${dark ? 'dark' : 'light'}';
+    testWidgets('currency $tag', (tester) async {
+      await _loadFonts();
+      tester.view.physicalSize = area;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final (s, l) = (await tester.runAsync(() => _seed(dark: dark, debts: true)))!;
+      Account named(String name) => l.accounts.firstWhere((a) => a.name == name);
+      final now = DateTime.now();
+      await tester.runAsync(() async {
+        await s.setCurrencyCode('PKR');
+        await l.renameAccount(named('Home Expenses'), 'Dubai');
+        for (final (type, amount, note) in [
+          (EntryType.cashIn, 6500.0, 'Salary'),
+          (EntryType.cashOut, 2200.0, 'Rent'),
+          (EntryType.cashOut, 85.5, 'Taxi'),
+        ]) {
+          await l.repo.addEntry(accountId: named('Dubai').id, type: type, amount: amount, note: note, occurredAt: now);
+        }
+        await l.selectAccount(named('Flat Expenditures'));
+      });
+      await tester.pumpWidget(_app(s, l));
+      await tester.pumpAndSettle();
+      Future<void> shot(String name) => _shot(tester, 'currency_${tag}_$name');
+      void go(String path) => GoRouter.of(tester.element(find.byType(Scaffold).first)).go(path);
+      Future<void> tap(Finder what) async {
+        await tester.ensureVisible(what);
+        await tester.pumpAndSettle();
+        await tester.tap(what);
+        await tester.pumpAndSettle();
+      }
+
+      go('/account-summary');
+      await shot('one_summary');
+      go('/accounts');
+      await tester.pumpAndSettle();
+      await tap(find.descendant(of: find.ancestor(of: find.text('Dubai'), matching: find.byType(Card)), matching: find.byType(PopupMenuButton<String>)));
+      await shot('menu');
+      await tester.tap(find.text('Currency'));
+      await shot('device');
+      await tap(find.text('Its own currency'));
+      await tester.enterText(find.widgetWithText(TextField, 'Currency'), 'dirham');
+      await shot('search');
+      await tap(find.textContaining('UAE dirham').last);
+      await shot('own');
+      await tap(find.text('Save'));
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
+      await shot('accounts');
+      expect(l.currencyOf(named('Dubai').id).code, 'AED');
+
+      for (final page in ['account-summary', 'insights', 'transactions', 'reports', 'transfer', 'activity', 'settings']) {
+        go('/$page');
+        await shot(page);
+      }
+      go('/');
+      await tester.runAsync(() => l.selectAccount(named('Dubai')));
+      await shot('book');
+      await tap(find.text('Dubai').first);
+      await shot('switcher');
+      await tester.tapAt(const Offset(4, 4));
+      await tester.pumpAndSettle();
+      go('/transfer');
+      await shot('transfer_alone');
+      go('/insights');
+      await shot('insights_dubai');
+      if (size == 'phone' && !dark) {
+        final entries = (await tester.runAsync(l.repo.entries))!;
+        await tester.runAsync(() async {
+          final sections = [
+            for (final a in l.accounts)
+              if (a.isCashBook) ReportSection(a.name, [for (final e in entries) if (e.accountId == a.id) e], currency: l.currencyOf(a.id)),
+          ];
+          final bytes = await PdfReport.build(title: 'Cash report', includeSummary: true, sections: sections, periodLabel: 'All time', profile: const ReportProfile(name: 'Abbas Khan'));
+          await File('$_out/currency.pdf').writeAsBytes(bytes);
+        });
+      }
     }, skip: _out.isEmpty);
   }
 

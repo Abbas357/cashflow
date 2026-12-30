@@ -228,6 +228,7 @@ Future<List<DueItem>> debtsDue(LedgerRepository repo) async {
             key: 'debt:${lot.entry.id}',
             due: lot.dueOn!,
             title: accounts[p.person.accountId]!,
+            account: p.person.accountId,
             say: (days) => debtReminderText(
               person: p.person.name,
               amount: Fmt.money(lot.remaining),

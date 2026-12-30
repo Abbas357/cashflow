@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
+import '../core/utils/formatters.dart';
 import '../data/models/models.dart';
 import '../data/repositories/savings_repository.dart';
 import '../state/ledger_controller.dart';
@@ -51,7 +52,7 @@ class GoalNotices {
       await settings.setGoalMarks(marks);
       if (!settings.remindMe) return;
       for (final (g, mark) in news) {
-        await Notifier.show(accounts[g.goal.accountId]!, markText(g, mark), reminder: true);
+        await Notifier.show(accounts[g.goal.accountId]!, Fmt.inBook(ledger.symbolOf(g.goal.accountId), () => markText(g, mark)), reminder: true);
       }
     } catch (e) {
       debugPrint('Cash Flow: could not check savings goals: $e');

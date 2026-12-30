@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../services/report.dart';
+import '../../state/ledger_controller.dart';
 import '../../state/period.dart';
 import '../../state/settings_controller.dart';
 import '../widgets/common.dart';
@@ -41,6 +42,7 @@ class _ReportsPageState extends State<ReportsPage> {
   }
 
   List<ReportSection> _sections(AllData data) {
+    final settings = context.read<SettingsController>();
     final p = _period;
     final b = p.bounds;
     return [
@@ -52,6 +54,7 @@ class _ReportsPageState extends State<ReportsPage> {
             opening: b == null
                 ? 0
                 : data.of(a.id).where((e) => e.occurredAt.isBefore(b.$1)).fold(0.0, (s, e) => s + e.signed),
+            currency: settings.currencyOf(a),
           ),
     ];
   }
@@ -111,6 +114,8 @@ class _ReportsPageState extends State<ReportsPage> {
       body: AllDataBuilder(
         builder: (context, data) {
           _selected ??= data.accounts.map((a) => a.id).toSet();
+          final ledger = context.read<LedgerController>();
+          final several = ledger.byCurrency(data.accounts).length > 1;
           final labels = {
             _Range.thisMonth: 'This month',
             _Range.lastMonth: 'Last month',
@@ -162,6 +167,7 @@ class _ReportsPageState extends State<ReportsPage> {
                         contentPadding: EdgeInsets.zero,
                         value: _selected!.contains(a.id),
                         title: Text(a.name),
+                        secondary: several ? Text(ledger.settings.currencyOf(a).code, style: t.bodySmall) : null,
                         onChanged: (v) => setState(() {
                           if (v == true) {
                             _selected!.add(a.id);

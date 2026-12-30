@@ -295,6 +295,7 @@ List<DueItem> todoDueOf(TodoBook book, String accountId, String account) => [
         key: 'todo:${s.id}:${dayCode(due)}:${s.item.dueTime ?? ''}',
         due: due,
         title: account,
+        account: accountId,
         say: (days) => todoSay(s, days),
         before: s.item.remindBefore,
         at: s.item.dueTime ?? todoMorning,

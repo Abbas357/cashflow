@@ -7,6 +7,7 @@ import '../core/utils/country_formats.dart';
 import '../core/utils/currencies.dart';
 import '../core/utils/formatters.dart';
 import '../core/utils/phone_countries.dart';
+import '../data/models/models.dart';
 import '../services/lock_phone.dart';
 import 'lock_settings.dart';
 import 'period.dart';
@@ -255,6 +256,20 @@ class SettingsController extends ChangeNotifier {
   Future<void> setCrashesOn(String day, int n) => _prefs.setString(_kCrashDay, '$day $n');
 
   String get currency => _prefs.getString(_kCurrency) ?? currencyInfo.symbol;
+
+  /// What tells this device's currency from another: its code. A symbol typed by hand that belongs to no one currency
+  /// is its own, so that two currencies are never taken for one.
+  String get currencyKey {
+    String bare(String s) => s.replaceAll('.', '').trim().toUpperCase();
+    final typed = bare(currency);
+    bool means(Currency c) => bare(c.symbol) == typed || c.code == typed;
+    if (typed.isEmpty || means(currencyInfo)) return currencyInfo.code;
+    final all = currencies.where(means).toList();
+    return all.length == 1 ? all.single.code : currency;
+  }
+
+  /// The currency an account's amounts are in: its own, or else this device's.
+  BookCurrency currencyOf(Account? a) => a?.currency ?? (code: currencyKey, symbol: currency);
   NumberGrouping get grouping => NumberGrouping.values.firstWhere(
     (g) => g.name == _prefs.getString(_kGrouping),
     orElse: () => currencyInfo.grouping,

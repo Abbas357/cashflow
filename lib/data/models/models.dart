@@ -81,6 +81,9 @@ String isoNow() => DateTime.now().toUtc().toIso8601String();
 String toIso(DateTime d) => d.toUtc().toIso8601String();
 DateTime fromIso(String s) => DateTime.parse(s).toLocal();
 
+/// The three letters of its code, and what stands beside an amount.
+typedef BookCurrency = ({String code, String symbol});
+
 class Account {
   final String id;
   final String name;
@@ -96,6 +99,9 @@ class Account {
   /// Kept in its own table, never in `accounts`; null for an Expense Tracker.
   final String? typeCode;
 
+  /// Kept in its own table too; null shows the currency of the device.
+  final BookCurrency? currency;
+
   const Account({
     required this.id,
     required this.name,
@@ -107,6 +113,7 @@ class Account {
     required this.createdAt,
     required this.updatedAt,
     this.typeCode,
+    this.currency,
   });
 
   bool get canEdit => role.canEdit;
@@ -130,6 +137,7 @@ class Account {
         createdAt: createdAt,
         updatedAt: DateTime.now(),
         typeCode: typeCode,
+        currency: currency,
       );
 
   factory Account.fromRow(Map<String, Object?> r) => Account(
@@ -143,6 +151,10 @@ class Account {
     createdAt: fromIso(r['created_at'] as String),
     updatedAt: fromIso(r['updated_at'] as String),
     typeCode: r['account_type'] as String?,
+    currency: switch (r['currency_code']) {
+      final String code => (code: code, symbol: r['currency_symbol'] as String),
+      _ => null,
+    },
   );
 
   Map<String, Object?> toRow() => {

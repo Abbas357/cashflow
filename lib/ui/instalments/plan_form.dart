@@ -183,8 +183,9 @@ class _PlanFormState extends State<_PlanForm> {
     _c.lastCashBook().then((last) {
       if (!mounted) return;
       setState(() {
-        _book = _c.cashBooks.where((a) => a.id == line?.$3).firstOrNull ?? last ?? _c.cashBooks.firstOrNull;
-        _record = paid == null ? last != null : line != null && !line.$2;
+        final written = _c.cashBooks.where((a) => a.id == line?.$3).firstOrNull;
+        _book = written ?? last ?? _c.cashBooks.firstOrNull;
+        _record = paid == null ? last != null : written != null && !line!.$2;
       });
     });
   }

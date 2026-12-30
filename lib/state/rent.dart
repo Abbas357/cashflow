@@ -335,6 +335,7 @@ Future<List<DueItem>> rentDue(LedgerRepository repo) async {
           key: 'rent:${t.id}:${dayCode(m.month)}',
           due: m.dueOn,
           title: accounts[t.tenancy.accountId]!,
+          account: t.tenancy.accountId,
           say: (days) => rentReminderText(t, book.unitOf(t.id)?.unit.name ?? '', days),
           before: rentRemindDays,
         ),

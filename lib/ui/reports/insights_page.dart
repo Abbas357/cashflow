@@ -26,13 +26,15 @@ class _InsightsPageState extends State<InsightsPage> {
 
   @override
   Widget build(BuildContext context) {
-    final current = context.select<LedgerController, String?>((l) => l.current?.id);
+    final (current, _) = context.select<LedgerController, (String?, BookCurrency)>((l) => (l.current?.id, l.openCurrency));
     final all = _all || !cashBookOpen(context);
     return Scaffold(
       appBar: AppBar(title: const Text('Insights')),
       body: AllDataBuilder(
         builder: (context, data) {
-          final entries = data.of(all ? null : current);
+          final ledger = context.read<LedgerController>();
+          final entries = all ? data.inOpenCurrency(ledger).entries : data.of(current);
+          final leftOut = all ? ReportNotice.leftOut(ledger, data) : null;
           return PageBody(
             maxWidth: 1100,
             children: [
@@ -53,6 +55,7 @@ class _InsightsPageState extends State<InsightsPage> {
                 ],
               ),
               const SizedBox(height: 16),
+              if (leftOut != null) ...[ReportNotice(leftOut), const SizedBox(height: 16)],
               if (entries.isEmpty)
                 const EmptyState(
                   icon: Icons.insights_outlined,

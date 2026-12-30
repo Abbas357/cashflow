@@ -305,6 +305,7 @@ Future<List<DueItem>> savingsDue(LedgerRepository repo) async {
             key: 'savings:${g.goal.id}:${dayCode(day)}',
             due: day,
             title: accounts[g.goal.accountId]!,
+            account: g.goal.accountId,
             say: (_) => saveReminderText(g),
             nudge: true,
           ),

@@ -3,6 +3,38 @@
 One short section per finished phase: what later phases can rely on, and what was left open. It
 records only what still stands; the full story is in `git log`. Phase status is in `Prompt.md`.
 
+## Phase 38, part b: A currency for a book (2026-12-30)
+
+38.7 to 38.9, with decision 59 as it stood: a total for each currency, never one sum. Table `account_currencies`, local version
+22, migration `0030_account_currencies.sql`. No package, nothing is fetched, and there is no exchange rate anywhere.
+
+- **What an amount is written in** is decided by `Fmt.currency`: the open book's symbol, else the device's. `LedgerController`
+  sets the first (`current`), `SettingsController` the second, and neither touches the other.
+- **An amount of a book that need not be the open one** takes a symbol: `Fmt.money(symbol:)`, `AmountText(symbol:)`,
+  `BalanceText(symbol:)`, from `LedgerController.symbolOf(accountId)`. `EntryTile`, `EntryDetails` and `ChangeTile` ask for it
+  themselves. A text that is made elsewhere, such as a reminder, is wrapped in `Fmt.inBook`.
+- **A `DueItem` names its `account`**, so that a reminder has that account's currency whichever is open. A new type passes it too.
+- **Never add up books without `LedgerController.byCurrency`** (a list for each currency, the open one first) or
+  `AllData.inOpenCurrency` with `ReportNotice.leftOut`. Phase 39 has sums over all accounts: these are for it.
+- **Two currencies are told apart by their code, not their symbol**: Rs is Pakistani, Nepalese and Sri Lankan. A symbol typed by
+  hand in Settings that belongs to no single currency counts as one of its own (`SettingsController.currencyKey`).
+- **`cashBooks` of a type is `LedgerController.cashBooksFor`**: only books in the account's currency. A line can still be taken
+  back from any book this person may write to (`writableIds`), also when a currency changed since. Bills still offer no Shop.
+- **A transfer made before one of its books got a currency** stays one: its date follows on both sides, but a corrected amount
+  no longer goes to the other half when the two are in different currencies.
+- **A backup from before this phase** leaves the currency an account has, and brings back one that was deleted with the account.
+  A later file restores the currency too, and the list before a restore says so.
+- **`CurrencyPicker` hands the choice back** (`value`, `onPicked`) and writes no setting.
+- **The CSV file has a Currency column only when the chosen books differ**; the PDF then names the code beside each account.
+- **Android download**: 21.82 MB after 21.81 MB, 12 KB more; 44.50 MB on the phone after 44.37 MB.
+- Tests: `book_currency_test.dart`, 11. The upgrade tests of the types drop the new table too. Scenes `currency <size>_<look>`.
+- **Checked**: the migration on a local Postgres 16 after 0001 to 0029, twice, with the rules for owner, editor, viewer and
+  stranger. The release web build in Chromium, as JavaScript and as WebAssembly: a book written with the app from before this
+  phase, opened with this one, then a second book in AED through the summary, the transfer, the insights and a reload. As
+  JavaScript also a restore that brings the currency back.
+- **Not tried**: two signed in devices, a phone, and the migration on the live cloud. The steps are under "A currency for an
+  account" in `docs/checklists/whole-app.md`.
+
 ## Phase 38, part a: Formats on one device (2026-12-30)
 
 Decisions 59 and 60 with their defaults (59 is for part b). 38.1 to 38.6: no table, no migration, no package, and the local

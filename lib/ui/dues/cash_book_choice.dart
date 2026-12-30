@@ -1,7 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../data/models/models.dart';
+import '../../state/ledger_controller.dart';
+
+/// Why no cash book is offered: there is [none], or none in the currency of the account.
+String noCashBook(BuildContext context, String none, {bool shops = true}) =>
+    context.read<LedgerController>().writableCashBooks.any((a) => shops || a.type == AccountType.expense)
+    ? 'Your cash books are in another currency than this account.'
+    : none;
 
 /// "Also record as Cash In or Cash Out": the money is written as an ordinary line in a cash book too.
 class CashBookChoice extends StatelessWidget {
@@ -39,7 +47,7 @@ class CashBookChoice extends StatelessWidget {
     final held = book == null || books.any((a) => a.id == book!.id);
     final on = record && books.isNotEmpty && held;
     if (!held) {
-      // The chosen book became view only. The switch goes off, so that no line is written in a book nobody chose.
+      // The chosen book became view only, or is in another currency now. The switch goes off, so that no line is written in a book nobody chose.
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!context.mounted) return;
         if (record) onRecord(false);
@@ -60,7 +68,7 @@ class CashBookChoice extends StatelessWidget {
             secondary: Icon(Icons.menu_book_outlined, color: on ? tone : c.muted),
             title: Text(words?.$1 ?? (cashIn ? 'Also record as Cash In' : 'Also record as Cash Out')),
             subtitle: Text(
-              books.isEmpty ? none : (words?.$2 ?? 'An ordinary line in a cash book. Taking it back here takes the line away too.'),
+              books.isEmpty ? noCashBook(context, none) : (words?.$2 ?? 'An ordinary line in a cash book. Taking it back here takes the line away too.'),
               style: t.bodySmall,
             ),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppTheme.radius)),

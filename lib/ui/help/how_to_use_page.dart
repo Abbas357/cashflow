@@ -280,6 +280,9 @@ const _topics = [
     'Year starts in is for a year that does not start in January. With July, Yearly shows Jul 2026 to Jun 2027, and so do the yearly reports.',
     'Phone numbers are from is the country of the numbers you save without a code. Its code is added when WhatsApp opens. A number saved with + is used as it is.',
     'These belong to this device. They change how amounts and times are shown, not what is saved.',
+    'An account can have a currency of its own: Accounts, the three dots beside it, Currency. Everyone who opens that account sees it, and only its owner can change it. No amount is converted: 500 stays 500.',
+    'Amounts in two currencies are never added together. Account summary and the PDF have a total for each, and Insights and Transactions add up the currency of the open account and say what they leave out.',
+    'Transfer money and Also record in a cash book list only accounts in the same currency. To exchange money, write a Cash Out in one account and a Cash In in the other, each with its own amount.',
   ]),
   HelpTopic(Icons.alarm_outlined, 'Reminders', [
     'With a due date you are reminded the day before, three times on the day, and while it is overdue.',

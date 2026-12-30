@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
+import '../core/utils/formatters.dart';
 import '../data/models/models.dart';
 import '../data/repositories/todo_repository.dart';
 import '../state/ledger_controller.dart';
@@ -49,7 +50,8 @@ class TodoNotices {
           (byWho[names[s.item.finishedBy] ?? ''] ??= []).add(s);
         }
         for (final MapEntry(key: who, value: states) in byWho.entries) {
-          say.add((a.name, finishedText(who.isEmpty ? 'Someone' : who, states), states.length == 1 ? thingAddress(a.id, states.single.id) : null));
+          final text = Fmt.inBook(settings.currencyOf(a).symbol, () => finishedText(who.isEmpty ? 'Someone' : who, states));
+          say.add((a.name, text, states.length == 1 ? thingAddress(a.id, states.single.id) : null));
         }
       }
       if (!setEquals(now, told)) await settings.setTodoTold(now);

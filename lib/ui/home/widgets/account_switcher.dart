@@ -324,6 +324,7 @@ class _AccountSwitcherState extends State<_AccountSwitcher> {
                                         balance,
                                         style: t.titleSmall,
                                         veil: true,
+                                        symbol: ledger.symbolOf(a.id),
                                       ),
                                     ),
                                     Text(

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 
 import '../core/utils/days.dart';
+import '../core/utils/formatters.dart';
 import '../data/models/models.dart';
 import '../data/repositories/ledger_repository.dart';
 import '../state/ledger_controller.dart';
@@ -15,6 +16,9 @@ class DueItem {
   final DateTime due;
 
   final String title;
+
+  /// Whose amounts [say] writes. Without it they are written in the currency of the open account.
+  final String? account;
 
   final String Function(int days) say;
 
@@ -36,6 +40,7 @@ class DueItem {
     required this.key,
     required this.due,
     required this.title,
+    this.account,
     required this.say,
     this.nudge = false,
     this.once = false,
@@ -126,7 +131,7 @@ class Reminders with WidgetsBindingObserver {
       }
       final now = DateTime.now();
       if (Notifier.canSchedule) {
-        final planned = plan(items, now);
+        final planned = plan(items, now, text: _text);
         final signature = [
           settings.plainNotices,
           for (final p in planned) '${p.$1}|${p.$2.toIso8601String()}|${p.$4}|${p.$5}',
@@ -142,6 +147,9 @@ class Reminders with WidgetsBindingObserver {
     }
   }
 
+  String _text(DueItem item, int days) =>
+      item.account == null ? item.say(days) : Fmt.inBook(ledger.symbolOf(item.account), () => item.say(days));
+
   Future<void> _sayNow(List<DueItem> items, DateTime now) async {
     final today = '${now.year}-${now.month}-${now.day}';
     final said = {for (final s in settings.remindersSaid) if (s.endsWith('|$today')) s};
@@ -154,7 +162,7 @@ class Reminders with WidgetsBindingObserver {
         continue;
       }
       if ((item.nudge || item.once ? left != 0 : left > item.before) || !said.add('${item.key}|$today')) continue;
-      await Notifier.show(item.title, item.say(left), reminder: true, address: item.address);
+      await Notifier.show(item.title, _text(item, left), reminder: true, address: item.address);
     }
     if (said.length != before || settings.remindersSaid.length != said.length) {
       await settings.setRemindersSaid(said);
@@ -179,7 +187,7 @@ class Reminders with WidgetsBindingObserver {
   }
 
   /// Money that is due comes first; nudges take the places left.
-  static List<PlannedReminder> plan(List<DueItem> items, DateTime now) {
+  static List<PlannedReminder> plan(List<DueItem> items, DateTime now, {String Function(DueItem item, int days)? text}) {
     int soonest((DateTime, DueItem, int) a, (DateTime, DueItem, int) b) => a.$1.compareTo(b.$1);
     final all = <(DateTime, DueItem, int)>[
       for (final item in items)
@@ -189,7 +197,7 @@ class Reminders with WidgetsBindingObserver {
     final firm = all.where((r) => !r.$2.nudge).take(most).toList();
     final kept = [...firm, ...all.where((r) => r.$2.nudge).take(most - firm.length)]..sort(soonest);
     return [
-      for (final (i, (time, item, days)) in kept.indexed) (firstId + i, time, item.title, item.say(days), item.address),
+      for (final (i, (time, item, days)) in kept.indexed) (firstId + i, time, item.title, text?.call(item, days) ?? item.say(days), item.address),
     ];
   }
 }

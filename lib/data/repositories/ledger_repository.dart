@@ -30,8 +30,9 @@ class LedgerRepository {
   Future<List<Account>> accounts() async {
     // A type row is read even when marked deleted: an account must never fall back to a cash book.
     final rows = await db.rawQuery('''
-      SELECT a.*, t.type AS account_type FROM accounts a
+      SELECT a.*, t.type AS account_type, c.code AS currency_code, c.symbol AS currency_symbol FROM accounts a
       LEFT JOIN account_types t ON t.account_id = a.id
+      LEFT JOIN account_currencies c ON c.account_id = a.id AND c.deleted_at IS NULL
       WHERE a.deleted_at IS NULL
       ORDER BY a.sort_order, a.name COLLATE NOCASE''');
     return rows.map(Account.fromRow).toList();
@@ -95,6 +96,36 @@ class LedgerRepository {
       whereArgs: [account.id],
     );
   }
+
+  /// Those of accounts that were deleted with one, for their history.
+  Future<Map<String, BookCurrency>> deletedCurrencies() async => {
+    for (final r in await db.rawQuery('''
+      SELECT c.account_id, c.code, c.symbol FROM account_currencies c
+      JOIN accounts a ON a.id = c.account_id AND a.deleted_at = c.deleted_at'''))
+      r['account_id'] as String: (code: r['code'] as String, symbol: r['symbol'] as String),
+  };
+
+  /// Made from the account's id, so that two devices make the same row.
+  static String currencyId(String accountId) => _uuid.v5(Namespace.url.value, 'cashflow:currency:$accountId');
+
+  /// Null takes it off again: the account then shows the currency of the device. No amount changes.
+  Future<void> setCurrency(String accountId, BookCurrency? currency) => db.transaction((txn) async {
+    final now = isoNow();
+    if (currency == null) {
+      await txn.update(
+        'account_currencies',
+        {'deleted_at': now, 'updated_at': now},
+        where: 'account_id = ? AND deleted_at IS NULL',
+        whereArgs: [accountId],
+      );
+      return;
+    }
+    final row = {'code': currency.code, 'symbol': currency.symbol, 'updated_at': now, 'deleted_at': null};
+    final had = await txn.update('account_currencies', row, where: 'account_id = ?', whereArgs: [accountId]);
+    if (had == 0) {
+      await txn.insert('account_currencies', {...row, 'id': currencyId(accountId), 'account_id': accountId, 'created_at': now});
+    }
+  });
 
   /// A soft delete, so sync can pass the deletion on to other devices.
   Future<void> deleteAccount(String id, {Transaction? txn}) async {
@@ -339,7 +370,8 @@ class LedgerRepository {
   }
 
   /// When the entry is half of a transfer, the other half follows its amount and date.
-  Future<void> updateEntry(Entry changed, {Transaction? txn}) async {
+  /// The other half of a transfer follows, but not its amount where that is in another currency by now.
+  Future<void> updateEntry(Entry changed, {bool sameCurrency = true, Transaction? txn}) async {
     Future<void> write(Transaction txn) async {
       final rows = await txn.query(
         'entries',
@@ -362,7 +394,7 @@ class LedgerRepository {
             txn,
             other,
             other.copyWith(
-              amount: changed.amount,
+              amount: sameCurrency ? changed.amount : other.amount,
               occurredAt: changed.occurredAt,
             ),
           );
@@ -730,10 +762,12 @@ class LedgerRepository {
     return rows.map((r) => r['note'] as String).toList();
   }
 
-  /// Nothing has been written in the account yet; its members, type and settings do not count.
+  /// Nothing has been written in the account yet; its members, type, currency and settings do not count.
   Future<bool> isEmpty(String accountId) async {
     final tables = AppDatabase.syncedTables.where(
-      (t) => !const {'accounts', 'account_members', 'account_types'}.contains(t) && !t.endsWith('_settings'),
+      (t) =>
+          !const {'accounts', 'account_members', 'account_types', 'account_currencies'}.contains(t) &&
+          !t.endsWith('_settings'),
     );
     final rows = await db.rawQuery(
       [for (final t in tables) 'SELECT EXISTS (SELECT 1 FROM $t WHERE account_id = ?1) AS n'].join(' UNION '),

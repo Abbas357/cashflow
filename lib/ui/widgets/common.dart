@@ -85,6 +85,9 @@ class AmountText extends StatelessWidget {
   /// Hidden also outside an [AmountVeil].
   final bool veil;
 
+  /// The currency of its account, where that need not be the open one.
+  final String? symbol;
+
   const AmountText(
     this.value, {
     super.key,
@@ -92,6 +95,7 @@ class AmountText extends StatelessWidget {
     this.style,
     this.signed = false,
     this.veil = false,
+    this.symbol,
   });
 
   @override
@@ -99,7 +103,7 @@ class AmountText extends StatelessWidget {
     final c = context.cash;
     final sign = signed ? (isIn ? '+' : '-') : '';
     return Text(
-      veiled(context, '$sign${Fmt.money(value.abs())}', always: veil),
+      veiled(context, '$sign${Fmt.money(value.abs(), symbol: symbol)}', always: veil),
       style: (style ?? Theme.of(context).textTheme.titleMedium)?.copyWith(
         color: isIn ? c.inText : c.outText,
         fontFeatures: const [FontFeature.tabularFigures()],
@@ -115,13 +119,16 @@ class BalanceText extends StatelessWidget {
   /// Hidden also outside an [AmountVeil].
   final bool veil;
 
-  const BalanceText(this.value, {super.key, this.style, this.veil = false});
+  /// The currency of its account, where that need not be the open one.
+  final String? symbol;
+
+  const BalanceText(this.value, {super.key, this.style, this.veil = false, this.symbol});
 
   @override
   Widget build(BuildContext context) {
     final c = context.cash;
     return Text(
-      veiled(context, Fmt.money(value), always: veil),
+      veiled(context, Fmt.money(value, symbol: symbol), always: veil),
       style: (style ?? Theme.of(context).textTheme.titleMedium)?.copyWith(
         color: value < 0 ? c.outText : c.inText,
         fontFeatures: const [FontFeature.tabularFigures()],

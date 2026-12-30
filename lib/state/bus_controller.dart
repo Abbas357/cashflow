@@ -34,7 +34,7 @@ class BusController extends ChangeNotifier {
 
   late DateTime day;
 
-  List<Account> cashBooks = const [];
+  List<Account> get cashBooks => ledger.cashBooksFor(accountId);
 
   bool get canEdit => ledger.current?.id == accountId && (ledger.current?.canEdit ?? false);
 
@@ -86,10 +86,6 @@ class BusController extends ChangeNotifier {
     if (_gone || of != day) return;
     setup = s;
     book = b;
-    cashBooks = [
-      for (final a in ledger.accounts)
-        if (a.isCashBook && a.canEdit) a,
-    ];
     _waitForNext();
     notifyListeners();
   }
@@ -155,8 +151,6 @@ class BusController extends ChangeNotifier {
     createdAt: t.ticket.createdAt,
     updatedAt: t.ticket.updatedAt,
   );
-
-  Set<String> get _books => {for (final a in cashBooks) a.id};
 
   Future<void> saveSettings(BusSettings s) => _write(() => repo.saveSettings(s));
 
@@ -240,7 +234,7 @@ class BusController extends ChangeNotifier {
 
   Future<void> close(String tripId, {Account? cashBook}) => _write(() => repo.close(tripId, cashBook: cashBook?.id));
 
-  Future<void> reopen(String tripId) => _write(() => repo.reopen(tripId, cashBooks: _books));
+  Future<void> reopen(String tripId) => _write(() => repo.reopen(tripId, cashBooks: ledger.writableIds));
 
   Future<Account?> lastCashBook() async {
     final id = await repo.lastCashBook(accountId);

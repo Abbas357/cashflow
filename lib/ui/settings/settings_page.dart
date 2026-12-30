@@ -121,17 +121,17 @@ class SettingsPage extends StatelessWidget {
               const ListTile(
                 leading: Icon(Icons.payments_outlined),
                 title: Text('Currency'),
-                subtitle: Text('Type to search by name or code'),
+                subtitle: Text('For books with no currency of their own. Type to search by name or code'),
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                child: CurrencyPicker(settings: s),
+                child: CurrencyPicker(value: s.currencyInfo, onPicked: (c) => s.setCurrencyCode(c.code)),
               ),
               ListTile(
                 leading: const Icon(Icons.sell_outlined),
                 title: const Text('Symbol shown'),
                 subtitle: Text(
-                  s.currency.isEmpty ? 'None' : 'Example: ${Fmt.money(478940)}',
+                  s.currency.isEmpty ? 'None' : 'Example: ${Fmt.money(478940, symbol: s.currency)}',
                 ),
                 trailing: const Icon(Icons.chevron_right_rounded),
                 onTap: () => _currency(context, s),
@@ -176,7 +176,7 @@ class SettingsPage extends StatelessWidget {
               SwitchListTile(
                 secondary: const Icon(Icons.exposure_outlined),
                 title: const Text('Always show decimals'),
-                subtitle: Text('Example: ${Fmt.money(1250.5)}'),
+                subtitle: Text('Example: ${Fmt.money(1250.5, symbol: s.currency)}'),
                 value: s.decimals == 2,
                 onChanged: (v) => s.setDecimals(v ? 2 : 0),
               ),

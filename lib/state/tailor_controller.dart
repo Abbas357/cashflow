@@ -26,7 +26,7 @@ class TailorController extends ChangeNotifier {
 
   TailorBook book = TailorBook.empty;
 
-  List<Account> cashBooks = const [];
+  List<Account> get cashBooks => ledger.cashBooksFor(accountId);
 
   /// Each Cash In line a payment wrote: the cash book's name, whether it was deleted there, and its id.
   Map<String, (String, bool, String)> lines = const {};
@@ -64,10 +64,6 @@ class TailorController extends ChangeNotifier {
     final written = await ledger.repo.entryAccounts([for (final p in rows.payments) ?p.entryId]);
     if (_gone) return;
     book = next;
-    cashBooks = [
-      for (final a in ledger.accounts)
-        if (a.isCashBook && a.canEdit) a,
-    ];
     final names = {for (final a in ledger.accounts) a.id: a.name};
     lines = {
       for (final MapEntry(key: id, value: (account, gone)) in written.entries)
@@ -192,11 +188,11 @@ class TailorController extends ChangeNotifier {
   });
 
   Future<void> deleteReceipt(String receiptId) =>
-      _write(() => repo.deleteReceipt(accountId, receiptId, cashBooks: {for (final a in cashBooks) a.id}));
+      _write(() => repo.deleteReceipt(accountId, receiptId, cashBooks: ledger.writableIds));
 
   bool canTakeLine(String? entryId) {
     final line = entryId == null ? null : lines[entryId];
-    return line != null && !line.$2 && cashBooks.any((a) => a.id == line.$3);
+    return line != null && !line.$2 && ledger.writableIds.contains(line.$3);
   }
 
   Future<Account?> lastCashBook() async {

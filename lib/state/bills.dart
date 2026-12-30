@@ -307,6 +307,7 @@ Future<List<DueItem>> billsDue(LedgerRepository repo) async {
         key: 'bill:${s.bill.id}:${dayCode(s.nextDue!)}',
         due: s.nextDue!,
         title: accounts[s.bill.accountId]!,
+        account: s.bill.accountId,
         say: (days) => billReminderText(s, days),
         before: s.bill.remindDays,
       ),

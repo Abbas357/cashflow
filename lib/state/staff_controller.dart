@@ -27,7 +27,7 @@ class StaffController extends ChangeNotifier {
 
   List<Person> people = const [];
 
-  List<Account> cashBooks = const [];
+  List<Account> get cashBooks => ledger.cashBooksFor(accountId);
 
   Map<String, (String, bool, String)> lines = const {};
 
@@ -64,10 +64,6 @@ class StaffController extends ChangeNotifier {
       payments: payments,
     );
     final accounts = ledger.accounts;
-    cashBooks = [
-      for (final a in accounts)
-        if (a.isCashBook && a.canEdit) a,
-    ];
     final names = {for (final a in accounts) a.id: a.name};
     lines = {
       for (final MapEntry(key: id, value: (account, gone)) in (await ledger.repo.entryAccounts([
@@ -93,8 +89,6 @@ class StaffController extends ChangeNotifier {
   }
 
   StaffState? member(String id) => book.member(id);
-
-  Set<String> get _books => {for (final a in cashBooks) a.id};
 
   List<Person> get free {
     final busy = {for (final m in book.members) if (!m.left) m.member.personId};
@@ -168,7 +162,7 @@ class StaffController extends ChangeNotifier {
     ),
   );
 
-  Future<void> deleteAdjustment(StaffAdjustment a) => _write(() => repo.deleteAdjustment(a, cashBooks: _books));
+  Future<void> deleteAdjustment(StaffAdjustment a) => _write(() => repo.deleteAdjustment(a, cashBooks: ledger.writableIds));
 
   /// Each payment counts in the month given, or the employee's last month once they left.
   Future<List<StaffPayment>> pay(List<StaffPay> pays, {required DateTime at, String note = '', Account? cashBook}) =>
@@ -180,11 +174,11 @@ class StaffController extends ChangeNotifier {
         return repo.pay(kept, at: at, note: note, cashBook: cashBook?.id);
       });
 
-  Future<void> deletePayment(StaffPayment p) => _write(() => repo.deletePayment(p, cashBooks: _books));
+  Future<void> deletePayment(StaffPayment p) => _write(() => repo.deletePayment(p, cashBooks: ledger.writableIds));
 
   bool canTakeLine(String? entryId) {
     final line = entryId == null ? null : lines[entryId];
-    return line != null && !line.$2 && cashBooks.any((a) => a.id == line.$3);
+    return line != null && !line.$2 && ledger.writableIds.contains(line.$3);
   }
 
   Future<Account?> lastCashBook() async {

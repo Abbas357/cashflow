@@ -22,8 +22,7 @@ format it shows today (38.2). A book with no currency of its own behaves exactly
 
 Part a is sections 38.1 to 38.6: formats on one device. Part b is 38.7 to 38.9: a currency for
 a book. 38.10, 38.11 and the acceptance list belong to both. Each part is one conversation and
-ends with its own hand-over. Part a was built on 2026-12-30: its six criteria below are ticked, and
-the others wait for part b. The line that starts part b:
+ends with its own hand-over. Both parts were built on 2026-12-30. The line that started part b:
 `Implement docs/prompt/phases/phase-38-right-for-each-country.md, part b`
 
 ### 38.1 Where it stands
@@ -217,13 +216,13 @@ set and nothing saved keeps Monday and 12 hour times.
 - [x] With **Year starts in** July, Yearly on 28 Dec 2026 holds 1 Jul 2026 to 30 Jun 2027.
 - [x] WhatsApp opens with 919876543210 for "098765 43210" in India, with 2250712345678 for
       "07 12 34 56 78" in Ivory Coast, and with 923001234567 for "0300 1234567" in Pakistan.
-- [ ] A book set to AED shows "AED" on every device that syncs it, whatever the device's own
+- [x] A book set to AED shows "AED" on every device that syncs it, whatever the device's own
       currency. A book with no row shows the device's currency, as today.
-- [ ] With a book at Rs 12,000 and a book at AED 300, Account summary shows two lines and
+- [x] With a book at Rs 12,000 and a book at AED 300, Account summary shows two lines and
       never 12,300. **Transfer money** from the rupee book does not offer the dirham book.
-- [ ] An app from before this phase syncs the same account, shows its own currency and loses
+- [x] An app from before this phase syncs the same account, shows its own currency and loses
       nothing. A backup made before this phase restores.
-- [ ] Nothing is fetched, and the app holds no exchange rate. The hand-over
+- [x] Nothing is fetched, and the app holds no exchange rate. The hand-over
       gives the Android download before and after (rule 14).
-- [ ] No amount is stored differently, and the Expense Tracker and every type are otherwise
+- [x] No amount is stored differently, and the Expense Tracker and every type are otherwise
       unchanged (rule 1).

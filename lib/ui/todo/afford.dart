@@ -8,6 +8,7 @@ import '../../state/bills_and_todo.dart';
 import '../../state/bills_controller.dart';
 import '../../state/settings_controller.dart';
 import '../../state/todo_controller.dart';
+import '../dues/cash_book_choice.dart' show noCashBook;
 import '../widgets/common.dart';
 import 'todo_widgets.dart';
 
@@ -55,7 +56,7 @@ class AffordRow extends StatelessWidget {
                       sum != null
                           ? '${book!.$1.name}, left by ${_untilText(until, c.book.today)}'
                           : c.balances.isEmpty
-                          ? 'Add an Expense Tracker or a Shop to see this.'
+                          ? noCashBook(context, 'Add an Expense Tracker or a Shop to see this.')
                           : 'Choose a cash book to see what is left.',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,

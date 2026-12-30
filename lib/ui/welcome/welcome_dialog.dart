@@ -137,7 +137,12 @@ class _WelcomeDialogState extends State<_WelcomeDialog> {
                         ),
                       ),
                       const SizedBox(height: 12),
-                      CurrencyPicker(settings: settings, controller: _currency, label: 'Currency'),
+                      CurrencyPicker(
+                        value: settings.currencyInfo,
+                        onPicked: (c) => settings.setCurrencyCode(c.code),
+                        controller: _currency,
+                        label: 'Currency',
+                      ),
                       const SizedBox(height: 18),
                       if (_canSignIn) ...[
                         GoogleButton(onPressed: _continueWithGoogle),

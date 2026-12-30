@@ -160,7 +160,8 @@ class _ChangeTile extends StatelessWidget {
     final radius = BorderRadius.circular(14);
     final data = change.after ?? change.before ?? const <String, Object?>{};
     final isIn = data['type'] == 'in';
-    final amount = data['amount'] is num ? Fmt.money(data['amount'] as num) : '';
+    final symbol = context.read<LedgerController>().symbolOf(change.accountId);
+    final amount = data['amount'] is num ? Fmt.money(data['amount'] as num, symbol: symbol) : '';
     final note = (data['note'] as String? ?? '').trim();
     final who = change.changedByName.trim().isEmpty ? 'Someone' : change.changedByName.trim();
     final (icon, did) = switch (change.action) {
@@ -170,7 +171,7 @@ class _ChangeTile extends StatelessWidget {
     };
     final was = change.before?['amount'];
     final moved = change.action == ChangeAction.updated && was is num && was != change.after?['amount']
-        ? ' (was ${Fmt.money(was)})'
+        ? ' (was ${Fmt.money(was, symbol: symbol)})'
         : '';
 
     return Material(

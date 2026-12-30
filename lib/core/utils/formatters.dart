@@ -19,7 +19,18 @@ enum NumberGrouping {
 class Fmt {
   Fmt._();
 
-  static String currency = '';
+  static String _device = '';
+  static String? _book;
+  static String? _other;
+
+  /// What stands beside an amount: the symbol of the open book, or the device's when that book has none of its own.
+  static String get currency => _other ?? _book ?? _device;
+
+  /// The device's own. It never takes the place of the open book's.
+  static set currency(String symbol) => _device = symbol;
+
+  static set book(String? symbol) => _book = symbol;
+
   static NumberGrouping grouping = NumberGrouping.lakh;
   static int decimals = 0;
   static bool symbolAfter = false;
@@ -35,11 +46,24 @@ class Fmt {
   /// French grouping uses a narrow space some fonts lack; a plain no-break space looks the same and prints everywhere.
   static String number(num value) => _number.format(value).replaceAll(' ', ' ');
 
-  static String money(num value, {bool signed = false}) {
+  /// [symbol] is for an amount of a book that need not be the open one.
+  static String money(num value, {bool signed = false, String? symbol}) {
+    final currency = symbol ?? Fmt.currency;
     final sign = value < 0 ? '-' : (signed && value > 0 ? '+' : '');
     final body = number(value.abs());
     if (currency.isEmpty) return '$sign$body';
     return symbolAfter ? '$sign$body $currency' : '$sign$currency $body';
+  }
+
+  /// [write], a text with amounts of a book that need not be the open one.
+  static T inBook<T>(String symbol, T Function() write) {
+    final was = _other;
+    _other = symbol;
+    try {
+      return write();
+    } finally {
+      _other = was;
+    }
   }
 
   static String compact(num value) {

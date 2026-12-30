@@ -362,7 +362,7 @@ void main() {
       await repo.addEntry(accountId: home.id, type: EntryType.cashOut, amount: 120, note: 'Milk', occurredAt: today);
       final before = await repo.dump();
       // Back to version 19: without this phase's tables and those after it.
-      for (final t in [...AppDatabase.todoTables, ...AppDatabase.instalmentTables]) {
+      for (final t in [...AppDatabase.todoTables, ...AppDatabase.instalmentTables, 'account_currencies']) {
         before.remove(t);
         await repo.db.execute('DROP TABLE $t');
       }

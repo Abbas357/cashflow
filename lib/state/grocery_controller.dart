@@ -28,7 +28,7 @@ class GroceryController extends ChangeNotifier {
 
   GroceryBook book = GroceryBook.empty;
 
-  List<Account> cashBooks = const [];
+  List<Account> get cashBooks => ledger.cashBooksFor(accountId);
 
   /// Each Cash Out line a trip wrote: the cash book's name, whether it was deleted there, and its id.
   Map<String, (String, bool, String)> lines = const {};
@@ -64,10 +64,6 @@ class GroceryController extends ChangeNotifier {
       purchases: purchases,
     );
     final accounts = ledger.accounts;
-    cashBooks = [
-      for (final a in accounts)
-        if (a.isCashBook && a.canEdit) a,
-    ];
     final names = {for (final a in accounts) a.id: a.name};
     lines = {
       for (final MapEntry(key: id, value: (account, gone)) in (await ledger.repo.entryAccounts([
@@ -89,8 +85,6 @@ class GroceryController extends ChangeNotifier {
       _writing = false;
     }
   }
-
-  Set<String> get _books => {for (final a in cashBooks) a.id};
 
   /// New items, and on the current month's list too when one is started.
   Future<void> addItems(List<GroceryItemDraft> drafts, {bool toMonth = true, bool starter = false}) =>
@@ -152,7 +146,7 @@ class GroceryController extends ChangeNotifier {
     outcome: 'What you bought is saved, but not its line in the cash book.',
   );
 
-  Future<void> undo(GroceryPurchase p) => _write(() => repo.undo(p, cashBooks: _books));
+  Future<void> undo(GroceryPurchase p) => _write(() => repo.undo(p, cashBooks: ledger.writableIds));
 
   /// The trip's purchases, for its running total.
   List<GroceryPurchase> trip(String tripId) => [

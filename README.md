@@ -421,6 +421,10 @@ Run these from this folder, in any terminal.
   the clock and the week of its country. The year can start in any month, for Yearly, This year
   and the yearly reports. A phone number saved without a country code gets the one of the
   chosen country when WhatsApp opens.
+* **A currency for an account**: Accounts, the three dots, Currency. Everyone who opens the
+  account sees it, and only its owner sets it; an account without one shows the currency of the
+  device. Nothing is converted and no exchange rate is used: books in two currencies have a
+  total each, never one sum, and money is transferred only between books in one currency.
 * **Responsive**: phone layout with a drawer and menu search. On desktop and
   web, a sidebar that stays beside every page: drag its edge to resize,
   fold it to icons (`Ctrl+B`), search everything (`Ctrl+K`). Folded, the

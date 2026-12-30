@@ -16,6 +16,15 @@ class AllData {
 
   List<Entry> of(String? accountId) =>
       accountId == null ? entries : entries.where((e) => e.accountId == accountId).toList();
+
+  /// Only the books in the currency of the open account: amounts in two currencies are never added together.
+  AllData inOpenCurrency(LedgerController ledger) {
+    final code = ledger.openCurrency.code;
+    final some = [for (final a in accounts) if (ledger.settings.currencyOf(a).code == code) a];
+    if (some.length == accounts.length) return this;
+    final ids = {for (final a in some) a.id};
+    return AllData(some, [for (final e in entries) if (ids.contains(e.accountId)) e]);
+  }
 }
 
 class AllDataBuilder extends StatefulWidget {
@@ -69,29 +78,43 @@ class AllCashBooksNotice extends StatelessWidget {
     });
     if (other == null) return const SizedBox.shrink();
     final (name, type) = other;
-    final t = Theme.of(context).textTheme;
-    final scheme = Theme.of(context).colorScheme;
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-        decoration: BoxDecoration(
-          color: scheme.primary.withValues(alpha: 0.08),
-          borderRadius: BorderRadius.circular(AppTheme.radius),
-        ),
-        child: Row(
-          children: [
-            Icon(Icons.info_outline_rounded, size: 20, color: scheme.primary),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Text(
-                'Showing all cash books. This page has nothing of $name, '
-                'which is ${type == null ? 'not a cash book' : 'a $type account'}.',
-                style: t.bodyMedium,
-              ),
-            ),
-          ],
-        ),
+      child: ReportNotice(
+        'Showing all cash books. This page has nothing of $name, '
+        'which is ${type == null ? 'not a cash book' : 'a $type account'}.',
+      ),
+    );
+  }
+}
+
+class ReportNotice extends StatelessWidget {
+  final String text;
+
+  const ReportNotice(this.text, {super.key});
+
+  /// The books that are in another currency than the open account, or null when there is none.
+  static String? leftOut(LedgerController ledger, AllData all) {
+    final n = all.accounts.length - all.inOpenCurrency(ledger).accounts.length;
+    if (n == 0) return null;
+    return 'Totals are in ${ledger.openCurrency.code} only. $n ${n == 1 ? 'book in another currency is' : 'books in another currency are'} left out of them.';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      decoration: BoxDecoration(
+        color: scheme.primary.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(AppTheme.radius),
+      ),
+      child: Row(
+        children: [
+          Icon(Icons.info_outline_rounded, size: 20, color: scheme.primary),
+          const SizedBox(width: 10),
+          Expanded(child: Text(text, style: Theme.of(context).textTheme.bodyMedium)),
+        ],
       ),
     );
   }

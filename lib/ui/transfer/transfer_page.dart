@@ -32,10 +32,27 @@ class _TransferPageState extends State<TransferPage> {
   void initState() {
     super.initState();
     final ledger = context.read<LedgerController>();
-    final editable = ledger.accounts.where((a) => a.canEdit && a.isCashBook).toList();
+    final editable = ledger.writableCashBooks;
     final asked = editable.where((a) => a.id == widget.from).firstOrNull?.id;
     _from = asked ?? (ledger.canEdit && ledger.current!.isCashBook ? ledger.current!.id : editable.firstOrNull?.id);
-    _to = editable.where((a) => a.id != _from).firstOrNull?.id;
+    _to = _partner(ledger, _from);
+  }
+
+  /// The two halves of a transfer have one amount, so both books are in one currency.
+  static List<Account> _sameCurrency(LedgerController ledger, List<Account> books, String? from) {
+    final of = books.where((a) => a.id == from).firstOrNull;
+    return of == null ? books : [for (final a in books) if (ledger.sameCurrency(of, a)) a];
+  }
+
+  static String? _partner(LedgerController ledger, String? from) =>
+      _sameCurrency(ledger, ledger.writableCashBooks, from).where((a) => a.id != from).firstOrNull?.id;
+
+  void _leave(String? from) {
+    final ledger = context.read<LedgerController>();
+    setState(() {
+      _from = from;
+      if (!_sameCurrency(ledger, ledger.accounts, from).any((a) => a.id == _to)) _to = _partner(ledger, from);
+    });
   }
 
   @override
@@ -58,6 +75,10 @@ class _TransferPageState extends State<TransferPage> {
     }
     final from = ledger.accounts.firstWhere((a) => a.id == _from);
     final to = ledger.accounts.firstWhere((a) => a.id == _to);
+    if (!ledger.sameCurrency(from, to)) {
+      setState(() => _error = 'These two accounts are in different currencies');
+      return;
+    }
     try {
       await ledger.transfer(
         from: from,
@@ -71,18 +92,24 @@ class _TransferPageState extends State<TransferPage> {
       return;
     }
     if (!mounted) return;
-    toast(context, 'Moved ${Fmt.money(v)} from ${from.name} to ${to.name}');
+    toast(context, 'Moved ${Fmt.money(v, symbol: ledger.symbolOf(from.id))} from ${from.name} to ${to.name}');
     Navigator.pop(context);
   }
 
   @override
   Widget build(BuildContext context) {
+    final ledger = context.read<LedgerController>();
     final all = context.select((LedgerController l) => l.accounts);
     final t = Theme.of(context).textTheme;
     // Only cash books keep Cash In and Cash Out entries. The two that are picked stay when a sync makes one view only.
     final accounts = all.where((a) => a.isCashBook && (a.canEdit || a.id == _from || a.id == _to)).toList();
+    final targets = _sameCurrency(ledger, accounts, _from);
+    // A sync can give the picked one another currency.
+    final to = targets.any((a) => a.id == _to) ? _to : null;
+    final alone = !targets.any((a) => a.id != _from);
+    final symbol = ledger.symbolOf(_from);
 
-    DropdownButtonFormField<String> picker(String label, String? value, ValueChanged<String?> on) =>
+    DropdownButtonFormField<String> picker(String label, List<Account> accounts, String? value, ValueChanged<String?> on) =>
         DropdownButtonFormField<String>(
           initialValue: value,
           isExpanded: true,
@@ -117,22 +144,33 @@ class _TransferPageState extends State<TransferPage> {
                   style: t.bodySmall,
                 ),
                 const SizedBox(height: 16),
-                picker('From', _from, (v) => setState(() => _from = v)),
+                picker('From', accounts, _from, _leave),
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 6),
                   child: Center(
                     child: IconButton.filledTonal(
                       tooltip: 'Swap',
-                      onPressed: () => setState(() {
-                        final f = _from;
-                        _from = _to;
-                        _to = f;
-                      }),
+                      onPressed: to == null
+                          ? null
+                          : () => setState(() {
+                              final f = _from;
+                              _from = _to;
+                              _to = f;
+                            }),
                       icon: const Icon(Icons.swap_vert_rounded),
                     ),
                   ),
                 ),
-                picker('To', _to, (v) => setState(() => _to = v)),
+                if (!alone) picker('To', targets, to, (v) => setState(() => _to = v)),
+                if (targets.length < accounts.length) ...[
+                  if (!alone) const SizedBox(height: 8),
+                  Text(
+                    '${alone ? 'No other account is in ${ledger.currencyOf(_from).code}.' : 'Only accounts in ${ledger.currencyOf(_from).code} are listed.'} '
+                    'To move money between two currencies, write a Cash Out in one account and a Cash In in the other, '
+                    'each with its own amount.',
+                    style: t.bodySmall,
+                  ),
+                ],
                 const SizedBox(height: 16),
                 TextField(
                   controller: _amount,
@@ -140,7 +178,7 @@ class _TransferPageState extends State<TransferPage> {
                   style: t.headlineSmall,
                   decoration: InputDecoration(
                     labelText: 'Amount',
-                    prefixText: Fmt.currency.isEmpty ? null : '${Fmt.currency}  ',
+                    prefixText: symbol.isEmpty ? null : '$symbol  ',
                     errorText: _error,
                   ),
                   onChanged: (_) => setState(() => _error = null),
@@ -167,7 +205,7 @@ class _TransferPageState extends State<TransferPage> {
                 ),
                 const SizedBox(height: 24),
                 FilledButton.icon(
-                  onPressed: _save,
+                  onPressed: alone ? null : _save,
                   style: FilledButton.styleFrom(backgroundColor: AppTheme.brandColor, foregroundColor: Colors.white),
                   icon: const Icon(Icons.swap_horiz_rounded),
                   label: const Text('Transfer'),

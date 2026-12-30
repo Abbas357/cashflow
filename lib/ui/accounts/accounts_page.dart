@@ -8,6 +8,7 @@ import '../../core/utils/responsive.dart';
 import '../../data/models/models.dart';
 import '../../state/ledger_controller.dart';
 import '../widgets/common.dart';
+import 'book_currency_dialog.dart';
 import 'new_account_page.dart';
 import 'sharing_page.dart';
 import 'type_icon.dart';
@@ -118,6 +119,7 @@ class _AccountsPageState extends State<AccountsPage> {
                     [
                       if (a.isCashBook) '${tot?.$3 ?? 0} entries' else typeLabel(a),
                       if (a.isShared) 'Shared',
+                      ?a.currency?.code,
                       if (open) 'Open now',
                     ].join('  ·  '),
                   ),
@@ -125,7 +127,7 @@ class _AccountsPageState extends State<AccountsPage> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       if (!context.isPhone && a.isCashBook) ...[
-                        BalanceText(balance, veil: true),
+                        BalanceText(balance, veil: true, symbol: ledger.symbolOf(a.id)),
                         const SizedBox(width: 8),
                       ],
                       PopupMenuButton<String>(
@@ -141,6 +143,8 @@ class _AccountsPageState extends State<AccountsPage> {
                               context.go(Routes.transferFrom(a.id));
                             case 'rename':
                               _rename(a);
+                            case 'currency':
+                              showBookCurrency(context, a);
                             case 'delete':
                               _delete(a);
                           }
@@ -152,6 +156,7 @@ class _AccountsPageState extends State<AccountsPage> {
                           if (a.isCashBook && a.canEdit)
                             const PopupMenuItem(value: 'transfer', child: Text('Transfer money')),
                           const PopupMenuItem(value: 'rename', child: Text('Rename')),
+                          if (a.role.canManage) const PopupMenuItem(value: 'currency', child: Text('Currency')),
                           const PopupMenuItem(
                             value: 'delete',
                             child: Text('Delete', style: TextStyle(color: AppTheme.errorColor)),

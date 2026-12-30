@@ -9,6 +9,7 @@ import '../../core/utils/responsive.dart';
 import '../../data/models/models.dart';
 import '../../state/bills_controller.dart';
 import '../debt/debt_widgets.dart' show DebtButton;
+import '../dues/cash_book_choice.dart' show noCashBook;
 import '../entry/calculator_sheet.dart';
 import '../widgets/common.dart';
 import '../widgets/note_field.dart';
@@ -311,7 +312,7 @@ class _PayFormPageState extends State<PayFormPage> {
                     title: const Text('Also record as Cash Out'),
                     subtitle: Text(
                       books.isEmpty
-                          ? 'Add an Expense Tracker to keep bills in a cash book too.'
+                          ? noCashBook(context, 'Add an Expense Tracker to keep bills in a cash book too.', shops: false)
                           : 'An ordinary line in a cash book. Undo takes it away again.',
                       style: t.bodySmall,
                     ),

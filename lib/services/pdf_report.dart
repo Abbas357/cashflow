@@ -4,6 +4,7 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
 import '../core/utils/formatters.dart';
+import '../data/models/models.dart';
 import '../state/ledger_controller.dart';
 import 'report.dart';
 import 'report_table.dart';
@@ -52,7 +53,8 @@ class PdfReport {
             _summaryTable(sections),
             pw.SizedBox(height: 18),
           ],
-          for (final s in sections) ..._section(s, showName: sections.length > 1),
+          for (final s in sections)
+            ..._section(s, showName: sections.length > 1, showCurrency: severalCurrencies(sections)),
         ],
       ),
     );
@@ -203,15 +205,19 @@ class PdfReport {
   }
 
   static pw.Widget _summaryTable(List<ReportSection> sections) {
-    var ti = 0.0, to = 0.0;
-    final rows = <List<String>>[];
-    for (final s in sections) {
-      final t = Totals.of(s.entries);
-      ti += t.cashIn;
-      to += t.cashOut;
-      rows.add([s.accountName, Fmt.money(t.cashIn), Fmt.money(t.cashOut), Fmt.money(t.balance)]);
+    List<String> row(String name, Iterable<Entry> entries, String? symbol) {
+      final t = Totals.of(entries);
+      return [name, for (final v in [t.cashIn, t.cashOut, t.balance]) Fmt.money(v, symbol: symbol)];
     }
-    rows.add(['Total', Fmt.money(ti), Fmt.money(to), Fmt.money(ti - to)]);
+
+    // One total for each currency, never one of them all.
+    final several = severalCurrencies(sections);
+    final currencies = {for (final s in sections) s.currency?.code: s.currency};
+    final rows = [
+      for (final s in sections) row(_name(s, several), s.entries, s.currency?.symbol),
+      for (final MapEntry(key: code, value: c) in currencies.entries)
+        row(several ? 'Total $code' : 'Total', [for (final s in sections) if (s.currency?.code == code) ...s.entries], c?.symbol),
+    ];
     return pw.Column(
       crossAxisAlignment: pw.CrossAxisAlignment.start,
       children: [
@@ -235,7 +241,10 @@ class PdfReport {
     );
   }
 
-  static List<pw.Widget> _section(ReportSection s, {required bool showName}) {
+  static String _name(ReportSection s, bool several) => several ? '${s.accountName} (${s.currency?.code})' : s.accountName;
+
+  static List<pw.Widget> _section(ReportSection s, {required bool showName, required bool showCurrency}) {
+    String money(double v) => Fmt.money(v, symbol: s.currency?.symbol);
     final sorted = [...s.entries]..sort((a, b) => a.occurredAt.compareTo(b.occurredAt));
     final tot = Totals.of(sorted);
     var running = s.opening;
@@ -255,22 +264,22 @@ class PdfReport {
       if (showName)
         pw.Padding(
           padding: const pw.EdgeInsets.only(top: 6, bottom: 6),
-          child: pw.Text(s.accountName, style: pw.TextStyle(fontSize: 12, fontWeight: pw.FontWeight.bold)),
+          child: pw.Text(_name(s, showCurrency), style: pw.TextStyle(fontSize: 12, fontWeight: pw.FontWeight.bold)),
         ),
       pw.Row(
         children: [
-          _stat('Total Cash In', Fmt.money(tot.cashIn), _green),
+          _stat('Total Cash In', money(tot.cashIn), _green),
           pw.SizedBox(width: 8),
-          _stat('Total Cash Out', Fmt.money(tot.cashOut), _red),
+          _stat('Total Cash Out', money(tot.cashOut), _red),
           pw.SizedBox(width: 8),
-          _stat('Balance', Fmt.money(tot.balance), tot.balance < 0 ? _red : PdfColors.black),
+          _stat('Balance', money(tot.balance), tot.balance < 0 ? _red : PdfColors.black),
         ],
       ),
       pw.SizedBox(height: 10),
       if (s.opening != 0)
         pw.Padding(
           padding: const pw.EdgeInsets.only(bottom: 4),
-          child: pw.Text('Opening balance: ${Fmt.money(s.opening)}', style: const pw.TextStyle(fontSize: 9, color: _muted)),
+          child: pw.Text('Opening balance: ${money(s.opening)}', style: const pw.TextStyle(fontSize: 9, color: _muted)),
         ),
       if (rows.isEmpty)
         pw.Text('No entries in this period.', style: const pw.TextStyle(fontSize: 10, color: _muted))

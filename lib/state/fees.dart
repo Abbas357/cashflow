@@ -570,6 +570,7 @@ Future<List<DueItem>> feesDue(LedgerRepository repo) async {
         key: 'fees:$account:${dayCode(due)}',
         due: due,
         title: accounts[account]!,
+        account: account,
         say: (_) => feeDayText(unpaid, month),
         nudge: true,
       ),

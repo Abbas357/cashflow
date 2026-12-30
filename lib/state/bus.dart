@@ -584,6 +584,7 @@ Future<List<DueItem>> busDue(LedgerRepository ledger) async {
           key: 'bus:${t.id}',
           due: early ? dayAfter(day, -1) : day,
           title: a.name,
+          account: a.id,
           say: (_) =>
               '${t.title}, ${early ? 'tomorrow' : 'today'} at ${clock(t.trip.leaves)}: $seats ${seats == 1 ? 'seat is' : 'seats are'} reserved and not paid',
           nudge: true,

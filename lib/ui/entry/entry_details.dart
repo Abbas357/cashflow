@@ -73,6 +73,7 @@ class EntryDetails extends StatelessWidget {
   Widget build(BuildContext context) {
     final ledger = context.watch<LedgerController>();
     final t = Theme.of(context).textTheme;
+    final symbol = ledger.symbolOf(entry.accountId);
     final canEdit = !readOnly && ledger.canEdit && entry.accountId == ledger.current?.id;
 
     return Material(
@@ -100,6 +101,7 @@ class EntryDetails extends StatelessWidget {
                             entry.amount,
                             isIn: entry.isIn,
                             signed: true,
+                            symbol: symbol,
                             style: t.headlineMedium,
                           ),
                         ],
@@ -118,7 +120,7 @@ class EntryDetails extends StatelessWidget {
                   _Line(
                     icon: Icons.account_balance_wallet_outlined,
                     label: 'Balance after this entry',
-                    value: Fmt.money(ledger.runningBalance(entry.id)!),
+                    value: Fmt.money(ledger.runningBalance(entry.id)!, symbol: symbol),
                   ),
                 _Line(
                   icon: Icons.person_outline_rounded,
@@ -320,10 +322,10 @@ String _fieldName(String k) => switch (k) {
   _ => k,
 };
 
-String _fieldValue(String k, Object? v) {
+String _fieldValue(String k, Object? v, String symbol) {
   if (v == null) return '';
   return switch (k) {
-    'amount' => Fmt.money(v as num),
+    'amount' => Fmt.money(v as num, symbol: symbol),
     'type' => v == 'in' ? 'Cash In' : 'Cash Out',
     'occurred_at' => Fmt.stamp(fromIso(v as String)),
     'note' => (v as String).isEmpty ? '(empty)' : v,
@@ -348,6 +350,7 @@ class ChangeTile extends StatelessWidget {
       ChangeAction.updated => (Icons.edit_rounded, scheme.primary, 'Edited'),
       ChangeAction.deleted => (Icons.delete_outline_rounded, c.outText, 'Deleted'),
     };
+    final symbol = context.read<LedgerController>().symbolOf(change.accountId);
     final who = change.changedByName.isEmpty ? 'You' : change.changedByName;
 
     return IntrinsicHeight(
@@ -390,14 +393,14 @@ class ChangeTile extends StatelessWidget {
                           children: [
                             Text('${_fieldName(k)}:', style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w600)),
                             Text(
-                              _fieldValue(k, change.before?[k]),
+                              _fieldValue(k, change.before?[k], symbol),
                               style: t.bodyMedium?.copyWith(
                                 color: c.muted,
                                 decoration: TextDecoration.lineThrough,
                               ),
                             ),
                             Icon(Icons.arrow_forward_rounded, size: 14, color: c.muted),
-                            Text(_fieldValue(k, change.after?[k]), style: t.bodyMedium),
+                            Text(_fieldValue(k, change.after?[k], symbol), style: t.bodyMedium),
                           ],
                         ),
                       )
@@ -408,7 +411,7 @@ class ChangeTile extends StatelessWidget {
                         () {
                           final d = change.after ?? change.before ?? {};
                           final note = (d['note'] as String?) ?? '';
-                          return '${_fieldValue('type', d['type'])} ${_fieldValue('amount', d['amount'])}'
+                          return '${_fieldValue('type', d['type'], symbol)} ${_fieldValue('amount', d['amount'], symbol)}'
                               '${note.isEmpty ? '' : ', $note'}';
                         }(),
                         style: t.bodyMedium,

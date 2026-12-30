@@ -682,13 +682,14 @@ Future<List<DueItem>> bookingsDue(LedgerRepository repo) async {
                 key: 'bookings:start:${b.id}',
                 due: dayAfter(dayOf(b.starts), -1),
                 title: name,
+                account: id,
                 say: (_) => bookingStartText(b),
                 nudge: true,
               ),
             );
           }
         case BookingStatus.out:
-          out.add(DueItem(key: 'bookings:back:${b.id}', due: dayOf(b.ends), title: name, say: (days) => bookingBackText(b, days), before: 0));
+          out.add(DueItem(key: 'bookings:back:${b.id}', due: dayOf(b.ends), title: name, account: id, say: (days) => bookingBackText(b, days), before: 0));
         case BookingStatus.returned:
           if (b.owing) {
             out.add(
@@ -696,6 +697,7 @@ Future<List<DueItem>> bookingsDue(LedgerRepository repo) async {
                 key: 'bookings:owed:${b.id}',
                 due: dayOf(b.booking.returnedAt!),
                 title: name,
+                account: id,
                 say: (_) => bookingOwedText(b),
                 before: 0,
               ),

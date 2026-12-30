@@ -28,10 +28,12 @@ class TodoController extends ChangeNotifier {
   TodoBook book = TodoBook.empty;
 
   /// The cash books a payment can be written in.
-  List<Account> cashBooks = const [];
+  List<Account> get cashBooks => ledger.cashBooksFor(accountId);
 
-  /// Every cash book here with what is in it, for "Can I afford it", which only reads.
-  List<(Account, double)> balances = const [];
+  List<(Account, double)> _balances = const [];
+
+  /// Every cash book here in this account's currency with what is in it, for "Can I afford it", which only reads.
+  List<(Account, double)> get balances => [for (final b in _balances) if (ledger.sharesCurrency(accountId, b.$1)) b];
 
   /// Each line a payment wrote: the cash book's name, whether it was deleted there, and its id.
   Map<String, (String, bool, String)> lines = const {};
@@ -80,8 +82,7 @@ class TodoController extends ChangeNotifier {
     if (_gone) return;
     book = next;
     final books = [for (final a in ledger.accounts) if (a.isCashBook) a];
-    cashBooks = [for (final a in books) if (a.canEdit) a];
-    balances = [
+    _balances = [
       for (final a in books) (a, switch (totals[a.id]) { (final cashIn, final out, _) => cashIn - out, null => 0 }),
     ];
     final names = {for (final a in ledger.accounts) a.id: a.name};
@@ -113,8 +114,6 @@ class TodoController extends ChangeNotifier {
       _writing = false;
     }
   }
-
-  Set<String> get _bookIds => {for (final a in cashBooks) a.id};
 
   /// [person] is one already here, else someone new when [name] is given.
   Future<String> save(String? id, TodoDraft draft, {Person? person, String name = '', String? phone}) => _write(() async {
@@ -150,9 +149,9 @@ class TodoController extends ChangeNotifier {
   Future<({bool finished, DateTime? next})> payPart(String id, {required double amount, required DateTime day, String? cashBook}) =>
       _write(() => repo.payPart(id, amount: amount, day: day, cashBook: cashBook));
 
-  Future<void> takeBackPart(TodoPayment p) => _write(() => repo.takeBackPart(p, cashBooks: _bookIds));
+  Future<void> takeBackPart(TodoPayment p) => _write(() => repo.takeBackPart(p, cashBooks: ledger.writableIds));
 
-  Future<void> reopen(String id) => _write(() => repo.reopen(id, cashBooks: _bookIds));
+  Future<void> reopen(String id) => _write(() => repo.reopen(id, cashBooks: ledger.writableIds));
 
   Future<DateTime?> drop(String id, {bool goOn = false}) => _write(() => repo.drop(id, goOn: goOn));
 
@@ -162,7 +161,7 @@ class TodoController extends ChangeNotifier {
 
   bool canTakeLine(String? entryId) {
     final line = entryId == null ? null : lines[entryId];
-    return line != null && !line.$2 && _bookIds.contains(line.$3);
+    return line != null && !line.$2 && ledger.writableIds.contains(line.$3);
   }
 
   Future<Account?> lastCashBook() async {

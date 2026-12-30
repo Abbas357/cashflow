@@ -4,6 +4,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/platform.dart';
 import '../../data/db/app_database.dart';
+import '../../data/models/models.dart' show BookCurrency;
 import '../../data/repositories/restore_repository.dart';
 import '../../services/restore.dart';
 import '../accounts/type_icon.dart';
@@ -132,6 +133,7 @@ class _RestorePageState extends State<RestorePage> {
                           _AccountRow(
                             a,
                             signedIn: widget.restore.signedIn,
+                            symbol: _ledger.settings.currency,
                             ticked: _ticked,
                             onChanged: _busy || !a.canRestore
                                 ? null
@@ -219,10 +221,13 @@ class _Note extends StatelessWidget {
 class _AccountRow extends StatelessWidget {
   final AccountLook a;
   final bool signedIn;
+
+  /// The device's, for an account with no currency of its own.
+  final String symbol;
   final Set<String> ticked;
   final ValueChanged<bool>? onChanged;
 
-  const _AccountRow(this.a, {required this.signedIn, required this.ticked, required this.onChanged});
+  const _AccountRow(this.a, {required this.signedIn, required this.symbol, required this.ticked, required this.onChanged});
 
   @override
   Widget build(BuildContext context) {
@@ -256,8 +261,8 @@ class _AccountRow extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 6),
-                  Text('In the backup: ${_side(a.file)}', style: t.bodySmall),
-                  if (here != null) Text('${onThisDevice.characters.first.toUpperCase()}${onThisDevice.substring(1)}: ${_side(here)}', style: t.bodySmall),
+                  Text('In the backup: ${_side(a.file, a.currency)}', style: t.bodySmall),
+                  if (here != null) Text('${onThisDevice.characters.first.toUpperCase()}${onThisDevice.substring(1)}: ${_side(here, a.currencyHere)}', style: t.bodySmall),
                   if (!a.mine && a.state != AccountState.same)
                     _Line(
                       signedIn || here != null
@@ -277,9 +282,9 @@ class _AccountRow extends StatelessWidget {
     return MergeSemantics(child: row);
   }
 
-  String _side(AccountSide s) => [
+  String _side(AccountSide s, BookCurrency? currency) => [
     _count(s.records, a.isCashBook ? 'entry' : 'record'),
-    if (s.balance case final b?) 'balance ${Fmt.money(b)}',
+    if (s.balance case final b?) 'balance ${Fmt.money(b, symbol: currency?.symbol ?? symbol)}',
     if (s.last case final d?) 'last change ${Fmt.dayAgo(d)}',
   ].join(', ');
 
@@ -288,7 +293,9 @@ class _AccountRow extends StatelessWidget {
     final last = a.file.last;
     final since = a.state == AccountState.newer && last != null ? 'written since ${Fmt.dayAgo(last)}' : 'not in the backup';
     final others = [for (final MapEntry(:key, :value) in a.alongside.entries) if (!ticked.contains(key)) value];
-    final onlySettings = a.here != null && a.gone + a.changed + a.back == 0 && a.nameHere == null;
+    final recurrency = a.here != null && a.currency != a.currencyHere;
+    final onlySettings = a.here != null && a.gone + a.changed + a.back == 0 && a.nameHere == null && !recurrency;
+    String of(BookCurrency? c) => c?.code ?? 'the currency of the device';
     return [
       if (a.gone > 0)
         (
@@ -298,6 +305,7 @@ class _AccountRow extends StatelessWidget {
         ),
       if (a.changed > 0) ('${_count(a.changed, what)} changed since will be as in the backup.', true),
       if (a.nameHere case final name?) ('It is named $name now, and gets its old name back.', false),
+      if (recurrency) ('It is in ${of(a.currencyHere)} now, and will be in ${of(a.currency)} again. No amount is converted.', false),
       if (a.back > 0 && a.state != AccountState.missing) ('${_count(a.back, what)} will come back.', false),
       if (onlySettings) ('Its settings will be as in the backup.', false),
       if (a.leavesLines) ('The lines it wrote in your cash books stay as they are.', false),

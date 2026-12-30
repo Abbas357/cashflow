@@ -6,6 +6,7 @@ import '../../core/routing/app_router.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/responsive.dart';
+import '../../data/models/models.dart';
 import '../../state/ledger_controller.dart';
 import '../widgets/common.dart';
 import 'report_data.dart';
@@ -22,7 +23,8 @@ class AccountSummaryPage extends StatelessWidget {
         builder: (context, data) {
           final t = Theme.of(context).textTheme;
           final c = context.cash;
-          final all = Totals.of(data.entries);
+          final books = ledger.byCurrency(data.accounts);
+          final several = books.length > 1;
           final cols = context.isDesktop ? 2 : 1;
 
           return PageBody(
@@ -40,33 +42,14 @@ class AccountSummaryPage extends StatelessWidget {
                         'Net balance across ${data.accounts.length} accounts',
                         style: t.labelMedium?.copyWith(color: Colors.white70),
                       ),
-                      const SizedBox(height: 6),
-                      FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text(
-                          Fmt.money(all.balance),
-                          style: t.displaySmall?.copyWith(color: Colors.white),
+                      // One for each currency: they are never added together.
+                      for (final (i, (currency, accounts)) in books.indexed)
+                        _NetBalance(
+                          Totals.of([for (final a in accounts) ...data.of(a.id)]),
+                          currency: currency,
+                          note: several ? '${currency.code}, ${accounts.length} ${accounts.length == 1 ? 'account' : 'accounts'}' : null,
+                          first: i == 0,
                         ),
-                      ),
-                      const SizedBox(height: 12),
-                      Wrap(
-                        spacing: 20,
-                        runSpacing: 6,
-                        children: [
-                          Text(
-                            'In ${Fmt.money(all.cashIn)}',
-                            style: t.bodyMedium?.copyWith(color: Colors.white),
-                          ),
-                          Text(
-                            'Out ${Fmt.money(all.cashOut)}',
-                            style: t.bodyMedium?.copyWith(color: Colors.white),
-                          ),
-                          Text(
-                            '${all.count} entries',
-                            style: t.bodyMedium?.copyWith(color: Colors.white70),
-                          ),
-                        ],
-                      ),
                     ],
                   ),
                 ),
@@ -85,6 +68,7 @@ class AccountSummaryPage extends StatelessWidget {
                           child: Builder(
                             builder: (context) {
                               final list = data.of(a.id);
+                              final currency = ledger.settings.currencyOf(a);
                               final tot = Totals.of(list);
                               final last = list.isEmpty ? null : list.last.occurredAt;
                               final outShare = tot.cashIn + tot.cashOut == 0
@@ -110,9 +94,12 @@ class AccountSummaryPage extends StatelessWidget {
                                           ],
                                         ),
                                         Text(
-                                          last == null
-                                              ? 'No entries yet'
-                                              : '${tot.count} entries, last on ${Fmt.dayShort(last)}',
+                                          [
+                                            last == null
+                                                ? 'No entries yet'
+                                                : '${tot.count} entries, last on ${Fmt.dayShort(last)}',
+                                            if (several) currency.code,
+                                          ].join('  ·  '),
                                           style: t.bodySmall,
                                         ),
                                         const SizedBox(height: 14),
@@ -121,19 +108,19 @@ class AccountSummaryPage extends StatelessWidget {
                                             Expanded(
                                               child: StatTile(
                                                 label: 'Cash in',
-                                                value: AmountText(tot.cashIn, isIn: true),
+                                                value: AmountText(tot.cashIn, isIn: true, symbol: currency.symbol),
                                               ),
                                             ),
                                             Expanded(
                                               child: StatTile(
                                                 label: 'Cash out',
-                                                value: AmountText(tot.cashOut, isIn: false),
+                                                value: AmountText(tot.cashOut, isIn: false, symbol: currency.symbol),
                                               ),
                                             ),
                                             Expanded(
                                               child: StatTile(
                                                 label: 'Balance',
-                                                value: BalanceText(tot.balance),
+                                                value: BalanceText(tot.balance, symbol: currency.symbol),
                                               ),
                                             ),
                                           ],
@@ -174,6 +161,50 @@ class AccountSummaryPage extends StatelessWidget {
             ],
           );
         },
+      ),
+    );
+  }
+}
+
+class _NetBalance extends StatelessWidget {
+  final Totals total;
+  final BookCurrency currency;
+
+  /// Which books it adds up, when it is not all of them.
+  final String? note;
+  final bool first;
+
+  const _NetBalance(this.total, {required this.currency, required this.note, required this.first});
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    final white = t.bodyMedium?.copyWith(color: Colors.white);
+    final pale = t.bodyMedium?.copyWith(color: Colors.white70);
+    return Padding(
+      padding: EdgeInsets.only(top: first ? 6 : 18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (note != null) Text(note!, style: pale),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              Fmt.money(total.balance, symbol: currency.symbol),
+              style: t.displaySmall?.copyWith(color: Colors.white),
+            ),
+          ),
+          SizedBox(height: note == null ? 12 : 4),
+          Wrap(
+            spacing: 20,
+            runSpacing: 6,
+            children: [
+              Text('In ${Fmt.money(total.cashIn, symbol: currency.symbol)}', style: white),
+              Text('Out ${Fmt.money(total.cashOut, symbol: currency.symbol)}', style: white),
+              Text('${total.count} entries', style: pale),
+            ],
+          ),
+        ],
       ),
     );
   }

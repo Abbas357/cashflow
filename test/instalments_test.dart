@@ -347,7 +347,7 @@ void main() {
       await repo.db.insert('todo_items', TodoItem(id: 'shoes', accountId: home.id, kind: TodoKind.buy, title: 'Shoes', createdAt: today, updatedAt: today).toRow());
       final before = await repo.dump();
       // Back to version 20, which the to-do was published with: without this phase's tables.
-      for (final t in AppDatabase.instalmentTables) {
+      for (final t in [...AppDatabase.instalmentTables, 'account_currencies']) {
         before.remove(t);
         await repo.db.execute('DROP TABLE $t');
       }
@@ -359,7 +359,7 @@ void main() {
       repo = LedgerRepository(db, repo.actor);
       expect(await db.getVersion(), AppDatabase.version);
       expect((await repo.entries(accountId: home.id)).single.note, 'Milk');
-      for (final t in AppDatabase.instalmentTables) {
+      for (final t in [...AppDatabase.instalmentTables, 'account_currencies']) {
         expect(await db.query(t), isEmpty);
       }
       expect((await db.query('todo_items')).single['title'], 'Shoes');

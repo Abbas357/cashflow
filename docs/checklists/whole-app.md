@@ -77,6 +77,18 @@
 - [ ] Send a reminder by WhatsApp to a number saved without a country code: it opens the chat of that person. Try one with a leading 0 and one with +.
 - [ ] Settings, Phone numbers are from, another country: the sheet shows the number with that code before anything is sent.
 
+## A currency for an account
+
+Run `0030_account_currencies.sql` in Supabase first.
+
+- [ ] After the update every account shows the currency it had, and Account summary has one total.
+- [ ] Accounts, the three dots, Currency, UAE dirham: the list, the form, the balance and a PDF of that account show AED, and every amount is the number it was.
+- [ ] On a second device signed in to the same Google account, set to another currency: the account shows AED there too. "Same as this device" brings each device's own back on both.
+- [ ] Share the account as Can edit: the guest sees AED and has no Currency in the three dots.
+- [ ] Account summary has a total for each currency. Insights, All accounts, and Transactions say which currency they add up and how many books are left out.
+- [ ] Transfer money from a rupee account does not list the dirham account, and neither does Also record in a cash book of a rupee account.
+- [ ] A reminder of an account in dirhams says AED while a rupee account is open.
+
 ## Usage statistics and feedback
 
 - [ ] Settings, Usage statistics, shows every count. Turn the switch off and on: it stays as you left it after the app is closed.

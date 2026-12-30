@@ -289,7 +289,7 @@ class _CashFlowAppState extends State<CashFlowApp> {
   }
 }
 
-/// What Settings says of amounts and times, for the pages that are open and for the time pickers.
+/// What Settings and the open account say of amounts and times, for the pages that are open and for the time pickers.
 class _Formats extends StatefulWidget {
   final Widget child;
 
@@ -300,7 +300,8 @@ class _Formats extends StatefulWidget {
 }
 
 class _FormatsState extends State<_Formats> {
-  late final SettingsController _settings = context.read<SettingsController>();
+  /// Told after a change of the settings too.
+  late final LedgerController _ledger = context.read<LedgerController>();
   Object _shown = _now;
 
   static Object get _now => (Fmt.currency, Fmt.grouping, Fmt.decimals, Fmt.symbolAfter, Fmt.clock24);
@@ -308,16 +309,16 @@ class _FormatsState extends State<_Formats> {
   @override
   void initState() {
     super.initState();
-    _settings.addListener(_look);
+    _ledger.addListener(_look);
   }
 
   @override
   void dispose() {
-    _settings.removeListener(_look);
+    _ledger.removeListener(_look);
     super.dispose();
   }
 
-  /// Nobody listens to [Fmt], so the pages under Settings are drawn again. They keep what is typed in them.
+  /// Nobody listens to [Fmt], so the pages that are open are drawn again. They keep what is typed in them.
   void _look() {
     if (_shown == _now) return;
     _shown = _now;

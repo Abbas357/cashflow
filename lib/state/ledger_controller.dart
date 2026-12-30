@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../core/utils/calculator.dart';
+import '../core/utils/currencies.dart';
 import '../core/utils/formatters.dart';
 import '../data/models/models.dart';
 import '../data/repositories/ledger_repository.dart';
@@ -43,7 +44,15 @@ class LedgerController extends ChangeNotifier {
 
   bool loading = true;
   List<Account> accounts = [];
-  Account? current;
+
+  Account? _current;
+  Account? get current => _current;
+
+  /// Amounts are written in the open book's currency from the moment it is open.
+  set current(Account? a) {
+    _current = a;
+    Fmt.book = a?.currency?.symbol;
+  }
 
   List<Entry> _entries = [];
 
@@ -92,6 +101,54 @@ class LedgerController extends ChangeNotifier {
   /// Null once the account is no longer here.
   String? nameOf(String account) => accounts.where((a) => a.id == account).firstOrNull?.name;
 
+  Map<String, BookCurrency> _deleted = const {};
+
+  Future<void> _readAccounts() async {
+    final (now, gone) = (await repo.accounts(), await repo.deletedCurrencies());
+    accounts = now;
+    _deleted = gone;
+  }
+
+  Account? _account(String? id) => accounts.where((a) => a.id == id).firstOrNull;
+
+  /// The currency of an account that need not be the open one.
+  BookCurrency currencyOf(String? account) => _deleted[account] ?? settings.currencyOf(_account(account));
+  String symbolOf(String? account) => currencyOf(account).symbol;
+
+  /// Whether amounts of the two may stand in one sum, or move from one to the other as they are.
+  bool sameCurrency(Account a, Account b) => settings.currencyOf(a).code == settings.currencyOf(b).code;
+
+  /// What the open account's amounts are in.
+  BookCurrency get openCurrency => settings.currencyOf(current);
+
+  /// The accounts by the currency their amounts are in, that of the open one first.
+  List<(BookCurrency, List<Account>)> byCurrency(Iterable<Account> some) {
+    final out = <String, (BookCurrency, List<Account>)>{};
+    for (final a in some) {
+      final c = settings.currencyOf(a);
+      (out[c.code] ??= (c, [])).$2.add(a);
+    }
+    final open = out.remove(openCurrency.code);
+    return [?open, ...out.values];
+  }
+
+  /// The cash books this person may write to.
+  List<Account> get writableCashBooks => [for (final a in accounts) if (a.canEdit && a.isCashBook) a];
+
+  /// Where a line may be taken back, whatever the currency of its book is by now.
+  Set<String> get writableIds => {for (final a in writableCashBooks) a.id};
+
+  /// Those a payment of [account] may also be written in: a line has the payment's own amount, so only books in its currency.
+  List<Account> cashBooksFor(String account, {bool shops = true}) => [
+    for (final b in writableCashBooks)
+      if (sharesCurrency(account, b) && (shops || b.type == AccountType.expense)) b,
+  ];
+
+  bool sharesCurrency(String account, Account book) {
+    final of = _account(account);
+    return of == null || sameCurrency(of, book);
+  }
+
   Period get period => settings.period(_kind, anchor: _anchor, range: _range);
 
   /// A cash book this person may write to. Other types open their own screens, or a notice to update.
@@ -114,11 +171,11 @@ class LedgerController extends ChangeNotifier {
   }
 
   Future<void> load() async {
-    accounts = await repo.accounts();
+    await _readAccounts();
     if (accounts.isEmpty) {
       final a = await repo.createAccount('Personal');
       if (!settings.onboarded) await settings.setGuideDue(a.id, true);
-      accounts = await repo.accounts();
+      await _readAccounts();
     }
     final last = settings.lastAccountId;
     current = accounts.firstWhere(
@@ -151,7 +208,7 @@ class LedgerController extends ChangeNotifier {
   Future<void> _refresh() async {
     revision++;
     writes++;
-    accounts = await repo.accounts();
+    await _readAccounts();
     if (current != null) {
       current = accounts.where((a) => a.id == current!.id).firstOrNull ??
           (accounts.isEmpty ? null : accounts.first);
@@ -169,10 +226,10 @@ class LedgerController extends ChangeNotifier {
   }
 
   Future<void> syncArrived() async {
-    accounts = await repo.accounts();
+    await _readAccounts();
     if (accounts.isEmpty) {
       await repo.createAccount('Personal');
-      accounts = await repo.accounts();
+      await _readAccounts();
     }
     current = accounts.where((a) => a.id == current?.id).firstOrNull ??
         accounts.where((a) => a.id == settings.lastAccountId).firstOrNull ??
@@ -206,13 +263,25 @@ class LedgerController extends ChangeNotifier {
     await _refresh();
   }
 
+  /// Null is the currency of the device. No amount is converted.
+  Future<void> setCurrency(Account a, Currency? c) async {
+    final saved = (await repo.accounts()).where((s) => s.id == a.id).firstOrNull;
+    if (saved == null || !saved.role.canManage) {
+      final why = ViewOnly(gone: saved == null);
+      onRefused?.call(why);
+      throw why;
+    }
+    await repo.setCurrency(a.id, c == null ? null : (code: c.code, symbol: c.symbol));
+    await _refresh();
+  }
+
   Future<void> deleteAccount(Account a) async {
     await repo.deleteAccount(a.id);
     if (current?.id == a.id) current = null;
-    accounts = await repo.accounts();
+    await _readAccounts();
     if (accounts.isEmpty) {
       await repo.createAccount('Personal');
-      accounts = await repo.accounts();
+      await _readAccounts();
     }
     current ??= accounts.first;
     await settings.setLastAccount(current!.id);
@@ -280,7 +349,11 @@ class LedgerController extends ChangeNotifier {
 
   Future<void> updateEntry(Entry e) async {
     await _mustEdit({e.accountId}, transferId: e.transferId);
-    await repo.updateEntry(e);
+    final of = {
+      if (e.transferId case final id?)
+        for (final a in await repo.transferAccounts(id)) currencyOf(a).code,
+    };
+    await repo.updateEntry(e, sameCurrency: of.length < 2);
     await _refresh();
   }
 
