@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/routing/app_router.dart';
 import '../../data/models/account_type.dart';
+import '../../l10n/shared_texts.dart';
 
 sealed class MenuNode {
   final IconData icon;
@@ -49,462 +50,461 @@ class MenuSection {
   const MenuSection(this.title, this.nodes);
 }
 
-const _home = MenuItem(Icons.home_outlined, Icons.home_rounded, 'Home', Routes.home, keywords: 'start account');
+MenuItem get _home => MenuItem(Icons.home_outlined, Icons.home_rounded, texts.home, Routes.home, keywords: texts.menuHomeKeywords);
 
-const _activity = MenuItem(
+MenuItem get _activity => MenuItem(
   Icons.history_rounded,
   Icons.history_rounded,
-  'Activity log',
+  texts.activityLog,
   Routes.activity,
-  keywords: 'history changes edits',
+  keywords: texts.menuActivityKeywords,
 );
 
-const _cashBookReports = [
+List<MenuItem> get _cashBookReports => [
   MenuItem(
     Icons.insights_outlined,
     Icons.insights_rounded,
-    'Insights',
+    texts.insights,
     Routes.insights,
-    keywords: 'reports charts trends spending',
+    keywords: texts.menuInsightsKeywords,
   ),
   MenuItem(
     Icons.account_balance_outlined,
     Icons.account_balance_rounded,
-    'Account summary',
+    texts.accountSummary,
     Routes.accountSummary,
-    keywords: 'reports balances',
+    keywords: texts.menuAccountSummaryKeywords,
   ),
   MenuItem(
     Icons.receipt_long_outlined,
     Icons.receipt_long_rounded,
-    'Transactions',
+    texts.transactions,
     Routes.transactions,
-    keywords: 'reports entries list all accounts',
+    keywords: texts.menuTransactionsKeywords,
   ),
   MenuItem(
     Icons.picture_as_pdf_outlined,
     Icons.picture_as_pdf_rounded,
-    'PDF and CSV',
+    texts.pdfAndCsv,
     Routes.reports,
-    keywords: 'reports export print all accounts',
+    keywords: texts.menuReportsKeywords,
   ),
 ];
 
-// Addresses are written out, not built with Routes.report, so these stay constants.
-const _debtReports = [
+List<MenuItem> get _debtReports => [
   MenuItem(
     Icons.account_balance_wallet_outlined,
     Icons.account_balance_wallet_rounded,
-    'Balances',
+    texts.reportBalances,
     '/report/debt-balances',
-    keywords: 'reports people owe given taken settled',
+    keywords: texts.menuDebtBalancesKeywords,
   ),
   MenuItem(
     Icons.event_outlined,
     Icons.event_rounded,
-    'Due dates',
+    texts.reportDueDates,
     '/report/debt-due-dates',
-    keywords: 'reports overdue this week later',
+    keywords: texts.menuDebtDueDatesKeywords,
   ),
 ];
 
-const _savingsReports = [
+List<MenuItem> get _savingsReports => [
   MenuItem(
     Icons.flag_outlined,
     Icons.flag_rounded,
-    'Progress',
+    texts.reportProgress,
     '/report/savings-progress',
-    keywords: 'reports goals target pace',
+    keywords: texts.menuSavingsProgressKeywords,
   ),
   MenuItem(
     Icons.bar_chart_outlined,
     Icons.bar_chart_rounded,
-    'Saved by month',
+    texts.reportSavedByMonth,
     '/report/savings-by-month',
-    keywords: 'reports months added withdrawn chart',
+    keywords: texts.menuSavingsByMonthKeywords,
   ),
 ];
 
-const _committeeReports = [
+List<MenuItem> get _committeeReports => [
   MenuItem(
     Icons.donut_large_outlined,
     Icons.donut_large_rounded,
-    'Rounds',
+    texts.reportRounds,
     '/report/committee-rounds',
-    keywords: 'reports pot collected taken',
+    keywords: texts.menuCommitteeRoundsKeywords,
   ),
   MenuItem(
     Icons.fact_check_outlined,
     Icons.fact_check_rounded,
-    'Payments',
+    texts.reportPayments,
     '/report/committee-payments',
-    keywords: 'reports members paid behind late',
+    keywords: texts.menuCommitteePaymentsKeywords,
   ),
 ];
 
-const _billsReports = [
+List<MenuItem> get _billsReports => [
   MenuItem(
     Icons.today_outlined,
     Icons.today_rounded,
-    'This month',
+    texts.thisMonth,
     '/report/bills-this-month',
-    keywords: 'reports due paid overdue done to do',
+    keywords: texts.menuBillsThisMonthKeywords,
   ),
   MenuItem(
     Icons.calendar_month_outlined,
     Icons.calendar_month_rounded,
-    'Cost per year',
+    texts.reportCostPerYear,
     '/report/bills-cost-per-year',
-    keywords: 'reports yearly monthly subscriptions total',
+    keywords: texts.menuBillsCostPerYearKeywords,
   ),
   MenuItem(
     Icons.upcoming_outlined,
     Icons.upcoming_rounded,
-    'Coming up',
+    texts.reportComingUp,
     '/report/bills-coming',
-    keywords: 'reports bills to do months ahead buy collect pay difference planned',
+    keywords: texts.menuBillsComingKeywords,
   ),
   MenuItem(
     Icons.compare_arrows_rounded,
     Icons.compare_arrows_rounded,
-    'Planned and real',
+    texts.reportPlannedAndReal,
     '/report/bills-real',
-    keywords: 'reports to do finished done planned real cost over under kind',
+    keywords: texts.menuBillsRealKeywords,
   ),
 ];
 
-const _groupReports = [
+List<MenuItem> get _groupReports => [
   MenuItem(
     Icons.balance_outlined,
     Icons.balance_rounded,
-    'Balances',
+    texts.reportBalances,
     '/report/group-balances',
-    keywords: 'reports paid share settle who pays whom',
+    keywords: texts.menuGroupBalancesKeywords,
   ),
   MenuItem(
     Icons.pie_chart_outline_rounded,
     Icons.pie_chart_rounded,
-    'Spending',
+    texts.reportSpending,
     '/report/group-spending',
-    keywords: 'reports by person by title',
+    keywords: texts.menuGroupSpendingKeywords,
   ),
 ];
 
-const _shopReports = [
+List<MenuItem> get _shopReports => [
   MenuItem(
     Icons.point_of_sale_outlined,
     Icons.point_of_sale_rounded,
-    'Sales',
+    texts.reportSales,
     '/report/shop-sales',
-    keywords: 'reports by day by month discounts profit',
+    keywords: texts.menuShopSalesKeywords,
   ),
   MenuItem(
     Icons.inventory_2_outlined,
     Icons.inventory_2_rounded,
-    'Stock',
+    texts.reportStock,
     '/report/shop-stock',
-    keywords: 'reports low out value products',
+    keywords: texts.menuShopStockKeywords,
   ),
   MenuItem(
     Icons.people_alt_outlined,
     Icons.people_alt_rounded,
-    'Customer dues',
+    texts.reportCustomerDues,
     '/report/shop-dues',
-    keywords: 'reports credit owe customers suppliers',
+    keywords: texts.menuShopDuesKeywords,
   ),
 ];
 
-const _rentReports = [
+List<MenuItem> get _rentReports => [
   MenuItem(
     Icons.event_available_outlined,
     Icons.event_available_rounded,
-    'Collection',
+    texts.reportCollection,
     '/report/rent-collection',
-    keywords: 'reports month expected collected outstanding',
+    keywords: texts.menuRentCollectionKeywords,
   ),
   MenuItem(
     Icons.warning_amber_outlined,
     Icons.warning_amber_rounded,
-    'Arrears',
+    texts.reportArrears,
     '/report/rent-arrears',
-    keywords: 'reports tenants owe overdue late',
+    keywords: texts.menuRentArrearsKeywords,
   ),
   MenuItem(
     Icons.home_work_outlined,
     Icons.home_work_rounded,
-    'Units',
+    texts.reportUnits,
     '/report/rent-units',
-    keywords: 'reports let empty vacant rent',
+    keywords: texts.menuRentUnitsKeywords,
   ),
 ];
 
-const _feeReports = [
+List<MenuItem> get _feeReports => [
   MenuItem(
     Icons.event_available_outlined,
     Icons.event_available_rounded,
-    'Collection',
+    texts.reportCollection,
     '/report/fees-collection',
-    keywords: 'reports month expected collected outstanding',
+    keywords: texts.menuFeesCollectionKeywords,
   ),
   MenuItem(
     Icons.warning_amber_outlined,
     Icons.warning_amber_rounded,
-    'Unpaid',
+    texts.reportUnpaid,
     '/report/fees-unpaid',
-    keywords: 'reports members owe overdue late',
+    keywords: texts.menuFeesUnpaidKeywords,
   ),
   MenuItem(
     Icons.groups_outlined,
     Icons.groups_rounded,
-    'By group',
+    texts.reportByGroup,
     '/report/fees-by-group',
-    keywords: 'reports class batch members due paid',
+    keywords: texts.menuFeesByGroupKeywords,
   ),
 ];
 
-const _staffReports = [
+List<MenuItem> get _staffReports => [
   MenuItem(
     Icons.payments_outlined,
     Icons.payments_rounded,
-    'Payroll',
+    texts.reportPayroll,
     '/report/staff-payroll',
-    keywords: 'reports salary month earned bonus deduction paid',
+    keywords: texts.menuStaffPayrollKeywords,
   ),
   MenuItem(
     Icons.request_quote_outlined,
     Icons.request_quote_rounded,
-    'Advances',
+    texts.reportAdvances,
     '/report/staff-advances',
-    keywords: 'reports loans owed back',
+    keywords: texts.menuStaffAdvancesKeywords,
   ),
 ];
 
-const _invoiceReports = [
+List<MenuItem> get _invoiceReports => [
   MenuItem(
     Icons.point_of_sale_outlined,
     Icons.point_of_sale_rounded,
-    'Sales',
+    texts.reportSales,
     '/report/invoices-sales',
-    keywords: 'reports month invoiced received owed',
+    keywords: texts.menuInvoicesSalesKeywords,
   ),
   MenuItem(
     Icons.hourglass_bottom_outlined,
     Icons.hourglass_bottom_rounded,
-    'Outstanding',
+    texts.reportOutstanding,
     '/report/invoices-outstanding',
-    keywords: 'reports unpaid overdue late age',
+    keywords: texts.menuInvoicesOutstandingKeywords,
   ),
   MenuItem(
     Icons.people_alt_outlined,
     Icons.people_alt_rounded,
-    'By customer',
+    texts.reportByCustomer,
     '/report/invoices-by-customer',
-    keywords: 'reports customers billed paid owed',
+    keywords: texts.menuInvoicesByCustomerKeywords,
   ),
   MenuItem(
     Icons.percent_outlined,
     Icons.percent_rounded,
-    'Tax',
+    texts.reportTax,
     '/report/invoices-tax',
-    keywords: 'reports tax month',
+    keywords: texts.menuInvoicesTaxKeywords,
   ),
 ];
 
-const _groceryReports = [
+List<MenuItem> get _groceryReports => [
   MenuItem(
     Icons.donut_small_outlined,
     Icons.donut_small_rounded,
-    'This month',
+    texts.thisMonth,
     '/report/grocery-this-month',
-    keywords: 'reports category planned bought difference budget ration',
+    keywords: texts.menuGroceryThisMonthKeywords,
   ),
   MenuItem(
     Icons.trending_up_outlined,
     Icons.trending_up_rounded,
-    'Price changes',
+    texts.reportPriceChanges,
     '/report/grocery-prices',
-    keywords: 'reports prices up down last month three months',
+    keywords: texts.menuGroceryPricesKeywords,
   ),
   MenuItem(
     Icons.calendar_view_month_outlined,
     Icons.calendar_view_month_rounded,
-    'By month',
+    texts.reportByMonth,
     '/report/grocery-by-month',
-    keywords: 'reports year budget spent left over',
+    keywords: texts.menuGroceryByMonthKeywords,
   ),
 ];
 
-const _bookingReports = [
+List<MenuItem> get _bookingReports => [
   MenuItem(
     Icons.event_note_outlined,
     Icons.event_note_rounded,
-    'Bookings',
+    texts.reportBookings,
     '/report/bookings-by-month',
-    keywords: 'reports month how many value received collect hires',
+    keywords: texts.menuBookingsByMonthKeywords,
   ),
   MenuItem(
     Icons.inventory_2_outlined,
     Icons.inventory_2_rounded,
-    'Use',
+    texts.reportUse,
     '/report/bookings-use',
-    keywords: 'reports things items days booked earned hall tents car',
+    keywords: texts.menuBookingsUseKeywords,
   ),
   MenuItem(
     Icons.hourglass_bottom_outlined,
     Icons.hourglass_bottom_rounded,
-    'Dues',
+    texts.reportDues,
     '/report/bookings-dues',
-    keywords: 'reports customers owe unpaid balance since',
+    keywords: texts.menuBookingsDuesKeywords,
   ),
   MenuItem(
     Icons.savings_outlined,
     Icons.savings_rounded,
-    'Deposits',
+    texts.reportDeposits,
     '/report/bookings-deposits',
-    keywords: 'reports security deposit held returned kept damage',
+    keywords: texts.menuBookingsDepositsKeywords,
   ),
 ];
 
-const _clinicReports = [
+List<MenuItem> get _clinicReports => [
   MenuItem(
     Icons.calendar_view_day_outlined,
     Icons.calendar_view_day_rounded,
-    'Daily summary',
+    texts.reportDailySummary,
     '/report/clinic-daily',
-    keywords: 'reports day month patients charged discounts collected owed',
+    keywords: texts.menuClinicDailyKeywords,
   ),
   MenuItem(
     Icons.medical_services_outlined,
     Icons.medical_services_rounded,
-    'By doctor',
+    texts.reportByDoctor,
     '/report/clinic-doctors',
-    keywords: 'reports doctors share paid owed patients',
+    keywords: texts.menuClinicDoctorsKeywords,
   ),
   MenuItem(
     Icons.list_alt_outlined,
     Icons.list_alt_rounded,
-    'By service',
+    texts.reportByService,
     '/report/clinic-services',
-    keywords: 'reports services fees consultation test times',
+    keywords: texts.menuClinicServicesKeywords,
   ),
   MenuItem(
     Icons.hourglass_bottom_outlined,
     Icons.hourglass_bottom_rounded,
-    'Patient dues',
+    texts.reportPatientDues,
     '/report/clinic-dues',
-    keywords: 'reports patients owe unpaid balance since',
+    keywords: texts.menuClinicDuesKeywords,
   ),
 ];
 
-const _busReports = [
+List<MenuItem> get _busReports => [
   MenuItem(
     Icons.calendar_view_day_outlined,
     Icons.calendar_view_day_rounded,
-    'Day',
+    texts.reportDay,
     '/report/bus-day',
-    keywords: 'reports bus trips seats booked fares collected costs left today',
+    keywords: texts.menuBusDayKeywords,
   ),
   MenuItem(
     Icons.place_outlined,
     Icons.place_rounded,
-    'Destinations',
+    texts.reportDestinations,
     '/report/bus-destinations',
-    keywords: 'reports bus from to fares seats share stops',
+    keywords: texts.menuBusDestinationsKeywords,
   ),
   MenuItem(
     Icons.calendar_month_outlined,
     Icons.calendar_month_rounded,
-    'By month',
+    texts.reportByMonth,
     '/report/bus-by-month',
-    keywords: 'reports bus daily monthly trips collected costs left',
+    keywords: texts.menuBusByMonthKeywords,
   ),
   MenuItem(
     Icons.route_outlined,
     Icons.route_rounded,
-    'Routes and buses',
+    texts.reportRoutesAndBuses,
     '/report/bus-routes',
-    keywords: 'reports bus route vehicle full trips earned',
+    keywords: texts.menuBusRoutesKeywords,
   ),
   MenuItem(
     Icons.event_available_outlined,
     Icons.event_available_rounded,
-    'Coming days',
+    texts.reportComingDays,
     '/report/bus-coming',
-    keywords: 'reports bus ahead advance future booked',
+    keywords: texts.menuBusComingKeywords,
   ),
   MenuItem(
     Icons.pending_actions_outlined,
     Icons.pending_actions_rounded,
-    'Dues',
+    texts.reportDues,
     '/report/bus-dues',
-    keywords: 'reports bus passengers owe unpaid balance',
+    keywords: texts.menuBusDuesKeywords,
   ),
 ];
 
-const _tailorReports = [
+List<MenuItem> get _tailorReports => [
   MenuItem(
     Icons.calendar_month_outlined,
     Icons.calendar_month_rounded,
-    'Orders',
+    texts.reportOrders,
     '/report/tailor-orders',
-    keywords: 'reports tailor monthly orders pieces taken delivered value received',
+    keywords: texts.menuTailorOrdersKeywords,
   ),
   MenuItem(
     Icons.content_cut_rounded,
     Icons.content_cut_rounded,
-    'Work',
+    texts.reportWork,
     '/report/tailor-work',
-    keywords: 'reports tailor pieces to make cutting stitching ready late delivery day',
+    keywords: texts.menuTailorWorkKeywords,
   ),
   MenuItem(
     Icons.checkroom_outlined,
     Icons.checkroom_rounded,
-    'Garments',
+    texts.reportGarments,
     '/report/tailor-garments',
-    keywords: 'reports tailor kameez shirt pieces value most made',
+    keywords: texts.menuTailorGarmentsKeywords,
   ),
   MenuItem(
     Icons.pending_actions_outlined,
     Icons.pending_actions_rounded,
-    'Dues',
+    texts.reportDues,
     '/report/tailor-dues',
-    keywords: 'reports tailor customers owe unpaid balance since',
+    keywords: texts.menuTailorDuesKeywords,
   ),
 ];
 
-const _instalmentReports = [
+List<MenuItem> get _instalmentReports => [
   MenuItem(
     Icons.calendar_month_outlined,
     Icons.calendar_month_rounded,
-    'Collection',
+    texts.reportCollection,
     '/report/instalments-collection',
-    keywords: 'reports instalments installments monthly due received paid late',
+    keywords: texts.menuInstalmentsCollectionKeywords,
   ),
   MenuItem(
     Icons.pending_actions_outlined,
     Icons.pending_actions_rounded,
-    'Late',
+    texts.reportLate,
     '/report/instalments-late',
-    keywords: 'reports instalments installments late overdue guarantor phone since',
+    keywords: texts.menuInstalmentsLateKeywords,
   ),
   MenuItem(
     Icons.event_outlined,
     Icons.event_rounded,
-    'Coming months',
+    texts.reportComingMonths,
     '/report/instalments-coming',
-    keywords: 'reports instalments installments coming months ahead due to me from me',
+    keywords: texts.menuInstalmentsComingKeywords,
   ),
   MenuItem(
     Icons.view_list_outlined,
     Icons.view_list_rounded,
-    'Plans',
+    texts.reportPlans,
     '/report/instalments-plans',
-    keywords: 'reports instalments installments plans price received left profit state',
+    keywords: texts.menuInstalmentsPlansKeywords,
   ),
 ];
 
 /// A type's reports: labels, icons and addresses only, so no type's screens come with the first download. A type not here has no Reports group.
-const typeReports = <AccountType, List<MenuItem>>{
+Map<AccountType, List<MenuItem>> get typeReports => {
   AccountType.expense: _cashBookReports,
   AccountType.debt: _debtReports,
   AccountType.savings: _savingsReports,
@@ -524,45 +524,45 @@ const typeReports = <AccountType, List<MenuItem>>{
   AccountType.instalments: _instalmentReports,
 };
 
-const _manage = MenuSection('Manage', [
+MenuSection get _manage => MenuSection(texts.menuManage, [
   MenuItem(
     Icons.folder_shared_outlined,
     Icons.folder_shared_rounded,
-    'Accounts',
+    texts.accounts,
     Routes.accounts,
-    keywords: 'share rename delete',
+    keywords: texts.menuAccountsKeywords,
   ),
   MenuItem(
     Icons.group_outlined,
     Icons.group_rounded,
-    'Sharing',
+    texts.sharing,
     Routes.sharing,
-    keywords: 'invitations invite people members shared with me qr email',
+    keywords: texts.menuSharingKeywords,
     signedInOnly: true,
   ),
   MenuItem(
     Icons.cloud_sync_outlined,
     Icons.cloud_sync_rounded,
-    'Backup and restore',
+    texts.backupAndRestore,
     Routes.backup,
-    keywords: 'export import file',
+    keywords: texts.menuBackupKeywords,
   ),
 ]);
 
-const _app = MenuSection('App', [
+MenuSection get _app => MenuSection(texts.menuApp, [
   MenuItem(
     Icons.settings_outlined,
     Icons.settings_rounded,
-    'Settings',
+    texts.settings,
     Routes.settings,
-    keywords: 'currency theme profile',
+    keywords: texts.menuSettingsKeywords,
   ),
   MenuItem(
     Icons.help_outline_rounded,
     Icons.help_rounded,
-    'Help',
+    texts.help,
     Routes.help,
-    keywords: 'faq version about guide how to use tutorial',
+    keywords: texts.menuHelpKeywords,
   ),
 ]);
 
@@ -570,9 +570,9 @@ const _app = MenuSection('App', [
 List<MenuSection> menuFor(AccountType? type) {
   final reports = typeReports[type] ?? const <MenuItem>[];
   return [
-    MenuSection(type?.label ?? 'Account', [
+    MenuSection(type?.label ?? texts.account, [
       _home,
-      if (reports.isNotEmpty) MenuGroup(Icons.assessment_outlined, Icons.assessment_rounded, 'Reports', reports),
+      if (reports.isNotEmpty) MenuGroup(Icons.assessment_outlined, Icons.assessment_rounded, texts.reports, reports),
       // The activity log lists changes to cash book lines, which no other type has.
       if (type?.cashBook ?? false) _activity,
     ]),

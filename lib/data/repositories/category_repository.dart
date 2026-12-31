@@ -12,7 +12,7 @@ class CategoryRepository {
 
   Database get db => ledger.db;
 
-  /// The starter list's ids come from the name, so two members who start at the same time make one list.
+  /// The starter list's ids come from the English name, so two members who start at the same time make one list, whatever their languages.
   static String starterId(String accountId, String name) =>
       const Uuid().v5(Namespace.url.value, 'cashflow:cash:$accountId:starter:${CashCategory.keyOf(name)}');
 
@@ -23,8 +23,8 @@ class CategoryRepository {
   static String limitId(String accountId) => const Uuid().v5(Namespace.url.value, 'cashflow:cash:$accountId:limit');
 
   static List<CashCategory> starters(String accountId) => [
-    for (final (i, (name, icon)) in CashCategory.starters.indexed)
-      CashCategory(id: starterId(accountId, name), accountId: accountId, name: name, icon: icon, sortOrder: i),
+    for (final (i, (key, name, icon)) in CashCategory.starters.indexed)
+      CashCategory(id: starterId(accountId, key), accountId: accountId, name: name, icon: icon, sortOrder: i),
   ];
 
   /// The starter list, which is not written yet, until something is saved in the book.

@@ -3,12 +3,13 @@ import 'package:provider/provider.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../data/models/models.dart';
+import '../../l10n/shared_texts.dart';
 import '../../state/ledger_controller.dart';
 
 /// Why no cash book is offered: there is [none], or none in the currency of the account.
 String noCashBook(BuildContext context, String none, {bool shops = true}) =>
     context.read<LedgerController>().writableCashBooks.any((a) => shops || a.type == AccountType.expense)
-    ? 'Your cash books are in another currency than this account.'
+    ? texts.cashBookOtherCurrency
     : none;
 
 /// "Also record as Cash In or Cash Out": the money is written as an ordinary line in a cash book too.
@@ -66,9 +67,9 @@ class CashBookChoice extends StatelessWidget {
             value: on,
             onChanged: books.isEmpty ? null : onRecord,
             secondary: Icon(Icons.menu_book_outlined, color: on ? tone : c.muted),
-            title: Text(words?.$1 ?? (cashIn ? 'Also record as Cash In' : 'Also record as Cash Out')),
+            title: Text(words?.$1 ?? (cashIn ? texts.cashBookAlsoIn : texts.cashBookAlsoOut)),
             subtitle: Text(
-              books.isEmpty ? noCashBook(context, none) : (words?.$2 ?? 'An ordinary line in a cash book. Taking it back here takes the line away too.'),
+              books.isEmpty ? noCashBook(context, none) : (words?.$2 ?? texts.cashBookAlsoText),
               style: t.bodySmall,
             ),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppTheme.radius)),
@@ -80,7 +81,7 @@ class CashBookChoice extends StatelessWidget {
                 key: ValueKey(book?.id),
                 initialValue: book?.id,
                 isExpanded: true,
-                decoration: const InputDecoration(labelText: 'In the cash book'),
+                decoration: InputDecoration(labelText: texts.cashBookIn),
                 items: [
                   for (final a in books) DropdownMenuItem(value: a.id, child: Text(a.name, overflow: TextOverflow.ellipsis)),
                 ],

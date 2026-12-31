@@ -6,6 +6,7 @@ import '../core/utils/days.dart';
 import '../core/utils/formatters.dart';
 import '../data/models/models.dart';
 import '../data/repositories/ledger_repository.dart';
+import '../l10n/language.dart';
 import '../state/ledger_controller.dart';
 import '../state/settings_controller.dart';
 import 'notifier.dart';
@@ -71,7 +72,7 @@ class Reminders with WidgetsBindingObserver {
   static final late = [1, 2, 3, 4, 5, 6, 7, 10, 14, 21, 30, for (var d = 60; d <= 720; d += 30) d];
 
   int _seen = -1;
-  (bool, bool)? _wanted;
+  (bool, bool, Language)? _wanted;
   String? _lastPlan;
   Timer? _soon;
   Timer? _hourly;
@@ -103,7 +104,7 @@ class Reminders with WidgetsBindingObserver {
   void _onChange() {
     if (ledger.loading) return;
     // Whether they name the thing is decided when they are set (`Notifier.plain`), so that sets them again too.
-    final wanted = (settings.remindMe, settings.plainNotices);
+    final wanted = (settings.remindMe, settings.plainNotices, Language.current);
     if (_seen == ledger.revision && _wanted == wanted) return;
     _seen = ledger.revision;
     _wanted = wanted;
@@ -134,6 +135,7 @@ class Reminders with WidgetsBindingObserver {
         final planned = plan(items, now, text: _text);
         final signature = [
           settings.plainNotices,
+          Language.current.code,
           for (final p in planned) '${p.$1}|${p.$2.toIso8601String()}|${p.$4}|${p.$5}',
         ].join('\n');
         if (signature == _lastPlan) return;

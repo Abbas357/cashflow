@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/platform.dart';
 import '../../core/utils/responsive.dart';
+import '../../l10n/shared_texts.dart';
 import '../../state/app_lock.dart';
 import '../../state/settings_controller.dart';
 import 'app_menu.dart';
@@ -176,7 +177,7 @@ class _SidebaredState extends State<_Sidebared> {
               onHorizontalDragCancel: _dragEnd,
               onDoubleTap: _reset,
               child: Tooltip(
-                message: 'Drag to resize, double-click to reset',
+                message: texts.sidebarResize,
                 waitDuration: const Duration(milliseconds: 800),
                 child: SizedBox(
                   width: SidebarSize.edge,
@@ -223,7 +224,7 @@ class AppSidebar extends StatelessWidget {
     final line = Divider(height: 1, color: c.hairline);
 
     final search = IconButton(
-      tooltip: 'Search (Ctrl+K)',
+      tooltip: texts.menuSearchKeys,
       icon: Icon(Icons.search_rounded, color: c.muted),
       onPressed: () => showMenuSearch(context),
     );
@@ -266,7 +267,7 @@ class AppSidebar extends StatelessWidget {
                     Expanded(child: HomeLink(size: 26, style: t.titleMedium)),
                     search,
                     IconButton(
-                      tooltip: 'Close sidebar (Ctrl+B)',
+                      tooltip: texts.sidebarCloseKeys,
                       icon: SidebarIcon(color: c.muted),
                       onPressed: onToggle,
                     ),
@@ -310,10 +311,10 @@ class _LogoButtonState extends State<_LogoButton> {
     final button = _hover || _focus;
     final time = MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 120);
     return Tooltip(
-      message: 'Open sidebar (Ctrl+B)',
+      message: texts.sidebarOpenKeys,
       child: Semantics(
         button: true,
-        label: 'Open sidebar',
+        label: texts.sidebarOpen,
         onTap: widget.onOpen,
         excludeSemantics: true,
         child: InkWell(

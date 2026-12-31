@@ -6,6 +6,7 @@ import 'package:vector_graphics/vector_graphics_compat.dart';
 import '../../core/routing/app_router.dart';
 import '../../core/theme/app_theme.dart';
 import '../../data/models/account_type.dart';
+import '../../l10n/shared_texts.dart';
 import '../../services/cloud_sync.dart';
 import '../../state/ledger_controller.dart';
 import '../../state/settings_controller.dart';
@@ -161,7 +162,7 @@ class HomeLink extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Tooltip(
-      message: 'Home',
+      message: texts.home,
       waitDuration: const Duration(milliseconds: 600),
       child: InkWell(
         borderRadius: BorderRadius.circular(10),
@@ -419,12 +420,12 @@ class AppMenu extends StatelessWidget {
               children: [
                 Expanded(child: HomeLink(style: t.titleLarge, onOpen: close)),
                 IconButton(
-                  tooltip: 'Search menu',
+                  tooltip: texts.menuSearch,
                   icon: Icon(Icons.search_rounded, color: c.muted),
                   onPressed: () => showMenuSearch(context),
                 ),
                 if (!permanent)
-                  IconButton(tooltip: 'Close menu', icon: SidebarIcon(color: c.muted), onPressed: close),
+                  IconButton(tooltip: texts.menuClose, icon: SidebarIcon(color: c.muted), onPressed: close),
               ],
             ),
           ),

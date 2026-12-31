@@ -7,6 +7,7 @@ import '../core/utils/formatters.dart';
 import '../data/models/models.dart';
 import '../data/repositories/category_repository.dart';
 import '../data/repositories/ledger_repository.dart';
+import '../l10n/shared_texts.dart';
 import 'debts.dart';
 import 'period.dart';
 import 'settings_controller.dart';
@@ -102,13 +103,13 @@ class LedgerController extends ChangeNotifier {
 
   bool get filtered => onlyType != null || minAmount != null || maxAmount != null;
 
-  String? get typeFilterLabel => onlyType == null ? null : '${onlyType!.label} only';
+  String? get typeFilterLabel => onlyType == null ? null : (onlyType!.isIn ? texts.inOnlyLong : texts.outOnlyLong);
 
   String? get amountFilterLabel => switch ((minAmount, maxAmount)) {
     (null, null) => null,
-    (final from?, null) => '${Fmt.money(from)} or more',
-    (null, final to?) => '${Fmt.money(to)} or less',
-    (final from?, final to?) => '${Fmt.money(from)} to ${Fmt.money(to)}',
+    (final from?, null) => texts.amountOrMore(Fmt.money(from)),
+    (null, final to?) => texts.amountOrLess(Fmt.money(to)),
+    (final from?, final to?) => texts.amountBetween(Fmt.money(from), Fmt.money(to)),
   };
 
   /// Null once the account is no longer here.
@@ -186,7 +187,7 @@ class LedgerController extends ChangeNotifier {
   Future<void> load() async {
     await _readAccounts();
     if (accounts.isEmpty) {
-      final a = await repo.createAccount('Personal');
+      final a = await repo.createAccount(texts.accountFirstName);
       if (!settings.onboarded) await settings.setGuideDue(a.id, true);
       await _readAccounts();
     }
@@ -245,7 +246,7 @@ class LedgerController extends ChangeNotifier {
   Future<void> syncArrived() async {
     await _readAccounts();
     if (accounts.isEmpty) {
-      await repo.createAccount('Personal');
+      await repo.createAccount(texts.accountFirstName);
       await _readAccounts();
     }
     current = accounts.where((a) => a.id == current?.id).firstOrNull ??
@@ -297,7 +298,7 @@ class LedgerController extends ChangeNotifier {
     if (current?.id == a.id) current = null;
     await _readAccounts();
     if (accounts.isEmpty) {
-      await repo.createAccount('Personal');
+      await repo.createAccount(texts.accountFirstName);
       await _readAccounts();
     }
     current ??= accounts.first;
@@ -323,7 +324,7 @@ class LedgerController extends ChangeNotifier {
   void Function(ViewOnly why)? onRefused;
 
   /// Runs a write of any type but the cash book. Refused, it says so and throws, so whatever follows, such as closing the form, does not run.
-  Future<T> write<T>(String account, Future<T> Function() work, {String outcome = ViewOnly.nothingSaved}) async {
+  Future<T> write<T>(String account, Future<T> Function() work, {String? outcome}) async {
     try {
       await _mustEdit({account});
       return await work();

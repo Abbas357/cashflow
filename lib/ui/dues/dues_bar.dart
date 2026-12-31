@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/responsive.dart';
+import '../../l10n/shared_texts.dart';
 import '../debt/debt_widgets.dart' show DebtButton;
 import '../guide/spot.dart';
 import '../widgets/common.dart';
@@ -20,7 +21,10 @@ class DuesBar extends StatelessWidget {
   final double outstanding;
   final double arrears;
 
-  /// Null leaves the totals out, for a type that shows them elsewhere.
+  /// False for a type that shows them elsewhere.
+  final bool totals;
+
+  /// Of the four totals, in place of the usual words.
   final (String, String, String, String)? labels;
 
   final Widget? instead;
@@ -38,7 +42,8 @@ class DuesBar extends StatelessWidget {
     this.collected = 0,
     this.outstanding = 0,
     this.arrears = 0,
-    this.labels = ('Expected', 'Collected', 'Outstanding', 'Arrears'),
+    this.totals = true,
+    this.labels,
     this.instead,
     this.footer,
     this.lastColor,
@@ -57,6 +62,7 @@ class DuesBar extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final c = context.cash;
     final side = context.isPhone ? 12.0 : 20.0;
+    final labels = this.labels ?? (texts.expected, texts.collected, texts.outstanding, texts.arrears);
 
     return Material(
       color: scheme.surface,
@@ -91,11 +97,11 @@ class DuesBar extends StatelessWidget {
                             children: [
                               Icon(Icons.visibility_outlined, size: 18, color: c.muted),
                               const SizedBox(width: 8),
-                              Text('View only: shared with you', style: TextStyle(color: c.muted)),
+                              Text(texts.viewOnlyShared, style: TextStyle(color: c.muted)),
                             ],
                           ),
                         ),
-                      if (labels case final labels?) ...[
+                      if (totals) ...[
                         const SizedBox(height: 10),
                         IntrinsicHeight(
                           child: Row(

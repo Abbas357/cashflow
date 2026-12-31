@@ -7,6 +7,7 @@ import '../../core/routing/app_router.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/responsive.dart';
 import '../../data/models/models.dart';
+import '../../l10n/shared_texts.dart';
 import '../../state/ledger_controller.dart';
 import '../../state/settings_controller.dart';
 import 'menu_items.dart';
@@ -77,24 +78,24 @@ class _MenuSearchState extends State<_MenuSearch> {
 
     final all = <_Result>[
       for (final item in menuItems(ledger.current == null ? AccountType.expense : ledger.current!.type))
-        _Result(item.icon, item.label, 'Page', (ctx) => go(ctx, item.path), keywords: item.keywords),
+        _Result(item.icon, item.label, texts.menuKindPage, (ctx) => go(ctx, item.path), keywords: item.keywords),
       if (ledger.canEdit) ...[
         for (final type in EntryType.values)
           _Result(
             type.isIn ? Icons.add_rounded : Icons.remove_rounded,
             type.label,
-            'Action',
+            texts.menuKindAction,
             (ctx) => go(ctx, Routes.withQuery(Routes.newEntry(type, ledger.current!.id), ledger.viewQuery)),
           ),
       ],
       _Result(
         dark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
-        dark ? 'Switch to light mode' : 'Switch to dark mode',
-        'Action',
+        dark ? texts.menuToLight : texts.menuToDark,
+        texts.menuKindAction,
         (ctx) => settings.setThemeMode(dark ? ThemeMode.light : ThemeMode.dark),
       ),
       for (final a in ledger.accounts)
-        _Result(Icons.folder_open_rounded, a.name, 'Account', (ctx) async {
+        _Result(Icons.folder_open_rounded, a.name, texts.menuKindAccount, (ctx) async {
           await ledger.selectAccount(a);
           if (ctx.mounted) go(ctx, Routes.home);
         }),
@@ -165,10 +166,10 @@ class _MenuSearchState extends State<_MenuSearch> {
                 autofocus: true,
                 onChanged: (_) => setState(() => _selected = 0),
                 decoration: InputDecoration(
-                  hintText: 'Search pages, accounts and actions',
+                  hintText: texts.menuSearchHint,
                   prefixIcon: context.isPhone
                       ? IconButton(
-                          tooltip: 'Close',
+                          tooltip: texts.close,
                           icon: const Icon(Icons.arrow_back_rounded),
                           onPressed: () => Navigator.pop(context),
                         )
@@ -186,7 +187,7 @@ class _MenuSearchState extends State<_MenuSearch> {
             child: results.isEmpty
                 ? Padding(
                     padding: const EdgeInsets.all(32),
-                    child: Text('Nothing matches.', style: t.bodyMedium?.copyWith(color: c.muted)),
+                    child: Text(texts.menuNoMatch, style: t.bodyMedium?.copyWith(color: c.muted)),
                   )
                 : ListView.builder(
                     controller: _scroll,
@@ -228,7 +229,7 @@ class _MenuSearchState extends State<_MenuSearch> {
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
               decoration: BoxDecoration(border: Border(top: BorderSide(color: c.hairline))),
               child: Text(
-                'Up and down to choose, Enter to open, Esc to close',
+                texts.menuSearchKeysHint,
                 style: t.labelSmall,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,

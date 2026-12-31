@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/utils/formatters.dart';
+import '../../l10n/shared_texts.dart';
 import '../../state/settings_controller.dart';
 import '../reports/type_report.dart';
 
@@ -30,7 +31,7 @@ class _CollectionReportState extends State<CollectionReport> {
 
   @override
   Widget build(BuildContext context) {
-    const title = 'Collection';
+    final title = texts.reportCollection;
     final now = DateTime.now();
     final thisMonth = DateTime(now.year, now.month);
     final first = widget.first;
@@ -53,18 +54,18 @@ class _CollectionReportState extends State<CollectionReport> {
         account: widget.account,
         period: _period.label,
         totals: [
-          ReportTotal('Expected', Fmt.money(expected)),
-          ReportTotal('Collected', Fmt.money(collected), ReportTone.good),
-          ReportTotal('Still owed', Fmt.money(outstanding), outstanding >= 0.005 ? ReportTone.bad : ReportTone.plain),
-          ReportTotal('Arrears today', Fmt.money(widget.arrears), widget.arrears >= 0.005 ? ReportTone.bad : ReportTone.plain),
+          ReportTotal(texts.expected, Fmt.money(expected)),
+          ReportTotal(texts.collected, Fmt.money(collected), ReportTone.good),
+          ReportTotal(texts.stillOwed, Fmt.money(outstanding), outstanding >= 0.005 ? ReportTone.bad : ReportTone.plain),
+          ReportTotal(texts.arrearsToday, Fmt.money(widget.arrears), widget.arrears >= 0.005 ? ReportTone.bad : ReportTone.plain),
         ],
         tables: [
           ReportTable(
-            columns: const [
-              ReportColumn('Month'),
-              ReportColumn('Expected', number: true),
-              ReportColumn('Collected', number: true),
-              ReportColumn('Still owed', number: true),
+            columns: [
+              ReportColumn(texts.month),
+              ReportColumn(texts.expected, number: true),
+              ReportColumn(texts.collected, number: true),
+              ReportColumn(texts.stillOwed, number: true),
             ],
             rows: [
               for (final (m, v) in months.reversed)
@@ -73,17 +74,17 @@ class _CollectionReportState extends State<CollectionReport> {
                   ReportCell(money(v.expected)),
                   ReportCell(money(v.collected), ReportTone.good),
                   v.outstanding < 0.005
-                      ? ReportCell(v.expected < 0.005 ? '' : 'Paid', ReportTone.muted)
+                      ? ReportCell(v.expected < 0.005 ? '' : texts.paid, ReportTone.muted)
                       : ReportCell(Fmt.money(v.outstanding), ReportTone.bad),
                 ],
             ],
             total: [
-              const ReportCell('Total'),
+              ReportCell(texts.total),
               ReportCell(Fmt.money(expected)),
               ReportCell(Fmt.money(collected), ReportTone.good),
               ReportCell(Fmt.money(outstanding), outstanding >= 0.005 ? ReportTone.bad : ReportTone.plain),
             ],
-            empty: 'Nothing was owed in ${_period.label}.',
+            empty: texts.collectionNone(_period.label),
           ),
         ],
       ),

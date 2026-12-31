@@ -1,6 +1,7 @@
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../l10n/shared_texts.dart';
 import '../backup/backup_file.dart';
 import '../db/app_database.dart';
 import '../models/models.dart';
@@ -569,13 +570,13 @@ class LedgerRepository {
     String note = '',
   }) async {
     final transferId = newId();
-    final extra = note.trim().isEmpty ? '' : ': ${note.trim()}';
+    String noted(String what) => note.trim().isEmpty ? what : texts.withNote(what, note.trim());
     await db.transaction((txn) async {
       await addEntry(
         accountId: from.id,
         type: EntryType.cashOut,
         amount: amount,
-        note: 'Transfer to ${to.name}$extra',
+        note: noted(texts.transferNoteTo(to.name)),
         occurredAt: at,
         transferId: transferId,
         txn: txn,
@@ -584,7 +585,7 @@ class LedgerRepository {
         accountId: to.id,
         type: EntryType.cashIn,
         amount: amount,
-        note: 'Transfer from ${from.name}$extra',
+        note: noted(texts.transferNoteFrom(from.name)),
         occurredAt: at,
         transferId: transferId,
         txn: txn,

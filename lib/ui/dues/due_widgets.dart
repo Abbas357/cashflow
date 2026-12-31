@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 
 import '../../core/theme/app_theme.dart';
+import '../../core/utils/formatters.dart';
+import '../../l10n/shared_texts.dart';
 import '../../state/dues.dart';
 import '../shop/shop_widgets.dart' show warnColor;
 
@@ -35,20 +36,9 @@ IconData dueStatusIcon(DueStatus? status) => switch (status) {
   null => Icons.meeting_room_outlined,
 };
 
-String dayMonth(DateTime d) => DateFormat('d MMM').format(d);
+String dayMonth(DateTime d) => Fmt.dayMonth(d);
 
-String dueDayText(int day) {
-  if (day >= 31) return 'the last day';
-  final tail = (day % 100 >= 11 && day % 100 <= 13)
-      ? 'th'
-      : switch (day % 10) {
-          1 => 'st',
-          2 => 'nd',
-          3 => 'rd',
-          _ => 'th',
-        };
-  return 'the $day$tail';
-}
+String dueDayText(int day) => day >= 31 ? texts.theLastDay : texts.theDay('$day');
 
 class DueStatusPill extends StatelessWidget {
   final DueStatus? status;

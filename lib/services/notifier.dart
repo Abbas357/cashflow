@@ -3,6 +3,8 @@ import 'package:flutter/painting.dart' show Color;
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/timezone.dart' as tz;
 
+import '../l10n/shared_texts.dart';
+
 /// Carried by a reminder, so that a tap opens the thing itself in its account.
 String thingAddress(String accountId, String id) => '/account/$accountId?open=$id';
 
@@ -56,27 +58,7 @@ class Notifier {
         ),
         onDidReceiveNotificationResponse: (r) => _tapped(r.payload),
       );
-      // The channel Firebase pushes arrive in too (AndroidManifest.xml).
-      await _plugin
-          .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()
-          ?.createNotificationChannel(
-            const AndroidNotificationChannel(
-              channelId,
-              'Changes by others',
-              description: _channelDescription,
-              importance: Importance.high,
-            ),
-          );
-      await _plugin
-          .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()
-          ?.createNotificationChannel(
-            const AndroidNotificationChannel(
-              reminderChannelId,
-              'Reminders',
-              description: _reminderDescription,
-              importance: Importance.high,
-            ),
-          );
+      await _makeChannels();
       if (canSchedule) {
         final launch = await _plugin.getNotificationAppLaunchDetails();
         if (launch?.didNotificationLaunchApp ?? false) _tapped(launch!.notificationResponse?.payload);
@@ -86,6 +68,22 @@ class Notifier {
       return false;
     }
   }();
+
+  static Future<void> _makeChannels() async {
+    final android = _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+    // The channel Firebase pushes arrive in too (AndroidManifest.xml).
+    await android?.createNotificationChannel(
+      AndroidNotificationChannel(channelId, texts.channelChanges, description: texts.channelChangesText, importance: Importance.high),
+    );
+    await android?.createNotificationChannel(
+      AndroidNotificationChannel(reminderChannelId, texts.channelReminders, description: texts.channelRemindersText, importance: Importance.high),
+    );
+  }
+
+  /// Names the channels in the language of the app: Android takes a new name for one that is there.
+  static Future<void> speak() async {
+    if (await _init()) await _makeChannels();
+  }
 
   /// On the web the browser only shows its question after a tap, so call this from one.
   static Future<bool> requestPermission() async {
@@ -107,37 +105,35 @@ class Notifier {
   }
 
   static const channelId = 'shared_changes';
-  static const _channelDescription = 'When someone you share an account with adds, edits or deletes an entry.';
 
   /// At startup, so pushes that arrive before anything else is shown land in the channel.
   static Future<void> prepare() => _init();
 
   /// Also the channel the notify-debts Edge Function pushes into.
   static const reminderChannelId = 'reminders';
-  static const _reminderDescription = 'When money is due, and while it is overdue.';
 
-  static const _changes = NotificationDetails(
+  static NotificationDetails get _changes => NotificationDetails(
     android: AndroidNotificationDetails(
       channelId,
-      'Changes by others',
-      channelDescription: _channelDescription,
+      texts.channelChanges,
+      channelDescription: texts.channelChangesText,
       importance: Importance.high,
       priority: Priority.high,
-      color: Color(0xFF006B3C),
+      color: const Color(0xFF006B3C),
     ),
-    web: WebNotificationDetails(),
+    web: const WebNotificationDetails(),
   );
 
-  static const _reminders = NotificationDetails(
+  static NotificationDetails get _reminders => NotificationDetails(
     android: AndroidNotificationDetails(
       reminderChannelId,
-      'Reminders',
-      channelDescription: _reminderDescription,
+      texts.channelReminders,
+      channelDescription: texts.channelRemindersText,
       importance: Importance.high,
       priority: Priority.high,
-      color: Color(0xFF006B3C),
+      color: const Color(0xFF006B3C),
     ),
-    web: WebNotificationDetails(),
+    web: const WebNotificationDetails(),
   );
 
   static int _next = 1;
@@ -145,8 +141,6 @@ class Notifier {
   /// The lock is on or the amounts are hidden: no notification of the app's own names a thing or an amount.
   static bool Function() plain = () => false;
   static const _plainTitle = 'Cash Flow';
-  static const plainReminder = 'Something is due. Open the app to see it.';
-  static const plainChange = 'Something changed in a shared account.';
 
   /// All plain ones of a kind say the same, so a new one takes the place of the last.
   static const _plainReminderId = 600000, _plainChangeId = 600001;
@@ -154,7 +148,7 @@ class Notifier {
   static Future<void> show(String title, String body, {bool reminder = false, String? address}) async {
     if (!await _init()) return;
     final plain = Notifier.plain();
-    if (plain) (title, body) = (_plainTitle, reminder ? plainReminder : plainChange);
+    if (plain) (title, body) = (_plainTitle, reminder ? texts.plainReminder : texts.plainChange);
     try {
       await _plugin.show(
         id: !plain ? _next++ : (reminder ? _plainReminderId : _plainChangeId),
@@ -178,7 +172,7 @@ class Notifier {
       final moments = <DateTime>{};
       reminders = [
         for (final (id, time, _, _, address) in reminders)
-          if (moments.add(time)) (id, time, _plainTitle, plainReminder, address),
+          if (moments.add(time)) (id, time, _plainTitle, texts.plainReminder, address),
       ];
     }
     try {

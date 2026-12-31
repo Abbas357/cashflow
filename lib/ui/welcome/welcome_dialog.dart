@@ -3,9 +3,9 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../core/config/brand.dart';
 import '../../core/config/cloud_config.dart';
-import '../../core/legal/usage_note.dart';
+
+import '../../l10n/shared_texts.dart';
 import '../../services/cloud_sync.dart';
 import '../../state/settings_controller.dart';
 import '../parts.dart';
@@ -31,11 +31,11 @@ class _WelcomeDialog extends StatefulWidget {
 }
 
 class _WelcomeDialogState extends State<_WelcomeDialog> {
-  static const _benefits = [
-    'Keep your data after reinstalling the app or changing your phone',
-    'See the same data on all your devices',
-    'Share an account and work on it with friends and family',
-    'Get a notification when someone adds, changes or removes an entry in a shared account',
+  static List<String> get _benefits => [
+    texts.welcomeKeep,
+    texts.welcomeDevices,
+    texts.welcomeShare,
+    texts.welcomeNotify,
   ];
 
   late final SettingsController _settings = context.read<SettingsController>();
@@ -112,17 +112,17 @@ class _WelcomeDialogState extends State<_WelcomeDialog> {
                     children: [
                       const Center(child: BrandMark(size: 44)),
                       const SizedBox(height: 10),
-                      Text('Welcome to Cash Flow', style: t.titleLarge, textAlign: TextAlign.center),
+                      Text(texts.welcomeTitle, style: t.titleLarge, textAlign: TextAlign.center),
                       const SizedBox(height: 4),
-                      Text(appTagline, style: t.bodyMedium, textAlign: TextAlign.center),
+                      Text(texts.tagline, style: t.bodyMedium, textAlign: TextAlign.center),
                       const SizedBox(height: 18),
                       TextField(
                         controller: _name,
                         textCapitalization: TextCapitalization.words,
                         textInputAction: TextInputAction.next,
-                        decoration: const InputDecoration(
-                          labelText: 'Name or business name',
-                          prefixIcon: Icon(Icons.person_outline_rounded),
+                        decoration: InputDecoration(
+                          labelText: texts.welcomeName,
+                          prefixIcon: const Icon(Icons.person_outline_rounded),
                         ),
                       ),
                       const SizedBox(height: 12),
@@ -131,9 +131,9 @@ class _WelcomeDialogState extends State<_WelcomeDialog> {
                         minLines: 1,
                         maxLines: 3,
                         textCapitalization: TextCapitalization.sentences,
-                        decoration: const InputDecoration(
-                          labelText: 'Address',
-                          prefixIcon: Icon(Icons.location_on_outlined),
+                        decoration: InputDecoration(
+                          labelText: texts.address,
+                          prefixIcon: const Icon(Icons.location_on_outlined),
                         ),
                       ),
                       const SizedBox(height: 12),
@@ -141,7 +141,7 @@ class _WelcomeDialogState extends State<_WelcomeDialog> {
                         value: settings.currencyInfo,
                         onPicked: (c) => settings.setCurrencyCode(c.code),
                         controller: _currency,
-                        label: 'Currency',
+                        label: texts.currency,
                       ),
                       const SizedBox(height: 18),
                       if (_canSignIn) ...[
@@ -154,18 +154,18 @@ class _WelcomeDialogState extends State<_WelcomeDialog> {
                           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                         ),
                         child: _canSignIn
-                            ? const Column(
+                            ? Column(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  Text('Continue offline', textAlign: TextAlign.center),
+                                  Text(texts.welcomeOffline, textAlign: TextAlign.center),
                                   Text(
-                                    'Google can be connected later via side menu',
+                                    texts.welcomeLater,
                                     textAlign: TextAlign.center,
-                                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w400),
+                                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w400),
                                   ),
                                 ],
                               )
-                            : const Text('Continue'),
+                            : Text(texts.welcomeContinue),
                       ),
                       const SizedBox(height: 18),
                       _OfflineNote(benefits: _canSignIn ? _benefits : const []),
@@ -206,7 +206,7 @@ class _OfflineNote extends StatelessWidget {
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  'Cash Flow works offline. Your entries are saved only on this device.',
+                  texts.welcomeOfflineText,
                   style: t.bodyMedium,
                 ),
               ),
@@ -214,7 +214,7 @@ class _OfflineNote extends StatelessWidget {
           ),
           if (benefits.isNotEmpty) ...[
             const SizedBox(height: 12),
-            Text('Sign in with Google to:', style: t.titleSmall),
+            Text(texts.welcomeSignInTo, style: t.titleSmall),
             for (final b in benefits)
               Padding(
                 padding: const EdgeInsets.only(top: 8),
@@ -232,7 +232,7 @@ class _OfflineNote extends StatelessWidget {
               ),
           ],
           const SizedBox(height: 12),
-          Text(usageNote, style: t.bodySmall),
+          Text(texts.usageNote, style: t.bodySmall),
           TextButton(
             style: TextButton.styleFrom(
               padding: EdgeInsets.zero,
@@ -247,7 +247,7 @@ class _OfflineNote extends StatelessWidget {
                 MaterialPageRoute<void>(builder: (_) => privacyPolicyPage()),
               );
             },
-            child: const Text('Privacy policy'),
+            child: Text(texts.privacyPolicy),
           ),
         ],
       ),

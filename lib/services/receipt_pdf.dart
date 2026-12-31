@@ -15,6 +15,7 @@ class ReceiptPdf {
   static const _rule = PdfColor.fromInt(0xFFD6D3D1);
 
   static Future<Uint8List> build(MoneyReceipt r) async {
+    final t = r.texts;
     final doc = pw.Document(title: '${r.title} ${r.number}', author: r.issuer);
     const small = pw.TextStyle(fontSize: 9, color: _muted);
     const body = pw.TextStyle(fontSize: 10.5);
@@ -75,7 +76,7 @@ class ReceiptPdf {
             ),
             pw.SizedBox(height: 18),
             field(r.payerLabel, r.payerPhone.isEmpty ? r.payer : '${r.payer}  (${r.payerPhone})'),
-            if (r.about.isNotEmpty) field('For', r.about),
+            if (r.about.isNotEmpty) field(t.receiptForLabel, r.about),
             pw.SizedBox(height: 8),
             rule(),
             for (final (label, value) in r.lines) row(label, r.money(value)),
@@ -83,23 +84,23 @@ class ReceiptPdf {
             if (r.net case (final label, final value)) ...[row(label, Fmt.money(value), style: bold), rule()],
             row(r.amountLabel, Fmt.money(r.amount), style: pw.TextStyle(fontSize: 13, fontWeight: pw.FontWeight.bold)),
             row(r.outstandingLabel, r.outstanding < 0.005 ? Fmt.money(0) : Fmt.money(r.outstanding), style: bold),
-            if (r.outstanding >= 0.005 && r.outstandingFor.isNotEmpty) pw.Text('For ${r.outstandingFor}', style: small),
-            if (r.outstanding < 0.005 && r.paidUpTo != null) pw.Text('Paid up to ${r.paidUpTo}', style: small),
+            if (r.outstanding >= 0.005 && r.outstandingFor.isNotEmpty) pw.Text(t.receiptFor(r.outstandingFor), style: small),
+            if (r.outstanding < 0.005 && r.paidUpTo != null) pw.Text(t.receiptPaidUpTo(r.paidUpTo!), style: small),
             if (r.note.isNotEmpty) ...[
               pw.SizedBox(height: 12),
-              pw.Text('Note: ${r.note}', style: body),
+              pw.Text(t.receiptNote(r.note), style: body),
             ],
             pw.Spacer(),
             pw.Row(
               crossAxisAlignment: pw.CrossAxisAlignment.end,
               children: [
-                pw.Expanded(child: pw.Text('Thank you', style: small)),
+                pw.Expanded(child: pw.Text(t.thankYou, style: small)),
                 pw.Column(
                   crossAxisAlignment: pw.CrossAxisAlignment.center,
                   children: [
                     pw.Container(width: 140, height: 0.7, color: _muted),
                     pw.SizedBox(height: 4),
-                    pw.Text('Received by', style: small),
+                    pw.Text(t.receivedBy, style: small),
                   ],
                 ),
               ],

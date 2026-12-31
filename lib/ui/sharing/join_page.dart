@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/routing/app_router.dart';
+import '../../l10n/shared_texts.dart';
 import '../../services/cloud_sync.dart';
 import '../../services/notifier.dart';
 import '../../state/settings_controller.dart';
@@ -46,12 +47,12 @@ class _JoinPageState extends State<JoinPage> {
       final id = await cloud.joinWithCode(_code!);
       await Notifier.requestPermission();
       if (!mounted) return;
-      toast(context, 'You joined "${d.accountName}"');
+      toast(context, texts.inviteJoined(d.accountName));
       await openAccount(context, id);
     } catch (_) {
       if (!mounted) return;
       setState(() => _joining = false);
-      toast(context, 'Could not join. The code may have expired, or the connection dropped.');
+      toast(context, texts.joinFailed);
     }
   }
 
@@ -64,14 +65,14 @@ class _JoinPageState extends State<JoinPage> {
 
     final Widget body;
     if (_code == null) {
-      body = message(Icons.qr_code_2_rounded, 'Not an invitation', 'This link does not hold a Cash Flow invitation.');
+      body = message(Icons.qr_code_2_rounded, texts.joinNoInvite, texts.joinNoInviteText);
     } else if (cloud == null || !cloud.available) {
-      body = message(Icons.cloud_off_outlined, 'Sign-in is not set up', 'This build of Cash Flow cannot join shared accounts.');
+      body = message(Icons.cloud_off_outlined, texts.joinNotSetUp, texts.joinNotSetUpText);
     } else if (!cloud.signedIn) {
       body = message(
         Icons.group_add_outlined,
-        'You have been invited',
-        'Sign in with Google to see the invitation. Your books are saved online, so they are not lost with your phone.',
+        texts.joinInvited,
+        texts.joinInvitedText,
         SizedBox(width: 280, child: GoogleButton(onPressed: () => _signIn(cloud))),
       );
     } else {
@@ -83,36 +84,35 @@ class _JoinPageState extends State<JoinPage> {
           }
           final d = snap.data;
           if (snap.hasError) {
-            return message(Icons.cloud_off_outlined, 'No connection', 'Opening an invitation needs the internet. Try again when you are online.');
+            return message(Icons.cloud_off_outlined, texts.noConnection, texts.joinOffline);
           }
           if (d == null) {
-            return message(Icons.link_off_rounded, 'Invitation not found', 'Ask the person who shared it for a new QR code.');
+            return message(Icons.link_off_rounded, texts.joinNotFound, texts.joinNotFoundText);
           }
           if (d.alreadyMember) {
             return message(
               Icons.check_circle_outline_rounded,
-              'You are already in "${d.accountName}"',
-              'It is in your accounts.',
-              FilledButton(onPressed: () => openAccount(context, d.accountId), child: const Text('Open it')),
+              texts.joinAlready(d.accountName),
+              texts.joinAlreadyText,
+              FilledButton(onPressed: () => openAccount(context, d.accountId), child: Text(texts.openIt)),
             );
           }
           if (!d.usable) {
-            return message(Icons.timer_off_outlined, 'This invitation has ended', 'It expired or was stopped. Ask ${d.invitedBy.isEmpty ? 'the owner' : d.invitedBy} for a new QR code.');
+            return message(Icons.timer_off_outlined, texts.joinEnded, d.invitedBy.isEmpty ? texts.joinEndedTextOwner : texts.joinEndedText(d.invitedBy));
           }
-          final who = d.invitedBy.isEmpty ? 'Someone' : d.invitedBy;
+          final who = d.invitedBy.isEmpty ? texts.someone : d.invitedBy;
           return message(
             Icons.group_add_outlined,
-            'Join "${d.accountName}"?',
-            '$who shared it with you. ${d.role.label}: '
-                '${d.role.canEdit ? 'you can add, change and delete entries.' : 'you can see every entry, but not change them.'}',
+            texts.joinTitle(d.accountName),
+            d.role.canEdit ? texts.joinTextEditor(who) : texts.joinTextViewer(who),
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                TextButton(onPressed: _joining ? null : () => context.go(Routes.home), child: const Text('Not now')),
+                TextButton(onPressed: _joining ? null : () => context.go(Routes.home), child: Text(texts.notNow)),
                 const SizedBox(width: 12),
                 FilledButton(
                   onPressed: _joining ? null : () => _join(cloud, d),
-                  child: Text(_joining ? 'Joining…' : 'Accept'),
+                  child: Text(_joining ? texts.joining : texts.accept),
                 ),
               ],
             ),
@@ -121,6 +121,6 @@ class _JoinPageState extends State<JoinPage> {
       );
     }
 
-    return Scaffold(appBar: AppBar(title: const Text('Invitation')), body: body);
+    return Scaffold(appBar: AppBar(title: Text(texts.invitation)), body: body);
   }
 }

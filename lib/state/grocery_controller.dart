@@ -74,7 +74,7 @@ class GroceryController extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<T> _write<T>(Future<T> Function() work, {String outcome = ViewOnly.nothingSaved}) async {
+  Future<T> _write<T>(Future<T> Function() work, {String? outcome}) async {
     _writing = true;
     try {
       final result = await ledger.write(accountId, work, outcome: outcome);

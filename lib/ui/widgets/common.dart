@@ -7,12 +7,21 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/responsive.dart';
 import '../../data/models/models.dart' show ViewOnly;
+import '../../l10n/shared_texts.dart';
 import '../../state/app_lock.dart';
 import '../../state/settings_controller.dart';
 import '../help/videos.dart';
 
 /// What stands for an amount while Hide amounts is on, whatever the amount.
 const hiddenAmount = '••••';
+
+/// Marks a value for [marked], which finds it wherever a language puts it in the sentence.
+String mark(String value) => '\u0002$value\u0002';
+
+List<TextSpan> marked(String text, TextStyle style, {TextStyle? others}) => [
+  for (final (i, part) in text.split('\u0002').indexed)
+    if (part.isNotEmpty) TextSpan(text: part, style: i.isOdd ? style : others),
+];
 
 /// Around the first screen of an account: under it amounts turn to dots while Hide amounts is on. What is opened from
 /// there is another route, so it shows them.
@@ -69,9 +78,9 @@ class _BesideListState extends State<BesideList> {
     if (!hidden || _open) return AmountVeil(on: false, child: widget.child);
     return EmptyState(
       icon: Icons.visibility_off_outlined,
-      title: 'Amounts are hidden',
-      message: 'This page shows them.',
-      action: OutlinedButton(onPressed: () => setState(() => _open = true), child: const Text('Open it')),
+      title: texts.amountsHidden,
+      message: texts.amountsHiddenText,
+      action: OutlinedButton(onPressed: () => setState(() => _open = true), child: Text(texts.openIt)),
     );
   }
 }
@@ -317,7 +326,7 @@ class EmptyState extends StatelessWidget {
                   TextButton.icon(
                     onPressed: () => context.go(Routes.help),
                     icon: const Icon(Icons.menu_book_outlined, size: 20),
-                    label: const Text('How to use it'),
+                    label: Text(texts.howToUseIt),
                   ),
                 ],
               ),
@@ -333,8 +342,8 @@ Future<bool> confirm(
   BuildContext context, {
   required String title,
   required String message,
-  String confirmLabel = 'Delete',
-  String cancelLabel = 'Cancel',
+  String? confirmLabel,
+  String? cancelLabel,
   bool destructive = true,
 }) async {
   final ok = await showDialog<bool>(
@@ -345,7 +354,7 @@ Future<bool> confirm(
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(ctx, false),
-          child: Text(cancelLabel),
+          child: Text(cancelLabel ?? texts.cancel),
         ),
         FilledButton(
           style: destructive
@@ -356,7 +365,7 @@ Future<bool> confirm(
                 )
               : FilledButton.styleFrom(minimumSize: const Size(88, 44)),
           onPressed: () => Navigator.pop(ctx, true),
-          child: Text(confirmLabel),
+          child: Text(confirmLabel ?? texts.delete),
         ),
       ],
     ),
@@ -368,8 +377,8 @@ Future<String?> promptText(
   BuildContext context, {
   required String title,
   String initial = '',
-  String label = 'Name',
-  String action = 'Save',
+  String? label,
+  String? action,
 }) {
   final ctrl = TextEditingController(text: initial);
   return showDialog<String>(
@@ -388,19 +397,19 @@ Future<String?> promptText(
             controller: ctrl,
             autofocus: true,
             textCapitalization: TextCapitalization.words,
-            decoration: InputDecoration(labelText: label),
+            decoration: InputDecoration(labelText: label ?? texts.name),
             onSubmitted: (_) => submit(),
           ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel'),
+            child: Text(texts.cancel),
           ),
           FilledButton(
             style: FilledButton.styleFrom(minimumSize: const Size(88, 44)),
             onPressed: submit,
-            child: Text(action),
+            child: Text(action ?? texts.save),
           ),
         ],
       );
@@ -439,7 +448,7 @@ Future<void> offerUndo(ScaffoldMessengerState bar, String message, Future<void> 
         showCloseIcon: true,
         actionOverflowThreshold: 0.5,
         action: SnackBarAction(
-          label: 'Undo',
+          label: texts.undo,
           onPressed: () async {
             try {
               await undo();

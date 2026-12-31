@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
 import '../../core/theme/app_theme.dart';
+import '../../l10n/shared_texts.dart';
 import 'invite_widgets.dart';
 
 class InviteScanPage extends StatefulWidget {
@@ -39,7 +40,7 @@ class _InviteScanPageState extends State<InviteScanPage> {
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     return Scaffold(
-      appBar: AppBar(title: const Text('Scan invitation')),
+      appBar: AppBar(title: Text(texts.inviteScan)),
       body: Stack(
         fit: StackFit.expand,
         children: [
@@ -55,8 +56,8 @@ class _InviteScanPageState extends State<InviteScanPage> {
               ),
               child: Text(
                 _wrong
-                    ? 'That code is not a Cash Flow invitation. Point at the QR code on the other phone.'
-                    : 'Point the camera at the QR code on the other phone.',
+                    ? texts.inviteScanWrong
+                    : texts.inviteScanText,
                 style: t.bodyMedium?.copyWith(color: Colors.white),
                 textAlign: TextAlign.center,
               ),

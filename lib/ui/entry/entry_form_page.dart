@@ -12,6 +12,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/calculator.dart';
 import '../../core/utils/formatters.dart';
 import '../../data/models/models.dart';
+import '../../l10n/shared_texts.dart';
 import '../../state/entry_memory.dart';
 import '../../state/ledger_controller.dart';
 import '../../state/settings_controller.dart';
@@ -344,12 +345,12 @@ class _EntryFormPageState extends State<EntryFormPage> {
             children: [
               ListTile(
                 leading: const Icon(Icons.photo_camera_outlined),
-                title: const Text('Take a photo'),
+                title: Text(texts.photoTake),
                 onTap: () => Navigator.pop(ctx, ImageSource.camera),
               ),
               ListTile(
                 leading: const Icon(Icons.photo_library_outlined),
-                title: const Text('Choose from gallery'),
+                title: Text(texts.photoChoose),
                 onTap: () => Navigator.pop(ctx, ImageSource.gallery),
               ),
             ],
@@ -362,7 +363,7 @@ class _EntryFormPageState extends State<EntryFormPage> {
       final path = await Attachments.pick(source);
       if (path != null) setState(() => _attachment = path);
     } catch (_) {
-      if (mounted) toast(context, 'Could not attach the photo.');
+      if (mounted) toast(context, texts.photoFailed);
     }
   }
 
@@ -370,7 +371,7 @@ class _EntryFormPageState extends State<EntryFormPage> {
     if (_saving) return;
     final v = _parsed;
     if (v == null || v <= 0) {
-      setState(() => _error = 'Enter an amount greater than zero');
+      setState(() => _error = texts.amountAboveZero);
       _amountFocus.requestFocus();
       return;
     }
@@ -437,7 +438,7 @@ class _EntryFormPageState extends State<EntryFormPage> {
         return;
       }
       _savedCount++;
-      toast(context, '${type.label} of ${Fmt.money(amount)} saved');
+      toast(context, type.isIn ? texts.entrySavedIn(Fmt.money(amount)) : texts.entrySavedOut(Fmt.money(amount)));
       _amount.clear();
       _note.clear();
       setState(() {
@@ -461,10 +462,10 @@ class _EntryFormPageState extends State<EntryFormPage> {
     final e = widget.entry!;
     final ok = await confirm(
       context,
-      title: 'Delete this entry?',
+      title: texts.entryDeleteTitle,
       message: e.transferId != null
-          ? 'This is part of a transfer. Both sides will be deleted.'
-          : 'It will be removed from the account. The change log keeps a record.',
+          ? texts.entryDeleteTransfer
+          : texts.entryDeleteText,
     );
     if (!ok || !mounted) return;
     final ledger = context.read<LedgerController>();
@@ -472,7 +473,7 @@ class _EntryFormPageState extends State<EntryFormPage> {
     try {
       await ledger.deleteEntry(e);
       if (mounted) Navigator.of(context).pop(true);
-      offerUndo(bar, 'Entry deleted', () => ledger.restoreEntry(e));
+      offerUndo(bar, texts.entryDeleted, () => ledger.restoreEntry(e));
     } on ViewOnly catch (e) {
       if (mounted) toast(context, '$e');
     }
@@ -499,21 +500,21 @@ class _EntryFormPageState extends State<EntryFormPage> {
       child: Scaffold(
         appBar: AppBar(
           leading: IconButton(
-            tooltip: 'Back',
+            tooltip: texts.back,
             icon: const Icon(Icons.arrow_back_rounded),
             onPressed: () => Navigator.of(context).pop(_savedCount > 0),
           ),
           title: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(_editing ? 'Edit entry' : _type.label),
+              Text(_editing ? texts.entryEdit : _type.label),
               Text(_accountName, style: t.labelSmall),
             ],
           ),
           actions: [
             if (_editing)
               IconButton(
-                tooltip: 'Delete',
+                tooltip: texts.delete,
                 icon: const Icon(Icons.delete_outline_rounded),
                 color: AppTheme.errorColor,
                 onPressed: _delete,
@@ -555,12 +556,12 @@ class _EntryFormPageState extends State<EntryFormPage> {
                       Expanded(
                         child: Text(
                           _turned
-                              ? 'This was ${_other.label}, and is not saved yet.'
-                              : 'Changed to ${_type.label}, as before for ${briefNote(_changedFor!)}.',
+                              ? (_other.isIn ? texts.entryTurnedIn : texts.entryTurnedOut)
+                              : (_type.isIn ? texts.entryChangedToIn : texts.entryChangedToOut)(briefNote(_changedFor!)),
                           style: t.bodyMedium,
                         ),
                       ),
-                      TextButton(onPressed: () => _tapType(_turned ? _other : _own), child: const Text('Change back')),
+                      TextButton(onPressed: () => _tapType(_turned ? _other : _own), child: Text(texts.entryChangeBack)),
                     ],
                   ),
                 ),
@@ -596,7 +597,7 @@ class _EntryFormPageState extends State<EntryFormPage> {
                     borderSide: BorderSide(color: color, width: 1.5),
                   ),
                   suffixIcon: IconButton(
-                    tooltip: 'Calculator',
+                    tooltip: texts.calculator,
                     icon: const Icon(Icons.calculate_outlined),
                     onPressed: _calculator,
                   ),
@@ -614,7 +615,7 @@ class _EntryFormPageState extends State<EntryFormPage> {
                     padding: const EdgeInsets.only(top: 8),
                     child: ActionChip(
                       avatar: const Icon(Icons.history_rounded),
-                      label: Text('${Fmt.money(usual)}, as usual'),
+                      label: Text(texts.amountAsUsual(Fmt.money(usual))),
                       onPressed: () => _fill(usual),
                     ),
                   ),
@@ -642,7 +643,7 @@ class _EntryFormPageState extends State<EntryFormPage> {
                         leave: says ? _rowHeight : 0,
                         suffixIcon: Attachments.supported
                             ? IconButton(
-                                tooltip: 'Attach a photo',
+                                tooltip: texts.photoAttach,
                                 icon: const Icon(Icons.photo_camera_outlined),
                                 onPressed: _attach,
                               )
@@ -680,7 +681,7 @@ class _EntryFormPageState extends State<EntryFormPage> {
                     top: 6,
                     right: 6,
                     child: IconButton.filledTonal(
-                      tooltip: 'Remove photo',
+                      tooltip: texts.photoRemove,
                       icon: const Icon(Icons.close_rounded),
                       onPressed: () => setState(() => _attachment = null),
                     ),
@@ -697,7 +698,7 @@ class _EntryFormPageState extends State<EntryFormPage> {
                     child: Row(
                       children: [
                         IconButton(
-                          tooltip: 'Previous day',
+                          tooltip: texts.dayPrevious,
                           visualDensity: VisualDensity.compact,
                           icon: const Icon(Icons.chevron_left_rounded),
                           onPressed: () => _shiftDay(-1),
@@ -714,13 +715,13 @@ class _EntryFormPageState extends State<EntryFormPage> {
                           ),
                         ),
                         IconButton(
-                          tooltip: 'Next day',
+                          tooltip: texts.dayNext,
                           visualDensity: VisualDensity.compact,
                           icon: const Icon(Icons.chevron_right_rounded),
                           onPressed: () => _shiftDay(1),
                         ),
                         IconButton(
-                          tooltip: 'Pick a date',
+                          tooltip: texts.datePick,
                           icon: Icon(Icons.calendar_month_outlined, color: Theme.of(context).colorScheme.primary),
                           onPressed: _pickDate,
                         ),
@@ -759,8 +760,7 @@ class _EntryFormPageState extends State<EntryFormPage> {
             if (_editing) ...[
               const SizedBox(height: 16),
               Text(
-                'Changes are recorded in the entry history, so anyone sharing '
-                'this account can see the previous values.',
+                texts.entryEditText,
                 style: t.bodySmall,
               ),
             ],
@@ -774,7 +774,7 @@ class _EntryFormPageState extends State<EntryFormPage> {
                 ? FilledButton(
                     onPressed: _saving ? null : () => _save(exit: true),
                     style: FilledButton.styleFrom(backgroundColor: button, foregroundColor: Colors.white),
-                    child: const Text('Save changes'),
+                    child: Text(texts.saveChanges),
                   )
                 : Row(
                     children: [
@@ -789,7 +789,7 @@ class _EntryFormPageState extends State<EntryFormPage> {
                               side: BorderSide(color: button.withValues(alpha: 0.35)),
                               padding: const EdgeInsets.symmetric(horizontal: 8),
                             ),
-                            child: const Text('Save & exit', maxLines: 1, softWrap: false),
+                            child: Text(texts.saveAndExit, maxLines: 1, softWrap: false),
                           ),
                         ),
                       ),
@@ -802,9 +802,9 @@ class _EntryFormPageState extends State<EntryFormPage> {
                             foregroundColor: Colors.white,
                             padding: const EdgeInsets.symmetric(horizontal: 8),
                           ),
-                          child: const FittedBox(
+                          child: FittedBox(
                             fit: BoxFit.scaleDown,
-                            child: Text('Save & continue', maxLines: 1, softWrap: false),
+                            child: Text(texts.saveAndContinue, maxLines: 1, softWrap: false),
                           ),
                         ),
                       ),

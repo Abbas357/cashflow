@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 import '../core/config/page_base_io.dart' if (dart.library.js_interop) '../core/config/page_base_web.dart';
+import '../l10n/shared_texts.dart';
 import '../services/google_check.dart';
 import '../services/lock_phone.dart';
 import '../services/phone_unlock_io.dart' if (dart.library.js_interop) '../services/phone_unlock_web.dart';
@@ -294,10 +295,7 @@ class AppLock extends ChangeNotifier {
     } else if (byPin && lock.phone && _phoneHasLock == false && !lock.toldNoPhone) {
       await _keep(lock.opened().copyWith(toldNoPhone: true));
       onTell?.call(
-        signedIn
-            ? 'This phone has no screen lock any more, so only the PIN opens Cash Flow.'
-            : 'This phone has no screen lock any more, so only the PIN opens Cash Flow. '
-                  'Sign in with Google, or a forgotten PIN cannot be replaced.',
+        signedIn ? texts.lockNoScreenLock : texts.lockNoScreenLockSignIn,
       );
     } else if (lock.wrong > 0) {
       await _keep(lock.opened());

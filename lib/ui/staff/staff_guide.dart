@@ -1,6 +1,6 @@
 import '../guide/spot.dart';
 
-const staffGuide = [
+List<GuideStep> get staffGuide => [
   GuideStep.press('add', 'Press here to add the first person who works for you.'),
   GuideStep.fill('name', 'Type their name.'),
   GuideStep.fill('salary', 'Choose a monthly salary or a daily wage, and type how much it is.'),

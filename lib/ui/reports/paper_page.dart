@@ -7,6 +7,7 @@ import 'package:flutter/rendering.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/responsive.dart';
 import '../../data/models/models.dart';
+import '../../l10n/shared_texts.dart';
 import '../../services/paper.dart';
 import '../people/send_reminder.dart';
 import '../widgets/common.dart';
@@ -95,7 +96,7 @@ class _PaperPageState extends State<PaperPage> {
     try {
       await work();
     } on Object catch (e) {
-      if (mounted) toast(context, 'That did not work: $e');
+      if (mounted) toast(context, texts.paperFailed('$e'));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -116,14 +117,14 @@ class _PaperPageState extends State<PaperPage> {
     if (files.isEmpty || !mounted) return;
     final done = await sendFiles(context, files, subject: _paper.title);
     if (done == SentFiles.saved && mounted) {
-      toast(context, 'Files cannot be shared from here, so it was ${files.length == 1 ? 'downloaded' : 'downloaded, ${files.length} pictures'}. Attach it in the chat.');
+      toast(context, texts.paperDownloaded(files.length));
     }
   });
 
   Future<void> _keep(Future<List<OutFile>> Function() make) => _run(() async {
     final files = await make();
     if (files.isEmpty || !mounted) return;
-    if (await saveFiles(context, files) && mounted) toast(context, 'Saved');
+    if (await saveFiles(context, files) && mounted) toast(context, texts.saved);
   });
 
   Future<void> _print(PaperSize size) => _run(() async {
@@ -133,9 +134,9 @@ class _PaperPageState extends State<PaperPage> {
   });
 
   static String _sizeText(PaperSize s) => switch (s) {
-    PaperSize.a4 => 'On A4 paper',
-    PaperSize.a5 => 'On A5 paper',
-    PaperSize.roll => 'On an 80 mm roll',
+    PaperSize.a4 => texts.paperA4,
+    PaperSize.a5 => texts.paperA5,
+    PaperSize.roll => texts.paperRoll,
   };
 
   Widget _menu<T>(IconData icon, String label, List<(T, IconData, String)> items, ValueChanged<T> onPick) => MenuAnchor(
@@ -207,7 +208,7 @@ class _PaperPageState extends State<PaperPage> {
                           style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48), padding: const EdgeInsets.symmetric(horizontal: 8)),
                           onPressed: _busy ? null : () => _send(_asPicture),
                           icon: const Icon(Icons.image_outlined, size: 18),
-                          label: const FittedBox(fit: BoxFit.scaleDown, child: Text('Send as picture')),
+                          label: FittedBox(fit: BoxFit.scaleDown, child: Text(texts.paperSendPicture)),
                         ),
                       ),
                       const SizedBox(width: 8),
@@ -216,7 +217,7 @@ class _PaperPageState extends State<PaperPage> {
                           style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48), padding: const EdgeInsets.symmetric(horizontal: 8)),
                           onPressed: _busy ? null : () => _send(_asPdf),
                           icon: const Icon(Icons.picture_as_pdf_outlined, size: 18),
-                          label: const FittedBox(fit: BoxFit.scaleDown, child: Text('Send as PDF')),
+                          label: FittedBox(fit: BoxFit.scaleDown, child: Text(texts.paperSendPdf)),
                         ),
                       ),
                     ],
@@ -225,13 +226,13 @@ class _PaperPageState extends State<PaperPage> {
                   Row(
                     children: [
                       Expanded(
-                        child: _menu(Icons.print_outlined, 'Print', [for (final s in p.sizes) (s, Icons.print_outlined, _sizeText(s))], _print),
+                        child: _menu(Icons.print_outlined, texts.print, [for (final s in p.sizes) (s, Icons.print_outlined, _sizeText(s))], _print),
                       ),
                       const SizedBox(width: 8),
                       Expanded(
-                        child: _menu(Icons.save_alt_rounded, 'Save', [
-                          (_asPicture, Icons.image_outlined, 'As a picture'),
-                          (_asPdf, Icons.picture_as_pdf_outlined, 'As a PDF'),
+                        child: _menu(Icons.save_alt_rounded, texts.save, [
+                          (_asPicture, Icons.image_outlined, texts.paperAsPicture),
+                          (_asPdf, Icons.picture_as_pdf_outlined, texts.paperAsPdf),
                         ], _keep),
                       ),
                       if (p.message case final message?) ...[
@@ -239,13 +240,13 @@ class _PaperPageState extends State<PaperPage> {
                         Expanded(
                           child: _button(
                             Icons.chat_outlined,
-                            'Text',
+                            texts.paperText,
                             () => showSendReminder(
                               context,
                               person: p.to,
                               message: message,
                               subject: p.title,
-                              title: 'Send as a message',
+                              title: texts.paperSendMessage,
                             ),
                           ),
                         ),

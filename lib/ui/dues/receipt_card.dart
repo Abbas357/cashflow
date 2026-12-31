@@ -3,9 +3,11 @@ import 'package:flutter/material.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../data/models/models.dart';
+import '../../l10n/shared_texts.dart';
 import '../../services/receipt.dart';
 import '../people/send_reminder.dart';
 import '../reports/pdf_door.dart';
+import '../widgets/common.dart' show mark, marked;
 import 'due_widgets.dart';
 
 class ReceiptButtons extends StatelessWidget {
@@ -25,7 +27,7 @@ class ReceiptButtons extends StatelessWidget {
             style: OutlinedButton.styleFrom(minimumSize: const Size(0, 46)),
             onPressed: () => Pdf.print(context, '${r.title} ${r.number}', Pdf.receipt(r)),
             icon: const Icon(Icons.print_outlined, size: 18),
-            label: const Text('Print'),
+            label: Text(texts.print),
           ),
         ),
         const SizedBox(width: 8),
@@ -34,7 +36,7 @@ class ReceiptButtons extends StatelessWidget {
             style: OutlinedButton.styleFrom(minimumSize: const Size(0, 46)),
             onPressed: () => Pdf.preview(context, '${r.title} ${r.number}', Pdf.receipt(r)),
             icon: const Icon(Icons.picture_as_pdf_outlined, size: 18),
-            label: const Text('PDF'),
+            label: Text(texts.pdf),
           ),
         ),
         const SizedBox(width: 8),
@@ -46,10 +48,10 @@ class ReceiptButtons extends StatelessWidget {
               person: person,
               message: r.text,
               subject: '${r.title} ${r.number}',
-              title: 'Send the receipt',
+              title: texts.receiptSend,
             ),
             icon: const Icon(Icons.send_outlined, size: 18),
-            label: const Text('Send'),
+            label: Text(texts.send),
           ),
         ),
       ],
@@ -107,11 +109,18 @@ class ReceiptCard extends StatelessWidget {
           Text.rich(
             TextSpan(
               children: [
-                TextSpan(text: '${r.payerLabel} ', style: TextStyle(color: c.muted)),
-                TextSpan(text: r.payer, style: const TextStyle(fontWeight: FontWeight.w700)),
+                ...marked(
+                  r.texts.receiptPayer(r.payerLabel, mark(r.payer)),
+                  const TextStyle(fontWeight: FontWeight.w700),
+                  others: TextStyle(color: c.muted),
+                ),
                 if (r.about.isNotEmpty) ...[
-                  TextSpan(text: '\nFor ', style: TextStyle(color: c.muted)),
-                  TextSpan(text: r.about, style: const TextStyle(fontWeight: FontWeight.w600)),
+                  const TextSpan(text: '\n'),
+                  ...marked(
+                    r.texts.receiptFor(mark(r.about)),
+                    const TextStyle(fontWeight: FontWeight.w600),
+                    others: TextStyle(color: c.muted),
+                  ),
                 ],
               ],
             ),
@@ -131,12 +140,12 @@ class ReceiptCard extends StatelessWidget {
             style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w700, color: r.outstanding >= 0.005 ? c.outText : null),
           ),
           if (r.outstanding >= 0.005 && r.outstandingFor.isNotEmpty)
-            Text('For ${r.outstandingFor}', style: t.bodySmall?.copyWith(color: c.muted)),
+            Text(r.texts.receiptFor(r.outstandingFor), style: t.bodySmall?.copyWith(color: c.muted)),
           if (r.outstanding < 0.005 && r.paidUpTo != null)
-            Text('Paid up to ${r.paidUpTo}', style: t.bodySmall?.copyWith(color: c.muted)),
+            Text(r.texts.receiptPaidUpTo(r.paidUpTo!), style: t.bodySmall?.copyWith(color: c.muted)),
           if (r.note.isNotEmpty) ...[
             const SizedBox(height: 8),
-            Text('Note: ${r.note}', style: t.bodySmall),
+            Text(r.texts.receiptNote(r.note), style: t.bodySmall),
           ],
         ],
       ),

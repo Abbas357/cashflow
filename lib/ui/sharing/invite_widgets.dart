@@ -8,6 +8,7 @@ import '../../core/routing/app_router.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/responsive.dart';
 import '../../data/models/models.dart';
+import '../../l10n/shared_texts.dart';
 import '../../services/cloud_sync.dart';
 import '../../services/notifier.dart';
 import '../../state/ledger_controller.dart';
@@ -51,26 +52,25 @@ Future<void> acceptInvitation(BuildContext context, Invitation i) async {
     // So they hear about the other side's entries from now on.
     await Notifier.requestPermission();
     if (!context.mounted) return;
-    toast(context, 'You joined "${i.accountName}"');
+    toast(context, texts.inviteJoined(i.accountName));
     await openAccount(context, id);
   } catch (_) {
-    if (context.mounted) toast(context, 'Could not accept. Check the connection and try again.');
+    if (context.mounted) toast(context, texts.inviteAcceptFailed);
   }
 }
 
 Future<void> declineInvitation(BuildContext context, Invitation i) async {
   final ok = await confirm(
     context,
-    title: 'Decline "${i.accountName}"?',
-    message: '${i.invitedBy.isEmpty ? 'The owner' : i.invitedBy} will see that you declined. '
-        'They can invite you again later.',
-    confirmLabel: 'Decline',
+    title: texts.inviteDeclineTitle(i.accountName),
+    message: i.invitedBy.isEmpty ? texts.inviteDeclineTextOwner : texts.inviteDeclineText(i.invitedBy),
+    confirmLabel: texts.decline,
   );
   if (!ok || !context.mounted) return;
   try {
     await context.read<CloudSync>().declineInvitation(i);
   } catch (_) {
-    if (context.mounted) toast(context, 'Could not decline. Check the connection and try again.');
+    if (context.mounted) toast(context, texts.inviteDeclineFailed);
   }
 }
 
@@ -84,7 +84,7 @@ class InvitationCard extends StatelessWidget {
     final t = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     final i = invitation;
-    final who = i.invitedBy.isEmpty ? 'Someone' : i.invitedBy;
+    final who = i.invitedBy.isEmpty ? texts.someone : i.invitedBy;
     return Container(
       padding: const EdgeInsets.fromLTRB(14, 12, 10, 10),
       decoration: BoxDecoration(
@@ -103,12 +103,10 @@ class InvitationCard extends StatelessWidget {
               Expanded(
                 child: Text.rich(
                   TextSpan(
-                    children: [
-                      TextSpan(text: who, style: const TextStyle(fontWeight: FontWeight.w600)),
-                      const TextSpan(text: ' shared '),
-                      TextSpan(text: i.accountName, style: const TextStyle(fontWeight: FontWeight.w600)),
-                      TextSpan(text: ' with you. ${i.role.label}.'),
-                    ],
+                    children: marked(
+                      texts.inviteShared(mark(who), mark(i.accountName), i.role.label),
+                      const TextStyle(fontWeight: FontWeight.w600),
+                    ),
                   ),
                   style: t.bodyMedium,
                 ),
@@ -119,9 +117,9 @@ class InvitationCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
-              TextButton(onPressed: () => declineInvitation(context, i), child: const Text('Decline')),
+              TextButton(onPressed: () => declineInvitation(context, i), child: Text(texts.decline)),
               const SizedBox(width: 8),
-              FilledButton(onPressed: () => acceptInvitation(context, i), child: const Text('Accept')),
+              FilledButton(onPressed: () => acceptInvitation(context, i), child: Text(texts.accept)),
             ],
           ),
         ],
@@ -156,7 +154,7 @@ class InvitationBanner extends StatelessWidget {
                 alignment: Alignment.centerRight,
                 child: TextButton(
                   onPressed: () => context.go(Routes.sharing),
-                  child: Text('$more more ${more == 1 ? 'invitation' : 'invitations'}'),
+                  child: Text(texts.invitationsMore(more)),
                 ),
               ),
           ],

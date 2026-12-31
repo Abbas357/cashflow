@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/responsive.dart';
+import '../../l10n/shared_texts.dart';
 import '../../services/report_table.dart';
 import '../../state/period.dart';
 import '../shop/shop_widgets.dart' show moneyStyle, warnColor;
@@ -72,12 +73,12 @@ class ReportView extends StatelessWidget {
         title: Text(title),
         actions: [
           IconButton(
-            tooltip: 'Save as PDF',
+            tooltip: texts.saveAsPdf,
             icon: const Icon(Icons.picture_as_pdf_outlined),
             onPressed: d == null ? null : () => _pdf(context, print: false),
           ),
           IconButton(
-            tooltip: 'Print',
+            tooltip: texts.print,
             icon: const Icon(Icons.print_outlined),
             onPressed: d == null ? null : () => _pdf(context, print: true),
           ),
@@ -177,7 +178,7 @@ class ReportTableView extends StatelessWidget {
           margin: EdgeInsets.zero,
           clipBehavior: Clip.antiAlias,
           child: table.rows.isEmpty
-              ? Padding(padding: const EdgeInsets.all(20), child: Text(table.empty, style: t.bodyMedium))
+              ? Padding(padding: const EdgeInsets.all(20), child: Text(table.empty ?? texts.reportEmpty, style: t.bodyMedium))
               : (context.isPhone ? _List(table) : _Grid(table)),
         ),
       ],
@@ -353,7 +354,7 @@ class ReportPeriodBar extends StatelessWidget {
             showSelectedIcon: false,
             segments: [
               for (final k in kinds)
-                ButtonSegment(value: k, label: Text(k == PeriodKind.all ? 'All time' : k.label)),
+                ButtonSegment(value: k, label: Text(k == PeriodKind.all ? texts.allTime : k.label)),
             ],
             selected: {period.kind},
             onSelectionChanged: (s) => onChanged(period.at(s.first, now)),
@@ -363,13 +364,13 @@ class ReportPeriodBar extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               IconButton(
-                tooltip: 'Earlier',
+                tooltip: texts.earlier,
                 icon: const Icon(Icons.chevron_left_rounded),
                 onPressed: () => onChanged(period.step(-1)),
               ),
               Text(period.label, style: t.titleSmall),
               IconButton(
-                tooltip: 'Later',
+                tooltip: texts.later,
                 icon: const Icon(Icons.chevron_right_rounded),
                 onPressed: atEnd ? null : () => onChanged(period.step(1)),
               ),

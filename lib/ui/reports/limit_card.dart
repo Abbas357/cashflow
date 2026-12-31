@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../core/utils/calculator.dart';
 import '../../core/utils/formatters.dart';
 import '../../data/models/models.dart';
+import '../../l10n/shared_texts.dart';
 import '../../state/analytics.dart';
 import '../../state/ledger_controller.dart';
 import '../widgets/amount_input.dart';
@@ -30,16 +31,16 @@ class LimitCard extends StatelessWidget {
         padding: EdgeInsets.zero,
         child: ListTile(
           leading: const Icon(Icons.flag_outlined),
-          title: const Text('Set a monthly limit'),
-          subtitle: const Text('See what is left to spend this month.'),
+          title: Text(texts.limitSet),
+          subtitle: Text(texts.limitSetText),
           trailing: const Icon(Icons.chevron_right_rounded),
           onTap: () => _open(context),
         ),
       );
     }
     return SectionCard(
-      title: 'Monthly limit',
-      trailing: canEdit ? TextButton(onPressed: () => _open(context), child: const Text('Change')) : null,
+      title: texts.limitMonthly,
+      trailing: canEdit ? TextButton(onPressed: () => _open(context), child: Text(texts.change)) : null,
       child: LimitLine(of, style: Theme.of(context).textTheme.titleLarge),
     );
   }
@@ -69,7 +70,7 @@ class _LimitDialogState extends State<_LimitDialog> {
   Future<void> _save() async {
     final v = double.parse((readAmount(_amount.text) ?? 0).toStringAsFixed(2));
     // The cloud keeps 14 digits before the point.
-    final error = v <= 0 ? 'Enter an amount greater than zero' : (v < 1e14 ? null : 'This amount is too large');
+    final error = v <= 0 ? texts.amountAboveZero : (v < 1e14 ? null : texts.amountTooLarge);
     if (error != null) {
       setState(() => _error = error);
       return;
@@ -92,7 +93,7 @@ class _LimitDialogState extends State<_LimitDialog> {
   Widget build(BuildContext context) => AlertDialog(
     // The keyboard is always open here.
     scrollable: true,
-    title: const Text('Monthly limit'),
+    title: Text(texts.limitMonthly),
     content: SizedBox(
       width: 340,
       child: Column(
@@ -100,7 +101,7 @@ class _LimitDialogState extends State<_LimitDialog> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'What you mean to spend in a month from ${widget.book.name}. A new month starts from zero, and transfers to your other books are not counted.',
+            texts.limitText(widget.book.name),
           ),
           const SizedBox(height: 16),
           TextField(
@@ -113,7 +114,7 @@ class _LimitDialogState extends State<_LimitDialog> {
             },
             onSubmitted: (_) => _save(),
             decoration: InputDecoration(
-              labelText: 'Amount',
+              labelText: texts.amount,
               errorText: _error,
               prefixText: Fmt.currency.isEmpty ? null : '${Fmt.currency}  ',
             ),
@@ -126,13 +127,13 @@ class _LimitDialogState extends State<_LimitDialog> {
         TextButton(
           style: TextButton.styleFrom(foregroundColor: Theme.of(context).colorScheme.error),
           onPressed: () => _write(0),
-          child: const Text('Remove'),
+          child: Text(texts.remove),
         ),
-      TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+      TextButton(onPressed: () => Navigator.pop(context), child: Text(texts.cancel)),
       FilledButton(
         style: FilledButton.styleFrom(minimumSize: const Size(88, 44)),
         onPressed: _save,
-        child: const Text('Save'),
+        child: Text(texts.save),
       ),
     ],
   );

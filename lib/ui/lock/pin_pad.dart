@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../core/theme/app_theme.dart';
+import '../../l10n/shared_texts.dart';
 import '../../state/lock_settings.dart';
 
 /// The keys and dots of a PIN. Never a text field: over the lock there is no Overlay for one, and no keyboard opens.
@@ -112,7 +113,7 @@ class _PinPadState extends State<PinPad> {
         mainAxisSize: MainAxisSize.min,
         children: [
           Semantics(
-            label: n == 0 ? 'No digit typed' : '$n ${n == 1 ? 'digit' : 'digits'} typed',
+            label: texts.pinDigits(n),
             liveRegion: true,
             child: SizedBox(
               height: 36,
@@ -145,7 +146,7 @@ class _PinPadState extends State<PinPad> {
             mainAxisSize: MainAxisSize.min,
             children: [
               key(
-                'Delete a digit',
+                texts.pinDeleteDigit,
                 n == 0 ? null : _back,
                 child: Icon(
                   Icons.backspace_outlined,
@@ -155,7 +156,7 @@ class _PinPadState extends State<PinPad> {
               ),
               digit(0),
               key(
-                'OK',
+                texts.ok,
                 widget.enabled && _full ? _done : null,
                 strong: true,
                 child: Icon(
@@ -193,7 +194,7 @@ class _NewPinState extends State<NewPin> {
     final same = first == null || first == pin;
     setState(() {
       _first = first == null ? pin : null;
-      _wrong = same ? null : 'The two were not the same. Choose a PIN of 4 to 8 digits.';
+      _wrong = same ? null : texts.pinNotTheSame;
       _saving = first == pin;
     });
     if (!_saving) return;
@@ -201,7 +202,7 @@ class _NewPinState extends State<NewPin> {
     if (!mounted) return;
     setState(() {
       _saving = false;
-      if (!saved) _wrong = 'The PIN could not be saved. Choose one again.';
+      if (!saved) _wrong = texts.pinNotStored;
     });
   }
 
@@ -210,7 +211,7 @@ class _NewPinState extends State<NewPin> {
     mainAxisSize: MainAxisSize.min,
     children: [
       LockMessage(
-        _wrong ?? (_first == null ? 'Choose a PIN of 4 to 8 digits.' : 'Type the same PIN again.'),
+        _wrong ?? (_first == null ? texts.pinChoose : texts.pinRepeat),
         warn: _wrong != null,
       ),
       PinPad(onPin: _take, enabled: !_saving, keySize: widget.keySize),

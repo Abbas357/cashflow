@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../data/models/models.dart';
+import '../../../l10n/shared_texts.dart';
 import '../../../state/ledger_controller.dart';
 import '../../accounts/new_account_page.dart';
 import '../../accounts/sharing_page.dart';
@@ -75,7 +76,7 @@ class AccountTitle extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     if (viewOnly) ...[
-                      Icon(Icons.visibility_outlined, size: eye, color: scheme.primary, semanticLabel: 'View only'),
+                      Icon(Icons.visibility_outlined, size: eye, color: scheme.primary, semanticLabel: texts.viewOnly),
                       const SizedBox(width: eyeGap),
                     ],
                     Flexible(
@@ -108,7 +109,10 @@ class AccountTitle extends StatelessWidget {
             ),
           );
           if (kind == null) return pill;
-          return Tooltip(message: '$title\n$kind${viewOnly ? ', view only' : ''}', child: pill);
+          return Tooltip(
+            message: viewOnly ? texts.accountPillHintViewOnly(title, kind) : texts.accountPillHint(title, kind),
+            child: pill,
+          );
         },
       ),
     );
@@ -130,7 +134,7 @@ class _Plus extends StatelessWidget {
   Widget build(BuildContext context) {
     final color = Theme.of(context).colorScheme.primary;
     return Tooltip(
-      message: switches ? 'Switch or add account' : 'Add account',
+      message: switches ? texts.accountSwitchOrAdd : texts.addAccount,
       child: Material(
         color: Colors.transparent,
         shape: const CircleBorder(),
@@ -195,7 +199,7 @@ class _AccountSwitcherState extends State<_AccountSwitcher> {
     final ledger = context.read<LedgerController>();
     final name = await promptText(
       context,
-      title: 'Rename account',
+      title: texts.accountRename,
       initial: a.name,
     );
     if (name != null) await ledger.renameAccount(a, name);
@@ -205,8 +209,8 @@ class _AccountSwitcherState extends State<_AccountSwitcher> {
     final ledger = context.read<LedgerController>();
     final ok = await confirm(
       context,
-      title: 'Delete "${a.name}"?',
-      message: 'The account and all of its entries will be removed.',
+      title: texts.accountDeleteTitle(a.name),
+      message: texts.accountDeleteText,
     );
     if (ok) {
       await ledger.deleteAccount(a);
@@ -241,16 +245,16 @@ class _AccountSwitcherState extends State<_AccountSwitcher> {
                 children: [
                   Icon(Icons.folder_open_rounded, color: scheme.primary),
                   const SizedBox(width: 10),
-                  Expanded(child: Text('Accounts', style: t.titleLarge)),
+                  Expanded(child: Text(texts.accounts, style: t.titleLarge)),
                 ],
               ),
             ),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: TextField(
-                decoration: const InputDecoration(
-                  prefixIcon: Icon(Icons.search_rounded),
-                  hintText: 'Search accounts',
+                decoration: InputDecoration(
+                  prefixIcon: const Icon(Icons.search_rounded),
+                  hintText: texts.accountSearchHint,
                   isDense: true,
                 ),
                 onChanged: (v) => setState(() => _query = v),
@@ -259,10 +263,10 @@ class _AccountSwitcherState extends State<_AccountSwitcher> {
             const SizedBox(height: 8),
             Flexible(
               child: list.isEmpty
-                  ? const Padding(
-                      padding: EdgeInsets.all(24),
+                  ? Padding(
+                      padding: const EdgeInsets.all(24),
                       child: Text(
-                        'No accounts match.',
+                        texts.accountNoMatch,
                         textAlign: TextAlign.center,
                       ),
                     )
@@ -327,34 +331,29 @@ class _AccountSwitcherState extends State<_AccountSwitcher> {
                                         symbol: ledger.symbolOf(a.id),
                                       ),
                                     ),
-                                    Text(
-                                      '$count ${count == 1 ? 'entry' : 'entries'}'
-                                      '${a.isShared ? '  ·  Shared' : ''}',
-                                    ),
+                                    Text(a.isShared ? texts.entryCountShared(count) : texts.entryCount(count)),
                                   ],
                                 )
-                              : Text(
-                                  '${typeLabel(a)}${a.isShared ? '  ·  Shared' : ''}',
-                                ),
+                              : Text(a.isShared ? texts.typeShared(typeLabel(a)) : typeLabel(a)),
                           trailing: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               IconButton(
-                                tooltip: 'Share',
+                                tooltip: texts.share,
                                 visualDensity: _actionDensity,
                                 iconSize: 22,
                                 icon: const Icon(Icons.person_add_alt_outlined),
                                 onPressed: () => openSharing(context, a),
                               ),
                               IconButton(
-                                tooltip: 'Rename',
+                                tooltip: texts.rename,
                                 visualDensity: _actionDensity,
                                 iconSize: 22,
                                 icon: const Icon(Icons.edit_outlined),
                                 onPressed: () => _rename(a),
                               ),
                               IconButton(
-                                tooltip: 'Delete',
+                                tooltip: texts.delete,
                                 visualDensity: _actionDensity,
                                 iconSize: 22,
                                 icon: const Icon(Icons.delete_outline_rounded),
@@ -376,7 +375,7 @@ class _AccountSwitcherState extends State<_AccountSwitcher> {
               child: FilledButton.icon(
                 onPressed: _add,
                 icon: const Icon(Icons.add_rounded),
-                label: const Text('Add account'),
+                label: Text(texts.addAccount),
               ),
             ),
           ],

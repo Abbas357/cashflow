@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/note_search.dart';
+import '../../l10n/shared_texts.dart';
 
 /// Whatever is typed is the note: the list only fills it faster.
 class NoteField extends StatefulWidget {
@@ -12,8 +13,8 @@ class NoteField extends StatefulWidget {
   final FocusNode focusNode;
 
   final List<String> notes;
-  final String label;
-  final String hint;
+  final String? label;
+  final String? hint;
   final Widget? suffixIcon;
 
   /// Only for a note taken from the list, not for one that is typed.
@@ -27,8 +28,8 @@ class NoteField extends StatefulWidget {
     required this.controller,
     required this.focusNode,
     required this.notes,
-    this.label = 'Notes',
-    this.hint = 'What was it for?',
+    this.label,
+    this.hint,
     this.suffixIcon,
     this.onPicked,
     this.leave = 0,
@@ -275,8 +276,8 @@ class _NoteFieldState extends State<NoteField> {
           minLines: 1,
           maxLines: 3,
           decoration: InputDecoration(
-            labelText: widget.label,
-            hintText: widget.hint,
+            labelText: widget.label ?? texts.notes,
+            hintText: widget.hint ?? texts.noteHint,
             suffixIcon: widget.suffixIcon,
           ),
         ),

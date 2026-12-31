@@ -5,6 +5,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../data/models/models.dart';
 import '../../data/repositories/ledger_repository.dart' show DeletedEntry;
+import '../../l10n/shared_texts.dart';
 import '../../state/ledger_controller.dart';
 import '../widgets/common.dart';
 import '../widgets/entry_tile.dart';
@@ -53,7 +54,7 @@ class _RecentlyDeletedPageState extends State<RecentlyDeletedPage> {
     setState(() => _busy = true);
     try {
       await _ledger.restoreEntry(e);
-      if (mounted) toast(context, e.transferId == null ? 'Entry put back' : 'Transfer put back');
+      if (mounted) toast(context, e.transferId == null ? texts.entryPutBack : texts.transferPutBack);
     } on ViewOnly catch (e) {
       if (mounted) toast(context, '$e');
     } finally {
@@ -69,22 +70,22 @@ class _RecentlyDeletedPageState extends State<RecentlyDeletedPage> {
       appBar: AppBar(
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          children: [const Text('Recently deleted'), Text(_account.name, style: t.labelSmall)],
+          children: [Text(texts.recentlyDeleted), Text(_account.name, style: t.labelSmall)],
         ),
       ),
       body: list == null
           ? const Center(child: CircularProgressIndicator())
           : list.isEmpty
-          ? const EmptyState(
+          ? EmptyState(
               icon: Icons.restore_from_trash_outlined,
-              title: 'Nothing was deleted',
-              message: 'An entry you delete stays here for ${RecentlyDeletedPage.days} days, so you can put it back.',
+              title: texts.deletedNone,
+              message: texts.deletedNoneText(RecentlyDeletedPage.days),
             )
           : LazyList(
               padding: const EdgeInsets.all(16).clearOfSystemBars(context),
               head: [
                 Text(
-                  'Entries deleted in the last ${RecentlyDeletedPage.days} days. Put back returns one just as it was.',
+                  texts.deletedText(RecentlyDeletedPage.days),
                   style: t.bodyMedium,
                 ),
                 const SizedBox(height: 12),
@@ -110,8 +111,9 @@ class _Row extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
-    // Someone without a name writes as 'You'.
-    final by = deleted.by.isEmpty || deleted.by == 'You' ? 'you' : deleted.by;
+
+    final at = Fmt.stamp(deleted.at);
+    final by = deleted.by.isEmpty || deleted.by == namelessYou ? texts.deletedByYou(at) : texts.deletedBy(deleted.by, at);
     return Column(
       children: [
         EntryTile(entry: deleted.entry, showDate: true, veil: false),
@@ -119,12 +121,12 @@ class _Row extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(70, 0, 8, 8),
           child: Row(
             children: [
-              Expanded(child: Text('Deleted by $by\n${Fmt.stamp(deleted.at)}', style: t.bodySmall)),
+              Expanded(child: Text(by, style: t.bodySmall)),
               const SizedBox(width: 8),
               TextButton.icon(
                 onPressed: onPutBack,
                 icon: const Icon(Icons.undo_rounded, size: 18),
-                label: const Text('Put back'),
+                label: Text(texts.putBack),
               ),
             ],
           ),

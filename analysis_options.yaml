@@ -9,3 +9,5 @@ analyzer:
     - windows/**
     - macos/**
     - linux/**
+    # Written by Flutter, with classes of the built-in Material library that are deprecated until Phase 52.
+    - lib/l10n/gen/**

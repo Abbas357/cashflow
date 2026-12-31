@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/theme/app_theme.dart';
+import '../../l10n/shared_texts.dart';
 import '../../services/report.dart';
 import '../../state/ledger_controller.dart';
 import '../../state/period.dart';
@@ -79,7 +80,7 @@ class _ReportsPageState extends State<ReportsPage> {
   Future<void> _run(AllData data, String what) async {
     final sections = _sections(data);
     if (sections.isEmpty) {
-      toast(context, 'Choose at least one account');
+      toast(context, texts.reportChooseAccount);
       return;
     }
     setState(() => _busy = true);
@@ -91,16 +92,16 @@ class _ReportsPageState extends State<ReportsPage> {
       final profile = await ReportActions.profileOf(context);
       if (!mounted) return;
       final make = Pdf.report(
-        title: sections.length == 1 ? sections.first.accountName : 'All accounts report',
+        title: sections.length == 1 ? sections.first.accountName : texts.reportAllAccounts,
         periodLabel: _period.label,
         profile: profile,
         sections: sections,
         includeSummary: true,
       );
       if (what == 'print') {
-        await Pdf.print(context, 'Cash Flow report', make);
+        await Pdf.print(context, texts.reportFileTitle, make);
       } else {
-        await Pdf.preview(context, 'Report', make);
+        await Pdf.preview(context, texts.report, make);
       }
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -111,24 +112,24 @@ class _ReportsPageState extends State<ReportsPage> {
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     return Scaffold(
-      appBar: AppBar(title: const Text('Reports: all accounts')),
+      appBar: AppBar(title: Text(texts.reportsTitle)),
       body: AllDataBuilder(
         builder: (context, data) {
           _selected ??= data.accounts.map((a) => a.id).toSet();
           final ledger = context.read<LedgerController>();
           final several = ledger.byCurrency(data.accounts).length > 1;
           final labels = {
-            _Range.thisMonth: 'This month',
-            _Range.lastMonth: 'Last month',
-            _Range.thisYear: 'This year',
-            _Range.all: 'All time',
-            _Range.custom: 'Custom',
+            _Range.thisMonth: texts.thisMonth,
+            _Range.lastMonth: texts.lastMonth,
+            _Range.thisYear: texts.thisYear,
+            _Range.all: texts.allTime,
+            _Range.custom: texts.rangeCustom,
           };
           return PageBody(
             children: [
               const AllCashBooksNotice(),
               SectionCard(
-                title: 'Dates',
+                title: texts.dates,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -151,7 +152,7 @@ class _ReportsPageState extends State<ReportsPage> {
               ),
               const SizedBox(height: 12),
               SectionCard(
-                title: 'Accounts',
+                title: texts.accounts,
                 padding: const EdgeInsets.fromLTRB(16, 16, 8, 8),
                 trailing: TextButton(
                   onPressed: () => setState(() {
@@ -159,7 +160,7 @@ class _ReportsPageState extends State<ReportsPage> {
                         ? <String>{}
                         : data.accounts.map((a) => a.id).toSet();
                   }),
-                  child: Text(_selected!.length == data.accounts.length ? 'Clear' : 'Select all'),
+                  child: Text(_selected!.length == data.accounts.length ? texts.clear : texts.selectAll),
                 ),
                 child: Column(
                   children: [
@@ -182,9 +183,7 @@ class _ReportsPageState extends State<ReportsPage> {
               ),
               const SizedBox(height: 16),
               Text(
-                'The PDF opens with a summary table, then every account with its '
-                'entries, running balance and totals. Your name and address from '
-                'Settings appear in the header.',
+                texts.reportsText,
                 style: t.bodySmall,
               ),
               const SizedBox(height: 16),
@@ -195,17 +194,17 @@ class _ReportsPageState extends State<ReportsPage> {
                   FilledButton.icon(
                     onPressed: _busy ? null : () => _run(data, 'preview'),
                     icon: const Icon(Icons.picture_as_pdf_outlined),
-                    label: const Text('Preview PDF'),
+                    label: Text(texts.previewPdf),
                   ),
                   OutlinedButton.icon(
                     onPressed: _busy ? null : () => _run(data, 'print'),
                     icon: const Icon(Icons.print_outlined),
-                    label: const Text('Print'),
+                    label: Text(texts.print),
                   ),
                   OutlinedButton.icon(
                     onPressed: _busy ? null : () => _run(data, 'csv'),
                     icon: const Icon(Icons.table_view_outlined),
-                    label: const Text('Export CSV'),
+                    label: Text(texts.exportCsv),
                   ),
                 ],
               ),

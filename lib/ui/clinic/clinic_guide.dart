@@ -1,6 +1,6 @@
 import '../guide/spot.dart';
 
-const clinicGuide = [
+List<GuideStep> get clinicGuide => [
   GuideStep.press('setup', 'Press here to set up your clinic.'),
   GuideStep.fill('doctor', 'Type the name of the doctor who sees the patients.'),
   GuideStep.fill('consultation', 'Type the fee of a consultation. The other fees can wait.'),

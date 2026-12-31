@@ -10,6 +10,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/platform.dart';
 import '../../data/backup/backup_file.dart';
+import '../../l10n/shared_texts.dart';
 import '../../services/backups.dart';
 import '../../services/cloud_sync.dart';
 import '../../services/restore.dart';
@@ -57,29 +58,29 @@ class _BackupPageState extends State<BackupPage> {
     }
   }
 
-  Future<void> _run(String what, Future<void> Function(LedgerController ledger) work) async {
+  Future<void> _run(String Function(String error) failed, Future<void> Function(LedgerController ledger) work) async {
     if (_busy) return;
     final ledger = context.read<LedgerController>();
     setState(() => _busy = true);
     try {
       await work(ledger);
     } catch (e) {
-      if (mounted) toast(context, '$what failed: $e');
+      if (mounted) toast(context, failed('$e'));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
   }
 
-  Future<void> _export() => _run('Backup', (ledger) async {
+  Future<void> _export() => _run(texts.backupFailed, (ledger) async {
     final (bytes, at) = await newBackup(ledger);
     // On the web it goes to the browser, which never says where it went.
     if (!mounted || !await saveFiles(context, [backupFile(bytes, at)])) return;
     await ledger.settings.setBackupSaved();
     await ledger.settings.setCopyOut(at);
-    if (!kIsWeb && mounted) toast(context, 'Backup saved');
+    if (!kIsWeb && mounted) toast(context, texts.backupSaved);
   });
 
-  Future<void> _send([KeptBackup? kept]) => _run('Backup', (ledger) async {
+  Future<void> _send([KeptBackup? kept]) => _run(texts.backupFailed, (ledger) async {
     final copy = kept == null ? null : (await _backups.read(kept), kept.at);
     if (mounted) await sendBackup(context, ledger, copy: copy);
   });
@@ -93,7 +94,7 @@ class _BackupPageState extends State<BackupPage> {
     if (file != null && mounted) await _restore(file.xFile.readAsString);
   }
 
-  Future<void> _restore(Future<String> Function() read) => _run('Restore', (ledger) async {
+  Future<void> _restore(Future<String> Function() read) => _run(texts.restoreFailed, (ledger) async {
     final cloud = context.read<CloudSync?>();
     final restore = Restore(ledger, cloud, readBackupFile(await read()));
     if (!mounted) return;
@@ -103,7 +104,7 @@ class _BackupPageState extends State<BackupPage> {
         builder: (ctx) => AlertDialog(
           title: Text(why.title),
           content: Text(why.message),
-          actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('OK'))],
+          actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: Text(texts.ok))],
         ),
       );
     }
@@ -119,7 +120,7 @@ class _BackupPageState extends State<BackupPage> {
     final out = settings.copyOut;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Backup and restore')),
+      appBar: AppBar(title: Text(texts.backupAndRestore)),
       body: PageBody(
         maxWidth: 640,
         children: [
@@ -128,53 +129,51 @@ class _BackupPageState extends State<BackupPage> {
             const SizedBox(height: 12),
           ],
           SectionCard(
-            title: 'Last backup',
+            title: texts.backupLast,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 _Last(
                   icon: kIsWeb ? Icons.language_rounded : (isDesktopLike ? Icons.computer_rounded : Icons.smartphone_rounded),
-                  label: '${onThisDevice.characters.first.toUpperCase()}${onThisDevice.substring(1)}',
-                  value: _kept.isEmpty ? 'never' : '${Fmt.dayAgo(_kept.first.at)}, ${Fmt.time(_kept.first.at)}',
+                  label: texts.here(deviceKind),
+                  value: _kept.isEmpty ? texts.never : texts.dayAndTime(Fmt.dayAgo(_kept.first.at), Fmt.time(_kept.first.at)),
                 ),
                 const SizedBox(height: 10),
                 _Last(
                   icon: Icons.ios_share_rounded,
-                  label: 'Sent or saved outside the app',
-                  value: out == null ? 'never' : Fmt.dayAgo(out),
+                  label: texts.backupOut,
+                  value: out == null ? texts.never : Fmt.dayAgo(out),
                 ),
                 const SizedBox(height: 16),
                 FilledButton.icon(
                   onPressed: _busy ? null : _send,
                   icon: const Icon(Icons.send_rounded),
-                  label: const Text('Send a backup to myself'),
+                  label: Text(texts.backupSendMyself),
                 ),
               ],
             ),
           ),
           const SizedBox(height: 12),
           SectionCard(
-            title: 'On this device',
+            title: texts.onThisDevice,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  'Save every account, entry, change history and your settings to a single file. '
-                  'Keep it on a USB drive, email it to yourself, or move it to a new phone. '
-                  'Anyone who has this file can read your books.',
+                  texts.backupFileText,
                   style: t.bodySmall,
                 ),
                 const SizedBox(height: 16),
                 OutlinedButton.icon(
                   onPressed: _busy ? null : _export,
                   icon: const Icon(Icons.download_rounded),
-                  label: const Text('Export backup'),
+                  label: Text(texts.backupExport),
                 ),
                 const SizedBox(height: 10),
                 OutlinedButton.icon(
                   onPressed: _busy ? null : _import,
                   icon: const Icon(Icons.upload_rounded),
-                  label: const Text('Restore from file'),
+                  label: Text(texts.restoreFromFile),
                 ),
                 if (_busy) ...[
                   const SizedBox(height: 16),
@@ -217,9 +216,7 @@ class _Warning extends StatelessWidget {
           const SizedBox(width: 12),
           Expanded(
             child: Text(
-              'Your books are only $onThisDevice. '
-              '${kIsWeb ? 'If its data is cleared' : 'If it is lost, broken or reset'}, they are gone. '
-              'Sign in with Google, or send a backup to yourself.',
+              texts.backupWarning(deviceKind),
               style: Theme.of(context).textTheme.bodyMedium,
             ),
           ),
@@ -267,20 +264,20 @@ class _KeptCard extends StatelessWidget {
   const _KeptCard(this.kept, {required this.onSend, required this.onRestore});
 
   static String _size(int bytes) =>
-      bytes < 1000000 ? '${(bytes / 1000).ceil()} KB' : '${(bytes / 1000000).toStringAsFixed(1)} MB';
+      bytes < 1000000 ? texts.sizeKb('${(bytes / 1000).ceil()}') : texts.sizeMb((bytes / 1000000).toStringAsFixed(1));
 
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     final hairline = context.cash.hairline;
     return SectionCard(
-      title: 'Automatic backups',
+      title: texts.backupsAutomatic,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (kept.isEmpty)
             Text(
-              'None yet. The app makes one a day by itself, when you open it and something has changed.',
+              texts.backupsNone,
               style: t.bodyMedium,
             )
           else ...[
@@ -301,13 +298,13 @@ class _KeptCard extends StatelessWidget {
                       ),
                     ),
                     IconButton(
-                      tooltip: 'Send',
+                      tooltip: texts.send,
                       onPressed: onSend == null ? null : () => onSend!(b),
                       icon: const Icon(Icons.send_rounded, size: 20),
                     ),
                     TextButton(
                       onPressed: onRestore == null ? null : () => onRestore!(b),
-                      child: const Text('Restore'),
+                      child: Text(texts.restore),
                     ),
                   ],
                 ),
@@ -315,15 +312,14 @@ class _KeptCard extends StatelessWidget {
             ],
             const SizedBox(height: 8),
             Text(
-              'These copies are $onThisDevice. They bring back a wrong restore, a bad update or a deleted account. '
-              '${kIsWeb ? 'When the browser clears its data they go too: that needs a copy kept outside it.' : 'A lost, broken or reset ${isDesktopLike ? 'computer' : 'phone'} needs a copy that left it.'}',
+              texts.backupsKeptHere(deviceKind),
               style: t.bodySmall,
             ),
           ],
           if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) ...[
             const SizedBox(height: 8),
             Text(
-              "If backup is on in this phone's settings, Android also keeps a copy in your Google account.",
+              texts.backupAndroid,
               style: t.bodySmall,
             ),
           ],
@@ -345,19 +341,19 @@ class _CloudCard extends StatelessWidget {
 
     final lines = on
         ? [
-            (Icons.cloud_done_outlined, 'Your books are saved online, so they are not lost if this phone is lost, broken or replaced.'),
-            (Icons.devices_outlined, 'Sign in with the same Google account on another phone or the web and the same books appear.'),
-            (Icons.wifi_off_rounded, 'Keeps working offline. Changes are saved here first and go online when there is internet.'),
-            (Icons.history_rounded, 'Every change is kept with the value it replaced.'),
+            (Icons.cloud_done_outlined, texts.cloudOnKept),
+            (Icons.devices_outlined, texts.cloudOnDevices),
+            (Icons.wifi_off_rounded, texts.cloudOffline),
+            (Icons.history_rounded, texts.cloudHistory),
           ]
         : [
-            (Icons.cloud_upload_outlined, 'Sign in with Google to save your books online, so they are not lost if this phone is lost, broken or replaced.'),
-            (Icons.devices_outlined, 'Then sign in on another phone or the web and the same books appear.'),
-            (Icons.wifi_off_rounded, 'Keeps working offline. Changes are saved here first and go online when there is internet.'),
+            (Icons.cloud_upload_outlined, texts.cloudOffKept),
+            (Icons.devices_outlined, texts.cloudOffDevices),
+            (Icons.wifi_off_rounded, texts.cloudOffline),
           ];
 
     return SectionCard(
-      title: 'Cloud sync',
+      title: texts.cloudSync,
       trailing: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
         decoration: BoxDecoration(
@@ -365,7 +361,7 @@ class _CloudCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(20),
         ),
         child: Text(
-          on ? 'On' : 'Off',
+          on ? texts.on : texts.off,
           style: t.labelSmall?.copyWith(color: on ? scheme.primary : scheme.onSurface.withValues(alpha: 0.7)),
         ),
       ),
@@ -386,12 +382,12 @@ class _CloudCard extends StatelessWidget {
             ),
           if (cloud != null && on) ...[
             const SizedBox(height: 4),
-            Text('Signed in as ${cloud.email ?? cloud.name}. ${_status(cloud)}', style: t.bodySmall),
+            Text(texts.cloudSignedIn(cloud.email ?? cloud.name, _status(cloud)), style: t.bodySmall),
             const SizedBox(height: 10),
             OutlinedButton.icon(
               onPressed: cloud.status == SyncState.syncing ? null : cloud.sync,
               icon: const Icon(Icons.sync_rounded),
-              label: const Text('Sync now'),
+              label: Text(texts.syncNow),
             ),
           ] else if (cloud != null) ...[
             const SizedBox(height: 6),
@@ -403,13 +399,9 @@ class _CloudCard extends StatelessWidget {
   }
 
   static String _status(CloudSync c) => switch (c.status) {
-    SyncState.syncing => 'Syncing now.',
-    SyncState.offline => c.pending > 0
-        ? 'Offline: ${c.pending} ${c.pending == 1 ? 'change waits' : 'changes wait'} on this device.'
-        : 'Offline right now.',
-    SyncState.failed => 'Sync paused; it tries again on the next change.',
-    _ => c.pending > 0
-        ? '${c.pending} ${c.pending == 1 ? 'change' : 'changes'} to upload.'
-        : 'Everything is saved online.',
+    SyncState.syncing => texts.cloudSyncing,
+    SyncState.offline => c.pending > 0 ? texts.cloudOfflineWaiting(c.pending) : texts.cloudOfflineNow,
+    SyncState.failed => texts.cloudPaused,
+    _ => c.pending > 0 ? texts.cloudToSend(c.pending) : texts.cloudSaved,
   };
 }

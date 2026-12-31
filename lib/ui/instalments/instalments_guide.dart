@@ -1,6 +1,6 @@
 import '../guide/spot.dart';
 
-const instalmentsGuide = [
+List<GuideStep> get instalmentsGuide => [
   GuideStep.press('plan', 'Press here to write your first plan: one you collect, or one you pay.', keys: 'Ctrl+N'),
   GuideStep.fill('name', 'Type the name of the other person. The rest about them can wait.'),
   GuideStep.fill('price', 'Type the whole price by instalments.'),

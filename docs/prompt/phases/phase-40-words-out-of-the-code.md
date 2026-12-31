@@ -26,7 +26,9 @@ Four parts, each one conversation with its own hand-over; the app works after ea
 | d | `lib/ui/fees/`, `staff/`, `invoices/`, `bookings/`, `clinic/`, `instalments/` | 2,400 |
 
 A type moves whole: its folder, guide and reports, and the files that carry its name in
-`lib/state/`, `lib/data/` and `lib/services/`. The line that starts part b:
+`lib/state/`, `lib/data/` and `lib/services/`. Part a was built on 2026-12-31: the criterion about
+the try-out language is ticked, and the others are met for its folders and wait for parts b to d.
+The line that starts part b:
 `Implement docs/prompt/phases/phase-40-words-out-of-the-code.md, part b`
 
 ### 40.1 Where it stands
@@ -179,7 +181,7 @@ Counted by searching the code on 2026-12-28, before Phases 30 to 39, so rough. C
       the web, and `main.dart.js` stays under 5.11 MB with each type's texts in its own part.
 - [ ] After each part every picture of `test/screenshots_test.dart` is the same to the pixel
       as before it. After part d no text for people stands in the code but the list of 40.6.
-- [ ] With the try-out language of 40.2, choosing it changes the cash book at once, the choice
+- [x] With the try-out language of 40.2, choosing it changes the cash book at once, the choice
       is kept over a restart, and it works with the network off and without signing in.
 - [ ] "1 seat" and "3 seats", "the 3rd", and "Its 3 tickets are listed then" each come from
       one text with a number in it.

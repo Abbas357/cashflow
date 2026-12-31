@@ -5,6 +5,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/calculator.dart';
 import '../../core/utils/formatters.dart';
 import '../../data/models/models.dart';
+import '../../l10n/shared_texts.dart';
 import '../../state/ledger_controller.dart';
 import '../accounts/new_account_page.dart';
 import '../widgets/common.dart';
@@ -66,17 +67,17 @@ class _TransferPageState extends State<TransferPage> {
     final ledger = context.read<LedgerController>();
     final v = evaluateExpression(_amount.text);
     if (_from == null || _to == null || _from == _to) {
-      setState(() => _error = 'Pick two different accounts');
+      setState(() => _error = texts.transferSameAccount);
       return;
     }
     if (v == null || v <= 0) {
-      setState(() => _error = 'Enter an amount greater than zero');
+      setState(() => _error = texts.amountAboveZero);
       return;
     }
     final from = ledger.accounts.firstWhere((a) => a.id == _from);
     final to = ledger.accounts.firstWhere((a) => a.id == _to);
     if (!ledger.sameCurrency(from, to)) {
-      setState(() => _error = 'These two accounts are in different currencies');
+      setState(() => _error = texts.transferTwoCurrencies);
       return;
     }
     try {
@@ -92,7 +93,7 @@ class _TransferPageState extends State<TransferPage> {
       return;
     }
     if (!mounted) return;
-    toast(context, 'Moved ${Fmt.money(v, symbol: ledger.symbolOf(from.id))} from ${from.name} to ${to.name}');
+    toast(context, texts.transferDone(Fmt.money(v, symbol: ledger.symbolOf(from.id)), from.name, to.name));
     Navigator.pop(context);
   }
 
@@ -121,35 +122,34 @@ class _TransferPageState extends State<TransferPage> {
         );
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Transfer')),
+      appBar: AppBar(title: Text(texts.transfer)),
       body: accounts.length < 2
           ? EmptyState(
               icon: Icons.swap_horiz_rounded,
-              title: 'You need two accounts',
-              message: 'Create another account to move money between them.',
+              title: texts.transferNeedsTwo,
+              message: texts.transferNeedsTwoText,
               action: FilledButton(
                 onPressed: () async {
                   await addAccount(context);
                   if (mounted) setState(() {});
                 },
-                child: const Text('Add account'),
+                child: Text(texts.addAccount),
               ),
             )
           : PageBody(
               maxWidth: 560,
               children: [
                 Text(
-                  'Records a Cash Out in the first account and a Cash In in the '
-                  'second. Editing or deleting one side updates the other.',
+                  texts.transferText,
                   style: t.bodySmall,
                 ),
                 const SizedBox(height: 16),
-                picker('From', accounts, _from, _leave),
+                picker(texts.transferFrom, accounts, _from, _leave),
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 6),
                   child: Center(
                     child: IconButton.filledTonal(
-                      tooltip: 'Swap',
+                      tooltip: texts.transferSwap,
                       onPressed: to == null
                           ? null
                           : () => setState(() {
@@ -161,13 +161,13 @@ class _TransferPageState extends State<TransferPage> {
                     ),
                   ),
                 ),
-                if (!alone) picker('To', targets, to, (v) => setState(() => _to = v)),
+                if (!alone) picker(texts.transferTo, targets, to, (v) => setState(() => _to = v)),
                 if (targets.length < accounts.length) ...[
                   if (!alone) const SizedBox(height: 8),
                   Text(
-                    '${alone ? 'No other account is in ${ledger.currencyOf(_from).code}.' : 'Only accounts in ${ledger.currencyOf(_from).code} are listed.'} '
-                    'To move money between two currencies, write a Cash Out in one account and a Cash In in the other, '
-                    'each with its own amount.',
+                    alone
+                        ? texts.transferNoOther(ledger.currencyOf(_from).code)
+                        : texts.transferOnlySame(ledger.currencyOf(_from).code),
                     style: t.bodySmall,
                   ),
                 ],
@@ -177,7 +177,7 @@ class _TransferPageState extends State<TransferPage> {
                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
                   style: t.headlineSmall,
                   decoration: InputDecoration(
-                    labelText: 'Amount',
+                    labelText: texts.amount,
                     prefixText: symbol.isEmpty ? null : '$symbol  ',
                     errorText: _error,
                   ),
@@ -186,7 +186,7 @@ class _TransferPageState extends State<TransferPage> {
                 const SizedBox(height: 16),
                 TextField(
                   controller: _note,
-                  decoration: const InputDecoration(labelText: 'Notes (optional)'),
+                  decoration: InputDecoration(labelText: texts.notesOptional),
                 ),
                 const SizedBox(height: 16),
                 OutlinedButton.icon(
@@ -208,7 +208,7 @@ class _TransferPageState extends State<TransferPage> {
                   onPressed: alone ? null : _save,
                   style: FilledButton.styleFrom(backgroundColor: AppTheme.brandColor, foregroundColor: Colors.white),
                   icon: const Icon(Icons.swap_horiz_rounded),
-                  label: const Text('Transfer'),
+                  label: Text(texts.transfer),
                 ),
               ],
             ),

@@ -8,6 +8,7 @@ import '../core/utils/currencies.dart';
 import '../core/utils/formatters.dart';
 import '../core/utils/phone_countries.dart';
 import '../data/models/models.dart';
+import '../l10n/language.dart';
 import '../services/lock_phone.dart';
 import 'lock_settings.dart';
 import 'period.dart';
@@ -56,6 +57,16 @@ class SettingsController extends ChangeNotifier {
   }
 
   static String? get _languageRegion => PlatformDispatcher.instance.locale.countryCode;
+
+  static const _kLanguage = 'language';
+
+  /// The chosen one. The app is in [Language.current], which is English when the texts of this one could not be fetched.
+  Language get language => Language.of(_prefs.getString(_kLanguage));
+
+  /// Throws when its texts cannot be fetched, and then nothing changes.
+  Future<void> setLanguage(Language to) async {
+    if (await Language.speak(to)) await _set(_prefs.setString(_kLanguage, to.code));
+  }
 
   static const _kCountry = 'country_code';
 
@@ -316,7 +327,7 @@ class SettingsController extends ChangeNotifier {
     return id;
   }
 
-  String get displayName => name.trim().isEmpty ? 'You' : name.trim();
+  String get displayName => name.trim().isEmpty ? namelessYou : name.trim();
 
   static const _kCloudUser = 'cloud_user_id';
 
@@ -333,13 +344,14 @@ class SettingsController extends ChangeNotifier {
     await _set(_prefs.setString(_kUserId, const Uuid().v4()));
   }
 
-  /// The list of how-to videos stays: it is the app's, not the person's.
+  /// The list of how-to videos stays: it is the app's, not the person's. So does the language, or they could not read what comes next.
   Future<void> eraseAll() async {
-    final (videos, due, left) = (howToVideos, howToVideosDue, backupsLeft);
+    final (videos, due, left, spoken) = (howToVideos, howToVideosDue, backupsLeft, _prefs.getString(_kLanguage));
     lock = LockSettings.off;
     await _saveLock();
     await _set(_prefs.clear());
     if (left) await setBackupsLeft(true);
+    if (spoken != null) await _prefs.setString(_kLanguage, spoken);
     if (due != null) await setHowToVideos(videos, due: due);
   }
 

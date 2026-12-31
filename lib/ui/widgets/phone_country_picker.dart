@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/utils/phone_countries.dart';
+import '../../l10n/shared_texts.dart';
 import '../../state/settings_controller.dart';
 
 class PhoneCountryPicker extends StatefulWidget {
@@ -33,7 +34,7 @@ class _PhoneCountryPickerState extends State<PhoneCountryPicker> {
         key: ValueKey(current?.code),
         controller: _text,
         initialSelection: current?.code,
-        hintText: 'Type to search by country',
+        hintText: texts.countrySearchHint,
         expandedInsets: EdgeInsets.zero,
         enableFilter: true,
         requestFocusOnTap: true,

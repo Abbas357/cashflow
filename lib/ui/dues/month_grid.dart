@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
+import '../../l10n/shared_texts.dart';
 import '../../state/dues.dart';
 import '../shop/shop_widgets.dart' show warnColor;
 
@@ -17,19 +18,17 @@ Color monthMarkColor(BuildContext context, MonthMark mark) {
 }
 
 String monthMarkLabel(MonthMark mark) => switch (mark) {
-  MonthMark.paid => 'Paid',
-  MonthMark.part => 'Part paid',
-  MonthMark.late => 'Late',
-  MonthMark.due => 'Due',
-  MonthMark.upcoming => 'To come',
+  MonthMark.paid => texts.paid,
+  MonthMark.part => texts.partPaid,
+  MonthMark.late => texts.late,
+  MonthMark.due => texts.due,
+  MonthMark.upcoming => texts.toCome,
 };
 
 class MonthGrid extends StatelessWidget {
   final MonthlyDues dues;
 
   const MonthGrid({super.key, required this.dues});
-
-  static const _letters = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
 
   @override
   Widget build(BuildContext context) {
@@ -51,7 +50,7 @@ class MonthGrid extends StatelessWidget {
           alignment: Alignment.center,
           decoration: BoxDecoration(borderRadius: BorderRadius.circular(6), border: Border.all(color: c.hairline)),
           child: Text(
-            _letters[m.month - 1],
+            Fmt.monthLetter(m),
             style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: c.muted.withValues(alpha: 0.45)),
           ),
         );
@@ -64,16 +63,16 @@ class MonthGrid extends StatelessWidget {
       final now = m == dues.thisMonth;
       final tip = [
         Fmt.month(m),
-        'Due ${Fmt.dayShort(d.dueOn)}: ${Fmt.money(d.amount)}',
-        if (d.paid >= 0.005) 'Paid ${Fmt.money(d.paid)}',
-        if (!d.settled) 'Left ${Fmt.money(d.left)}',
+        texts.dueLine(Fmt.dayShort(d.dueOn), Fmt.money(d.amount)),
+        if (d.paid >= 0.005) texts.paidLine(Fmt.money(d.paid)),
+        if (!d.settled) texts.leftLine(Fmt.money(d.left)),
       ].join('\n');
       return Tooltip(
         message: tip,
         triggerMode: TooltipTriggerMode.tap,
         waitDuration: const Duration(milliseconds: 300),
         child: Semantics(
-          label: '${Fmt.month(m)}, ${monthMarkLabel(mark)}',
+          label: [Fmt.month(m), monthMarkLabel(mark)].join(texts.comma),
           child: Container(
             height: 30,
             decoration: BoxDecoration(
@@ -101,7 +100,7 @@ class MonthGrid extends StatelessWidget {
                   ),
                 Center(
                   child: Text(
-                    _letters[m.month - 1],
+                    Fmt.monthLetter(m),
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w700,

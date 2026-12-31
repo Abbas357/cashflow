@@ -1,0 +1,4271 @@
+{
+  "@@locale": "en",
+  "accept": "Accept",
+  "@accept": {
+    "description": "A button: says yes to an invitation."
+  },
+  "account": "Account",
+  "@account": {
+    "description": "One of the person's books."
+  },
+  "accountAddOne": "Add an account",
+  "accountDeletePlain": "The account will be removed.",
+  "accountDeleteShared": "The account will be removed, also for the people it is shared with.",
+  "accountDeleteText": "The account and all of its entries will be removed.",
+  "accountDeleteThis": "Delete this account",
+  "@accountDeleteThis": {
+    "description": "A button."
+  },
+  "accountDeleteTitle": "Delete \"{name}\"?",
+  "@accountDeleteTitle": {
+    "description": "The value is the name of an account.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "accountEntries": "{count, plural, other{{count} entries}}",
+  "@accountEntries": {
+    "description": "In the list of accounts: how many lines a cash book has.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "accountFirstName": "Personal",
+  "@accountFirstName": {
+    "description": "The name of the first cash book, which the app makes by itself."
+  },
+  "accountGone": "This account is no longer here. {outcome}",
+  "@accountGone": {
+    "description": "The value is a sentence such as \"Nothing was saved.\"",
+    "placeholders": {
+      "outcome": {
+        "type": "String"
+      }
+    }
+  },
+  "accountName": "Account name",
+  "accountNameMissing": "Give the account a name",
+  "accountNew": "New account",
+  "accountNewText": "Select which type of account you want to open.",
+  "accountNoMatch": "No accounts match.",
+  "accountOpenAnother": "Open another account",
+  "@accountOpenAnother": {
+    "description": "A button."
+  },
+  "accountOpenNow": "Open now",
+  "@accountOpenNow": {
+    "description": "On the account that is on the screen now."
+  },
+  "accountPillHint": "{account}\n{type}",
+  "@accountPillHint": {
+    "description": "Shown when the mouse rests on the open account.",
+    "placeholders": {
+      "account": {
+        "type": "String"
+      },
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "accountPillHintViewOnly": "{account}\n{type}, view only",
+  "@accountPillHintViewOnly": {
+    "description": "Shown when the mouse rests on the open account, which this person may only look at.",
+    "placeholders": {
+      "account": {
+        "type": "String"
+      },
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "accountRename": "Rename account",
+  "accountReport": "{account} report",
+  "@accountReport": {
+    "description": "The title of a printed report. The value is the name of an account.",
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "accounts": "Accounts",
+  "accountsAll": "All accounts",
+  "accountSearchHint": "Search accounts",
+  "accountsReorder": "Drag to reorder. Share an account by email or QR code to let others follow it.",
+  "accountSummary": "Account summary",
+  "accountSwitchOrAdd": "Switch or add account",
+  "accountThis": "This account",
+  "accountTypeHintMouse": "Point at a type to read what it is for.",
+  "accountTypeHintTouch": "Touch and hold a type to read what it is for.",
+  "accountTypeSoon": "{type}, coming soon",
+  "@accountTypeSoon": {
+    "description": "The value is a type of account, such as \"Shop\".",
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "accountTypeSoonText": "{type} is coming soon, in a later update of Cash Flow.",
+  "@accountTypeSoonText": {
+    "description": "The value is a type of account, such as \"Shop\".",
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "accountViewOnlyNow": "You can only view this account now. {outcome}",
+  "@accountViewOnlyNow": {
+    "description": "The value is a sentence such as \"Nothing was saved.\"",
+    "placeholders": {
+      "outcome": {
+        "type": "String"
+      }
+    }
+  },
+  "activityLog": "Activity log",
+  "@activityLog": {
+    "description": "The page with every change to the cash book."
+  },
+  "activityNone": "No activity yet",
+  "activityNoneText": "Adds, edits and deletes will be listed here.",
+  "adChoices": "Ad privacy choices",
+  "adChoicesText": "Change what you agreed to for ads",
+  "add": "Add",
+  "@add": {
+    "description": "A button: makes one more."
+  },
+  "addAccount": "Add account",
+  "address": "Address",
+  "@address": {
+    "description": "The label of a field: where a person or a shop is."
+  },
+  "all": "All",
+  "@all": {
+    "description": "A choice beside Cash In and Cash Out: both."
+  },
+  "allTime": "All time",
+  "amount": "Amount",
+  "@amount": {
+    "description": "A field, and the head of a column."
+  },
+  "amountAboveZero": "Enter an amount greater than zero",
+  "amountAsUsual": "{amount}, as usual",
+  "@amountAsUsual": {
+    "description": "A button: the amount that is usual for this note.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "amountBetween": "{from} to {to}",
+  "@amountBetween": {
+    "description": "Two amounts. On a report: what it was filtered by.",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "amountFrom": "From",
+  "@amountFrom": {
+    "description": "The label of a field: the smallest amount."
+  },
+  "amountLessThanFrom": "Less than From",
+  "@amountLessThanFrom": {
+    "description": "Under the field \"To\", when it is smaller than the field \"From\"."
+  },
+  "amountOrLess": "{amount} or less",
+  "@amountOrLess": {
+    "description": "On a report: what it was filtered by.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "amountOrMore": "{amount} or more",
+  "@amountOrMore": {
+    "description": "On a report: what it was filtered by.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "amountRange": "Amount range",
+  "amountRangeShow": "Show",
+  "@amountRangeShow": {
+    "description": "A button: shows the entries in the range."
+  },
+  "amountRangeText": "Shows only the entries in this range. Either one can stay empty.",
+  "amountsHidden": "Amounts are hidden",
+  "amountsHiddenText": "This page shows them.",
+  "@amountsHiddenText": {
+    "description": "Under \"Amounts are hidden\"."
+  },
+  "amountsHide": "Hide amounts",
+  "amountsHideText": "Dots in place of the amounts on the first screen of every account. The eye at the top does the same. Reports and papers still show them.",
+  "amountsShow": "Show amounts",
+  "amountTo": "To",
+  "@amountTo": {
+    "description": "The label of a field: the largest amount."
+  },
+  "amountTooLarge": "This amount is too large",
+  "appearance": "Appearance",
+  "@appearance": {
+    "description": "A heading: how the app looks."
+  },
+  "appLock": "App lock",
+  "arrears": "Arrears",
+  "@arrears": {
+    "description": "Money from earlier months that has not come in."
+  },
+  "arrearsToday": "Arrears today",
+  "@arrearsToday": {
+    "description": "Money from earlier months that has not come in."
+  },
+  "back": "Back",
+  "@back": {
+    "description": "A button: to the page before."
+  },
+  "backupAndRestore": "Backup and restore",
+  "backupAndroid": "If backup is on in this phone's settings, Android also keeps a copy in your Google account.",
+  "backupBeforeRestore": "Before a restore",
+  "@backupBeforeRestore": {
+    "description": "Why a backup was made."
+  },
+  "backupBeforeUpdate": "Before an update",
+  "@backupBeforeUpdate": {
+    "description": "Why a backup was made."
+  },
+  "backupDaily": "Automatic",
+  "@backupDaily": {
+    "description": "Why a backup was made: the app makes one a day."
+  },
+  "backupExport": "Export backup",
+  "backupFailed": "Backup failed: {error}",
+  "@backupFailed": {
+    "description": "The value is the reason, in the words of the phone.",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "backupFileSubject": "Cash Flow backup",
+  "@backupFileSubject": {
+    "description": "The subject of an email with the backup in it."
+  },
+  "backupFileText": "Save every account, entry, change history and your settings to a single file. Keep it on a USB drive, email it to yourself, or move it to a new phone. Anyone who has this file can read your books.",
+  "backupLast": "Last backup",
+  "backupNotShared": "Files cannot be shared from here, so it was saved. Keep it somewhere safe.",
+  "backupOut": "Sent or saved outside the app",
+  "backupsAutomatic": "Automatic backups",
+  "backupSaved": "Backup saved",
+  "backupSend": "Send a backup",
+  "@backupSend": {
+    "description": "A button: opens the choice of where to send it."
+  },
+  "backupSendMyself": "Send a backup to myself",
+  "backupsKeptHere": "{device, select, browser{These copies are in this browser. They bring back a wrong restore, a bad update or a deleted account. When the browser clears its data they go too: that needs a copy kept outside it.} computer{These copies are on this computer. They bring back a wrong restore, a bad update or a deleted account. A lost, broken or reset computer needs a copy that left it.} other{These copies are on this phone. They bring back a wrong restore, a bad update or a deleted account. A lost, broken or reset phone needs a copy that left it.}}",
+  "@backupsKeptHere": {
+    "description": "Under the list of backups the app makes by itself.",
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "backupsNone": "None yet. The app makes one a day by itself, when you open it and something has changed.",
+  "backupWarning": "{device, select, browser{Your books are only in this browser. If its data is cleared, they are gone. Sign in with Google, or send a backup to yourself.} computer{Your books are only on this computer. If it is lost, broken or reset, they are gone. Sign in with Google, or send a backup to yourself.} other{Your books are only on this phone. If it is lost, broken or reset, they are gone. Sign in with Google, or send a backup to yourself.}}",
+  "@backupWarning": {
+    "description": "A warning: nothing is saved online, and the last backup is old.",
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "balance": "Balance",
+  "@balance": {
+    "description": "What came in less what went out."
+  },
+  "booksOnlyHere": "{device, select, browser{Your books are only in this browser.} computer{Your books are only on this computer.} other{Your books are only on this phone.}}",
+  "@booksOnlyHere": {
+    "description": "Kept nowhere else, so they are lost with it.",
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "bootAccounts": "Loading accounts",
+  "@bootAccounts": {
+    "description": "Under the loading bar when the start is slow."
+  },
+  "bootBooks": "Opening your books",
+  "@bootBooks": {
+    "description": "Under the loading bar when the start is slow."
+  },
+  "bootDates": "Preparing dates",
+  "@bootDates": {
+    "description": "Under the loading bar when the start is slow."
+  },
+  "bootFailed": "Cash Flow could not start",
+  "bootFailedAccounts": "Something went wrong while loading accounts.",
+  "bootFailedBooks": "Something went wrong while opening your books.",
+  "bootFailedDates": "Something went wrong while preparing dates.",
+  "bootFailedSettings": "Something went wrong while reading settings.",
+  "bootFailedSignIn": "Something went wrong while checking sign-in.",
+  "bootFailedStarting": "Something went wrong while starting.",
+  "bootLoading": "Loading Cash Flow",
+  "@bootLoading": {
+    "description": "Read out by a screen reader."
+  },
+  "bootSettings": "Reading settings",
+  "@bootSettings": {
+    "description": "Under the loading bar when the start is slow."
+  },
+  "bootSignIn": "Checking sign-in",
+  "@bootSignIn": {
+    "description": "Under the loading bar when the start is slow."
+  },
+  "bootWaiting": "{step}…",
+  "@bootWaiting": {
+    "description": "Under the loading bar when the start is slow. The value is one of the five steps, such as \"Opening your books\".",
+    "placeholders": {
+      "step": {
+        "type": "String"
+      }
+    }
+  },
+  "calculator": "Calculator",
+  "cancel": "Cancel",
+  "cashBookAlsoIn": "Also record as Cash In",
+  "cashBookAlsoOut": "Also record as Cash Out",
+  "cashBookAlsoText": "An ordinary line in a cash book. Taking it back here takes the line away too.",
+  "cashBookGone": "This cash book is no longer here. {outcome}",
+  "@cashBookGone": {
+    "description": "The value is a sentence such as \"Nothing was saved.\"",
+    "placeholders": {
+      "outcome": {
+        "type": "String"
+      }
+    }
+  },
+  "cashBookIn": "In the cash book",
+  "@cashBookIn": {
+    "description": "The label of a choice between cash books."
+  },
+  "cashBookOtherCurrency": "Your cash books are in another currency than this account.",
+  "cashBookViewOnlyNow": "You can only view this cash book now. {outcome}",
+  "@cashBookViewOnlyNow": {
+    "description": "The value is a sentence such as \"Nothing was saved.\"",
+    "placeholders": {
+      "outcome": {
+        "type": "String"
+      }
+    }
+  },
+  "cashIn": "Cash In",
+  "@cashIn": {
+    "description": "Money that comes in. The big green button."
+  },
+  "cashOut": "Cash Out",
+  "@cashOut": {
+    "description": "Money that goes out. The big red button."
+  },
+  "categories": "Categories",
+  "categoriesEdit": "Edit the list",
+  "category": "Category",
+  "categoryAsLastTime": "{category}, as last time",
+  "@categoryAsLastTime": {
+    "description": "The category that was chosen for the same note before.",
+    "placeholders": {
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "categoryBills": "Bills",
+  "@categoryBills": {
+    "description": "A category every cash book starts with."
+  },
+  "categoryCharity": "Charity",
+  "@categoryCharity": {
+    "description": "A category every cash book starts with."
+  },
+  "categoryClear": "Clear the category",
+  "categoryClothes": "Clothes",
+  "@categoryClothes": {
+    "description": "A category every cash book starts with."
+  },
+  "categoryEdit": "Edit category",
+  "categoryFamily": "Family",
+  "@categoryFamily": {
+    "description": "A category every cash book starts with."
+  },
+  "categoryFood": "Food",
+  "@categoryFood": {
+    "description": "A category every cash book starts with."
+  },
+  "categoryHealth": "Health",
+  "@categoryHealth": {
+    "description": "A category every cash book starts with."
+  },
+  "categoryNew": "New category",
+  "categoryNone": "There is no category in this account yet.",
+  "categoryOptional": "Category (optional)",
+  "categoryOther": "Other",
+  "@categoryOther": {
+    "description": "A category every cash book starts with."
+  },
+  "categoryPhone": "Phone",
+  "@categoryPhone": {
+    "description": "A category every cash book starts with."
+  },
+  "categoryPicture": "{icon, select, tag{tag picture} food{food picture} groceries{groceries picture} tea{tea picture} transport{transport picture} car{car picture} fuel{fuel picture} travel{travel picture} bills{bills picture} electricity{electricity picture} water{water picture} internet{internet picture} phone{phone picture} home{home picture} repair{repair picture} health{health picture} school{school picture} clothes{clothes picture} shopping{shopping picture} hair{hair picture} family{family picture} child{child picture} charity{charity picture} gift{gift picture} work{work picture} savings{savings picture} farm{farm picture} animals{animals picture} sport{sport picture} film{film picture} other{other picture} other{{icon} picture}}",
+  "@categoryPicture": {
+    "description": "Read aloud: a picture to choose for a category. The value is a fixed word.",
+    "placeholders": {
+      "icon": {
+        "type": "String"
+      }
+    }
+  },
+  "categoryRemoveText": "Its entries stay, with no category.",
+  "categoryRemoveTitle": "Remove {name}?",
+  "@categoryRemoveTitle": {
+    "description": "The value is the name of a category.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "categoryRent": "Rent",
+  "@categoryRent": {
+    "description": "A category every cash book starts with."
+  },
+  "categorySchool": "School",
+  "@categorySchool": {
+    "description": "A category every cash book starts with."
+  },
+  "categoryTransport": "Transport",
+  "@categoryTransport": {
+    "description": "A category every cash book starts with."
+  },
+  "categoryTwice": "There is already a {name}",
+  "@categoryTwice": {
+    "description": "The value is the name of a category.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "categoryWork": "Work",
+  "@categoryWork": {
+    "description": "A category every cash book starts with."
+  },
+  "change": "Change",
+  "@change": {
+    "description": "A button."
+  },
+  "changeAddedIn": "{name} added Cash In {amount}",
+  "@changeAddedIn": {
+    "description": "What another person did in a shared cash book.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "changeAddedOut": "{name} added Cash Out {amount}",
+  "@changeAddedOut": {
+    "description": "What another person did in a shared cash book.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "changeBy": "{action, select, added{Added by {name}  ·  {date}} edited{Edited by {name}  ·  {date}} other{Deleted by {name}  ·  {date}}}",
+  "@changeBy": {
+    "description": "What was done to an entry, by whom and when.",
+    "placeholders": {
+      "action": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "changeDeletedIn": "{name} deleted Cash In {amount}",
+  "@changeDeletedIn": {
+    "description": "What another person did in a shared cash book.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "changeDeletedOut": "{name} deleted Cash Out {amount}",
+  "@changeDeletedOut": {
+    "description": "What another person did in a shared cash book.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "changeEditedIn": "{name} edited Cash In {amount}",
+  "@changeEditedIn": {
+    "description": "What another person did in a shared cash book.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "changeEditedInWas": "{name} edited Cash In {amount} (was {before})",
+  "@changeEditedInWas": {
+    "description": "What another person did in a shared cash book. The values are the amount now and the one before.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "before": {
+        "type": "String"
+      }
+    }
+  },
+  "changeEditedOut": "{name} edited Cash Out {amount}",
+  "@changeEditedOut": {
+    "description": "What another person did in a shared cash book.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "changeEditedOutWas": "{name} edited Cash Out {amount} (was {before})",
+  "@changeEditedOutWas": {
+    "description": "What another person did in a shared cash book. The values are the amount now and the one before.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "before": {
+        "type": "String"
+      }
+    }
+  },
+  "changesMany": "{count, plural, other{{people} made {count} changes}}",
+  "@changesMany": {
+    "description": "A notification about a shared account. The value people is one name or a list of names.",
+    "placeholders": {
+      "people": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "changesNotify": "Changes in shared accounts",
+  "changesNotifyText": "When someone you share with adds, edits or deletes an entry, or finishes a thing to do",
+  "changeToIn": "Change to Cash In",
+  "changeToOut": "Change to Cash Out",
+  "channelChanges": "Changes by others",
+  "@channelChanges": {
+    "description": "A kind of notification, in the settings of the phone."
+  },
+  "channelChangesText": "When someone you share an account with adds, edits or deletes an entry.",
+  "@channelChangesText": {
+    "description": "A kind of notification, in the settings of the phone."
+  },
+  "channelReminders": "Reminders",
+  "@channelReminders": {
+    "description": "A kind of notification, in the settings of the phone."
+  },
+  "channelRemindersText": "When money is due, and while it is overdue.",
+  "@channelRemindersText": {
+    "description": "A kind of notification, in the settings of the phone."
+  },
+  "chartDue": "Due {date}",
+  "@chartDue": {
+    "description": "On a chart: the day an instalment was due.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "chartExpectedNow": "Expected now",
+  "chartIn": "In  {amount}",
+  "@chartIn": {
+    "description": "On a chart: money that came in.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "chartNoEntries": "No entries in these months yet",
+  "chartNothingSaved": "Nothing saved in these months",
+  "chartOut": "Out  {amount}",
+  "@chartOut": {
+    "description": "On a chart: money that went out.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "chartPace": "Pace to the date",
+  "@chartPace": {
+    "description": "On a chart: how fast to save to reach the target on its day."
+  },
+  "chartSaved": "Saved",
+  "@chartSaved": {
+    "description": "On a chart: money that was saved."
+  },
+  "chartTarget": "Target",
+  "@chartTarget": {
+    "description": "On a chart: the amount to reach."
+  },
+  "clear": "Clear",
+  "@clear": {
+    "description": "Shown on the cross that takes one filter away."
+  },
+  "clock24": "24 hour clock",
+  "close": "Close",
+  "@close": {
+    "description": "A button that closes what is open."
+  },
+  "cloudHistory": "Every change is kept with the value it replaced.",
+  "cloudOffDevices": "Then sign in on another phone or the web and the same books appear.",
+  "cloudOffKept": "Sign in with Google to save your books online, so they are not lost if this phone is lost, broken or replaced.",
+  "cloudOffline": "Keeps working offline. Changes are saved here first and go online when there is internet.",
+  "cloudOfflineNow": "Offline right now.",
+  "cloudOfflineWaiting": "{count, plural, =1{Offline: 1 change waits on this device.} other{Offline: {count} changes wait on this device.}}",
+  "@cloudOfflineWaiting": {
+    "description": "Changes to the books that are not saved online yet.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cloudOnDevices": "Sign in with the same Google account on another phone or the web and the same books appear.",
+  "cloudOnKept": "Your books are saved online, so they are not lost if this phone is lost, broken or replaced.",
+  "cloudPaused": "Sync paused; it tries again on the next change.",
+  "cloudSaved": "Everything is saved online.",
+  "cloudSignedIn": "Signed in as {name}. {status}",
+  "@cloudSignedIn": {
+    "description": "The name or email address of the person, and a whole sentence such as \"Everything is saved online.\"",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "cloudSync": "Cloud sync",
+  "cloudSyncing": "Syncing now.",
+  "cloudToSend": "{count, plural, =1{1 change to upload.} other{{count} changes to upload.}}",
+  "@cloudToSend": {
+    "description": "Changes to the books that are not saved online yet.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "collected": "Collected",
+  "@collected": {
+    "description": "Money that came in."
+  },
+  "collectionNone": "Nothing was owed in {period}.",
+  "@collectionNone": {
+    "description": "The value is a year or a span of months.",
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "comma": ", ",
+  "@comma": {
+    "description": "Between the parts of a list of facts, with its space."
+  },
+  "compactBillion": "{number}B",
+  "@compactBillion": {
+    "description": "A short amount on a chart: a thousand million.",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "compactCrore": "{number}Cr",
+  "@compactCrore": {
+    "description": "A short amount on a chart: ten million.",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "compactLakh": "{number}L",
+  "@compactLakh": {
+    "description": "A short amount on a chart: a hundred thousand.",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "compactMillion": "{number}M",
+  "@compactMillion": {
+    "description": "A short amount on a chart: a million.",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "compactThousand": "{number}K",
+  "@compactThousand": {
+    "description": "A short amount on a chart: a thousand.",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "contactPick": "Pick from contacts",
+  "contactPickEmail": "Pick an email from contacts",
+  "continueWithGoogle": "Continue with Google",
+  "@continueWithGoogle": {
+    "description": "Google's own words for its sign in button."
+  },
+  "copyDetails": "Copy details",
+  "country": "Country",
+  "countrySearchHint": "Type to search by country",
+  "create": "Create",
+  "@create": {
+    "description": "A button: makes the new account."
+  },
+  "csvSaved": "CSV saved",
+  "currency": "Currency",
+  "currencyAccounts": "{count, plural, =1{{currency}, 1 account} other{{currency}, {count} accounts}}",
+  "@currencyAccounts": {
+    "description": "The currency is a code such as PKR.",
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "currencyNowDevice": "{account} shows the currency of each device",
+  "@currencyNowDevice": {
+    "description": "Said after a change. The value is the name of an account.",
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "currencyNowOwn": "{account} is in {code} now",
+  "@currencyNowOwn": {
+    "description": "Said after a change. The name of an account, and the code of a currency such as PKR.",
+    "placeholders": {
+      "account": {
+        "type": "String"
+      },
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "currencyOf": "Currency of {account}",
+  "@currencyOf": {
+    "description": "A title. The value is the name of an account.",
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "currencyOnlySymbol": "Only the symbol changes. No amount is converted: 500 stays 500.",
+  "currencyOwn": "Its own currency",
+  "@currencyOwn": {
+    "description": "A choice: this account has a currency of its own."
+  },
+  "currencyOwnText": "The same for everyone who opens this account.",
+  "currencySameAsDevice": "Same as this device",
+  "@currencySameAsDevice": {
+    "description": "A choice: this account shows the currency of each device."
+  },
+  "currencySameAsDeviceNow": "Same as this device ({currency})",
+  "@currencySameAsDeviceNow": {
+    "description": "A choice: this account shows the currency of each device. The value is the currency of this one, such as \"Pakistani Rupee, Rs\".",
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "currencySameAsDeviceText": "Each person sees the currency of their own Settings.",
+  "currencySearchHint": "Type to search by name or code",
+  "currencySymbol": "Currency symbol",
+  "currencySymbolAfter": "After the amount",
+  "currencySymbolBefore": "Before the amount",
+  "currencySymbolShown": "Symbol shown",
+  "currencySymbolSide": "Symbol",
+  "@currencySymbolSide": {
+    "description": "A setting: whether the symbol of the currency stands before or after the amount."
+  },
+  "currencySymbolText": "For example Rs, PKR, $, €. Leave empty for none.",
+  "darkMode": "Dark mode",
+  "date": "Date",
+  "@date": {
+    "description": "A field, and the head of a column."
+  },
+  "datePick": "Pick a date",
+  "dateRangeClear": "Clear range",
+  "dateRangePick": "Select date range",
+  "dates": "Dates",
+  "@dates": {
+    "description": "A heading: the period of a report."
+  },
+  "dayAndTime": "{day}, {time}",
+  "@dayAndTime": {
+    "description": "Such as \"today, 09:15 am\".",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "dayNext": "Next day",
+  "dayPrevious": "Previous day",
+  "debtTell": "Tell the other person",
+  "debtTellText": "When a debt is recorded with the email of a Cash Flow user, they get a notification of it and of its due date",
+  "decimalsShow": "Always show decimals",
+  "decline": "Decline",
+  "@decline": {
+    "description": "A button: says no to an invitation."
+  },
+  "delete": "Delete",
+  "deleteAccount": "Delete account",
+  "deleteAccountBackup": "Save a backup first",
+  "deleteAccountButton": "Delete my account permanently",
+  "deleteAccountConfirm": "Type {word} to confirm",
+  "@deleteAccountConfirm": {
+    "description": "The value is the word DELETE.",
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteAccountDone": "Your account and data have been deleted",
+  "deleteAccountFailed": "Could not delete your account, and nothing was removed. Check the connection and try again.",
+  "deleteAccountNotHere": "Sign in on the web or the Android app",
+  "deleteAccountNotHereText": "Accounts are deleted after signing in with Google, which this version of Cash Flow cannot do. Its books stay on this device: Settings, Delete all data erases them.",
+  "deleteAccountOthers": "People you share with lose access",
+  "deleteAccountOthersText": "These accounts are deleted for everyone in them: {accounts}.",
+  "@deleteAccountOthersText": {
+    "description": "The value is a list of names of accounts.",
+    "placeholders": {
+      "accounts": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteAccountShort": "Remove your account and data from Cash Flow for good",
+  "deleteAccountSignIn": "Sign in to delete your account",
+  "deleteAccountSignInText": "Sign in with the Google account you use in Cash Flow. You will be asked to confirm before anything is deleted.",
+  "deleteAccountStays": "What stays",
+  "deleteAccountStaysCopy": "A copy on another phone or browser stays there until you use Delete all data on it or remove the app.",
+  "deleteAccountStaysEntries": "Entries you added to accounts other people own stay in their books, shown as made by \"Deleted user\".",
+  "@deleteAccountStaysEntries": {
+    "description": "\"Deleted user\" is a name the app writes, and stays as it is."
+  },
+  "deleteAccountStaysGoogle": "Your Google account itself. Only its link to Cash Flow is removed.",
+  "deleteAccountText": "This permanently deletes the Cash Flow account of {name}. It cannot be undone.",
+  "@deleteAccountText": {
+    "description": "The value is an email address, or the name of a person.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteAccountWhat": "What is deleted",
+  "deleteAccountWhatBooks": "Your accounts, entries and change history, in the cloud and on this device.",
+  "deleteAccountWhatGoogle": "The Google details Cash Flow holds: your name, email address, photo and sign-in.",
+  "deleteAccountWhatProfile": "Your profile, settings and receipt photos on this device.",
+  "deleteAccountWhatShared": "Your place in accounts other people shared with you, and invitations sent to you.",
+  "deleted": "Deleted",
+  "@deleted": {
+    "description": "Said when something is deleted, or on what is deleted."
+  },
+  "deleteData": "Delete all data",
+  "deleteDataConfirm": "Delete everything",
+  "deleteDataDone": "All data deleted",
+  "deleteDataHere": "Every account, entry and history record on this device will be erased. This cannot be undone.",
+  "deleteDataSynced": "Every account, entry and history record on this device and in the cloud will be erased. This cannot be undone.",
+  "deleteDataText": "Erase everything on this device",
+  "deleteDataTitle": "Delete all data?",
+  "deletedBy": "Deleted by {name}\n{date}",
+  "@deletedBy": {
+    "description": "Under an entry that was deleted.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "deletedByYou": "Deleted by you\n{date}",
+  "@deletedByYou": {
+    "description": "Under an entry that was deleted.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "deletedNone": "Nothing was deleted",
+  "deletedNoneText": "{days, plural, other{An entry you delete stays here for {days} days, so you can put it back.}}",
+  "@deletedNoneText": {
+    "description": "On an empty page.",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "deletedText": "{days, plural, other{Entries deleted in the last {days} days. Put back returns one just as it was.}}",
+  "@deletedText": {
+    "description": "Put back is a button.",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "deleteWord": "DELETE",
+  "@deleteWord": {
+    "description": "The word that is typed to confirm that an account is deleted for good. In capital letters if the language has them."
+  },
+  "deleting": "Deleting…",
+  "@deleting": {
+    "description": "On a button while it works."
+  },
+  "detailsCopied": "Details copied",
+  "done": "Done",
+  "@done": {
+    "description": "A button: closes this."
+  },
+  "due": "Due",
+  "@due": {
+    "description": "It is to be paid now."
+  },
+  "dueLine": "Due {date}: {amount}",
+  "@dueLine": {
+    "description": "The day a month's money is due, and how much.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "earlier": "Earlier",
+  "@earlier": {
+    "description": "A button beside a period: goes to the one before."
+  },
+  "edit": "Edit",
+  "@edit": {
+    "description": "A button."
+  },
+  "email": "Email",
+  "@email": {
+    "description": "The label of a field, or a way to send something."
+  },
+  "emailExample": "ali.khan@gmail.com",
+  "@emailExample": {
+    "description": "An example in an empty field."
+  },
+  "emailOptional": "Email (optional)",
+  "emailWrong": "That does not look like an email address",
+  "emptyNote": "(empty)",
+  "@emptyNote": {
+    "description": "In place of a note that has no words."
+  },
+  "enterPin": "Enter your PIN.",
+  "entriesIn": "In {amount}",
+  "@entriesIn": {
+    "description": "Above the entries of one day: what came in.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "entriesNone": "No entries here yet",
+  "entriesNoneAdd": "Tap Cash In or Cash Out below to record your first entry.",
+  "entriesNoneForBoth": "No entry matches \"{words}\" and the filter in this period.",
+  "@entriesNoneForBoth": {
+    "description": "The value is what somebody typed in the search.",
+    "placeholders": {
+      "words": {
+        "type": "String"
+      }
+    }
+  },
+  "entriesNoneForFilter": "No entry matches the filter in this period.",
+  "entriesNoneForSearch": "No entry matches \"{words}\" in this period.",
+  "@entriesNoneForSearch": {
+    "description": "The value is what somebody typed in the search.",
+    "placeholders": {
+      "words": {
+        "type": "String"
+      }
+    }
+  },
+  "entriesNoneFound": "Nothing found",
+  "entriesNoneGuest": "Entries added by the account owner will show up here.",
+  "entriesOut": "Out {amount}",
+  "@entriesOut": {
+    "description": "Above the entries of one day: what went out.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "entriesTotal": "{count, plural, other{{shown} entries}}",
+  "@entriesTotal": {
+    "description": "The value shown is the count as it is written, such as 1,250.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "shown": {
+        "type": "String"
+      }
+    }
+  },
+  "entryAdded": "Added",
+  "@entryAdded": {
+    "description": "Before the day and time an entry was written."
+  },
+  "entryBalance": "Bal {amount}",
+  "@entryBalance": {
+    "description": "Under an entry: the balance after it. Short for Balance.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "entryBalanceAfter": "Balance after this entry",
+  "entryChangeBack": "Change back",
+  "entryChangedToIn": "Changed to Cash In, as before for {note}.",
+  "@entryChangedToIn": {
+    "description": "The value is what the entry was for, such as \"salary\".",
+    "placeholders": {
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "entryChangedToOut": "Changed to Cash Out, as before for {note}.",
+  "@entryChangedToOut": {
+    "description": "The value is what the entry was for, such as \"petrol\".",
+    "placeholders": {
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "entryCount": "{count, plural, =1{1 entry} other{{count} entries}}",
+  "@entryCount": {
+    "description": "How many lines a cash book has.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "entryCountShared": "{count, plural, =1{1 entry  ·  Shared} other{{count} entries  ·  Shared}}",
+  "@entryCountShared": {
+    "description": "In the list of accounts: how many lines a cash book has, and that other people have it too.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "entryDeleted": "Entry deleted",
+  "entryDeleteText": "It will be removed from the account. The change log keeps a record.",
+  "entryDeleteTitle": "Delete this entry?",
+  "entryDeleteTransfer": "This is part of a transfer. Both sides will be deleted.",
+  "entryEdit": "Edit entry",
+  "entryEdited": "Edited",
+  "@entryEdited": {
+    "description": "A small mark on an entry that was changed after it was made."
+  },
+  "entryEditText": "Changes are recorded in the entry history, so anyone sharing this account can see the previous values.",
+  "entryFarChange": "Change the amount",
+  "entryFarText": "It is usually about {amount}.",
+  "@entryFarText": {
+    "description": "Follows a question about an amount far above the usual one.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "entryFarTitle": "{amount} for {note}?",
+  "@entryFarTitle": {
+    "description": "A question about an amount far above the usual one. The value note is what the entry was for, such as \"petrol\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "entryMadeBy": "Written by {what}. Change it in the Shop, in Sales, Customers or Products, so stock and credit stay right.",
+  "@entryMadeBy": {
+    "description": "The value names what wrote the entry, such as \"sale 12\".",
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "entryPutBack": "Entry put back",
+  "entrySavedForIn": "Cash In of {amount} for {note} saved",
+  "@entrySavedForIn": {
+    "description": "The value note is what the entry was for, such as \"petrol\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "entrySavedForOut": "Cash Out of {amount} for {note} saved",
+  "@entrySavedForOut": {
+    "description": "The value note is what the entry was for, such as \"petrol\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "entrySavedIn": "Cash In of {amount} saved",
+  "@entrySavedIn": {
+    "description": "Said when an entry is saved.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "entrySavedOut": "Cash Out of {amount} saved",
+  "@entrySavedOut": {
+    "description": "Said when an entry is saved.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "entrySearchHint": "Search notes or amounts",
+  "entryTurnedIn": "This was Cash In, and is not saved yet.",
+  "@entryTurnedIn": {
+    "description": "The entry that is being changed was Cash In, and is Cash Out now."
+  },
+  "entryTurnedOut": "This was Cash Out, and is not saved yet.",
+  "@entryTurnedOut": {
+    "description": "The entry that is being changed was Cash Out, and is Cash In now."
+  },
+  "entryTwiceForIn": "Cash In of {amount} for {note} is already there on {date}.",
+  "@entryTwiceForIn": {
+    "description": "The value note is what the entry was for, such as \"salary\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "note": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "entryTwiceForOut": "Cash Out of {amount} for {note} is already there on {date}.",
+  "@entryTwiceForOut": {
+    "description": "The value note is what the entry was for, such as \"petrol\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "note": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "entryTwiceIn": "Cash In of {amount} with no note is already there on {date}.",
+  "@entryTwiceIn": {
+    "description": "Asked before the same entry is saved twice.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "entryTwiceOut": "Cash Out of {amount} with no note is already there on {date}.",
+  "@entryTwiceOut": {
+    "description": "Asked before the same entry is saved twice.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "entryTwiceTitle": "Already saved?",
+  "entryType": "Type",
+  "@entryType": {
+    "description": "Whether it is Cash In or Cash Out."
+  },
+  "example": "Example: {value}",
+  "@example": {
+    "description": "The value shows how an amount or a time is written.",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "expected": "Expected",
+  "@expected": {
+    "description": "Money that should come in."
+  },
+  "exportCsv": "Export CSV",
+  "fieldLabel": "{field}:",
+  "@fieldLabel": {
+    "description": "Before a value, such as \"Amount:\" and then the amount.",
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "fileNotSaved": "Could not save the file: {error}",
+  "@fileNotSaved": {
+    "description": "The value is the reason, in the words of the phone.",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "goHome": "Go home",
+  "guideAgain": "You can start it again from Help.",
+  "guideHelp": "Help is always here. It explains this account, and can show you around again.",
+  "guideItsKey": "{text} Its key is {keys}.",
+  "@guideItsKey": {
+    "description": "What a step of the walkthrough says, and a key of the keyboard that does the same, such as Ctrl+O.",
+    "placeholders": {
+      "text": {
+        "type": "String"
+      },
+      "keys": {
+        "type": "String"
+      }
+    }
+  },
+  "guideOrPress": "{text} Or press {keys}.",
+  "@guideOrPress": {
+    "description": "What a step of the walkthrough says, and a key of the keyboard that does the same, such as Ctrl+I.",
+    "placeholders": {
+      "text": {
+        "type": "String"
+      },
+      "keys": {
+        "type": "String"
+      }
+    }
+  },
+  "help": "Help",
+  "here": "{device, select, browser{In this browser} computer{On this computer} other{On this phone}}",
+  "@here": {
+    "description": "A heading: what is kept on the device itself.",
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "history": "History",
+  "@history": {
+    "description": "A heading: what was changed in an entry."
+  },
+  "historyText": "Every change is kept, so people sharing this account can see what it was before.",
+  "home": "Home",
+  "@home": {
+    "description": "The first page, in the menu."
+  },
+  "homeGuideAmount": "Type how much came in.",
+  "homeGuideEntry": "Here is your entry, with the balance after it. Press it to change or delete it.",
+  "homeGuideIn": "Press here when money comes in, such as pay or a sale. A form opens to write it down.",
+  "homeGuideNote": "Write what it was for, so you still know next month. It can stay empty.",
+  "homeGuideOut": "Press here when you spend. The balance goes down by itself.",
+  "homeGuideSave": "Press to save it and go back to your cash book.",
+  "howToUseIt": "How to use it",
+  "@howToUseIt": {
+    "description": "A button under an empty page: opens the help of this type of account."
+  },
+  "idCard": "Identity card number (optional)",
+  "inOnly": "In only",
+  "@inOnly": {
+    "description": "A filter: only money that came in."
+  },
+  "inOnlyLong": "Cash In only",
+  "@inOnlyLong": {
+    "description": "On a report: what it was filtered by."
+  },
+  "insights": "Insights",
+  "@insights": {
+    "description": "The page with charts and sums about a cash book."
+  },
+  "insightsBalance": "Balance at month end",
+  "insightsByCategory": "by category and note",
+  "insightsByNote": "by note",
+  "@insightsByNote": {
+    "description": "Beside a heading: how the list below it is grouped."
+  },
+  "insightsComesBack": "Comes back every month",
+  "insightsComesBackText": "To be reminded of one, keep it in a {type} account.",
+  "@insightsComesBackText": {
+    "description": "The value is a type of account, \"Bills, To-do and Subscriptions\".",
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsDaily": "Daily average spend",
+  "insightsDailyNote": "{days, plural, other{Over the {days} days of {month}}}",
+  "@insightsDailyNote": {
+    "description": "Such as \"Over the 12 days of March 2026\".",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsInOut": "Cash in and out by month",
+  "insightsInShort": "This month in short",
+  "insightsKept": "Kept this month",
+  "@insightsKept": {
+    "description": "Money in less money out."
+  },
+  "insightsLargest": "Largest expenses",
+  "insightsMonthly": "Monthly average",
+  "insightsMonthlyNote": "Out, against {amount} in",
+  "@insightsMonthlyNote": {
+    "description": "Beside the average of what goes out in a month: the average of what comes in.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "insightsNone": "No data yet",
+  "insightsNoneOut": "No cash out in this window.",
+  "insightsNoneText": "Insights appear once a few entries are recorded.",
+  "insightsSpent": "Spent this month",
+  "insightsWeekdays": "Spending by weekday",
+  "insightsWhere": "Where the money went",
+  "invitation": "Invitation",
+  "invitationCancel": "Cancel invitation",
+  "invitationCancelText": "They will no longer see the invitation.",
+  "invitationCancelTitle": "Cancel the invitation to {name}?",
+  "@invitationCancelTitle": {
+    "description": "The value is the name of a person or their email address.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "invitationSend": "Send invitation",
+  "invitationSent": "Invitation sent to {email}. They will see it when they open Cash Flow.",
+  "@invitationSent": {
+    "description": "The value is an email address.",
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "invitationsForYou": "Invitations for you",
+  "invitationsMore": "{count, plural, =1{1 more invitation} other{{count} more invitations}}",
+  "@invitationsMore": {
+    "description": "A button under one invitation, when more are waiting.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "invitationsNone": "None waiting. When someone shares an account with your Google address, it shows here and on the home screen.",
+  "inviteAcceptFailed": "Could not accept. Check the connection and try again.",
+  "inviteDeclineFailed": "Could not decline. Check the connection and try again.",
+  "inviteDeclineText": "{name} will see that you declined. They can invite you again later.",
+  "@inviteDeclineText": {
+    "description": "The value is the name of the person who sent the invitation.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "inviteDeclineTextOwner": "The owner will see that you declined. They can invite you again later.",
+  "inviteDeclineTitle": "Decline \"{account}\"?",
+  "@inviteDeclineTitle": {
+    "description": "The value is the name of an account.",
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "inviteEmail": "Their Gmail address",
+  "inviteHow": "By email: they see the invitation when they open Cash Flow and accept it. By QR code: they scan it on their phone, there and then.",
+  "inviteJoined": "You joined \"{account}\"",
+  "@inviteJoined": {
+    "description": "The value is the name of an account.",
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "inviteQrEditor": "\"{account}\", can edit",
+  "@inviteQrEditor": {
+    "description": "Under a QR code. The value is the name of an account. The person who scans it can edit.",
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "inviteQrHow": "In the Cash Flow app: Sharing, then Scan QR code. Or point any phone camera at it to open it in the browser.",
+  "inviteQrOffline": "A QR code needs the internet. Check the connection and try again.",
+  "inviteQrViewer": "\"{account}\", view only",
+  "@inviteQrViewer": {
+    "description": "Under a QR code. The value is the name of an account. The person who scans it can only look.",
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "inviteScan": "Scan invitation",
+  "@inviteScan": {
+    "description": "A title."
+  },
+  "inviteScanQr": "Scan QR code",
+  "inviteScanText": "Point the camera at the QR code on the other phone.",
+  "inviteScanToJoin": "Scan to join",
+  "inviteScanWrong": "That code is not a Cash Flow invitation. Point at the QR code on the other phone.",
+  "inviteShared": "{name} shared {account} with you. {role}.",
+  "@inviteShared": {
+    "description": "The value role is what the person may do: \"Can edit\" or \"View only\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "account": {
+        "type": "String"
+      },
+      "role": {
+        "type": "String"
+      }
+    }
+  },
+  "inviteShowQr": "Show QR code to scan",
+  "inviteSomeone": "Invite someone",
+  "inviteStop": "Stop this code",
+  "inviteStopFailed": "Could not stop it. Check the connection and try again.",
+  "inviteStopped": "Stopped. Nobody else can join with this code.",
+  "inviteWorksUntil": "Works until {date}, or until you stop it.",
+  "@inviteWorksUntil": {
+    "description": "The value is a date and a time.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "joinAlready": "You are already in \"{account}\"",
+  "@joinAlready": {
+    "description": "The value is the name of an account.",
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "joinAlreadyText": "It is in your accounts.",
+  "joinEnded": "This invitation has ended",
+  "joinEndedText": "It expired or was stopped. Ask {name} for a new QR code.",
+  "@joinEndedText": {
+    "description": "The value is the name of the person who made the code.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "joinEndedTextOwner": "It expired or was stopped. Ask the owner for a new QR code.",
+  "joinFailed": "Could not join. The code may have expired, or the connection dropped.",
+  "joining": "Joining…",
+  "@joining": {
+    "description": "On a button while it works."
+  },
+  "joinInvited": "You have been invited",
+  "joinInvitedText": "Sign in with Google to see the invitation. Your books are saved online, so they are not lost with your phone.",
+  "joinNoInvite": "Not an invitation",
+  "joinNoInviteText": "This link does not hold a Cash Flow invitation.",
+  "joinNotFound": "Invitation not found",
+  "joinNotFoundText": "Ask the person who shared it for a new QR code.",
+  "joinNotSetUp": "Sign-in is not set up",
+  "joinNotSetUpText": "This build of Cash Flow cannot join shared accounts.",
+  "joinOffline": "Opening an invitation needs the internet. Try again when you are online.",
+  "joinTextEditor": "{name} shared it with you. Can edit: you can add, change and delete entries.",
+  "@joinTextEditor": {
+    "description": "The value is the name of a person.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "joinTextViewer": "{name} shared it with you. View only: you can see every entry, but not change them.",
+  "@joinTextViewer": {
+    "description": "The value is the name of a person.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "joinTitle": "Join \"{account}\"?",
+  "@joinTitle": {
+    "description": "The value is the name of an account.",
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "labelled": "{label}: {value}",
+  "@labelled": {
+    "description": "Such as \"Food: Rs 500\".",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "language": "Language",
+  "@language": {
+    "description": "A setting: the language of the app."
+  },
+  "languageFailed": "This language could not be fetched. Check your connection and try again.",
+  "lastMonth": "Last month",
+  "late": "Late",
+  "@late": {
+    "description": "The day it was due has passed."
+  },
+  "later": "Later",
+  "@later": {
+    "description": "A button beside a period: goes to the one after."
+  },
+  "leftLine": "Left {amount}",
+  "@leftLine": {
+    "description": "How much of a month is not paid yet.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "lightMode": "Light mode",
+  "limitLeft": "{left} left of {limit}",
+  "@limitLeft": {
+    "description": "Two amounts.",
+    "placeholders": {
+      "left": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "limitMonthly": "Monthly limit",
+  "limitOver": "{over} over the limit of {limit}",
+  "@limitOver": {
+    "description": "Two amounts.",
+    "placeholders": {
+      "over": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "limitSet": "Set a monthly limit",
+  "limitSetText": "See what is left to spend this month.",
+  "limitText": "What you mean to spend in a month from {account}. A new month starts from zero, and transfers to your other books are not counted.",
+  "@limitText": {
+    "description": "The value is the name of a cash book.",
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "lockAfter": "Lock after",
+  "@lockAfter": {
+    "description": "A setting: how long the app may be away before it asks for the PIN."
+  },
+  "lockAfterText": "How long Cash Flow may be away",
+  "lockAtOnce": "At once",
+  "@lockAtOnce": {
+    "description": "A choice: the app asks for the PIN as soon as it was away."
+  },
+  "lockBackToPin": "Back to the PIN",
+  "lockForgot": "Forgot PIN?",
+  "lockForgotPhone": "Open Cash Flow with your fingerprint or the lock of this phone, then choose a new PIN under Settings, App lock.",
+  "lockForgotSafe": "{device, select, browser{A forgotten PIN never erases anything: your books stay on this device.} other{A forgotten PIN never erases anything: your books stay on this phone.}}",
+  "@lockForgotSafe": {
+    "description": "First line of the help for a forgotten PIN.",
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "lockGoogleFailed": "Google could not be asked. Check the internet and try again.",
+  "lockGoogleNobody": "No Google account was chosen.",
+  "lockGoogleWaiting": "Waiting for Google",
+  "lockHide": "Hide in recent apps",
+  "lockHideScreenshots": "On this phone this also stops screenshots.",
+  "lockHideText": "The list of recent apps shows no picture of your books.",
+  "lockIsOff": "App lock is off",
+  "lockIsOn": "App lock is on",
+  "lockLastTry": "Wrong PIN. After the next wrong one you have to wait.",
+  "lockMinutes": "{count, plural, =1{1 minute} other{{count} minutes}}",
+  "@lockMinutes": {
+    "description": "A choice: how long the app may be away before it asks for the PIN.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lockNoOtherWay": "{device, select, browser{Nothing else opens Cash Flow on this device: nobody is signed in. Try the PIN again when you remember it.} other{Nothing else opens Cash Flow on this phone: the phone has no screen lock and nobody is signed in. Try the PIN again when you remember it.}}",
+  "@lockNoOtherWay": {
+    "description": "In the help for a forgotten PIN.",
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "lockNoScreenLock": "This phone has no screen lock any more, so only the PIN opens Cash Flow.",
+  "lockNoScreenLockSignIn": "This phone has no screen lock any more, so only the PIN opens Cash Flow. Sign in with Google, or a forgotten PIN cannot be replaced.",
+  "lockNotifications": "Notifications about shared accounts can still show names and amounts. Turn them off under Notifications.",
+  "lockOtherGoogle": "That is another Google account. Nothing was changed, and Cash Flow stays locked.",
+  "lockPhone": "Fingerprint or phone lock",
+  "lockPhoneNeeded": "Your way back in if you forget the PIN. It can be turned off once you are signed in with Google.",
+  "lockPhoneNone": "This phone has no screen lock. Turn one on in the settings of the phone first.",
+  "lockPhoneText": "Opens Cash Flow too, beside the PIN",
+  "lockSignInAgain": "Sign in again with the Google account you use in Cash Flow, and you can choose a new PIN here. It needs the internet.",
+  "lockSignInFirst": "Sign in with Google first, so that a forgotten PIN cannot shut you out of your books.",
+  "lockSignInToGoogle": "Sign in to Google with the Google account you use in Cash Flow, and you can choose a new PIN here. It needs the internet.",
+  "lockText": "{device, select, browser{Keeps Cash Flow closed to someone who picks up this device. It does not encrypt your books.} other{Keeps Cash Flow closed to someone who picks up this phone. It does not encrypt your books.}}",
+  "@lockText": {
+    "description": "Under the switch of the app lock.",
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "lockTitle": "Cash Flow is locked",
+  "lockTriesLeft": "{tries, plural, other{Wrong PIN. {tries} tries before you have to wait.}}",
+  "@lockTriesLeft": {
+    "description": "Two tries or more.",
+    "placeholders": {
+      "tries": {
+        "type": "int"
+      }
+    }
+  },
+  "lockUsePhone": "Use fingerprint or phone lock",
+  "lockWaitMinutes": "Wrong PIN. Wait {time} minutes, then try again.",
+  "@lockWaitMinutes": {
+    "description": "The time is minutes and seconds, such as 4:30.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "lockWaitSeconds": "{seconds, plural, other{Wrong PIN. Wait {seconds} seconds, then try again.}}",
+  "@lockWaitSeconds": {
+    "description": "Under a minute.",
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "manage": "Manage",
+  "@manage": {
+    "description": "A button: opens who may see this account."
+  },
+  "memberChange": "Change access",
+  "memberDeclined": "Declined",
+  "@memberDeclined": {
+    "description": "This person said no to the invitation."
+  },
+  "memberEntriesLast": "{count, plural, =1{1 entry, last {date}} other{{count} entries, last {date}}}",
+  "@memberEntriesLast": {
+    "description": "Under the name of a person: how many entries they have written, and the day of the last one.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "memberPending": "Invited, has not answered yet",
+  "@memberPending": {
+    "description": "Under the name of a person."
+  },
+  "memberRemoveText": "They will no longer see \"{account}\". Entries they made stay.",
+  "@memberRemoveText": {
+    "description": "The value is the name of an account.",
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "memberRemoveTitle": "Remove {name}?",
+  "@memberRemoveTitle": {
+    "description": "The value is the name of a person or their email address.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "memberWaiting": "Waiting",
+  "@memberWaiting": {
+    "description": "A small mark on a person who has not answered an invitation yet."
+  },
+  "menu": "Menu",
+  "menuAccountsKeywords": "share rename delete",
+  "@menuAccountsKeywords": {
+    "description": "Never shown: words somebody may type to find this page, in small letters."
+  },
+  "menuAccountSummaryKeywords": "reports balances",
+  "@menuAccountSummaryKeywords": {
+    "description": "Never shown: words somebody may type to find this page, in small letters."
+  },
+  "menuActivityKeywords": "history changes edits",
+  "@menuActivityKeywords": {
+    "description": "Never shown: words somebody may type to find this page, in small letters."
+  },
+  "menuApp": "App",
+  "@menuApp": {
+    "description": "A heading in the menu, above Settings and Help."
+  },
+  "menuBackupKeywords": "export import file",
+  "@menuBackupKeywords": {
+    "description": "Never shown: words somebody may type to find this page, in small letters."
+  },
+  "menuBillsComingKeywords": "reports bills to do months ahead buy collect pay difference planned",
+  "@menuBillsComingKeywords": {
+    "description": "Never shown: words somebody may type to find this page, in small letters."
+  },
+  "menuBillsCostPerYearKeywords": "reports yearly monthly subscriptions total",
+  "@menuBillsCostPerYearKeywords": {
+    "description": "Never shown: words somebody may type to find this page, in small letters."
+  },
+  "menuBillsRealKeywords": "reports to do finished done planned real cost over under kind",
+  "@menuBillsRealKeywords": {
+    "description": "Never shown: words somebody may type to find this page, in small letters."
+  },
+  "menuBillsThisMonthKeywords": "reports due paid overdue done to do",
+  "@menuBillsThisMonthKeywords": {
+    "description": "Never shown: words somebody may type to find this page, in small letters."
+  },
+  "menuBookingsByMonthKeywords": "reports month how many value received collect hires",
+  "@menuBookingsByMonthKeywords": {
+    "description": "Never shown: words somebody may type to find this page, in small letters."
+  },
+  "menuBookingsDepositsKeywords": "reports security deposit held returned kept damage",
+  "@menuBookingsDepositsKeywords": {
+    "description": "Never shown: words somebody may type to find this page, in small letters."
+  },
+  "menuBookingsDuesKeywords": "reports customers owe unpaid balance since",
+  "@menuBookingsDuesKeywords": {
+    "description": "Never shown: words somebody may type to find this page, in small letters."
+  },
+  "menuBookingsUseKeywords": "reports things items days booked earned hall tents car",
+  "@menuBookingsUseKeywords": {
+    "description": "Never shown: words somebody may type to find this page, in small letters."
+  },
+  "menuBusByMonthKeywords": "reports bus daily monthly trips collected costs left",
+  "@menuBusByMonthKeywords": {
+    "description": "Never shown: words somebody may type to find this page, in small letters."
+  },
+  "menuBusComingKeywords": "reports bus ahead advance future booked",
+  "@menuBusComingKeywords": {
+    "description": "Never shown: words somebody may type to find this page, in small letters."
+  },
+  "menuBusDayKeywords": "reports bus trips seats booked fares collected costs left today",
+  "@menuBusDayKeywords": {
+    "description": "Never shown: words somebody may type to find this page, in small letters."
+  },
+  "menuBusDestinationsKeywords": "reports bus from to fares seats share stops",
+  "@menuBusDestinationsKeywords": {
+    "description": "Never shown: words somebody may type to find this page, in small letters."
+  },
+  "menuBusDuesKeywords": "reports bus passengers owe unpaid balance",
+  "@menuBusDuesKeywords": {
+    "description": "Never shown: words somebody may type to find this page, in small letters."
+  },
+  "menuBusRoutesKeywords": "reports bus route vehicle full trips earned",
+  "@menuBusRoutesKeywords": {
+    "description": "Never shown: words somebody may type to find this page, in small letters."
+  },
+  "menuClinicDailyKeywords": "reports day month patients charged discounts collected owed",
+  "@menuClinicDailyKeywords": {
+    "description": "Never shown: words somebody may type to find this page, in small letters."
+  },
+  "menuClinicDoctorsKeywords": "reports doctors share paid owed patients",
+  "@menuClinicDoctorsKeywords": {
+    "description": "Never shown: words somebody may type to find this page, in small letters."
+  },
+  "menuClinicDuesKeywords": "reports patients owe unpaid balance since",
+  "@menuClinicDuesKeywords": {
+    "description": "Never shown: words somebody may type to find this page, in small letters."
+  },
+  "menuClinicServicesKeywords": "reports services fees consultation test times",
+  "@menuClinicServicesKeywords": {
+    "description": "Never shown: words somebody may type to find this page, in small letters."
+  },
+  "menuClose": "Close menu",
+  "menuCommitteePaymentsKeywords": "reports members paid behind late",
+  "@menuCommitteePaymentsKeywords": {
+    "description": "Never shown: words somebody may type to find this page, in small letters."
+  },
+  "menuCommitteeRoundsKeywords": "reports pot collected taken",
+  "@menuCommitteeRoundsKeywords": {
+    "description": "Never shown: words somebody may type to find this page, in small letters."
+  },
+  "menuDebtBalancesKeywords": "reports people owe given taken settled",
+  "@menuDebtBalancesKeywords": {
+    "description": "Never shown: words somebody may type to find this page, in small letters."
+  },
+  "menuDebtDueDatesKeywords": "reports overdue this week later",
+  "@menuDebtDueDatesKeywords": {
+    "description": "Never shown: words somebody may type to find this page, in small letters."
+  },
+  "menuFeesByGroupKeywords": "reports class batch members due paid",
+  "@menuFeesByGroupKeywords": {
+    "description": "Never shown: words somebody may type to find this page, in small letters."
+  },
+  "menuFeesCollectionKeywords": "reports month expected collected outstanding",
+  "@menuFeesCollectionKeywords": {
+    "description": "Never shown: words somebody may type to find this page, in small letters."
+  },
+  "menuFeesUnpaidKeywords": "reports members owe overdue late",
+  "@menuFeesUnpaidKeywords": {
+    "description": "Never shown: words somebody may type to find this page, in small letters."
+  },
+  "menuGroceryByMonthKeywords": "reports year budget spent left over",
+  "@menuGroceryByMonthKeywords": {
+    "description": "Never shown: words somebody may type to find this page, in small letters."
+  },
+  "menuGroceryPricesKeywords": "reports prices up down last month three months",
+  "@menuGroceryPricesKeywords": {
+    "description": "Never shown: words somebody may type to find this page, in small letters."
+  },
+  "menuGroceryThisMonthKeywords": "reports category planned bought difference budget ration",
+  "@menuGroceryThisMonthKeywords": {
+    "description": "Never shown: words somebody may type to find this page, in small letters."
+  },
+  "menuGroupBalancesKeywords": "reports paid share settle who pays whom",
+  "@menuGroupBalancesKeywords": {
+    "description": "Never shown: words somebody may type to find this page, in small letters."
+  },
+  "menuGroupSpendingKeywords": "reports by person by title",
+  "@menuGroupSpendingKeywords": {
+    "description": "Never shown: words somebody may type to find this page, in small letters."
+  },
+  "menuHelpKeywords": "faq version about guide how to use tutorial",
+  "@menuHelpKeywords": {
+    "description": "Never shown: words somebody may type to find this page, in small letters."
+  },
+  "menuHomeKeywords": "start account",
+  "@menuHomeKeywords": {
+    "description": "Never shown: words somebody may type to find this page, in small letters."
+  },
+  "menuInsightsKeywords": "reports charts trends spending",
+  "@menuInsightsKeywords": {
+    "description": "Never shown: words somebody may type to find this page, in small letters."
+  },
+  "menuInstalmentsCollectionKeywords": "reports instalments installments monthly due received paid late",
+  "@menuInstalmentsCollectionKeywords": {
+    "description": "Never shown: words somebody may type to find this page, in small letters."
+  },
+  "menuInstalmentsComingKeywords": "reports instalments installments coming months ahead due to me from me",
+  "@menuInstalmentsComingKeywords": {
+    "description": "Never shown: words somebody may type to find this page, in small letters."
+  },
+  "menuInstalmentsLateKeywords": "reports instalments installments late overdue guarantor phone since",
+  "@menuInstalmentsLateKeywords": {
+    "description": "Never shown: words somebody may type to find this page, in small letters."
+  },
+  "menuInstalmentsPlansKeywords": "reports instalments installments plans price received left profit state",
+  "@menuInstalmentsPlansKeywords": {
+    "description": "Never shown: words somebody may type to find this page, in small letters."
+  },
+  "menuInvoicesByCustomerKeywords": "reports customers billed paid owed",
+  "@menuInvoicesByCustomerKeywords": {
+    "description": "Never shown: words somebody may type to find this page, in small letters."
+  },
+  "menuInvoicesOutstandingKeywords": "reports unpaid overdue late age",
+  "@menuInvoicesOutstandingKeywords": {
+    "description": "Never shown: words somebody may type to find this page, in small letters."
+  },
+  "menuInvoicesSalesKeywords": "reports month invoiced received owed",
+  "@menuInvoicesSalesKeywords": {
+    "description": "Never shown: words somebody may type to find this page, in small letters."
+  },
+  "menuInvoicesTaxKeywords": "reports tax month",
+  "@menuInvoicesTaxKeywords": {
+    "description": "Never shown: words somebody may type to find this page, in small letters."
+  },
+  "menuKindAccount": "Account",
+  "@menuKindAccount": {
+    "description": "Beside a result of the search: one of the person's accounts."
+  },
+  "menuKindAction": "Action",
+  "@menuKindAction": {
+    "description": "Beside a result of the search: something to do, such as Cash In."
+  },
+  "menuKindPage": "Page",
+  "@menuKindPage": {
+    "description": "Beside a result of the search: a page of the app."
+  },
+  "menuManage": "Manage",
+  "@menuManage": {
+    "description": "A heading in the menu, above Accounts, Sharing and Backup."
+  },
+  "menuNoMatch": "Nothing matches.",
+  "menuRentArrearsKeywords": "reports tenants owe overdue late",
+  "@menuRentArrearsKeywords": {
+    "description": "Never shown: words somebody may type to find this page, in small letters."
+  },
+  "menuRentCollectionKeywords": "reports month expected collected outstanding",
+  "@menuRentCollectionKeywords": {
+    "description": "Never shown: words somebody may type to find this page, in small letters."
+  },
+  "menuRentUnitsKeywords": "reports let empty vacant rent",
+  "@menuRentUnitsKeywords": {
+    "description": "Never shown: words somebody may type to find this page, in small letters."
+  },
+  "menuReportsKeywords": "reports export print all accounts",
+  "@menuReportsKeywords": {
+    "description": "Never shown: words somebody may type to find this page, in small letters."
+  },
+  "menuSavingsByMonthKeywords": "reports months added withdrawn chart",
+  "@menuSavingsByMonthKeywords": {
+    "description": "Never shown: words somebody may type to find this page, in small letters."
+  },
+  "menuSavingsProgressKeywords": "reports goals target pace",
+  "@menuSavingsProgressKeywords": {
+    "description": "Never shown: words somebody may type to find this page, in small letters."
+  },
+  "menuSearch": "Search menu",
+  "menuSearchHint": "Search pages, accounts and actions",
+  "menuSearchKeys": "Search (Ctrl+K)",
+  "menuSearchKeysHint": "Up and down to choose, Enter to open, Esc to close",
+  "@menuSearchKeysHint": {
+    "description": "Up and down are the arrow keys, Enter and Esc are keys too."
+  },
+  "menuSettingsKeywords": "currency theme profile",
+  "@menuSettingsKeywords": {
+    "description": "Never shown: words somebody may type to find this page, in small letters."
+  },
+  "menuSharingKeywords": "invitations invite people members shared with me qr email",
+  "@menuSharingKeywords": {
+    "description": "Never shown: words somebody may type to find this page, in small letters."
+  },
+  "menuShopDuesKeywords": "reports credit owe customers suppliers",
+  "@menuShopDuesKeywords": {
+    "description": "Never shown: words somebody may type to find this page, in small letters."
+  },
+  "menuShopSalesKeywords": "reports by day by month discounts profit",
+  "@menuShopSalesKeywords": {
+    "description": "Never shown: words somebody may type to find this page, in small letters."
+  },
+  "menuShopStockKeywords": "reports low out value products",
+  "@menuShopStockKeywords": {
+    "description": "Never shown: words somebody may type to find this page, in small letters."
+  },
+  "menuStaffAdvancesKeywords": "reports loans owed back",
+  "@menuStaffAdvancesKeywords": {
+    "description": "Never shown: words somebody may type to find this page, in small letters."
+  },
+  "menuStaffPayrollKeywords": "reports salary month earned bonus deduction paid",
+  "@menuStaffPayrollKeywords": {
+    "description": "Never shown: words somebody may type to find this page, in small letters."
+  },
+  "menuTailorDuesKeywords": "reports tailor customers owe unpaid balance since",
+  "@menuTailorDuesKeywords": {
+    "description": "Never shown: words somebody may type to find this page, in small letters."
+  },
+  "menuTailorGarmentsKeywords": "reports tailor kameez shirt pieces value most made",
+  "@menuTailorGarmentsKeywords": {
+    "description": "Never shown: words somebody may type to find this page, in small letters."
+  },
+  "menuTailorOrdersKeywords": "reports tailor monthly orders pieces taken delivered value received",
+  "@menuTailorOrdersKeywords": {
+    "description": "Never shown: words somebody may type to find this page, in small letters."
+  },
+  "menuTailorWorkKeywords": "reports tailor pieces to make cutting stitching ready late delivery day",
+  "@menuTailorWorkKeywords": {
+    "description": "Never shown: words somebody may type to find this page, in small letters."
+  },
+  "menuToDark": "Switch to dark mode",
+  "menuToLight": "Switch to light mode",
+  "menuTransactionsKeywords": "reports entries list all accounts",
+  "@menuTransactionsKeywords": {
+    "description": "Never shown: words somebody may type to find this page, in small letters."
+  },
+  "message": "Message",
+  "@message": {
+    "description": "The label of a field: what will be sent."
+  },
+  "month": "Month",
+  "months12": "12 months",
+  "months6": "6 months",
+  "monthsSpan": "{first} to {last}",
+  "@monthsSpan": {
+    "description": "Three months or more, such as \"March to June 2026\".",
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
+  },
+  "monthsTwo": "{first} and {last}",
+  "@monthsTwo": {
+    "description": "Two months, such as \"March and April 2026\".",
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
+  },
+  "more": "More",
+  "@more": {
+    "description": "The button with three dots."
+  },
+  "name": "Name",
+  "@name": {
+    "description": "The label of a field: the name of a person or an account."
+  },
+  "nameMissing": "Enter a name",
+  "nameOrPhone": "Name or phone",
+  "net": "Net",
+  "@net": {
+    "description": "Money in less money out."
+  },
+  "never": "never",
+  "@never": {
+    "description": "Beside \"Last backup\": there is none."
+  },
+  "next": "Next",
+  "@next": {
+    "description": "The button for the day, week, month or year after."
+  },
+  "no": "no",
+  "@no": {
+    "description": "In a line of facts, after a colon."
+  },
+  "noCashBook": "There is no cash book to add to",
+  "noConnection": "No connection",
+  "noEntriesYet": "No entries yet",
+  "@noEntriesYet": {
+    "description": "Under the name of a person: they have written nothing in this account."
+  },
+  "none": "None",
+  "@none": {
+    "description": "There is no symbol."
+  },
+  "noteHint": "What was it for?",
+  "@noteHint": {
+    "description": "In an empty field for the note of an entry."
+  },
+  "noteNone": "No note",
+  "@noteNone": {
+    "description": "In a list of what was spent most on: entries with no note."
+  },
+  "notes": "Notes",
+  "@notes": {
+    "description": "The label of a field, and a heading: what an entry was for."
+  },
+  "notesNone": "No notes",
+  "notesOptional": "Notes (optional)",
+  "nothingSaved": "Nothing was saved.",
+  "@nothingSaved": {
+    "description": "Follows \"This account is no longer here.\""
+  },
+  "notifications": "Notifications",
+  "notificationsAllow": "Allow notifications for Cash Flow in your phone or browser settings.",
+  "notificationsNone": "No notifications",
+  "notificationsNoneText": "When someone you share an account with adds, edits or deletes an entry, it shows here.",
+  "notificationsRead": "Mark all read",
+  "@notificationsRead": {
+    "description": "A button."
+  },
+  "notificationsUnread": "{count, plural, other{{count} unread notifications}}",
+  "@notificationsUnread": {
+    "description": "Read out on the bell.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notNow": "Not now",
+  "notPaid": "Not paid",
+  "@notPaid": {
+    "description": "Of money that is due."
+  },
+  "notSaved": "Not saved",
+  "@notSaved": {
+    "description": "The title of a message."
+  },
+  "notSet": "Not set",
+  "@notSet": {
+    "description": "In place of a name: none was written."
+  },
+  "notStarted": "Not started",
+  "@notStarted": {
+    "description": "Of money that is due every month: the first month has not come."
+  },
+  "numberGrouping": "Number grouping",
+  "numberGroupingText": "Set by the currency; change it if you write numbers differently",
+  "numbers": "Numbers",
+  "@numbers": {
+    "description": "A heading: how amounts, dates and times are written."
+  },
+  "off": "Off",
+  "@off": {
+    "description": "A small mark: it is switched off."
+  },
+  "ok": "OK",
+  "on": "On",
+  "@on": {
+    "description": "A small mark: it is switched on."
+  },
+  "onThisDevice": "On this device",
+  "open": "Open",
+  "@open": {
+    "description": "A button: opens the thing it stands on."
+  },
+  "openingBalance": "Opening balance: {amount}",
+  "@openingBalance": {
+    "description": "What was in the account before the first entry of the report.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "openIt": "Open it",
+  "@openIt": {
+    "description": "A button: opens the page that is covered."
+  },
+  "openThe": "Open {name}",
+  "@openThe": {
+    "description": "A button. The value is the name of an account.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "options": "Options",
+  "@options": {
+    "description": "A button with three dots."
+  },
+  "outOnly": "Out only",
+  "@outOnly": {
+    "description": "A filter: only money that went out."
+  },
+  "outOnlyLong": "Cash Out only",
+  "@outOnlyLong": {
+    "description": "On a report: what it was filtered by."
+  },
+  "outstanding": "Outstanding",
+  "@outstanding": {
+    "description": "Money that is still to be paid."
+  },
+  "overview": "Overview",
+  "overviewBalance": "Balance in {account}",
+  "@overviewBalance": {
+    "description": "The value is the name of an account.",
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "overviewEntries": "{count, plural, other{{count} entries in total}}",
+  "@overviewEntries": {
+    "description": "How many entries a cash book has.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "overviewIn": "In this month",
+  "overviewMonths": "Last 6 months",
+  "overviewOut": "Out this month",
+  "overviewTopSpending": "Top spending this month",
+  "paid": "Paid",
+  "@paid": {
+    "description": "Nothing is owed any more."
+  },
+  "paidLine": "Paid {amount}",
+  "@paidLine": {
+    "description": "How much of a month is paid.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "paperA4": "On A4 paper",
+  "paperA5": "On A5 paper",
+  "paperAsPdf": "As a PDF",
+  "@paperAsPdf": {
+    "description": "A choice under Save."
+  },
+  "paperAsPicture": "As a picture",
+  "@paperAsPicture": {
+    "description": "A choice under Save."
+  },
+  "paperDownloaded": "{count, plural, =1{Files cannot be shared from here, so it was downloaded. Attach it in the chat.} other{Files cannot be shared from here, so it was downloaded, {count} pictures. Attach it in the chat.}}",
+  "@paperDownloaded": {
+    "description": "The pages of a paper, sent as pictures.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "paperFailed": "That did not work: {error}",
+  "@paperFailed": {
+    "description": "The value is the reason, in the words of the phone.",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "paperRoll": "On an 80 mm roll",
+  "paperSendMessage": "Send as a message",
+  "paperSendPdf": "Send as PDF",
+  "@paperSendPdf": {
+    "description": "A button in a narrow row."
+  },
+  "paperSendPicture": "Send as picture",
+  "@paperSendPicture": {
+    "description": "A button in a narrow row."
+  },
+  "paperText": "Text",
+  "@paperText": {
+    "description": "A button: sends the words of the paper as a message."
+  },
+  "partFailed": "This part of Cash Flow could not be loaded. Check the connection and try again.",
+  "partPaid": "Part paid",
+  "@partPaid": {
+    "description": "Some of it is paid."
+  },
+  "pdf": "PDF",
+  "pdfAndCsv": "PDF and CSV",
+  "pdfFooter": "Cash Flow  |  Generated {date}  |  Page {page} of {pages}",
+  "@pdfFooter": {
+    "description": "At the bottom of every page of a printed report.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "page": {
+        "type": "int"
+      },
+      "pages": {
+        "type": "int"
+      }
+    }
+  },
+  "people": "People",
+  "@people": {
+    "description": "A heading: who an account is shared with."
+  },
+  "periodDaily": "Daily",
+  "@periodDaily": {
+    "description": "A choice of a period."
+  },
+  "periodFromTo": "{from}  to  {to}",
+  "@periodFromTo": {
+    "description": "Two dates.",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "periodMonthly": "Monthly",
+  "@periodMonthly": {
+    "description": "A choice of a period."
+  },
+  "periodRange": "Range",
+  "@periodRange": {
+    "description": "A choice of a period: from one date to another."
+  },
+  "periodWeekly": "Weekly",
+  "@periodWeekly": {
+    "description": "A choice of a period."
+  },
+  "periodYearly": "Yearly",
+  "@periodYearly": {
+    "description": "A choice of a period."
+  },
+  "personEdit": "Edit person",
+  "phone": "Phone",
+  "@phone": {
+    "description": "The label of a field: a phone number."
+  },
+  "phoneCountry": "Phone numbers are from",
+  "phoneCountryText": "Added to numbers saved without a country code when WhatsApp opens",
+  "phoneOptional": "Phone (optional)",
+  "photoAttach": "Attach a photo",
+  "photoChoose": "Choose from gallery",
+  "photoFailed": "Could not attach the photo.",
+  "photoRemove": "Remove photo",
+  "photoTake": "Take a photo",
+  "pinChange": "Change PIN",
+  "pinChanged": "PIN changed",
+  "pinChoose": "Choose a PIN of 4 to 8 digits.",
+  "pinDeleteDigit": "Delete a digit",
+  "@pinDeleteDigit": {
+    "description": "Read out by a screen reader."
+  },
+  "pinDigits": "{n, plural, =0{No digit typed} =1{1 digit typed} other{{n} digits typed}}",
+  "@pinDigits": {
+    "description": "Read out by a screen reader.",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "pinNotStored": "The PIN could not be saved. Choose one again.",
+  "pinNotTheSame": "The two were not the same. Choose a PIN of 4 to 8 digits.",
+  "pinRepeat": "Type the same PIN again.",
+  "plainChange": "Something changed in a shared account.",
+  "@plainChange": {
+    "description": "A notification that names nothing, while the app is locked."
+  },
+  "plainReminder": "Something is due. Open the app to see it.",
+  "@plainReminder": {
+    "description": "A notification that names nothing, while the app is locked."
+  },
+  "previewPdf": "Preview PDF",
+  "previous": "Previous",
+  "@previous": {
+    "description": "The button for the day, week, month or year before."
+  },
+  "print": "Print",
+  "@print": {
+    "description": "A button: prints this cash book."
+  },
+  "privacyEmailSubject": "Email about privacy",
+  "@privacyEmailSubject": {
+    "description": "The subject of an email about privacy."
+  },
+  "privacyInEnglish": "This policy is written in English.",
+  "@privacyInEnglish": {
+    "description": "Above the privacy policy, in every language but English."
+  },
+  "privacyPolicy": "Privacy policy",
+  "profile": "Your name and address",
+  "profileText": "Shown on printed reports and PDFs, and to people you share accounts with.",
+  "projectNoticeGuest": "This account can no longer be opened. Your other accounts are as they were. Only its owner can delete it.",
+  "projectNoticeOwner": "This account can no longer be opened. Your other accounts are as they were. You can delete it, or leave it here.",
+  "projectNoticeTitle": "Project accounts are no longer part of Cash Flow",
+  "putBack": "Put back",
+  "@putBack": {
+    "description": "A button: the entry is there again."
+  },
+  "quickLine": "Quick line",
+  "quickLineExample": "500 petrol",
+  "@quickLineExample": {
+    "description": "An example of what to type: an amount and a note."
+  },
+  "quickLineHint": "Type an amount, like 500 petrol",
+  "quickLineLabel": "Amount and note",
+  "quickLineOther": "Or was the amount",
+  "@quickLineOther": {
+    "description": "Before other numbers in the line, which can be tapped."
+  },
+  "quickLineTip": "Quick line: type 500 petrol",
+  "@quickLineTip": {
+    "description": "\"500 petrol\" is what somebody may type: an amount and what it was for."
+  },
+  "quickLineUndone": "Taken back. It is in Recently deleted.",
+  "@quickLineUndone": {
+    "description": "Recently deleted is a page of the app."
+  },
+  "rangeCustom": "Custom",
+  "@rangeCustom": {
+    "description": "A choice: the person picks the two dates."
+  },
+  "rankTimes": "{name}  ({count}x)",
+  "@rankTimes": {
+    "description": "A category or a note, and how many entries have it.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "receiptFor": "For {what}",
+  "@receiptFor": {
+    "description": "On a receipt: what the money is for.",
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "receiptForLabel": "For",
+  "@receiptForLabel": {
+    "description": "On a receipt, beside what the money is for."
+  },
+  "receiptHead": "{title} {number}, {date}",
+  "@receiptHead": {
+    "description": "The first line of a receipt, such as \"Receipt R-12AB34CD, 5 Dec 2026\".",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "number": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "receiptNote": "Note: {note}",
+  "@receiptNote": {
+    "description": "On a receipt.",
+    "placeholders": {
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "receiptNothing": "Nothing",
+  "@receiptNothing": {
+    "description": "On a receipt, after \"Still outstanding\": nothing is owed."
+  },
+  "receiptNothingUpTo": "Nothing, paid up to {date}",
+  "@receiptNothingUpTo": {
+    "description": "On a receipt, after \"Still outstanding\": nothing is owed.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "receiptOwedFor": "{amount} for {what}",
+  "@receiptOwedFor": {
+    "description": "On a receipt, after \"Still outstanding\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "receiptPaidUpTo": "Paid up to {date}",
+  "@receiptPaidUpTo": {
+    "description": "On a receipt, when nothing is owed any more.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "receiptPayer": "{label} {name}",
+  "@receiptPayer": {
+    "description": "On a receipt, such as \"Received from Ali\".",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "receiptSend": "Send the receipt",
+  "receivedBy": "Received by",
+  "@receivedBy": {
+    "description": "On a receipt, under a line to sign on."
+  },
+  "receivedFrom": "Received from",
+  "@receivedFrom": {
+    "description": "On a receipt, before the name of who paid."
+  },
+  "recentlyDeleted": "Recently deleted",
+  "reload": "Reload",
+  "@reload": {
+    "description": "A button: loads the page again, with the new version of the app."
+  },
+  "reloadApp": "Reload the app",
+  "reminderCopied": "Reminder copied",
+  "reminderCopy": "Copy the message",
+  "reminderEmailOpens": "Opens your email app",
+  "reminderNoApp": "No app here can send that. Copy the message instead.",
+  "reminders": "Reminders",
+  "@reminders": {
+    "description": "Notifications when money is due."
+  },
+  "reminderSkip": "Skip {name}",
+  "@reminderSkip": {
+    "description": "A button. The value is the name of a person.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderSkipLast": "Skip and finish",
+  "@reminderSkipLast": {
+    "description": "A button on the last of several reminders."
+  },
+  "remindersSent": "{sent} of {count} reminders sent",
+  "@remindersSent": {
+    "description": "Such as \"3 of 5 reminders sent\".",
+    "placeholders": {
+      "sent": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "remindersText": "When money is due, and for savings goals",
+  "reminderSubject": "Payment reminder",
+  "@reminderSubject": {
+    "description": "The subject of an email that asks for money that is due."
+  },
+  "reminderText": "Sent from your own apps. You can change the message first.",
+  "reminderTextNext": "Sent from your own apps. Once sent, the next one comes up.",
+  "reminderTextWho": "Choose who in your messages app",
+  "reminderTo": "Remind {name}",
+  "@reminderTo": {
+    "description": "A title. The value is the name of a person.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderWhatsAppWho": "Choose who in WhatsApp",
+  "remove": "Remove",
+  "@remove": {
+    "description": "A button: takes something off a list."
+  },
+  "rename": "Rename",
+  "@rename": {
+    "description": "A button."
+  },
+  "repeat": "Repeat",
+  "@repeat": {
+    "description": "A button: writes the same entry again, for today."
+  },
+  "report": "Report",
+  "@report": {
+    "description": "A heading or a button: one report."
+  },
+  "reportAdvances": "Advances",
+  "@reportAdvances": {
+    "description": "A report: money paid to staff before their salary."
+  },
+  "reportAllAccounts": "All accounts report",
+  "reportArrears": "Arrears",
+  "@reportArrears": {
+    "description": "A report: rent that is late."
+  },
+  "reportBalances": "Balances",
+  "@reportBalances": {
+    "description": "A report: who owes whom."
+  },
+  "reportBookings": "Bookings",
+  "@reportBookings": {
+    "description": "A report: hires by month."
+  },
+  "reportByCustomer": "By customer",
+  "reportByDoctor": "By doctor",
+  "reportByGroup": "By group",
+  "@reportByGroup": {
+    "description": "A report: fees for each class or batch."
+  },
+  "reportByMonth": "By month",
+  "reportByService": "By service",
+  "reportChooseAccount": "Choose at least one account",
+  "reportCollection": "Collection",
+  "@reportCollection": {
+    "description": "A report: rent, fees or instalments that came in this month."
+  },
+  "reportComingDays": "Coming days",
+  "reportComingMonths": "Coming months",
+  "reportComingUp": "Coming up",
+  "@reportComingUp": {
+    "description": "A report: bills and things to do in the next months."
+  },
+  "reportCostPerYear": "Cost per year",
+  "reportCustomerDues": "Customer dues",
+  "@reportCustomerDues": {
+    "description": "A report: what customers of a shop still have to pay."
+  },
+  "reportDailySummary": "Daily summary",
+  "reportDay": "Day",
+  "@reportDay": {
+    "description": "A report of a bus office: one day."
+  },
+  "reportDeposits": "Deposits",
+  "@reportDeposits": {
+    "description": "A report: money held as security for a hire."
+  },
+  "reportDestinations": "Destinations",
+  "@reportDestinations": {
+    "description": "A report of a bus: where the passengers went."
+  },
+  "reportDueDates": "Due dates",
+  "@reportDueDates": {
+    "description": "A report: money lent or borrowed, by the day it is due."
+  },
+  "reportDues": "Dues",
+  "@reportDues": {
+    "description": "A report: what customers or passengers still have to pay."
+  },
+  "reportEmpty": "Nothing to show yet.",
+  "reportFileTitle": "Cash Flow report",
+  "reportGarments": "Garments",
+  "@reportGarments": {
+    "description": "A report of a tailor: which garments were made most."
+  },
+  "reportLate": "Late",
+  "@reportLate": {
+    "description": "A report: instalments that are overdue."
+  },
+  "reportNoAccount": "No {type} account yet",
+  "@reportNoAccount": {
+    "description": "The value is a type of account, such as \"Shop\".",
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "reportNoAccountText": "Add one from the account menu, then its reports show here.",
+  "reportNoEntries": "No entries in this period.",
+  "reportNotOfBook": "Showing all cash books. This page has nothing of {account}, which is not a cash book.",
+  "@reportNotOfBook": {
+    "description": "The value is the name of an account.",
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "reportNotOfType": "Showing all cash books. This page has nothing of {account}, which is a {type} account.",
+  "@reportNotOfType": {
+    "description": "The name of an account, and its type such as \"Shop\".",
+    "placeholders": {
+      "account": {
+        "type": "String"
+      },
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "reportOfTypes": "{report} is a report for {type} accounts.",
+  "@reportOfTypes": {
+    "description": "The name of a report such as \"Stock\", and a type of account such as \"Shop\".",
+    "placeholders": {
+      "report": {
+        "type": "String"
+      },
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "reportOpenIs": "{an, select, yes{{account} is an {type} account.} other{{account} is a {type} account.}}",
+  "@reportOpenIs": {
+    "description": "The name of the open account, and its type such as \"Shop\". English only: an is \"yes\" before a vowel. Another language needs one sentence.",
+    "placeholders": {
+      "account": {
+        "type": "String"
+      },
+      "type": {
+        "type": "String"
+      },
+      "an": {
+        "type": "String"
+      }
+    }
+  },
+  "reportOpenUnknown": "{account} is a type this version cannot open.",
+  "@reportOpenUnknown": {
+    "description": "The value is the name of the open account.",
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "reportOrders": "Orders",
+  "@reportOrders": {
+    "description": "A report of a tailor: orders by month."
+  },
+  "reportOtherCurrency": "{count, plural, =1{Totals are in {code} only. 1 book in another currency is left out of them.} other{Totals are in {code} only. {count} books in another currency are left out of them.}}",
+  "@reportOtherCurrency": {
+    "description": "The value code is a currency, such as PKR.",
+    "placeholders": {
+      "code": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reportOutstanding": "Outstanding",
+  "@reportOutstanding": {
+    "description": "A report: invoices that are not paid."
+  },
+  "reportPatientDues": "Patient dues",
+  "reportPayments": "Payments",
+  "@reportPayments": {
+    "description": "A report of a committee: who has paid."
+  },
+  "reportPayroll": "Payroll",
+  "@reportPayroll": {
+    "description": "A report: salaries of the month."
+  },
+  "reportPlannedAndReal": "Planned and real",
+  "reportPlans": "Plans",
+  "@reportPlans": {
+    "description": "A report: all instalment plans."
+  },
+  "reportPriceChanges": "Price changes",
+  "@reportPriceChanges": {
+    "description": "A report: prices of groceries that went up or down."
+  },
+  "reportProgress": "Progress",
+  "@reportProgress": {
+    "description": "A report: how far each savings goal is."
+  },
+  "reportRounds": "Rounds",
+  "@reportRounds": {
+    "description": "A report of a committee, round by round."
+  },
+  "reportRoutesAndBuses": "Routes and buses",
+  "reports": "Reports",
+  "reportSales": "Sales",
+  "@reportSales": {
+    "description": "A report: what was sold, or invoiced."
+  },
+  "reportSavedByMonth": "Saved by month",
+  "reportSpending": "Spending",
+  "@reportSpending": {
+    "description": "A report of a shared trip or flat."
+  },
+  "reportsText": "The PDF opens with a summary table, then every account with its entries, running balance and totals. Your name and address from Settings appear in the header.",
+  "reportsTitle": "Reports: all accounts",
+  "reportStock": "Stock",
+  "@reportStock": {
+    "description": "A report: how much of each product is left."
+  },
+  "reportSwitchOne": "Switch to this account",
+  "@reportSwitchOne": {
+    "description": "Above the one account the report is for."
+  },
+  "reportSwitchSome": "Switch to one of these accounts",
+  "@reportSwitchSome": {
+    "description": "Above the accounts the report is for."
+  },
+  "reportTax": "Tax",
+  "@reportTax": {
+    "description": "A report: tax on the invoices."
+  },
+  "reportUnits": "Units",
+  "@reportUnits": {
+    "description": "A report: the flats and shops that are let or empty."
+  },
+  "reportUnknown": "No such report",
+  "reportUnknownText": "This address has no report. The reports of the open account are in the menu.",
+  "reportUnpaid": "Unpaid",
+  "@reportUnpaid": {
+    "description": "A report: members who still have to pay."
+  },
+  "reportUse": "Use",
+  "@reportUse": {
+    "description": "A report: how often each hall, tent or car was booked."
+  },
+  "reportWork": "Work",
+  "@reportWork": {
+    "description": "A report of a tailor: garments still to be made."
+  },
+  "restore": "Restore",
+  "@restore": {
+    "description": "A button: puts back what a backup holds."
+  },
+  "restoreAccounts": "{count, plural, =1{Restore 1 account} other{Restore {count} accounts}}",
+  "@restoreAccounts": {
+    "description": "A button.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "restoreBalance": "balance {amount}",
+  "@restoreBalance": {
+    "description": "Part of a list of facts about an account.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "restoreBooksChanged": "something changed meanwhile. Look at the list again",
+  "@restoreBooksChanged": {
+    "description": "Follows \"Nothing was restored:\"."
+  },
+  "restoreChoose": "{device, select, browser{Choose what to put back. A copy of everything in this browser is kept first, under Automatic backups. Accounts that are not ticked or not in this backup stay as they are.} computer{Choose what to put back. A copy of everything on this computer is kept first, under Automatic backups. Accounts that are not ticked or not in this backup stay as they are.} other{Choose what to put back. A copy of everything on this phone is kept first, under Automatic backups. Accounts that are not ticked or not in this backup stay as they are.}}",
+  "@restoreChoose": {
+    "description": "Above the accounts of a backup.",
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "restoreComesBack": "It comes back by itself when you sign in.",
+  "restoreCurrency": "It is in {now} now, and will be in {then} again. No amount is converted.",
+  "@restoreCurrency": {
+    "description": "The values are codes of currencies, such as PKR.",
+    "placeholders": {
+      "now": {
+        "type": "String"
+      },
+      "then": {
+        "type": "String"
+      }
+    }
+  },
+  "restoreCurrencyFromDevice": "It is in the currency of the device now, and will be in {then} again. No amount is converted.",
+  "@restoreCurrencyFromDevice": {
+    "description": "The value is the code of a currency, such as PKR.",
+    "placeholders": {
+      "then": {
+        "type": "String"
+      }
+    }
+  },
+  "restoreCurrencyToDevice": "It is in {now} now, and will be in the currency of the device again. No amount is converted.",
+  "@restoreCurrencyToDevice": {
+    "description": "The value is the code of a currency, such as PKR.",
+    "placeholders": {
+      "now": {
+        "type": "String"
+      }
+    }
+  },
+  "restoredAccounts": "{count, plural, =1{1 account restored} other{{count} accounts restored}}",
+  "@restoredAccounts": {
+    "description": "Said when a restore is done.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "restoreDeleted": "{device, select, browser{Deleted in this browser} computer{Deleted on this computer} other{Deleted on this phone}}",
+  "@restoreDeleted": {
+    "description": "A small mark on an account in a backup.",
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "restoredSettings": "Settings restored",
+  "restoreEntries": "{count, plural, =1{1 entry} other{{shown} entries}}",
+  "@restoreEntries": {
+    "description": "Lines of a cash book. The value shown is the count as it is written.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "shown": {
+        "type": "String"
+      }
+    }
+  },
+  "restoreEntriesBack": "{count, plural, =1{1 entry will come back.} other{{shown} entries will come back.}}",
+  "@restoreEntriesBack": {
+    "description": "The value shown is the count as it is written.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "shown": {
+        "type": "String"
+      }
+    }
+  },
+  "restoreEntriesChanged": "{count, plural, =1{1 entry changed since will be as in the backup.} other{{shown} entries changed since will be as in the backup.}}",
+  "@restoreEntriesChanged": {
+    "description": "The value shown is the count as it is written.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "shown": {
+        "type": "String"
+      }
+    }
+  },
+  "restoreEntriesGone": "{count, plural, =1{1 entry not in the backup will be removed. It can be put back from Recently deleted.} other{{shown} entries not in the backup will be removed. They can be put back from Recently deleted.}}",
+  "@restoreEntriesGone": {
+    "description": "The value shown is the count as it is written.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "shown": {
+        "type": "String"
+      }
+    }
+  },
+  "restoreEntriesGoneSince": "{count, plural, =1{1 entry written since {day} will be removed. It can be put back from Recently deleted.} other{{shown} entries written since {day} will be removed. They can be put back from Recently deleted.}}",
+  "@restoreEntriesGoneSince": {
+    "description": "The value shown is the count as it is written, and day such as \"yesterday\" or \"5 Dec 2026\".",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "shown": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "restoreFailed": "Restore failed: {error}",
+  "@restoreFailed": {
+    "description": "The value is the reason, in the words of the phone.",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "restoreFromFile": "Restore from file",
+  "restoreHere": "{device, select, browser{In this browser: {side}} computer{On this computer: {side}} other{On this phone: {side}}}",
+  "@restoreHere": {
+    "description": "The value side is a list of facts, such as \"12 entries, balance Rs 500, last change today\".",
+    "placeholders": {
+      "device": {
+        "type": "String"
+      },
+      "side": {
+        "type": "String"
+      }
+    }
+  },
+  "restoreIn": "In the backup: {side}",
+  "@restoreIn": {
+    "description": "The value is a list of facts, such as \"12 entries, balance Rs 500, last change today\".",
+    "placeholders": {
+      "side": {
+        "type": "String"
+      }
+    }
+  },
+  "restoreLastChange": "last change {day}",
+  "@restoreLastChange": {
+    "description": "Part of a list of facts about an account. The value is a day, such as \"today\" or \"5 Dec 2026\".",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "restoreLeavesLines": "The lines it wrote in your cash books stay as they are.",
+  "restoreLinesOf": "{count, plural, =1{1 of these entries is the line of a payment in {account}, which stays as it is.} other{{shown} of these entries are lines of payments in {account}, which stays as it is.}}",
+  "@restoreLinesOf": {
+    "description": "The value shown is the count as it is written, and account the name of an account.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "shown": {
+        "type": "String"
+      },
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "restoreMissing": "{device, select, browser{Not in this browser} computer{Not on this computer} other{Not on this phone}}",
+  "@restoreMissing": {
+    "description": "A small mark on an account in a backup.",
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "restoreNameBack": "It is named {name} now, and gets its old name back.",
+  "@restoreNameBack": {
+    "description": "The value is the name of an account.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "restoreNewer": "{device, select, browser{Newer in this browser} computer{Newer on this computer} other{Newer on this phone}}",
+  "@restoreNewer": {
+    "description": "A small mark on an account in a backup.",
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "restoreNewerBackup": "Newer in the backup",
+  "@restoreNewerBackup": {
+    "description": "A small mark on an account."
+  },
+  "restoreNewerText": "This backup was made with a newer version of Cash Flow. Update the app, then restore it.",
+  "restoreNewerTitle": "Update Cash Flow first",
+  "restoreNoAccounts": "This backup has no accounts.",
+  "restoreNothing": "Nothing was restored: {error}",
+  "@restoreNothing": {
+    "description": "The value is the reason, in the words of the phone.",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "restoreNotSaved": "{done}, but not saved yet. Keep this page open for now.",
+  "@restoreNotSaved": {
+    "description": "The value says what was restored, such as \"2 accounts restored\".",
+    "placeholders": {
+      "done": {
+        "type": "String"
+      }
+    }
+  },
+  "restoreNotYours": "Somebody shares this one with you. Only its owner can restore it.",
+  "restoreOf": "Backup of {date}",
+  "@restoreOf": {
+    "description": "A title. The value is a date and a time.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "restoreOnlyCategories": "Its categories and monthly limit will be as in the backup.",
+  "restoreOnlySettings": "Its settings will be as in the backup.",
+  "restoreOtherAccount": "Another Google account",
+  "restoreOtherAccountText": "This backup belongs to another Google account. Sign in with that one to restore it.\n\nIf you deleted your Cash Flow account after making it, sign out, restore it, then sign in again.",
+  "restoreRecords": "{count, plural, =1{1 record} other{{shown} records}}",
+  "@restoreRecords": {
+    "description": "Lines of an account that is not a cash book. The value shown is the count as it is written.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "shown": {
+        "type": "String"
+      }
+    }
+  },
+  "restoreRecordsBack": "{count, plural, =1{1 record will come back.} other{{shown} records will come back.}}",
+  "@restoreRecordsBack": {
+    "description": "The value shown is the count as it is written.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "shown": {
+        "type": "String"
+      }
+    }
+  },
+  "restoreRecordsChanged": "{count, plural, =1{1 record changed since will be as in the backup.} other{{shown} records changed since will be as in the backup.}}",
+  "@restoreRecordsChanged": {
+    "description": "The value shown is the count as it is written.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "shown": {
+        "type": "String"
+      }
+    }
+  },
+  "restoreRecordsGone": "{count, plural, =1{1 record not in the backup will be removed. The copy that is kept first still has it.} other{{shown} records not in the backup will be removed. The copy that is kept first still has them.}}",
+  "@restoreRecordsGone": {
+    "description": "The value shown is the count as it is written.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "shown": {
+        "type": "String"
+      }
+    }
+  },
+  "restoreRecordsGoneSince": "{count, plural, =1{1 record written since {day} will be removed. The copy that is kept first still has it.} other{{shown} records written since {day} will be removed. The copy that is kept first still has them.}}",
+  "@restoreRecordsGoneSince": {
+    "description": "The value shown is the count as it is written, and day such as \"yesterday\" or \"5 Dec 2026\".",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "shown": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "restoreSame": "The same",
+  "@restoreSame": {
+    "description": "A small mark on an account."
+  },
+  "restoreSettings": "Settings too",
+  "@restoreSettings": {
+    "description": "A choice: the settings are put back as well."
+  },
+  "restoreSettingsText": "Your name, address and phone, the currency, how numbers are shown, the first day of the week and the theme.",
+  "restoreSignIn": "Sign in with Google and your books come back by themselves. Use the Google account they belong to: another one cannot save them online.",
+  "restoreTheSettings": "Restore the settings",
+  "@restoreTheSettings": {
+    "description": "A button."
+  },
+  "restoreTitle": "Restore a backup",
+  "restoreTransfersBoth": "{count, plural, =1{1 transfer will change in {account} too, which has the other half.} other{{shown} transfers will change in {account} too, which has the other half.}}",
+  "@restoreTransfersBoth": {
+    "description": "The value shown is the count as it is written, and account the name of an account.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "shown": {
+        "type": "String"
+      },
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "restoreTransfersHere": "{count, plural, =1{1 transfer will change here only: you can only view {account}, which has the other half.} other{{shown} transfers will change here only: you can only view {account}, which has the other half.}}",
+  "@restoreTransfersHere": {
+    "description": "The value shown is the count as it is written, and account the name of an account.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "shown": {
+        "type": "String"
+      },
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "restoreUndoFailed": "It could not be undone: {error}",
+  "@restoreUndoFailed": {
+    "description": "The value is the reason, in the words of the phone.",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "restoreUndone": "Everything is as it was before the restore",
+  "restoreUnreadable": "This backup cannot be read",
+  "restoreWhose": "This backup does not say whose it is. Restore it only if these are your own books.",
+  "roleEditor": "Can edit",
+  "@roleEditor": {
+    "description": "What somebody may do in a shared account."
+  },
+  "roleEditorText": "Add, change and delete entries. Every change is logged with the previous value.",
+  "roleHelp": "What each role can do",
+  "roleMeans": "{role}. {text}",
+  "@roleMeans": {
+    "description": "The name of a role and a sentence about what it may do, such as \"Can edit. Add, change and delete entries.\"",
+    "placeholders": {
+      "role": {
+        "type": "String"
+      },
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "roleOwner": "Owner",
+  "@roleOwner": {
+    "description": "What somebody is in a shared account."
+  },
+  "roleViewerText": "See every entry, the totals, reports and the change history, but cannot change anything.",
+  "save": "Save",
+  "saveAndContinue": "Save & continue",
+  "@saveAndContinue": {
+    "description": "A button in a narrow row."
+  },
+  "saveAndExit": "Save & exit",
+  "@saveAndExit": {
+    "description": "A button in a narrow row."
+  },
+  "saveAnyway": "Save anyway",
+  "saveAsPdf": "Save as PDF",
+  "saveChanges": "Save changes",
+  "saved": "Saved",
+  "@saved": {
+    "description": "Said when something is saved."
+  },
+  "saveNot": "Do not save",
+  "search": "Search",
+  "searchClose": "Close search",
+  "sectionBusiness": "Business",
+  "@sectionBusiness": {
+    "description": "A heading above types of accounts."
+  },
+  "sectionPersonal": "Personal",
+  "@sectionPersonal": {
+    "description": "A heading above types of accounts: for oneself, not for a business."
+  },
+  "selectAll": "Select all",
+  "send": "Send",
+  "@send": {
+    "description": "A button."
+  },
+  "settings": "Settings",
+  "settingsCurrencyText": "For books with no currency of their own. Type to search by name or code",
+  "settingsData": "Data",
+  "@settingsData": {
+    "description": "A heading: what is kept on the device."
+  },
+  "settingsProfile": "Profile",
+  "@settingsProfile": {
+    "description": "A heading: the name and address of the person."
+  },
+  "settled": "Settled",
+  "@settled": {
+    "description": "Nothing is owed any more."
+  },
+  "share": "Share",
+  "@share": {
+    "description": "A button: lets other people into an account."
+  },
+  "shareAccount": "Share account",
+  "shareConnect": "Connect with Google to share",
+  "shared": "Shared",
+  "@shared": {
+    "description": "On an account: other people have it too."
+  },
+  "sharedAccount": "A shared account",
+  "@sharedAccount": {
+    "description": "In place of the name of an account that is not known."
+  },
+  "sharedByYou": "People you shared with",
+  "sharedByYouEntries": "{count, plural, =1{1 entry by you} other{{count} entries by you}}",
+  "@sharedByYouEntries": {
+    "description": "Part of a list of facts about an account.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sharedByYouEntriesLast": "{count, plural, =1{1 entry by you, last {date}} other{{count} entries by you, last {date}}}",
+  "@sharedByYouEntriesLast": {
+    "description": "Part of a list of facts about an account, with the day of the last entry.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "sharedByYouNone": "You have not shared an account yet. Open Accounts, choose one, then Share, and invite someone by their Gmail address or a QR code.",
+  "sharedFrom": "From {name}",
+  "@sharedFrom": {
+    "description": "The value is the name of the person who owns the account.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sharedFromOwner": "From the owner",
+  "@sharedFromOwner": {
+    "description": "In place of a name that is not known."
+  },
+  "sharedNoAccounts": "No accounts yet.",
+  "sharedNoneByThem": "no entries yet",
+  "@sharedNoneByThem": {
+    "description": "Part of a list of facts about a person."
+  },
+  "sharedNoneByYou": "no entries by you yet",
+  "@sharedNoneByYou": {
+    "description": "Part of a list of facts about an account."
+  },
+  "sharedOnlyYou": "Only you",
+  "sharedWithOthers": "Shared with others",
+  "sharedWithYou": "Shared with you",
+  "shareEmailHas": "They already have access",
+  "@shareEmailHas": {
+    "description": "That person can already open this account."
+  },
+  "shareEmailOwn": "That is your own address",
+  "shareEmailWrong": "Type an email address, like ali.khan@gmail.com",
+  "shareOffline": "You are offline: your books are saved only on this device. To share \"{account}\", sign in with Google. Your books are then saved online, so they are not lost, and the people you share with see every entry.",
+  "@shareOffline": {
+    "description": "The value is the name of an account.",
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "shareSignIn": "Sign in with Google to share this account. The people you share it with sign in too, and see every entry on their phone or the web. Your books are also saved online, so they are not lost.",
+  "sharing": "Sharing",
+  "@sharing": {
+    "description": "The page about who has an account."
+  },
+  "sharingCheck": "Check for changes",
+  "sidebarCloseKeys": "Close sidebar (Ctrl+B)",
+  "sidebarOpen": "Open sidebar",
+  "sidebarOpenKeys": "Open sidebar (Ctrl+B)",
+  "sidebarResize": "Drag to resize, double-click to reset",
+  "signatureAndDate": "Signature and date",
+  "@signatureAndDate": {
+    "description": "On a paper, under a line to sign on."
+  },
+  "signInFailed": "Could not sign in with Google. Check the connection and try again.",
+  "signingIn": "Signing in",
+  "@signingIn": {
+    "description": "Read out by a screen reader."
+  },
+  "signInNotOnDesktop": "Sign in on the web or the Android app. This desktop app keeps its books on this device.",
+  "signInNotSetUp": "Cloud sign-in is not set up in this build yet",
+  "signInWithGoogle": "Sign in with Google",
+  "signOut": "Sign out",
+  "signOutLock": "App lock is turned off.",
+  "signOutLost": "{count, plural, =1{1 change has not reached the cloud yet and will be lost if this device is offline.} other{{count} changes have not reached the cloud yet and will be lost if this device is offline.}}",
+  "@signOutLost": {
+    "description": "Asked before signing out.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "signOutText": "Your books stay in the cloud and come back when you sign in again. The copy on this device is removed.",
+  "signOutTitle": "Sign out?",
+  "sizeKb": "{size} KB",
+  "@sizeKb": {
+    "description": "The size of a file in kilobytes.",
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "sizeMb": "{size} MB",
+  "@sizeMb": {
+    "description": "The size of a file in megabytes.",
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "skip": "Skip",
+  "@skip": {
+    "description": "A button: ends the walkthrough."
+  },
+  "someone": "Someone",
+  "@someone": {
+    "description": "In place of the name of a person that is not known."
+  },
+  "soon": "Soon",
+  "@soon": {
+    "description": "A small mark on a type of account that cannot be opened yet."
+  },
+  "sortAToZ": "A to Z",
+  "@sortAToZ": {
+    "description": "Notes in the order of the alphabet."
+  },
+  "sortBy": "Sort by",
+  "sortNewest": "Newest",
+  "@sortNewest": {
+    "description": "The newest entry first."
+  },
+  "sortOldest": "Oldest",
+  "@sortOldest": {
+    "description": "The oldest entry first."
+  },
+  "sortOrder": "Order",
+  "@sortOrder": {
+    "description": "Beside \"Newest\" and \"Oldest\"."
+  },
+  "sortZToA": "Z to A",
+  "@sortZToA": {
+    "description": "Notes in the order of the alphabet, from its end."
+  },
+  "stepOf": "{at} of {count}",
+  "@stepOf": {
+    "description": "Such as \"2 of 5\": the second of five reminders.",
+    "placeholders": {
+      "at": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "stillOutstanding": "Still outstanding",
+  "@stillOutstanding": {
+    "description": "On a receipt: what is not paid yet."
+  },
+  "stillOwed": "Still owed",
+  "@stillOwed": {
+    "description": "Money that has not come in."
+  },
+  "stop": "Stop",
+  "@stop": {
+    "description": "A button: ends sending reminders one after the other."
+  },
+  "sumIn": "Cash in",
+  "@sumIn": {
+    "description": "The label of a figure: all money that came in."
+  },
+  "summary": "Summary",
+  "@summary": {
+    "description": "A heading in a printed report."
+  },
+  "summaryBalance": "{count, plural, other{Net balance across {count} accounts}}",
+  "@summaryBalance": {
+    "description": "Above the sum of what is in all accounts.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "summaryEntries": "{count, plural, other{{count} entries, last on {date}}}",
+  "@summaryEntries": {
+    "description": "How many entries an account has, and the day of the last one.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "summaryShare": "Cash out is {percent}% of all money moved",
+  "@summaryShare": {
+    "description": "The value is a number, such as 45.",
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "sumOut": "Cash out",
+  "@sumOut": {
+    "description": "The label of a figure: all money that went out."
+  },
+  "syncDone": "Synced to the cloud",
+  "syncNow": "Sync now",
+  "syncOffline": "Offline, saved on this device",
+  "syncOfflineWaiting": "{count, plural, =1{Offline, 1 change waiting} other{Offline, {count} changes waiting}}",
+  "@syncOfflineWaiting": {
+    "description": "Changes to the books that are not saved online yet.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "syncPaused": "Sync paused, tap for details",
+  "syncRunning": "Syncing…",
+  "syncToSend": "{count, plural, =1{1 change to sync} other{{count} changes to sync}}",
+  "@syncToSend": {
+    "description": "Changes to the books that are not saved online yet.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tagline": "All in one finance and expense management solution",
+  "@tagline": {
+    "description": "Under the name of the app."
+  },
+  "textMessage": "Text message",
+  "@textMessage": {
+    "description": "An SMS."
+  },
+  "thankYou": "Thank you",
+  "@thankYou": {
+    "description": "At the end of a receipt."
+  },
+  "theDay": "{day, select, 1{the 1st} 2{the 2nd} 3{the 3rd} 21{the 21st} 22{the 22nd} 23{the 23rd} other{the {day}th}}",
+  "@theDay": {
+    "description": "A day of every month, inside a sentence: \"due on the 5th\".",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "theLastDay": "the last day",
+  "@theLastDay": {
+    "description": "Of every month, inside a sentence: \"due on the last day\"."
+  },
+  "themeDark": "Dark",
+  "@themeDark": {
+    "description": "A choice: dark colours."
+  },
+  "themeLight": "Light",
+  "@themeLight": {
+    "description": "A choice: light colours."
+  },
+  "themeSystem": "System",
+  "@themeSystem": {
+    "description": "A choice: light or dark, as the phone is."
+  },
+  "thisMonth": "This month",
+  "@thisMonth": {
+    "description": "A report, and the name of the month that is running."
+  },
+  "thisYear": "This year",
+  "time": "Time",
+  "@time": {
+    "description": "The head of a column: the time of day."
+  },
+  "toCome": "To come",
+  "@toCome": {
+    "description": "It is not due yet."
+  },
+  "today": "Today",
+  "@today": {
+    "description": "A heading in a list, and a day on a line of its own."
+  },
+  "todayInside": "today",
+  "@todayInside": {
+    "description": "Inside a sentence, such as \"last change today\"."
+  },
+  "total": "Total",
+  "@total": {
+    "description": "Before a sum."
+  },
+  "totalCashIn": "Total Cash In",
+  "totalCashOut": "Total Cash Out",
+  "totalOf": "Total {currency}",
+  "@totalOf": {
+    "description": "In a table: the total in one currency, such as PKR.",
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "totalReceived": "Total received",
+  "@totalReceived": {
+    "description": "On a receipt."
+  },
+  "transactions": "Transactions",
+  "transactionsAll": "All transactions",
+  "transactionsNone": "No transactions",
+  "transactionsNoneText": "Nothing matches this period and filter.",
+  "transactionsSearchHint": "Search notes or account",
+  "transfer": "Transfer",
+  "@transfer": {
+    "description": "The page that moves money between two accounts, and its button."
+  },
+  "transferDone": "Moved {amount} from {from} to {to}",
+  "@transferDone": {
+    "description": "The two are names of accounts.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "transferFrom": "From",
+  "@transferFrom": {
+    "description": "The account the money leaves."
+  },
+  "transferMoney": "Transfer money",
+  "transferNeedsTwo": "You need two accounts",
+  "transferNeedsTwoText": "Create another account to move money between them.",
+  "transferNoOther": "No other account is in {currency}. To move money between two currencies, write a Cash Out in one account and a Cash In in the other, each with its own amount.",
+  "@transferNoOther": {
+    "description": "The value is the code of a currency, such as PKR.",
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "transferNoteFrom": "Transfer from {account}",
+  "@transferNoteFrom": {
+    "description": "Saved as the note of an entry. The value is the name of an account.",
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "transferNoteTo": "Transfer to {account}",
+  "@transferNoteTo": {
+    "description": "Saved as the note of an entry. The value is the name of an account.",
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "transferOnlySame": "Only accounts in {currency} are listed. To move money between two currencies, write a Cash Out in one account and a Cash In in the other, each with its own amount.",
+  "@transferOnlySame": {
+    "description": "The value is the code of a currency, such as PKR.",
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "transferPutBack": "Transfer put back",
+  "transferSameAccount": "Pick two different accounts",
+  "transferSwap": "Swap",
+  "@transferSwap": {
+    "description": "Read out and shown on the button that changes the two accounts round."
+  },
+  "transferText": "Records a Cash Out in the first account and a Cash In in the second. Editing or deleting one side updates the other.",
+  "transferTo": "To",
+  "@transferTo": {
+    "description": "The account the money goes to."
+  },
+  "transferTwoCurrencies": "These two accounts are in different currencies",
+  "tryAgain": "Try again",
+  "turnOff": "Turn off",
+  "@turnOff": {
+    "description": "A button: turns off what the text above says."
+  },
+  "typeBills": "Bills, To-do and Subscriptions",
+  "@typeBills": {
+    "description": "A type of account."
+  },
+  "typeBillsText": "Bills that come again, and things to buy, collect or pay, with a reminder",
+  "typeBookings": "Bookings and Rentals",
+  "@typeBookings": {
+    "description": "A type of account."
+  },
+  "typeBookingsText": "Whole hires by date: a hall, tents, a car or a bus",
+  "typeBus": "Bus Fare",
+  "@typeBus": {
+    "description": "A type of account."
+  },
+  "typeBusText": "Seats sold by day and trip, with a ticket for each passenger",
+  "typeClinic": "Clinic",
+  "@typeClinic": {
+    "description": "A type of account."
+  },
+  "typeClinicText": "Patients by day, fees collected and each doctor's share",
+  "typeCommittee": "Committee",
+  "@typeCommittee": {
+    "description": "A type of account."
+  },
+  "typeCommitteeText": "Group savings: everyone pays each round, one member takes the pot",
+  "typeDebt": "Debt Tracker",
+  "@typeDebt": {
+    "description": "A type of account."
+  },
+  "typeDebtText": "Money lent and borrowed, person by person",
+  "typeExpense": "Expense Tracker",
+  "@typeExpense": {
+    "description": "A type of account."
+  },
+  "typeExpenseText": "A cash book: money in and money out",
+  "typeFees": "Fee Collection",
+  "@typeFees": {
+    "description": "A type of account."
+  },
+  "typeFeesText": "An academy, tuition or gym with monthly fees",
+  "typeGrocery": "Grocery and Ration",
+  "@typeGrocery": {
+    "description": "A type of account."
+  },
+  "typeGroceryText": "The month's ration list, bought against a budget",
+  "typeGroup": "Group Expenses",
+  "@typeGroup": {
+    "description": "A type of account."
+  },
+  "typeGroupText": "A trip, shared flat or dinner split between people",
+  "typeInstalments": "Instalment Plans",
+  "@typeInstalments": {
+    "description": "A type of account."
+  },
+  "typeInstalmentsText": "Goods or money on instalments, with who is due and who is late",
+  "typeInvoices": "Invoices",
+  "@typeInvoices": {
+    "description": "A type of account."
+  },
+  "typeInvoicesText": "Bills for work or goods, with payments and who is late",
+  "typeNeedsNewer": "Needs a newer app",
+  "@typeNeedsNewer": {
+    "description": "In the list of accounts, where its type stands."
+  },
+  "typeProjectGone": "Project, no longer opens",
+  "@typeProjectGone": {
+    "description": "In the list of accounts, where its type stands."
+  },
+  "typeRent": "Rent and Tenants",
+  "@typeRent": {
+    "description": "A type of account."
+  },
+  "typeRentText": "Properties rented out, month by month",
+  "typeSavings": "Savings Goal",
+  "@typeSavings": {
+    "description": "A type of account."
+  },
+  "typeSavingsText": "Saving towards a target amount by a date",
+  "typeShared": "{type}  ·  Shared",
+  "@typeShared": {
+    "description": "In the list of accounts: its type, such as \"Shop\", and that other people have it too.",
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "typeShop": "Shop",
+  "@typeShop": {
+    "description": "A type of account."
+  },
+  "typeShopText": "A point of sale with products, barcodes and stock",
+  "typeStaff": "Staff and Salary",
+  "@typeStaff": {
+    "description": "A type of account."
+  },
+  "typeStaffText": "Employees, advances and monthly pay",
+  "typeTailor": "Tailor",
+  "@typeTailor": {
+    "description": "A type of account."
+  },
+  "typeTailorText": "Customers' measurements, orders and delivery days",
+  "undo": "Undo",
+  "@undo": {
+    "description": "A button: takes back what was just deleted."
+  },
+  "unlockReason": "Open Cash Flow",
+  "@unlockReason": {
+    "description": "In the phone's own question for a fingerprint or its lock."
+  },
+  "updateNoticeTitle": "Update Cash Flow to open this account",
+  "updateNoticeTyped": "This account is a {type}, which this version of the app cannot open yet. Its data is safe and stays as it is. Update the app to open it.",
+  "@updateNoticeTyped": {
+    "description": "The value is a type of account, such as \"Bus Fare\".",
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "updateNoticeUnknown": "This account is made with a newer version of Cash Flow, which this version of the app cannot open yet. Its data is safe and stays as it is. Update the app to open it.",
+  "updateReady": "A new version of Cash Flow is ready",
+  "usageBackupSaved": "Backup saved",
+  "@usageBackupSaved": {
+    "description": "Whether a backup was saved: yes or no."
+  },
+  "usageCounting": "Counting users per country",
+  "usageCrashText": "A crash report holds the kind of error, the place in the code, the version of the app and the device type, and on Android the phone's model and Android version. It has no ID.",
+  "usageDelete": "Delete this information",
+  "usageDeletedText": "This device no longer sends information for counting users per country.",
+  "usageDeleteFailed": "Could not delete. Check the connection and try again.",
+  "usageDeleteHint": "Also stops this device sending it, and turns the switch off",
+  "usageDeleteText": "It will be removed from the cloud together with the usage counts, and this device will stop sending both, and crash reports too. Your accounts and entries are not affected.",
+  "usageDeleteTitle": "Delete this information?",
+  "usageDevice": "Device",
+  "@usageDevice": {
+    "description": "The kind of device, such as Android or web."
+  },
+  "usageFirstRun": "First run",
+  "@usageFirstRun": {
+    "description": "What was done the first time the app was opened."
+  },
+  "usageIconShortcut": "Icon shortcut",
+  "usageNoneYet": "None yet",
+  "usageNotCounted": "Not counted",
+  "usageNotDetected": "Not detected",
+  "usageNote": "To count users and find faults, Cash Flow sends a random ID, your country, currency and device type, a few counts of how the app is used, and a crash report when something breaks. Never your name, amounts or entries. You can turn this off or delete it in Settings.",
+  "@usageNote": {
+    "description": "The privacy policy says the same at more length."
+  },
+  "usageNothingWritten": "Nothing was written",
+  "usageNoticeText": "Cash Flow now also sends a crash report when something breaks, and a few counts of how the app is used: its version, your language, whether you are signed in, which account types you opened, which walkthroughs you finished or skipped, whether you saved a backup, and whether you used a shortcut on the app's icon.\n\nNever your name, amounts or entries.\n\nYou can see the counts, and turn this off at any time, in Settings under Usage statistics.",
+  "usageNoticeTitle": "Help find faults",
+  "usageNotKnown": "Not known",
+  "usageNotSent": "Not sent yet: only this, never your name or entries.",
+  "usageNotUsed": "Not used",
+  "@usageNotUsed": {
+    "description": "The shortcut on the app's icon was not used."
+  },
+  "usageRandomId": "Random ID",
+  "usageSent": "Sent: only this, never your name or entries.",
+  "usageSignedIn": "Signed in",
+  "@usageSignedIn": {
+    "description": "Whether the person is signed in: yes or no."
+  },
+  "usageSomethingWritten": "Something was written",
+  "usageStatistics": "Usage statistics",
+  "usageSwitch": "Send crash reports and usage counts",
+  "usageSwitchDeleted": "Off since you deleted this information. Turning it on also sends your random ID, country, currency and device type again.",
+  "usageSwitchText": "To find faults and see how the app is used. Never your name, amounts or entries.",
+  "usageTypesOpened": "Types opened",
+  "@usageTypesOpened": {
+    "description": "The types of accounts that were opened."
+  },
+  "usageUsed": "Used",
+  "@usageUsed": {
+    "description": "The shortcut on the app's icon was used."
+  },
+  "usageWalkthroughs": "Walkthroughs",
+  "@usageWalkthroughs": {
+    "description": "A count that is sent: how many guides were finished."
+  },
+  "version": "Version",
+  "@version": {
+    "description": "Of the app."
+  },
+  "viewOnly": "View only",
+  "@viewOnly": {
+    "description": "What somebody may do in an account that is shared with them."
+  },
+  "viewOnlyAccount": "You can only view this account.",
+  "viewOnlyShared": "View only: shared with you",
+  "weekStart": "Week starts on",
+  "welcomeContinue": "Continue",
+  "@welcomeContinue": {
+    "description": "A button."
+  },
+  "welcomeDevices": "See the same data on all your devices",
+  "@welcomeDevices": {
+    "description": "One of four reasons to sign in with Google."
+  },
+  "welcomeKeep": "Keep your data after reinstalling the app or changing your phone",
+  "@welcomeKeep": {
+    "description": "One of four reasons to sign in with Google."
+  },
+  "welcomeLater": "Google can be connected later via side menu",
+  "welcomeName": "Name or business name",
+  "@welcomeName": {
+    "description": "The label of a field."
+  },
+  "welcomeNotify": "Get a notification when someone adds, changes or removes an entry in a shared account",
+  "@welcomeNotify": {
+    "description": "One of four reasons to sign in with Google."
+  },
+  "welcomeOffline": "Continue offline",
+  "@welcomeOffline": {
+    "description": "A button: use the app without signing in."
+  },
+  "welcomeOfflineText": "Cash Flow works offline. Your entries are saved only on this device.",
+  "welcomeShare": "Share an account and work on it with friends and family",
+  "@welcomeShare": {
+    "description": "One of four reasons to sign in with Google."
+  },
+  "welcomeSignInTo": "Sign in with Google to:",
+  "@welcomeSignInTo": {
+    "description": "Above the four reasons to sign in with Google."
+  },
+  "welcomeTitle": "Welcome to Cash Flow",
+  "withNote": "{what}: {note}",
+  "@withNote": {
+    "description": "What was done, such as \"Ali added Cash In Rs 500\", and the note of that entry.",
+    "placeholders": {
+      "what": {
+        "type": "String"
+      },
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "wordsByDay": "By this day last month you had spent {before}. This month is {than}.",
+  "@wordsByDay": {
+    "description": "An amount, and words such as \"Rs 500 more\".",
+    "placeholders": {
+      "before": {
+        "type": "String"
+      },
+      "than": {
+        "type": "String"
+      }
+    }
+  },
+  "wordsByDaySame": "By this day last month you had spent {before}. This month is the same.",
+  "@wordsByDaySame": {
+    "description": "The value is an amount.",
+    "placeholders": {
+      "before": {
+        "type": "String"
+      }
+    }
+  },
+  "wordsComesBack": "{note}, about {amount}, around the {day, select, 1{1st} 2{2nd} 3{3rd} 21{21st} 22{22nd} 23{23rd} 31{31st} other{{day}th}}",
+  "@wordsComesBack": {
+    "description": "What comes back every month: its note, the amount, and the day of the month.",
+    "placeholders": {
+      "note": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "wordsDays": "{count, plural, =1{You recorded on 1 day this month.} other{You recorded on {count} days this month.}}",
+  "@wordsDays": {
+    "description": "The days that have an entry.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "wordsLess": "{amount} less",
+  "@wordsLess": {
+    "description": "Compares two amounts, and is put into sentences such as \"This month is Rs 500 less.\"",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "wordsMonthLeft": "In {month} you received {cashIn} and spent {cashOut}. {left} is left over.",
+  "@wordsMonthLeft": {
+    "description": "The value month is a name such as December.",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "cashIn": {
+        "type": "String"
+      },
+      "cashOut": {
+        "type": "String"
+      },
+      "left": {
+        "type": "String"
+      }
+    }
+  },
+  "wordsMonthOver": "In {month} you received {cashIn} and spent {cashOut}. That is {over} more than came in.",
+  "@wordsMonthOver": {
+    "description": "The value month is a name such as December.",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "cashIn": {
+        "type": "String"
+      },
+      "cashOut": {
+        "type": "String"
+      },
+      "over": {
+        "type": "String"
+      }
+    }
+  },
+  "wordsMore": "{amount} more",
+  "@wordsMore": {
+    "description": "Compares two amounts, and is put into sentences such as \"This month is Rs 500 more.\"",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "wordsMost": "Most went to {name}: {amount}.",
+  "@wordsMost": {
+    "description": "The value name is a category or a note, such as Food.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "wordsNoCashIn": "No cash in this month yet",
+  "wordsNothingByDay": "Nothing spent by this day last month",
+  "wordsOfCashIn": "Of {amount} cash in",
+  "@wordsOfCashIn": {
+    "description": "Under what was kept of it.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "wordsSameByDay": "The same as by this day last month",
+  "wordsShort": "{amount} short",
+  "@wordsShort": {
+    "description": "More went out than came in.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "wordsThanByDay": "{than} than by this day last month",
+  "@wordsThanByDay": {
+    "description": "The value is words such as \"Rs 500 more\".",
+    "placeholders": {
+      "than": {
+        "type": "String"
+      }
+    }
+  },
+  "wordsWeek": "Last 7 days: {last}. A usual week: {usual}. That is {than}.",
+  "@wordsWeek": {
+    "description": "Two amounts, and words such as \"Rs 500 more\".",
+    "placeholders": {
+      "last": {
+        "type": "String"
+      },
+      "usual": {
+        "type": "String"
+      },
+      "than": {
+        "type": "String"
+      }
+    }
+  },
+  "wordsWeekSame": "Last 7 days: {last}. A usual week: {usual}. That is the same.",
+  "@wordsWeekSame": {
+    "description": "Two amounts.",
+    "placeholders": {
+      "last": {
+        "type": "String"
+      },
+      "usual": {
+        "type": "String"
+      }
+    }
+  },
+  "yearStart": "Year starts in",
+  "yearStartText": "For Yearly, This year and the yearly reports",
+  "@yearStartText": {
+    "description": "Yearly and This year are choices of a period in the app."
+  },
+  "yes": "yes",
+  "@yes": {
+    "description": "In a line of facts, after a colon."
+  },
+  "yesterday": "Yesterday",
+  "@yesterday": {
+    "description": "A heading in a list, and a day on a line of its own."
+  },
+  "yesterdayInside": "yesterday",
+  "@yesterdayInside": {
+    "description": "Inside a sentence, such as \"last change yesterday\"."
+  },
+  "you": "You",
+  "@you": {
+    "description": "Stands for the person who uses the app, where their name would be."
+  }
+}

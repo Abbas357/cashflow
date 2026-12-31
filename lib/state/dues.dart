@@ -1,9 +1,8 @@
 import 'dart:math' as math;
 
-import 'package:intl/intl.dart';
-
 import '../core/utils/days.dart';
 import '../core/utils/formatters.dart';
+import '../l10n/shared_texts.dart';
 import 'debts.dart' show dueIn;
 
 export '../core/utils/days.dart';
@@ -258,12 +257,12 @@ class MonthlyDues {
   }
 
   String get statusLabel => switch (status) {
-    DueStatus.paid => 'Paid',
-    DueStatus.partPaid => 'Part paid',
-    DueStatus.notPaid => 'Not paid',
+    DueStatus.paid => texts.paid,
+    DueStatus.partPaid => texts.partPaid,
+    DueStatus.notPaid => texts.notPaid,
     DueStatus.overdue => dueIn(-lateDays),
-    DueStatus.notStarted => 'Not started',
-    DueStatus.settled => 'Settled',
+    DueStatus.notStarted => texts.notStarted,
+    DueStatus.settled => texts.settled,
   };
 }
 
@@ -271,6 +270,6 @@ String monthsText(List<DateTime> months) {
   if (months.isEmpty) return '';
   final a = months.first, b = months.last;
   if (months.length == 1) return Fmt.month(a);
-  final join = months.length == 2 ? 'and' : 'to';
-  return a.year == b.year ? '${DateFormat('MMMM').format(a)} $join ${Fmt.month(b)}' : '${Fmt.month(a)} $join ${Fmt.month(b)}';
+  final first = a.year == b.year ? Fmt.monthName(a) : Fmt.month(a);
+  return months.length == 2 ? texts.monthsTwo(first, Fmt.month(b)) : texts.monthsSpan(first, Fmt.month(b));
 }

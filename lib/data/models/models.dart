@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import '../../l10n/shared_texts.dart';
 import 'account_type.dart';
 
 export 'account_type.dart';
@@ -32,9 +33,9 @@ enum AccountRole {
   bool get canManage => this == AccountRole.owner;
 
   String get label => switch (this) {
-    AccountRole.owner => 'Owner',
-    AccountRole.editor => 'Can edit',
-    AccountRole.viewer => 'View only',
+    AccountRole.owner => texts.roleOwner,
+    AccountRole.editor => texts.roleEditor,
+    AccountRole.viewer => texts.viewOnly,
   };
 
   static AccountRole parse(String? v) =>
@@ -48,19 +49,18 @@ class ViewOnly implements Exception {
   /// It is the cash book chosen for the line, not the account on the screen.
   final bool cashBook;
 
-  /// What became of it, for a write that is only the last part of something already saved.
-  final String outcome;
+  /// What became of it, for a write that is only the last part of something already saved. Null is that nothing was saved.
+  final String? outcome;
 
-  const ViewOnly({this.gone = false, this.cashBook = false, this.outcome = nothingSaved});
+  const ViewOnly({this.gone = false, this.cashBook = false, this.outcome});
 
-  static const nothingSaved = 'Nothing was saved.';
-
-  ViewOnly but(String outcome) => ViewOnly(gone: gone, cashBook: cashBook, outcome: outcome);
+  ViewOnly but(String? outcome) => ViewOnly(gone: gone, cashBook: cashBook, outcome: outcome);
 
   @override
   String toString() {
-    final which = cashBook ? 'cash book' : 'account';
-    return gone ? 'This $which is no longer here. $outcome' : 'You can only view this $which now. $outcome';
+    final outcome = this.outcome ?? texts.nothingSaved;
+    if (gone) return cashBook ? texts.cashBookGone(outcome) : texts.accountGone(outcome);
+    return cashBook ? texts.cashBookViewOnlyNow(outcome) : texts.accountViewOnlyNow(outcome);
   }
 }
 
@@ -72,7 +72,9 @@ enum EntryType {
   const EntryType(this.code);
 
   bool get isIn => this == EntryType.cashIn;
-  String get label => isIn ? 'Cash In' : 'Cash Out';
+  String get label => labelIn(texts);
+
+  String labelIn(SharedTexts t) => isIn ? t.cashIn : t.cashOut;
 
   static EntryType parse(String v) => v == 'in' ? cashIn : cashOut;
 }
@@ -208,7 +210,9 @@ class Entry {
   bool get isIn => type.isIn;
   double get signed => isIn ? amount : -amount;
   bool get wasEdited => version > 1;
-  String get title => note.trim().isEmpty ? type.label : note.trim();
+  String get title => titleIn(texts);
+
+  String titleIn(SharedTexts t) => note.trim().isEmpty ? type.labelIn(t) : note.trim();
 
   Entry copyWith({
     EntryType? type,
@@ -281,6 +285,17 @@ enum ChangeAction {
 
   static ChangeAction parse(String v) =>
       ChangeAction.values.firstWhere((a) => a.name == v, orElse: () => updated);
+
+  /// What [name] did to a line of a shared cash book. [before] is the amount it had, where that changed.
+  String told(String name, {required bool isIn, required String amount, String? before, String note = ''}) {
+    final what = switch (this) {
+      created => (isIn ? texts.changeAddedIn : texts.changeAddedOut)(name, amount),
+      updated when before != null => (isIn ? texts.changeEditedInWas : texts.changeEditedOutWas)(name, amount, before),
+      updated => (isIn ? texts.changeEditedIn : texts.changeEditedOut)(name, amount),
+      deleted => (isIn ? texts.changeDeletedIn : texts.changeDeletedOut)(name, amount),
+    }.trim();
+    return note.isEmpty ? what : texts.withNote(what, note);
+  }
 }
 
 class EntryChange {
@@ -340,6 +355,11 @@ class EntryChange {
   }
 }
 
+/// Someone without a name is saved as `You` in every language, and so are the lines they write.
+const namelessYou = 'You';
+
+String personName(String saved) => saved == namelessYou ? texts.you : saved;
+
 /// Only after accepting an invite does a person see the account and its change history.
 enum MemberStatus {
   active,
@@ -377,7 +397,7 @@ class AccountMember {
 
   bool get isPending => status == MemberStatus.pending;
 
-  String get label => displayName.isNotEmpty ? displayName : (email.isNotEmpty ? email : phone);
+  String get label => displayName.isNotEmpty ? personName(displayName) : (email.isNotEmpty ? email : phone);
 
   factory AccountMember.fromRow(Map<String, Object?> r) => AccountMember(
     id: r['id'] as String,

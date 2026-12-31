@@ -6,6 +6,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/utils/phone_countries.dart';
 import '../../data/models/models.dart';
+import '../../l10n/shared_texts.dart';
 import '../../state/app_lock.dart';
 import '../../state/settings_controller.dart';
 
@@ -14,7 +15,7 @@ Future<void> showSendReminder(
   BuildContext context, {
   Person? person,
   required String message,
-  String subject = 'Payment reminder',
+  String? subject,
   String? title,
 }) => showModalBottomSheet<void>(
   context: context,
@@ -23,7 +24,7 @@ Future<void> showSendReminder(
   constraints: const BoxConstraints(maxWidth: 560),
   builder: (_) => _SendReminder(
     to: [(person: person, name: person?.name ?? '', message: message)],
-    subject: subject,
+    subject: subject ?? texts.reminderSubject,
     title: title,
   ),
 );
@@ -33,14 +34,14 @@ typedef ReminderTo = ({Person? person, String name, String message});
 Future<void> showSendReminders(
   BuildContext context, {
   required List<ReminderTo> to,
-  String subject = 'Payment reminder',
+  String? subject,
 }) => showModalBottomSheet<void>(
   context: context,
   showDragHandle: true,
   isScrollControlled: true,
   isDismissible: false,
   constraints: const BoxConstraints(maxWidth: 560),
-  builder: (_) => _SendReminder(to: to, subject: subject),
+  builder: (_) => _SendReminder(to: to, subject: subject ?? texts.reminderSubject),
 );
 
 /// Empty when the number has no country code and [country] does not tell it; WhatsApp then asks who to send it to.
@@ -87,7 +88,7 @@ class _SendReminderState extends State<_SendReminder> {
     }
     final messenger = ScaffoldMessenger.of(context);
     Navigator.pop(context);
-    messenger.showSnackBar(SnackBar(content: Text('$_sent of ${widget.to.length} reminders sent')));
+    messenger.showSnackBar(SnackBar(content: Text(texts.remindersSent(_sent, widget.to.length))));
   }
 
   Future<void> _open(Uri uri) async {
@@ -99,7 +100,7 @@ class _SendReminderState extends State<_SendReminder> {
       ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
     } catch (_) {}
     if (!ok) {
-      messenger.showSnackBar(const SnackBar(content: Text('No app here can send that. Copy the message instead.')));
+      messenger.showSnackBar(SnackBar(content: Text(texts.reminderNoApp)));
     } else if (_walk && mounted) {
       _next(sent: true);
     }
@@ -109,7 +110,7 @@ class _SendReminderState extends State<_SendReminder> {
     final messenger = ScaffoldMessenger.of(context);
     if (!_walk) Navigator.pop(context);
     await Clipboard.setData(ClipboardData(text: _text.text));
-    messenger.showSnackBar(const SnackBar(content: Text('Reminder copied')));
+    messenger.showSnackBar(SnackBar(content: Text(texts.reminderCopied)));
     if (_walk && mounted) _next(sent: true);
   }
 
@@ -137,8 +138,8 @@ class _SendReminderState extends State<_SendReminder> {
             children: [
               Row(
                 children: [
-                  Expanded(child: Text(widget.title ?? 'Remind ${to.name}', style: t.titleLarge)),
-                  if (_walk) Text('${_at + 1} of ${widget.to.length}', style: t.labelLarge),
+                  Expanded(child: Text(widget.title ?? texts.reminderTo(to.name), style: t.titleLarge)),
+                  if (_walk) Text(texts.stepOf(_at + 1, widget.to.length), style: t.labelLarge),
                 ],
               ),
               if (_walk) ...[
@@ -152,8 +153,8 @@ class _SendReminderState extends State<_SendReminder> {
               const SizedBox(height: 4),
               Text(
                 _walk
-                    ? 'Sent from your own apps. Once sent, the next one comes up.'
-                    : 'Sent from your own apps. You can change the message first.',
+                    ? texts.reminderTextNext
+                    : texts.reminderText,
                 style: t.bodySmall,
               ),
               const SizedBox(height: 14),
@@ -162,42 +163,42 @@ class _SendReminderState extends State<_SendReminder> {
                 minLines: 3,
                 maxLines: 6,
                 textCapitalization: TextCapitalization.sentences,
-                decoration: const InputDecoration(labelText: 'Message'),
+                decoration: InputDecoration(labelText: texts.message),
               ),
               const SizedBox(height: 8),
               _Way(
                 icon: Icons.chat_outlined,
                 label: 'WhatsApp',
-                detail: wa.isEmpty ? 'Choose who in WhatsApp' : '+$wa',
+                detail: wa.isEmpty ? texts.reminderWhatsAppWho : '+$wa',
                 onTap: () => _open(Uri.parse('https://wa.me/$wa?text=${body()}')),
               ),
               if (mobile)
                 _Way(
                   icon: Icons.sms_outlined,
-                  label: 'Text message',
-                  detail: phone.isEmpty ? 'Choose who in your messages app' : number,
+                  label: texts.textMessage,
+                  detail: phone.isEmpty ? texts.reminderTextWho : number,
                   onTap: () => _open(Uri.parse('sms:$phone?body=${body()}')),
                 ),
               _Way(
                 icon: Icons.mail_outline_rounded,
-                label: 'Email',
-                detail: email.isEmpty ? 'Opens your email app' : email,
+                label: texts.email,
+                detail: email.isEmpty ? texts.reminderEmailOpens : email,
                 onTap: () => _open(
                   Uri.parse('mailto:$email?subject=${Uri.encodeComponent(widget.subject)}&body=${body()}'),
                 ),
               ),
-              _Way(icon: Icons.copy_rounded, label: 'Copy the message', onTap: _copy),
+              _Way(icon: Icons.copy_rounded, label: texts.reminderCopy, onTap: _copy),
               if (_walk)
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    TextButton(onPressed: () => Navigator.pop(context), child: const Text('Stop')),
+                    TextButton(onPressed: () => Navigator.pop(context), child: Text(texts.stop)),
                     Flexible(
                       child: TextButton.icon(
                         onPressed: () => _next(sent: false),
                         icon: const Icon(Icons.skip_next_rounded),
                         label: Text(
-                          _at + 1 < widget.to.length ? 'Skip ${to.name}' : 'Skip and finish',
+                          _at + 1 < widget.to.length ? texts.reminderSkip(to.name) : texts.reminderSkipLast,
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),

@@ -3,6 +3,79 @@
 One short section per finished phase: what later phases can rely on, and what was left open. It
 records only what still stands; the full story is in `git log`. Phase status is in `Prompt.md`.
 
+## Phase 40, part a: The words of the cash book out of the code (2026-12-31)
+
+40.1 to 40.5 for the folders of part a and what all types share, decisions 65 to 68 with their defaults. No table, no
+migration, no new local version. `flutter_localizations` is named in `pubspec.yaml`; it was in the app already. 1,081
+texts.
+
+- **Where a text is**: `lib/l10n/shared/shared_en.arb`, asked for as `texts.<name>` (`lib/l10n/shared_texts.dart`). It
+  works with no screen and with no set-up: unset, it is English.
+- **The generator is run by `dart run tool/texts.dart`**, once for each folder of `lib/l10n/`, since Flutter's own knows
+  one set at a time. `lib/l10n/gen/` is committed, so a fresh clone and `pages.yml` build as before. There is no
+  `l10n.yaml`: with one, every build would run the generator for one set. `test/texts_test.dart` fails when the files are
+  old.
+- **A set for a type (parts b to d)**: a folder named by the type's code, a file beside `shared_texts.dart` with its
+  `TextGroup`, exported by the file that `lib/ui/parts.dart` loads, and `Part(debt.loadLibrary, () => debt.debtTexts)`.
+  The part is then shown only once its texts are in the language of the app. Tried with two texts of the Debt Tracker, not
+  committed. What the type makes outside its part (reminders, its papers) reads the same set, so look at which file the
+  web puts it in, and call `follow()` on the set there first.
+- **A set joins the others when it is first read**, as every top-level value in Dart. At a start nothing has read one yet,
+  so `Language.speak` names `sharedTexts`: without that a saved language was put on an empty list and the app came up in
+  English.
+- **A language (Phase 41)**: its `.arb` file in each folder, a line in each `TextGroup` that loads it as a part, and a
+  line in `Language.all` with its name, direction, whose month names it uses (`dates`), its texts of Flutter's widgets,
+  and `ready` once it is offered. The row Language in Settings shows with the second one that is ready. For Flutter's
+  widgets take the three classes of the one language and not `GlobalMaterialLocalizations.delegate`, which brings all 82.
+- **For Roman Urdu (41.2)**, tried with Flutter 3.50.4: the generator refuses `ur_Latn` without a file for `ur` beside it,
+  writes the two into one Dart file, so they come as one part, and refuses a code that is not registered (`qaa`, `rur`).
+  The code in `Language` is the app's own and need not be the one in the file's name.
+- **`SettingsController.language`** is what was chosen, `Language.current` what the app is in. They differ when the part
+  of the chosen one could not be fetched at the start: the app is then in English until the next start. The choice stays
+  after "Delete all data" and is not in a backup.
+- **A change is seen at once** because `_Formats` in `lib/app.dart` draws every open page again, as it does for the
+  currency. All sets are fetched first and switched together. The two notification channels, the shortcuts on the icon and
+  the waiting reminders follow.
+- **Dates**: every pattern is in `Fmt`, with the month names of the language and the digits 0 to 9. For Urdu `intl` writes
+  AM and PM as `a` and `p` (Phase 42). `Language.start` comes after `initializeDateFormatting`, which Flutter's own
+  widgets need for any language but English.
+- **Papers**: `ReportDoc`, `MoneyReceipt` and `Sheet` hold their `texts`, `PdfReport.build` and `reportCsv` take `say`.
+  The dates in them still come from the language of the screen: Phase 42.
+- **Words that are saved**: `namelessYou` is saved as `You` in every language and shown through `personName`. The ids of
+  the starter categories come from their English names, in every language.
+- **Traps.** A list that was `const` is a getter now, and gives new objects each time: `GuideStep` got an `==` for that. A
+  sentence with a bold or coloured value uses `mark` and `marked` (`common.dart`), so the value can stand anywhere in it.
+  `Analytics.topSpending` says `noNote` instead of a word that was compared.
+- **Kept as it was in English**, though it is wrong for one: "1 entries" in Accounts, the Overview, Transactions and
+  Account summary, "1 unread notifications" and "Wait 1 seconds". Each is a plural now, so mending it is one word in the
+  `.arb` file.
+- **Android download**: 21.92 MB (21,917,151 bytes) after 21.86 MB (21,857,470 bytes), 60 KB more; 44.76 MB on the phone
+  after 44.57 MB.
+- **Web**: `main.dart.js` 5,056,941 bytes after 5,024,954 (1,467,358 packed after 1,458,918), `main.dart.wasm` 5,021,701
+  after 4,988,805.
+- **What a language costs**, measured with a copy of the English: 83 KB of the Android download for 1,083 texts with
+  Flutter's own, so **77 KB for each 1,000 texts**. Letters outside Latin take two bytes, so expect about twice for Urdu
+  and Arabic. On the web it is a part of 63 KB (17 KB packed) and one of 11 KB for Flutter's widgets, and `main.dart.js`
+  grows by 39 KB when there is a second language at all.
+- **Two limits are near.** With about 8,000 texts after part d a language in Latin letters comes to about 0.6 MB, more
+  than the 0.5 MB of rule 14: Phase 41 asks first. With a second language `main.dart.js` is 5,095,600 bytes, 14 KB under
+  its limit of 5.11 MB, so parts b to d really may add nothing to it.
+- **`tool/compare_pictures.dart`** names the pictures that differ between two folders, and `--dart-define=LANG=<code>`
+  draws them in a language. The scenes of the folders of part a were drawn that way in the try-out language; those of a
+  type follow with its part. A button of Flutter's own is found through `_flutter(tester)`, since `tester.pageBack` looks
+  for the English word. A test has no letters but those of Roboto: Arabic ones are boxes until Phase 42 gives it a font.
+- **To compare pictures that hold a random id or the clock**, fix both in the two trees first (`LedgerRepository.newId`,
+  the `Random.secure()` of `CommitteeController`): 286 of the 2,644 differ from run to run by themselves.
+- **Checked**: all 2,644 pictures at the commit before and after, with a fixed clock and fixed ids: the same to the pixel,
+  and so is every word a screen reader gets. The 4 `videos` scenes fail in both, as before. The release web build in
+  Chromium, JavaScript and WebAssembly, 390 and 1440 wide, light and dark: a new install, an entry, a reload, no network
+  and then a new Shop; and a book and a Shop made by the build before, which read word for word the same after the update.
+  With the try-out language: chosen in Settings it changes the cash book at once, stays after a reload, and works without
+  a connection and without signing in, with a Debt Tracker that had two texts of its own. When its part cannot come the
+  app starts in English, after 6 seconds at most if the network only hangs.
+- **Not tried**: a phone. The names of the notification channels and of the icon's shortcuts after a change of language,
+  and reminders that waited on a phone before the update, were read in the code only.
+
 ## Phase 39, part b: A monthly limit, and Insights in plain words (2026-12-30)
 
 39.5 to 39.8, with decisions 63 and 64 at their defaults. No table, no migration, no package and no picture file: the limit is

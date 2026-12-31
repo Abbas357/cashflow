@@ -5,6 +5,7 @@ import 'package:cash_flow/app.dart';
 import 'package:cash_flow/data/db/app_database.dart';
 import 'package:cash_flow/data/models/models.dart';
 import 'package:cash_flow/data/repositories/ledger_repository.dart';
+import 'package:cash_flow/l10n/shared_texts.dart';
 import 'package:cash_flow/services/google_check.dart';
 import 'package:cash_flow/services/notifier.dart';
 import 'package:cash_flow/services/pdf_report.dart';
@@ -242,9 +243,9 @@ void main() {
     await Notifier.show('Home', 'Sara added Cash In 12,500');
     await Notifier.schedule([(700000, DateTime(2027), 'Money lent', 'Ali Raza owes 12,500', null)], firstId: 700000);
     expect(shown, [
-      'Cash Flow: ${Notifier.plainReminder}',
-      'Cash Flow: ${Notifier.plainChange}',
-      'Cash Flow: ${Notifier.plainReminder}',
+      'Cash Flow: ${texts.plainReminder}',
+      'Cash Flow: ${texts.plainChange}',
+      'Cash Flow: ${texts.plainReminder}',
     ]);
   });
 }

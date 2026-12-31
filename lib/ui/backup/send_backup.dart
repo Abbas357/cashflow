@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
 
 import '../../data/backup/backup_file.dart';
+import '../../l10n/shared_texts.dart';
 import '../../services/backups.dart';
 import '../../state/ledger_controller.dart';
 import '../widgets/common.dart';
@@ -17,14 +18,14 @@ Future<void> sendBackup(BuildContext context, LedgerController ledger, {(Uint8Li
   try {
     final (bytes, at) = copy ?? await newBackup(ledger);
     if (!context.mounted) return;
-    final done = await sendFiles(context, [backupFile(bytes, at)], subject: 'Cash Flow backup');
+    final done = await sendFiles(context, [backupFile(bytes, at)], subject: texts.backupFileSubject);
     if (done == SentFiles.no) return;
     await ledger.settings.setCopyOut(at);
     if (done != SentFiles.saved) return;
     await ledger.settings.setBackupSaved();
-    if (context.mounted) toast(context, 'Files cannot be shared from here, so it was saved. Keep it somewhere safe.');
+    if (context.mounted) toast(context, texts.backupNotShared);
   } catch (e) {
-    if (context.mounted) toast(context, 'Backup failed: $e');
+    if (context.mounted) toast(context, texts.backupFailed('$e'));
   }
 }
 

@@ -10,6 +10,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/responsive.dart';
+import '../../l10n/shared_texts.dart';
 import '../../state/app_lock.dart';
 import '../widgets/common.dart' show toast;
 import 'guide_controller.dart';
@@ -170,7 +171,7 @@ class _GuideLayerState extends State<GuideLayer> with SingleTickerProviderStateM
   }
 
   void _skip() {
-    toast(context, 'You can start it again from Help.');
+    toast(context, texts.guideAgain);
     _finish(skipped: true);
   }
 
@@ -606,7 +607,7 @@ class _GuideLayerState extends State<GuideLayer> with SingleTickerProviderStateM
                   text: _step.text,
                   keys: _computer && context.width >= Breakpoints.tablet ? _step.keys : null,
                   press: _step.kind == GuideKind.press,
-                  place: '${_at + 1} of ${_steps.length}',
+                  place: texts.stepOf(_at + 1, _steps.length),
                   last: _at == _steps.length - 1,
                   onNext: _step.kind == GuideKind.fill && !_done ? null : _next,
                   onBack: _back ? _goBack : null,
@@ -629,7 +630,7 @@ class _GuideLayerState extends State<GuideLayer> with SingleTickerProviderStateM
     }
 
     visit(s.context as Element);
-    return words.isEmpty ? _under(s.context, (e) => e.widget is Tooltip ? (e.widget as Tooltip).message : null) ?? '' : words.join(', ');
+    return words.isEmpty ? _under(s.context, (e) => e.widget is Tooltip ? (e.widget as Tooltip).message : null) ?? '' : words.join(texts.comma);
   }
 }
 
@@ -674,7 +675,7 @@ class _GuideBox extends StatelessWidget {
                 child: Semantics(
                   liveRegion: true,
                   child: Text(
-                    keys == null ? text : '$text ${press ? 'Or press' : 'Its key is'} $keys.',
+                    keys == null ? text : (press ? texts.guideOrPress : texts.guideItsKey)(text, keys!),
                     style: t.bodyLarge,
                   ),
                 ),
@@ -700,13 +701,13 @@ class _GuideBox extends StatelessWidget {
                           TextButton(
                             style: TextButton.styleFrom(minimumSize: small, foregroundColor: c.muted),
                             onPressed: onSkip,
-                            child: const Text('Skip'),
+                            child: Text(texts.skip),
                           ),
                           if (onBack != null)
                             TextButton(
                               style: TextButton.styleFrom(minimumSize: small),
                               onPressed: onBack,
-                              child: const Text('Back'),
+                              child: Text(texts.back),
                             ),
                           if (!press) ...[
                             const SizedBox(width: 4),
@@ -716,7 +717,7 @@ class _GuideBox extends StatelessWidget {
                                 padding: const EdgeInsets.symmetric(horizontal: 14),
                               ),
                               onPressed: onNext,
-                              child: Text(last ? 'Done' : 'Next'),
+                              child: Text(last ? texts.done : texts.next),
                             ),
                           ],
                           const SizedBox(width: 6),

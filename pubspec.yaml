@@ -12,6 +12,9 @@ dependencies:
     sdk: flutter
   flutter_web_plugins:
     sdk: flutter
+  # In the app already, brought by go_router: the texts of Flutter's own widgets, and what tool/texts.dart writes needs it.
+  flutter_localizations:
+    sdk: flutter
 
   cupertino_icons: ^1.0.8
   provider: ^6.1.5+1
@@ -62,6 +65,9 @@ dev_dependencies:
 flutter:
 
   uses-material-design: true
+
+  # Only lets tool/texts.dart run Flutter's generator. There is no l10n.yaml, which holds one set of texts and the app has several: with one in the project, Flutter would overwrite what the tool wrote.
+  generate: true
 
   # The SVG files are compiled when the app is built, so the app carries no SVG reader. Compiled plainly, as flutter_svg drew them: the optimisers shift the edges by a shade.
   assets:

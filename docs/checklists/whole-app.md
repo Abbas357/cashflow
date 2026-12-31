@@ -7,6 +7,7 @@
 - [ ] Settings, at the end, shows the new version. Every balance is the same as written down.
 - [ ] After the update to the version with crash reports, one notice says what is now sent, once, and not over a walkthrough. OK or Turn off closes it, and it does not come again.
 - [ ] A reminder that was already waiting before the update still comes, and its tap opens the right account.
+- [ ] That reminder has the words it had, and comes once. In the settings of the phone, the notifications of Cash Flow are still "Changes by others" and "Reminders", and holding the icon shows its two shortcuts as before.
 
 ## Start and screen
 

@@ -7,5 +7,5 @@ bool get isDesktopLike =>
       _ => false,
     };
 
-/// Where the books are, as a text says it.
-String get onThisDevice => kIsWeb ? 'in this browser' : (isDesktopLike ? 'on this computer' : 'on this phone');
+/// For a text that says where the books are: each language has its own words for the three.
+String get deviceKind => kIsWeb ? 'browser' : (isDesktopLike ? 'computer' : 'phone');

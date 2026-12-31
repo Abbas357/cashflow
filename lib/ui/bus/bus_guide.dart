@@ -1,6 +1,6 @@
 import '../guide/spot.dart';
 
-const busGuide = [
+List<GuideStep> get busGuide => [
   GuideStep.press('setup', 'Press here to set up your buses.'),
   GuideStep.fill('route', 'Type where the bus goes from and to, and the usual fare for one seat.'),
   GuideStep.fill('bus', 'Type a name or number for the bus.'),

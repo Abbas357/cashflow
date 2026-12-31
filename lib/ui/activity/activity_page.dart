@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/utils/responsive.dart';
 import '../../data/models/models.dart';
+import '../../l10n/shared_texts.dart';
 import '../../state/ledger_controller.dart';
 import '../entry/entry_details.dart';
 import '../reports/report_data.dart';
@@ -29,7 +30,7 @@ class _ActivityPageState extends State<ActivityPage> {
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [child]),
     );
     return Scaffold(
-      appBar: AppBar(title: const Text('Activity log')),
+      appBar: AppBar(title: Text(texts.activityLog)),
       body: AllDataBuilder(
         builder: (context, data) {
           final names = {for (final a in data.accounts) a.id: a.name};
@@ -50,10 +51,10 @@ class _ActivityPageState extends State<ActivityPage> {
                     row(const Center(child: CircularProgressIndicator()))
                   else if (list.isEmpty)
                     row(
-                      const EmptyState(
+                      EmptyState(
                         icon: Icons.history_rounded,
-                        title: 'No activity yet',
-                        message: 'Adds, edits and deletes will be listed here.',
+                        title: texts.activityNone,
+                        message: texts.activityNoneText,
                       ),
                     ),
                 ],

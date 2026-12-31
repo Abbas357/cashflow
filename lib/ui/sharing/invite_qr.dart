@@ -5,6 +5,7 @@ import 'package:qr_flutter/qr_flutter.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../data/models/models.dart';
+import '../../l10n/shared_texts.dart';
 import '../../services/cloud_sync.dart';
 import '../widgets/common.dart';
 import 'invite_widgets.dart';
@@ -47,7 +48,7 @@ class _InviteQrDialogState extends State<InviteQrDialog> {
       await context.read<CloudSync>().stopInviteCode(code.code);
       if (mounted) setState(() => _stopped = true);
     } catch (_) {
-      if (mounted) toast(context, 'Could not stop it. Check the connection and try again.');
+      if (mounted) toast(context, texts.inviteStopFailed);
     }
   }
 
@@ -62,16 +63,16 @@ class _InviteQrDialogState extends State<InviteQrDialog> {
         children: [
           Icon(Icons.cloud_off_outlined, size: 40, color: context.cash.muted),
           const SizedBox(height: 12),
-          Text('A QR code needs the internet. Check the connection and try again.',
+          Text(texts.inviteQrOffline,
               style: t.bodyMedium, textAlign: TextAlign.center),
           const SizedBox(height: 12),
-          OutlinedButton(onPressed: _make, child: const Text('Try again')),
+          OutlinedButton(onPressed: _make, child: Text(texts.tryAgain)),
         ],
       );
     } else if (code == null) {
       body = const SizedBox(height: 240, child: Center(child: CircularProgressIndicator()));
     } else if (_stopped) {
-      body = Text('Stopped. Nobody else can join with this code.', style: t.bodyMedium, textAlign: TextAlign.center);
+      body = Text(texts.inviteStopped, style: t.bodyMedium, textAlign: TextAlign.center);
     } else {
       body = Column(
         mainAxisSize: MainAxisSize.min,
@@ -83,27 +84,27 @@ class _InviteQrDialogState extends State<InviteQrDialog> {
             child: QrImageView(data: inviteLink(code.code), size: 220, backgroundColor: Colors.white),
           ),
           const SizedBox(height: 14),
-          Text('"${widget.account.name}", ${widget.role.label.toLowerCase()}', style: t.titleSmall, textAlign: TextAlign.center),
+          Text(widget.role.canEdit ? texts.inviteQrEditor(widget.account.name) : texts.inviteQrViewer(widget.account.name), style: t.titleSmall, textAlign: TextAlign.center),
           const SizedBox(height: 8),
           Text(
-            'In the Cash Flow app: Sharing, then Scan QR code. Or point any phone camera at it to open it in the browser.',
+            texts.inviteQrHow,
             style: t.bodySmall,
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 6),
-          Text('Works until ${Fmt.stamp(code.expiresAt)}, or until you stop it.',
+          Text(texts.inviteWorksUntil(Fmt.stamp(code.expiresAt)),
               style: t.bodySmall, textAlign: TextAlign.center),
         ],
       );
     }
 
     return AlertDialog(
-      title: const Text('Scan to join'),
+      title: Text(texts.inviteScanToJoin),
       content: SizedBox(width: 300, child: body),
       actions: [
         if (code != null && !_stopped)
-          TextButton(onPressed: _stop, child: const Text('Stop this code')),
-        FilledButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Done')),
+          TextButton(onPressed: _stop, child: Text(texts.inviteStop)),
+        FilledButton(onPressed: () => Navigator.of(context).pop(), child: Text(texts.done)),
       ],
     );
   }

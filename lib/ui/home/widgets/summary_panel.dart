@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../../core/routing/app_router.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
+import '../../../l10n/shared_texts.dart';
 import '../../../state/analytics.dart';
 import '../../../state/ledger_controller.dart';
 import '../../accounts/sharing_page.dart';
@@ -37,7 +38,7 @@ class SummaryPanel extends StatelessWidget {
     final months = Analytics.lastMonths(
       entries,
       6,
-      (d) => Fmt.monthShort(d).split(' ').first,
+      Fmt.monthNameShort,
     );
     final top = Analytics.topSpending(
       entries
@@ -56,7 +57,7 @@ class SummaryPanel extends StatelessWidget {
       child: ListView(
         padding: const EdgeInsets.all(20).clearOfSystemBars(context),
         children: [
-          Text('Overview', style: t.titleLarge),
+          Text(texts.overview, style: t.titleLarge),
           const SizedBox(height: 16),
           Card(
             color: AppTheme.brandColor,
@@ -69,7 +70,7 @@ class SummaryPanel extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Balance in ${acc.name}',
+                    texts.overviewBalance(acc.name),
                     style: t.labelMedium?.copyWith(color: Colors.white70),
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -84,7 +85,7 @@ class SummaryPanel extends StatelessWidget {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    '${all.count} entries in total',
+                    texts.overviewEntries(all.count),
                     style: t.bodySmall?.copyWith(color: Colors.white70),
                   ),
                 ],
@@ -97,7 +98,7 @@ class SummaryPanel extends StatelessWidget {
               Expanded(
                 child: SectionCard(
                   child: StatTile(
-                    label: 'In this month',
+                    label: texts.overviewIn,
                     icon: Icons.south_west_rounded,
                     iconColor: c.inText,
                     value: AmountText(
@@ -112,7 +113,7 @@ class SummaryPanel extends StatelessWidget {
               Expanded(
                 child: SectionCard(
                   child: StatTile(
-                    label: 'Out this month',
+                    label: texts.overviewOut,
                     icon: Icons.north_east_rounded,
                     iconColor: c.outText,
                     value: AmountText(
@@ -127,10 +128,10 @@ class SummaryPanel extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           SectionCard(
-            title: 'Last 6 months',
+            title: texts.overviewMonths,
             trailing: TextButton(
               onPressed: () => context.go(Routes.insights),
-              child: const Text('Insights'),
+              child: Text(texts.insights),
             ),
             // The chart is 170 high with its legend under it: the loader keeps that room.
             child: PartView(
@@ -142,7 +143,7 @@ class SummaryPanel extends StatelessWidget {
           if (top.isNotEmpty) ...[
             const SizedBox(height: 12),
             SectionCard(
-              title: 'Top spending this month',
+              title: texts.overviewTopSpending,
               child: Column(
                 children: [
                   for (final s in top)
@@ -163,8 +164,8 @@ class SummaryPanel extends StatelessWidget {
             padding: EdgeInsets.zero,
             child: ListTile(
               leading: const Icon(Icons.group_outlined),
-              title: const Text('Sharing'),
-              subtitle: Text(acc.isShared ? 'Shared with others' : 'Only you'),
+              title: Text(texts.sharing),
+              subtitle: Text(acc.isShared ? texts.sharedWithOthers : texts.sharedOnlyYou),
               trailing: const Icon(Icons.chevron_right_rounded),
               onTap: () => openSharing(context, acc),
             ),

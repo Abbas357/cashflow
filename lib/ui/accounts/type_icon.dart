@@ -3,6 +3,7 @@ import 'package:vector_graphics/vector_graphics_compat.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../data/models/models.dart';
+import '../../l10n/shared_texts.dart';
 
 class TypeIcon extends StatelessWidget {
   final AccountType? type;
@@ -30,4 +31,4 @@ class TypeIcon extends StatelessWidget {
   }
 }
 
-String typeLabel(Account a) => a.type?.label ?? (a.isProject ? 'Project, no longer opens' : 'Needs a newer app');
+String typeLabel(Account a) => a.type?.label ?? (a.isProject ? texts.typeProjectGone : texts.typeNeedsNewer);

@@ -7,6 +7,8 @@ import 'core/theme/app_theme.dart';
 import 'core/utils/formatters.dart';
 import 'core/utils/platform.dart';
 import 'data/models/models.dart';
+import 'l10n/language.dart';
+import 'l10n/shared_texts.dart';
 import 'services/ads/ads.dart';
 import 'services/cloud_sync.dart';
 import 'services/icon_shortcuts.dart';
@@ -152,13 +154,13 @@ class _CashFlowAppState extends State<CashFlowApp> {
     await _settings.setCopyAsked(DateTime.now());
     _messenger.currentState?.showSnackBar(
       SnackBar(
-        content: Text('Your books are only $onThisDevice.'),
+        content: Text(texts.booksOnlyHere(deviceKind)),
         duration: const Duration(seconds: 10),
         persist: false,
         showCloseIcon: true,
         actionOverflowThreshold: 0.5,
         action: SnackBarAction(
-          label: 'Send a backup',
+          label: texts.backupSend,
           onPressed: () {
             final context = _router.routerDelegate.navigatorKey.currentContext;
             if (context != null) sendBackup(context, _ledger);
@@ -192,9 +194,9 @@ class _CashFlowAppState extends State<CashFlowApp> {
     await showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Not saved'),
+        title: Text(texts.notSaved),
         content: Text('$why'),
-        actions: [FilledButton(onPressed: () => Navigator.pop(ctx), child: const Text('OK'))],
+        actions: [FilledButton(onPressed: () => Navigator.pop(ctx), child: Text(texts.ok))],
       ),
     );
     _refusing = false;
@@ -234,7 +236,7 @@ class _CashFlowAppState extends State<CashFlowApp> {
     await _lock.whenOpen;
     _messenger.currentState
       ?..hideCurrentSnackBar()
-      ..showSnackBar(const SnackBar(content: Text('There is no cash book to add to')));
+      ..showSnackBar(SnackBar(content: Text(texts.noCashBook)));
   }
 
   /// On the web the Google round trip lands on the start page, so a scanned invitation opens again once signed in.
@@ -255,10 +257,10 @@ class _CashFlowAppState extends State<CashFlowApp> {
     _reloadWaits = true;
     if (_guide.steps != null) return;
     final bar = _messenger.currentState?.showSnackBar(
-      const SnackBar(
-        content: Text('A new version of Cash Flow is ready'),
-        duration: Duration(days: 1),
-        action: SnackBarAction(label: 'Reload', onPressed: UpdateCheck.reload),
+      SnackBar(
+        content: Text(texts.updateReady),
+        duration: const Duration(days: 1),
+        action: SnackBarAction(label: texts.reload, onPressed: UpdateCheck.reload),
       ),
     );
     // The walkthrough takes every bar away, also one still in line, and this one is offered only once.
@@ -276,12 +278,16 @@ class _CashFlowAppState extends State<CashFlowApp> {
   @override
   Widget build(BuildContext context) {
     final mode = context.select<SettingsController, ThemeMode>((s) => s.themeMode);
+    final flutter = context.select<SettingsController, FlutterTexts?>((_) => Language.flutterTexts);
     return MaterialApp.router(
       title: 'Cash Flow',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,
       themeMode: mode,
+      locale: flutter?.locale,
+      localizationsDelegates: flutter?.delegates,
+      supportedLocales: [flutter?.locale ?? const Locale('en', 'US')],
       routerConfig: _router,
       scaffoldMessengerKey: _messenger,
       builder: (_, child) => _Formats(child: LockHost(_lock, child: GuideHost(_guide, child: child!))),
@@ -289,7 +295,7 @@ class _CashFlowAppState extends State<CashFlowApp> {
   }
 }
 
-/// What Settings and the open account say of amounts and times, for the pages that are open and for the time pickers.
+/// What Settings and the open account say of the language, amounts and times, for the pages that are open and for the time pickers.
 class _Formats extends StatefulWidget {
   final Widget child;
 
@@ -304,7 +310,7 @@ class _FormatsState extends State<_Formats> {
   late final LedgerController _ledger = context.read<LedgerController>();
   Object _shown = _now;
 
-  static Object get _now => (Fmt.currency, Fmt.grouping, Fmt.decimals, Fmt.symbolAfter, Fmt.clock24);
+  static Object get _now => (Fmt.currency, Fmt.grouping, Fmt.decimals, Fmt.symbolAfter, Fmt.clock24, Language.current);
 
   @override
   void initState() {
@@ -318,7 +324,7 @@ class _FormatsState extends State<_Formats> {
     super.dispose();
   }
 
-  /// Nobody listens to [Fmt], so the pages that are open are drawn again. They keep what is typed in them.
+  /// Nobody listens to [Fmt] or to the texts, so the pages that are open are drawn again. They keep what is typed in them.
   void _look() {
     if (_shown == _now) return;
     _shown = _now;
@@ -335,6 +341,9 @@ class _FormatsState extends State<_Formats> {
     // Until a clock is chosen, the time pickers follow the phone.
     final chosen = context.select<SettingsController, bool?>((s) => s.chosenClock);
     final media = MediaQuery.of(context);
-    return MediaQuery(data: chosen == null ? media : media.copyWith(alwaysUse24HourFormat: chosen), child: widget.child);
+    return Directionality(
+      textDirection: Language.current.direction,
+      child: MediaQuery(data: chosen == null ? media : media.copyWith(alwaysUse24HourFormat: chosen), child: widget.child),
+    );
   }
 }

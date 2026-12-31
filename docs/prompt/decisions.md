@@ -12,8 +12,8 @@ and holds up nothing. Decision 31 was made by the user on 2026-12-25. Decision 3
 by the user the same day, with its default. Decisions 33 to 35 were made by the user on 2026-12-28;
 35 with its default. Decisions 36 to 99 belong to phases 31 to 52, which were written on
 2026-12-28. The user asked for 36 that day, answered 37, 38, 39 and 41 with their defaults on
-2026-12-29, and 40 with its other choice, 42 to 46 with their defaults the same day, and 47 to 64 with
-theirs on 2026-12-30; the others wait for an answer. Each has a default,
+2026-12-29, and 40 with its other choice, 42 to 46 with their defaults the same day, 47 to 64 with
+theirs on 2026-12-30, and 65 to 68 with theirs on 2026-12-31; the others wait for an answer. Each has a default,
 and it is enough to tick the decisions of one phase before that phase starts. A phase follows
 them as written, and one that needs a decision is not started until it is ticked. To change one, edit it here before starting the phase it belongs to.
 
@@ -554,7 +554,7 @@ them as written, and one that needs a decision is not started until it is ticked
   sentences count transfers too.
   Answered on 2026-12-30: the default.
 
-- [ ] **65. Whether the app is translated at all (Phases 40 to 43).**
+- [x] **65. Whether the app is translated at all (Phases 40 to 43).**
   Default: yes. Phase 40 is then built in four conversations that touch most files of `lib/`
   and show nothing new: about 8,400 pieces of English move into translation files. From then
   on every later phase writes its texts there, in English, and each language that exists
@@ -562,8 +562,9 @@ them as written, and one that needs a decision is not started until it is ticked
   Other choices: no. Phases 40 to 43 are not built, the app stays in English, and later
   phases keep writing their texts in the code. It can be taken up later at the same cost plus
   the texts added in between.
+  Answered on 2026-12-31: the default.
 
-- [ ] **66. The package `flutter_localizations` (Phase 40).**
+- [x] **66. The package `flutter_localizations` (Phase 40).**
   It is inside the app already, brought by `go_router`; naming it in `pubspec.yaml` lets the
   app's own code use it.
   Default: yes. It is Flutter's own package, with the texts of Flutter's widgets (the date
@@ -574,21 +575,24 @@ them as written, and one that needs a decision is not started until it is ticked
   Other choices: no package, the app's own table of texts. Nothing is added, but the date
   picker and the like stay in English in every language, and the plural rules of Arabic and
   the others must be written by hand.
+  Answered on 2026-12-31: the default.
 
-- [ ] **67. The privacy policy in other languages (Phase 40).**
+- [x] **67. The privacy policy in other languages (Phase 40).**
   Default: it stays in English, in the app and on the web page, in every language. One
   translated line above it says so. There is one text to keep true, and
   `test/privacy_policy_test.dart` guards it as today.
   Other choices: translated like Help and reviewed like every other text, with a line that the
   English text is the one that counts. Each change to the policy then needs every language
   before it ships. The web page that Google Play links to stays in English either way.
+  Answered on 2026-12-31: the default.
 
-- [ ] **68. A text that a language does not have yet (Phase 40).**
+- [x] **68. A text that a language does not have yet (Phase 40).**
   Default: it is shown in English, and each hand-over lists the texts every language still
   lacks. A new phase can ship without waiting for a translator, and a reader of Urdu sees an
   English line here and there until the next review.
   Other choices: the build fails until every language has every text. No mixed screens, but
   every phase after Phase 41 waits for each reviewer before it can ship to anyone.
+  Answered on 2026-12-31: the default.
 
 - [ ] **69. Who writes and reviews Roman Urdu, and how much is read first (Phase 41).**
   Default: the session writes the draft from the agreed list of words. The user is the

@@ -1,6 +1,6 @@
 import '../guide/spot.dart';
 
-const committeeGuide = [
+List<GuideStep> get committeeGuide => [
   GuideStep.press('setup', 'Press here to set up your committee.'),
   GuideStep.fill('amount', 'Type what each share pays every round.'),
   GuideStep.fill('members', 'Type a name and press Add, once for each member. You need two or more.'),

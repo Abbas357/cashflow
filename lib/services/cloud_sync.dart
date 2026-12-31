@@ -15,6 +15,7 @@ import '../data/db/app_database.dart';
 import '../data/models/models.dart';
 import '../data/repositories/ledger_repository.dart';
 import '../data/repositories/restore_repository.dart';
+import '../l10n/shared_texts.dart';
 import '../state/app_lock.dart';
 import '../state/ledger_controller.dart';
 import '../state/settings_controller.dart';
@@ -144,7 +145,7 @@ class CloudSync extends ChangeNotifier with WidgetsBindingObserver {
   String get name {
     final meta = user?.userMetadata ?? const {};
     final n = (meta['full_name'] ?? meta['name'] ?? '') as String;
-    return n.trim().isNotEmpty ? n.trim() : (user?.email ?? 'You');
+    return n.trim().isNotEmpty ? n.trim() : (user?.email ?? namelessYou);
   }
 
   String? get email => user?.email;
@@ -414,7 +415,7 @@ class CloudSync extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   Future<void> _takeName(User u) async {
-    if (settings.name.trim().isEmpty && name != (u.email ?? 'You')) await settings.setName(name);
+    if (settings.name.trim().isEmpty && name != (u.email ?? namelessYou)) await settings.setName(name);
   }
 
   void _onLedger() {
@@ -1262,26 +1263,29 @@ class CloudSync extends ChangeNotifier with WidgetsBindingObserver {
     }
     String who(Map<String, dynamic> n) {
       final name = (n['changed_by_name'] as String? ?? '').trim();
-      return name.isEmpty ? 'Someone' : name;
+      return name.isEmpty ? texts.someone : personName(name);
     }
 
     for (final MapEntry(key: id, value: list) in byAccount.entries) {
-      final account = names[id] ?? 'A shared account';
+      final account = names[id] ?? texts.sharedAccount;
       if (list.length == 1) {
         final n = list.single;
         final data = (n['new_data'] ?? n['old_data']) as Map<String, dynamic>? ?? const {};
         final did = switch (n['action']) {
-          'created' => 'added',
-          'updated' => 'edited',
-          _ => 'deleted',
+          'created' => ChangeAction.created,
+          'updated' => ChangeAction.updated,
+          _ => ChangeAction.deleted,
         };
-        final kind = data['type'] == 'in' ? 'Cash In' : 'Cash Out';
-        final note = (data['note'] as String? ?? '').trim();
-        final amount = data['amount'] is num ? ' ${Fmt.inBook(ledger.symbolOf(id), () => Fmt.money(data['amount'] as num))}' : '';
-        await Notifier.show(account, '${who(n)} $did $kind$amount${note.isEmpty ? '' : ': $note'}');
+        final said = did.told(
+          who(n),
+          isIn: data['type'] == 'in',
+          amount: data['amount'] is num ? Fmt.money(data['amount'] as num, symbol: ledger.symbolOf(id)) : '',
+          note: (data['note'] as String? ?? '').trim(),
+        );
+        await Notifier.show(account, said);
       } else {
-        final people = {for (final n in list) who(n)}.join(', ');
-        await Notifier.show(account, '$people made ${list.length} changes');
+        final people = {for (final n in list) who(n)}.join(texts.comma);
+        await Notifier.show(account, texts.changesMany(people, list.length));
       }
     }
   }

@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../../core/utils/calculator.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/utils/responsive.dart';
+import '../../../l10n/shared_texts.dart';
 import '../../../state/ledger_controller.dart';
 import '../../widgets/amount_input.dart';
 
@@ -26,7 +27,7 @@ class FilterLine extends StatelessWidget {
       side: BorderSide(color: scheme.primary.withValues(alpha: 0.4)),
       deleteIcon: const Icon(Icons.close_rounded, size: 18),
       deleteIconColor: scheme.primary,
-      deleteButtonTooltipMessage: 'Clear',
+      deleteButtonTooltipMessage: texts.clear,
       onDeleted: onClear,
       onPressed: onTap,
     );
@@ -88,7 +89,7 @@ class _AmountRangeState extends State<_AmountRange> {
 
     final (from, to) = (read(_from), read(_to));
     if (from != null && to != null && to < from) {
-      setState(() => _error = 'Less than From');
+      setState(() => _error = texts.amountLessThanFrom);
       return;
     }
     Navigator.pop(context, (from, to));
@@ -121,27 +122,27 @@ class _AmountRangeState extends State<_AmountRange> {
     return AlertDialog(
       // The keyboard is always open here.
       scrollable: true,
-      title: const Text('Amount range'),
+      title: Text(texts.amountRange),
       content: SizedBox(
         width: 320,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Shows only the entries in this range. Either one can stay empty.'),
+            Text(texts.amountRangeText),
             const SizedBox(height: 16),
-            field('From', _from, onEnter: _toFocus.requestFocus),
+            field(texts.amountFrom, _from, onEnter: _toFocus.requestFocus),
             const SizedBox(height: 12),
-            field('To', _to, focus: _toFocus, error: _error, onEnter: _show),
+            field(texts.amountTo, _to, focus: _toFocus, error: _error, onEnter: _show),
           ],
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+        TextButton(onPressed: () => Navigator.pop(context), child: Text(texts.cancel)),
         FilledButton(
           style: FilledButton.styleFrom(minimumSize: const Size(88, 44)),
           onPressed: _show,
-          child: const Text('Show'),
+          child: Text(texts.amountRangeShow),
         ),
       ],
     );

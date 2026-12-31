@@ -7,6 +7,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/responsive.dart';
 import '../../data/models/models.dart';
+import '../../l10n/shared_texts.dart';
 import '../../state/ledger_controller.dart';
 import '../widgets/common.dart';
 import 'report_data.dart';
@@ -18,7 +19,7 @@ class AccountSummaryPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final ledger = context.read<LedgerController>();
     return Scaffold(
-      appBar: AppBar(title: const Text('Account summary')),
+      appBar: AppBar(title: Text(texts.accountSummary)),
       body: AllDataBuilder(
         builder: (context, data) {
           final t = Theme.of(context).textTheme;
@@ -39,7 +40,7 @@ class AccountSummaryPage extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Net balance across ${data.accounts.length} accounts',
+                        texts.summaryBalance(data.accounts.length),
                         style: t.labelMedium?.copyWith(color: Colors.white70),
                       ),
                       // One for each currency: they are never added together.
@@ -47,7 +48,7 @@ class AccountSummaryPage extends StatelessWidget {
                         _NetBalance(
                           Totals.of([for (final a in accounts) ...data.of(a.id)]),
                           currency: currency,
-                          note: several ? '${currency.code}, ${accounts.length} ${accounts.length == 1 ? 'account' : 'accounts'}' : null,
+                          note: several ? texts.currencyAccounts(currency.code, accounts.length) : null,
                           first: i == 0,
                         ),
                     ],
@@ -96,8 +97,8 @@ class AccountSummaryPage extends StatelessWidget {
                                         Text(
                                           [
                                             last == null
-                                                ? 'No entries yet'
-                                                : '${tot.count} entries, last on ${Fmt.dayShort(last)}',
+                                                ? texts.noEntriesYet
+                                                : texts.summaryEntries(tot.count, Fmt.dayShort(last)),
                                             if (several) currency.code,
                                           ].join('  ·  '),
                                           style: t.bodySmall,
@@ -107,19 +108,19 @@ class AccountSummaryPage extends StatelessWidget {
                                           children: [
                                             Expanded(
                                               child: StatTile(
-                                                label: 'Cash in',
+                                                label: texts.sumIn,
                                                 value: AmountText(tot.cashIn, isIn: true, symbol: currency.symbol),
                                               ),
                                             ),
                                             Expanded(
                                               child: StatTile(
-                                                label: 'Cash out',
+                                                label: texts.sumOut,
                                                 value: AmountText(tot.cashOut, isIn: false, symbol: currency.symbol),
                                               ),
                                             ),
                                             Expanded(
                                               child: StatTile(
-                                                label: 'Balance',
+                                                label: texts.balance,
                                                 value: BalanceText(tot.balance, symbol: currency.symbol),
                                               ),
                                             ),
@@ -128,7 +129,7 @@ class AccountSummaryPage extends StatelessWidget {
                                         const SizedBox(height: 14),
                                         Tooltip(
                                           message:
-                                              'Cash out is ${(outShare * 100).toStringAsFixed(0)}% of all money moved',
+                                              texts.summaryShare((outShare * 100).toStringAsFixed(0)),
                                           child: ClipRRect(
                                             borderRadius: BorderRadius.circular(4),
                                             child: Row(
@@ -199,9 +200,9 @@ class _NetBalance extends StatelessWidget {
             spacing: 20,
             runSpacing: 6,
             children: [
-              Text('In ${Fmt.money(total.cashIn, symbol: currency.symbol)}', style: white),
-              Text('Out ${Fmt.money(total.cashOut, symbol: currency.symbol)}', style: white),
-              Text('${total.count} entries', style: pale),
+              Text(texts.entriesIn(Fmt.money(total.cashIn, symbol: currency.symbol)), style: white),
+              Text(texts.entriesOut(Fmt.money(total.cashOut, symbol: currency.symbol)), style: white),
+              Text(texts.entriesTotal(total.count, '${total.count}'), style: pale),
             ],
           ),
         ],

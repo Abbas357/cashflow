@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../core/config/brand.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/responsive.dart';
 import '../../data/models/models.dart';
+import '../../l10n/shared_texts.dart';
 import '../../state/ledger_controller.dart';
 import '../widgets/common.dart';
 import 'type_icon.dart';
@@ -36,7 +36,7 @@ class _NewAccountPageState extends State<NewAccountPage> {
 
   void _pick(AccountType type) {
     if (!type.ready) {
-      setState(() => _note = '${type.label} is coming soon, in a later update of Cash Flow.');
+      setState(() => _note = texts.accountTypeSoonText(type.label));
       return;
     }
     setState(() {
@@ -53,7 +53,7 @@ class _NewAccountPageState extends State<NewAccountPage> {
     final name = _name.text.trim();
     if (type == null || _saving) return;
     if (name.isEmpty) {
-      setState(() => _error = 'Give the account a name');
+      setState(() => _error = texts.accountNameMissing);
       return;
     }
     setState(() => _saving = true);
@@ -76,13 +76,13 @@ class _NewAccountPageState extends State<NewAccountPage> {
         appBar: AppBar(
           automaticallyImplyLeading: false,
           leading: naming
-              ? IconButton(tooltip: 'Back', icon: const Icon(Icons.arrow_back_rounded), onPressed: _back)
+              ? IconButton(tooltip: texts.back, icon: const Icon(Icons.arrow_back_rounded), onPressed: _back)
               : IconButton(
-                  tooltip: 'Close',
+                  tooltip: texts.close,
                   icon: Icon(context.isPhone ? Icons.arrow_back_rounded : Icons.close_rounded),
                   onPressed: () => Navigator.pop(context),
                 ),
-          title: const Text('New account'),
+          title: Text(texts.accountNew),
         ),
         body: naming ? _nameStep(_type!) : _grid(),
       ),
@@ -108,9 +108,9 @@ class _NewAccountPageState extends State<NewAccountPage> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(appTagline, style: t.titleMedium),
+                        Text(texts.tagline, style: t.titleMedium),
                         const SizedBox(height: 4),
-                        Text('Select which type of account you want to open.', style: t.bodyMedium),
+                        Text(texts.accountNewText, style: t.bodyMedium),
                       ],
                     ),
                   ),
@@ -177,7 +177,7 @@ class _NewAccountPageState extends State<NewAccountPage> {
           autofocus: true,
           textCapitalization: TextCapitalization.words,
           textInputAction: TextInputAction.done,
-          decoration: InputDecoration(labelText: 'Account name', errorText: _error),
+          decoration: InputDecoration(labelText: texts.accountName, errorText: _error),
           onChanged: (_) {
             if (_error != null) setState(() => _error = null);
           },
@@ -189,13 +189,13 @@ class _NewAccountPageState extends State<NewAccountPage> {
             TextButton.icon(
               onPressed: _back,
               icon: const Icon(Icons.arrow_back_rounded),
-              label: const Text('Back'),
+              label: Text(texts.back),
             ),
             const Spacer(),
             FilledButton(
               style: FilledButton.styleFrom(minimumSize: const Size(120, 48)),
               onPressed: _saving ? null : _create,
-              child: const Text('Create'),
+              child: Text(texts.create),
             ),
           ],
         ),
@@ -257,7 +257,7 @@ class _TypeTile extends StatelessWidget {
     return Semantics(
       button: true,
       enabled: ready,
-      label: ready ? type.label : '${type.label}, coming soon',
+      label: ready ? type.label : texts.accountTypeSoon(type.label),
       hint: type.description,
       onTap: onTap,
       excludeSemantics: true,
@@ -282,7 +282,7 @@ class _SoonBadge extends StatelessWidget {
         border: Border.all(color: context.cash.hairline),
       ),
       child: Text(
-        'Soon',
+        texts.soon,
         style: Theme.of(context).textTheme.labelSmall?.copyWith(color: scheme.onSurface, fontWeight: FontWeight.w600),
       ),
     );
@@ -304,7 +304,7 @@ class _NoteLine extends StatelessWidget {
       decoration: BoxDecoration(border: Border(top: BorderSide(color: context.cash.hairline))),
       alignment: Alignment.centerLeft,
       child: Text(
-        text ?? (context.isPhone ? 'Touch and hold a type to read what it is for.' : 'Point at a type to read what it is for.'),
+        text ?? (context.isPhone ? texts.accountTypeHintTouch : texts.accountTypeHintMouse),
         style: t.bodySmall?.copyWith(color: text == null ? context.cash.muted : Theme.of(context).colorScheme.onSurface),
       ),
     );

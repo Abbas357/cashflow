@@ -5,6 +5,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/responsive.dart';
 import '../../data/models/models.dart';
+import '../../l10n/shared_texts.dart';
 import '../../state/ledger_controller.dart';
 import '../../state/period.dart';
 import '../../state/settings_controller.dart';
@@ -34,7 +35,7 @@ class _AllTransactionsPageState extends State<AllTransactionsPage> {
     final scheme = Theme.of(context).colorScheme;
     context.select<LedgerController, BookCurrency>((l) => l.openCurrency);
     return Scaffold(
-      appBar: AppBar(title: const Text('All transactions')),
+      appBar: AppBar(title: Text(texts.transactionsAll)),
       body: AllDataBuilder(
         builder: (context, data) {
           final byId = data.byId;
@@ -61,9 +62,9 @@ class _AllTransactionsPageState extends State<AllTransactionsPage> {
                     children: [
                       const AllCashBooksNotice(),
                       TextField(
-                        decoration: const InputDecoration(
-                          prefixIcon: Icon(Icons.search_rounded),
-                          hintText: 'Search notes or account',
+                        decoration: InputDecoration(
+                          prefixIcon: const Icon(Icons.search_rounded),
+                          hintText: texts.transactionsSearchHint,
                           isDense: true,
                         ),
                         onChanged: (v) => setState(() => _query = v),
@@ -93,13 +94,13 @@ class _AllTransactionsPageState extends State<AllTransactionsPage> {
                               ),
                             const SizedBox(width: 8),
                             FilterChip(
-                              label: const Text('In only'),
+                              label: Text(texts.inOnly),
                               selected: _type == EntryType.cashIn,
                               onSelected: (v) => setState(() => _type = v ? EntryType.cashIn : null),
                             ),
                             const SizedBox(width: 8),
                             FilterChip(
-                              label: const Text('Out only'),
+                              label: Text(texts.outOnly),
                               selected: _type == EntryType.cashOut,
                               onSelected: (v) => setState(() => _type = v ? EntryType.cashOut : null),
                             ),
@@ -110,7 +111,7 @@ class _AllTransactionsPageState extends State<AllTransactionsPage> {
                         Row(
                           children: [
                             IconButton(
-                              tooltip: 'Previous',
+                              tooltip: texts.previous,
                               icon: const Icon(Icons.chevron_left_rounded),
                               onPressed: () => setState(() => _anchor = _period.step(-1).anchor),
                             ),
@@ -118,7 +119,7 @@ class _AllTransactionsPageState extends State<AllTransactionsPage> {
                               child: Text(_period.label, style: t.titleSmall, textAlign: TextAlign.center),
                             ),
                             IconButton(
-                              tooltip: 'Next',
+                              tooltip: texts.next,
                               icon: const Icon(Icons.chevron_right_rounded),
                               onPressed: () => setState(() => _anchor = _period.step(1).anchor),
                             ),
@@ -130,10 +131,10 @@ class _AllTransactionsPageState extends State<AllTransactionsPage> {
               ),
               Expanded(
                 child: list.isEmpty
-                    ? const EmptyState(
+                    ? EmptyState(
                         icon: Icons.receipt_long_outlined,
-                        title: 'No transactions',
-                        message: 'Nothing matches this period and filter.',
+                        title: texts.transactionsNone,
+                        message: texts.transactionsNoneText,
                       )
                     : ListView.separated(
                         padding: EdgeInsets.symmetric(horizontal: context.isPhone ? 12 : 24, vertical: 4),
@@ -175,15 +176,15 @@ class _AllTransactionsPageState extends State<AllTransactionsPage> {
                           Row(
                             children: [
                               Expanded(
-                                child: StatTile(label: 'Cash in', value: AmountText(tot.cashIn, isIn: true)),
+                                child: StatTile(label: texts.sumIn, value: AmountText(tot.cashIn, isIn: true)),
                               ),
                               Expanded(
-                                child: StatTile(label: 'Cash out', value: AmountText(tot.cashOut, isIn: false)),
+                                child: StatTile(label: texts.sumOut, value: AmountText(tot.cashOut, isIn: false)),
                               ),
                               Expanded(
-                                child: StatTile(label: 'Net', value: BalanceText(tot.balance)),
+                                child: StatTile(label: texts.net, value: BalanceText(tot.balance)),
                               ),
-                              Text('${Fmt.number(tot.count)} entries', style: t.bodySmall),
+                              Text(texts.entriesTotal(tot.count, Fmt.number(tot.count)), style: t.bodySmall),
                             ],
                           ),
                         ],

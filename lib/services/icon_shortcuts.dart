@@ -15,7 +15,17 @@ class IconShortcuts {
     const actions = QuickActions();
     try {
       await actions.initialize((code) => onOpen?.call(EntryType.parse(code)));
-      await actions.setShortcutItems([
+      await speak();
+    } catch (e) {
+      debugPrint('Cash Flow: no shortcuts on the icon: $e');
+    }
+  }
+
+  /// Names them in the language of the app.
+  static Future<void> speak() async {
+    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return;
+    try {
+      await const QuickActions().setShortcutItems([
         // Found by name, so android/app/src/main/res/raw/keep.xml keeps the two pictures in a release.
         for (final type in EntryType.values)
           ShortcutItem(type: type.code, localizedTitle: type.label, icon: 'ic_shortcut_${type.code}'),

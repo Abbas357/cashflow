@@ -1,7 +1,7 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../l10n/shared_texts.dart';
 import '../../services/google_check.dart';
 import '../../state/app_lock.dart';
 import '../navigation/app_menu.dart';
@@ -33,7 +33,7 @@ class LockScreen extends StatelessWidget {
               children: [
                 BrandMark(size: beside || box.maxHeight < 640 ? 56 : 72),
                 const SizedBox(height: 16),
-                Text('Cash Flow is locked', style: t.titleLarge, textAlign: TextAlign.center),
+                Text(texts.lockTitle, style: t.titleLarge, textAlign: TextAlign.center),
                 const SizedBox(height: 4),
               ],
             );
@@ -65,9 +65,9 @@ class _Forgot extends StatelessWidget {
     final lock = context.watch<AppLock>();
     final t = Theme.of(context).textTheme;
     final said = switch (lock.answer) {
-      GoogleAnswer.another => 'That is another Google account. Nothing was changed, and Cash Flow stays locked.',
-      GoogleAnswer.failed => 'Google could not be asked. Check the internet and try again.',
-      GoogleAnswer.nobody => 'No Google account was chosen.',
+      GoogleAnswer.another => texts.lockOtherGoogle,
+      GoogleAnswer.failed => texts.lockGoogleFailed,
+      GoogleAnswer.nobody => texts.lockGoogleNobody,
       GoogleAnswer.same || null => null,
     };
     return ConstrainedBox(
@@ -79,12 +79,10 @@ class _Forgot extends StatelessWidget {
           const SizedBox(height: 12),
           Text(
             [
-              'A forgotten PIN never erases anything: your books stay on $thisDevice.',
-              if (lock.phoneOpens) 'Open Cash Flow with your fingerprint or the lock of this phone, then choose a new PIN under Settings, App lock.',
-              if (lock.signedIn)
-                'Sign in ${lock.phoneOpens ? 'to Google' : 'again'} with the Google account you use in Cash Flow, and you can choose a new PIN here. It needs the internet.',
-              if (!lock.phoneOpens && !lock.signedIn)
-                'Nothing else opens Cash Flow on $thisDevice: ${kIsWeb ? 'nobody is signed in' : 'the phone has no screen lock and nobody is signed in'}. Try the PIN again when you remember it.',
+              texts.lockForgotSafe(lockedKind),
+              if (lock.phoneOpens) texts.lockForgotPhone,
+              if (lock.signedIn) lock.phoneOpens ? texts.lockSignInToGoogle : texts.lockSignInAgain,
+              if (!lock.phoneOpens && !lock.signedIn) texts.lockNoOtherWay(lockedKind),
             ].join('\n\n'),
             style: t.bodyMedium,
             textAlign: TextAlign.center,
@@ -95,7 +93,7 @@ class _Forgot extends StatelessWidget {
             FilledButton.icon(
               onPressed: lock.askPhone,
               icon: const Icon(Icons.fingerprint_rounded),
-              label: const Text('Use fingerprint or phone lock'),
+              label: Text(texts.lockUsePhone),
             ),
             const SizedBox(height: 10),
           ],
@@ -105,11 +103,11 @@ class _Forgot extends StatelessWidget {
               icon: lock.waiting
                   ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2))
                   : const Icon(Icons.login_rounded),
-              label: Text(lock.waiting ? 'Waiting for Google' : 'Sign in with Google'),
+              label: Text(lock.waiting ? texts.lockGoogleWaiting : texts.signInWithGoogle),
             ),
             const SizedBox(height: 10),
           ],
-          TextButton(onPressed: () => lock.showForgot(false), child: const Text('Back to the PIN')),
+          TextButton(onPressed: () => lock.showForgot(false), child: Text(texts.lockBackToPin)),
         ],
       ),
     );

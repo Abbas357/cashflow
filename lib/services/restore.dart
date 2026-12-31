@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import '../data/backup/backup_file.dart';
 import '../data/db/app_database.dart';
 import '../data/repositories/restore_repository.dart';
+import '../l10n/shared_texts.dart';
 import '../state/ledger_controller.dart';
 import '../state/settings_controller.dart';
 import 'backups.dart';
@@ -10,17 +11,11 @@ import 'cloud_sync.dart';
 
 /// Why nothing of a backup can be restored here.
 enum RestoreRefusal {
-  newer('Update Cash Flow first', 'This backup was made with a newer version of Cash Flow. Update the app, then restore it.'),
-  otherAccount(
-    'Another Google account',
-    'This backup belongs to another Google account. Sign in with that one to restore it.\n\n'
-        'If you deleted your Cash Flow account after making it, sign out, restore it, then sign in again.',
-  );
+  newer,
+  otherAccount;
 
-  final String title;
-  final String message;
-
-  const RestoreRefusal(this.title, this.message);
+  String get title => this == newer ? texts.restoreNewerTitle : texts.restoreOtherAccount;
+  String get message => this == newer ? texts.restoreNewerText : texts.restoreOtherAccountText;
 }
 
 /// Something was written or arrived after the look that was confirmed.
@@ -28,7 +23,7 @@ class BooksChanged implements Exception {
   const BooksChanged();
 
   @override
-  String toString() => 'something changed meanwhile. Look at the list again';
+  String toString() => texts.restoreBooksChanged;
 }
 
 class Restore {

@@ -1,4 +1,5 @@
 /// After changing it, run `dart run tool/make_privacy_html.dart`: a test fails if web/privacy/index.html differs.
+/// The text `usageNote` says the same in short, in the Welcome and in Help: change both together.
 library;
 
 class PolicySection {

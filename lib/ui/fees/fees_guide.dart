@@ -1,6 +1,6 @@
 import '../guide/spot.dart';
 
-const feesGuide = [
+List<GuideStep> get feesGuide => [
   GuideStep.press('add', 'Press here to add your first member or student.', keys: 'Ctrl+M'),
   GuideStep.fill('group', 'Type the class, batch or plan they are in, such as Class 5 or Morning.'),
   GuideStep.fill('fee', 'Type what each member of it pays a month.'),

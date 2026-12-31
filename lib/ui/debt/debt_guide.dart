@@ -1,6 +1,6 @@
 import '../guide/spot.dart';
 
-const debtGuide = [
+List<GuideStep> get debtGuide => [
   GuideStep.press('give', 'Press here when you lend someone money.', keys: 'Ctrl+G'),
   GuideStep.fill('name', 'Type the name of the person.'),
   GuideStep.fill('amount', 'Type how much you gave.'),

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
+import '../../l10n/shared_texts.dart';
 import '../../services/report.dart';
 import '../../state/app_lock.dart';
 import '../../state/ledger_controller.dart';
@@ -28,7 +29,7 @@ class ReportActions {
     final ledger = context.read<LedgerController>();
     final profile = await profileOf(context);
     return Pdf.report(
-      title: ledger.current?.name ?? 'Account',
+      title: ledger.current?.name ?? texts.account,
       periodLabel: [ledger.period.label, ?ledger.typeFilterLabel, ?ledger.amountFilterLabel].join('  |  '),
       profile: profile,
       sections: [
@@ -47,7 +48,7 @@ class ReportActions {
     final ledger = context.read<LedgerController>();
     final make = await _accountPdf(context);
     if (!context.mounted) return;
-    await Pdf.preview(context, '${ledger.current?.name ?? 'Account'} report', make);
+    await Pdf.preview(context, texts.accountReport(ledger.current?.name ?? texts.account), make);
   }
 
   static Future<void> printAccount(BuildContext context) async {
@@ -67,9 +68,9 @@ class ReportActions {
         type: FileType.custom,
         allowedExtensions: ['csv'],
       );
-      if (uri != null && context.mounted) toast(context, 'CSV saved');
+      if (uri != null && context.mounted) toast(context, texts.csvSaved);
     } catch (e) {
-      if (context.mounted) toast(context, 'Could not save the file: $e');
+      if (context.mounted) toast(context, texts.fileNotSaved('$e'));
     }
   }
 }

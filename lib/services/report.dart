@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import '../core/utils/formatters.dart';
 import '../data/models/models.dart';
+import '../l10n/shared_texts.dart';
 
 class ReportProfile {
   final String name;
@@ -32,11 +33,13 @@ bool severalCurrencies(List<ReportSection> sections) => {for (final s in section
 /// A file where no entry has a category has no column for it.
 bool anyCategory(List<ReportSection> sections) => sections.any((s) => s.entries.any((e) => s.categories.containsKey(e.id)));
 
-String reportCsv(List<ReportSection> sections) {
+String reportCsv(List<ReportSection> sections, {SharedTexts? say}) {
+  final t = say ?? texts;
   String q(String s) => '"${s.replaceAll('"', '""')}"';
   final several = severalCurrencies(sections);
   final filed = anyCategory(sections);
-  final b = StringBuffer('Account,Date,Time,Type,Amount,${several ? 'Currency,' : ''}Notes${filed ? ',Category' : ''}\n');
+  final heads = [t.account, t.date, t.time, t.entryType, t.amount, if (several) t.currency, t.notes, if (filed) t.category];
+  final b = StringBuffer('${heads.map((h) => h.contains(RegExp('[,"]')) ? q(h) : h).join(',')}\n');
   for (final s in sections) {
     final sorted = [...s.entries]..sort((a, b) => a.occurredAt.compareTo(b.occurredAt));
     for (final e in sorted) {
@@ -44,7 +47,7 @@ String reportCsv(List<ReportSection> sections) {
         q(s.accountName),
         Fmt.dayShort(e.occurredAt),
         Fmt.time(e.occurredAt),
-        e.isIn ? 'Cash In' : 'Cash Out',
+        e.type.labelIn(t),
         e.amount.toStringAsFixed(2),
         if (several) q(s.currency?.code ?? ''),
         q(e.note),

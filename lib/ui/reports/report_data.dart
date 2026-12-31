@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../core/theme/app_theme.dart';
 import '../../data/models/models.dart';
 import '../../data/repositories/category_repository.dart';
+import '../../l10n/shared_texts.dart';
 import '../../state/ledger_controller.dart';
 
 /// Cash books only: other account types are left out.
@@ -86,8 +87,7 @@ class AllCashBooksNotice extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: ReportNotice(
-        'Showing all cash books. This page has nothing of $name, '
-        'which is ${type == null ? 'not a cash book' : 'a $type account'}.',
+        type == null ? texts.reportNotOfBook(name) : texts.reportNotOfType(name, type),
       ),
     );
   }
@@ -102,7 +102,7 @@ class ReportNotice extends StatelessWidget {
   static String? leftOut(LedgerController ledger, AllData all) {
     final n = all.accounts.length - all.inOpenCurrency(ledger).accounts.length;
     if (n == 0) return null;
-    return 'Totals are in ${ledger.openCurrency.code} only. $n ${n == 1 ? 'book in another currency is' : 'books in another currency are'} left out of them.';
+    return texts.reportOtherCurrency(ledger.openCurrency.code, n);
   }
 
   @override
@@ -134,12 +134,12 @@ class ScopePicker extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (!cashBookOpen(context)) return const AllCashBooksNotice();
-    final name = context.select<LedgerController, String>((l) => l.current?.name ?? 'This account');
+    final name = context.select<LedgerController, String>((l) => l.current?.name ?? texts.accountThis);
     return SegmentedButton<bool>(
       showSelectedIcon: false,
       segments: [
         ButtonSegment(value: false, label: Text(name, overflow: TextOverflow.ellipsis)),
-        const ButtonSegment(value: true, label: Text('All accounts')),
+        ButtonSegment(value: true, label: Text(texts.accountsAll)),
       ],
       selected: {allAccounts},
       onSelectionChanged: (s) => onChanged(s.first),

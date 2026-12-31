@@ -36,6 +36,8 @@ import 'package:cash_flow/data/repositories/savings_repository.dart';
 import 'package:cash_flow/data/repositories/shop_repository.dart';
 import 'package:cash_flow/data/repositories/staff_repository.dart';
 import 'package:cash_flow/data/backup/backup_saver_io.dart' show FolderSaver;
+import 'package:cash_flow/l10n/language.dart';
+import 'package:cash_flow/l10n/shared_texts.dart';
 import 'package:cash_flow/services/backups.dart';
 import 'package:cash_flow/services/cloud_sync.dart';
 import 'package:cash_flow/services/google_check.dart' show GoogleAnswer;
@@ -119,6 +121,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
@@ -132,6 +135,23 @@ const _out = String.fromEnvironment('SHOTS');
 // For pictures a person will look at: --dart-define=SCALE=2 draws them twice as sharp.
 const _scale = int.fromEnvironment('SCALE', defaultValue: 1);
 const _fonts = String.fromEnvironment('FONTS', defaultValue: 'E:/dev/flutter/bin/cache/artifacts/material_fonts');
+
+// The code of one of [Language.all]: draws every scene in that language.
+const _lang = String.fromEnvironment('LANG', defaultValue: 'en');
+
+/// Stands for a value in a text that [_piece] looks for.
+const _v = '\u0002';
+
+/// The longest run of words between the values of a text.
+String _piece(String text) => text.split(_v).reduce((a, b) => b.length > a.length ? b : a);
+
+Finder _saying(String text) => find.textContaining(_piece(text), findRichText: true);
+
+/// What Flutter's own widgets say in the language of the app.
+MaterialLocalizations _flutter(WidgetTester tester) => MaterialLocalizations.of(tester.element(find.byType(Overlay).first));
+
+/// `tester.pageBack` looks for the English word.
+Future<void> _pageBack(WidgetTester tester) => tester.tap(find.byTooltip(_flutter(tester).backButtonTooltip));
 
 Future<void> _loadFonts() async {
   Future<void> load(String family, List<String> files) async {
@@ -1688,7 +1708,8 @@ Future<void> _walk(WidgetTester tester, String name, List<GuideStep> steps, {req
 
   Finder at(String spot, Finder what) =>
       find.descendant(of: find.byWidgetPredicate((w) => w is Spot && w.id == spot), matching: what);
-  final place = find.byWidgetPredicate((w) => w is Text && (w.data ?? '').endsWith(' of ${steps.length}'));
+  final all = [for (var i = 1; i <= steps.length; i++) texts.stepOf(i, steps.length)];
+  final place = find.byWidgetPredicate((w) => w is Text && all.contains(w.data));
   final box = find.byWidgetPredicate((w) => '${w.runtimeType}' == '_GuideBox');
   var last = -1;
   while (true) {
@@ -1699,7 +1720,7 @@ Future<void> _walk(WidgetTester tester, String name, List<GuideStep> steps, {req
       await settle();
     }
     if (box.evaluate().isEmpty) break;
-    final n = int.parse(tester.widget<Text>(place).data!.split(' ').first) - 1;
+    final n = all.indexOf(tester.widget<Text>(place).data!);
     expect(n, greaterThan(last), reason: 'stuck at ${steps[last < 0 ? 0 : last].spot}');
     last = n;
     final step = steps[n];
@@ -1731,7 +1752,7 @@ Future<void> _walk(WidgetTester tester, String name, List<GuideStep> steps, {req
     if (step.kind == GuideKind.press) {
       await tester.tap(bright);
     } else {
-      await tester.tap(find.text(n == steps.length - 1 ? 'Done' : 'Next').last);
+      await tester.tap(find.text(n == steps.length - 1 ? texts.done : texts.next).last);
     }
     await tester.pump();
   }
@@ -1744,6 +1765,10 @@ Future<void> _walk(WidgetTester tester, String name, List<GuideStep> steps, {req
 
 void main() {
   sqfliteFfiInit();
+  setUpAll(() async {
+    await initializeDateFormatting('en');
+    await Language.speak(Language.all.firstWhere((l) => l.code == _lang));
+  });
   // As lib/boot.dart does on phones. Loaded inside a scene, a part would wait for ever on an earlier scene's fake clock.
   setUpAll(warmParts);
 
@@ -1763,7 +1788,7 @@ void main() {
         final (s, l) = (await tester.runAsync(() => _seed(dark: dark)))!;
         await tester.pumpWidget(_app(s, l));
         await _shot(tester, 'home_$tag');
-        await tester.tap(find.byTooltip('Search'));
+        await tester.tap(find.byTooltip(texts.search));
         await tester.pumpAndSettle();
         await tester.enterText(find.byType(TextField), 'rent');
         await _shot(tester, 'home_${tag}_search');
@@ -1784,9 +1809,9 @@ void main() {
         final (s, l) = (await tester.runAsync(() => _seed(dark: dark)))!;
         await tester.pumpWidget(_app(s, l));
         await _shot(tester, 'notes_${tag}_home');
-        await tester.tap(find.text('Cash Out').last);
+        await tester.tap(find.text(texts.cashOut).last);
         await _shot(tester, 'notes_${tag}_form');
-        final notes = find.widgetWithText(TextField, 'Notes');
+        final notes = find.widgetWithText(TextField, texts.notes);
         await tester.tap(notes);
         if (entry.key == 'desktop') await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
         await _shot(tester, 'notes_${tag}_open');
@@ -1839,10 +1864,10 @@ void main() {
       });
       await tester.pumpWidget(_app(s, l));
       await _shot(tester, 'quick_line_${tag}_bar');
-      await tap(find.byTooltip('Quick line: type 500 petrol'));
+      await tap(find.byTooltip(texts.quickLineTip));
       if (size != 'desktop') tester.view.viewInsets = const FakeViewPadding(bottom: 300);
       await _shot(tester, 'quick_line_${tag}_empty');
-      final field = find.widgetWithText(TextField, 'Amount and note');
+      final field = find.widgetWithText(TextField, texts.quickLineLabel);
       final before = l.allEntries.length;
       Future<void> enter() async {
         await tester.testTextInput.receiveAction(TextInputAction.done);
@@ -1861,7 +1886,7 @@ void main() {
       expect((l.allEntries.length, made.type, made.amount, made.note), (before + 1, EntryType.cashOut, 500.0, 'Petrol'));
       expect((tester.widget<TextField>(field).controller!.text, tester.widget<TextField>(field).focusNode!.hasFocus), ('', true));
       await _shot(tester, 'quick_line_${tag}_saved');
-      await tap(find.text('Undo'));
+      await tap(find.text(texts.undo));
       expect(l.allEntries.length, before);
       expect(await tester.runAsync(() => l.repo.deletedEntries(l.current!.id, since: DateTime.now().subtract(const Duration(days: 1)))), isNotEmpty);
       await _shot(tester, 'quick_line_${tag}_undone');
@@ -1871,21 +1896,21 @@ void main() {
       await tester.enterText(field, '500 petrol');
       await enter();
       await _shot(tester, 'quick_line_${tag}_twice');
-      await tap(find.text('Do not save'));
+      await tap(find.text(texts.saveNot));
       expect(l.allEntries.length, before + 1);
       await tester.enterText(field, '5k petrol');
       await enter();
-      expect(find.textContaining('It is usually about'), findsOneWidget);
-      await tap(find.text('Change the amount'));
+      expect(_saying(texts.entryFarText(_v)), findsOneWidget);
+      await tap(find.text(texts.entryFarChange));
       expect(l.allEntries.length, before + 1);
 
       await tester.enterText(field, '2 litres milk for the family from the shop at the corner 340');
       await settle();
       await _shot(tester, 'quick_line_${tag}_other');
       await tap(find.descendant(of: find.byType(Wrap), matching: find.textContaining('340')));
-      await tap(find.byTooltip('Change to Cash In'));
+      await tap(find.byTooltip(texts.changeToIn));
       await _shot(tester, 'quick_line_${tag}_flipped');
-      await tap(find.widgetWithText(FilledButton, 'Save'));
+      await tap(find.widgetWithText(FilledButton, texts.save));
       made = l.allEntries.last;
       expect((made.type, made.amount), (EntryType.cashIn, 340.0));
       expect(made.note, '2 litres milk for the family from the shop at the corner');
@@ -1894,7 +1919,7 @@ void main() {
       Navigator.of(tester.element(field)).pop();
       await _shot(tester, 'quick_line_${tag}_closed');
       expect(l.allEntries.length, before + 2);
-      await tap(find.text('Undo'));
+      await tap(find.text(texts.undo));
       expect(l.allEntries.length, before + 1);
 
       await tester.runAsync(() async {
@@ -1902,7 +1927,7 @@ void main() {
         await l.syncArrived();
       });
       await settle();
-      expect(find.byTooltip('Quick line: type 500 petrol'), findsNothing);
+      expect(find.byTooltip(texts.quickLineTip), findsNothing);
       debugDisableShadows = true;
     }, skip: _out.isEmpty);
 
@@ -1927,34 +1952,34 @@ void main() {
         await settle();
       }
 
-      final amount = find.byWidgetPredicate((w) => w is TextField && (w.decoration?.labelText ?? '').startsWith('Cash'));
+      final amount = find.byWidgetPredicate((w) => w is TextField && [texts.cashIn, texts.cashOut].contains(w.decoration?.labelText));
       String? label() => tester.widget<TextField>(amount).decoration!.labelText;
       await tester.pumpWidget(_app(s, l));
       await settle();
       expect((l.current!.type, s.shortcutUsed), (AccountType.debt, false));
 
       await open(EntryType.cashOut);
-      expect((l.current!.name, label(), s.shortcutUsed), ('Flat Expenditures', 'Cash Out', true));
+      expect((l.current!.name, label(), s.shortcutUsed), ('Flat Expenditures', texts.cashOut, true));
       await _shot(tester, 'shortcut_${tag}_form');
 
-      final turned = find.text('This was Cash In, and is not saved yet.');
+      final turned = find.text(texts.entryTurnedIn);
       await open(EntryType.cashIn);
-      expect((label(), turned.evaluate().length), ('Cash In', 0));
-      await tester.tap(find.byTooltip('Previous day'));
+      expect((label(), turned.evaluate().length), (texts.cashIn, 0));
+      await tester.tap(find.byTooltip(texts.dayPrevious));
       await settle();
       final yesterday = Fmt.formDate(DateTime.now().subtract(const Duration(days: 1)));
       expect(find.text(yesterday), findsOneWidget);
       await tester.enterText(amount, '250');
       await open(EntryType.cashOut);
-      expect((label(), tester.widget<TextField>(amount).controller!.text), ('Cash Out', '250'));
+      expect((label(), tester.widget<TextField>(amount).controller!.text), (texts.cashOut, '250'));
       expect(find.text(yesterday), findsOneWidget, reason: 'a date the person chose stays');
       expect(turned, findsOneWidget);
       await _shot(tester, 'shortcut_${tag}_turned');
-      await tester.tap(find.text('Change back'));
+      await tester.tap(find.text(texts.entryChangeBack));
       await settle();
-      expect((label(), turned.evaluate().length), ('Cash In', 0));
+      expect((label(), turned.evaluate().length), (texts.cashIn, 0));
       await open(EntryType.cashOut);
-      await tester.tap(find.text('Save & exit'));
+      await tester.tap(find.text(texts.saveAndExit));
       await settle();
       expect((l.allEntries.last.type, l.allEntries.last.amount), (EntryType.cashOut, 250.0));
 
@@ -1965,7 +1990,7 @@ void main() {
       await settle();
       await open(EntryType.cashIn);
       expect(find.byType(EntryFormPage), findsNothing);
-      expect(find.text('There is no cash book to add to'), findsOneWidget);
+      expect(find.text(texts.noCashBook), findsOneWidget);
       await _shot(tester, 'shortcut_${tag}_none', settle: false);
     }, skip: _out.isEmpty);
   }
@@ -2023,28 +2048,28 @@ void main() {
       await tester.pumpWidget(_app(s, l));
       await settle();
       int count(String note) => l.allEntries.where((e) => e.note == note).length;
-      final amount = find.byWidgetPredicate((w) => w is TextField && (w.decoration?.labelText ?? '').startsWith('Cash'));
-      final note = find.widgetWithText(TextField, 'Notes');
+      final amount = find.byWidgetPredicate((w) => w is TextField && [texts.cashIn, texts.cashOut].contains(w.decoration?.labelText));
+      final note = find.widgetWithText(TextField, texts.notes);
       String textOf(Finder f) => tester.widget<TextField>(f).controller!.text;
 
-      await tap(find.text('Cash Out').last);
+      await tap(find.text(texts.cashOut).last);
       await _shot(tester, 'faster_${tag}_form');
       final before = l.allEntries.length;
       await tap(find.widgetWithText(ActionChip, 'Petrol'));
       expect((textOf(amount), textOf(note)), ('500', 'Petrol'));
       expect(l.allEntries.length, before, reason: 'a chip never saves');
       await _shot(tester, 'faster_${tag}_filled');
-      await tap(find.text('Save & continue'));
+      await tap(find.text(texts.saveAndContinue));
       expect(count('Petrol'), 6);
       ScaffoldMessenger.of(tester.element(amount)).clearSnackBars();
 
       await tap(find.widgetWithText(ActionChip, 'Petrol'));
-      await tap(find.text('Save & continue'));
+      await tap(find.text(texts.saveAndContinue));
       await _shot(tester, 'faster_${tag}_twice');
-      await tap(find.text('Do not save'));
+      await tap(find.text(texts.saveNot));
       expect(count('Petrol'), 6);
-      await tap(find.text('Save & continue'));
-      await tap(find.text('Save anyway'));
+      await tap(find.text(texts.saveAndContinue));
+      await tap(find.text(texts.saveAnyway));
       expect(count('Petrol'), 7);
       ScaffoldMessenger.of(tester.element(amount)).clearSnackBars();
 
@@ -2052,13 +2077,13 @@ void main() {
       await settle();
       expect(textOf(amount), '');
       await _shot(tester, 'faster_${tag}_usual');
-      await tap(find.textContaining('as usual'));
+      await tap(_saying(texts.amountAsUsual(_v)));
       expect(textOf(amount), '500');
       await tester.enterText(amount, '2000');
       await tester.enterText(amount, '5000');
-      await tap(find.text('Save & continue'));
+      await tap(find.text(texts.saveAndContinue));
       await _shot(tester, 'faster_${tag}_far');
-      await tap(find.text('Change the amount'));
+      await tap(find.text(texts.entryFarChange));
       expect(count('petrol'), 0);
       await tester.enterText(amount, '1.250,50');
       await _shot(tester, 'faster_${tag}_comma');
@@ -2069,21 +2094,24 @@ void main() {
       await tester.enterText(note, 'sal');
       await settle();
       final salary = find.descendant(of: find.byType(NoteField), matching: find.byIcon(Icons.history_rounded)).first;
-      bool isOut() => tester.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'Cash Out')).selected;
+      final changed = find.textContaining(
+        RegExp([texts.entryChangedToIn(_v), texts.entryChangedToOut(_v)].map((t) => RegExp.escape(_piece(t))).join('|')),
+      );
+      bool isOut() => tester.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, texts.cashOut)).selected;
       await tap(salary);
-      expect(find.textContaining('Changed to Cash In'), findsOneWidget);
+      expect(_saying(texts.entryChangedToIn(_v)), findsOneWidget);
       await tester.enterText(note, 'Salary May');
       await settle();
       expect(isOut(), isFalse);
       await tester.enterText(note, 'Lunch');
       await settle();
-      expect((isOut(), find.textContaining('Changed to').evaluate().length), (true, 0));
+      expect((isOut(), changed.evaluate().length), (true, 0));
       await tester.enterText(note, 'sal');
       await settle();
       await tap(salary);
       await _shot(tester, 'faster_${tag}_changed');
-      await tap(find.textContaining('as usual'));
-      await tap(find.text('Save & continue'));
+      await tap(_saying(texts.amountAsUsual(_v)));
+      await tap(find.text(texts.saveAndContinue));
       final salaried = l.allEntries.lastWhere((e) => e.note == 'Salary');
       expect((salaried.type, salaried.amount), (EntryType.cashIn, 92000.0));
       expect(isOut(), isTrue, reason: 'the next entry is in the direction the person chose');
@@ -2091,22 +2119,22 @@ void main() {
       await tester.enterText(note, 'sal');
       await settle();
       await tap(salary);
-      await tap(find.text('Change back'));
-      expect(find.textContaining('Changed to'), findsNothing);
+      await tap(find.text(texts.entryChangeBack));
+      expect(changed, findsNothing);
       expect(isOut(), isTrue);
-      await tap(find.byTooltip('Back'));
+      await tap(find.byTooltip(texts.back));
 
-      await tap(find.byTooltip('More'));
-      await tap(find.text('Cash Out').last);
+      await tap(find.byTooltip(texts.more));
+      await tap(find.text(texts.cashOut).last);
       await _shot(tester, 'faster_${tag}_menu');
-      await tap(find.text('Amount range'));
-      await tester.enterText(find.widgetWithText(TextField, 'From'), '2000');
-      await tester.enterText(find.widgetWithText(TextField, 'To'), '500');
-      await tap(find.text('Show'));
+      await tap(find.text(texts.amountRange));
+      await tester.enterText(find.widgetWithText(TextField, texts.amountFrom), '2000');
+      await tester.enterText(find.widgetWithText(TextField, texts.amountTo), '500');
+      await tap(find.text(texts.amountRangeShow));
       await _shot(tester, 'faster_${tag}_range');
-      await tester.enterText(find.widgetWithText(TextField, 'From'), '500');
-      await tester.enterText(find.widgetWithText(TextField, 'To'), '2,000');
-      await tap(find.text('Show'));
+      await tester.enterText(find.widgetWithText(TextField, texts.amountFrom), '500');
+      await tester.enterText(find.widgetWithText(TextField, texts.amountTo), '2,000');
+      await tap(find.text(texts.amountRangeShow));
       await _shot(tester, 'faster_${tag}_filtered');
       final kept = l.allEntries.where((e) => !e.isIn && e.amount >= 500 && e.amount <= 2000);
       expect(l.visible.toSet(), kept.toSet());
@@ -2116,7 +2144,7 @@ void main() {
       l.setAmountRange(999999, null);
       await _shot(tester, 'faster_${tag}_nothing');
       for (final _ in [1, 2]) {
-        await tap(find.byTooltip('Clear').first);
+        await tap(find.byTooltip(texts.clear).first);
       }
       expect(l.visible.length, l.allEntries.length);
 
@@ -2125,21 +2153,21 @@ void main() {
       await settle();
       await tap(find.text('Milkman').first);
       await _shot(tester, 'faster_${tag}_details');
-      await tap(find.text('Repeat'));
+      await tap(find.text(texts.repeat));
       await _shot(tester, 'faster_${tag}_repeat');
       expect((textOf(amount), textOf(note)), ('1200', 'Milkman'));
-      await tap(find.text('Save & exit'));
+      await tap(find.text(texts.saveAndExit));
       expect(count('Milkman'), 4);
       final made = l.allEntries.lastWhere((e) => e.note == 'Milkman');
       expect((made.type, made.amount, made.id == last.id), (EntryType.cashOut, 1200.0, false));
       expect(DateTime.now().difference(made.occurredAt).inMinutes, 0);
 
       await tester.runAsync(() => l.transfer(from: l.current!, to: l.accounts.last, amount: 5000, at: DateTime.now()));
-      l.setSearch('Transfer to');
+      l.setSearch(texts.transferNoteTo('').trim());
       await settle();
-      await tap(find.textContaining('Transfer to').first);
-      expect(find.text('Delete'), findsOneWidget);
-      expect(find.text('Repeat'), findsNothing);
+      await tap(find.textContaining(texts.transferNoteTo('').trim()).first);
+      expect(find.text(texts.delete), findsOneWidget);
+      expect(find.text(texts.repeat), findsNothing);
       debugDisableShadows = true;
     }, skip: _out.isEmpty);
   }
@@ -2207,21 +2235,21 @@ void main() {
         await _shot(tester, 'types_${tag}_home');
         await tester.tap(find.byType(AccountTitle));
         await _shot(tester, 'types_${tag}_switcher');
-        await tester.tap(find.text('Add account').last);
+        await tester.tap(find.text(texts.addAccount).last);
         await _shot(tester, 'types_${tag}_grid');
         if (entry.key == 'desktop') {
           final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
           await mouse.addPointer(location: Offset.zero);
           addTearDown(mouse.removePointer);
-          await mouse.moveTo(tester.getCenter(find.descendant(of: find.byType(NewAccountPage), matching: find.text('Bills, To-do and Subscriptions'))));
+          await mouse.moveTo(tester.getCenter(find.descendant(of: find.byType(NewAccountPage), matching: find.text(texts.typeBills))));
           await tester.pump(const Duration(seconds: 1));
           await _shot(tester, 'types_${tag}_hover');
           await mouse.moveTo(Offset.zero);
         }
-        await tester.tap(find.descendant(of: find.byType(NewAccountPage), matching: find.text('Expense Tracker')));
+        await tester.tap(find.descendant(of: find.byType(NewAccountPage), matching: find.text(texts.typeExpense)));
         await _shot(tester, 'types_${tag}_name');
-        await tester.enterText(find.widgetWithText(TextField, 'Account name'), 'Market');
-        await tester.tap(find.text('Create'));
+        await tester.enterText(find.widgetWithText(TextField, texts.accountName), 'Market');
+        await tester.tap(find.text(texts.create));
         await _shot(tester, 'types_${tag}_created');
 
         final stall = l.accounts.firstWhere((a) => a.name == 'Market stall');
@@ -2272,7 +2300,7 @@ void main() {
         await tester.tapAt(Offset(entry.value.width / 2, 5));
         await tester.pumpAndSettle();
         if (phone) {
-          await tester.pageBack();
+          await _pageBack(tester);
           await tester.pumpAndSettle();
         }
         await tester.tap(find.text('Overdue  1'));
@@ -2346,7 +2374,7 @@ void main() {
         await _shot(tester, 'shop_${tag}_charge');
         await tester.tap(find.text('Exact'));
         await tester.pump();
-        await tester.tap(find.text('Done'));
+        await tester.tap(find.text(texts.done));
         await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
         await _shot(tester, 'shop_${tag}_charged');
         await tester.pump(const Duration(seconds: 5));
@@ -2359,7 +2387,7 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.widgetWithText(TextField, '5012345678900'), findsOneWidget);
         await _shot(tester, 'shop_${tag}_new_product');
-        await tester.tap(find.byTooltip('Back').evaluate().isEmpty ? find.byTooltip('Close') : find.byTooltip('Back'));
+        await tester.tap(find.byTooltip(texts.back).evaluate().isEmpty ? find.byTooltip(texts.close) : find.byTooltip(texts.back));
         await tester.pumpAndSettle();
 
         final tabs = tester.widget<ShopTabBar>(find.byType(ShopTabBar)).controller;
@@ -2393,16 +2421,16 @@ void main() {
         await tester.drag(pane, const Offset(0, -560));
         await _shot(tester, 'savings_${tag}_goal_more');
         if (phone) {
-          await tester.pageBack();
+          await _pageBack(tester);
           await tester.pumpAndSettle();
         }
 
         Future<void> add(String goal, String amount) async {
-          await tester.tap(find.widgetWithText(DebtButton, 'Add').last);
+          await tester.tap(find.widgetWithText(DebtButton, texts.add).last);
           await tester.pumpAndSettle();
           if (phone) await tester.tap(find.descendant(of: find.byType(SavingsFormPage), matching: find.text(goal)));
           await tester.pumpAndSettle();
-          final f = find.widgetWithText(TextField, 'Amount');
+          final f = find.widgetWithText(TextField, texts.amount);
           await tester.tap(f);
           await tester.pumpAndSettle();
           await tester.enterText(f, amount);
@@ -2432,10 +2460,10 @@ void main() {
         await tester.enterText(find.widgetWithText(TextField, 'Target amount'), '600000');
         await tester.tap(find.text('1 year'));
         await tester.pump();
-        await tester.scrollUntilVisible(find.text('Monthly'), 300,
+        await tester.scrollUntilVisible(find.text(texts.periodMonthly), 300,
             scrollable: find.descendant(of: find.byType(GoalFormPage), matching: find.byType(Scrollable)).first);
         await tester.pumpAndSettle();
-        await tester.tap(find.text('Monthly'));
+        await tester.tap(find.text(texts.periodMonthly));
         await tester.pumpAndSettle();
         await _shot(tester, 'savings_${tag}_new_goal');
         Navigator.of(tester.element(find.text('Create goal'))).pop();
@@ -2495,14 +2523,14 @@ void main() {
         await tester.pump(const Duration(milliseconds: 700));
         await _shot(tester, 'committee_${tag}_result', settle: false);
         await tester.pumpAndSettle();
-        await tester.tap(find.text('Done'));
+        await tester.tap(find.text(texts.done));
         await tester.pumpAndSettle();
 
         await tester.tap(find.text('Collect').last);
         await _shot(tester, 'committee_${tag}_collect');
         await close(CollectPage);
 
-        await tester.tap(find.byTooltip('More'));
+        await tester.tap(find.byTooltip(texts.more));
         await tester.pumpAndSettle();
         await tester.tap(find.text('Order of taking the pot'));
         await _shot(tester, 'committee_${tag}_order');
@@ -2535,10 +2563,10 @@ void main() {
         await tester.pumpAndSettle();
         await tester.enterText(find.widgetWithText(TextField, 'Each share pays a round'), '10000');
         for (final name in ['Imran', 'Fatima', 'Danish']) {
-          await tester.enterText(find.widgetWithText(TextField, 'Name'), name);
-          await tester.ensureVisible(find.text('Add'));
+          await tester.enterText(find.widgetWithText(TextField, texts.name), name);
+          await tester.ensureVisible(find.text(texts.add));
           await tester.pumpAndSettle();
-          await tester.tap(find.text('Add'));
+          await tester.tap(find.text(texts.add));
           await tester.pump();
         }
         await tester.ensureVisible(find.byTooltip('One share more').at(1));
@@ -2648,7 +2676,7 @@ void main() {
         await shot('mark_done');
         await back();
         if (phone) {
-          await tap(find.widgetWithText(FilterChip, 'Bills'));
+          await tap(find.widgetWithText(FilterChip, texts.categoryBills));
           await shot('only_bills');
           await tap(find.widgetWithText(DebtButton, 'Mark done'));
           await shot('pay');
@@ -2660,14 +2688,14 @@ void main() {
         await tester.pump(const Duration(seconds: 7));
         await settle();
 
-        await tap(find.widgetWithText(DebtButton, 'Add'));
+        await tap(find.widgetWithText(DebtButton, texts.add));
         await shot('add');
         await tap(find.text('A bill or subscription'));
         await tester.enterText(find.widgetWithText(TextField, 'Bill name'), 'Spotify');
         await tester.enterText(find.widgetWithText(TextField, 'Amount each time'), '350');
         await shot('new_bill');
         await back();
-        await tap(find.byTooltip('More').last);
+        await tap(find.byTooltip(texts.more).last);
         await shot('more');
         await tap(find.text('Add a thing to do'));
         await tester.enterText(find.widgetWithText(TextField, 'What is it?'), 'School shoes');
@@ -2676,7 +2704,7 @@ void main() {
 
         await tester.drag(list, const Offset(0, 3000));
         await settle();
-        await tap(find.widgetWithText(FilterChip, 'All').first);
+        await tap(find.widgetWithText(FilterChip, texts.all).first);
         await tap(find.widgetWithText(FilterChip, 'Done and paid'));
         await shot('done');
 
@@ -2738,20 +2766,20 @@ void main() {
         await tester.pumpAndSettle();
         await _shot(tester, 'rent_${tag}_collected');
         if (phone) {
-          await tester.pageBack();
+          await _pageBack(tester);
           await tester.pumpAndSettle();
         }
 
         await tester.tap(find.text('Upper portion').first);
         await _shot(tester, 'rent_${tag}_empty_unit');
         if (phone) {
-          await tester.pageBack();
+          await _pageBack(tester);
           await tester.pumpAndSettle();
         }
 
         await tester.tap(find.widgetWithText(DebtButton, 'Add tenant').last);
         await tester.pumpAndSettle();
-        await tester.enterText(find.widgetWithText(TextField, 'Name'), 'Kamran Shah');
+        await tester.enterText(find.widgetWithText(TextField, texts.name), 'Kamran Shah');
         await tester.enterText(find.widgetWithText(TextField, 'Monthly rent'), '15000');
         await tester.pumpAndSettle();
         await _shot(tester, 'rent_${tag}_add_tenant');
@@ -2811,7 +2839,7 @@ void main() {
         await tester.pumpAndSettle();
         await _shot(tester, 'fees_${tag}_collected');
         if (phone) {
-          await tester.pageBack();
+          await _pageBack(tester);
           await tester.pumpAndSettle();
         }
 
@@ -2832,13 +2860,13 @@ void main() {
         await _shot(tester, 'fees_${tag}_remind');
         await tester.tap(find.textContaining('Skip '));
         await _shot(tester, 'fees_${tag}_remind_next');
-        await tester.tap(find.text('Stop'));
+        await tester.tap(find.text(texts.stop));
         await tester.pumpAndSettle();
 
         if (phone) {
           await tester.tap(find.byTooltip('Groups'));
           await _shot(tester, 'fees_${tag}_groups');
-          await tester.pageBack();
+          await _pageBack(tester);
           await tester.pumpAndSettle();
         }
 
@@ -2854,7 +2882,7 @@ void main() {
         await _shot(tester, 'fees_${tag}_add_list');
         await tester.tap(find.text('One member'));
         await tester.pumpAndSettle();
-        await tester.enterText(find.widgetWithText(TextField, 'Name'), 'Kamran Shah');
+        await tester.enterText(find.widgetWithText(TextField, texts.name), 'Kamran Shah');
         await tester.enterText(find.widgetWithText(TextField, 'Monthly fee'), '2500');
         await tester.pumpAndSettle();
         await _shot(tester, 'fees_${tag}_add_member');
@@ -2900,7 +2928,7 @@ void main() {
 
         Future<void> back() async {
           if (!phone) return;
-          await tester.pageBack();
+          await _pageBack(tester);
           await tester.pumpAndSettle();
         }
 
@@ -2951,7 +2979,7 @@ void main() {
         await tester.pumpAndSettle();
         await tester.enterText(find.widgetWithText(TextField, 'Days absent'), '1');
         await _shot(tester, 'staff_${tag}_absent');
-        await tester.tap(find.text('Cancel'));
+        await tester.tap(find.text(texts.cancel));
         await tester.pumpAndSettle();
         await back();
 
@@ -2960,7 +2988,7 @@ void main() {
         await back();
 
         await top();
-        await tester.tap(find.descendant(of: find.byType(ChoiceChip), matching: find.textContaining('Not paid')));
+        await tester.tap(find.descendant(of: find.byType(ChoiceChip), matching: find.textContaining(texts.notPaid)));
         await _shot(tester, 'staff_${tag}_filter');
         await tester.tap(find.descendant(of: find.byType(ChoiceChip), matching: find.textContaining('Left')));
         await _shot(tester, 'staff_${tag}_left');
@@ -2969,7 +2997,7 @@ void main() {
 
         await tester.tap(find.byTooltip('Add employee (Ctrl+M)'));
         await tester.pumpAndSettle();
-        await tester.enterText(find.widgetWithText(TextField, 'Name'), 'Asif Raza');
+        await tester.enterText(find.widgetWithText(TextField, texts.name), 'Asif Raza');
         await tester.enterText(find.widgetWithText(TextField, 'Role (optional)'), 'Baker');
         await tester.enterText(find.widgetWithText(TextField, 'Monthly salary'), '32000');
         await tester.pumpAndSettle();
@@ -3025,7 +3053,7 @@ void main() {
 
         await tester.tap(find.widgetWithText(DebtButton, 'Add expense'));
         await tester.pumpAndSettle();
-        await tester.enterText(find.widgetWithText(TextField, 'Amount'), '4800');
+        await tester.enterText(find.widgetWithText(TextField, texts.amount), '4800');
         await tester.enterText(find.widgetWithText(TextField, 'What was it'), 'Breakfast');
         await tester.tap(find.text('Shares'));
         await tester.pumpAndSettle();
@@ -3064,14 +3092,14 @@ void main() {
         await _shot(tester, 'group_${tag}_settle');
         await close(SettleFormPage);
 
-        await tester.tap(find.byTooltip('More'));
+        await tester.tap(find.byTooltip(texts.more));
         await _shot(tester, 'group_${tag}_more');
         await tester.tap(find.text('Send a summary'));
         await _shot(tester, 'group_${tag}_summary');
         await tester.tapAt(Offset(entry.value.width / 2, 5));
         await tester.pumpAndSettle();
 
-        await tester.tap(find.byTooltip('More'));
+        await tester.tap(find.byTooltip(texts.more));
         await tester.pumpAndSettle();
         await tester.tap(find.text('People in the group'));
         await _shot(tester, 'group_${tag}_people');
@@ -3099,8 +3127,8 @@ void main() {
         await tester.tap(find.text('Set up the group'));
         await tester.pumpAndSettle();
         for (final name in ['Imran', 'Fatima', 'Danish']) {
-          await tester.enterText(find.widgetWithText(TextField, 'Name'), name);
-          await tester.tap(find.text('Add'));
+          await tester.enterText(find.widgetWithText(TextField, texts.name), name);
+          await tester.tap(find.text(texts.add));
           await tester.pumpAndSettle();
         }
         await _shot(tester, 'group_${tag}_setup');
@@ -3148,15 +3176,15 @@ void main() {
       final name = 'menu_desktop_$look';
       void go(String path) => GoRouter.of(tester.element(find.byType(AppSidebar))).go(path);
       await _shot(tester, '${name}_open');
-      await tester.tap(find.text('Reports'));
+      await tester.tap(find.text(texts.reports));
       await _shot(tester, '${name}_group_closed');
-      await tester.tap(find.text('Reports'));
+      await tester.tap(find.text(texts.reports));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Insights'));
+      await tester.tap(find.text(texts.insights));
       await _shot(tester, '${name}_report');
-      await tester.tap(find.byTooltip('Close sidebar (Ctrl+B)'));
+      await tester.tap(find.byTooltip(texts.sidebarCloseKeys));
       await _shot(tester, '${name}_rail');
-      await tester.tap(find.byTooltip('Reports'));
+      await tester.tap(find.byTooltip(texts.reports));
       await _shot(tester, '${name}_rail_reports');
       await tester.tapAt(const Offset(900, 600));
       await tester.pumpAndSettle();
@@ -3165,7 +3193,7 @@ void main() {
       final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
       await mouse.addPointer(location: const Offset(700, 500));
       addTearDown(mouse.removePointer);
-      await mouse.moveTo(tester.getCenter(find.byTooltip('Open sidebar (Ctrl+B)')));
+      await mouse.moveTo(tester.getCenter(find.byTooltip(texts.sidebarOpenKeys)));
       await tester.pump(const Duration(seconds: 1));
       await _shot(tester, '${name}_rail_hover');
       await mouse.moveTo(const Offset(700, 500));
@@ -3173,7 +3201,7 @@ void main() {
       await _shot(tester, '${name}_rail_home');
       await tester.runAsync(() => l.selectAccount(debt));
       await _shot(tester, '${name}_debt_rail');
-      await tester.tap(find.byTooltip('Open sidebar (Ctrl+B)'));
+      await tester.tap(find.byTooltip(texts.sidebarOpenKeys));
       await _shot(tester, '${name}_debt_open');
       go('/insights');
       await _shot(tester, '${name}_debt_insights');
@@ -3193,15 +3221,15 @@ void main() {
       await tester.pumpWidget(_app(s, l, cloud: _SignedIn(l, s)));
       final name = 'menu_phone_$look';
       await _shot(tester, '${name}_home');
-      await tester.tap(find.byTooltip('Menu'));
+      await tester.tap(find.byTooltip(texts.menu));
       await _shot(tester, '${name}_drawer');
-      await tester.tap(find.text('Reports'));
+      await tester.tap(find.text(texts.reports));
       await _shot(tester, '${name}_drawer_closed');
-      await tester.tap(find.byTooltip('Close menu'));
+      await tester.tap(find.byTooltip(texts.menuClose));
       await tester.pumpAndSettle();
       await tester.runAsync(() => l.selectAccount(debt));
       await _shot(tester, '${name}_debt_home');
-      await tester.tap(find.byTooltip('Menu'));
+      await tester.tap(find.byTooltip(texts.menu));
       await _shot(tester, '${name}_debt_drawer');
       debugDisableShadows = true;
     }, skip: _out.isEmpty);
@@ -3243,7 +3271,7 @@ void main() {
         await tester.pumpAndSettle();
         await _shot(tester, 'invoices_${tag}_invoice');
         if (phone) {
-          await tester.pageBack();
+          await _pageBack(tester);
           await tester.pumpAndSettle();
         }
 
@@ -3253,7 +3281,7 @@ void main() {
         await tester.pumpAndSettle();
         await _shot(tester, 'invoices_${tag}_overdue');
         if (phone) {
-          await tester.pageBack();
+          await _pageBack(tester);
           await tester.pumpAndSettle();
         }
 
@@ -3290,7 +3318,7 @@ void main() {
         await tester.tapAt(Offset(entry.value.width - 200, 60));
         await tester.pumpAndSettle();
 
-        await tester.tap(find.byTooltip('More'));
+        await tester.tap(find.byTooltip(texts.more));
         await tester.pumpAndSettle();
         await _shot(tester, 'invoices_${tag}_menu');
         await tester.tap(find.text('Customers'));
@@ -3299,18 +3327,18 @@ void main() {
         await tester.tap(find.text('Sara Ahmed').first);
         await tester.pumpAndSettle();
         await _shot(tester, 'invoices_${tag}_customer');
-        await tester.pageBack();
+        await _pageBack(tester);
         await tester.pumpAndSettle();
-        await tester.pageBack();
+        await _pageBack(tester);
         await tester.pumpAndSettle();
 
-        await tester.tap(find.byTooltip('More'));
+        await tester.tap(find.byTooltip(texts.more));
         await tester.pumpAndSettle();
         await tester.tap(find.text('Business details'));
         await tester.pumpAndSettle();
         await _shot(tester, 'invoices_${tag}_details');
         if (phone) {
-          await tester.pageBack();
+          await _pageBack(tester);
         } else {
           Navigator.of(tester.element(find.text('Business details').last)).pop();
         }
@@ -3412,7 +3440,7 @@ void main() {
         Navigator.of(tester.element(find.byType(AddToMonthPage))).pop();
         await tester.pumpAndSettle();
 
-        await tester.tap(find.byTooltip('More'));
+        await tester.tap(find.byTooltip(texts.more));
         await tester.pumpAndSettle();
         await _shot(tester, 'grocery_${tag}_menu');
         await tester.tap(find.text('Household items'));
@@ -3421,9 +3449,9 @@ void main() {
         await tester.tap(find.text('Cooking oil').first);
         await tester.pumpAndSettle();
         await _shot(tester, 'grocery_${tag}_item');
-        await tester.pageBack();
+        await _pageBack(tester);
         await tester.pumpAndSettle();
-        await tester.pageBack();
+        await _pageBack(tester);
         await tester.pumpAndSettle();
 
         await tester.tap(find.byIcon(Icons.chevron_left_rounded).first);
@@ -3464,7 +3492,7 @@ void main() {
           await tester.tap(find.byTooltip('Calendar'));
           await tester.pumpAndSettle();
           await _shot(tester, 'bookings_${tag}_calendar');
-          await tester.pageBack();
+          await _pageBack(tester);
           await tester.pumpAndSettle();
         }
 
@@ -3483,7 +3511,7 @@ void main() {
           await tester.pumpAndSettle();
           await _shot(tester, 'bookings_${tag}_$shot');
           if (phone) {
-            await tester.pageBack();
+            await _pageBack(tester);
             await tester.pumpAndSettle();
           }
         }
@@ -3496,7 +3524,7 @@ void main() {
         await tester.pumpAndSettle();
         await _shot(tester, 'bookings_${tag}_overbooked');
         if (phone) {
-          await tester.pageBack();
+          await _pageBack(tester);
           await tester.pumpAndSettle();
         }
 
@@ -3514,13 +3542,13 @@ void main() {
         Navigator.of(tester.element(find.text('Paid by').last)).pop();
         await tester.pumpAndSettle();
 
-        await tester.tap(find.byTooltip('More'));
+        await tester.tap(find.byTooltip(texts.more));
         await tester.pumpAndSettle();
         await _shot(tester, 'bookings_${tag}_menu');
         await tester.tap(find.text('Things you hire out'));
         await tester.pumpAndSettle();
         await _shot(tester, 'bookings_${tag}_items');
-        await tester.pageBack();
+        await _pageBack(tester);
         await tester.pumpAndSettle();
 
         await tester.runAsync(() async {
@@ -3563,7 +3591,7 @@ void main() {
           await tester.pumpAndSettle();
           await _shot(tester, 'clinic_${tag}_$shot');
           if (phone) {
-            await tester.pageBack();
+            await _pageBack(tester);
             await tester.pumpAndSettle();
           }
         }
@@ -3589,7 +3617,7 @@ void main() {
         await tester.pumpAndSettle();
 
         Future<void> menu(String item, String shot, {bool sheet = false}) async {
-          await tester.tap(find.byTooltip('More'));
+          await tester.tap(find.byTooltip(texts.more));
           await tester.pumpAndSettle();
           if (shot == 'close_day') await _shot(tester, 'clinic_${tag}_menu');
           await tester.tap(find.text(item).last);
@@ -3598,7 +3626,7 @@ void main() {
           if (sheet) {
             Navigator.of(tester.element(find.text('Cash in the drawer'))).pop();
           } else {
-            await tester.pageBack();
+            await _pageBack(tester);
           }
           await tester.pumpAndSettle();
         }
@@ -3741,7 +3769,7 @@ void main() {
         }
 
         Future<void> menu(String item, String shot, {String? then}) async {
-          await tester.tap(find.byTooltip('More'));
+          await tester.tap(find.byTooltip(texts.more));
           await tester.pumpAndSettle();
           await tester.tap(find.text(item).last);
           await _shot(tester, 'bus_${tag}_$shot');
@@ -3939,7 +3967,7 @@ void main() {
         await settle();
 
         Future<void> menu(String item, String shot, {String? then}) async {
-          await tester.tap(find.byTooltip('More'));
+          await tester.tap(find.byTooltip(texts.more));
           await settle();
           await tester.tap(find.text(item).last);
           await _shot(tester, 'tailor_${tag}_$shot');
@@ -3950,7 +3978,7 @@ void main() {
             await settle();
             await tap(find.text('Add a measurement').last);
             await _shot(tester, 'tailor_${tag}_${shot}_add');
-            await tap(find.text('Cancel').last);
+            await tap(find.text(texts.cancel).last);
             await back();
           }
           await back();
@@ -4046,7 +4074,7 @@ void main() {
         await settle();
         await tap(find.text('Tell the guarantors'));
         await shot('guarantor');
-        await tap(find.text('Stop').last);
+        await tap(find.text(texts.stop).last);
 
         for (final (item, name, label, text) in const [
           ('Finish early', 'finish', 'Discount (optional)', '1500'),
@@ -4055,7 +4083,7 @@ void main() {
           ('Stop the plan', 'stop', 'Money given back (optional)', '20000'),
         ]) {
           await down(-4000);
-          await tap(find.text('Change'));
+          await tap(find.text(texts.change));
           if (name == 'finish') await shot('change');
           await tester.tap(find.text(item).last);
           await settle();
@@ -4077,7 +4105,7 @@ void main() {
         await settle();
 
         await down(-4000);
-        await tap(find.descendant(of: pane, matching: find.text('Edit')));
+        await tap(find.descendant(of: pane, matching: find.text(texts.edit)));
         await shot('edit');
         await back();
         await down(-4000);
@@ -4106,7 +4134,7 @@ void main() {
         await tap(find.text('Rs 4,000').last);
         await tester.enterText(field('Amount'), '6000');
         await shot('new_line');
-        await tap(find.text('Change').last);
+        await tap(find.text(texts.change).last);
         await shot('new_wrong');
         await tap(find.text('Fix the last one'));
         await tap(find.widgetWithText(DebtButton, 'Save the plan'));
@@ -4223,7 +4251,7 @@ void main() {
             go('/');
             await _shot(tester, 'reports_home_$tag');
             if (entry.key == 'phone') {
-              await tester.tap(find.byTooltip('Menu'));
+              await tester.tap(find.byTooltip(texts.menu));
             }
             await _shot(tester, 'reports_menu_$tag');
           }
@@ -4289,16 +4317,16 @@ void main() {
       final (s, l) = (await tester.runAsync(() => _seed(dark: dark, told: false)))!;
       await tester.pumpWidget(_app(s, l, cloud: _Cloud(l, s)));
       await _shot(tester, 'usage_${tag}_notice');
-      await tester.tap(find.text('OK'));
+      await tester.tap(find.text(texts.ok));
       await _shot(tester, 'usage_${tag}_after');
       expect(s.mayReport, isTrue);
-      expect(find.text('Help find faults'), findsNothing);
+      expect(find.text(texts.usageNoticeTitle), findsNothing);
 
       final context = tester.element(find.byType(Scaffold).first);
       GoRouter.of(context).go('/settings');
       await tester.pumpAndSettle();
       await tester.runAsync(() => s.setGuideEnd('expense', finished: true));
-      final title = find.text('Send crash reports and usage counts');
+      final title = find.text(texts.usageSwitch);
       for (final state in ['on', 'off', 'deleted']) {
         if (state == 'off') await tester.runAsync(() => s.chooseUsage(false));
         if (state == 'deleted') await tester.runAsync(() => s.setInstallStatsOff(true));
@@ -4338,15 +4366,15 @@ void main() {
       await _shot(tester, 'backup_${tag}_reminder');
       await tester.pump(const Duration(seconds: 11));
       await settle();
-      expect(find.text('Send a backup'), findsNothing);
+      expect(find.text(texts.backupSend), findsNothing);
 
       await tester.tap(find.text('Freelance payment'));
       await settle();
-      await tester.tap(find.text('Delete').last);
+      await tester.tap(find.text(texts.delete).last);
       await settle();
-      await tester.tap(find.text('Delete').last);
+      await tester.tap(find.text(texts.delete).last);
       await _shot(tester, 'backup_${tag}_undo');
-      await tester.tap(find.text('Undo'));
+      await tester.tap(find.text(texts.undo));
       await _shot(tester, 'backup_${tag}_undone');
       expect(find.text('Freelance payment'), findsOneWidget);
 
@@ -4360,12 +4388,12 @@ void main() {
         await l.repo.db.update('entry_changes', {'changed_by_name': 'Sara Ahmed'}, where: "action = 'deleted' AND old_data LIKE '%Milk%'");
       });
       await settle();
-      await tester.tap(find.byTooltip('More'));
+      await tester.tap(find.byTooltip(texts.more));
       await _shot(tester, 'backup_${tag}_more');
-      await tester.tap(find.text('Recently deleted'));
+      await tester.tap(find.text(texts.recentlyDeleted));
       await _shot(tester, 'backup_${tag}_deleted');
       for (var left = 3; left >= 0; left--) {
-        await tester.tap(find.text('Put back').first);
+        await tester.tap(find.text(texts.putBack).first);
         await _shot(tester, 'backup_${tag}_deleted_$left');
       }
       await tester.binding.handlePopRoute();
@@ -4455,19 +4483,19 @@ void main() {
       await settle();
       GoRouter.of(tester.element(find.byType(Scaffold).first)).go('/backup');
       await settle();
-      await tester.ensureVisible(find.text('Restore').last);
+      await tester.ensureVisible(find.text(texts.restore).last);
       await settle();
-      await tester.tap(find.text('Restore').last);
-      await until(find.textContaining('In the backup: '));
+      await tester.tap(find.text(texts.restore).last);
+      await until(_saying(texts.restoreIn(_v)));
       await _shot(tester, 'restore_${tag}_look');
       await tester.tap(find.text('Flat Expenditures').last);
       await tester.tap(find.text('Home Expenses').last);
       await _shot(tester, 'restore_${tag}_ticked');
-      await tester.tap(find.textContaining('Restore 3 accounts'));
-      await until(find.text('Undo'));
+      await tester.tap(find.text(texts.restoreAccounts(3)));
+      await until(find.text(texts.undo));
       await _shot(tester, 'restore_${tag}_done', settle: false);
-      await tester.tap(find.text('Undo'));
-      await until(find.textContaining('Everything is as it was'));
+      await tester.tap(find.text(texts.undo));
+      await until(find.textContaining(texts.restoreUndone));
       await _shot(tester, 'restore_${tag}_undone', settle: false);
 
       final data = (await tester.runAsync(l.repo.dump))!;
@@ -4483,7 +4511,7 @@ void main() {
       await settle();
       final nav = Navigator.of(tester.element(find.byType(Scaffold).first), rootNavigator: true);
       unawaited(nav.push(MaterialPageRoute<void>(builder: (_) => RestorePage(Restore(l2, null, BackupFile(DateTime(2026, 12, 3, 18, 40), maker, data))))));
-      await until(find.textContaining('In the backup: '));
+      await until(_saying(texts.restoreIn(_v)));
       await _shot(tester, 'restore_${tag}_new_phone');
     }, skip: _out.isEmpty);
   }
@@ -4512,7 +4540,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('All videos'));
       await tester.pumpAndSettle();
-      await tester.ensureVisible(find.text('Instalment Plans'));
+      await tester.ensureVisible(find.text(texts.typeInstalments));
       await _shot(tester, 'videos_${tag}_all');
       await tester.runAsync(() => l.selectAccount(l.accounts.firstWhere((a) => a.name == 'Flat Expenditures')));
       GoRouter.of(tester.element(find.byType(Scaffold).first)).go('/video/rent');
@@ -4537,7 +4565,7 @@ void main() {
       });
       await tester.pumpWidget(_app(s, l));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Cash Out').last);
+      await tester.tap(find.text(texts.cashOut).last);
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField).at(size == 'phone' ? 0 : find.byType(TextField).evaluate().length - 2), '250');
       await tester.enterText(find.byType(TextField).last, 'Rice');
@@ -4551,12 +4579,12 @@ void main() {
       });
       expect(l.current!.name, 'Corner shop');
       await _shot(tester, 'taken_away_${tag}_synced');
-      await tester.tap(find.text('Save & exit'));
+      await tester.tap(find.text(texts.saveAndExit));
       await _shot(tester, 'taken_away_${tag}_refused');
-      expect(find.text('This account is no longer here. Nothing was saved.'), findsWidgets);
+      expect(find.text(texts.accountGone(texts.nothingSaved)), findsWidgets);
       expect(find.text('250'), findsOneWidget);
       expect(await tester.runAsync(() => l.repo.db.query('entries')), before);
-      await tester.tap(find.byTooltip('Back').last);
+      await tester.tap(find.byTooltip(texts.back).last);
       await _shot(tester, 'taken_away_${tag}_closed');
     }, skip: _out.isEmpty);
 
@@ -4579,10 +4607,10 @@ void main() {
       Object? thrown;
       await runZonedGuarded(() => tester.tap(find.byType(FilledButton).last), (e, _) => thrown = e);
       await _shot(tester, 'refused_${tag}_said');
-      expect(find.text('You can only view this account now. Nothing was saved.'), findsOneWidget);
+      expect(find.text(texts.accountViewOnlyNow(texts.nothingSaved)), findsOneWidget);
       expect(thrown, isA<ViewOnly>());
       expect(await tester.runAsync(() => l.repo.db.query('rent_payments')), before);
-      await tester.tap(find.text('OK'));
+      await tester.tap(find.text(texts.ok));
       await _shot(tester, 'refused_${tag}_after');
     }, skip: _out.isEmpty);
   }
@@ -4661,7 +4689,7 @@ void main() {
       GoRouter.of(tester.element(find.byType(Scaffold).first)).go('/settings');
       await tester.pumpAndSettle();
       Future<void> group(String name) async {
-        await tester.ensureVisible(find.text('Hide amounts'));
+        await tester.ensureVisible(find.text(texts.amountsHide));
         await tester.pumpAndSettle();
         await _shot(tester, 'lock_${tag}_$name');
       }
@@ -4669,14 +4697,14 @@ void main() {
       await group('settings_no_way_back');
       await tester.runAsync(() => s.setCloudUser('f0000000-0000-4000-8000-000000000001'));
       await group('settings_off');
-      final on = find.widgetWithText(SwitchListTile, 'App lock');
+      final on = find.widgetWithText(SwitchListTile, texts.appLock);
       await tester.ensureVisible(on);
       await tester.pumpAndSettle();
       await tester.tap(on);
       await _shot(tester, 'lock_${tag}_choose');
-      await tester.ensureVisible(find.text('Cancel'));
+      await tester.ensureVisible(find.text(texts.cancel));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Cancel'));
+      await tester.tap(find.text(texts.cancel));
       await tester.pumpAndSettle();
       final lock = tester.element(find.byWidgetPredicate((w) => '${w.runtimeType}' == 'GuideHost')).read<AppLock>();
       await tester.runAsync(() => lock.setPin('4821'));
@@ -4742,15 +4770,15 @@ void main() {
 
       go('/settings');
       await tester.pumpAndSettle();
-      await tester.ensureVisible(find.text('Always show decimals'));
+      await tester.ensureVisible(find.text(texts.decimalsShow));
       await _shot(tester, 'country_${tag}_settings');
       await tester.ensureVisible(find.text('Pakistan (+92)'));
       await _shot(tester, 'country_${tag}_settings_end');
-      await pick('Before the amount', 'After the amount');
-      await pick('January', 'July');
-      await tester.ensureVisible(find.text('24 hour clock'));
+      await pick(texts.currencySymbolBefore, texts.currencySymbolAfter);
+      await pick(Fmt.monthName(DateTime(2026, 1)), Fmt.monthName(DateTime(2026, 7)));
+      await tester.ensureVisible(find.text(texts.clock24));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('24 hour clock'));
+      await tester.tap(find.text(texts.clock24));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Pakistan (+92)'));
       await tester.pumpAndSettle();
@@ -4767,14 +4795,14 @@ void main() {
       l.setPeriodKind(PeriodKind.yearly);
       await _shot(tester, 'country_${tag}_book');
       expect(find.textContaining(RegExp(r'\d [AP]M')), findsNothing);
-      await tester.tap(find.text('Cash Out').last);
+      await tester.tap(find.text(texts.cashOut).last);
       await tester.pumpAndSettle();
       await tester.ensureVisible(find.byIcon(Icons.schedule_rounded));
       await _shot(tester, 'country_${tag}_form');
       await tester.tap(find.byIcon(Icons.schedule_rounded));
       await _shot(tester, 'country_${tag}_picker');
       expect(find.text('AM'), findsNothing);
-      await tester.tap(find.text('Cancel'));
+      await tester.tap(find.text(_flutter(tester).cancelButtonLabel));
       await tester.pumpAndSettle();
 
       go('/');
@@ -4831,14 +4859,14 @@ void main() {
       await tester.pumpAndSettle();
       await tap(find.descendant(of: find.ancestor(of: find.text('Dubai'), matching: find.byType(Card)), matching: find.byType(PopupMenuButton<String>)));
       await shot('menu');
-      await tester.tap(find.text('Currency'));
+      await tester.tap(find.text(texts.currency));
       await shot('device');
-      await tap(find.text('Its own currency'));
-      await tester.enterText(find.widgetWithText(TextField, 'Currency'), 'dirham');
+      await tap(find.text(texts.currencyOwn));
+      await tester.enterText(find.widgetWithText(TextField, texts.currency), 'dirham');
       await shot('search');
       await tap(find.textContaining('UAE dirham').last);
       await shot('own');
-      await tap(find.text('Save'));
+      await tap(find.text(texts.save));
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
       await shot('accounts');
       expect(l.currencyOf(named('Dubai').id).code, 'AED');
@@ -4895,7 +4923,7 @@ void main() {
       GoRouter.of(tester.element(find.byType(Scaffold).first)).go('/report/$name');
       await _shot(tester, 'country_year_$name');
       expect(find.textContaining(RegExp(r'^Jul \d{4} to Jun \d{4}$')), findsWidgets);
-      await tester.tap(find.byTooltip('Earlier'));
+      await tester.tap(find.byTooltip(texts.earlier));
       await _shot(tester, 'country_year_${name}_before');
     }, skip: _out.isEmpty);
   }
@@ -4912,22 +4940,22 @@ void main() {
       await tester.pump();
       final name = 'transfer_${size}_${dark ? 'dark' : 'light'}';
       if (size == 'phone') {
-        await tester.tap(find.byTooltip('Menu'));
+        await tester.tap(find.byTooltip(texts.menu));
         await _shot(tester, '${name}_menu');
-        await tester.tap(find.byTooltip('Close menu'));
+        await tester.tap(find.byTooltip(texts.menuClose));
         await tester.pumpAndSettle();
       } else {
         await _shot(tester, '${name}_menu');
       }
-      await tester.tap(find.byTooltip('More'));
+      await tester.tap(find.byTooltip(texts.more));
       await _shot(tester, '${name}_more');
-      await tester.tap(find.text('Transfer money'));
+      await tester.tap(find.text(texts.transferMoney));
       await _shot(tester, '${name}_page');
       GoRouter.of(tester.element(find.byType(Scaffold).first)).go('/accounts');
       await _shot(tester, '${name}_accounts');
-      await tester.tap(find.byTooltip('Options').at(1));
+      await tester.tap(find.byTooltip(texts.options).at(1));
       await _shot(tester, '${name}_options');
-      await tester.tap(find.text('Transfer money'));
+      await tester.tap(find.text(texts.transferMoney));
       await _shot(tester, '${name}_from');
     }, skip: _out.isEmpty);
   }
@@ -5007,10 +5035,10 @@ void main() {
       }
 
       await pdf('none');
-      final amount = find.byWidgetPredicate((w) => w is TextField && (w.decoration?.labelText ?? '').startsWith('Cash'));
-      final note = find.widgetWithText(TextField, 'Notes');
-      final empty = find.text('Category (optional)');
-      await tap(find.text('Cash Out').last);
+      final amount = find.byWidgetPredicate((w) => w is TextField && [texts.cashIn, texts.cashOut].contains(w.decoration?.labelText));
+      final note = find.widgetWithText(TextField, texts.notes);
+      final empty = find.text(texts.categoryOptional);
+      await tap(find.text(texts.cashOut).last);
       await _shot(tester, 'categories_${tag}_form');
       await tester.enterText(amount, '250');
       await tester.enterText(note, 'Milk 2 litres');
@@ -5018,17 +5046,17 @@ void main() {
       await tap(empty);
       await _shot(tester, 'categories_${tag}_sheet');
       expect(await rows('cash_categories'), 0);
-      await tap(find.text('Food'));
+      await tap(find.text(texts.categoryFood));
       await _shot(tester, 'categories_${tag}_chosen');
       expect(await rows('cash_categories'), 0, reason: 'nothing is written before the entry is saved');
-      await tap(find.text('Save & continue'));
-      expect((await rows('cash_categories'), l.filed.values.single.name), (12, 'Food'));
+      await tap(find.text(texts.saveAndContinue));
+      expect((await rows('cash_categories'), l.filed.values.single.name), (12, texts.categoryFood));
       expect(empty, findsOneWidget);
       ScaffoldMessenger.of(tester.element(amount)).clearSnackBars();
 
       await tester.enterText(note, 'milk 2 litres');
       await settle();
-      expect(find.textContaining('Food, as last time', findRichText: true), findsOneWidget);
+      expect(find.textContaining(texts.categoryAsLastTime(texts.categoryFood), findRichText: true), findsOneWidget);
       await _shot(tester, 'categories_${tag}_as_last_time');
       await tester.enterText(note, 'milk 2');
       await settle();
@@ -5038,34 +5066,34 @@ void main() {
       await tester.sendKeyEvent(LogicalKeyboardKey.keyS);
       await tester.sendKeyUpEvent(LogicalKeyboardKey.control);
       await settle();
-      expect(find.text('Enter an amount greater than zero'), findsOneWidget, reason: 'the keys still work after a pick');
+      expect(find.text(texts.amountAboveZero), findsOneWidget, reason: 'the keys still work after a pick');
       await tester.enterText(note, 'milk 2 litres');
       await settle();
-      await tap(find.byTooltip('Clear the category'));
+      await tap(find.byTooltip(texts.categoryClear));
       expect(empty, findsOneWidget);
       await tester.enterText(amount, '90');
-      await tap(find.text('Save & continue'));
+      await tap(find.text(texts.saveAndContinue));
       expect((l.allEntries.last.amount, l.filed.length), (90.0, 1));
       ScaffoldMessenger.of(tester.element(amount)).clearSnackBars();
 
       await tap(empty);
-      await tap(find.text('New category'));
-      final name = find.widgetWithText(TextField, 'Name');
-      await tester.enterText(name, 'food');
-      await tap(find.widgetWithText(FilledButton, 'Save'));
+      await tap(find.text(texts.categoryNew));
+      final name = find.widgetWithText(TextField, texts.name);
+      await tester.enterText(name, texts.categoryFood.toLowerCase());
+      await tap(find.widgetWithText(FilledButton, texts.save));
       await _shot(tester, 'categories_${tag}_twice');
       await tester.enterText(name, 'Milk and bread from the corner');
-      await tap(find.bySemanticsLabel('groceries picture'));
+      await tap(find.bySemanticsLabel(texts.categoryPicture('groceries')));
       await _shot(tester, 'categories_${tag}_new');
-      await tap(find.widgetWithText(FilledButton, 'Save'));
+      await tap(find.widgetWithText(FilledButton, texts.save));
       await _shot(tester, 'categories_${tag}_made');
       await tester.enterText(amount, '340');
       await tester.enterText(note, 'Milk and bread');
       await settle();
-      await tap(find.text('Save & exit'));
+      await tap(find.text(texts.saveAndExit));
       expect((l.categories.length, l.filed.length), (13, 2));
 
-      for (final (note, name) in [('Rent', 'Rent'), ('Fare to office', 'Transport'), ('Groceries', 'Food'), ('Nashta', 'Food')]) {
+      for (final (note, name) in [('Rent', texts.categoryRent), ('Fare to office', texts.categoryTransport), ('Groceries', texts.categoryFood), ('Nashta', texts.categoryFood)]) {
         await tester.runAsync(() async {
           for (final e in l.allEntries.where((e) => e.note == note).toList()) {
             await l.setCategory(e, l.categories.singleWhere((c) => c.name == name));
@@ -5079,19 +5107,19 @@ void main() {
       await settle();
       await tap(find.text('Milk 2 litres').first);
       await _shot(tester, 'categories_${tag}_details');
-      expect(find.text('Category'), findsOneWidget);
-      await tap(find.text('Repeat'));
-      await tap(find.descendant(of: find.byType(CategoryRow), matching: find.text('Food')));
-      await tap(find.text('Edit the list'));
+      expect(find.text(texts.category), findsOneWidget);
+      await tap(find.text(texts.repeat));
+      await tap(find.descendant(of: find.byType(CategoryRow), matching: find.text(texts.categoryFood)));
+      await tap(find.text(texts.categoriesEdit));
       await _shot(tester, 'categories_${tag}_edit');
-      await tap(find.byTooltip('Remove').first);
+      await tap(find.byTooltip(texts.remove).first);
       await _shot(tester, 'categories_${tag}_remove');
-      await tap(find.widgetWithText(FilledButton, 'Remove'));
-      await tap(find.widgetWithText(ListTile, 'Transport'));
+      await tap(find.widgetWithText(FilledButton, texts.remove));
+      await tap(find.widgetWithText(ListTile, texts.categoryTransport));
       await tester.enterText(name, 'Bus and rickshaw');
-      await tap(find.widgetWithText(FilledButton, 'Save'));
-      expect(l.categories.map((c) => c.name), allOf(contains('Bus and rickshaw'), isNot(contains('Food'))));
-      await tap(find.text('Done'));
+      await tap(find.widgetWithText(FilledButton, texts.save));
+      expect(l.categories.map((c) => c.name), allOf(contains('Bus and rickshaw'), isNot(contains(texts.categoryFood))));
+      await tap(find.text(texts.done));
       await tester.binding.handlePopRoute();
       await settle();
       expect(empty, findsOneWidget, reason: 'the chosen one was removed');
@@ -5106,7 +5134,7 @@ void main() {
       addTearDown(tester.view.reset);
       final (s, l) = (await tester.runAsync(() => _seed(dark: dark)))!;
       await tester.runAsync(() async {
-        for (final (note, name) in [('Rent', 'Rent'), ('Fare to office', 'Transport'), ('Groceries', 'Food'), ('Milk', 'Food')]) {
+        for (final (note, name) in [('Rent', texts.categoryRent), ('Fare to office', texts.categoryTransport), ('Groceries', texts.categoryFood), ('Milk', texts.categoryFood)]) {
           for (final e in l.allEntries.where((e) => e.note == note).toList()) {
             await l.setCategory(e, l.categories.singleWhere((c) => c.name == name));
           }
@@ -5114,7 +5142,7 @@ void main() {
       });
       await tester.pumpWidget(_app(s, l, home: const InsightsPage()));
       await _shot(tester, 'categories_${tag}_insights');
-      expect(find.textContaining('category and note'), findsOneWidget);
+      expect(find.textContaining(texts.insightsByCategory), findsOneWidget);
     }, skip: _out.isEmpty);
   }
 
@@ -5156,7 +5184,7 @@ void main() {
       final now = DateTime.now();
       await tester.runAsync(() async {
         for (final e in l.allEntries.where((e) => e.note == 'Groceries').toList()) {
-          await l.setCategory(e, l.categories.singleWhere((c) => c.name == 'Food'));
+          await l.setCategory(e, l.categories.singleWhere((c) => c.name == texts.categoryFood));
         }
         for (var month = 3; month >= 0; month--) {
           final first = DateTime(now.year, now.month - month);
@@ -5168,7 +5196,9 @@ void main() {
       await tester.pumpWidget(_app(s, l));
       await settle();
       void go(String to) => GoRouter.of(tester.element(find.byType(Scaffold).first)).go(to);
-      final line = find.textContaining(RegExp('left of|over the limit of'));
+      final line = find.textContaining(
+        RegExp([texts.limitLeft(_v, _v), texts.limitOver(_v, _v)].map((t) => RegExp.escape(_piece(t))).join('|')),
+      );
       Future<void> page(String name) async {
         tester.view.physicalSize = Size(at.width, size == 'desktop' ? 1900 : 3600 * scale);
         await _shot(tester, 'limit_${tag}_$name');
@@ -5181,19 +5211,19 @@ void main() {
       await settle();
       expect(line, findsNothing);
       await page('none');
-      await tap(find.text('Set a monthly limit'));
-      final amount = find.widgetWithText(TextField, 'Amount');
-      await tap(find.widgetWithText(FilledButton, 'Save'));
-      expect(find.text('Enter an amount greater than zero'), findsOneWidget);
+      await tap(find.text(texts.limitSet));
+      final amount = find.widgetWithText(TextField, texts.amount);
+      await tap(find.widgetWithText(FilledButton, texts.save));
+      expect(find.text(texts.amountAboveZero), findsOneWidget);
       final spent = Analytics.spent(l.allEntries, DateTime(now.year, now.month), DateTime(now.year, now.month + 1, 0));
       await tester.enterText(amount, '${(spent * 1.5).round()}');
       await _shot(tester, 'limit_${tag}_dialog');
-      await tap(find.widgetWithText(FilledButton, 'Save'));
+      await tap(find.widgetWithText(FilledButton, texts.save));
       expect(l.monthlyLimit, (spent * 1.5).round());
       expect(line, findsOneWidget);
       await page('set');
 
-      await tap(find.text('All accounts'));
+      await tap(find.text(texts.accountsAll));
       expect(line, findsNothing);
       await page('all');
       go('/');
@@ -5202,48 +5232,48 @@ void main() {
       await _shot(tester, 'limit_${tag}_home');
       await tester.runAsync(() => s.setHideAmounts(true));
       await _shot(tester, 'limit_${tag}_hidden');
-      expect(find.text('•••• left of ••••'), findsOneWidget);
+      expect(find.text(texts.limitLeft('••••', '••••')), findsOneWidget);
       await tester.runAsync(() => s.setHideAmounts(false));
       await settle();
       await tap(line);
       expect(find.byType(InsightsPage), findsOneWidget);
 
-      await tap(find.text('Change'));
+      await tap(find.text(texts.change));
       await tester.enterText(amount, '${(spent / 2).round()}.5');
-      await tap(find.widgetWithText(FilledButton, 'Save'));
+      await tap(find.widgetWithText(FilledButton, texts.save));
       await page('over');
       go('/');
       await settle();
-      expect(find.textContaining('over the limit of'), findsOneWidget);
+      expect(_saying(texts.limitOver(_v, _v)), findsOneWidget);
       await _shot(tester, 'limit_${tag}_home_over');
 
       go('/insights');
       await settle();
-      await tap(find.text('Change'));
+      await tap(find.text(texts.change));
       await tester.enterText(amount, '9' * 15);
-      await tap(find.widgetWithText(FilledButton, 'Save'));
-      expect(find.text('This amount is too large'), findsOneWidget);
+      await tap(find.widgetWithText(FilledButton, texts.save));
+      expect(find.text(texts.amountTooLarge), findsOneWidget);
       await tester.enterText(amount, '900');
       // The role changed while the dialog was open: it goes, and what says so stays.
       await tester.runAsync(() => l.repo.db.update('accounts', {'role': 'viewer'}, where: 'id = ?', whereArgs: [flat.id]));
-      await tap(find.widgetWithText(FilledButton, 'Save'));
-      expect((find.text('Not saved').evaluate().length, amount.evaluate().length), (1, 0));
+      await tap(find.widgetWithText(FilledButton, texts.save));
+      expect((find.text(texts.notSaved).evaluate().length, amount.evaluate().length), (1, 0));
       await _shot(tester, 'limit_${tag}_refused');
-      await tap(find.text('OK'));
+      await tap(find.text(texts.ok));
       expect(find.byType(InsightsPage), findsOneWidget);
-      expect((line.evaluate().length, find.text('Change').evaluate().length), (1, 0));
+      expect((line.evaluate().length, find.text(texts.change).evaluate().length), (1, 0));
       await tester.runAsync(() => l.repo.db.update('accounts', {'role': 'owner'}, where: 'id = ?', whereArgs: [flat.id]));
       await tester.runAsync(l.reload);
       await settle();
-      await tap(find.text('Change'));
+      await tap(find.text(texts.change));
       await _shot(tester, 'limit_${tag}_change');
-      await tap(find.text('Remove'));
+      await tap(find.text(texts.remove));
       expect((l.monthlyLimit, line.evaluate().length), (0, 0));
-      expect(find.text('Set a monthly limit'), findsOneWidget);
+      expect(find.text(texts.limitSet), findsOneWidget);
 
       // The grid of Add account does not fit text this large at 320 yet (Phase 47).
       if (scale == 1) {
-        await tap(find.text('Add an account'));
+        await tap(find.text(texts.accountAddOne));
         await _shot(tester, 'limit_${tag}_add_account');
         await tester.binding.handlePopRoute();
         await settle();
@@ -5251,7 +5281,7 @@ void main() {
       await tester.runAsync(() => l.createAccount('My bills', type: AccountType.bills));
       await settle();
       await _shot(tester, 'limit_${tag}_bills');
-      await tap(find.text('Open My bills'));
+      await tap(find.text(texts.openThe('My bills')));
       expect(l.current!.name, 'My bills');
       debugDisableShadows = true;
     }, skip: _out.isEmpty);
@@ -5270,7 +5300,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Cash book').last);
     await _shot(tester, 'limit_shop_cash_book');
-    expect(find.textContaining('left of'), findsOneWidget);
+    expect(_saying(texts.limitLeft(_v, _v)), findsOneWidget);
   }, skip: _out.isEmpty);
 
   testWidgets('insights desktop', (tester) async {

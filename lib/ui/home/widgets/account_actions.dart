@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/routing/app_router.dart';
+import '../../../l10n/shared_texts.dart';
 import '../../../services/cloud_sync.dart';
 import '../../../state/settings_controller.dart';
 import '../../guide/spot.dart';
@@ -28,18 +29,18 @@ class AccountActions extends StatelessWidget {
         Spot(
           'help',
           child: IconButton(
-            tooltip: 'Help',
+            tooltip: texts.help,
             icon: const Icon(Icons.help_outline_rounded),
             onPressed: () => context.go(Routes.help),
           ),
         ),
         IconButton(
-          tooltip: settings.hideAmounts ? 'Show amounts' : 'Hide amounts',
+          tooltip: settings.hideAmounts ? texts.amountsShow : texts.amountsHide,
           icon: Icon(settings.hideAmounts ? Icons.visibility_off_outlined : Icons.visibility_outlined),
           onPressed: () => settings.setHideAmounts(!settings.hideAmounts),
         ),
         IconButton(
-          tooltip: dark ? 'Light mode' : 'Dark mode',
+          tooltip: dark ? texts.lightMode : texts.darkMode,
           icon: Icon(dark ? Icons.light_mode_outlined : Icons.dark_mode_outlined),
           onPressed: () => settings.toggleDark(context),
         ),

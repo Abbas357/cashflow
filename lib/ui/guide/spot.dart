@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../l10n/shared_texts.dart';
+
 /// Names something the walkthrough can point at. Several may share an [id], such as the rows of a list, told apart by [of].
 class Spot extends StatefulWidget {
   final String id;
@@ -109,8 +111,11 @@ class GuideStep {
       optional = false;
 
   /// The last step of every type.
-  static const help = GuideStep.look(
-    'help',
-    'Help is always here. It explains this account, and can show you around again.',
-  );
+  static GuideStep get help => GuideStep.look('help', texts.guideHelp);
+
+  @override
+  bool operator ==(Object other) => other is GuideStep && (other.spot, other.text, other.kind) == (spot, text, kind);
+
+  @override
+  int get hashCode => Object.hash(spot, text, kind);
 }

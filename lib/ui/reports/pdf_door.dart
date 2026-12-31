@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 
 import '../../data/models/models.dart';
+import '../../l10n/shared_texts.dart';
 import '../../services/paper.dart';
 import '../../services/receipt.dart';
 import '../../services/report.dart';
@@ -39,8 +40,11 @@ class Pdf {
     );
   }
 
-  static String slug(String s) =>
-      s.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), '_').replaceAll(RegExp(r'^_|_$'), '');
+  /// The name of a file. A title without one Latin letter leaves nothing to name it by.
+  static String slug(String s) {
+    final name = s.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), '_').replaceAll(RegExp(r'^_|_$'), '');
+    return name.isEmpty ? 'cash_flow' : name;
+  }
 
   /// The fonts of a PDF have Latin letters only; a paper with any other goes in as it is drawn.
   static bool writes(String words) => words.runes.every((r) => r < 0x100);
@@ -51,12 +55,14 @@ class Pdf {
     required ReportProfile profile,
     required List<ReportSection> sections,
     bool includeSummary = false,
+    SharedTexts? say,
   }) => () => room.PdfReport.build(
     title: title,
     periodLabel: periodLabel,
     profile: profile,
     sections: sections,
     includeSummary: includeSummary,
+    say: say,
   );
 
   static PdfMaker doc(ReportDoc report, ReportProfile profile) => () => room.PdfReport.doc(report, profile);

@@ -1,3 +1,4 @@
+import '../../l10n/shared_texts.dart';
 import 'models.dart';
 
 /// What a cash book groups its entries by. Each book has its own list.
@@ -17,20 +18,20 @@ class CashCategory {
 
   String get key => keyOf(name);
 
-  /// The names and pictures a book starts with.
-  static const starters = [
-    ('Food', 'food'),
-    ('Transport', 'transport'),
-    ('Bills', 'bills'),
-    ('Rent', 'home'),
-    ('Phone', 'phone'),
-    ('Health', 'health'),
-    ('School', 'school'),
-    ('Clothes', 'clothes'),
-    ('Family', 'family'),
-    ('Charity', 'charity'),
-    ('Work', 'work'),
-    ('Other', 'other'),
+  /// What a book starts with: a word its id is made from, which never changes, its name and its picture.
+  static List<(String key, String name, String icon)> get starters => [
+    ('food', texts.categoryFood, 'food'),
+    ('transport', texts.categoryTransport, 'transport'),
+    ('bills', texts.categoryBills, 'bills'),
+    ('rent', texts.categoryRent, 'home'),
+    ('phone', texts.categoryPhone, 'phone'),
+    ('health', texts.categoryHealth, 'health'),
+    ('school', texts.categorySchool, 'school'),
+    ('clothes', texts.categoryClothes, 'clothes'),
+    ('family', texts.categoryFamily, 'family'),
+    ('charity', texts.categoryCharity, 'charity'),
+    ('work', texts.categoryWork, 'work'),
+    ('other', texts.categoryOther, 'other'),
   ];
 
   factory CashCategory.fromRow(Map<String, Object?> r) => CashCategory(

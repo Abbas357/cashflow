@@ -12,20 +12,25 @@ import '../data/backup/backup_saver_io.dart' if (dart.library.js_interop) '../da
 import '../data/db/app_database.dart';
 import '../data/models/models.dart';
 import '../data/repositories/ledger_repository.dart';
+import '../l10n/shared_texts.dart';
 import '../state/ledger_controller.dart';
 import '../state/settings_controller.dart';
 
 enum BackupKind {
-  daily('Automatic', 7),
-  update('Before an update', 3),
-  restore('Before a restore', 3);
-
-  final String label;
+  daily(7),
+  update(3),
+  restore(3);
 
   /// How many of the newest stay (decision 48).
   final int keep;
 
-  const BackupKind(this.label, this.keep);
+  const BackupKind(this.keep);
+
+  String get label => switch (this) {
+    daily => texts.backupDaily,
+    update => texts.backupBeforeUpdate,
+    restore => texts.backupBeforeRestore,
+  };
 }
 
 class KeptBackup {

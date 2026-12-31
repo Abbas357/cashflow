@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/responsive.dart';
 import '../../data/models/models.dart';
+import '../../l10n/shared_texts.dart';
 import '../../state/ledger_controller.dart';
 import '../widgets/category_icons.dart';
 import '../widgets/common.dart';
@@ -46,14 +47,17 @@ class CategoryRow extends StatelessWidget {
                     const SizedBox(width: 12),
                     Expanded(
                       child: c == null
-                          ? Text('Category (optional)', style: t.bodyLarge?.copyWith(color: muted))
+                          ? Text(texts.categoryOptional, style: t.bodyLarge?.copyWith(color: muted))
                           : Text.rich(
-                              TextSpan(
-                                text: c.name,
-                                children: [
-                                  if (asLastTime) TextSpan(text: ', as last time', style: TextStyle(color: muted)),
-                                ],
-                              ),
+                              asLastTime
+                                  ? TextSpan(
+                                      children: marked(
+                                        texts.categoryAsLastTime(mark(c.name)),
+                                        const TextStyle(),
+                                        others: TextStyle(color: muted),
+                                      ),
+                                    )
+                                  : TextSpan(text: c.name),
                               style: t.bodyLarge,
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
@@ -66,7 +70,7 @@ class CategoryRow extends StatelessWidget {
           ),
         ),
         if (c != null)
-          IconButton(tooltip: 'Clear the category', icon: const Icon(Icons.close_rounded), onPressed: onClear),
+          IconButton(tooltip: texts.categoryClear, icon: const Icon(Icons.close_rounded), onPressed: onClear),
       ],
     );
   }
@@ -108,7 +112,7 @@ class _CategorySheet extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Padding(padding: const EdgeInsets.symmetric(horizontal: 20), child: Text('Category', style: t.titleMedium)),
+          Padding(padding: const EdgeInsets.symmetric(horizontal: 20), child: Text(texts.category, style: t.titleMedium)),
           const SizedBox(height: 8),
           Flexible(
             child: SingleChildScrollView(
@@ -116,7 +120,7 @@ class _CategorySheet extends StatelessWidget {
               child: list.isEmpty
                   ? Padding(
                       padding: const EdgeInsets.all(12),
-                      child: Text('There is no category in this account yet.', style: t.bodyMedium),
+                      child: Text(texts.categoryNone, style: t.bodyMedium),
                     )
                   : LayoutBuilder(
                       builder: (_, box) => Wrap(
@@ -142,13 +146,13 @@ class _CategorySheet extends StatelessWidget {
                     if (made != null && context.mounted) Navigator.pop(context, made);
                   },
                   icon: const Icon(Icons.add_rounded),
-                  label: const Text('New category'),
+                  label: Text(texts.categoryNew),
                 ),
                 if (list.isNotEmpty)
                   TextButton.icon(
                     onPressed: () => showDialog<void>(context: context, builder: (_) => _CategoryList(account)),
                     icon: const Icon(Icons.edit_outlined),
-                    label: const Text('Edit the list'),
+                    label: Text(texts.categoriesEdit),
                   ),
               ],
             ),
@@ -219,7 +223,7 @@ class _CategoryList extends StatelessWidget {
   Widget build(BuildContext context) {
     final ledger = context.watch<LedgerController>();
     return AlertDialog(
-      title: const Text('Categories'),
+      title: Text(texts.categories),
       contentPadding: const EdgeInsets.fromLTRB(8, 16, 8, 0),
       content: SizedBox(
         width: 400,
@@ -232,14 +236,14 @@ class _CategoryList extends StatelessWidget {
                 title: Text(c.name),
                 onTap: () => _editCategory(context, account, c),
                 trailing: IconButton(
-                  tooltip: 'Remove',
+                  tooltip: texts.remove,
                   icon: const Icon(Icons.delete_outline_rounded),
                   onPressed: () async {
                     final ok = await confirm(
                       context,
-                      title: 'Remove ${c.name}?',
-                      message: 'Its entries stay, with no category.',
-                      confirmLabel: 'Remove',
+                      title: texts.categoryRemoveTitle(c.name),
+                      message: texts.categoryRemoveText,
+                      confirmLabel: texts.remove,
                     );
                     if (ok) await ledger.removeCategory(c);
                   },
@@ -252,12 +256,12 @@ class _CategoryList extends StatelessWidget {
         TextButton.icon(
           onPressed: () => _editCategory(context, account),
           icon: const Icon(Icons.add_rounded),
-          label: const Text('Add'),
+          label: Text(texts.add),
         ),
         FilledButton(
           style: FilledButton.styleFrom(minimumSize: const Size(88, 44)),
           onPressed: () => Navigator.pop(context),
-          child: const Text('Done'),
+          child: Text(texts.done),
         ),
       ],
     );
@@ -296,7 +300,7 @@ class _CategoryDialogState extends State<_CategoryDialog> {
     final name = _name.text.trim();
     final old = widget.category;
     final same = ledger.categories.where((c) => c.id != old?.id && c.key == CashCategory.keyOf(name)).firstOrNull;
-    setState(() => _error = name.isEmpty ? 'Enter a name' : (same == null ? null : 'There is already a ${same.name}'));
+    setState(() => _error = name.isEmpty ? texts.nameMissing : (same == null ? null : texts.categoryTwice(same.name)));
     if (_error != null) return;
     _saving = true;
     CashCategory? made;
@@ -314,7 +318,7 @@ class _CategoryDialogState extends State<_CategoryDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-    title: Text(widget.category == null ? 'New category' : 'Edit category'),
+    title: Text(widget.category == null ? texts.categoryNew : texts.categoryEdit),
     scrollable: true,
     content: SizedBox(
       width: 360,
@@ -327,7 +331,7 @@ class _CategoryDialogState extends State<_CategoryDialog> {
             autofocus: true,
             textCapitalization: TextCapitalization.sentences,
             inputFormatters: [LengthLimitingTextInputFormatter(40)],
-            decoration: InputDecoration(labelText: 'Name', errorText: _error),
+            decoration: InputDecoration(labelText: texts.name, errorText: _error),
             onChanged: (_) {
               if (_error != null) setState(() => _error = null);
             },
@@ -342,7 +346,7 @@ class _CategoryDialogState extends State<_CategoryDialog> {
                 Semantics(
                   button: true,
                   selected: word == _icon,
-                  label: '$word picture',
+                  label: texts.categoryPicture(word),
                   child: InkWell(
                     customBorder: const CircleBorder(),
                     onTap: () => setState(() => _icon = word),
@@ -355,11 +359,11 @@ class _CategoryDialogState extends State<_CategoryDialog> {
       ),
     ),
     actions: [
-      TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+      TextButton(onPressed: () => Navigator.pop(context), child: Text(texts.cancel)),
       FilledButton(
         style: FilledButton.styleFrom(minimumSize: const Size(88, 44)),
         onPressed: _save,
-        child: const Text('Save'),
+        child: Text(texts.save),
       ),
     ],
   );

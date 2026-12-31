@@ -5,6 +5,7 @@ import 'package:pdf/widgets.dart' as pw;
 
 import '../core/utils/formatters.dart';
 import '../data/models/models.dart';
+import '../l10n/shared_texts.dart';
 import '../state/ledger_controller.dart';
 import 'report.dart';
 import 'report_table.dart';
@@ -27,7 +28,9 @@ class PdfReport {
     required ReportProfile profile,
     required List<ReportSection> sections,
     bool includeSummary = false,
+    SharedTexts? say,
   }) async {
+    final t = say ?? texts;
     final doc = pw.Document(title: title, author: profile.name);
     final base = pw.ThemeData.withFont(
       base: pw.Font.helvetica(),
@@ -44,17 +47,18 @@ class PdfReport {
           alignment: pw.Alignment.centerRight,
           margin: const pw.EdgeInsets.only(top: 12),
           child: pw.Text(
-            'Cash Flow  |  Generated ${Fmt.stamp(DateTime.now())}  |  Page ${ctx.pageNumber} of ${ctx.pagesCount}',
+            t.pdfFooter(Fmt.stamp(DateTime.now()), ctx.pageNumber, ctx.pagesCount),
             style: const pw.TextStyle(fontSize: 8, color: _muted),
           ),
         ),
         build: (ctx) => [
           if (includeSummary && sections.length > 1) ...[
-            _summaryTable(sections),
+            _summaryTable(t, sections),
             pw.SizedBox(height: 18),
           ],
           for (final s in sections)
             ..._section(
+              t,
               s,
               showName: sections.length > 1,
               showCurrency: severalCurrencies(sections),
@@ -78,6 +82,7 @@ class PdfReport {
 
   /// Every account type's report: a title, totals and tables.
   static Future<Uint8List> doc(ReportDoc report, ReportProfile profile) async {
+    final t = report.texts;
     final doc = pw.Document(title: report.title, author: profile.name);
     final subtitle = [report.account, report.period].where((s) => s.isNotEmpty).join('  |  ');
     doc.addPage(
@@ -91,7 +96,7 @@ class PdfReport {
           alignment: pw.Alignment.centerRight,
           margin: const pw.EdgeInsets.only(top: 12),
           child: pw.Text(
-            'Cash Flow  |  Generated ${Fmt.stamp(DateTime.now())}  |  Page ${ctx.pageNumber} of ${ctx.pagesCount}',
+            t.pdfFooter(Fmt.stamp(DateTime.now()), ctx.pageNumber, ctx.pagesCount),
             style: const pw.TextStyle(fontSize: 8, color: _muted),
           ),
         ),
@@ -111,14 +116,14 @@ class PdfReport {
             pw.SizedBox(height: 8),
           ],
           pw.SizedBox(height: 6),
-          for (final t in report.tables) ..._table(t),
+          for (final table in report.tables) ..._table(table, t),
         ],
       ),
     );
     return doc.save();
   }
 
-  static List<pw.Widget> _table(ReportTable t) {
+  static List<pw.Widget> _table(ReportTable t, SharedTexts say) {
     final bold = pw.TextStyle(fontSize: 9, fontWeight: pw.FontWeight.bold);
     const plain = pw.TextStyle(fontSize: 9);
     pw.Widget cell(ReportCell c, int col, {bool total = false}) => pw.Padding(
@@ -136,7 +141,7 @@ class PdfReport {
           child: pw.Text(t.title, style: pw.TextStyle(fontSize: 12, fontWeight: pw.FontWeight.bold)),
         ),
       if (t.rows.isEmpty)
-        pw.Text(t.empty, style: const pw.TextStyle(fontSize: 10, color: _muted))
+        pw.Text(t.empty ?? say.reportEmpty, style: const pw.TextStyle(fontSize: 10, color: _muted))
       else
         pw.Table(
           border: const pw.TableBorder(horizontalInside: pw.BorderSide(color: _line, width: 0.5)),
@@ -209,10 +214,10 @@ class PdfReport {
     );
   }
 
-  static pw.Widget _summaryTable(List<ReportSection> sections) {
+  static pw.Widget _summaryTable(SharedTexts t, List<ReportSection> sections) {
     List<String> row(String name, Iterable<Entry> entries, String? symbol) {
-      final t = Totals.of(entries);
-      return [name, for (final v in [t.cashIn, t.cashOut, t.balance]) Fmt.money(v, symbol: symbol)];
+      final sum = Totals.of(entries);
+      return [name, for (final v in [sum.cashIn, sum.cashOut, sum.balance]) Fmt.money(v, symbol: symbol)];
     }
 
     // One total for each currency, never one of them all.
@@ -221,15 +226,15 @@ class PdfReport {
     final rows = [
       for (final s in sections) row(_name(s, several), s.entries, s.currency?.symbol),
       for (final MapEntry(key: code, value: c) in currencies.entries)
-        row(several ? 'Total $code' : 'Total', [for (final s in sections) if (s.currency?.code == code) ...s.entries], c?.symbol),
+        row(several ? t.totalOf('$code') : t.total, [for (final s in sections) if (s.currency?.code == code) ...s.entries], c?.symbol),
     ];
     return pw.Column(
       crossAxisAlignment: pw.CrossAxisAlignment.start,
       children: [
-        pw.Text('Summary', style: pw.TextStyle(fontSize: 12, fontWeight: pw.FontWeight.bold)),
+        pw.Text(t.summary, style: pw.TextStyle(fontSize: 12, fontWeight: pw.FontWeight.bold)),
         pw.SizedBox(height: 6),
         pw.TableHelper.fromTextArray(
-          headers: ['Account', 'Cash In', 'Cash Out', 'Balance'],
+          headers: [t.account, t.cashIn, t.cashOut, t.balance],
           data: rows,
           headerStyle: pw.TextStyle(fontSize: 9, fontWeight: pw.FontWeight.bold),
           cellStyle: const pw.TextStyle(fontSize: 9),
@@ -249,6 +254,7 @@ class PdfReport {
   static String _name(ReportSection s, bool several) => several ? '${s.accountName} (${s.currency?.code})' : s.accountName;
 
   static List<pw.Widget> _section(
+    SharedTexts t,
     ReportSection s, {
     required bool showName,
     required bool showCurrency,
@@ -263,7 +269,7 @@ class PdfReport {
       running += e.signed;
       rows.add([
         '${Fmt.dayShort(e.occurredAt)}\n${Fmt.time(e.occurredAt)}',
-        e.title,
+        e.titleIn(t),
         if (showCategory) s.categories[e.id]?.name ?? '',
         e.isIn ? Fmt.number(e.amount) : '',
         e.isIn ? '' : Fmt.number(e.amount),
@@ -282,24 +288,24 @@ class PdfReport {
         ),
       pw.Row(
         children: [
-          _stat('Total Cash In', money(tot.cashIn), _green),
+          _stat(t.totalCashIn, money(tot.cashIn), _green),
           pw.SizedBox(width: 8),
-          _stat('Total Cash Out', money(tot.cashOut), _red),
+          _stat(t.totalCashOut, money(tot.cashOut), _red),
           pw.SizedBox(width: 8),
-          _stat('Balance', money(tot.balance), tot.balance < 0 ? _red : PdfColors.black),
+          _stat(t.balance, money(tot.balance), tot.balance < 0 ? _red : PdfColors.black),
         ],
       ),
       pw.SizedBox(height: 10),
       if (s.opening != 0)
         pw.Padding(
           padding: const pw.EdgeInsets.only(bottom: 4),
-          child: pw.Text('Opening balance: ${money(s.opening)}', style: const pw.TextStyle(fontSize: 9, color: _muted)),
+          child: pw.Text(t.openingBalance(money(s.opening)), style: const pw.TextStyle(fontSize: 9, color: _muted)),
         ),
       if (rows.isEmpty)
-        pw.Text('No entries in this period.', style: const pw.TextStyle(fontSize: 10, color: _muted))
+        pw.Text(t.reportNoEntries, style: const pw.TextStyle(fontSize: 10, color: _muted))
       else
         pw.TableHelper.fromTextArray(
-          headers: ['Date', 'Notes', if (showCategory) 'Category', 'Cash In', 'Cash Out', 'Balance'],
+          headers: [t.date, t.notes, if (showCategory) t.category, t.cashIn, t.cashOut, t.balance],
           data: rows,
           headerStyle: pw.TextStyle(fontSize: 9, fontWeight: pw.FontWeight.bold),
           cellStyle: const pw.TextStyle(fontSize: 9),

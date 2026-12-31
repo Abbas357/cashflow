@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../data/models/models.dart';
+import '../../l10n/shared_texts.dart';
 import '../../state/ledger_controller.dart';
 import 'common.dart';
 
@@ -77,7 +78,7 @@ class EntryTile extends StatelessWidget {
                             border: Border.all(color: c.hairline),
                             borderRadius: BorderRadius.circular(6),
                           ),
-                          child: Text('Edited', style: t.labelSmall?.copyWith(fontSize: 10)),
+                          child: Text(texts.entryEdited, style: t.labelSmall?.copyWith(fontSize: 10)),
                         ),
                       ],
                     ],
@@ -100,7 +101,7 @@ class EntryTile extends StatelessWidget {
                 if (balance != null) ...[
                   const SizedBox(height: 3),
                   Text(
-                    'Bal ${veiled(context, Fmt.money(balance!, symbol: symbol), always: veil)}',
+                    texts.entryBalance(veiled(context, Fmt.money(balance!, symbol: symbol), always: veil)),
                     style: t.bodySmall?.copyWith(
                       fontFeatures: const [FontFeature.tabularFigures()],
                     ),

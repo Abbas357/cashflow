@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/currencies.dart';
 import '../../data/models/models.dart';
+import '../../l10n/shared_texts.dart';
 import '../../state/ledger_controller.dart';
 import '../widgets/common.dart';
 import '../widgets/currency_picker.dart';
@@ -42,7 +43,7 @@ class _BookCurrencyDialogState extends State<_BookCurrencyDialog> {
       return;
     }
     if (!mounted) return;
-    toast(context, to == null ? '${widget.account.name} shows the currency of each device' : '${widget.account.name} is in ${to.code} now');
+    toast(context, to == null ? texts.currencyNowDevice(widget.account.name) : texts.currencyNowOwn(widget.account.name, to.code));
     Navigator.pop(context);
   }
 
@@ -52,7 +53,7 @@ class _BookCurrencyDialogState extends State<_BookCurrencyDialog> {
     final c = context.cash;
     final device = _ledger.settings.currency;
     return AlertDialog(
-      title: Text('Currency of ${widget.account.name}'),
+      title: Text(texts.currencyOf(widget.account.name)),
       contentPadding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
       content: SizedBox(
         width: 400,
@@ -66,27 +67,27 @@ class _BookCurrencyDialogState extends State<_BookCurrencyDialog> {
               children: [
                 RadioListTile<bool>(
                   value: false,
-                  title: Text('Same as this device${device.isEmpty ? '' : ' ($device)'}'),
-                  subtitle: const Text('Each person sees the currency of their own Settings.'),
+                  title: Text(device.isEmpty ? texts.currencySameAsDevice : texts.currencySameAsDeviceNow(device)),
+                  subtitle: Text(texts.currencySameAsDeviceText),
                 ),
-                const RadioListTile<bool>(
+                RadioListTile<bool>(
                   value: true,
-                  title: Text('Its own currency'),
-                  subtitle: Text('The same for everyone who opens this account.'),
+                  title: Text(texts.currencyOwn),
+                  subtitle: Text(texts.currencyOwnText),
                 ),
                 if (_own)
                   Padding(
                     padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
                     child: CurrencyPicker(
                       value: _picked,
-                      label: 'Currency',
+                      label: texts.currency,
                       onPicked: (v) => setState(() => _picked = v),
                     ),
                   ),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
                   child: Text(
-                    'Only the symbol changes. No amount is converted: 500 stays 500.',
+                    texts.currencyOnlySymbol,
                     style: t.bodySmall?.copyWith(color: c.muted),
                   ),
                 ),
@@ -96,11 +97,11 @@ class _BookCurrencyDialogState extends State<_BookCurrencyDialog> {
         ),
       ),
       actions: [
-        TextButton(onPressed: _saving ? null : () => Navigator.pop(context), child: const Text('Cancel')),
+        TextButton(onPressed: _saving ? null : () => Navigator.pop(context), child: Text(texts.cancel)),
         FilledButton(
           style: FilledButton.styleFrom(minimumSize: const Size(88, 44)),
           onPressed: _saving || _own && _picked == null && !_unknown ? null : _save,
-          child: const Text('Save'),
+          child: Text(texts.save),
         ),
       ],
     );

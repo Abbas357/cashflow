@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/utils/responsive.dart';
 import '../../data/models/models.dart';
+import '../../l10n/shared_texts.dart';
 import '../../services/update_check.dart';
 import '../../state/ledger_controller.dart';
 import '../accounts/type_icon.dart';
@@ -65,19 +66,16 @@ class _UpdateNotice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final kind = type == null ? 'made with a newer version of Cash Flow' : 'a ${type!.label}';
     return _Notice(
       type: type,
-      title: 'Update Cash Flow to open this account',
-      text:
-          'This account is $kind, which this version of the app cannot open yet. '
-          'Its data is safe and stays as it is. Update the app to open it.',
+      title: texts.updateNoticeTitle,
+      text: type == null ? texts.updateNoticeUnknown : texts.updateNoticeTyped(type!.label),
       actions: [
         if (kIsWeb)
           FilledButton.icon(
             onPressed: UpdateCheck.reload,
             icon: const Icon(Icons.refresh_rounded),
-            label: const Text('Reload the app'),
+            label: Text(texts.reloadApp),
           ),
       ],
     );
@@ -90,10 +88,10 @@ class _ProjectNotice extends StatelessWidget {
   Future<void> _delete(BuildContext context, Account a) async {
     final ok = await confirm(
       context,
-      title: 'Delete "${a.name}"?',
+      title: texts.accountDeleteTitle(a.name),
       message: a.isShared
-          ? 'The account will be removed, also for the people it is shared with.'
-          : 'The account will be removed.',
+          ? texts.accountDeleteShared
+          : texts.accountDeletePlain,
     );
     if (ok && context.mounted) await context.read<LedgerController>().deleteAccount(a);
   }
@@ -103,17 +101,15 @@ class _ProjectNotice extends StatelessWidget {
     final a = context.select<LedgerController, Account?>((l) => l.current);
     final mine = a?.role == AccountRole.owner;
     return _Notice(
-      title: 'Project accounts are no longer part of Cash Flow',
-      text:
-          'This account can no longer be opened. Your other accounts are as they were. '
-          '${mine ? 'You can delete it, or leave it here.' : 'Only its owner can delete it.'}',
+      title: texts.projectNoticeTitle,
+      text: mine ? texts.projectNoticeOwner : texts.projectNoticeGuest,
       actions: [
         if (mine)
           OutlinedButton.icon(
             onPressed: () => _delete(context, a!),
             style: OutlinedButton.styleFrom(foregroundColor: Theme.of(context).colorScheme.error),
             icon: const Icon(Icons.delete_outline_rounded),
-            label: const Text('Delete this account'),
+            label: Text(texts.accountDeleteThis),
           ),
       ],
     );
@@ -156,7 +152,7 @@ class _Notice extends StatelessWidget {
                     OutlinedButton.icon(
                       onPressed: () => showAccountSwitcher(context),
                       icon: const Icon(Icons.folder_open_rounded),
-                      label: const Text('Open another account'),
+                      label: Text(texts.accountOpenAnother),
                     ),
                   ],
                 ),

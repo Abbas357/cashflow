@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/legal/privacy_policy.dart';
+import '../../l10n/language.dart';
+import '../../l10n/shared_texts.dart';
 import '../widgets/common.dart';
 
 /// The public copy for Google Play is web/privacy/index.html, made from the same text.
@@ -12,10 +14,14 @@ class PrivacyPolicyPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     return Scaffold(
-      appBar: AppBar(title: const Text('Privacy policy')),
+      appBar: AppBar(title: Text(texts.privacyPolicy)),
       body: PageBody(
         maxWidth: 680,
         children: [
+          if (Language.current != Language.english) ...[
+            Text(texts.privacyInEnglish, style: t.bodyMedium),
+            const SizedBox(height: 8),
+          ],
           Text('Last updated $privacyUpdated', style: t.bodySmall),
           const SizedBox(height: 8),
           SelectableText(privacyIntro, style: t.bodyMedium),
@@ -54,7 +60,7 @@ class PrivacyPolicyPage extends StatelessWidget {
           OutlinedButton.icon(
             onPressed: () => launchUrl(Uri(scheme: 'mailto', path: privacyEmails.join(','))),
             icon: const Icon(Icons.mail_outline_rounded),
-            label: const Text('Email about privacy'),
+            label: Text(texts.privacyEmailSubject),
           ),
         ],
       ),

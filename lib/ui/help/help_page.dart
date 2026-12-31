@@ -6,7 +6,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/config/brand.dart';
 import '../../core/legal/privacy_policy.dart' show privacyEmails;
-import '../../core/legal/usage_note.dart';
+import '../../l10n/shared_texts.dart';
 import '../../core/routing/app_router.dart';
 import '../../core/utils/phone_info.dart';
 import '../../data/models/account_type.dart';
@@ -21,11 +21,11 @@ import 'how_to_use_page.dart';
 import 'videos.dart';
 
 /// Each question, and whether it is about a cash book only.
-const _faq = [
+List<(String, String, bool)> get _faq => [
   (
     'Where is my data stored?',
     'On this device, in a private database. Your entries are not sent anywhere until you sign in with Google. '
-        '$usageNote',
+        '${texts.usageNote}',
     false,
   ),
   (
@@ -106,7 +106,7 @@ class HelpPage extends StatelessWidget {
                 const SizedBox(height: 12),
                 Text('Cash Flow', style: t.headlineSmall),
                 const SizedBox(height: 2),
-                Text(appTagline, style: t.bodyMedium, textAlign: TextAlign.center),
+                Text(texts.tagline, style: t.bodyMedium, textAlign: TextAlign.center),
                 const SizedBox(height: 4),
                 Text('Version $appVersion', style: t.bodySmall),
               ],

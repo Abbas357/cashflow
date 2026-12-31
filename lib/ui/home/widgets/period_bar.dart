@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../l10n/shared_texts.dart';
 import '../../../state/ledger_controller.dart';
 import '../../../state/period.dart';
 
@@ -81,7 +82,7 @@ class PeriodBar extends StatelessWidget {
             child: Row(
               children: [
                 IconButton(
-                  tooltip: 'Previous',
+                  tooltip: texts.previous,
                   visualDensity: VisualDensity.compact,
                   icon: const Icon(Icons.chevron_left_rounded),
                   onPressed: p.canStep ? () => ledger.stepPeriod(-1) : null,
@@ -101,14 +102,14 @@ class PeriodBar extends StatelessWidget {
                 ),
                 if (p.kind == PeriodKind.custom)
                   IconButton(
-                    tooltip: 'Clear range',
+                    tooltip: texts.dateRangeClear,
                     visualDensity: VisualDensity.compact,
                     icon: const Icon(Icons.close_rounded, size: 20),
                     onPressed: () => ledger.setPeriodKind(PeriodKind.all),
                   )
                 else
                   IconButton(
-                    tooltip: 'Next',
+                    tooltip: texts.next,
                     visualDensity: VisualDensity.compact,
                     icon: const Icon(Icons.chevron_right_rounded),
                     onPressed: p.canStep ? () => ledger.stepPeriod(1) : null,

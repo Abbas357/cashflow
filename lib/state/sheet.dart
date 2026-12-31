@@ -1,16 +1,22 @@
+import '../l10n/shared_texts.dart';
+
 /// A paper written once and drawn twice: on the screen (and as a picture) by `DrawnSheet`, and as a PDF by `SheetPdf`.
 class Sheet {
   /// Beside the logo at the top, such as 'Receipt' and 'Order 12'.
   final String kind;
   final String number;
+
+  /// The language it is written in.
+  final SharedTexts texts;
   final List<SheetPart> parts;
 
   /// A whole A4 page, in place of A5 or a roll.
   final bool wide;
 
-  const Sheet({required this.kind, this.number = '', required this.parts, this.wide = false});
+  Sheet({required this.kind, this.number = '', required this.parts, this.wide = false, SharedTexts? texts})
+    : texts = texts ?? sharedTexts.now;
 
-  String get words => [kind, number, for (final p in parts) p.words].join('\n');
+  String get words => [kind, number, for (final p in parts) p.words, texts.signatureAndDate].join('\n');
 }
 
 sealed class SheetPart {
@@ -113,7 +119,7 @@ class SheetSign extends SheetPart {
   const SheetSign(this.people);
 
   @override
-  String get words => ['Signature and date', for (final p in people) '${p.role} ${p.name}'].join('\n');
+  String get words => [for (final p in people) '${p.role} ${p.name}'].join('\n');
 }
 
 class SheetRule extends SheetPart {

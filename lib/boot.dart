@@ -18,6 +18,8 @@ import 'core/utils/responsive.dart';
 import 'data/db/app_database.dart';
 import 'data/models/models.dart';
 import 'data/repositories/ledger_repository.dart';
+import 'l10n/language.dart';
+import 'l10n/shared_texts.dart';
 import 'services/ads/ads.dart';
 import 'services/backups.dart';
 import 'services/cloud_sync.dart';
@@ -40,18 +42,34 @@ import 'ui/navigation/app_menu.dart';
 import 'ui/navigation/app_shell.dart';
 import 'ui/parts.dart';
 
-class _Step {
-  final String label;
-  final double share;
-  const _Step(this.label, this.share);
-}
+enum _Step {
+  settings('reading settings', 0.2),
+  dates('preparing dates', 0.1),
+  signIn('checking sign-in', 0.1),
+  database('opening your books', 0.35),
+  accounts('loading accounts', 0.25);
 
-const _settings = _Step('Reading settings', 0.2);
-const _dates = _Step('Preparing dates', 0.1);
-const _signIn = _Step('Checking sign-in', 0.1);
-const _database = _Step('Opening your books', 0.35);
-const _accounts = _Step('Loading accounts', 0.25);
-const _steps = [_settings, _dates, _signIn, _database, _accounts];
+  /// In what is copied or reported when a start fails: English in every language, for whoever reads it.
+  final String plain;
+  final double share;
+  const _Step(this.plain, this.share);
+
+  String get label => switch (this) {
+    settings => texts.bootSettings,
+    dates => texts.bootDates,
+    signIn => texts.bootSignIn,
+    database => texts.bootBooks,
+    accounts => texts.bootAccounts,
+  };
+
+  String get failed => switch (this) {
+    settings => texts.bootFailedSettings,
+    dates => texts.bootFailedDates,
+    signIn => texts.bootFailedSignIn,
+    database => texts.bootFailedBooks,
+    accounts => texts.bootFailedAccounts,
+  };
+}
 
 class BootApp extends StatefulWidget {
   final bool cloud;
@@ -104,7 +122,7 @@ class _BootAppState extends State<BootApp> {
     return kIsWeb ? _webStart + (1 - _webStart) * done : 0.05 + 0.95 * done;
   }
 
-  _Step? get _waitingOn => _steps.where((s) => !_done.contains(s)).firstOrNull;
+  _Step? get _waitingOn => _Step.values.where((s) => !_done.contains(s)).firstOrNull;
 
   /// The steps run side by side, so each is started here and awaited where its result is needed.
   Future<T> _run<T>(_Step step, Future<T> Function() work) {
@@ -137,23 +155,28 @@ class _BootAppState extends State<BootApp> {
     });
     try {
       // Opening the books takes longest, so it starts first and everything else runs beside it.
-      final database = _run(_database, () => AppDatabase.open(beforeUpgrade: Backups.instance.beforeUpdate));
-      final dates = _run(_dates, () => initializeDateFormatting('en'));
+      final database = _run(_Step.database, () => AppDatabase.open(beforeUpgrade: Backups.instance.beforeUpdate));
+      final dates = _run(_Step.dates, () => initializeDateFormatting('en'));
       final logo = BrandMark.preload().timeout(const Duration(seconds: 2)).catchError((_) {});
       final lockFile = LockFile.open();
       final settings = SettingsController(
-        await _run(_settings, SharedPreferences.getInstance),
+        await _run(_Step.settings, SharedPreferences.getInstance),
         lockFile: await lockFile,
       );
       final lock = _lock = AppLock(settings);
       Notifier.plain = () => settings.plainNotices;
+      if (settings.language != Language.english) {
+        // The texts of Flutter's own widgets ask for the names of months and days.
+        await dates;
+        await Language.start(settings.language);
+      }
       await logo;
       setState(() => _prefs = settings);
       _show();
 
       final signIn = widget.cloud && CloudConfig.enabled
           ? _run(
-              _signIn,
+              _Step.signIn,
               () => Supabase.initialize(
                 url: CloudConfig.url,
                 publishableKey: CloudConfig.publishableKey,
@@ -165,7 +188,7 @@ class _BootAppState extends State<BootApp> {
                 ),
               ),
             )
-          : _run(_signIn, () async {});
+          : _run(_Step.signIn, () async {});
       _cloud = signIn;
       final country = widget.cloud && settings.country == null ? _findCountry(settings) : null;
       if (!kIsWeb) await warmParts();
@@ -174,7 +197,7 @@ class _BootAppState extends State<BootApp> {
       await signIn;
       final repo = LedgerRepository(await database, Actor(settings.userId, settings.displayName));
       final ledger = LedgerController(repo, settings);
-      await _run(_accounts, () async {
+      await _run(_Step.accounts, () async {
         try {
           await claimBooks(ledger);
         } catch (e) {
@@ -207,7 +230,7 @@ class _BootAppState extends State<BootApp> {
           stack: stack,
           library: 'cash_flow startup',
           context: ErrorDescription(
-            'while ${_failed?.label.toLowerCase() ?? 'starting'}',
+            'while ${_failed?.plain ?? 'starting'}',
           ),
         ),
       );
@@ -254,6 +277,7 @@ class _BootAppState extends State<BootApp> {
     // Sync registers the phone for pushes, so Firebase comes before it.
     await Push.initialize();
     unawaited(Notifier.prepare());
+    _followLanguage(settings);
     unawaited(cloud.start());
     if (CloudConfig.enabled) {
       InstallReport(settings, ledger: ledger, signedIn: () => cloud.signedIn).start();
@@ -269,6 +293,17 @@ class _BootAppState extends State<BootApp> {
       todo_notices.TodoNotices(ledger, settings).start();
     });
     unawaited(Ads.start());
+  }
+
+  /// What the phone itself keeps in the language of the app.
+  static void _followLanguage(SettingsController settings) {
+    var said = Language.current;
+    settings.addListener(() {
+      if (said == Language.current) return;
+      said = Language.current;
+      unawaited(IconShortcuts.speak());
+      unawaited(Notifier.speak());
+    });
   }
 
   /// Italic is drawn in one place, so a deploy leaves it out of the fonts fetched before the first frame (tool/web_cache_bust.dart). Web only: a phone has it already, and there a font loaded this way would stand in for the whole family.
@@ -304,7 +339,7 @@ class _BootAppState extends State<BootApp> {
   Widget build(BuildContext context) {
     final failed = _error == null
         ? null
-        : _Failed(step: _failed?.label, error: _error!, stack: _stack, onRetry: _start);
+        : _Failed(step: _failed, error: _error!, stack: _stack, onRetry: _start);
     final settings = _prefs;
     return Directionality(
       textDirection: TextDirection.ltr,
@@ -364,15 +399,19 @@ class _BootShellState extends State<_BootShell> {
       ThemeMode.light => false,
       ThemeMode.system => system,
     };
+    final flutter = Language.flutterTexts;
     return Localizations(
-      locale: const Locale('en'),
-      delegates: const [
-        DefaultMaterialLocalizations.delegate,
-        DefaultWidgetsLocalizations.delegate,
+      locale: flutter?.locale ?? const Locale('en'),
+      delegates: [
+        ...?flutter?.delegates,
+        if (flutter == null) ...const [DefaultMaterialLocalizations.delegate, DefaultWidgetsLocalizations.delegate],
       ],
-      child: Theme(
-        data: dark ? AppTheme.darkTheme : AppTheme.lightTheme,
-        child: ScaffoldMessenger(child: Overlay(initialEntries: [_entry])),
+      child: Directionality(
+        textDirection: Language.current.direction,
+        child: Theme(
+          data: dark ? AppTheme.darkTheme : AppTheme.lightTheme,
+          child: ScaffoldMessenger(child: Overlay(initialEntries: [_entry])),
+        ),
       ),
     );
   }
@@ -455,7 +494,7 @@ class _Loading extends StatelessWidget {
             const BrandMark(size: 96),
             const SizedBox(height: 28),
             Semantics(
-              label: 'Loading Cash Flow',
+              label: texts.bootLoading,
               value: '${(progress * 100).round()}%',
               child: Container(
                 width: 140,
@@ -494,7 +533,7 @@ class _Loading extends StatelessWidget {
                   child: Padding(
                     padding: const EdgeInsets.only(top: 16),
                     child: Text(
-                      waitingOn == null ? '' : '$waitingOn…',
+                      waitingOn == null ? '' : texts.bootWaiting(waitingOn!),
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                   ),
@@ -509,7 +548,7 @@ class _Loading extends StatelessWidget {
 }
 
 class _Failed extends StatelessWidget {
-  final String? step;
+  final _Step? step;
   final Object error;
   final StackTrace? stack;
   final VoidCallback onRetry;
@@ -526,7 +565,7 @@ class _Failed extends StatelessWidget {
     final t = Theme.of(context).textTheme;
     final details =
         'Cash Flow could not start'
-        '${step == null ? '' : ' while ${step!.toLowerCase()}'}.\n\n$error\n\n$stack';
+        '${step == null ? '' : ' while ${step!.plain}'}.\n\n$error\n\n$stack';
 
     return Scaffold(
       body: SafeArea(
@@ -540,15 +579,13 @@ class _Failed extends StatelessWidget {
                 const Center(child: BrandMark(size: 72)),
                 const SizedBox(height: 20),
                 Text(
-                  'Cash Flow could not start',
+                  texts.bootFailed,
                   style: t.titleLarge,
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  step == null
-                      ? 'Something went wrong while starting.'
-                      : 'Something went wrong while ${step!.toLowerCase()}.',
+                  step?.failed ?? texts.bootFailedStarting,
                   style: t.bodyMedium,
                   textAlign: TextAlign.center,
                 ),
@@ -570,18 +607,18 @@ class _Failed extends StatelessWidget {
                 FilledButton.icon(
                   onPressed: onRetry,
                   icon: const Icon(Icons.refresh_rounded),
-                  label: const Text('Try again'),
+                  label: Text(texts.tryAgain),
                 ),
                 const SizedBox(height: 10),
                 OutlinedButton.icon(
                   onPressed: () {
                     Clipboard.setData(ClipboardData(text: details));
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Details copied')),
+                      SnackBar(content: Text(texts.detailsCopied)),
                     );
                   },
                   icon: const Icon(Icons.copy_rounded),
-                  label: const Text('Copy details'),
+                  label: Text(texts.copyDetails),
                 ),
               ],
             ),

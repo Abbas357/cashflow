@@ -2,13 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/utils/id_card.dart';
+import '../../l10n/shared_texts.dart';
 import '../../state/settings_controller.dart';
 
 /// The number of an identity card, always optional and from any country (decision 22).
 class IdCardField extends StatelessWidget {
   final TextEditingController controller;
   final ValueChanged<String>? onChanged;
-  final String label;
+  final String? label;
   final String? helper;
   final bool dense;
 
@@ -16,7 +17,7 @@ class IdCardField extends StatelessWidget {
     super.key,
     required this.controller,
     this.onChanged,
-    this.label = 'Identity card number (optional)',
+    this.label,
     this.helper,
     this.dense = false,
   });
@@ -30,7 +31,7 @@ class IdCardField extends StatelessWidget {
     textCapitalization: TextCapitalization.characters,
     inputFormatters: [IdCardFormatter(context.select<SettingsController, String?>((s) => s.country))],
     decoration: InputDecoration(
-      labelText: label,
+      labelText: label ?? texts.idCard,
       helperText: helper,
       helperMaxLines: 2,
       isDense: dense,

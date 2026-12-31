@@ -2,11 +2,11 @@ import 'dart:math' as math;
 
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/days.dart';
 import '../../core/utils/formatters.dart';
+import '../../l10n/shared_texts.dart';
 import '../../state/analytics.dart';
 import '../widgets/common.dart' show veiled;
 
@@ -117,7 +117,7 @@ class InOutBarChart extends StatelessWidget {
     if (peak == 0) {
       return SizedBox(
         height: height * 0.5,
-        child: Center(child: Text('No entries in these months yet', style: Theme.of(context).textTheme.bodySmall)),
+        child: Center(child: Text(texts.chartNoEntries, style: Theme.of(context).textTheme.bodySmall)),
       );
     }
     final interval = _niceStep(peak);
@@ -133,8 +133,8 @@ class InOutBarChart extends StatelessWidget {
             Wrap(
               spacing: 16,
               children: [
-                LegendDot(color: c.inChart, label: 'Cash in'),
-                LegendDot(color: c.outChart, label: 'Cash out'),
+                LegendDot(color: c.inChart, label: texts.sumIn),
+                LegendDot(color: c.outChart, label: texts.sumOut),
               ],
             ),
             const SizedBox(height: 16),
@@ -173,7 +173,7 @@ class InOutBarChart extends StatelessWidget {
                         const TextStyle(color: Colors.white70, fontSize: 11),
                         children: [
                           TextSpan(
-                            text: '${ri == 0 ? 'In' : 'Out'}  ${Fmt.money(rod.toY)}',
+                            text: (ri == 0 ? texts.chartIn : texts.chartOut)(Fmt.money(rod.toY)),
                             style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 13),
                           ),
                         ],
@@ -229,7 +229,7 @@ class NetBarChart extends StatelessWidget {
     if (hi == 0 && lo == 0) {
       return SizedBox(
         height: height * 0.5,
-        child: Center(child: Text('Nothing saved in these months', style: Theme.of(context).textTheme.bodySmall)),
+        child: Center(child: Text(texts.chartNothingSaved, style: Theme.of(context).textTheme.bodySmall)),
       );
     }
     final interval = _niceStep(hi - lo);
@@ -432,7 +432,7 @@ class RankBar extends StatelessWidget {
     final t = Theme.of(context).textTheme;
     final frac = max <= 0 ? 0.0 : (value / max).clamp(0.0, 1.0);
     return Tooltip(
-      message: '$label: ${veiled(context, Fmt.money(value))}',
+      message: texts.labelled(label, veiled(context, Fmt.money(value))),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 6),
         child: Column(
@@ -516,7 +516,7 @@ class GoalChart extends StatelessWidget {
     final interval = _niceStep(hi - lo);
     final maxY = _snap(hi * 1.05, interval);
     final minY = lo >= 0 ? 0.0 : _snap(lo, interval);
-    final dates = maxX > 300 ? DateFormat('MMM yy') : DateFormat('d MMM');
+    final date = maxX > 300 ? Fmt.monthShort : Fmt.dayMonth;
     final pace = color.withValues(alpha: 0.45);
 
     return Column(
@@ -525,9 +525,9 @@ class GoalChart extends StatelessWidget {
         Wrap(
           spacing: 16,
           children: [
-            LegendDot(color: color, label: 'Saved'),
-            if (due != null) LegendDot(color: pace, label: 'Pace to the date'),
-            LegendDot(color: c.muted, label: 'Target'),
+            LegendDot(color: color, label: texts.chartSaved),
+            if (due != null) LegendDot(color: pace, label: texts.chartPace),
+            LegendDot(color: c.muted, label: texts.chartTarget),
           ],
         ),
         const SizedBox(height: 14),
@@ -554,7 +554,7 @@ class GoalChart extends StatelessWidget {
                     meta: meta,
                     space: 6,
                     fitInside: SideTitleFitInsideData.fromTitleMeta(meta, distanceFromEdge: 0),
-                    child: Text(dates.format(dayAfter(start, v.round())), style: style),
+                    child: Text(date(dayAfter(start, v.round())), style: style),
                   );
                 },
               ),
@@ -635,9 +635,7 @@ class BillAmountChart extends StatelessWidget {
     final peak = paid.fold<double>(expected, (m, p) => math.max(m, p.$2));
     final interval = _niceStep(peak);
     final maxY = math.max(interval, _snap(peak * 1.05, interval));
-    final label = DateFormat(
-      paid.length > 1 && paid.last.$1.difference(paid.first.$1).inDays > 300 ? 'MMM yy' : 'd MMM',
-    );
+    final date = paid.length > 1 && paid.last.$1.difference(paid.first.$1).inDays > 300 ? Fmt.monthShort : Fmt.dayMonth;
     final every = (paid.length / 6).ceil();
 
     return Column(
@@ -646,8 +644,8 @@ class BillAmountChart extends StatelessWidget {
         Wrap(
           spacing: 16,
           children: [
-            LegendDot(color: color, label: 'Paid'),
-            if (expected > 0) LegendDot(color: c.muted, label: 'Expected now'),
+            LegendDot(color: color, label: texts.paid),
+            if (expected > 0) LegendDot(color: c.muted, label: texts.chartExpectedNow),
           ],
         ),
         const SizedBox(height: 14),
@@ -673,7 +671,7 @@ class BillAmountChart extends StatelessWidget {
                   }
                   return Padding(
                     padding: const EdgeInsets.only(top: 6),
-                    child: Text(label.format(paid[i].$1), style: style),
+                    child: Text(date(paid[i].$1), style: style),
                   );
                 },
               ),
@@ -687,7 +685,7 @@ class BillAmountChart extends StatelessWidget {
                   getTooltipColor: (_) => _tooltipBg(context),
                   tooltipBorderRadius: BorderRadius.circular(8),
                   getTooltipItem: (group, gi, rod, ri) => BarTooltipItem(
-                    'Due ${Fmt.dayShort(paid[gi].$1)}\n',
+                    '${texts.chartDue(Fmt.dayShort(paid[gi].$1))}\n',
                     const TextStyle(color: Colors.white70, fontSize: 11),
                     children: [
                       TextSpan(

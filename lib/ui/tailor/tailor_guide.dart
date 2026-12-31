@@ -1,6 +1,6 @@
 import '../guide/spot.dart';
 
-const tailorGuide = [
+List<GuideStep> get tailorGuide => [
   GuideStep.press('setup', 'Press here to set up your shop.'),
   GuideStep.fill('shop', 'Type the name of your shop. It is printed on every receipt.'),
   GuideStep.fill('price', 'Tick what you make, and type your usual price for one. The rest can wait.'),

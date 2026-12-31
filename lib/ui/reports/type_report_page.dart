@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../core/routing/app_router.dart';
 import '../../core/theme/app_theme.dart';
 import '../../data/models/models.dart';
+import '../../l10n/shared_texts.dart';
 import '../../state/ledger_controller.dart';
 import '../accounts/type_icon.dart';
 import '../navigation/menu_items.dart';
@@ -28,12 +29,12 @@ class TypeReportPage extends StatelessWidget {
     ].firstOrNull;
     if (found == null) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Reports')),
+        appBar: AppBar(title: Text(texts.reports)),
         body: EmptyState(
           icon: Icons.assessment_outlined,
-          title: 'No such report',
-          message: 'This address has no report. The reports of the open account are in the menu.',
-          action: FilledButton(onPressed: () => context.go(Routes.home), child: const Text('Go home')),
+          title: texts.reportUnknown,
+          message: texts.reportUnknownText,
+          action: FilledButton(onPressed: () => context.go(Routes.home), child: Text(texts.goHome)),
         ),
       );
     }
@@ -63,10 +64,13 @@ class _OtherType extends StatelessWidget {
     final accounts = context.select<LedgerController, List<Account>>(
       (l) => [for (final a in l.accounts) if (a.type == type) a],
     );
-    final o = open;
-    final what = o == null
-        ? ''
-        : ' ${o.name} is ${o.type == null ? 'a type this version cannot open' : '${'AEIOU'.contains(o.type!.label[0]) ? 'an' : 'a'} ${o.type!.label} account'}.';
+    final what = [
+      texts.reportOfTypes(label, type.label),
+      if (open case final o?)
+        o.type == null
+            ? texts.reportOpenUnknown(o.name)
+            : texts.reportOpenIs(o.name, o.type!.label, 'AEIOU'.contains(o.type!.label[0]) ? 'yes' : 'no'),
+    ];
     return Scaffold(
       appBar: AppBar(title: Text(label)),
       body: PageBody(
@@ -84,7 +88,7 @@ class _OtherType extends StatelessWidget {
                 Icon(Icons.info_outline_rounded, size: 20, color: scheme.primary),
                 const SizedBox(width: 10),
                 Expanded(
-                  child: Text('$label is a report for ${type.label} accounts.$what', style: t.bodyMedium),
+                  child: Text(what.join(' '), style: t.bodyMedium),
                 ),
               ],
             ),
@@ -93,12 +97,12 @@ class _OtherType extends StatelessWidget {
           if (accounts.isEmpty)
             EmptyState(
               icon: Icons.assessment_outlined,
-              title: 'No ${type.label} account yet',
-              message: 'Add one from the account menu, then its reports show here.',
-              action: FilledButton(onPressed: () => context.go(Routes.home), child: const Text('Go home')),
+              title: texts.reportNoAccount(type.label),
+              message: texts.reportNoAccountText,
+              action: FilledButton(onPressed: () => context.go(Routes.home), child: Text(texts.goHome)),
             )
           else ...[
-            Text('Switch to ${accounts.length == 1 ? 'this account' : 'one of these accounts'}', style: t.labelLarge),
+            Text(accounts.length == 1 ? texts.reportSwitchOne : texts.reportSwitchSome, style: t.labelLarge),
             const SizedBox(height: 8),
             Card(
               margin: EdgeInsets.zero,
@@ -110,7 +114,7 @@ class _OtherType extends StatelessWidget {
                     ListTile(
                       leading: TypeIcon(type, size: 36),
                       title: Text(a.name),
-                      subtitle: a.isShared ? const Text('Shared') : null,
+                      subtitle: a.isShared ? Text(texts.shared) : null,
                       trailing: const Icon(Icons.chevron_right_rounded),
                       onTap: () => context.read<LedgerController>().selectAccount(a),
                     ),

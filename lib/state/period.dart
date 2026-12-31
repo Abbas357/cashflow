@@ -1,17 +1,24 @@
 import 'package:flutter/material.dart';
 
 import '../core/utils/formatters.dart';
+import '../l10n/shared_texts.dart';
 
 enum PeriodKind {
-  all('All'),
-  daily('Daily'),
-  weekly('Weekly'),
-  monthly('Monthly'),
-  yearly('Yearly'),
-  custom('Range');
+  all,
+  daily,
+  weekly,
+  monthly,
+  yearly,
+  custom;
 
-  final String label;
-  const PeriodKind(this.label);
+  String get label => switch (this) {
+    all => texts.all,
+    daily => texts.periodDaily,
+    weekly => texts.periodWeekly,
+    monthly => texts.periodMonthly,
+    yearly => texts.periodYearly,
+    custom => texts.periodRange,
+  };
 }
 
 class Period {
@@ -94,21 +101,21 @@ class Period {
     final b = bounds;
     switch (kind) {
       case PeriodKind.all:
-        return 'All time';
+        return texts.allTime;
       case PeriodKind.daily:
         return Fmt.relativeDay(anchor);
       case PeriodKind.weekly:
         final end = b!.$2.subtract(const Duration(days: 1));
-        return '${Fmt.dayShort(b.$1)}  to  ${Fmt.dayShort(end)}';
+        return texts.periodFromTo(Fmt.dayShort(b.$1), Fmt.dayShort(end));
       case PeriodKind.monthly:
         return Fmt.month(anchor);
       case PeriodKind.yearly:
         final (start, end) = b!;
         if (yearStart == DateTime.january) return '${start.year}';
-        return '${Fmt.monthYear(start)} to ${Fmt.monthYear(DateTime(end.year, end.month - 1))}';
+        return texts.monthsSpan(Fmt.monthYear(start), Fmt.monthYear(DateTime(end.year, end.month - 1)));
       case PeriodKind.custom:
         final end = b!.$2.subtract(const Duration(days: 1));
-        return '${Fmt.dayShort(b.$1)}  to  ${Fmt.dayShort(end)}';
+        return texts.periodFromTo(Fmt.dayShort(b.$1), Fmt.dayShort(end));
     }
   }
 }

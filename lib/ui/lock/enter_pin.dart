@@ -4,16 +4,17 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../l10n/shared_texts.dart';
 import '../../state/app_lock.dart';
 import 'pin_pad.dart';
 
 /// The PIN that is kept, or the phone's own lock: on the lock screen and before a change in Settings.
 class EnterPin extends StatefulWidget {
   final double keySize;
-  final String ask;
+  final String? ask;
   final VoidCallback? onOpened;
 
-  const EnterPin({super.key, this.keySize = 64, this.ask = 'Enter your PIN.', this.onOpened});
+  const EnterPin({super.key, this.keySize = 64, this.ask, this.onOpened});
 
   @override
   State<EnterPin> createState() => _EnterPinState();
@@ -62,9 +63,9 @@ class _EnterPinState extends State<EnterPin> {
     if (await _lock.askPhone() && mounted) widget.onOpened?.call();
   }
 
-  static String _say(Duration left) {
+  static String _wait(Duration left) {
     final s = (left.inMilliseconds / 1000).ceil();
-    return s < 60 ? '$s seconds' : '${s ~/ 60}:${(s % 60).toString().padLeft(2, '0')} minutes';
+    return s < 60 ? texts.lockWaitSeconds(s) : texts.lockWaitMinutes('${s ~/ 60}:${(s % 60).toString().padLeft(2, '0')}');
   }
 
   @override
@@ -77,12 +78,12 @@ class _EnterPinState extends State<EnterPin> {
       children: [
         LockMessage(
           waiting
-              ? 'Wrong PIN. Wait ${_say(wait)}, then try again.'
+              ? _wait(wait)
               : !wrong
-              ? widget.ask
+              ? widget.ask ?? texts.enterPin
               : lock.triesLeft > 1
-              ? 'Wrong PIN. ${lock.triesLeft} tries before you have to wait.'
-              : 'Wrong PIN. After the next wrong one you have to wait.',
+              ? texts.lockTriesLeft(lock.triesLeft)
+              : texts.lockLastTry,
           warn: wrong,
         ),
         PinPad(onPin: _try, enabled: !waiting && !_checking, keySize: widget.keySize),
@@ -91,7 +92,7 @@ class _EnterPinState extends State<EnterPin> {
           OutlinedButton.icon(
             onPressed: _phone,
             icon: const Icon(Icons.fingerprint_rounded),
-            label: const Text('Use fingerprint or phone lock'),
+            label: Text(texts.lockUsePhone),
           ),
         ],
         const SizedBox(height: 4),
@@ -102,11 +103,12 @@ class _EnterPinState extends State<EnterPin> {
             Navigator.maybeOf(context)?.pop();
             _lock.lockNow(forgot: true);
           },
-          child: const Text('Forgot PIN?'),
+          child: Text(texts.lockForgot),
         ),
       ],
     );
   }
 }
 
-String get thisDevice => kIsWeb ? 'this device' : 'this phone';
+/// For a text that says what the lock is on: each language has its own words for the two.
+String get lockedKind => kIsWeb ? 'browser' : 'phone';

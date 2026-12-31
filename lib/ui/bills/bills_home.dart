@@ -421,7 +421,7 @@ class _BillsViewState extends State<_BillsView> {
                   color: billColors(context).pay,
                   onTap: _done,
                 ),
-                labels: null,
+                totals: false,
                 footer: const AdBanner(),
               ),
             ],

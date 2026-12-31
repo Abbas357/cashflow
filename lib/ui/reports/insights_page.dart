@@ -9,6 +9,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/responsive.dart';
 import '../../data/models/models.dart';
+import '../../l10n/shared_texts.dart';
 import '../../state/analytics.dart';
 import '../../state/in_words.dart';
 import '../../state/ledger_controller.dart';
@@ -37,7 +38,7 @@ class _InsightsPageState extends State<InsightsPage> {
     );
     final all = _all || !cashBookOpen(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('Insights')),
+      appBar: AppBar(title: Text(texts.insights)),
       body: AllDataBuilder(
         builder: (context, data) {
           final ledger = context.read<LedgerController>();
@@ -54,9 +55,9 @@ class _InsightsPageState extends State<InsightsPage> {
                   ScopePicker(allAccounts: _all, onChanged: (v) => setState(() => _all = v)),
                   SegmentedButton<int>(
                     showSelectedIcon: false,
-                    segments: const [
-                      ButtonSegment(value: 6, label: Text('6 months')),
-                      ButtonSegment(value: 12, label: Text('12 months')),
+                    segments: [
+                      ButtonSegment(value: 6, label: Text(texts.months6)),
+                      ButtonSegment(value: 12, label: Text(texts.months12)),
                     ],
                     selected: {_months},
                     onSelectionChanged: (s) => setState(() => _months = s.first),
@@ -71,10 +72,10 @@ class _InsightsPageState extends State<InsightsPage> {
                 const SizedBox(height: 12),
               ],
               if (entries.isEmpty)
-                const EmptyState(
+                EmptyState(
                   icon: Icons.insights_outlined,
-                  title: 'No data yet',
-                  message: 'Insights appear once a few entries are recorded.',
+                  title: texts.insightsNone,
+                  message: texts.insightsNoneText,
                 )
               else
                 _Insights(entries: entries, categories: data.categories, months: _months, books: all ? data.byId : const {}),
@@ -101,7 +102,7 @@ class _Insights extends StatelessWidget {
     final t = Theme.of(context).textTheme;
     final c = context.cash;
     final now = DateTime.now();
-    String name(DateTime d) => Fmt.monthShort(d).split(' ').first;
+    const name = Fmt.monthNameShort;
     // The charts keep transfers: a balance is only true with them.
     final buckets = Analytics.lastMonths(entries, months, name);
     final windowStart = buckets.first.start;
@@ -122,55 +123,54 @@ class _Insights extends StatelessWidget {
           ..sort((a, b) => b.amount.compareTo(a.amount)))
         .take(5)
         .toList();
-    const names = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
     final kpis = [
       _Kpi(
-        label: 'Spent this month',
+        label: texts.insightsSpent,
         value: Fmt.money(thisMonth.cashOut),
         note: spentNote,
         icon: spentNote.more ? Icons.trending_up_rounded : Icons.trending_down_rounded,
       ),
       _Kpi(
-        label: 'Daily average spend',
+        label: texts.insightsDaily,
         value: Fmt.money(dailySpend.roundToDouble()),
-        note: Sentence('Over the ${now.day} days of ${Fmt.month(now)}'),
+        note: Sentence(texts.insightsDailyNote(now.day, Fmt.month(now))),
         icon: Icons.today_outlined,
       ),
       _Kpi(
-        label: 'Kept this month',
+        label: texts.insightsKept,
         value: kept,
         note: Sentence(keptOf),
         icon: Icons.savings_outlined,
       ),
       _Kpi(
-        label: 'Monthly average',
+        label: texts.insightsMonthly,
         value: Fmt.money(avgOut.roundToDouble()),
-        note: Sentence('Out, against ${Fmt.money(avgIn.roundToDouble())} in'),
+        note: Sentence(texts.insightsMonthlyNote(Fmt.money(avgIn.roundToDouble()))),
         icon: Icons.equalizer_rounded,
       ),
     ];
 
     final wide = context.isDesktop;
     final inOut = SectionCard(
-      title: 'Cash in and out by month',
+      title: texts.insightsInOut,
       child: InOutBarChart(buckets: buckets),
     );
     final balance = SectionCard(
-      title: 'Balance at month end',
+      title: texts.insightsBalance,
       child: BalanceLineChart(buckets: buckets, height: 240),
     );
     final where = SectionCard(
-      title: 'Where the money went',
-      trailing: Text(Analytics.anyFiled(window, categories) ? 'by category and note' : 'by note', style: t.bodySmall),
+      title: texts.insightsWhere,
+      trailing: Text(Analytics.anyFiled(window, categories) ? texts.insightsByCategory : texts.insightsByNote, style: t.bodySmall),
       child: top.isEmpty
-          ? Text('No cash out in this window.', style: t.bodySmall)
+          ? Text(texts.insightsNoneOut, style: t.bodySmall)
           : Column(
               children: [
                 for (final s in top)
                   RankBar(
                     icon: s.category == null ? null : categoryIcon(s.category!.icon),
-                    label: '${s.name}  (${s.count}x)',
+                    label: texts.rankTimes(s.name, s.count),
                     value: s.total,
                     max: top.first.total,
                     trailing: Fmt.money(s.total),
@@ -180,12 +180,12 @@ class _Insights extends StatelessWidget {
             ),
     );
     final days = SectionCard(
-      title: 'Spending by weekday',
+      title: texts.insightsWeekdays,
       child: Column(
         children: [
           for (var i = 0; i < 7; i++)
             RankBar(
-              label: names[i],
+              label: Fmt.weekday(i + 1),
               value: weekdays[i],
               max: wdMax,
               trailing: Fmt.money(weekdays[i]),
@@ -195,10 +195,10 @@ class _Insights extends StatelessWidget {
       ),
     );
     final big = SectionCard(
-      title: 'Largest expenses',
+      title: texts.insightsLargest,
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
       child: biggest.isEmpty
-          ? Text('No cash out in this window.', style: t.bodySmall)
+          ? Text(texts.insightsNoneOut, style: t.bodySmall)
           : Column(
               children: [
                 for (final e in biggest)
@@ -231,7 +231,7 @@ class _Insights extends StatelessWidget {
       children: [
         if (inShort.isNotEmpty) ...[
           SectionCard(
-            title: 'This month in short',
+            title: texts.insightsInShort,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -363,7 +363,7 @@ class _ComesBack extends StatelessWidget {
       (l) => l.accounts.where((a) => a.type == AccountType.bills && a.canEdit).firstOrNull,
     );
     return SectionCard(
-      title: 'Comes back every month',
+      title: texts.insightsComesBack,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -378,12 +378,12 @@ class _ComesBack extends StatelessWidget {
               },
             ),
           const SizedBox(height: 8),
-          Text('To be reminded of one, keep it in a ${AccountType.bills.label} account.', style: t.bodySmall),
+          Text(texts.insightsComesBackText(AccountType.bills.label), style: t.bodySmall),
           const SizedBox(height: 10),
           OutlinedButton.icon(
             onPressed: () => _bills(context, bills),
             icon: Icon(bills == null ? Icons.add_rounded : Icons.notifications_outlined),
-            label: Text(bills == null ? 'Add an account' : 'Open ${bills.name}', overflow: TextOverflow.ellipsis),
+            label: Text(bills == null ? texts.accountAddOne : texts.openThe(bills.name), overflow: TextOverflow.ellipsis),
           ),
         ],
       ),

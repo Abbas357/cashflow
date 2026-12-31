@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import '../../core/routing/app_router.dart';
 import '../../core/utils/responsive.dart';
 import '../../data/models/models.dart';
+import '../../l10n/shared_texts.dart';
 import '../../services/ads/ads.dart';
 import '../../state/ledger_controller.dart';
 import '../entry/quick_line_sheet.dart';
@@ -97,7 +98,7 @@ class _LedgerState extends State<_Ledger> {
   void _newEntry(EntryType type) {
     final ledger = context.read<LedgerController>();
     if (!ledger.canEdit) {
-      toast(context, 'You can only view this account.');
+      toast(context, texts.viewOnlyAccount);
       return;
     }
     // A real address (/cash-in, /cash-out), so a refresh reopens the form.
@@ -146,14 +147,14 @@ class _LedgerState extends State<_Ledger> {
           Padding(
             padding: const EdgeInsetsDirectional.only(end: 4),
             child: CompactActions([
-              IconButton(tooltip: 'Close search', icon: const Icon(Icons.close_rounded), onPressed: _closeSearch),
+              IconButton(tooltip: texts.searchClose, icon: const Icon(Icons.close_rounded), onPressed: _closeSearch),
               _MoreMenu(onPickRange: _pickRange),
             ]),
           )
         else
           AccountActions(
             children: [
-              IconButton(tooltip: 'Search', icon: const Icon(Icons.search_rounded), onPressed: _openSearch),
+              IconButton(tooltip: texts.search, icon: const Icon(Icons.search_rounded), onPressed: _openSearch),
               _MoreMenu(onPickRange: _pickRange),
             ],
           ),
@@ -255,8 +256,8 @@ class _SearchBoxState extends State<_SearchBox> {
               textInputAction: TextInputAction.search,
               style: theme.textTheme.bodyLarge,
               cursorColor: scheme.primary,
-              decoration: const InputDecoration(
-                hintText: 'Search notes or amounts',
+              decoration: InputDecoration(
+                hintText: texts.entrySearchHint,
                 border: InputBorder.none,
                 enabledBorder: InputBorder.none,
                 focusedBorder: InputBorder.none,
@@ -290,7 +291,7 @@ class _MoreMenu extends StatelessWidget {
       child: MoreRow(leading: Icon(icon), title: Text(label)),
     );
     return PopupMenuButton<_MenuAction>(
-      tooltip: 'More',
+      tooltip: texts.more,
       iconSize: AccountActions.iconSize,
       icon: const Icon(Icons.more_vert_rounded),
       position: PopupMenuPosition.under,
@@ -306,13 +307,13 @@ class _MoreMenu extends StatelessWidget {
         const PopupMenuDivider(height: 8),
         if (canEdit) ...[
           const _TypeChoice(),
-          item(_MenuAction.amounts, Icons.payments_outlined, 'Amount range'),
+          item(_MenuAction.amounts, Icons.payments_outlined, texts.amountRange),
         ],
-        item(_MenuAction.range, Icons.date_range_outlined, 'Select date range'),
-        item(_MenuAction.print, Icons.print_outlined, 'Print'),
+        item(_MenuAction.range, Icons.date_range_outlined, texts.dateRangePick),
+        item(_MenuAction.print, Icons.print_outlined, texts.print),
         if (canEdit) ...[
-          item(_MenuAction.transfer, Icons.swap_horiz_rounded, 'Transfer money'),
-          item(_MenuAction.deleted, Icons.restore_from_trash_outlined, 'Recently deleted'),
+          item(_MenuAction.transfer, Icons.swap_horiz_rounded, texts.transferMoney),
+          item(_MenuAction.deleted, Icons.restore_from_trash_outlined, texts.recentlyDeleted),
         ],
       ],
     );
@@ -339,13 +340,13 @@ class _SortChoiceState extends State<_SortChoice> {
     final ledger = context.watch<LedgerController>();
     final byDate = ledger.sortField == SortField.date;
     return _PillRows([
-      _PillRow('Sort by', [
-        ('Date', byDate, () => ledger.setSort(SortField.date, ascending: false)),
-        ('Notes', !byDate, () => ledger.setSort(SortField.notes, ascending: true)),
+      _PillRow(texts.sortBy, [
+        (texts.date, byDate, () => ledger.setSort(SortField.date, ascending: false)),
+        (texts.notes, !byDate, () => ledger.setSort(SortField.notes, ascending: true)),
       ]),
-      _PillRow('Order', [
-        (byDate ? 'Newest' : 'A to Z', byDate ? !ledger.ascending : ledger.ascending, () => ledger.setAscending(!byDate)),
-        (byDate ? 'Oldest' : 'Z to A', byDate ? ledger.ascending : !ledger.ascending, () => ledger.setAscending(byDate)),
+      _PillRow(texts.sortOrder, [
+        (byDate ? texts.sortNewest : texts.sortAToZ, byDate ? !ledger.ascending : ledger.ascending, () => ledger.setAscending(!byDate)),
+        (byDate ? texts.sortOldest : texts.sortZToA, byDate ? ledger.ascending : !ledger.ascending, () => ledger.setAscending(byDate)),
       ]),
     ]);
   }
@@ -371,7 +372,7 @@ class _TypeChoiceState extends State<_TypeChoice> {
     return _PillRows([
       _PillRow(null, [
         for (final type in [null, ...EntryType.values])
-          (type?.label ?? 'All', ledger.onlyType == type, () => ledger.setOnlyType(type)),
+          (type?.label ?? texts.all, ledger.onlyType == type, () => ledger.setOnlyType(type)),
       ]),
     ]);
   }

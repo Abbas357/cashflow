@@ -1,5 +1,8 @@
 import 'package:intl/intl.dart';
 
+import '../../l10n/language.dart';
+import '../../l10n/shared_texts.dart';
+
 enum NumberGrouping {
   lakh('4,78,940.50', 'en_IN'),
 
@@ -75,46 +78,54 @@ class Fmt {
     String trim(double d) =>
         d >= 100 ? d.toStringAsFixed(0) : d.toStringAsFixed(1).replaceAll('.0', '');
     if (grouping == NumberGrouping.lakh) {
-      if (v >= 10000000) return '$sign${trim(v / 10000000)}Cr';
-      if (v >= 100000) return '$sign${trim(v / 100000)}L';
+      if (v >= 10000000) return texts.compactCrore('$sign${trim(v / 10000000)}');
+      if (v >= 100000) return texts.compactLakh('$sign${trim(v / 100000)}');
     } else {
-      if (v >= 1000000000) return '$sign${trim(v / 1000000000)}B';
-      if (v >= 1000000) return '$sign${trim(v / 1000000)}M';
+      if (v >= 1000000000) return texts.compactBillion('$sign${trim(v / 1000000000)}');
+      if (v >= 1000000) return texts.compactMillion('$sign${trim(v / 1000000)}');
     }
-    if (v >= 1000) return '$sign${trim(v / 1000)}K';
+    if (v >= 1000) return texts.compactThousand('$sign${trim(v / 1000)}');
     return '$sign${trim(v.toDouble())}';
   }
 
-  static final _day = DateFormat('EEE, d MMM yyyy');
-  static final _dayShort = DateFormat('d MMM yyyy');
-  static final _time = DateFormat('hh:mm a');
-  static final _time24 = DateFormat('HH:mm');
-  static final _formDate = DateFormat('dd-MMM-yyyy');
-  static final _month = DateFormat('MMMM yyyy');
-  static final _monthShort = DateFormat('MMM yy');
-  static final _monthYear = DateFormat('MMM yyyy');
-  static final _monthName = DateFormat('MMMM');
-  static final _yearDay = DateFormat('d MMMM');
+  static final _patterns = <String, DateFormat>{};
+  static String? _names;
 
-  static String day(DateTime d) => _day.format(d);
-  static String dayShort(DateTime d) => _dayShort.format(d);
-  static String time(DateTime d) => (clock24 ? _time24 : _time).format(d);
-  static String formDate(DateTime d) => _formDate.format(d);
-  static String month(DateTime d) => _month.format(d);
-  static String monthShort(DateTime d) => _monthShort.format(d);
-  static String monthYear(DateTime d) => _monthYear.format(d);
-  static String monthName(DateTime d) => _monthName.format(d);
-  static String stamp(DateTime d) => '${dayShort(d)}, ${time(d)}';
+  /// With the names of the language of the app, and the digits 0 to 9 in every language.
+  static String _date(String pattern, DateTime d) {
+    final names = Language.current.dates;
+    if (names != _names) {
+      _names = names;
+      _patterns.clear();
+    }
+    return (_patterns[pattern] ??= DateFormat(pattern, names)..useNativeDigits = false).format(d);
+  }
 
-  static String yearDay(DateTime d) => _yearDay.format(d);
+  static String day(DateTime d) => _date('EEE, d MMM yyyy', d);
+  static String dayShort(DateTime d) => _date('d MMM yyyy', d);
+  static String dayMonth(DateTime d) => _date('d MMM', d);
+  static String time(DateTime d) => _date(clock24 ? 'HH:mm' : 'hh:mm a', d);
+  static String formDate(DateTime d) => _date('dd-MMM-yyyy', d);
+  static String month(DateTime d) => _date('MMMM yyyy', d);
+  static String monthShort(DateTime d) => _date('MMM yy', d);
+  static String monthYear(DateTime d) => _date('MMM yyyy', d);
+  static String monthName(DateTime d) => _date('MMMM', d);
+  static String monthNameShort(DateTime d) => _date('MMM', d);
+  static String monthLetter(DateTime d) => _date('MMMMM', d);
+  static String stamp(DateTime d) => texts.dayAndTime(dayShort(d), time(d));
+
+  static String yearDay(DateTime d) => _date('d MMMM', d);
+
+  /// [day] as [DateTime.weekday] counts it. The fourth of January 2027 is a Monday.
+  static String weekday(int day) => _date('EEEE', DateTime(2027, 1, 3 + day));
 
   /// Inside a sentence: "today", "yesterday", "3 December", or "3 Dec 2025" for another year.
   static String dayAgo(DateTime d) {
     final now = DateTime.now();
     final ago = DateTime.utc(now.year, now.month, now.day).difference(DateTime.utc(d.year, d.month, d.day)).inDays;
     return switch (ago) {
-      0 => 'today',
-      1 => 'yesterday',
+      0 => texts.todayInside,
+      1 => texts.yesterdayInside,
       _ => d.year == now.year ? yearDay(d) : dayShort(d),
     };
   }
@@ -124,8 +135,8 @@ class Fmt {
     final today = DateTime(now.year, now.month, now.day);
     final that = DateTime(d.year, d.month, d.day);
     final diff = today.difference(that).inDays;
-    if (diff == 0) return 'Today';
-    if (diff == 1) return 'Yesterday';
+    if (diff == 0) return texts.today;
+    if (diff == 1) return texts.yesterday;
     return day(d);
   }
 }

@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../l10n/shared_texts.dart';
 import '../../services/cloud_sync.dart';
 
 class GoogleLogo extends StatelessWidget {
@@ -52,9 +53,8 @@ class _GPainter extends CustomPainter {
 
 class GoogleButton extends StatelessWidget {
   final VoidCallback? onPressed;
-  final String label;
 
-  const GoogleButton({super.key, required this.onPressed, this.label = 'Continue with Google'});
+  const GoogleButton({super.key, required this.onPressed});
 
   @override
   Widget build(BuildContext context) {
@@ -76,7 +76,7 @@ class GoogleButton extends StatelessWidget {
               dimension: 18,
               child: CircularProgressIndicator(
                 strokeWidth: 2,
-                semanticsLabel: 'Signing in',
+                semanticsLabel: texts.signingIn,
                 color: dark ? const Color(0xFFE3E3E3) : const Color(0xFF1F1F1F),
               ),
             )
@@ -86,7 +86,7 @@ class GoogleButton extends StatelessWidget {
                 const GoogleLogo(),
                 const SizedBox(width: 10),
                 Flexible(
-                  child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
+                  child: Text(texts.continueWithGoogle, maxLines: 1, overflow: TextOverflow.ellipsis),
                 ),
               ],
             ),

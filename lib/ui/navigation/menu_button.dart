@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../l10n/shared_texts.dart';
+
 class SidebarIcon extends StatelessWidget {
   final double? size;
   final Color? color;
@@ -49,7 +51,7 @@ class MenuButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => IconButton(
-    tooltip: 'Menu',
+    tooltip: texts.menu,
     icon: const SidebarIcon(),
     onPressed: () => Scaffold.of(context).openDrawer(),
   );

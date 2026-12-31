@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../data/models/models.dart';
+import '../../l10n/shared_texts.dart';
 import '../../services/cloud_sync.dart';
 import '../../state/ledger_controller.dart';
 import '../accounts/sharing_page.dart';
@@ -22,16 +23,16 @@ class SharingHubPage extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Sharing'),
+        title: Text(texts.sharing),
         actions: [
           if (canScanInvites)
             IconButton(
-              tooltip: 'Scan QR code',
+              tooltip: texts.inviteScanQr,
               icon: const Icon(Icons.qr_code_scanner_rounded),
               onPressed: () => scanInvite(context),
             ),
           IconButton(
-            tooltip: 'Check for changes',
+            tooltip: texts.sharingCheck,
             icon: const Icon(Icons.sync_rounded),
             onPressed: cloud?.sync,
           ),
@@ -40,11 +41,11 @@ class SharingHubPage extends StatelessWidget {
       body: PageBody(
         maxWidth: 760,
         children: [
-          Text('Invitations for you', style: t.titleMedium),
+          Text(texts.invitationsForYou, style: t.titleMedium),
           const SizedBox(height: 8),
           if (invitations.isEmpty)
             Text(
-              'None waiting. When someone shares an account with your Google address, it shows here and on the home screen.',
+              texts.invitationsNone,
               style: t.bodySmall,
             )
           else
@@ -57,7 +58,7 @@ class SharingHubPage extends StatelessWidget {
               child: OutlinedButton.icon(
                 onPressed: () => scanInvite(context),
                 icon: const Icon(Icons.qr_code_scanner_rounded),
-                label: const Text('Scan QR code'),
+                label: Text(texts.inviteScanQr),
               ),
             ),
           ],
@@ -116,10 +117,10 @@ class _OverviewState extends State<_Overview> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('Shared with you', style: t.titleMedium),
+            Text(texts.sharedWithYou, style: t.titleMedium),
             const SizedBox(height: 8),
             if (withMe.isEmpty)
-              Text('No accounts yet.', style: t.bodySmall)
+              Text(texts.sharedNoAccounts, style: t.bodySmall)
             else
               Card(
                 child: Column(
@@ -130,10 +131,10 @@ class _OverviewState extends State<_Overview> {
                         title: Text(s.account.name),
                         subtitle: Text(
                           [
-                            'From ${s.owner?.label ?? 'the owner'}',
+                            if (s.owner case final o?) texts.sharedFrom(o.label) else texts.sharedFromOwner,
                             s.account.role.label,
                             _entries(s.entries[widget.uid], you: true),
-                          ].join(', '),
+                          ].join(texts.comma),
                         ),
                         trailing: const Icon(Icons.chevron_right_rounded),
                         onTap: () => openAccount(context, s.account.id),
@@ -142,12 +143,11 @@ class _OverviewState extends State<_Overview> {
                 ),
               ),
             const SizedBox(height: 24),
-            Text('People you shared with', style: t.titleMedium),
+            Text(texts.sharedByYou, style: t.titleMedium),
             const SizedBox(height: 8),
             if (mine.isEmpty)
               Text(
-                'You have not shared an account yet. Open Accounts, choose one, then Share, '
-                'and invite someone by their Gmail address or a QR code.',
+                texts.sharedByYouNone,
                 style: t.bodySmall,
               )
             else
@@ -164,9 +164,12 @@ class _OverviewState extends State<_Overview> {
 
 String _entries((int, DateTime?)? e, {bool you = false}) {
   final n = e?.$1 ?? 0;
-  if (n == 0) return you ? 'no entries by you yet' : 'no entries yet';
-  final last = e!.$2 == null ? '' : ', last ${Fmt.dayShort(e.$2!)}';
-  return '$n ${n == 1 ? 'entry' : 'entries'}${you ? ' by you' : ''}$last';
+  if (n == 0) return you ? texts.sharedNoneByYou : texts.sharedNoneByThem;
+  if (e!.$2 case final last?) {
+    final day = Fmt.dayShort(last);
+    return you ? texts.sharedByYouEntriesLast(n, day) : texts.memberEntriesLast(n, day);
+  }
+  return you ? texts.sharedByYouEntries(n) : texts.entryCount(n);
 }
 
 class _AccountPeople extends StatelessWidget {
@@ -192,7 +195,7 @@ class _AccountPeople extends StatelessWidget {
                 TextButton.icon(
                   onPressed: () => openSharing(context, shared.account),
                   icon: const Icon(Icons.person_add_alt_outlined, size: 18),
-                  label: const Text('Manage'),
+                  label: Text(texts.manage),
                 ),
               ],
             ),
@@ -206,8 +209,8 @@ class _AccountPeople extends StatelessWidget {
                 [
                   if (m.email.isNotEmpty && m.email != m.label) m.email,
                   switch (m.status) {
-                    MemberStatus.pending => 'Invited, has not answered yet',
-                    MemberStatus.declined => 'Declined',
+                    MemberStatus.pending => texts.memberPending,
+                    MemberStatus.declined => texts.memberDeclined,
                     MemberStatus.active => _entries(shared.entries[m.userId]),
                   },
                 ].join('\n'),
@@ -233,8 +236,8 @@ class _StatusChip extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final (text, color) = switch (member.status) {
       MemberStatus.active => (member.role.label, scheme.primary),
-      MemberStatus.pending => ('Waiting', context.cash.muted),
-      MemberStatus.declined => ('Declined', AppTheme.errorColor),
+      MemberStatus.pending => (texts.memberWaiting, context.cash.muted),
+      MemberStatus.declined => (texts.memberDeclined, AppTheme.errorColor),
     };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),

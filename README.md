@@ -605,6 +605,29 @@ worker, so its address never changes. `lib/data/db/db_factory_web.dart` frees
 the others when a tab is closed in the middle of a save; it reads the
 package's own messages, so try two tabs again after an upgrade.
 
+## Texts and languages
+
+What the app says is not in the code. The texts stand in `lib/l10n/`, one
+folder for each set, in English (`lib/l10n/shared/shared_en.arb`), and the code
+asks for one by its name: `texts.save`, or `texts.memberRemoveTitle(name)` for one with
+a value. The set `shared` is what the first screen and all account types
+share. The account types and Help still have theirs in the code and get sets of their own
+in parts b to d of Phase 40.
+
+To add or change a text, edit the `.arb` file and run:
+
+```
+dart run tool/texts.dart
+```
+
+It writes `lib/l10n/gen/`, which is committed: a build does not make it, and
+`test/texts_test.dart` fails when it is old. A text with a value, and a short one that
+could mean two things, has a note (`description`) for whoever translates it. A sentence
+is one text with its values inside, never put together from pieces, and a count is a plural.
+
+`lib/l10n/language.dart` lists the languages. There is only English so far, so Settings shows no
+choice. What another language needs is in `docs/prompt/CHANGELOG.md` under Phase 40.
+
 ## Logo and app icon
 
 The logo is `assets/brand/logo.svg`: a flat redraw of the app icon. The app
@@ -647,6 +670,11 @@ renders the main screen, Notes, the logo, account types, the Debt Tracker
 and Subscriptions (`bills_*`), Group Expenses (`group_*`), Rent and Tenants (`rent_*`), Fee Collection (`fees_*`), Staff and Salary (`staff_*`), Invoices (`invoices_*`), Grocery and Ration (`grocery_*`), Bookings and Rentals (`bookings_*`), Clinic (`clinic_*`), Bus Fare (`bus_*`), Tailor (`tailor_*`), Instalment Plans (`instalments_*`), every step of each type's walkthrough (`guide_*`) and the welcome popup (phone and desktop, light and dark) and
 Insights to PNG. Pass `--dart-define=FONTS=<flutter>/bin/cache/artifacts/material_fonts`
 on Linux.
+`--dart-define=LANG=<code>` draws them in another language.
+
+To see what a change did to them, draw them before and after it into two folders and run
+`dart run tool/compare_pictures.dart <before> <after>`. It names those that are not the
+same to the byte; one that shows the time of day differs by itself.
 
 ## How-to videos
 

@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/utils/responsive.dart';
+import '../../../l10n/shared_texts.dart';
 import '../../../state/ledger_controller.dart';
 import '../../guide/spot.dart';
 import '../../widgets/common.dart';
@@ -61,7 +62,7 @@ class CashBar extends StatelessWidget {
                               child: Spot(
                                 'in',
                                 child: _BigButton(
-                                  label: 'Cash In',
+                                  label: texts.cashIn,
                                   icon: Icons.add_rounded,
                                   color: c.inButton,
                                   onTap: onCashIn,
@@ -74,7 +75,7 @@ class CashBar extends StatelessWidget {
                               child: Spot(
                                 'out',
                                 child: _BigButton(
-                                  label: 'Cash Out',
+                                  label: texts.cashOut,
                                   icon: Icons.remove_rounded,
                                   color: c.outButton,
                                   onTap: onCashOut,
@@ -104,7 +105,7 @@ class CashBar extends StatelessWidget {
                               ),
                               const SizedBox(width: 8),
                               Text(
-                                'View only: shared with you',
+                                texts.viewOnlyShared,
                                 style: TextStyle(color: c.muted),
                               ),
                             ],
@@ -115,19 +116,19 @@ class CashBar extends StatelessWidget {
                         child: Row(
                           children: [
                             _Total(
-                              'Total Cash In',
+                              texts.totalCashIn,
                               veiled(context, Fmt.money(tot.cashIn)),
                               c.inText,
                             ),
                             VerticalDivider(width: 1, color: c.hairline),
                             _Total(
-                              'Total Cash Out',
+                              texts.totalCashOut,
                               veiled(context, Fmt.money(tot.cashOut)),
                               c.outText,
                             ),
                             VerticalDivider(width: 1, color: c.hairline),
                             _Total(
-                              'Balance',
+                              texts.balance,
                               veiled(context, Fmt.money(tot.balance)),
                               tot.balance < 0 ? c.outText : scheme.onSurface,
                             ),
@@ -156,7 +157,7 @@ class _LineButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return IconButton(
-      tooltip: 'Quick line: type 500 petrol',
+      tooltip: texts.quickLineTip,
       onPressed: onTap,
       // On a computer as low as the two buttons beside it.
       visualDensity: Theme.of(context).visualDensity,

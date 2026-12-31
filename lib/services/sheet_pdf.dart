@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
+import '../l10n/shared_texts.dart';
 import '../state/sheet.dart';
 
 /// The PDF of papers written as [Sheet]s; `DrawnSheet` draws the same on the screen.
@@ -35,9 +36,9 @@ class SheetPdf {
                   children: [pw.Image(mark, width: 15, height: 15), pw.SizedBox(width: 5), pw.Text('Cash Flow', style: _bold(9))],
                 ),
                 pw.SizedBox(height: 4),
-                pw.Center(child: pw.Text([s.kind, if (s.number.isNotEmpty) s.number].join(', '), style: _bold(10))),
+                pw.Center(child: pw.Text([s.kind, if (s.number.isNotEmpty) s.number].join(s.texts.comma), style: _bold(10))),
                 pw.SizedBox(height: 5),
-                for (final p in s.parts) _part(p, roll: true),
+                for (final p in s.parts) _part(p, s.texts, roll: true),
               ],
             ),
           ),
@@ -69,7 +70,7 @@ class SheetPdf {
                 ),
               ),
               pw.SizedBox(height: 10),
-              for (final p in s.parts) ..._parts(p),
+              for (final p in s.parts) ..._parts(p, s.texts),
             ],
           ),
         );
@@ -79,7 +80,7 @@ class SheetPdf {
   }
 
   /// Boxes and tables go row by row and a note line by line, so that a long one can go on to the next page.
-  static List<pw.Widget> _parts(SheetPart p) => switch (p) {
+  static List<pw.Widget> _parts(SheetPart p, SharedTexts t) => switch (p) {
     SheetFigures(:final cells) => [for (var i = 0; i < cells.length; i += 2) _figures(cells.skip(i).take(2).toList(), roll: false)],
     SheetNote(:final text, :final strong) => [
       pw.SizedBox(height: 3),
@@ -91,7 +92,7 @@ class SheetPdf {
       for (final r in rows) _row(columns, r, _plain(10), _rule),
       pw.SizedBox(height: 4),
     ],
-    _ => [_part(p, roll: false)],
+    _ => [_part(p, t, roll: false)],
   };
 
   static pw.Widget _row(List<SheetColumn> columns, List<String> cells, pw.TextStyle style, PdfColor under) => pw.Container(
@@ -146,7 +147,7 @@ class SheetPdf {
     ],
   );
 
-  static pw.Widget _part(SheetPart part, {required bool roll}) {
+  static pw.Widget _part(SheetPart part, SharedTexts t, {required bool roll}) {
     final body = roll ? 9.0 : 10.5;
     final small = roll ? 8.0 : 9.0;
     // A thermal printer has no grey.
@@ -231,12 +232,12 @@ class SheetPdf {
           for (final (i, b) in blocks.indexed) ...[
             if (i > 0) pw.SizedBox(width: 20),
             pw.Expanded(
-              child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.stretch, children: [for (final p in b) _part(p, roll: roll)]),
+              child: pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.stretch, children: [for (final p in b) _part(p, t, roll: roll)]),
             ),
           ],
         ],
       ),
-      SheetTable() => pw.Column(children: _parts(part)),
+      SheetTable() => pw.Column(children: _parts(part, t)),
       SheetSign(:final people) => pw.Column(
         children: [
           for (var i = 0; i < people.length; i += 2)
@@ -254,8 +255,8 @@ class SheetPdf {
                               pw.SizedBox(height: 34),
                               pw.Divider(height: 1, thickness: 0.8, color: PdfColors.black),
                               pw.SizedBox(height: 3),
-                              pw.Text('${p.role}: ${p.name}', style: _bold(small)),
-                              pw.Text('Signature and date', style: _plain(small, grey)),
+                              pw.Text(t.labelled(p.role, p.name), style: _bold(small)),
+                              pw.Text(t.signatureAndDate, style: _plain(small, grey)),
                             ],
                           ),
                   ),

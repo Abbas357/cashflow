@@ -5,6 +5,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/utils/responsive.dart';
 import '../../../data/models/models.dart';
+import '../../../l10n/shared_texts.dart';
 import '../../../state/ledger_controller.dart';
 import '../../entry/entry_details.dart';
 import '../../guide/spot.dart';
@@ -23,17 +24,21 @@ class EntryList extends StatelessWidget {
     if (entries.isEmpty) {
       final searching = ledger.search.trim().isNotEmpty;
       final looking = searching || ledger.filtered;
-      final what = [if (searching) '"${ledger.search.trim()}"', if (ledger.filtered) 'the filter'].join(' and ');
+      final words = ledger.search.trim();
       return EmptyState(
         icon: looking
             ? Icons.search_off_rounded
             : Icons.receipt_long_outlined,
-        title: looking ? 'Nothing found' : 'No entries here yet',
+        title: looking ? texts.entriesNoneFound : texts.entriesNone,
         message: looking
-            ? 'No entry matches $what in this period.'
+            ? !searching
+                  ? texts.entriesNoneForFilter
+                  : ledger.filtered
+                  ? texts.entriesNoneForBoth(words)
+                  : texts.entriesNoneForSearch(words)
             : ledger.canEdit
-            ? 'Tap Cash In or Cash Out below to record your first entry.'
-            : 'Entries added by the account owner will show up here.',
+            ? texts.entriesNoneAdd
+            : texts.entriesNoneGuest,
         help: ledger.allEntries.isEmpty,
       );
     }
@@ -150,14 +155,14 @@ class _DayHeader extends StatelessWidget {
           ),
           if (totals.cashIn > 0)
             Text(
-              'In ${veiled(context, Fmt.number(totals.cashIn))}',
+              texts.entriesIn(veiled(context, Fmt.number(totals.cashIn))),
               style: small?.copyWith(color: c.inText),
             ),
           if (totals.cashIn > 0 && totals.cashOut > 0)
             const SizedBox(width: 10),
           if (totals.cashOut > 0)
             Text(
-              'Out ${veiled(context, Fmt.number(totals.cashOut))}',
+              texts.entriesOut(veiled(context, Fmt.number(totals.cashOut))),
               style: small?.copyWith(color: c.outText),
             ),
         ],

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/utils/currencies.dart';
+import '../../l10n/shared_texts.dart';
 
 class CurrencyPicker extends StatefulWidget {
   final Currency? value;
@@ -45,7 +46,7 @@ class _CurrencyPickerState extends State<CurrencyPicker> {
         key: ValueKey(current?.code),
         controller: _text,
         initialSelection: current?.code,
-        hintText: 'Type to search by name or code',
+        hintText: texts.currencySearchHint,
         expandedInsets: EdgeInsets.zero,
         enableFilter: true,
         requestFocusOnTap: true,

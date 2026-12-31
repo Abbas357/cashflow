@@ -7,6 +7,8 @@ import '../../core/config/brand.dart';
 import '../../core/routing/app_router.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
+import '../../l10n/language.dart';
+import '../../l10n/shared_texts.dart';
 import '../../services/ads/ads.dart';
 import '../../services/backups.dart';
 import '../../services/cloud_sync.dart';
@@ -28,9 +30,9 @@ class SettingsPage extends StatelessWidget {
   Future<void> _currency(BuildContext context, SettingsController s) async {
     final v = await promptText(
       context,
-      title: 'Currency symbol',
+      title: texts.currencySymbol,
       initial: s.currency,
-      label: 'For example Rs, PKR, \$, €. Leave empty for none.',
+      label: texts.currencySymbolText,
     );
     if (v != null) await s.setCurrency(v);
   }
@@ -40,12 +42,10 @@ class SettingsPage extends StatelessWidget {
     final synced = context.read<CloudSync?>()?.signedIn ?? false;
     final ok = await confirm(
       context,
-      title: 'Delete all data?',
+      title: texts.deleteDataTitle,
       message:
-          'Every account, entry and history record '
-          '${synced ? 'on this device and in the cloud' : 'on this device'} will be erased. '
-          'This cannot be undone.',
-      confirmLabel: 'Delete everything',
+          synced ? texts.deleteDataSynced : texts.deleteDataHere,
+      confirmLabel: texts.deleteDataConfirm,
     );
     if (!ok) return;
     await Backups.instance.forget(ledger.settings, () async {
@@ -59,7 +59,15 @@ class SettingsPage extends StatelessWidget {
       }
     });
     await ledger.reload();
-    if (context.mounted) toast(context, 'All data deleted');
+    if (context.mounted) toast(context, texts.deleteDataDone);
+  }
+
+  Future<void> _speak(BuildContext context, SettingsController s, Language language) async {
+    try {
+      await s.setLanguage(language);
+    } catch (_) {
+      if (context.mounted) toast(context, texts.languageFailed);
+    }
   }
 
   @override
@@ -69,17 +77,17 @@ class SettingsPage extends StatelessWidget {
     final signedIn = context.watch<CloudSync?>()?.signedIn ?? false;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Settings')),
+      appBar: AppBar(title: Text(texts.settings)),
       body: PageBody(
         maxWidth: 680,
         children: [
           _Group(
-            title: 'Profile',
+            title: texts.settingsProfile,
             children: [
               ListTile(
                 leading: const Icon(Icons.badge_outlined),
-                title: const Text('Your name and address'),
-                subtitle: Text(s.name.isEmpty ? 'Not set' : s.name),
+                title: Text(texts.profile),
+                subtitle: Text(s.name.isEmpty ? texts.notSet : s.name),
                 trailing: const Icon(Icons.chevron_right_rounded),
                 onTap: () =>
                     openAdaptive(context, const ProfilePage(), height: 560),
@@ -87,41 +95,54 @@ class SettingsPage extends StatelessWidget {
             ],
           ),
           _Group(
-            title: 'Appearance',
+            title: texts.appearance,
             children: [
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
                 child: SegmentedButton<ThemeMode>(
-                  segments: const [
+                  segments: [
                     ButtonSegment(
                       value: ThemeMode.light,
-                      icon: Icon(Icons.light_mode_outlined),
-                      label: Text('Light'),
+                      icon: const Icon(Icons.light_mode_outlined),
+                      label: Text(texts.themeLight),
                     ),
                     ButtonSegment(
                       value: ThemeMode.dark,
-                      icon: Icon(Icons.dark_mode_outlined),
-                      label: Text('Dark'),
+                      icon: const Icon(Icons.dark_mode_outlined),
+                      label: Text(texts.themeDark),
                     ),
                     ButtonSegment(
                       value: ThemeMode.system,
-                      icon: Icon(Icons.brightness_auto_outlined),
-                      label: Text('System'),
+                      icon: const Icon(Icons.brightness_auto_outlined),
+                      label: Text(texts.themeSystem),
                     ),
                   ],
                   selected: {s.themeMode},
                   onSelectionChanged: (v) => s.setThemeMode(v.first),
                 ),
               ),
+              if (Language.offered.length > 1)
+                ListTile(
+                  leading: const Icon(Icons.translate_rounded),
+                  title: Text(texts.language),
+                  trailing: DropdownButton<Language>(
+                    value: Language.current,
+                    underline: const SizedBox.shrink(),
+                    items: [
+                      for (final l in Language.offered) DropdownMenuItem(value: l, child: Text(l.name)),
+                    ],
+                    onChanged: (v) => v == null ? null : _speak(context, s, v),
+                  ),
+                ),
             ],
           ),
           _Group(
-            title: 'Numbers',
+            title: texts.numbers,
             children: [
-              const ListTile(
-                leading: Icon(Icons.payments_outlined),
-                title: Text('Currency'),
-                subtitle: Text('For books with no currency of their own. Type to search by name or code'),
+              ListTile(
+                leading: const Icon(Icons.payments_outlined),
+                title: Text(texts.currency),
+                subtitle: Text(texts.settingsCurrencyText),
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
@@ -129,31 +150,31 @@ class SettingsPage extends StatelessWidget {
               ),
               ListTile(
                 leading: const Icon(Icons.sell_outlined),
-                title: const Text('Symbol shown'),
+                title: Text(texts.currencySymbolShown),
                 subtitle: Text(
-                  s.currency.isEmpty ? 'None' : 'Example: ${Fmt.money(478940, symbol: s.currency)}',
+                  s.currency.isEmpty ? texts.none : texts.example(Fmt.money(478940, symbol: s.currency)),
                 ),
                 trailing: const Icon(Icons.chevron_right_rounded),
                 onTap: () => _currency(context, s),
               ),
               ListTile(
                 leading: const Icon(Icons.swap_horiz_rounded),
-                title: const Text('Symbol'),
+                title: Text(texts.currencySymbolSide),
                 trailing: DropdownButton<bool>(
                   value: s.symbolAfter,
                   underline: const SizedBox.shrink(),
-                  items: const [
-                    DropdownMenuItem(value: false, child: Text('Before the amount')),
-                    DropdownMenuItem(value: true, child: Text('After the amount')),
+                  items: [
+                    DropdownMenuItem(value: false, child: Text(texts.currencySymbolBefore)),
+                    DropdownMenuItem(value: true, child: Text(texts.currencySymbolAfter)),
                   ],
                   onChanged: (v) => v == null ? null : s.setSymbolAfter(v),
                 ),
               ),
               ListTile(
                 leading: const Icon(Icons.format_list_numbered_rounded),
-                title: const Text('Number grouping'),
-                subtitle: const Text(
-                  'Set by the currency; change it if you write numbers differently',
+                title: Text(texts.numberGrouping),
+                subtitle: Text(
+                  texts.numberGroupingText,
                 ),
                 trailing: DropdownButton<NumberGrouping>(
                   value: s.grouping,
@@ -175,45 +196,35 @@ class SettingsPage extends StatelessWidget {
               ),
               SwitchListTile(
                 secondary: const Icon(Icons.exposure_outlined),
-                title: const Text('Always show decimals'),
-                subtitle: Text('Example: ${Fmt.money(1250.5, symbol: s.currency)}'),
+                title: Text(texts.decimalsShow),
+                subtitle: Text(texts.example(Fmt.money(1250.5, symbol: s.currency))),
                 value: s.decimals == 2,
                 onChanged: (v) => s.setDecimals(v ? 2 : 0),
               ),
               ListTile(
                 leading: const Icon(Icons.calendar_view_week_outlined),
-                title: const Text('Week starts on'),
+                title: Text(texts.weekStart),
                 trailing: DropdownButton<int>(
                   value: s.weekStart,
                   underline: const SizedBox.shrink(),
-                  items: const [
-                    DropdownMenuItem(
-                      value: DateTime.monday,
-                      child: Text('Monday'),
-                    ),
-                    DropdownMenuItem(
-                      value: DateTime.saturday,
-                      child: Text('Saturday'),
-                    ),
-                    DropdownMenuItem(
-                      value: DateTime.sunday,
-                      child: Text('Sunday'),
-                    ),
+                  items: [
+                    for (final d in const [DateTime.monday, DateTime.saturday, DateTime.sunday])
+                      DropdownMenuItem(value: d, child: Text(Fmt.weekday(d))),
                   ],
                   onChanged: (v) => v == null ? null : s.setWeekStart(v),
                 ),
               ),
               SwitchListTile(
                 secondary: const Icon(Icons.schedule_rounded),
-                title: const Text('24 hour clock'),
-                subtitle: Text('Example: ${Fmt.time(DateTime(2026, 1, 1, 15, 5))}'),
+                title: Text(texts.clock24),
+                subtitle: Text(texts.example(Fmt.time(DateTime(2026, 1, 1, 15, 5)))),
                 value: s.clock24,
                 onChanged: s.setClock24,
               ),
               ListTile(
                 leading: const Icon(Icons.calendar_month_outlined),
-                title: const Text('Year starts in'),
-                subtitle: const Text('For Yearly, This year and the yearly reports'),
+                title: Text(texts.yearStart),
+                subtitle: Text(texts.yearStartText),
                 trailing: DropdownButton<int>(
                   value: s.yearStart,
                   underline: const SizedBox.shrink(),
@@ -224,10 +235,10 @@ class SettingsPage extends StatelessWidget {
                   onChanged: (v) => v == null ? null : s.setYearStart(v),
                 ),
               ),
-              const ListTile(
-                leading: Icon(Icons.phone_outlined),
-                title: Text('Phone numbers are from'),
-                subtitle: Text('Added to numbers saved without a country code when WhatsApp opens'),
+              ListTile(
+                leading: const Icon(Icons.phone_outlined),
+                title: Text(texts.phoneCountry),
+                subtitle: Text(texts.phoneCountryText),
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
@@ -237,14 +248,14 @@ class SettingsPage extends StatelessWidget {
           ),
           if (Notifier.supported || signedIn)
             _Group(
-              title: 'Notifications',
+              title: texts.notifications,
               children: [
                 if (Notifier.supported)
                   SwitchListTile(
                     secondary: const Icon(Icons.alarm_outlined),
-                    title: const Text('Reminders'),
-                    subtitle: const Text(
-                      'When money is due, and for savings goals',
+                    title: Text(texts.reminders),
+                    subtitle: Text(
+                      texts.remindersText,
                     ),
                     value: s.remindMe,
                     onChanged: (v) async {
@@ -254,7 +265,7 @@ class SettingsPage extends StatelessWidget {
                           context.mounted) {
                         toast(
                           context,
-                          'Allow notifications for Cash Flow in your phone or browser settings.',
+                          texts.notificationsAllow,
                         );
                       }
                     },
@@ -262,9 +273,9 @@ class SettingsPage extends StatelessWidget {
                 if (signedIn)
                   SwitchListTile(
                     secondary: const Icon(Icons.forward_to_inbox_outlined),
-                    title: const Text('Tell the other person'),
-                    subtitle: const Text(
-                      'When a debt is recorded with the email of a Cash Flow user, they get a notification of it and of its due date',
+                    title: Text(texts.debtTell),
+                    subtitle: Text(
+                      texts.debtTellText,
                     ),
                     value: s.tellOthers,
                     onChanged: s.setTellOthers,
@@ -272,9 +283,9 @@ class SettingsPage extends StatelessWidget {
                 if (Notifier.supported && signedIn)
                   SwitchListTile(
                     secondary: const Icon(Icons.notifications_outlined),
-                    title: const Text('Changes in shared accounts'),
-                    subtitle: const Text(
-                      'When someone you share with adds, edits or deletes an entry, or finishes a thing to do',
+                    title: Text(texts.changesNotify),
+                    subtitle: Text(
+                      texts.changesNotifyText,
                     ),
                     value: s.notifyChanges,
                     onChanged: (v) async {
@@ -286,7 +297,7 @@ class SettingsPage extends StatelessWidget {
                           context.mounted) {
                         toast(
                           context,
-                          'Allow notifications for Cash Flow in your phone or browser settings.',
+                          texts.notificationsAllow,
                         );
                       }
                     },
@@ -294,12 +305,12 @@ class SettingsPage extends StatelessWidget {
               ],
             ),
           _Group(
-            title: 'Usage statistics',
+            title: texts.usageStatistics,
             children: [
               _UsageStats(settings: s),
               ListTile(
                 leading: const Icon(Icons.privacy_tip_outlined),
-                title: const Text('Privacy policy'),
+                title: Text(texts.privacyPolicy),
                 trailing: const Icon(Icons.chevron_right_rounded),
                 onTap: () => context.push(Routes.privacyPolicy),
               ),
@@ -310,9 +321,9 @@ class SettingsPage extends StatelessWidget {
                     ? const SizedBox.shrink()
                     : ListTile(
                         leading: const Icon(Icons.ads_click_outlined),
-                        title: const Text('Ad privacy choices'),
-                        subtitle: const Text(
-                          'Change what you agreed to for ads',
+                        title: Text(texts.adChoices),
+                        subtitle: Text(
+                          texts.adChoicesText,
                         ),
                         trailing: const Icon(Icons.chevron_right_rounded),
                         onTap: Ads.showPrivacyOptions,
@@ -320,39 +331,39 @@ class SettingsPage extends StatelessWidget {
               ),
             ],
           ),
-          const _Group(title: 'App lock', children: [AppLockTiles()]),
+          _Group(title: texts.appLock, children: const [AppLockTiles()]),
           _Group(
-            title: 'Data',
+            title: texts.settingsData,
             children: [
               ListTile(
                 leading: const Icon(
                   Icons.delete_forever_outlined,
                   color: AppTheme.errorColor,
                 ),
-                title: const Text(
-                  'Delete all data',
-                  style: TextStyle(color: AppTheme.errorColor),
+                title: Text(
+                  texts.deleteData,
+                  style: const TextStyle(color: AppTheme.errorColor),
                 ),
-                subtitle: const Text('Erase everything on this device'),
+                subtitle: Text(texts.deleteDataText),
                 onTap: () => _wipe(context),
               ),
             ],
           ),
           if (context.watch<CloudSync?>()?.signedIn ?? false)
             _Group(
-              title: 'Account',
+              title: texts.account,
               children: [
                 ListTile(
                   leading: const Icon(
                     Icons.person_remove_outlined,
                     color: AppTheme.errorColor,
                   ),
-                  title: const Text(
-                    'Delete account',
-                    style: TextStyle(color: AppTheme.errorColor),
+                  title: Text(
+                    texts.deleteAccount,
+                    style: const TextStyle(color: AppTheme.errorColor),
                   ),
-                  subtitle: const Text(
-                    'Remove your account and data from Cash Flow for good',
+                  subtitle: Text(
+                    texts.deleteAccountShort,
                   ),
                   trailing: const Icon(Icons.chevron_right_rounded),
                   onTap: () => context.push(Routes.deleteAccount),
@@ -390,10 +401,9 @@ class _UsageStatsState extends State<_UsageStats> {
   Future<void> _delete() async {
     final ok = await confirm(
       context,
-      title: 'Delete this information?',
+      title: texts.usageDeleteTitle,
       message:
-          'It will be removed from the cloud together with the usage counts, and this device will stop sending both, '
-          'and crash reports too. Your accounts and entries are not affected.',
+          texts.usageDeleteText,
     );
     if (!ok || !mounted) return;
     setState(() => _deleting = true);
@@ -409,8 +419,8 @@ class _UsageStatsState extends State<_UsageStats> {
     toast(
       context,
       deleted
-          ? 'Deleted'
-          : 'Could not delete. Check the connection and try again.',
+          ? texts.deleted
+          : texts.usageDeleteFailed,
     );
   }
 
@@ -420,12 +430,12 @@ class _UsageStatsState extends State<_UsageStats> {
     final t = Theme.of(context).textTheme;
     final deleted = s.installStatsOff;
     final counts = usageCounts(s, signedIn: context.watch<CloudSync?>()?.signedIn ?? false);
-    String yes(bool v) => v ? 'yes' : 'no';
-    Widget rows(Map<String, String> values) => Padding(
+    String yes(bool v) => v ? texts.yes : texts.no;
+    Widget rows(List<(String, String)> values) => Padding(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
       child: Column(
         children: [
-          for (final MapEntry(:key, :value) in values.entries)
+          for (final (key, value) in values)
             Padding(
               padding: const EdgeInsets.only(top: 8),
               child: Row(
@@ -443,56 +453,58 @@ class _UsageStatsState extends State<_UsageStats> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (deleted)
-          const ListTile(
-            leading: Icon(Icons.bar_chart_rounded),
-            title: Text('Deleted'),
-            subtitle: Text('This device no longer sends information for counting users per country.'),
+          ListTile(
+            leading: const Icon(Icons.bar_chart_rounded),
+            title: Text(texts.deleted),
+            subtitle: Text(texts.usageDeletedText),
           )
         else ...[
           ListTile(
             leading: const Icon(Icons.bar_chart_rounded),
-            title: const Text('Counting users per country'),
+            title: Text(texts.usageCounting),
             subtitle: Text(
-              '${s.installReported != null ? 'Sent' : 'Not sent yet'}: only this, never your name or entries.',
+              s.installReported != null ? texts.usageSent : texts.usageNotSent,
             ),
           ),
-          rows({
-            'Random ID': s.installId,
-            'Country': s.country ?? 'Not detected',
-            'Currency': s.currencyInfo.code,
-            'Device': InstallReport.platform,
-          }),
+          rows([
+            (texts.usageRandomId, s.installId),
+            (texts.country, s.country ?? texts.usageNotDetected),
+            (texts.currency, s.currencyInfo.code),
+            (texts.usageDevice, InstallReport.platform),
+          ]),
         ],
         SwitchListTile(
           secondary: const Icon(Icons.troubleshoot_rounded),
-          title: const Text('Send crash reports and usage counts'),
+          title: Text(texts.usageSwitch),
           subtitle: Text(
             deleted
-                ? 'Off since you deleted this information. Turning it on also sends your random ID, country, currency and device type again.'
-                : 'To find faults and see how the app is used. Never your name, amounts or entries.',
+                ? texts.usageSwitchDeleted
+                : texts.usageSwitchText,
           ),
           value: !s.usageOff,
           onChanged: _deleting ? null : s.chooseUsage,
         ),
-        rows({
-          'Version': counts.version,
-          'Language': counts.language ?? 'Not known',
-          'Signed in': yes(counts.signedIn),
-          'First run': switch (counts.firstEntry) {
-            null => 'Not counted',
-            true => 'Something was written',
-            false => 'Nothing was written',
-          },
-          'Types opened': counts.types?.replaceAll(',', ', ') ?? 'None yet',
-          'Walkthroughs': counts.guides?.replaceAll(',', ', ').replaceAll(':', ' ') ?? 'None yet',
-          'Backup saved': yes(counts.backup),
-          'Icon shortcut': counts.shortcut ? 'Used' : 'Not used',
-        }),
+        rows([
+          (texts.version, counts.version),
+          (texts.language, counts.language ?? texts.usageNotKnown),
+          (texts.usageSignedIn, yes(counts.signedIn)),
+          (
+            texts.usageFirstRun,
+            switch (counts.firstEntry) {
+              null => texts.usageNotCounted,
+              true => texts.usageSomethingWritten,
+              false => texts.usageNothingWritten,
+            },
+          ),
+          (texts.usageTypesOpened, counts.types?.replaceAll(',', ', ') ?? texts.usageNoneYet),
+          (texts.usageWalkthroughs, counts.guides?.replaceAll(',', ', ').replaceAll(':', ' ') ?? texts.usageNoneYet),
+          (texts.usageBackupSaved, yes(counts.backup)),
+          (texts.usageIconShortcut, counts.shortcut ? texts.usageUsed : texts.usageNotUsed),
+        ]),
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
           child: Text(
-            'A crash report holds the kind of error, the place in the code, the version of the app and the device type, '
-            "and on Android the phone's model and Android version. It has no ID.",
+            texts.usageCrashText,
             style: t.bodySmall,
           ),
         ),
@@ -500,8 +512,8 @@ class _UsageStatsState extends State<_UsageStats> {
           ListTile(
             enabled: !_deleting,
             leading: const Icon(Icons.delete_outline_rounded, color: AppTheme.errorColor),
-            title: const Text('Delete this information', style: TextStyle(color: AppTheme.errorColor)),
-            subtitle: const Text('Also stops this device sending it, and turns the switch off'),
+            title: Text(texts.usageDelete, style: const TextStyle(color: AppTheme.errorColor)),
+            subtitle: Text(texts.usageDeleteHint),
             onTap: _delete,
           ),
       ],

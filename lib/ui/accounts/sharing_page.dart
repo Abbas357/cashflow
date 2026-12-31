@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../data/models/models.dart';
+import '../../l10n/shared_texts.dart';
 import '../../services/cloud_sync.dart';
 import '../../services/notifier.dart';
 import '../../state/ledger_controller.dart';
@@ -26,7 +27,7 @@ Future<void> openSharing(BuildContext context, Account account) async {
       final t = Theme.of(ctx).textTheme;
       return AlertDialog(
         icon: const Icon(Icons.group_add_outlined),
-        title: const Text('Connect with Google to share'),
+        title: Text(texts.shareConnect),
         content: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 360),
           child: Column(
@@ -34,9 +35,7 @@ Future<void> openSharing(BuildContext context, Account account) async {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                'You are offline: your books are saved only on this device. To share '
-                '"${account.name}", sign in with Google. Your books are then saved online, '
-                'so they are not lost, and the people you share with see every entry.',
+                texts.shareOffline(account.name),
                 style: t.bodyMedium,
               ),
               if (cloud != null) ...[
@@ -51,7 +50,7 @@ Future<void> openSharing(BuildContext context, Account account) async {
             ],
           ),
         ),
-        actions: [TextButton(onPressed: () => Navigator.of(ctx).pop(), child: const Text('Not now'))],
+        actions: [TextButton(onPressed: () => Navigator.of(ctx).pop(), child: Text(texts.notNow))],
       );
     },
   );
@@ -111,11 +110,11 @@ class _SharingPageState extends State<SharingPage> {
     final address = _email.text.trim().toLowerCase();
     String? problem;
     if (!_emailShape.hasMatch(address)) {
-      problem = 'Type an email address, like ali.khan@gmail.com';
+      problem = texts.shareEmailWrong;
     } else if (address == cloud.email?.toLowerCase()) {
-      problem = 'That is your own address';
+      problem = texts.shareEmailOwn;
     } else if (_members!.any((m) => m.email == address && m.status == MemberStatus.active)) {
-      problem = 'They already have access';
+      problem = texts.shareEmailHas;
     }
     setState(() => _emailError = problem);
     if (problem != null) return;
@@ -129,7 +128,7 @@ class _SharingPageState extends State<SharingPage> {
     // So they hear when the other side adds entries.
     await Notifier.requestPermission();
     if (mounted) {
-      toast(context, 'Invitation sent to $address. They will see it when they open Cash Flow.');
+      toast(context, texts.invitationSent(address));
     }
   }
 
@@ -144,11 +143,11 @@ class _SharingPageState extends State<SharingPage> {
   Future<void> _remove(AccountMember m) async {
     final ok = await confirm(
       context,
-      title: m.isPending ? 'Cancel the invitation to ${m.label}?' : 'Remove ${m.label}?',
+      title: m.isPending ? texts.invitationCancelTitle(m.label) : texts.memberRemoveTitle(m.label),
       message: m.isPending
-          ? 'They will no longer see the invitation.'
-          : 'They will no longer see "${widget.account.name}". Entries they made stay.',
-      confirmLabel: m.isPending ? 'Cancel invitation' : 'Remove',
+          ? texts.invitationCancelText
+          : texts.memberRemoveText(widget.account.name),
+      confirmLabel: m.isPending ? texts.invitationCancel : texts.remove,
     );
     if (!ok || !mounted) return;
     final ledger = context.read<LedgerController>();
@@ -173,7 +172,7 @@ class _SharingPageState extends State<SharingPage> {
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Share account'),
+            Text(texts.shareAccount),
             Text(widget.account.name, style: t.labelSmall),
           ],
         ),
@@ -194,9 +193,7 @@ class _SharingPageState extends State<SharingPage> {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         Text(
-                          'Sign in with Google to share this account. The people you share it '
-                          'with sign in too, and see every entry on their phone or the web. '
-                          'Your books are also saved online, so they are not lost.',
+                          texts.shareSignIn,
                           style: t.bodyMedium,
                         ),
                         if (cloud != null) ...[
@@ -208,12 +205,12 @@ class _SharingPageState extends State<SharingPage> {
                   ),
                   const SizedBox(height: 20),
                 ] else if (canManage) ...[
-                  Text('Invite someone', style: t.titleMedium),
+                  Text(texts.inviteSomeone, style: t.titleMedium),
                   const SizedBox(height: 10),
                   SegmentedButton<AccountRole>(
-                    segments: const [
-                      ButtonSegment(value: AccountRole.editor, icon: Icon(Icons.edit_outlined), label: Text('Can edit')),
-                      ButtonSegment(value: AccountRole.viewer, icon: Icon(Icons.visibility_outlined), label: Text('View only')),
+                    segments: [
+                      ButtonSegment(value: AccountRole.editor, icon: const Icon(Icons.edit_outlined), label: Text(texts.roleEditor)),
+                      ButtonSegment(value: AccountRole.viewer, icon: const Icon(Icons.visibility_outlined), label: Text(texts.viewOnly)),
                     ],
                     selected: {_role},
                     onSelectionChanged: (v) => setState(() => _role = v.first),
@@ -229,8 +226,8 @@ class _SharingPageState extends State<SharingPage> {
                       if (_emailError != null) setState(() => _emailError = null);
                     },
                     decoration: InputDecoration(
-                      labelText: 'Their Gmail address',
-                      hintText: 'ali.khan@gmail.com',
+                      labelText: texts.inviteEmail,
+                      hintText: texts.emailExample,
                       prefixIcon: const Icon(Icons.alternate_email_rounded),
                       errorText: _emailError,
                     ),
@@ -239,23 +236,22 @@ class _SharingPageState extends State<SharingPage> {
                   FilledButton.icon(
                     onPressed: () => _invite(cloud!),
                     icon: const Icon(Icons.send_rounded),
-                    label: const Text('Send invitation'),
+                    label: Text(texts.invitationSend),
                   ),
                   const SizedBox(height: 8),
                   OutlinedButton.icon(
                     onPressed: () => showInviteQr(context, widget.account, _role),
                     icon: const Icon(Icons.qr_code_2_rounded),
-                    label: const Text('Show QR code to scan'),
+                    label: Text(texts.inviteShowQr),
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    'By email: they see the invitation when they open Cash Flow and accept it. '
-                    'By QR code: they scan it on their phone, there and then.',
+                    texts.inviteHow,
                     style: t.bodySmall,
                   ),
                   const SizedBox(height: 24),
                 ],
-                Text('People', style: t.titleMedium),
+                Text(texts.people, style: t.titleMedium),
                 const SizedBox(height: 8),
                 Card(
                   child: Column(
@@ -274,17 +270,17 @@ class _SharingPageState extends State<SharingPage> {
                   ),
                 ),
                 const SizedBox(height: 20),
-                Text('What each role can do', style: t.titleSmall),
+                Text(texts.roleHelp, style: t.titleSmall),
                 const SizedBox(height: 8),
-                const _RoleHelp(
+                _RoleHelp(
                   icon: Icons.edit_outlined,
-                  title: 'Can edit',
-                  text: 'Add, change and delete entries. Every change is logged with the previous value.',
+                  title: texts.roleEditor,
+                  text: texts.roleEditorText,
                 ),
-                const _RoleHelp(
+                _RoleHelp(
                   icon: Icons.visibility_outlined,
-                  title: 'View only',
-                  text: 'See every entry, the totals, reports and the change history, but cannot change anything.',
+                  title: texts.viewOnly,
+                  text: texts.roleViewerText,
                 ),
               ],
             ),
@@ -313,11 +309,13 @@ class _MemberTile extends StatelessWidget {
     final name = member.label;
     final n = entries?.$1 ?? 0;
     final status = switch (member.status) {
-      MemberStatus.pending => 'Invited, has not answered yet',
-      MemberStatus.declined => 'Declined',
+      MemberStatus.pending => texts.memberPending,
+      MemberStatus.declined => texts.memberDeclined,
       MemberStatus.active => n == 0
-          ? 'No entries yet'
-          : '$n ${n == 1 ? 'entry' : 'entries'}${entries!.$2 == null ? '' : ', last ${Fmt.dayShort(entries!.$2!)}'}',
+          ? texts.noEntriesYet
+          : entries!.$2 == null
+          ? texts.entryCount(n)
+          : texts.memberEntriesLast(n, Fmt.dayShort(entries!.$2!)),
     };
     return ListTile(
       leading: CircleAvatar(
@@ -334,24 +332,24 @@ class _MemberTile extends StatelessWidget {
       ),
       trailing: canManage
           ? PopupMenuButton<String>(
-              tooltip: 'Change access',
+              tooltip: texts.memberChange,
               onSelected: (v) => v == 'remove' ? onRemove() : onRole(AccountRole.parse(v)),
               itemBuilder: (_) => [
                 CheckedPopupMenuItem(
                   value: AccountRole.editor.name,
                   checked: member.role == AccountRole.editor,
-                  child: const Text('Can edit'),
+                  child: Text(texts.roleEditor),
                 ),
                 CheckedPopupMenuItem(
                   value: AccountRole.viewer.name,
                   checked: member.role == AccountRole.viewer,
-                  child: const Text('View only'),
+                  child: Text(texts.viewOnly),
                 ),
                 const PopupMenuDivider(),
                 PopupMenuItem(
                   value: 'remove',
                   child: Text(
-                    member.isPending ? 'Cancel invitation' : 'Remove',
+                    member.isPending ? texts.invitationCancel : texts.remove,
                     style: const TextStyle(color: AppTheme.errorColor),
                   ),
                 ),
@@ -392,10 +390,7 @@ class _RoleHelp extends StatelessWidget {
           Expanded(
             child: Text.rich(
               TextSpan(
-                children: [
-                  TextSpan(text: '$title. ', style: const TextStyle(fontWeight: FontWeight.w600)),
-                  TextSpan(text: text),
-                ],
+                children: marked(texts.roleMeans(mark(title), text), const TextStyle(fontWeight: FontWeight.w600)),
               ),
               style: t.bodyMedium,
             ),

@@ -6,6 +6,7 @@ import '../../core/utils/formatters.dart';
 import '../../core/utils/responsive.dart';
 import '../../data/models/models.dart';
 import '../../data/repositories/shop_repository.dart';
+import '../../l10n/shared_texts.dart';
 import '../../state/ledger_controller.dart';
 import '../widgets/category_icons.dart';
 import '../widgets/common.dart';
@@ -56,15 +57,15 @@ class EntryDetails extends StatelessWidget {
     final bar = ScaffoldMessenger.of(context);
     final ok = await confirm(
       context,
-      title: 'Delete this entry?',
+      title: texts.entryDeleteTitle,
       message: entry.transferId != null
-          ? 'This is part of a transfer. Both sides will be deleted.'
-          : 'It will be removed from the account. The change log keeps a record.',
+          ? texts.entryDeleteTransfer
+          : texts.entryDeleteText,
     );
     if (!ok) return;
     try {
       await ledger.deleteEntry(entry);
-      offerUndo(bar, 'Entry deleted', () => ledger.restoreEntry(entry));
+      offerUndo(bar, texts.entryDeleted, () => ledger.restoreEntry(entry));
     } on ViewOnly catch (e) {
       // On the page under this sheet, which would lie over it.
       if (context.mounted) toast(context, '$e');
@@ -98,7 +99,7 @@ class EntryDetails extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            entry.transferId != null ? 'Transfer' : entry.type.label,
+                            entry.transferId != null ? texts.transfer : entry.type.label,
                             style: t.labelMedium,
                           ),
                           AmountText(
@@ -114,22 +115,22 @@ class EntryDetails extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 20),
-                _Line(icon: Icons.notes_rounded, label: 'Notes', value: entry.note.isEmpty ? 'No notes' : entry.note),
-                if (filed != null) _Line(icon: categoryIcon(filed.icon), label: 'Category', value: filed.name),
+                _Line(icon: Icons.notes_rounded, label: texts.notes, value: entry.note.isEmpty ? texts.notesNone : entry.note),
+                if (filed != null) _Line(icon: categoryIcon(filed.icon), label: texts.category, value: filed.name),
                 _Line(
                   icon: Icons.event_outlined,
-                  label: 'Date',
-                  value: '${Fmt.day(entry.occurredAt)}, ${Fmt.time(entry.occurredAt)}',
+                  label: texts.date,
+                  value: texts.dayAndTime(Fmt.day(entry.occurredAt), Fmt.time(entry.occurredAt)),
                 ),
                 if (ledger.runningBalance(entry.id) != null)
                   _Line(
                     icon: Icons.account_balance_wallet_outlined,
-                    label: 'Balance after this entry',
+                    label: texts.entryBalanceAfter,
                     value: Fmt.money(ledger.runningBalance(entry.id)!, symbol: symbol),
                   ),
                 _Line(
                   icon: Icons.person_outline_rounded,
-                  label: 'Added',
+                  label: texts.entryAdded,
                   value: Fmt.stamp(entry.createdAt),
                 ),
                 if (entry.attachment != null && Attachments.supported) ...[
@@ -150,10 +151,10 @@ class EntryDetails extends StatelessWidget {
                   ),
                 ],
                 const SizedBox(height: 20),
-                Text('History', style: t.titleMedium),
+                Text(texts.history, style: t.titleMedium),
                 const SizedBox(height: 4),
                 Text(
-                  'Every change is kept, so people sharing this account can see what it was before.',
+                  texts.historyText,
                   style: t.bodySmall,
                 ),
                 const SizedBox(height: 12),
@@ -240,8 +241,7 @@ class _ActionsState extends State<_Actions> {
                       const SizedBox(width: 12),
                       Expanded(
                         child: Text(
-                          'Written by $made. Change it in the Shop, in Sales, Customers or Products, '
-                          'so stock and credit stay right.',
+                          texts.entryMadeBy(made),
                           style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: c.muted),
                         ),
                       ),
@@ -254,7 +254,7 @@ class _ActionsState extends State<_Actions> {
                           onPressed: widget.onDelete,
                           style: OutlinedButton.styleFrom(foregroundColor: AppTheme.errorColor, padding: tight),
                           icon: const Icon(Icons.delete_outline_rounded),
-                          label: label('Delete'),
+                          label: label(texts.delete),
                         ),
                       ),
                       if (widget.onRepeat != null) ...[
@@ -264,7 +264,7 @@ class _ActionsState extends State<_Actions> {
                             onPressed: widget.onRepeat,
                             style: OutlinedButton.styleFrom(padding: tight),
                             icon: const Icon(Icons.replay_rounded),
-                            label: label('Repeat'),
+                            label: label(texts.repeat),
                           ),
                         ),
                       ],
@@ -274,7 +274,7 @@ class _ActionsState extends State<_Actions> {
                           onPressed: widget.onEdit,
                           style: FilledButton.styleFrom(padding: tight),
                           icon: const Icon(Icons.edit_outlined),
-                          label: label('Edit'),
+                          label: label(texts.edit),
                         ),
                       ),
                     ],
@@ -320,10 +320,10 @@ class _Line extends StatelessWidget {
 }
 
 String _fieldName(String k) => switch (k) {
-  'amount' => 'Amount',
-  'note' => 'Notes',
-  'type' => 'Type',
-  'occurred_at' => 'Date',
+  'amount' => texts.amount,
+  'note' => texts.notes,
+  'type' => texts.entryType,
+  'occurred_at' => texts.date,
   _ => k,
 };
 
@@ -331,9 +331,9 @@ String _fieldValue(String k, Object? v, String symbol) {
   if (v == null) return '';
   return switch (k) {
     'amount' => Fmt.money(v as num, symbol: symbol),
-    'type' => v == 'in' ? 'Cash In' : 'Cash Out',
+    'type' => v == 'in' ? texts.cashIn : texts.cashOut,
     'occurred_at' => Fmt.stamp(fromIso(v as String)),
-    'note' => (v as String).isEmpty ? '(empty)' : v,
+    'note' => (v as String).isEmpty ? texts.emptyNote : v,
     _ => '$v',
   };
 }
@@ -350,13 +350,13 @@ class ChangeTile extends StatelessWidget {
     final t = Theme.of(context).textTheme;
     final c = context.cash;
     final scheme = Theme.of(context).colorScheme;
-    final (icon, color, verb) = switch (change.action) {
-      ChangeAction.created => (Icons.add_rounded, c.inText, 'Added'),
-      ChangeAction.updated => (Icons.edit_rounded, scheme.primary, 'Edited'),
-      ChangeAction.deleted => (Icons.delete_outline_rounded, c.outText, 'Deleted'),
+    final (icon, color, did) = switch (change.action) {
+      ChangeAction.created => (Icons.add_rounded, c.inText, 'added'),
+      ChangeAction.updated => (Icons.edit_rounded, scheme.primary, 'edited'),
+      ChangeAction.deleted => (Icons.delete_outline_rounded, c.outText, 'deleted'),
     };
     final symbol = context.read<LedgerController>().symbolOf(change.accountId);
-    final who = change.changedByName.isEmpty ? 'You' : change.changedByName;
+    final who = change.changedByName.isEmpty ? texts.you : personName(change.changedByName);
 
     return IntrinsicHeight(
       child: Row(
@@ -385,7 +385,7 @@ class ChangeTile extends StatelessWidget {
                 children: [
                   if (title != null) Text(title!, style: t.titleSmall),
                   Text(
-                    '$verb by $who  ·  ${Fmt.stamp(change.changedAt)}',
+                    texts.changeBy(did, who, Fmt.stamp(change.changedAt)),
                     style: t.bodySmall,
                   ),
                   if (change.action == ChangeAction.updated)
@@ -396,7 +396,7 @@ class ChangeTile extends StatelessWidget {
                           crossAxisAlignment: WrapCrossAlignment.center,
                           spacing: 6,
                           children: [
-                            Text('${_fieldName(k)}:', style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w600)),
+                            Text(texts.fieldLabel(_fieldName(k)), style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w600)),
                             Text(
                               _fieldValue(k, change.before?[k], symbol),
                               style: t.bodyMedium?.copyWith(
@@ -416,8 +416,10 @@ class ChangeTile extends StatelessWidget {
                         () {
                           final d = change.after ?? change.before ?? {};
                           final note = (d['note'] as String?) ?? '';
-                          return '${_fieldValue('type', d['type'], symbol)} ${_fieldValue('amount', d['amount'], symbol)}'
-                              '${note.isEmpty ? '' : ', $note'}';
+                          return [
+                            '${_fieldValue('type', d['type'], symbol)} ${_fieldValue('amount', d['amount'], symbol)}',
+                            if (note.isNotEmpty) note,
+                          ].join(texts.comma);
                         }(),
                         style: t.bodyMedium,
                       ),

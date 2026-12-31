@@ -5,6 +5,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/responsive.dart';
 import '../../data/models/models.dart';
+import '../../l10n/shared_texts.dart';
 import '../../state/entry_memory.dart';
 import '../../state/ledger_controller.dart';
 import '../../state/quick_line.dart';
@@ -18,7 +19,9 @@ class _LastSaved {
 }
 
 String _savedText(Entry e) =>
-    '${e.type.label} of ${Fmt.money(e.amount)}${e.note.isEmpty ? '' : ' for ${briefNote(e.note)}'} saved';
+    e.note.isEmpty
+    ? (e.isIn ? texts.entrySavedIn : texts.entrySavedOut)(Fmt.money(e.amount))
+    : (e.isIn ? texts.entrySavedForIn : texts.entrySavedForOut)(Fmt.money(e.amount), briefNote(e.note));
 
 Future<void> openQuickLine(BuildContext context) async {
   final ledger = context.read<LedgerController>();
@@ -183,7 +186,7 @@ class _QuickLineSheetState extends State<_QuickLineSheet> {
       widget.last.entry = null;
       if (!mounted) return;
       _memory = EntryMemory.of(_book);
-      _say('Taken back. It is in Recently deleted.');
+      _say(texts.quickLineUndone);
     } on ViewOnly catch (e) {
       if (mounted) _say('$e', refused: true);
     } finally {
@@ -218,7 +221,7 @@ class _QuickLineSheetState extends State<_QuickLineSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('Quick line', style: t.titleMedium),
+            Text(texts.quickLine, style: t.titleMedium),
             Text(_accountName, style: t.labelSmall, maxLines: 1, overflow: TextOverflow.ellipsis),
             const SizedBox(height: 14),
             TextField(
@@ -230,7 +233,7 @@ class _QuickLineSheetState extends State<_QuickLineSheet> {
               textInputAction: TextInputAction.done,
               // In place of onSubmitted, which would close the keyboard.
               onEditingComplete: _save,
-              decoration: const InputDecoration(labelText: 'Amount and note', hintText: '500 petrol'),
+              decoration: InputDecoration(labelText: texts.quickLineLabel, hintText: texts.quickLineExample),
             ),
             const SizedBox(height: 10),
             ConstrainedBox(
@@ -239,14 +242,14 @@ class _QuickLineSheetState extends State<_QuickLineSheet> {
                   ? Align(
                       alignment: Alignment.centerLeft,
                       child: Text(
-                        'Type an amount, like 500 petrol',
+                        texts.quickLineHint,
                         style: t.bodyMedium?.copyWith(color: _tried ? AppTheme.errorColor : c.muted),
                       ),
                     )
                   : Row(
                       children: [
                         ActionChip(
-                          tooltip: type.isIn ? 'Change to Cash Out' : 'Change to Cash In',
+                          tooltip: type.isIn ? texts.changeToOut : texts.changeToIn,
                           avatar: Icon(Icons.swap_vert_rounded, color: color),
                           label: Text(type.label),
                           labelStyle: TextStyle(fontWeight: FontWeight.w600, color: color),
@@ -264,7 +267,7 @@ class _QuickLineSheetState extends State<_QuickLineSheet> {
                                   text: Fmt.money(amount),
                                   style: TextStyle(fontWeight: FontWeight.w700, color: color),
                                 ),
-                                if (read.note.isNotEmpty) TextSpan(text: ', ${read.note}'),
+                                if (read.note.isNotEmpty) TextSpan(text: '${texts.comma}${read.note}'),
                               ],
                             ),
                             style: t.titleMedium,
@@ -280,7 +283,7 @@ class _QuickLineSheetState extends State<_QuickLineSheet> {
                 spacing: 8,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  Text('Or was the amount', style: t.bodySmall),
+                  Text(texts.quickLineOther, style: t.bodySmall),
                   for (final (place, value) in read.others)
                     ActionChip(label: Text(Fmt.money(value)), onPressed: () => _change(() => _pick = place)),
                 ],
@@ -302,7 +305,7 @@ class _QuickLineSheetState extends State<_QuickLineSheet> {
                         ),
                 ),
                 if (said != null && !_refused && widget.last.entry != null)
-                  TextButton(onPressed: _saving ? null : _undo, child: const Text('Undo')),
+                  TextButton(onPressed: _saving ? null : _undo, child: Text(texts.undo)),
                 const SizedBox(width: 8),
                 FilledButton(
                   onPressed: _saving || amount == null ? null : _save,
@@ -311,7 +314,7 @@ class _QuickLineSheetState extends State<_QuickLineSheet> {
                     foregroundColor: Colors.white,
                     minimumSize: const Size(96, 48),
                   ),
-                  child: const Text('Save'),
+                  child: Text(texts.save),
                 ),
               ],
             ),

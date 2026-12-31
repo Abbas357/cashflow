@@ -6,6 +6,7 @@ import '../../core/routing/app_router.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../data/models/models.dart';
+import '../../l10n/shared_texts.dart';
 import '../../services/cloud_sync.dart';
 import '../../state/ledger_controller.dart';
 import '../widgets/common.dart';
@@ -18,7 +19,7 @@ class NotificationBell extends StatelessWidget {
   Widget build(BuildContext context) {
     final unread = context.watch<CloudSync?>()?.unread ?? 0;
     return IconButton(
-      tooltip: unread == 0 ? 'Notifications' : '$unread unread notifications',
+      tooltip: unread == 0 ? texts.notifications : texts.notificationsUnread(unread),
       onPressed: () => context.go(Routes.notifications),
       icon: Badge(
         isLabelVisible: unread > 0,
@@ -66,11 +67,11 @@ class _NotificationsPageState extends State<NotificationsPage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Notifications'),
+        title: Text(texts.notifications),
         actions: [
           TextButton(
             onPressed: anyUnread ? cloud!.markAllRead : null,
-            child: const Text('Mark all read'),
+            child: Text(texts.notificationsRead),
           ),
           const SizedBox(width: 8),
         ],
@@ -83,10 +84,10 @@ class _NotificationsPageState extends State<NotificationsPage> {
             return const Center(child: CircularProgressIndicator());
           }
           if (changes.isEmpty && invitations.isEmpty) {
-            return const EmptyState(
+            return EmptyState(
               icon: Icons.notifications_none_rounded,
-              title: 'No notifications',
-              message: 'When someone you share an account with adds, edits or deletes an entry, it shows here.',
+              title: texts.notificationsNone,
+              message: texts.notificationsNoneText,
             );
           }
           return ListView.builder(
@@ -110,7 +111,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
                     padding: const EdgeInsets.only(bottom: 8),
                     child: _ChangeTile(
                       change: c,
-                      account: names[c.accountId] ?? 'A shared account',
+                      account: names[c.accountId] ?? texts.sharedAccount,
                       unread: cloud?.isUnread(c.id) ?? false,
                       onTap: () => _open(c),
                     ),
@@ -163,16 +164,14 @@ class _ChangeTile extends StatelessWidget {
     final symbol = context.read<LedgerController>().symbolOf(change.accountId);
     final amount = data['amount'] is num ? Fmt.money(data['amount'] as num, symbol: symbol) : '';
     final note = (data['note'] as String? ?? '').trim();
-    final who = change.changedByName.trim().isEmpty ? 'Someone' : change.changedByName.trim();
-    final (icon, did) = switch (change.action) {
-      ChangeAction.created => (Icons.add_circle_outline_rounded, 'added'),
-      ChangeAction.updated => (Icons.edit_outlined, 'edited'),
-      ChangeAction.deleted => (Icons.delete_outline_rounded, 'deleted'),
+    final who = change.changedByName.trim().isEmpty ? texts.someone : personName(change.changedByName.trim());
+    final icon = switch (change.action) {
+      ChangeAction.created => Icons.add_circle_outline_rounded,
+      ChangeAction.updated => Icons.edit_outlined,
+      ChangeAction.deleted => Icons.delete_outline_rounded,
     };
     final was = change.before?['amount'];
-    final moved = change.action == ChangeAction.updated && was is num && was != change.after?['amount']
-        ? ' (was ${Fmt.money(was, symbol: symbol)})'
-        : '';
+    final before = was is num && was != change.after?['amount'] ? Fmt.money(was, symbol: symbol) : null;
 
     return Material(
       color: unread ? scheme.primary.withValues(alpha: 0.06) : scheme.surface,
@@ -203,7 +202,7 @@ class _ChangeTile extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      '$who $did ${isIn ? 'Cash In' : 'Cash Out'} $amount$moved${note.isEmpty ? '' : ': $note'}',
+                      change.action.told(who, isIn: isIn, amount: amount, before: before, note: note),
                       style: t.bodyMedium?.copyWith(
                         height: 1.35,
                         fontWeight: unread ? FontWeight.w700 : FontWeight.w500,

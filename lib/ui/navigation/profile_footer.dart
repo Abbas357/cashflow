@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../core/config/cloud_config.dart';
 import '../../core/routing/app_router.dart';
 import '../../core/theme/app_theme.dart';
+import '../../l10n/shared_texts.dart';
 import '../../services/cloud_sync.dart';
 import '../../state/app_lock.dart';
 import '../../state/settings_controller.dart';
@@ -23,8 +24,8 @@ class ProfileFooter extends StatelessWidget {
     final cloud = context.watch<CloudSync?>();
     final t = Theme.of(context).textTheme;
     final account = cloud != null && cloud.signedIn ? cloud : null;
-    final name = account?.name ?? (s.name.isEmpty ? 'You' : s.name);
-    final status = account == null ? 'Offline, saved on this device' : _status(account);
+    final name = account?.name ?? (s.name.isEmpty ? texts.you : s.name);
+    final status = account == null ? texts.syncOffline : _status(account);
     final avatar = _Avatar(name: name, photo: account?.avatarUrl);
 
     void settings() {
@@ -38,7 +39,7 @@ class ProfileFooter extends StatelessWidget {
         children: [
           Builder(
             builder: (context) => Tooltip(
-              message: '$name: $status',
+              message: texts.labelled(name, status),
               child: IconButton(
                 onPressed: account == null ? settings : () => _accountMenu(context, account),
                 icon: avatar,
@@ -47,7 +48,7 @@ class ProfileFooter extends StatelessWidget {
           ),
           if (cloud != null && account == null)
             Tooltip(
-              message: 'Continue with Google',
+              message: texts.continueWithGoogle,
               child: IconButton(
                 onPressed: () => signInWithGoogle(context, cloud),
                 icon: cloud.signingIn
@@ -99,14 +100,12 @@ class ProfileFooter extends StatelessWidget {
     );
   }
 
-  static String _changes(int n) => '$n ${n == 1 ? 'change' : 'changes'}';
-
   static String _status(CloudSync c) => switch (c.status) {
-    SyncState.syncing => 'Syncing…',
+    SyncState.syncing => texts.syncRunning,
     SyncState.offline =>
-      c.pending > 0 ? 'Offline, ${_changes(c.pending)} waiting' : 'Offline, saved on this device',
-    SyncState.failed => 'Sync paused, tap for details',
-    _ => c.pending > 0 ? '${_changes(c.pending)} to sync' : 'Synced to the cloud',
+      c.pending > 0 ? texts.syncOfflineWaiting(c.pending) : texts.syncOffline,
+    SyncState.failed => texts.syncPaused,
+    _ => c.pending > 0 ? texts.syncToSend(c.pending) : texts.syncDone,
   };
 
   Future<void> _accountMenu(BuildContext context, CloudSync cloud) async {
@@ -139,27 +138,27 @@ class ProfileFooter extends StatelessWidget {
           ),
         ),
         const PopupMenuDivider(),
-        const PopupMenuItem(
+        PopupMenuItem(
           value: 'sync',
           height: menuRowHeight,
-          child: MoreRow(leading: Icon(Icons.sync_rounded), title: Text('Sync now')),
+          child: MoreRow(leading: const Icon(Icons.sync_rounded), title: Text(texts.syncNow)),
         ),
-        const PopupMenuItem(
+        PopupMenuItem(
           value: 'settings',
           height: menuRowHeight,
-          child: MoreRow(leading: Icon(Icons.settings_outlined), title: Text('Settings')),
+          child: MoreRow(leading: const Icon(Icons.settings_outlined), title: Text(texts.settings)),
         ),
-        const PopupMenuItem(
+        PopupMenuItem(
           value: 'out',
           height: menuRowHeight,
-          child: MoreRow(leading: Icon(Icons.logout_rounded), title: Text('Sign out')),
+          child: MoreRow(leading: const Icon(Icons.logout_rounded), title: Text(texts.signOut)),
         ),
-        const PopupMenuItem(
+        PopupMenuItem(
           value: 'delete',
           height: menuRowHeight,
           child: MoreRow(
-            leading: Icon(Icons.person_remove_outlined, color: AppTheme.errorColor),
-            title: Text('Delete account', style: TextStyle(color: AppTheme.errorColor)),
+            leading: const Icon(Icons.person_remove_outlined, color: AppTheme.errorColor),
+            title: Text(texts.deleteAccount, style: const TextStyle(color: AppTheme.errorColor)),
           ),
         ),
       ],
@@ -176,18 +175,18 @@ class ProfileFooter extends StatelessWidget {
         context.go(Routes.deleteAccount);
       case 'out':
         final waiting = cloud.pending;
-        final lost = waiting == 0
-            ? ''
-            : ' ${_changes(waiting)} ${waiting == 1 ? 'has' : 'have'} not reached the cloud yet '
-                'and will be lost if this device is offline.';
+
         final lock = context.read<AppLock?>();
         final unlocks = lock != null && lock.settings.lock.on && !lock.phoneOpens;
         final ok = await confirm(
           context,
-          title: 'Sign out?',
-          message: 'Your books stay in the cloud and come back when you sign in again. '
-              'The copy on this device is removed.$lost${unlocks ? ' App lock is turned off.' : ''}',
-          confirmLabel: 'Sign out',
+          title: texts.signOutTitle,
+          message: [
+            texts.signOutText,
+            if (waiting > 0) texts.signOutLost(waiting),
+            if (unlocks) texts.signOutLock,
+          ].join(' '),
+          confirmLabel: texts.signOut,
           destructive: waiting > 0,
         );
         if (ok) await cloud.signOut();
@@ -240,16 +239,16 @@ class _SyncIcon extends StatelessWidget {
 
 Future<void> signInWithGoogle(BuildContext context, CloudSync cloud) async {
   if (!cloud.available) {
-    toast(context, 'Cloud sign-in is not set up in this build yet');
+    toast(context, texts.signInNotSetUp);
     return;
   }
   if (!CloudConfig.signInSupported) {
-    toast(context, 'Sign in on the web or the Android app. This desktop app keeps its books on this device.');
+    toast(context, texts.signInNotOnDesktop);
     return;
   }
   try {
     await cloud.signIn();
   } catch (_) {
-    if (context.mounted) toast(context, 'Could not sign in with Google. Check the connection and try again.');
+    if (context.mounted) toast(context, texts.signInFailed);
   }
 }

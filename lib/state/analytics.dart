@@ -1,5 +1,6 @@
 import '../core/utils/days.dart';
 import '../data/models/models.dart';
+import '../l10n/shared_texts.dart';
 import 'entry_memory.dart' show noteKey;
 
 class Bucket {
@@ -27,7 +28,8 @@ class Bucket {
 }
 
 /// One line of what money was spent on: a category, or the note of entries that have none.
-typedef Spending = ({String name, CashCategory? category, double total, int count});
+/// [noNote] marks the entries with neither a category nor a note, whose name is only a word for that.
+typedef Spending = ({String name, CashCategory? category, bool noNote, double total, int count});
 
 double _cents(double v) => (v * 100).roundToDouble() / 100;
 
@@ -52,13 +54,11 @@ class MonthlyLimit {
   int get blocks => over ? 10 : (spent * 100).round() * 10 ~/ (monthly * 100).round();
 
   String line(String Function(double amount) money) =>
-      over ? '${money(-left)} over the limit of ${money(monthly)}' : '${money(left)} left of ${money(monthly)}';
+      over ? texts.limitOver(money(-left), money(monthly)) : texts.limitLeft(money(left), money(monthly));
 }
 
 class Analytics {
   Analytics._();
-
-  static const noNote = 'No note';
 
   /// Empty months are included, so a chart has no gaps.
   static List<Bucket> lastMonths(
@@ -159,12 +159,14 @@ class Analytics {
     for (final e in entries) {
       if (!_isSpending(e)) continue;
       final category = categories[e.id];
-      final name = category?.name ?? (e.note.trim().isEmpty ? noNote : e.note.trim());
+      final noNote = category == null && e.note.trim().isEmpty;
+      final name = category?.name ?? (noNote ? texts.noteNone : e.note.trim());
       final key = (category != null, name.toLowerCase());
       final cur = map[key];
       map[key] = (
         name: cur?.name ?? name,
         category: cur?.category ?? category,
+        noNote: cur?.noNote ?? noNote,
         total: (cur?.total ?? 0) + e.amount,
         count: (cur?.count ?? 0) + 1,
       );

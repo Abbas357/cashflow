@@ -3,12 +3,17 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_theme.dart';
+import '../../l10n/shared_texts.dart';
+import '../../l10n/text_group.dart';
 
 /// A piece of the app the web fetches when first used (`import ... deferred as`). Phones and desktops have it inside the app, so there it is ready at once.
 class Part {
   final Future<void> Function() _fetch;
 
-  Part(this._fetch);
+  /// Its own texts, which have to be in the language of the app before it is drawn.
+  final TextGroup<Object> Function()? _texts;
+
+  Part(this._fetch, [this._texts]);
 
   bool _ready = false;
   Future<void>? _loading;
@@ -18,6 +23,7 @@ class Part {
   Future<void> load() => _loading ??= () async {
     try {
       await _fetch();
+      await _texts?.call().follow();
       _ready = true;
     } catch (_) {
       // So Try again asks the network again.
@@ -94,12 +100,12 @@ class PartFailed extends StatelessWidget {
             children: [
               Icon(Icons.cloud_off_outlined, size: 32, color: context.cash.muted),
               const SizedBox(height: 10),
-              Text(_failedText, style: t.bodyMedium, textAlign: TextAlign.center),
+              Text(texts.partFailed, style: t.bodyMedium, textAlign: TextAlign.center),
               const SizedBox(height: 12),
               FilledButton.icon(
                 onPressed: onRetry,
                 icon: const Icon(Icons.refresh_rounded),
-                label: const Text('Try again'),
+                label: Text(texts.tryAgain),
               ),
             ],
           ),
@@ -108,8 +114,6 @@ class PartFailed extends StatelessWidget {
     );
   }
 }
-
-const _failedText = 'This part of Cash Flow could not be loaded. Check the connection and try again.';
 
 /// For a button: true once [part] is here. A loader covers the page only if it takes a moment.
 Future<bool> loadPart(BuildContext context, Part part) async {
@@ -154,10 +158,10 @@ class _PartDialogState extends State<_PartDialog> {
   Widget build(BuildContext context) {
     if (!_failed) return const Center(child: CircularProgressIndicator());
     return AlertDialog(
-      content: const Text(_failedText),
+      content: Text(texts.partFailed),
       actions: [
-        TextButton(onPressed: () => Navigator.of(context).pop(false), child: const Text('Close')),
-        FilledButton(onPressed: _load, child: const Text('Try again')),
+        TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(texts.close)),
+        FilledButton(onPressed: _load, child: Text(texts.tryAgain)),
       ],
     );
   }

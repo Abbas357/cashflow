@@ -1,6 +1,6 @@
 import '../guide/spot.dart';
 
-const billsGuide = [
+List<GuideStep> get billsGuide => [
   GuideStep.press('add', 'Press here to add your first bill, such as rent, electricity or the internet.', keys: 'Ctrl+I'),
   GuideStep.press('add-bill', 'A bill comes again and again. Press it.'),
   GuideStep.fill('name', 'Type what the bill is called.'),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../data/models/models.dart';
+import '../../l10n/shared_texts.dart';
 import '../../services/contact_picker.dart';
 
 class PersonAvatar extends StatelessWidget {
@@ -86,13 +87,13 @@ class PersonNameField extends StatelessWidget {
         textInputAction: TextInputAction.next,
         onChanged: onChanged,
         decoration: InputDecoration(
-          labelText: byPhone ? 'Name or phone' : 'Name',
+          labelText: byPhone ? texts.nameOrPhone : texts.name,
           counterText: '',
           errorText: error,
           prefixIcon: const Icon(Icons.person_outline_rounded),
           suffixIcon: ContactPicker.supported
               ? IconButton(
-                  tooltip: 'Pick from contacts',
+                  tooltip: texts.contactPick,
                   icon: const Icon(Icons.contacts_outlined),
                   onPressed: onContacts,
                 )
@@ -157,10 +158,10 @@ class PersonContactFields extends StatelessWidget {
           keyboardType: TextInputType.phone,
           maxLength: 30,
           textInputAction: TextInputAction.next,
-          decoration: const InputDecoration(
-            labelText: 'Phone (optional)',
+          decoration: InputDecoration(
+            labelText: texts.phoneOptional,
             counterText: '',
-            prefixIcon: Icon(Icons.phone_outlined),
+            prefixIcon: const Icon(Icons.phone_outlined),
           ),
         ),
         const SizedBox(height: 14),
@@ -171,7 +172,7 @@ class PersonContactFields extends StatelessWidget {
           maxLength: 200,
           onChanged: (_) => onEmailChanged(),
           decoration: InputDecoration(
-            labelText: 'Email (optional)',
+            labelText: texts.emailOptional,
             counterText: '',
             helperText: emailHelp,
             helperMaxLines: 3,
@@ -179,7 +180,7 @@ class PersonContactFields extends StatelessWidget {
             prefixIcon: const Icon(Icons.mail_outline_rounded),
             suffixIcon: ContactPicker.supported
                 ? IconButton(
-                    tooltip: 'Pick an email from contacts',
+                    tooltip: texts.contactPickEmail,
                     icon: const Icon(Icons.contacts_outlined),
                     onPressed: onEmailContacts,
                   )
@@ -231,8 +232,8 @@ class _EditPersonState extends State<_EditPerson> {
     final name = _name.text.trim();
     final email = _email.text.trim().toLowerCase();
     setState(() {
-      _nameError = name.isEmpty ? 'Enter a name' : null;
-      _emailError = email.isNotEmpty && !looksLikeEmail(email) ? 'That does not look like an email address' : null;
+      _nameError = name.isEmpty ? texts.nameMissing : null;
+      _emailError = email.isNotEmpty && !looksLikeEmail(email) ? texts.emailWrong : null;
     });
     if (_nameError != null || _emailError != null) return;
     Navigator.pop(context, widget.person.copyWith(name: name, email: email, phone: _phone.text.trim()));
@@ -241,7 +242,7 @@ class _EditPersonState extends State<_EditPerson> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text('Edit person'),
+      title: Text(texts.personEdit),
       content: SizedBox(
         width: 400,
         child: SingleChildScrollView(
@@ -255,7 +256,7 @@ class _EditPersonState extends State<_EditPerson> {
                 maxLength: 100,
                 textCapitalization: TextCapitalization.words,
                 decoration: InputDecoration(
-                  labelText: 'Name',
+                  labelText: texts.name,
                   counterText: '',
                   errorText: _nameError,
                   prefixIcon: const Icon(Icons.person_outline_rounded),
@@ -275,11 +276,11 @@ class _EditPersonState extends State<_EditPerson> {
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+        TextButton(onPressed: () => Navigator.pop(context), child: Text(texts.cancel)),
         FilledButton(
           style: FilledButton.styleFrom(minimumSize: const Size(88, 44)),
           onPressed: _save,
-          child: const Text('Save'),
+          child: Text(texts.save),
         ),
       ],
     );

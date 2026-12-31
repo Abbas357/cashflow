@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/utils/formatters.dart';
 import '../../data/models/models.dart';
+import '../../l10n/shared_texts.dart';
 import '../../state/entry_memory.dart';
 import '../widgets/common.dart';
 
@@ -29,11 +30,12 @@ Future<Sure> askIfSure(
   if (there != null) {
     final save = await confirm(
       context,
-      title: 'Already saved?',
-      message: '${type.label} of ${Fmt.money(amount)} ${note.isEmpty ? 'with no note' : 'for ${briefNote(note)}'} '
-          'is already there on ${Fmt.dayShort(there.occurredAt)}.',
-      confirmLabel: 'Save anyway',
-      cancelLabel: 'Do not save',
+      title: texts.entryTwiceTitle,
+      message: note.isEmpty
+          ? (type.isIn ? texts.entryTwiceIn : texts.entryTwiceOut)(Fmt.money(amount), Fmt.dayShort(there.occurredAt))
+          : (type.isIn ? texts.entryTwiceForIn : texts.entryTwiceForOut)(Fmt.money(amount), briefNote(note), Fmt.dayShort(there.occurredAt)),
+      confirmLabel: texts.saveAnyway,
+      cancelLabel: texts.saveNot,
       destructive: false,
     );
     return save ? Sure.yes : Sure.no;
@@ -42,10 +44,10 @@ Future<Sure> askIfSure(
   if (usual == null) return Sure.yes;
   final save = await confirm(
     context,
-    title: '${Fmt.money(amount)} for ${briefNote(note)}?',
-    message: 'It is usually about ${Fmt.money(usual)}.',
-    confirmLabel: 'Save anyway',
-    cancelLabel: 'Change the amount',
+    title: texts.entryFarTitle(Fmt.money(amount), briefNote(note)),
+    message: texts.entryFarText(Fmt.money(usual)),
+    confirmLabel: texts.saveAnyway,
+    cancelLabel: texts.entryFarChange,
     destructive: false,
   );
   return save ? Sure.yes : Sure.changeAmount;

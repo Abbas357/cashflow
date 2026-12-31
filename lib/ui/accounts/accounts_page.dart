@@ -6,6 +6,7 @@ import '../../core/routing/app_router.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/responsive.dart';
 import '../../data/models/models.dart';
+import '../../l10n/shared_texts.dart';
 import '../../state/ledger_controller.dart';
 import '../widgets/common.dart';
 import 'book_currency_dialog.dart';
@@ -35,15 +36,15 @@ class _AccountsPageState extends State<AccountsPage> {
   }
 
   Future<void> _rename(Account a) async {
-    final name = await promptText(context, title: 'Rename account', initial: a.name);
+    final name = await promptText(context, title: texts.accountRename, initial: a.name);
     if (name != null && mounted) await context.read<LedgerController>().renameAccount(a, name);
   }
 
   Future<void> _delete(Account a) async {
     final ok = await confirm(
       context,
-      title: 'Delete "${a.name}"?',
-      message: 'The account and all of its entries will be removed.',
+      title: texts.accountDeleteTitle(a.name),
+      message: texts.accountDeleteText,
     );
     if (ok && mounted) await context.read<LedgerController>().deleteAccount(a);
   }
@@ -58,11 +59,11 @@ class _AccountsPageState extends State<AccountsPage> {
     final t = Theme.of(context).textTheme;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Accounts')),
+      appBar: AppBar(title: Text(texts.accounts)),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _add,
         icon: const Icon(Icons.add_rounded),
-        label: const Text('Add account'),
+        label: Text(texts.addAccount),
       ),
       body: MaxWidth(
         maxWidth: 820,
@@ -72,7 +73,7 @@ class _AccountsPageState extends State<AccountsPage> {
           header: Padding(
             padding: const EdgeInsets.only(bottom: 12, left: 4),
             child: Text(
-              'Drag to reorder. Share an account by email or QR code to let others follow it.',
+              texts.accountsReorder,
               style: t.bodySmall,
             ),
           ),
@@ -117,10 +118,10 @@ class _AccountsPageState extends State<AccountsPage> {
                   title: Text(a.name, style: t.titleMedium),
                   subtitle: Text(
                     [
-                      if (a.isCashBook) '${tot?.$3 ?? 0} entries' else typeLabel(a),
-                      if (a.isShared) 'Shared',
+                      if (a.isCashBook) texts.accountEntries(tot?.$3 ?? 0) else typeLabel(a),
+                      if (a.isShared) texts.shared,
                       ?a.currency?.code,
-                      if (open) 'Open now',
+                      if (open) texts.accountOpenNow,
                     ].join('  ·  '),
                   ),
                   trailing: Row(
@@ -131,7 +132,7 @@ class _AccountsPageState extends State<AccountsPage> {
                         const SizedBox(width: 8),
                       ],
                       PopupMenuButton<String>(
-                        tooltip: 'Options',
+                        tooltip: texts.options,
                         onSelected: (v) {
                           switch (v) {
                             case 'open':
@@ -150,16 +151,16 @@ class _AccountsPageState extends State<AccountsPage> {
                           }
                         },
                         itemBuilder: (_) => [
-                          const PopupMenuItem(value: 'open', child: Text('Open')),
-                          const PopupMenuItem(value: 'share', child: Text('Share')),
+                          PopupMenuItem(value: 'open', child: Text(texts.open)),
+                          PopupMenuItem(value: 'share', child: Text(texts.share)),
                           // Only cash books keep Cash In and Cash Out, so only they move money.
                           if (a.isCashBook && a.canEdit)
-                            const PopupMenuItem(value: 'transfer', child: Text('Transfer money')),
-                          const PopupMenuItem(value: 'rename', child: Text('Rename')),
-                          if (a.role.canManage) const PopupMenuItem(value: 'currency', child: Text('Currency')),
-                          const PopupMenuItem(
+                            PopupMenuItem(value: 'transfer', child: Text(texts.transferMoney)),
+                          PopupMenuItem(value: 'rename', child: Text(texts.rename)),
+                          if (a.role.canManage) PopupMenuItem(value: 'currency', child: Text(texts.currency)),
+                          PopupMenuItem(
                             value: 'delete',
-                            child: Text('Delete', style: TextStyle(color: AppTheme.errorColor)),
+                            child: Text(texts.delete, style: const TextStyle(color: AppTheme.errorColor)),
                           ),
                         ],
                       ),

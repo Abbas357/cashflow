@@ -1,6 +1,6 @@
 import '../guide/spot.dart';
 
-const savingsGuide = [
+List<GuideStep> get savingsGuide => [
   GuideStep.press('add', 'Press here to add your first goal, such as a phone, a trip or a safety fund.'),
   GuideStep.fill('name', 'Type what you are saving for.'),
   GuideStep.fill('target', 'Type how much you need in all.'),
