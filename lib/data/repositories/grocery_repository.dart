@@ -2,6 +2,9 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../core/utils/days.dart';
+import '../../l10n/grocery_texts.dart';
+import '../../l10n/shared_texts.dart';
+import '../../state/grocery.dart' show groceryStarterKey;
 import '../models/models.dart';
 import 'ledger_repository.dart';
 
@@ -65,7 +68,7 @@ class GroceryRepository {
     if (changed == 0) await txn.insert(table, full);
   }
 
-  /// The starter list's ids come from the name, so setting up on two devices before a sync gives one list.
+  /// The starter list's ids come from the name in English, so setting up on two devices before a sync gives one list.
   static String starterId(String accountId, String name) =>
       const Uuid().v5(Namespace.url.value, 'cashflow:grocery:$accountId:starter:${name.trim().toLowerCase()}');
 
@@ -83,7 +86,7 @@ class GroceryRepository {
     for (final d in drafts) {
       if (d.name.trim().isEmpty) continue;
       final item = GroceryItem(
-        id: starter ? starterId(accountId, d.name) : LedgerRepository.newId(),
+        id: starter ? starterId(accountId, groceryStarterKey(d.name)) : LedgerRepository.newId(),
         accountId: accountId,
         name: d.name.trim(),
         unit: d.unit,
@@ -322,8 +325,8 @@ class GroceryRepository {
       if (l.isNotEmpty) names.add(l.first['name'] as String);
     }
     final shop = rows.map((p) => p.shop).firstWhere((s) => s.isNotEmpty, orElse: () => '');
-    final what = names.length <= 3 ? names.join(', ') : '${names.take(3).join(', ')} and ${names.length - 3} more';
-    return 'Grocery${shop.isEmpty ? '' : ' at $shop'}: $what';
+    final what = names.length <= 3 ? names.join(texts.comma) : texts.listMore(names.take(3).join(texts.comma), names.length - 3);
+    return shop.isEmpty ? groceryWords.noteTrip(what) : groceryWords.noteTripAt(shop, what);
   }
 
   /// Takes the purchase back. A trip's Cash Out line, when in a cash book this person can change, is written again for what is left of the trip.

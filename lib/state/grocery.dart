@@ -1,4 +1,6 @@
 import '../core/utils/formatters.dart';
+import '../l10n/grocery_texts.dart';
+import '../l10n/shared_texts.dart';
 import '../data/models/models.dart';
 import '../data/repositories/grocery_repository.dart';
 
@@ -12,8 +14,8 @@ DateTime monthOfDay(DateTime d) => DateTime(d.year, d.month);
 String priceChangeText(double? percent) {
   if (percent == null) return '';
   final p = percent.round();
-  if (p == 0) return 'no change';
-  return p > 0 ? 'up $p%' : 'down ${-p}%';
+  if (p == 0) return groceryWords.changeNone;
+  return p > 0 ? groceryWords.changeUp(p) : groceryWords.changeDown('${-p}');
 }
 
 double? changePercent(double? then, double? now) {
@@ -313,42 +315,46 @@ class GroceryBook {
 
 /// "Send the list": what is still to buy, by category.
 String groceryListText(GroceryMonthState m) {
-  final buf = StringBuffer('Still to buy, ${Fmt.month(m.start)}:');
+  final title = groceryWords.listTitle(Fmt.month(m.start));
+  final buf = StringBuffer(title);
   final groups = GroceryMonthState.grouped(m.toBuy);
-  if (groups.isEmpty) return '${buf.toString()}\n\nNothing. Everything on the list is bought.';
+  if (groups.isEmpty) return [title, groceryWords.listNothing].join('\n\n');
   for (final MapEntry(key: c, value: lines) in groups.entries) {
     buf.write('\n\n${c.label}');
     for (final l in lines) {
-      buf.write('\n- ${l.name}: ${l.qty(l.left)}');
+      buf.write('\n- ${texts.labelled(l.name, l.qty(l.left))}');
     }
   }
   return buf.toString();
 }
 
-/// The household items offered on set up: every one can be changed or removed.
-const groceryStarter = <({String name, ShopUnit unit, double usual, GroceryCategory category})>[
-  (name: 'Flour', unit: ShopUnit.kg, usual: 20, category: GroceryCategory.staples),
-  (name: 'Rice', unit: ShopUnit.kg, usual: 5, category: GroceryCategory.staples),
-  (name: 'Sugar', unit: ShopUnit.kg, usual: 3, category: GroceryCategory.staples),
-  (name: 'Cooking oil', unit: ShopUnit.litre, usual: 5, category: GroceryCategory.staples),
-  (name: 'Lentils', unit: ShopUnit.kg, usual: 2, category: GroceryCategory.staples),
-  (name: 'Chickpeas', unit: ShopUnit.kg, usual: 1, category: GroceryCategory.staples),
-  (name: 'Tea', unit: ShopUnit.pack, usual: 2, category: GroceryCategory.staples),
-  (name: 'Salt', unit: ShopUnit.pack, usual: 1, category: GroceryCategory.staples),
-  (name: 'Spices', unit: ShopUnit.pack, usual: 4, category: GroceryCategory.staples),
-  (name: 'Onions', unit: ShopUnit.kg, usual: 5, category: GroceryCategory.produce),
-  (name: 'Potatoes', unit: ShopUnit.kg, usual: 5, category: GroceryCategory.produce),
-  (name: 'Tomatoes', unit: ShopUnit.kg, usual: 4, category: GroceryCategory.produce),
-  (name: 'Garlic and ginger', unit: ShopUnit.kg, usual: 1, category: GroceryCategory.produce),
-  (name: 'Fruit', unit: ShopUnit.kg, usual: 6, category: GroceryCategory.produce),
-  (name: 'Milk', unit: ShopUnit.litre, usual: 30, category: GroceryCategory.dairy),
-  (name: 'Yogurt', unit: ShopUnit.kg, usual: 4, category: GroceryCategory.dairy),
-  (name: 'Eggs', unit: ShopUnit.piece, usual: 30, category: GroceryCategory.dairy),
-  (name: 'Butter', unit: ShopUnit.pack, usual: 1, category: GroceryCategory.dairy),
-  (name: 'Chicken', unit: ShopUnit.kg, usual: 4, category: GroceryCategory.meat),
-  (name: 'Beef or mutton', unit: ShopUnit.kg, usual: 2, category: GroceryCategory.meat),
-  (name: 'Dish soap', unit: ShopUnit.piece, usual: 2, category: GroceryCategory.cleaning),
-  (name: 'Washing powder', unit: ShopUnit.pack, usual: 2, category: GroceryCategory.cleaning),
-  (name: 'Bath soap', unit: ShopUnit.piece, usual: 4, category: GroceryCategory.cleaning),
-  (name: 'Tissues', unit: ShopUnit.pack, usual: 4, category: GroceryCategory.cleaning),
+/// The household items offered on set up: every one can be changed or removed. The id is made from [key], so that is the same in every language.
+List<({String key, String name, ShopUnit unit, double usual, GroceryCategory category})> get groceryStarter => [
+  (key: 'flour', name: groceryWords.starterFlour, unit: ShopUnit.kg, usual: 20, category: GroceryCategory.staples),
+  (key: 'rice', name: groceryWords.starterRice, unit: ShopUnit.kg, usual: 5, category: GroceryCategory.staples),
+  (key: 'sugar', name: groceryWords.starterSugar, unit: ShopUnit.kg, usual: 3, category: GroceryCategory.staples),
+  (key: 'cooking oil', name: groceryWords.starterOil, unit: ShopUnit.litre, usual: 5, category: GroceryCategory.staples),
+  (key: 'lentils', name: groceryWords.starterLentils, unit: ShopUnit.kg, usual: 2, category: GroceryCategory.staples),
+  (key: 'chickpeas', name: groceryWords.starterChickpeas, unit: ShopUnit.kg, usual: 1, category: GroceryCategory.staples),
+  (key: 'tea', name: groceryWords.starterTea, unit: ShopUnit.pack, usual: 2, category: GroceryCategory.staples),
+  (key: 'salt', name: groceryWords.starterSalt, unit: ShopUnit.pack, usual: 1, category: GroceryCategory.staples),
+  (key: 'spices', name: groceryWords.starterSpices, unit: ShopUnit.pack, usual: 4, category: GroceryCategory.staples),
+  (key: 'onions', name: groceryWords.starterOnions, unit: ShopUnit.kg, usual: 5, category: GroceryCategory.produce),
+  (key: 'potatoes', name: groceryWords.starterPotatoes, unit: ShopUnit.kg, usual: 5, category: GroceryCategory.produce),
+  (key: 'tomatoes', name: groceryWords.starterTomatoes, unit: ShopUnit.kg, usual: 4, category: GroceryCategory.produce),
+  (key: 'garlic and ginger', name: groceryWords.starterGarlic, unit: ShopUnit.kg, usual: 1, category: GroceryCategory.produce),
+  (key: 'fruit', name: groceryWords.starterFruit, unit: ShopUnit.kg, usual: 6, category: GroceryCategory.produce),
+  (key: 'milk', name: groceryWords.starterMilk, unit: ShopUnit.litre, usual: 30, category: GroceryCategory.dairy),
+  (key: 'yogurt', name: groceryWords.starterYogurt, unit: ShopUnit.kg, usual: 4, category: GroceryCategory.dairy),
+  (key: 'eggs', name: groceryWords.starterEggs, unit: ShopUnit.piece, usual: 30, category: GroceryCategory.dairy),
+  (key: 'butter', name: groceryWords.starterButter, unit: ShopUnit.pack, usual: 1, category: GroceryCategory.dairy),
+  (key: 'chicken', name: groceryWords.starterChicken, unit: ShopUnit.kg, usual: 4, category: GroceryCategory.meat),
+  (key: 'beef or mutton', name: groceryWords.starterBeef, unit: ShopUnit.kg, usual: 2, category: GroceryCategory.meat),
+  (key: 'dish soap', name: groceryWords.starterDishSoap, unit: ShopUnit.piece, usual: 2, category: GroceryCategory.cleaning),
+  (key: 'washing powder', name: groceryWords.starterWashingPowder, unit: ShopUnit.pack, usual: 2, category: GroceryCategory.cleaning),
+  (key: 'bath soap', name: groceryWords.starterBathSoap, unit: ShopUnit.piece, usual: 4, category: GroceryCategory.cleaning),
+  (key: 'tissues', name: groceryWords.starterTissues, unit: ShopUnit.pack, usual: 4, category: GroceryCategory.cleaning),
 ];
+
+/// A name the person typed is its own key.
+String groceryStarterKey(String name) => groceryStarter.where((s) => s.name == name.trim()).firstOrNull?.key ?? name;

@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 
 import '../data/models/models.dart';
 import '../data/repositories/bills_repository.dart';
+import '../l10n/shared_texts.dart';
 import 'bills.dart';
 import 'ledger_controller.dart';
 
@@ -38,7 +39,7 @@ class BillsController extends ChangeNotifier {
 
   String get me => ledger.repo.actor.id;
 
-  String nameOf(String userId) => userId == me ? 'You' : (names[userId] ?? 'Someone');
+  String nameOf(String userId) => userId == me ? texts.you : (names[userId] ?? texts.someone);
 
   @override
   void dispose() {

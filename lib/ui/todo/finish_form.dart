@@ -6,6 +6,8 @@ import '../../core/utils/days.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/responsive.dart';
 import '../../data/models/models.dart';
+import '../../l10n/bills_texts.dart';
+import '../../l10n/shared_texts.dart';
 import '../../state/todo_controller.dart';
 import '../debt/debt_widgets.dart' show DebtButton;
 import '../dues/cash_book_choice.dart';
@@ -24,7 +26,7 @@ Future<void> finishTodo(BuildContext context, TodoState s, {bool part = false, d
   }
   DateTime? next;
   if (!await todoTry(context, () async => next = await c.finish(s.id)) || !context.mounted) return;
-  toastUndo(context, 'Finished: ${s.item.title}.${nextText(next, s.today)}', () => c.reopen(s.id));
+  toastUndo(context, [billsWords.finishDone(s.item.title), ?nextText(next, s.today)].join(' '), () => c.reopen(s.id));
 }
 
 class _FinishForm extends StatefulWidget {
@@ -82,7 +84,7 @@ class _FinishFormState extends State<_FinishForm> {
     if (_saving || s == null) return;
     final amount = typedMoney(_amount);
     setState(() {
-      _error = amount == null || (_part && amount <= 0) ? (_part ? 'Enter the amount of this part' : 'Enter an amount, or 0') : null;
+      _error = amount == null || (_part && amount <= 0) ? (_part ? billsWords.finishPartMissing : billsWords.finishAmountMissing) : null;
     });
     if (_error != null) return;
     setState(() => _saving = true);
@@ -103,9 +105,9 @@ class _FinishFormState extends State<_FinishForm> {
     setState(() => _saving = false);
     if (!ok) return;
     if (finished) {
-      toastUndo(context, 'Finished: ${s.item.title}.${nextText(next, s.today)}', () => c.reopen(s.id));
+      toastUndo(context, [billsWords.finishDone(s.item.title), ?nextText(next, s.today)].join(' '), () => c.reopen(s.id));
     } else {
-      toast(context, '${Fmt.money(amount!)} recorded. ${Fmt.money(c.book.state(s.id)?.left ?? 0)} left.');
+      toast(context, billsWords.finishPartDone(Fmt.money(amount!), Fmt.money(c.book.state(s.id)?.left ?? 0)));
     }
     Navigator.pop(context);
   }
@@ -120,7 +122,7 @@ class _FinishFormState extends State<_FinishForm> {
     if (s == null || (!s.isOpen && !_saving)) {
       return Scaffold(
         appBar: AppBar(),
-        body: const EmptyState(icon: Icons.check_circle_outline_rounded, title: 'Nothing to finish', message: 'This was finished or removed on another device.'),
+        body: EmptyState(icon: Icons.check_circle_outline_rounded, title: billsWords.finishNothing, message: billsWords.finishNothingText),
       );
     }
     final color = kindColor(context, s.kind);
@@ -130,18 +132,18 @@ class _FinishFormState extends State<_FinishForm> {
     final result = after == null
         ? null
         : _part
-        ? (after < 0 ? '${Fmt.money(-after)} is left after this.' : 'Nothing is left after this, so it is finished.')
+        ? (after < 0 ? billsWords.finishStillLeft(Fmt.money(-after)) : billsWords.finishNothingLeft)
         : after == 0
         ? null
         : after > 0
-        ? '${Fmt.money(after)} more than planned.'
-        : '${Fmt.money(-after)} ${collect ? 'is not collected' : 'less than planned'}.';
+        ? billsWords.finishMore(Fmt.money(after))
+        : (collect ? billsWords.finishNotCollected : billsWords.finishLess)(Fmt.money(-after));
 
     return Scaffold(
       appBar: AppBar(
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          children: [Text(_part ? 'Part of it' : 'Finish'), Text(s.item.title, style: t.labelSmall, overflow: TextOverflow.ellipsis)],
+          children: [Text(_part ? billsWords.part : billsWords.finish), Text(s.item.title, style: t.labelSmall, overflow: TextOverflow.ellipsis)],
         ),
       ),
       body: ListView(
@@ -149,9 +151,9 @@ class _FinishFormState extends State<_FinishForm> {
         children: [
           SegmentedButton<bool>(
             showSelectedIcon: false,
-            segments: const [
-              ButtonSegment(value: false, icon: Icon(Icons.done_all_rounded, size: 18), label: Text('Finish it')),
-              ButtonSegment(value: true, icon: Icon(Icons.timelapse_rounded, size: 18), label: Text('Part of it')),
+            segments: [
+              ButtonSegment(value: false, icon: const Icon(Icons.done_all_rounded, size: 18), label: Text(billsWords.finishIt)),
+              ButtonSegment(value: true, icon: const Icon(Icons.timelapse_rounded, size: 18), label: Text(billsWords.part)),
             ],
             selected: {_part},
             onSelectionChanged: (v) => setState(() {
@@ -163,18 +165,21 @@ class _FinishFormState extends State<_FinishForm> {
           TodoMoneyField(
             _amount,
             switch (s.kind) {
-              TodoKind.buy => _part || s.paid > 0 ? 'Paid now' : 'What it really cost',
-              TodoKind.collect => 'Collected now',
-              TodoKind.pay => 'Paid now',
-              TodoKind.other => 'Amount',
+              TodoKind.buy => _part || s.paid > 0 ? billsWords.finishPaidNow : billsWords.finishCost,
+              TodoKind.collect => billsWords.finishCollectedNow,
+              TodoKind.pay => billsWords.finishPaidNow,
+              TodoKind.other => texts.amount,
             },
             key: ValueKey(_part),
             color: color,
             autofocus: true,
             error: _error,
             helper: [
-              'Planned ${Fmt.money(s.planned ?? 0)}',
-              if (s.paid > 0) '${Fmt.money(s.paid)} ${collect ? 'collected' : 'paid'} before, ${Fmt.money(s.left)} left',
+              billsWords.finishPlanned(Fmt.money(s.planned ?? 0)),
+              if (s.paid > 0)
+                collect
+                    ? billsWords.finishCollectedBefore(Fmt.money(s.paid), Fmt.money(s.left))
+                    : billsWords.finishPaidBefore(Fmt.money(s.paid), Fmt.money(s.left)),
             ].join('. '),
             onChanged: () => setState(() => _error = null),
             onSubmitted: _save,
@@ -195,7 +200,7 @@ class _FinishFormState extends State<_FinishForm> {
             onTap: _pickDay,
             borderRadius: BorderRadius.circular(AppTheme.radius),
             child: InputDecorator(
-              decoration: const InputDecoration(labelText: 'On', prefixIcon: Icon(Icons.calendar_today_outlined)),
+              decoration: InputDecoration(labelText: texts.on, prefixIcon: const Icon(Icons.calendar_today_outlined)),
               child: Text(todoDay(_day, s.today)),
             ),
           ),
@@ -206,10 +211,10 @@ class _FinishFormState extends State<_FinishForm> {
               book: _book,
               books: c.cashBooks,
               cashIn: s.kind.entry!.isIn,
-              none: 'Add an Expense Tracker or a Shop to keep this money in a cash book too.',
+              none: billsWords.finishNoCashBook,
               words: (
-                'Also record in a cash book',
-                'As ${s.kind.entry!.label}, an ordinary line there. Undo takes the line away too.',
+                billsWords.finishRecord,
+                billsWords.finishRecordText(s.kind.entry!.label),
               ),
               onRecord: (v) => setState(() => _record = v),
               onBook: (a) => setState(() => _book = a),
@@ -221,7 +226,7 @@ class _FinishFormState extends State<_FinishForm> {
         child: Padding(
           padding: EdgeInsets.fromLTRB(side, 8, side, 12 + MediaQuery.viewInsetsOf(context).bottom),
           child: DebtButton(
-            label: _part ? 'Record this part' : 'Finish',
+            label: _part ? billsWords.finishPartSave : billsWords.finish,
             icon: finishIcon,
             color: todoColors(context).finish,
             onTap: _saving || !c.canEdit ? null : _save,

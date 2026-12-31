@@ -7,6 +7,8 @@ import '../../core/utils/calculator.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/responsive.dart';
 import '../../data/models/models.dart';
+import '../../l10n/savings_texts.dart';
+import '../../l10n/shared_texts.dart';
 import '../../state/savings_controller.dart';
 import '../debt/debt_widgets.dart' show DebtButton;
 import '../entry/calculator_sheet.dart';
@@ -62,19 +64,18 @@ Future<void> _celebrate(BuildContext context, SavingsController savings, String 
           backgroundColor: scheme.primary.withValues(alpha: 0.12),
           child: Icon(Icons.emoji_events_outlined, size: 32, color: scheme.primary),
         ),
-        title: Text('You reached ${g.goal.name}', textAlign: TextAlign.center),
+        title: Text(savingsWords.reachedTitle(g.goal.name), textAlign: TextAlign.center),
         content: Text(
-          '${Fmt.money(g.saved)} saved of ${Fmt.money(g.target)}. '
-          'Mark it finished to keep it as it is, or keep saving.',
+          savingsWords.reachedText(Fmt.money(g.saved), Fmt.money(g.target)),
           style: t.bodyMedium,
           textAlign: TextAlign.center,
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Keep saving')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(savingsWords.reachedKeep)),
           FilledButton(
             style: FilledButton.styleFrom(minimumSize: const Size(88, 44)),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Mark finished'),
+            child: Text(savingsWords.goalMarkFinished),
           ),
         ],
       );
@@ -170,14 +171,14 @@ class _SavingsFormPageState extends State<SavingsFormPage> {
     final v = evaluateExpression(_amount.text);
     final amount = v == null ? 0.0 : double.parse(v.toStringAsFixed(2));
     setState(() {
-      _goalError = g == null ? 'Choose a goal' : null;
+      _goalError = g == null ? savingsWords.formChooseGoal : null;
       _amountError = amount <= 0
-          ? 'Enter an amount greater than zero'
+          ? texts.amountAboveZero
           : g == null || !_short(g, amount)
           ? null
           : _adding
-          ? 'At least ${Fmt.money(widget.entry!.amount - g.saved)}: the rest is already taken out'
-          : 'Only ${Fmt.money(_available(g))} is saved in ${g.goal.name}';
+          ? savingsWords.formAtLeast(Fmt.money(widget.entry!.amount - g.saved))
+          : savingsWords.formOnly(Fmt.money(_available(g)), g.goal.name);
     });
     if (_goalError != null || _amountError != null) return;
 
@@ -201,10 +202,10 @@ class _SavingsFormPageState extends State<SavingsFormPage> {
     final entry = widget.entry!;
     final g = savings.goal(entry.goalId);
     if (entry.isAdd && g != null && g.saved - entry.amount < -0.005) {
-      toast(context, 'Part of this money was taken out. Delete or lower that withdrawal first.');
+      toast(context, savingsWords.formTakenOut);
       return;
     }
-    final ok = await confirm(context, title: 'Delete this line?', message: 'What is saved changes to match.');
+    final ok = await confirm(context, title: texts.deleteLineTitle, message: savingsWords.formDeleteText);
     if (!ok || !mounted) return;
     await savings.deleteEntry(entry);
     if (mounted) Navigator.pop(context);
@@ -214,11 +215,11 @@ class _SavingsFormPageState extends State<SavingsFormPage> {
     if (_amount.text.contains(RegExp(r'[+\-*/×÷−]')) && amount != null) return '= ${Fmt.number(amount)}';
     if (g == null) return null;
     if (amount == null || amount <= 0) {
-      return _adding ? null : 'Up to ${Fmt.money(_available(g))} can be taken out';
+      return _adding ? null : savingsWords.formUpTo(Fmt.money(_available(g)));
     }
     final after = _after(g, amount);
     final percent = (after / g.target * 100 + 1e-9).floor();
-    return '${g.goal.name} will have ${Fmt.money(after)}, $percent% of the target';
+    return savingsWords.formAfter(g.goal.name, Fmt.money(after), percent);
   }
 
   @override
@@ -235,8 +236,8 @@ class _SavingsFormPageState extends State<SavingsFormPage> {
     final open = savings.book.open.toList();
 
     final title = _editing
-        ? (_adding ? 'Edit money added' : 'Edit money withdrawn')
-        : (_adding ? 'Add money' : 'Withdraw money');
+        ? (_adding ? savingsWords.formEditAdded : savingsWords.formEditWithdrawn)
+        : (_adding ? savingsWords.formAdd : savingsWords.formWithdraw);
 
     return Scaffold(
       appBar: AppBar(
@@ -250,7 +251,7 @@ class _SavingsFormPageState extends State<SavingsFormPage> {
         actions: [
           if (_editing && savings.canEdit)
             IconButton(
-              tooltip: 'Delete',
+              tooltip: texts.delete,
               icon: const Icon(Icons.delete_outline_rounded),
               color: AppTheme.errorColor,
               onPressed: _delete,
@@ -269,9 +270,9 @@ class _SavingsFormPageState extends State<SavingsFormPage> {
                 selectedForegroundColor: Colors.white,
                 textStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15),
               ),
-              segments: const [
-                ButtonSegment(value: SavingsKind.add, icon: Icon(addIcon, size: 18), label: Text('Add')),
-                ButtonSegment(value: SavingsKind.withdraw, icon: Icon(withdrawIcon, size: 18), label: Text('Withdraw')),
+              segments: [
+                ButtonSegment(value: SavingsKind.add, icon: const Icon(addIcon, size: 18), label: Text(savingsWords.add)),
+                ButtonSegment(value: SavingsKind.withdraw, icon: const Icon(withdrawIcon, size: 18), label: Text(savingsWords.withdraw)),
               ],
               selected: {_kind},
               onSelectionChanged: (s) => setState(() {
@@ -284,7 +285,7 @@ class _SavingsFormPageState extends State<SavingsFormPage> {
           if (_fixed)
             _GoalLine(goal: g)
           else ...[
-            Text('Goal', style: t.labelLarge),
+            Text(savingsWords.goal, style: t.labelLarge),
             const SizedBox(height: 8),
             Wrap(
               spacing: 8,
@@ -317,7 +318,7 @@ class _SavingsFormPageState extends State<SavingsFormPage> {
               const SizedBox(height: 6),
               Padding(
                 padding: const EdgeInsets.only(left: 4),
-                child: Text('${Fmt.money(g.saved)} saved of ${Fmt.money(g.target)}', style: t.bodySmall),
+                child: Text(savingsWords.savedOf(Fmt.money(g.saved), Fmt.money(g.target)), style: t.bodySmall),
               ),
             ],
           ],
@@ -331,7 +332,7 @@ class _SavingsFormPageState extends State<SavingsFormPage> {
             onChanged: (_) => setState(() => _amountError = null),
             onSubmitted: (_) => _save(),
             decoration: InputDecoration(
-              labelText: 'Amount',
+              labelText: texts.amount,
               labelStyle: TextStyle(color: color, fontWeight: FontWeight.w600),
               floatingLabelStyle: TextStyle(color: color, fontWeight: FontWeight.w600),
               prefixText: Fmt.currency.isEmpty ? null : '${Fmt.currency}  ',
@@ -342,7 +343,7 @@ class _SavingsFormPageState extends State<SavingsFormPage> {
                 borderSide: BorderSide(color: color, width: 1.5),
               ),
               suffixIcon: IconButton(
-                tooltip: 'Calculator',
+                tooltip: texts.calculator,
                 icon: const Icon(Icons.calculate_outlined),
                 onPressed: _calculator,
               ),
@@ -354,21 +355,21 @@ class _SavingsFormPageState extends State<SavingsFormPage> {
             borderRadius: BorderRadius.circular(AppTheme.radius),
             child: InputDecorator(
               decoration: InputDecoration(
-                labelText: _adding ? 'Added on' : 'Taken out on',
+                labelText: _adding ? savingsWords.formAddedOn : savingsWords.formTakenOn,
                 prefixIcon: const Icon(Icons.calendar_today_outlined),
               ),
               child: Text(Fmt.day(_date)),
             ),
           ),
           const SizedBox(height: 14),
-          NoteField(controller: _note, focusNode: _noteFocus, notes: _notes, label: 'Notes (optional)'),
+          NoteField(controller: _note, focusNode: _noteFocus, notes: _notes, label: texts.notesOptional),
         ],
       ),
       bottomNavigationBar: SafeArea(
         child: Padding(
           padding: EdgeInsets.fromLTRB(side, 8, side, 12 + MediaQuery.viewInsetsOf(context).bottom),
           child: DebtButton(
-            label: _editing ? 'Save changes' : _kind.label,
+            label: _editing ? texts.saveChanges : _kind.label,
             icon: _adding ? addIcon : withdrawIcon,
             color: button,
             onTap: _saving || !savings.canEdit ? null : _save,
@@ -402,8 +403,8 @@ class _GoalLine extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(g?.goal.name ?? 'Deleted goal', style: t.titleMedium, overflow: TextOverflow.ellipsis),
-                if (g != null) Text('${Fmt.money(g.saved)} saved of ${Fmt.money(g.target)}', style: t.bodySmall),
+                Text(g?.goal.name ?? savingsWords.formGoalDeleted, style: t.titleMedium, overflow: TextOverflow.ellipsis),
+                if (g != null) Text(savingsWords.savedOf(Fmt.money(g.saved), Fmt.money(g.target)), style: t.bodySmall),
               ],
             ),
           ),

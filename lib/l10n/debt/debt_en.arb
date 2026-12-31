@@ -1,0 +1,527 @@
+{
+  "@@locale": "en",
+  "dueLater": "Due later",
+  "@dueLater": {
+    "description": "A heading above a list of debts."
+  },
+  "dueThisWeek": "Due this week",
+  "@dueThisWeek": {
+    "description": "A heading above a list of debts."
+  },
+  "filterDueSoon": "Due soon",
+  "@filterDueSoon": {
+    "description": "A choice above a list of people."
+  },
+  "filterOwing": "Owing",
+  "@filterOwing": {
+    "description": "A choice above a list of people: those with something still to pay."
+  },
+  "formDeleteText": "What is owed changes to match.",
+  "formDeleteTitle": "Delete this line?",
+  "formDueBackOn": "Due back on",
+  "@formDueBackOn": {
+    "description": "The title of a calendar, and the label of a date: the day the money comes back."
+  },
+  "formEditGiven": "Edit money given",
+  "@formEditGiven": {
+    "description": "A title: money the person lent."
+  },
+  "formEditPayment": "Edit payment",
+  "@formEditPayment": {
+    "description": "A title."
+  },
+  "formEditTaken": "Edit money taken",
+  "@formEditTaken": {
+    "description": "A title: money the person borrowed."
+  },
+  "formGive": "Give money",
+  "@formGive": {
+    "description": "A title: money the person lends."
+  },
+  "formGivenOn": "Given on",
+  "@formGivenOn": {
+    "description": "The label of a date."
+  },
+  "formIGave": "I gave",
+  "@formIGave": {
+    "description": "A choice: this person lent the money."
+  },
+  "formITook": "I took",
+  "@formITook": {
+    "description": "A choice: this person borrowed the money."
+  },
+  "formMoreThanOwed": "{amount} more than is owed",
+  "@formMoreThanOwed": {
+    "description": "Under the amount: by how much it is too large.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "formNothingOwedYet": "Nothing owed yet.",
+  "formOneMonth": "1 month",
+  "@formOneMonth": {
+    "description": "A choice: the money is due back after this long."
+  },
+  "formOneWeek": "1 week",
+  "@formOneWeek": {
+    "description": "A choice: the money is due back after this long."
+  },
+  "formPaidOn": "Paid on",
+  "@formPaidOn": {
+    "description": "The label of a date."
+  },
+  "formPersonRemoved": "Removed person",
+  "@formPersonRemoved": {
+    "description": "In place of the name of a person who was removed."
+  },
+  "formRemindIfDate": "With a date you are reminded the day before, on the day, and while it is overdue.",
+  "formRemindWhen": "{when}. You will be reminded the day before, on the day, and while it is overdue.",
+  "@formRemindWhen": {
+    "description": "The value is a text such as \"Due in 5 days\".",
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "formReturnBy": "You will return it by",
+  "formSettlesInFull": "Settles it in full",
+  "@formSettlesInFull": {
+    "description": "Under the amount: it pays back all that is owed."
+  },
+  "formStillOwed": "{amount} will still be owed",
+  "@formStillOwed": {
+    "description": "Under the amount: what is left to pay after it.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "formTake": "Take money",
+  "@formTake": {
+    "description": "A title: money the person borrows."
+  },
+  "formTakenOn": "Taken on",
+  "@formTakenOn": {
+    "description": "The label of a date."
+  },
+  "formTwoWeeks": "2 weeks",
+  "@formTwoWeeks": {
+    "description": "A choice: the money is due back after this long."
+  },
+  "formWho": "Who",
+  "@formWho": {
+    "description": "The label of a list of people."
+  },
+  "formWhoMissing": "Choose who",
+  "@formWhoMissing": {
+    "description": "Under the field Who, when nobody was chosen."
+  },
+  "formWhoOwesYou": "{person}: owes you {amount}",
+  "@formWhoOwesYou": {
+    "description": "In a list of people to choose from.",
+    "placeholders": {
+      "person": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "formWhoYouOwe": "{person}: you owe {amount}",
+  "@formWhoYouOwe": {
+    "description": "In a list of people to choose from.",
+    "placeholders": {
+      "person": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "gave": "Gave",
+  "@gave": {
+    "description": "On a line of the history: this person lent the money."
+  },
+  "give": "Give",
+  "@give": {
+    "description": "A button, and the title of a form: this person lends money."
+  },
+  "gotBack": "Got back",
+  "@gotBack": {
+    "description": "On a line of the history: the other person paid back."
+  },
+  "guideAmount": "Type how much you gave.",
+  "guideGive": "Press here when you lend someone money.",
+  "guideName": "Type the name of the person.",
+  "guidePerson": "Here is the person, with what they owe. Press to see every line or remind them.",
+  "guideSave": "Press to save it. Now you will not forget who owes you.",
+  "guideSettle": "When money is paid back, all of it or a part, press here.",
+  "homeEmpty": "Who owes what",
+  "homeEmptyText": "Use Give when you lend money and Take when you borrow it. Add the day it is due back and you will be reminded.",
+  "@homeEmptyText": {
+    "description": "\"Give\" and \"Take\" are the buttons give and take."
+  },
+  "homeGiveHint": "I lent money (Ctrl+G)",
+  "@homeGiveHint": {
+    "description": "Shown when the mouse rests on Give. Ctrl+G is a key and stays."
+  },
+  "homeIGave": "I gave money",
+  "@homeIGave": {
+    "description": "A button."
+  },
+  "homeITook": "I took money",
+  "@homeITook": {
+    "description": "A button."
+  },
+  "homeNoOne": "No one here",
+  "homeNoOneIn": "No one is in \"{filter}\" right now.",
+  "@homeNoOneIn": {
+    "description": "The value is one of the choices above the list, such as \"Overdue\".",
+    "placeholders": {
+      "filter": {
+        "type": "String"
+      }
+    }
+  },
+  "homeNoOneText": "Try another name.",
+  "homePick": "Pick a person",
+  "homePickText": "What they owe, when it is due and every line show here.",
+  "homeSearchHint": "Search people",
+  "homeSettleHint": "Money came back",
+  "@homeSettleHint": {
+    "description": "Shown when the mouse rests on Settle."
+  },
+  "homeTakeHint": "I borrowed money (Ctrl+T)",
+  "@homeTakeHint": {
+    "description": "Shown when the mouse rests on Take. Ctrl+T is a key and stays."
+  },
+  "lineDone": "Paid off",
+  "@lineDone": {
+    "description": "Under one debt: all of it was paid back."
+  },
+  "lineDue": "Due {date}",
+  "@lineDue": {
+    "description": "Under one debt.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "lineWasDue": "Was due {date}",
+  "@lineWasDue": {
+    "description": "Under one debt.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "nothingOwed": "Nothing is owed either way.",
+  "@nothingOwed": {
+    "description": "Between this person and another, after all was paid back."
+  },
+  "owesYou": "{person} owes you {amount}",
+  "@owesYou": {
+    "description": "\"Ali owes you Rs 4,500\".",
+    "placeholders": {
+      "person": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "paidBack": "Paid back",
+  "@paidBack": {
+    "description": "On a line of the history: this person paid back."
+  },
+  "personEdit": "Edit name, phone and email",
+  "personEmailHelp": "If they use Cash Flow with this email, they get a notification of what is owed and when.",
+  "@personEmailHelp": {
+    "description": "Under the field Email of a person."
+  },
+  "personGoneText": "This person was removed from the account.",
+  "personNextDue": "Next due {date}",
+  "@personNextDue": {
+    "description": "The first day on which something is due.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "personRemove": "Remove person",
+  "personRemoveLines": "{count, plural, =1{They and their 1 line will be removed from this account.} other{They and their {count} lines will be removed from this account.}}",
+  "@personRemoveLines": {
+    "description": "Before a person is removed: what goes with them.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "personRemoveText": "They will be removed from this account.",
+  "remindCollect": "{days, plural, other{Collect {amount} from {person} in {days} days}}",
+  "@remindCollect": {
+    "description": "A reminder on the phone, two days before or more.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "person": {
+        "type": "String"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "remindCollectToday": "Due today: collect {amount} from {person}",
+  "@remindCollectToday": {
+    "description": "A reminder on the phone.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "person": {
+        "type": "String"
+      }
+    }
+  },
+  "remindCollectTomorrow": "Collect {amount} from {person} tomorrow",
+  "@remindCollectTomorrow": {
+    "description": "A reminder on the phone.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "person": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderIsDue": "Hi {person}, a friendly reminder that {amount} is due on {date}. Thank you.",
+  "@reminderIsDue": {
+    "description": "A message to someone who owes money.",
+    "placeholders": {
+      "person": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderNoDate": "Hi {person}, a friendly reminder that {amount} is still to be returned. Thank you.",
+  "@reminderNoDate": {
+    "description": "A message to someone who owes money.",
+    "placeholders": {
+      "person": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderWasDue": "Hi {person}, a friendly reminder that {amount} was due on {date}. Thank you.",
+  "@reminderWasDue": {
+    "description": "A message to someone who owes money.",
+    "placeholders": {
+      "person": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "remindOwesYou": "{late}: {person} owes you {amount}",
+  "@remindOwesYou": {
+    "description": "A reminder on the phone. The first value is a text such as \"Overdue by 3 days\".",
+    "placeholders": {
+      "late": {
+        "type": "String"
+      },
+      "person": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "remindReturn": "{days, plural, other{Return {amount} to {person} in {days} days}}",
+  "@remindReturn": {
+    "description": "A reminder on the phone, two days before or more.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "person": {
+        "type": "String"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "remindReturnToday": "Due today: return {amount} to {person}",
+  "@remindReturnToday": {
+    "description": "A reminder on the phone.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "person": {
+        "type": "String"
+      }
+    }
+  },
+  "remindReturnTomorrow": "Return {amount} to {person} tomorrow",
+  "@remindReturnTomorrow": {
+    "description": "A reminder on the phone.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "person": {
+        "type": "String"
+      }
+    }
+  },
+  "remindYouOwe": "{late}: you owe {person} {amount}",
+  "@remindYouOwe": {
+    "description": "A reminder on the phone. The first value is a text such as \"Overdue by 3 days\".",
+    "placeholders": {
+      "late": {
+        "type": "String"
+      },
+      "person": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "reportGet": "Get {amount}",
+  "@reportGet": {
+    "description": "Under a column: the part others owe this person.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "reportGive": "Give {amount}",
+  "@reportGive": {
+    "description": "Under a column: the part this person owes.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "reportGiven": "Given",
+  "@reportGiven": {
+    "description": "The head of a column: the money lent."
+  },
+  "reportNet": "Net {amount}",
+  "@reportNet": {
+    "description": "Under a column: what is to come less what is to be paid.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "reportNoPeople": "No people yet. Give or take money to start.",
+  "reportNothingLater": "Nothing is due later.",
+  "reportNothingOverdue": "Nothing is overdue.",
+  "reportNothingThisWeek": "Nothing is due in the next seven days.",
+  "reportOverdueToGet": "Overdue to get",
+  "@reportOverdueToGet": {
+    "description": "Above an amount."
+  },
+  "reportOverdueToGive": "Overdue to give",
+  "@reportOverdueToGive": {
+    "description": "Above an amount."
+  },
+  "reportSettled": "Settled",
+  "@reportSettled": {
+    "description": "The head of a column: the money paid back."
+  },
+  "reportTaken": "Taken",
+  "@reportTaken": {
+    "description": "The head of a column: the money borrowed."
+  },
+  "reportToGet": "To get {amount}",
+  "@reportToGet": {
+    "description": "In a table: others owe this person the amount.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "reportToGive": "To give {amount}",
+  "@reportToGive": {
+    "description": "In a table: this person owes the amount.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "settle": "Settle",
+  "@settle": {
+    "description": "A button, and the title of a form: money is paid back."
+  },
+  "settledPast": "Settled",
+  "@settledPast": {
+    "description": "On a line of the history: money was paid back."
+  },
+  "take": "Take",
+  "@take": {
+    "description": "A button: this person borrows money."
+  },
+  "took": "Took",
+  "@took": {
+    "description": "On a line of the history: this person borrowed the money."
+  },
+  "willGet": "You will get",
+  "@willGet": {
+    "description": "Above an amount: what others owe this person."
+  },
+  "willGive": "You will give",
+  "@willGive": {
+    "description": "Above an amount: what this person owes others."
+  },
+  "youOwe": "You owe {person} {amount}",
+  "@youOwe": {
+    "description": "\"You owe Ali Rs 4,500\".",
+    "placeholders": {
+      "person": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  }
+}

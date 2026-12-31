@@ -1,17 +1,36 @@
+import '../../l10n/debt_texts.dart';
 import 'models.dart';
 
 enum DebtKind {
-  give('Give', 'Gave'),
+  give,
 
-  take('Take', 'Took'),
+  take,
 
-  settle('Settle', 'Settled');
-
-  final String label;
-  final String past;
-  const DebtKind(this.label, this.past);
+  settle;
 
   static DebtKind parse(String v) => DebtKind.values.firstWhere((k) => k.name == v, orElse: () => give);
+}
+
+/// Apart from the enum, so that on the web the texts stay out of the first download.
+extension DebtKindText on DebtKind {
+  String get label => switch (this) {
+    DebtKind.give => debtWords.give,
+    DebtKind.take => debtWords.take,
+    DebtKind.settle => debtWords.settle,
+  };
+
+  String get past => switch (this) {
+    DebtKind.give => debtWords.gave,
+    DebtKind.take => debtWords.took,
+    DebtKind.settle => debtWords.settledPast,
+  };
+}
+
+extension DebtEntryText on DebtEntry {
+  String get label => switch (kind) {
+    DebtKind.settle => isIn ? debtWords.gotBack : debtWords.paidBack,
+    _ => kind.past,
+  };
 }
 
 /// A calendar day, kept as `YYYY-MM-DD` so it is the same day everywhere.
@@ -55,11 +74,6 @@ class DebtEntry {
   });
 
   bool get isIn => type.isIn;
-
-  String get label => switch (kind) {
-    DebtKind.settle => isIn ? 'Got back' : 'Paid back',
-    _ => kind.past,
-  };
 
   DebtEntry copyWith({double? amount, String? note, DateTime? occurredAt, DateTime? dueOn, bool clearDue = false}) =>
       DebtEntry(

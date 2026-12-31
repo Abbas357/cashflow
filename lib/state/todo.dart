@@ -5,6 +5,8 @@ import '../core/utils/formatters.dart';
 import '../data/models/models.dart';
 import '../data/repositories/ledger_repository.dart';
 import '../data/repositories/todo_repository.dart';
+import '../l10n/bills_texts.dart';
+import '../l10n/shared_texts.dart';
 import '../services/notifier.dart' show thingAddress;
 import '../services/reminders.dart';
 
@@ -15,14 +17,19 @@ double _money(int cents) => cents / 100;
 double _sum(Iterable<double> values) => _money(values.fold(0, (s, v) => s + _cents(v)));
 
 enum TodoGroup {
-  late('Late'),
-  today('Today'),
-  week('This week'),
-  later('Later'),
-  someday('Some day');
+  late,
+  today,
+  week,
+  later,
+  someday;
 
-  final String label;
-  const TodoGroup(this.label);
+  String get label => switch (this) {
+    TodoGroup.late => texts.late,
+    TodoGroup.today => texts.today,
+    TodoGroup.week => billsWords.thisWeek,
+    TodoGroup.later => texts.later,
+    TodoGroup.someday => billsWords.someDay,
+  };
 }
 
 class TodoState {
@@ -71,7 +78,13 @@ class TodoState {
   /// "Buy school shoes": the title with what it is in front, unless it already says so.
   String get phrase {
     final title = item.title.trim();
-    return kind == TodoKind.other || title.toLowerCase().startsWith('${kind.label.toLowerCase()} ') ? title : '${kind.label} $title';
+    return kind == TodoKind.other || title.toLowerCase().startsWith('${kind.label.toLowerCase()} ') ? title
+        : switch (kind) {
+            TodoKind.buy => billsWords.phraseBuy(title),
+            TodoKind.collect => billsWords.phraseCollect(title),
+            TodoKind.pay => billsWords.phrasePay(title),
+            TodoKind.other => title,
+          };
   }
 
   /// The day each time it comes until [to]: this one, then the repeats after it.
@@ -245,43 +258,41 @@ String todoTime(int minutes) => Fmt.time(DateTime(2000, 1, 1, minutes ~/ 60, min
 /// "Buy school shoes, 4,500", with who when the title does not name them.
 String todoLine(TodoState s, {double? amount}) {
   final name = s.person?.name.trim() ?? '';
-  final who = name.isEmpty || s.item.title.toLowerCase().contains(name.toLowerCase())
-      ? ''
+  final what = s.phrase;
+  final line = name.isEmpty || s.item.title.toLowerCase().contains(name.toLowerCase())
+      ? what
       : switch (s.kind) {
-          TodoKind.collect => ' from $name',
-          TodoKind.pay => ' to $name',
-          _ => ', $name',
+          TodoKind.collect => billsWords.lineFrom(what, name),
+          TodoKind.pay => billsWords.lineTo(what, name),
+          _ => billsWords.lineWith(what, name),
         };
   final money = amount ?? s.left;
-  return '${s.phrase}$who${money > 0 ? ', ${Fmt.money(money)}' : ''}';
+  return money > 0 ? billsWords.lineAmount(line, Fmt.money(money)) : line;
 }
 
 String todoSay(TodoState s, int days) {
   final time = s.item.dueTime;
-  final at = time == null ? '' : ' at ${todoTime(time)}';
   final when = switch (days) {
-    < -1 => 'Late by ${-days} days',
-    -1 => 'Late by 1 day',
-    0 => 'Today$at',
-    1 => 'Tomorrow$at',
-    _ => 'In $days days',
+    < 0 => billsWords.sayLate(-days),
+    0 => time == null ? texts.today : billsWords.sayTodayAt(todoTime(time)),
+    1 => time == null ? texts.tomorrow : billsWords.sayTomorrowAt(todoTime(time)),
+    _ => texts.inDays(days),
   };
-  return '$when: ${todoLine(s)}';
+  return texts.labelled(when, todoLine(s));
 }
 
 /// To the person of a Collect.
 String todoAskText(TodoState s) {
   final first = (s.person?.name ?? '').trim().split(RegExp(r'\s+')).first;
-  final hello = first.isEmpty ? 'Hello' : 'Hello $first';
-  final what = s.left > 0 ? '${Fmt.money(s.left)} for "${s.item.title}"' : '"${s.item.title}"';
-  final when = switch (s.days) {
-    null => ' is to be collected',
-    < 0 => ' was to be collected on ${Fmt.day(s.item.dueOn!)}',
-    0 => ' is to be collected today',
-    1 => ' is to be collected tomorrow',
-    _ => ' is to be collected on ${Fmt.day(s.item.dueOn!)}',
+  final what = s.left > 0 ? billsWords.askWhat(Fmt.money(s.left), s.item.title) : billsWords.askThing(s.item.title);
+  final line = switch (s.days) {
+    null => billsWords.askNoDay(what),
+    < 0 => billsWords.askWas(what, Fmt.day(s.item.dueOn!)),
+    0 => billsWords.askToday(what),
+    1 => billsWords.askTomorrow(what),
+    _ => billsWords.askOn(what, Fmt.day(s.item.dueOn!)),
   };
-  return '$hello, a reminder: $what$when. Thank you.';
+  return first.isEmpty ? billsWords.askHello(line) : billsWords.askHelloName(first, line);
 }
 
 /// Those with no time ring at nine.
@@ -304,6 +315,7 @@ List<DueItem> todoDueOf(TodoBook book, String accountId, String account) => [
 ];
 
 Future<List<DueItem>> todoDue(LedgerRepository ledger) async {
+  await billsTexts.follow();
   final repo = TodoRepository(ledger);
   return [
     for (final a in await ledger.accounts())
@@ -329,6 +341,8 @@ const _toldDays = 30;
 }
 
 /// "Sara finished: Buy school shoes, 4,500".
-String finishedText(String who, List<TodoState> states) => states.length == 1
-    ? '$who finished: ${todoLine(states.single, amount: states.single.paid)}'
-    : '$who finished ${states.length} things: ${[for (final s in states.take(3)) s.phrase].join(', ')}${states.length > 3 ? ' and more' : ''}';
+String finishedText(String who, List<TodoState> states) {
+  if (states.length == 1) return billsWords.doneOne(who, todoLine(states.single, amount: states.single.paid));
+  final n = states.length, names = [for (final s in states.take(3)) s.phrase].join(texts.comma);
+  return n > 3 ? billsWords.doneMore(n, who, names) : billsWords.doneMany(n, who, names);
+}

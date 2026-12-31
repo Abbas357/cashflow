@@ -6,6 +6,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/config/brand.dart';
 import '../../core/legal/privacy_policy.dart' show privacyEmails;
+import '../../l10n/help_texts.dart';
 import '../../l10n/shared_texts.dart';
 import '../../core/routing/app_router.dart';
 import '../../core/utils/phone_info.dart';
@@ -20,36 +21,34 @@ import '../widgets/common.dart';
 import 'how_to_use_page.dart';
 import 'videos.dart';
 
+// Its texts come in the same download as the page (lib/ui/parts.dart).
+export '../../l10n/help_texts.dart' show helpTexts;
+
 /// Each question, and whether it is about a cash book only.
 List<(String, String, bool)> get _faq => [
   (
-    'Where is my data stored?',
-    'On this device, in a private database. Your entries are not sent anywhere until you sign in with Google. '
-        '${texts.usageNote}',
+    helpWords.askData,
+    helpWords.answerData(texts.usageNote),
     false,
   ),
   (
-    'What does the balance at the bottom mean?',
-    'Total Cash In minus Total Cash Out for the period you are looking at. '
-        'Each entry also shows the account balance just after it.',
+    helpWords.askBalance,
+    helpWords.answerBalance,
     true,
   ),
   (
-    'I deleted an entry by mistake.',
-    'Tap Undo on the bar that shows right after. Later, tap the three dots at the top of the cash book and choose '
-        'Recently deleted: an entry stays there for 30 days, and Put back returns it just as it was.',
+    helpWords.askDeleted,
+    helpWords.answerDeleted,
     true,
   ),
   (
-    'Can two people use the same account?',
-    'Yes, once cloud sync is on. Share the account by their Gmail address or a QR code and choose whether they can edit or only view. '
-        'They accept the invitation, then see every entry and change.',
+    helpWords.askTwo,
+    helpWords.answerTwo,
     false,
   ),
   (
-    'How do I delete my account?',
-    'While signed in, open Settings and choose Delete account, or tap your name at the bottom of the menu. '
-        'Your account, books and the Google details Cash Flow holds are removed from the cloud and this device for good.',
+    helpWords.askAccount,
+    helpWords.answerAccount,
     false,
   ),
 ];
@@ -61,7 +60,7 @@ class HelpPage extends StatelessWidget {
     if (await context.read<GuideController>().show()) {
       if (context.mounted) context.go(Routes.home);
     } else if (context.mounted) {
-      toast(context, 'Could not open it. Check the connection and try again.');
+      toast(context, helpWords.aroundFailed);
     }
   }
 
@@ -79,13 +78,13 @@ class HelpPage extends StatelessWidget {
     try {
       opened = await launchUrl(
         Uri.parse(
-          'mailto:$to?subject=${Uri.encodeComponent('Cash Flow feedback')}&body=${Uri.encodeComponent('\r\n\r\n$about')}',
+          'mailto:$to?subject=${Uri.encodeComponent(helpWords.feedbackSubject)}&body=${Uri.encodeComponent('\r\n\r\n$about')}',
         ),
       );
     } catch (_) {
       // Told below.
     }
-    if (!opened && context.mounted) toast(context, 'Could not open an email app. Write to ${privacyEmails.first}.');
+    if (!opened && context.mounted) toast(context, helpWords.feedbackFailed(privacyEmails.first));
   }
 
   @override
@@ -95,7 +94,7 @@ class HelpPage extends StatelessWidget {
     final videos = context.select<SettingsController, Map<String, String>>((s) => s.howToVideos);
     final topics = type == null ? const <HelpTopic>[] : topicsFor(type);
     return Scaffold(
-      appBar: AppBar(title: const Text('Help')),
+      appBar: AppBar(title: Text(texts.help)),
       body: PageBody(
         maxWidth: 680,
         children: [
@@ -108,7 +107,7 @@ class HelpPage extends StatelessWidget {
                 const SizedBox(height: 2),
                 Text(texts.tagline, style: t.bodyMedium, textAlign: TextAlign.center),
                 const SizedBox(height: 4),
-                Text('Version $appVersion', style: t.bodySmall),
+                Text(helpWords.version(appVersion), style: t.bodySmall),
               ],
             ),
           ),
@@ -121,9 +120,9 @@ class HelpPage extends StatelessWidget {
                   padding: EdgeInsets.zero,
                   child: ListTile(
                     leading: const Icon(Icons.play_circle_outline_rounded),
-                    title: Text(code == generalVideo ? 'General video' : 'Watch the video'),
+                    title: Text(code == generalVideo ? helpWords.videoGeneral : texts.videoWatch),
                     subtitle: Text(
-                      code == generalVideo ? 'The whole app and its account types' : 'How to use ${videoLabel(code)}',
+                      code == generalVideo ? helpWords.videoGeneralText : helpWords.howToUse(videoLabel(code)),
                     ),
                     trailing: const Icon(Icons.chevron_right_rounded),
                     onTap: () => watchVideo(context, code),
@@ -136,8 +135,8 @@ class HelpPage extends StatelessWidget {
               padding: EdgeInsets.zero,
               child: ListTile(
                 leading: const Icon(Icons.assistant_direction_outlined),
-                title: const Text('Show me around'),
-                subtitle: Text('Leads you through a first entry in ${context.read<LedgerController>().current!.name}'),
+                title: Text(helpWords.around),
+                subtitle: Text(helpWords.aroundText(context.read<LedgerController>().current!.name)),
                 trailing: const Icon(Icons.chevron_right_rounded),
                 onTap: () => _showAround(context),
               ),
@@ -145,7 +144,7 @@ class HelpPage extends StatelessWidget {
             const SizedBox(height: 20),
           ],
           if (topics.isNotEmpty) ...[
-            Text('Using ${type!.label}', style: t.titleMedium),
+            Text(helpWords.using(type!.label), style: t.titleMedium),
             const SizedBox(height: 8),
             for (final (i, topic) in topics.indexed) TopicCard(topic, open: i == 0),
             const SizedBox(height: 6),
@@ -154,7 +153,7 @@ class HelpPage extends StatelessWidget {
             padding: EdgeInsets.zero,
             child: ListTile(
               leading: const Icon(Icons.menu_book_outlined),
-              title: Text(topics.isEmpty ? 'How to use the app' : 'Every topic in the guide'),
+              title: Text(topics.isEmpty ? helpWords.guideApp : helpWords.guideAll),
               trailing: const Icon(Icons.chevron_right_rounded),
               onTap: () => context.push(Routes.howToUse),
             ),
@@ -164,13 +163,13 @@ class HelpPage extends StatelessWidget {
             padding: EdgeInsets.zero,
             child: ListTile(
               leading: const Icon(Icons.privacy_tip_outlined),
-              title: const Text('Privacy policy'),
+              title: Text(texts.privacyPolicy),
               trailing: const Icon(Icons.chevron_right_rounded),
               onTap: () => context.push(Routes.privacyPolicy),
             ),
           ),
           const SizedBox(height: 16),
-          Text('Questions', style: t.titleMedium),
+          Text(helpWords.questions, style: t.titleMedium),
           const SizedBox(height: 8),
           for (final q in _faq)
             if (!q.$3 || (type?.cashBook ?? true))
@@ -193,8 +192,8 @@ class HelpPage extends StatelessWidget {
             padding: EdgeInsets.zero,
             child: ListTile(
               leading: const Icon(Icons.mail_outline_rounded),
-              title: const Text('Send feedback'),
-              subtitle: const Text('Opens your own email app'),
+              title: Text(helpWords.feedback),
+              subtitle: Text(helpWords.feedbackText),
               trailing: const Icon(Icons.chevron_right_rounded),
               onTap: () => _feedback(context),
             ),

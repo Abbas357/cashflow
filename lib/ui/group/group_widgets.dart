@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../data/models/models.dart';
+import '../../l10n/group_texts.dart';
+import '../../l10n/shared_texts.dart';
 import '../../state/group.dart';
 import '../shop/shop_widgets.dart' show categoryColors, moneyStyle, tint;
 import '../widgets/common.dart';
@@ -24,9 +26,9 @@ Color balanceColor(BuildContext context, int cents) {
 }
 
 String balanceLabel(GroupPerson p, int cents) {
-  if (cents == 0) return 'Settled up';
-  if (p.isMe) return cents > 0 ? 'You are owed' : 'You owe';
-  return cents > 0 ? 'Gets back' : 'Owes';
+  if (cents == 0) return groupWords.settledUp;
+  if (p.isMe) return cents > 0 ? groupWords.youAreOwed : groupWords.youOwe;
+  return cents > 0 ? groupWords.getsBack : groupWords.owes;
 }
 
 String money(int cents) => Fmt.money(fromCents(cents.abs()));
@@ -50,7 +52,7 @@ class GroupAvatar extends StatelessWidget {
         radius: radius,
         backgroundColor: color.withValues(alpha: person.left ? 0.08 : 0.16),
         foregroundColor: person.left ? context.cash.muted : color,
-        child: Text(person.person.initial, style: TextStyle(fontWeight: FontWeight.w800, fontSize: radius * 0.85)),
+        child: Text(person.initial, style: TextStyle(fontWeight: FontWeight.w800, fontSize: radius * 0.85)),
       ),
     );
   }
@@ -147,8 +149,6 @@ class DayBlock extends StatelessWidget {
 
   const DayBlock(this.day, {super.key, this.color});
 
-  static const _months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-
   @override
   Widget build(BuildContext context) {
     final c = color ?? Theme.of(context).colorScheme.primary;
@@ -163,39 +163,43 @@ class DayBlock extends StatelessWidget {
             '${day.day}',
             style: TextStyle(fontSize: 17, height: 1.1, fontWeight: FontWeight.w800, color: c),
           ),
-          Text(_months[day.month - 1], style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: c)),
+          Text(Fmt.monthNameShort(day), style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: c)),
         ],
       ),
     );
   }
 }
 
-String paidByLine(GroupBook book, ExpenseLine l) {
+String paidByLine(GroupBook book, ExpenseLine l, String amount) {
   final who = [
-    for (final id in l.payers.keys) book.person(id)?.label ?? 'Someone',
+    for (final id in l.payers.keys) book.person(id)?.label ?? texts.someone,
   ];
-  if (who.isEmpty) return 'Still arriving from another device';
-  final names = who.length <= 2 ? who.join(' and ') : '${who.length} people';
-  return '$names paid';
+  if (who.isEmpty) return groupWords.stillArriving;
+  if (who.length > 2) return groupWords.paidMany(who.length, amount);
+  if (who.length == 2) return groupWords.paidTwo(who.first, who.last, amount);
+  return book.person(l.payers.keys.single)?.isMe ?? false ? groupWords.paidMine(amount) : groupWords.paidOne(who.single, amount);
 }
 
 String splitLine(GroupBook book, ExpenseLine l) {
   final n = l.shares.length;
-  final how = switch (l.expense.split) {
-    GroupSplit.equal => 'Split equally',
-    GroupSplit.exact => 'Split by amounts',
-    GroupSplit.shares => 'Split by shares',
-    GroupSplit.percent => 'Split by percentage',
+  if (n == 1) {
+    final only = book.person(l.shares.keys.single);
+    if (only == null) return groupWords.allForSomeone;
+    return only.isMe ? groupWords.allForYou : groupWords.allFor(only.name);
+  }
+  return switch (l.expense.split) {
+    GroupSplit.equal => groupWords.lineEqually(n),
+    GroupSplit.exact => groupWords.lineAmounts(n),
+    GroupSplit.shares => groupWords.lineShares(n),
+    GroupSplit.percent => groupWords.linePercentage(n),
   };
-  if (n == 1) return 'All for ${book.person(l.shares.keys.single)?.label ?? 'someone'}';
-  return '$how between $n';
 }
 
 String? weightLabel(GroupSplit split, double? weight) {
   if (weight == null) return null;
   final n = Fmt.number(weight);
   return switch (split) {
-    GroupSplit.shares => weight == 1 ? '1 share' : '$n shares',
+    GroupSplit.shares => groupWords.weightShares(weight, n),
     GroupSplit.percent => '$n%',
     _ => null,
   };

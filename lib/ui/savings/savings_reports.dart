@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/utils/formatters.dart';
+import '../../l10n/savings_texts.dart';
+import '../../l10n/shared_texts.dart';
 import '../../state/ledger_controller.dart';
 import '../../state/savings_controller.dart';
 import '../../state/settings_controller.dart';
@@ -32,47 +34,47 @@ class _Progress extends StatelessWidget {
   const _Progress();
 
   String _pace(GoalProgress g) {
-    if (g.goal.finished) return 'Finished';
-    if (g.reached) return 'Reached';
+    if (g.goal.finished) return savingsWords.finished;
+    if (g.reached) return savingsWords.reached;
     final per = g.perMonthShown;
-    if (per != null) return '${Fmt.money(per)} a month';
-    return g.goal.targetOn == null ? 'No date' : 'Date passed';
+    if (per != null) return savingsWords.reportMonthly(Fmt.money(per));
+    return g.goal.targetOn == null ? savingsWords.noDate : savingsWords.reportDatePassed;
   }
 
   String _by(GoalProgress g) {
     if (g.goal.targetOn != null) return Fmt.dayShort(g.goal.targetOn!);
-    if (g.eta != null) return 'About ${Fmt.dayShort(g.eta!)}';
+    if (g.eta != null) return savingsWords.reportAbout(Fmt.dayShort(g.eta!));
     return '';
   }
 
   @override
   Widget build(BuildContext context) {
     final c = context.watch<SavingsController>();
-    const title = 'Progress';
-    if (c.loading) return const ReportView(title: title, doc: null);
+    final title = texts.reportProgress;
+    if (c.loading) return ReportView(title: title, doc: null);
     final book = c.book;
     return ReportView(
       title: title,
       doc: ReportDoc(
         title: title,
         account: _account(context),
-        period: 'As of ${Fmt.dayShort(DateTime.now())}',
+        period: texts.asOf(Fmt.dayShort(DateTime.now())),
         totals: [
-          ReportTotal('Total saved', Fmt.money(book.saved)),
-          ReportTotal('Still to save', Fmt.money(book.left)),
-          ReportTotal('Open goals', '${book.open.length}'),
-          ReportTotal('Reached', '${book.goals.where((g) => g.reached).length} of ${book.goals.length}', ReportTone.good),
+          ReportTotal(savingsWords.totalSaved, Fmt.money(book.saved)),
+          ReportTotal(savingsWords.stillToSave, Fmt.money(book.left)),
+          ReportTotal(savingsWords.reportOpenGoals, '${book.open.length}'),
+          ReportTotal(savingsWords.reached, texts.stepOf(book.goals.where((g) => g.reached).length, book.goals.length), ReportTone.good),
         ],
         tables: [
           ReportTable(
-            columns: const [
-              ReportColumn('Goal'),
-              ReportColumn('Target', number: true),
-              ReportColumn('Saved', number: true),
-              ReportColumn('Left', number: true),
-              ReportColumn('Pace needed'),
-              ReportColumn('Reach by'),
-              ReportColumn('Done', number: true),
+            columns: [
+              ReportColumn(savingsWords.goal),
+              ReportColumn(savingsWords.target, number: true),
+              ReportColumn(savingsWords.saved, number: true),
+              ReportColumn(savingsWords.left, number: true),
+              ReportColumn(savingsWords.reportPace),
+              ReportColumn(savingsWords.reportReachBy),
+              ReportColumn(savingsWords.reportDone, number: true),
             ],
             rows: [
               for (final g in book.goals)
@@ -87,7 +89,7 @@ class _Progress extends StatelessWidget {
                 ],
             ],
             total: [
-              const ReportCell('Total'),
+              ReportCell(texts.total),
               ReportCell.blank,
               ReportCell(Fmt.money(book.saved)),
               ReportCell(Fmt.money(book.left)),
@@ -95,7 +97,7 @@ class _Progress extends StatelessWidget {
               ReportCell.blank,
               ReportCell.blank,
             ],
-            empty: 'No goals yet.',
+            empty: savingsWords.reportNoGoals,
           ),
         ],
       ),
@@ -116,8 +118,8 @@ class _ByMonthState extends State<_ByMonth> {
   @override
   Widget build(BuildContext context) {
     final c = context.watch<SavingsController>();
-    const title = 'Saved by month';
-    if (c.loading) return const ReportView(title: title, doc: null);
+    final title = texts.reportSavedByMonth;
+    if (c.loading) return ReportView(title: title, doc: null);
     final now = DateTime.now();
     final all = c.book.byMonth(now);
     final b = _period.bounds;
@@ -136,13 +138,13 @@ class _ByMonthState extends State<_ByMonth> {
       }
     }
     final byPerson = ReportTable(
-      title: 'By person',
-      columns: const [ReportColumn('Person'), ReportColumn('Saved', number: true)],
+      title: texts.byPerson,
+      columns: [ReportColumn(texts.person), ReportColumn(savingsWords.saved, number: true)],
       rows: [
         for (final MapEntry(key: id, value: v) in who.entries)
           [ReportCell(c.nameOf(id)), ReportCell(Fmt.money(v, signed: true), v < 0 ? ReportTone.bad : ReportTone.plain)],
       ],
-      empty: 'Nothing saved in this period.',
+      empty: savingsWords.reportNothingInPeriod,
     );
     final net = added - withdrawn;
     final doc = ReportDoc(
@@ -150,21 +152,21 @@ class _ByMonthState extends State<_ByMonth> {
       account: _account(context),
       period: _period.label,
       totals: [
-        ReportTotal('Added', Fmt.money(added), ReportTone.good),
-        ReportTotal('Withdrawn', Fmt.money(withdrawn), withdrawn >= 0.005 ? ReportTone.bad : ReportTone.plain),
+        ReportTotal(savingsWords.added, Fmt.money(added), ReportTone.good),
+        ReportTotal(savingsWords.withdrawn, Fmt.money(withdrawn), withdrawn >= 0.005 ? ReportTone.bad : ReportTone.plain),
         ReportTotal(
-          _period.kind == PeriodKind.all ? 'Saved, all time' : 'Saved in ${_period.label}',
+          _period.kind == PeriodKind.all ? savingsWords.reportSavedAll : savingsWords.reportSavedIn(_period.label),
           Fmt.money(net, signed: true),
         ),
-        ReportTotal('Total saved', Fmt.money(c.book.saved)),
+        ReportTotal(savingsWords.totalSaved, Fmt.money(c.book.saved)),
       ],
       tables: [
         ReportTable(
-          columns: const [
-            ReportColumn('Month'),
-            ReportColumn('Added', number: true),
-            ReportColumn('Withdrawn', number: true),
-            ReportColumn('Saved', number: true),
+          columns: [
+            ReportColumn(texts.month),
+            ReportColumn(savingsWords.added, number: true),
+            ReportColumn(savingsWords.withdrawn, number: true),
+            ReportColumn(savingsWords.saved, number: true),
           ],
           rows: [
             for (final m in months)
@@ -176,12 +178,12 @@ class _ByMonthState extends State<_ByMonth> {
               ],
           ],
           total: [
-            const ReportCell('Total'),
+            ReportCell(texts.total),
             ReportCell(Fmt.money(added), ReportTone.good),
             ReportCell(Fmt.money(withdrawn), ReportTone.bad),
             ReportCell(Fmt.money(net, signed: true)),
           ],
-          empty: 'Nothing saved yet.',
+          empty: savingsWords.reportNothing,
         ),
         if (c.shared) byPerson,
       ],
@@ -196,8 +198,8 @@ class _ByMonthState extends State<_ByMonth> {
       ),
       chart: NetBarChart(
         bars: [for (final m in months) (Fmt.monthShort(m.month), m.net)],
-        upLabel: 'Saved',
-        downLabel: 'Taken out',
+        upLabel: savingsWords.saved,
+        downLabel: savingsWords.reportTakenOut,
       ),
       below: c.shared ? ReportTableView(byPerson) : null,
     );

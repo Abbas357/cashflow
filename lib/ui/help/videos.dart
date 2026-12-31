@@ -6,6 +6,8 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/routing/app_router.dart';
 import '../../data/models/account_type.dart';
+import '../../l10n/help_texts.dart';
+import '../../l10n/shared_texts.dart';
 import '../../services/how_to_videos.dart';
 import '../../state/ledger_controller.dart';
 import '../../state/settings_controller.dart';
@@ -53,7 +55,7 @@ class WatchVideoButton extends StatelessWidget {
     return TextButton.icon(
       onPressed: () => watchVideo(context, code!, push: false),
       icon: const Icon(Icons.play_circle_outline_rounded, size: 20),
-      label: const Text('Watch the video'),
+      label: Text(texts.videoWatch),
     );
   }
 }
@@ -70,7 +72,7 @@ class AllVideos extends StatelessWidget {
       shape: const Border(),
       collapsedShape: const Border(),
       leading: Icon(Icons.video_library_outlined, color: Theme.of(context).colorScheme.primary),
-      title: Text('All videos', style: Theme.of(context).textTheme.titleMedium),
+      title: Text(helpWords.videoAll, style: Theme.of(context).textTheme.titleMedium),
       childrenPadding: const EdgeInsets.only(bottom: 8),
       children: [
         for (final code in videoCodes)

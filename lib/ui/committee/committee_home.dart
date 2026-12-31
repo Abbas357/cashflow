@@ -6,6 +6,8 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/responsive.dart';
 import '../../data/models/models.dart';
+import '../../l10n/committee_texts.dart';
+import '../../l10n/shared_texts.dart';
 import '../../services/ads/ads.dart';
 import '../../state/committee_controller.dart';
 import '../../state/ledger_controller.dart';
@@ -25,7 +27,8 @@ import 'draw_wheel.dart';
 import 'order_page.dart';
 import 'round_page.dart';
 
-// Its reports come in the same download as the type (lib/ui/parts.dart).
+// Its reports and its texts come in the same download as the type (lib/ui/parts.dart).
+export '../../l10n/committee_texts.dart' show committeeTexts;
 export 'committee_guide.dart' show committeeGuide;
 export 'committee_reports.dart' show committeeReport;
 
@@ -88,16 +91,16 @@ class _CommitteeViewState extends State<_CommitteeView> {
   }
 
   void _collect() {
-    if (!_c.canEdit) return toast(context, 'You can only view this account.');
+    if (!_c.canEdit) return toast(context, texts.viewOnlyAccount);
     final r = _c.book.current;
-    if (r == null) return toast(context, 'The committee is finished.');
+    if (r == null) return toast(context, committeeWords.homeFinished);
     openCollect(context, round: r.number);
   }
 
   void _payOut() {
-    if (!_c.canEdit) return toast(context, 'You can only view this account.');
+    if (!_c.canEdit) return toast(context, texts.viewOnlyAccount);
     final r = _c.book.current;
-    if (r == null) return toast(context, 'The committee is finished.');
+    if (r == null) return toast(context, committeeWords.homeFinished);
     payOutRound(context, r.number);
   }
 
@@ -111,14 +114,14 @@ class _CommitteeViewState extends State<_CommitteeView> {
         final book = _c.book;
         final lines = [
           for (final r in book.rounds)
-            '${r.number}. ${Fmt.dayShort(r.day)}: ${r.taker == null ? 'to be drawn' : book.memberOf(r.taker!)!.person.name}',
+            '${r.number}. ${texts.labelled(Fmt.dayShort(r.day), r.taker == null ? committeeWords.toBeDrawn : book.memberOf(r.taker!)!.person.name)}',
         ];
         if (!mounted) return;
         await showSendReminder(
           context,
-          message: '${_c.title}: who takes the pot of ${Fmt.money(book.pot)}\n${lines.join('\n')}',
-          title: 'Send the order',
-          subject: '${_c.title}: the order',
+          message: [committeeWords.orderTitle(_c.title, Fmt.money(book.pot)), ...lines].join('\n'),
+          title: committeeWords.orderSend,
+          subject: committeeWords.orderSubject(_c.title),
         );
     }
   }
@@ -139,24 +142,24 @@ class _CommitteeViewState extends State<_CommitteeView> {
           children: [
             if (book.setUp)
               PopupMenuButton<String>(
-                tooltip: 'More',
+                tooltip: texts.more,
                 onSelected: _menu,
                 itemBuilder: (_) => [
                   if (c.canEdit)
-                    const PopupMenuItem(
+                    PopupMenuItem(
                       value: 'edit',
                       height: menuRowHeight,
-                      child: MoreRow(leading: Icon(Icons.tune_rounded), title: Text('Edit the committee')),
+                      child: MoreRow(leading: const Icon(Icons.tune_rounded), title: Text(committeeWords.committeeEdit)),
                     ),
-                  const PopupMenuItem(
+                  PopupMenuItem(
                     value: 'order',
                     height: menuRowHeight,
-                    child: MoreRow(leading: Icon(Icons.format_list_numbered_rounded), title: Text('Order of taking the pot')),
+                    child: MoreRow(leading: const Icon(Icons.format_list_numbered_rounded), title: Text(committeeWords.orderOfPot)),
                   ),
-                  const PopupMenuItem(
+                  PopupMenuItem(
                     value: 'send',
                     height: menuRowHeight,
-                    child: MoreRow(leading: Icon(Icons.send_rounded), title: Text('Send the order')),
+                    child: MoreRow(leading: const Icon(Icons.send_rounded), title: Text(committeeWords.orderSend)),
                   ),
                 ],
               ),
@@ -179,11 +182,10 @@ class _CommitteeViewState extends State<_CommitteeView> {
                 child: !book.setUp || book.shares.isEmpty
                     ? EmptyState(
                         icon: Icons.groups_outlined,
-                        title: 'Run a committee',
+                        title: committeeWords.homeEmpty,
                         message: c.canEdit
-                            ? 'Everyone pays each round and one member takes the pot. Set the amount, add the members, '
-                                  'and decide who takes it when: by hand, or by spinning the wheel.'
-                            : 'The committee is not set up yet. It shows here once the owner sets it up.',
+                            ? committeeWords.homeEmptyText
+                            : committeeWords.homeEmptyViewer,
                         help: true,
                         action: c.canEdit
                             ? Spot(
@@ -191,7 +193,7 @@ class _CommitteeViewState extends State<_CommitteeView> {
                                 child: FilledButton.icon(
                                   onPressed: _setUp,
                                   icon: const Icon(Icons.groups_rounded),
-                                  label: const Text('Set up the committee'),
+                                  label: Text(committeeWords.committeeSetUp),
                                 ),
                               )
                             : null,
@@ -204,9 +206,9 @@ class _CommitteeViewState extends State<_CommitteeView> {
                               padding: EdgeInsets.fromLTRB(side, 14, side, 16).clearOfSystemBars(context),
                               children: [
                                 const Spot('round', child: CurrentRoundCard()),
-                                section('Rounds'),
+                                section(texts.reportRounds),
                                 const RoundTimeline(),
-                                section('Members'),
+                                section(committeeWords.members),
                                 const MemberList(),
                               ],
                             );
@@ -218,7 +220,7 @@ class _CommitteeViewState extends State<_CommitteeView> {
                                 width: box.maxWidth >= 1340 ? 440 : 400,
                                 child: ListView(
                                   padding: EdgeInsets.fromLTRB(side, 14, 12, 16),
-                                  children: [const Spot('round', child: CurrentRoundCard()), section('Members'), const MemberList()],
+                                  children: [const Spot('round', child: CurrentRoundCard()), section(committeeWords.members), const MemberList()],
                                 ),
                               ),
                               VerticalDivider(width: 1, color: Theme.of(context).dividerTheme.color),
@@ -267,9 +269,11 @@ class _CommitteeBar extends StatelessWidget {
     final colors = committeeColors(context);
     final side = context.isPhone ? 12.0 : 20.0;
     final r = book.current;
-    final payLabel = r == null || r.taker != null
-        ? 'Pay out'
-        : (book.committee!.orderBy.draws ? 'Spin the wheel' : 'Set the order');
+    final payOut = r == null || r.taker != null;
+    final spin = !payOut && book.committee!.orderBy.draws;
+    final payLabel = payOut
+        ? committeeWords.payOut
+        : (spin ? committeeWords.spinWheel : committeeWords.orderSet);
 
     Widget note(IconData icon, String text) => Container(
       height: 48,
@@ -306,20 +310,20 @@ class _CommitteeBar extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       if (!c.canEdit)
-                        note(Icons.visibility_outlined, 'View only: shared with you')
+                        note(Icons.visibility_outlined, texts.viewOnlyShared)
                       else if (r == null)
-                        note(potIcon, 'Finished: every share has taken the pot')
+                        note(potIcon, committeeWords.homeAllTaken)
                       else
                         Row(
                           children: [
                             Expanded(
                               child: Tooltip(
-                                message: 'Mark a member paid for round ${r.number} (Ctrl+I)',
+                                message: committeeWords.homeCollectHint(r.number),
                                 waitDuration: const Duration(milliseconds: 600),
                                 child: Spot(
                                   'collect',
                                   child: DebtButton(
-                                    label: 'Collect',
+                                    label: committeeWords.collect,
                                     icon: collectIcon,
                                     color: colors.collect,
                                     onTap: onCollect,
@@ -330,14 +334,14 @@ class _CommitteeBar extends StatelessWidget {
                             const SizedBox(width: 10),
                             Expanded(
                               child: Tooltip(
-                                message: 'Hand over the pot of round ${r.number} (Ctrl+O)',
+                                message: committeeWords.homePayOutHint(r.number),
                                 waitDuration: const Duration(milliseconds: 600),
                                 child: DebtButton(
                                   label: payLabel,
-                                  icon: payLabel == 'Pay out'
+                                  icon: payOut
                                       ? payOutIcon
-                                      : (payLabel == 'Spin the wheel' ? wheelIcon : Icons.drag_indicator_rounded),
-                                  color: payLabel == 'Pay out'
+                                      : (spin ? wheelIcon : Icons.drag_indicator_rounded),
+                                  color: payOut
                                       ? colors.payOut
                                       : (Theme.of(context).brightness == Brightness.dark
                                             ? const Color(0xFF0E8A50)
@@ -352,11 +356,11 @@ class _CommitteeBar extends StatelessWidget {
                       IntrinsicHeight(
                         child: Row(
                           children: [
-                            _Total('Pot each round', veiled(context, Fmt.money(book.pot)), scheme.onSurface),
+                            _Total(committeeWords.potEachRound, veiled(context, Fmt.money(book.pot)), scheme.onSurface),
                             VerticalDivider(width: 1, color: cash.hairline),
-                            _Total('Collected', veiled(context, Fmt.money(book.collected)), cash.inText),
+                            _Total(texts.collected, veiled(context, Fmt.money(book.collected)), cash.inText),
                             VerticalDivider(width: 1, color: cash.hairline),
-                            _Total('Rounds paid out', '${book.roundsDone} of ${book.roundCount}', scheme.onSurface),
+                            _Total(committeeWords.roundsPaidOut, texts.stepOf(book.roundsDone, book.roundCount), scheme.onSurface),
                           ],
                         ),
                       ),

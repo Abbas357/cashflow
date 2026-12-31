@@ -2,6 +2,8 @@ import '../core/utils/days.dart';
 import '../core/utils/formatters.dart';
 import '../data/models/models.dart';
 import '../data/repositories/ledger_repository.dart';
+import '../l10n/debt_texts.dart';
+import '../l10n/shared_texts.dart';
 import '../services/reminders.dart';
 
 export '../core/utils/days.dart';
@@ -70,9 +72,9 @@ class PersonDebt {
   }
 
   String dueLabel(DateTime now) {
-    if (isSettled) return 'Settled';
+    if (isSettled) return texts.settled;
     final left = daysLeft(now);
-    if (left == null) return 'No due date';
+    if (left == null) return texts.noDueDate;
     return dueIn(left);
   }
 
@@ -115,21 +117,27 @@ class PersonDebt {
 }
 
 String dueIn(int days) {
-  if (days < 0) return 'Overdue by ${-days} ${days == -1 ? 'day' : 'days'}';
-  if (days == 0) return 'Due today';
-  if (days == 1) return 'Due tomorrow';
-  return 'Due in $days days';
+  if (days < 0) return texts.overdueBy(-days);
+  if (days == 0) return texts.dueToday;
+  if (days == 1) return texts.dueTomorrow;
+  return texts.dueInDays(days);
 }
 
 enum DueWhen {
-  overdue('Overdue'),
+  overdue,
 
   /// Today and the six days after it.
-  thisWeek('Due this week'),
-  later('Due later');
+  thisWeek,
+  later,
+}
 
-  final String label;
-  const DueWhen(this.label);
+/// Apart from the enum, as the open account's debts come with the first download on the web and the texts of the type do not.
+extension DueWhenText on DueWhen {
+  String get label => switch (this) {
+    DueWhen.overdue => texts.overdue,
+    DueWhen.thisWeek => debtWords.dueThisWeek,
+    DueWhen.later => debtWords.dueLater,
+  };
 }
 
 typedef DueLot = ({PersonDebt person, DebtLot lot, DueWhen when});
@@ -201,18 +209,19 @@ String debtReminderText({
   required int days,
 }) {
   if (theyOwe) {
-    if (days > 1) return 'Collect $amount from $person in $days days';
-    if (days == 1) return 'Collect $amount from $person tomorrow';
-    if (days == 0) return 'Due today: collect $amount from $person';
-    return '${dueIn(days)}: $person owes you $amount';
+    if (days > 1) return debtWords.remindCollect(amount, person, days);
+    if (days == 1) return debtWords.remindCollectTomorrow(amount, person);
+    if (days == 0) return debtWords.remindCollectToday(amount, person);
+    return debtWords.remindOwesYou(dueIn(days), person, amount);
   }
-  if (days > 1) return 'Return $amount to $person in $days days';
-  if (days == 1) return 'Return $amount to $person tomorrow';
-  if (days == 0) return 'Due today: return $amount to $person';
-  return '${dueIn(days)}: you owe $person $amount';
+  if (days > 1) return debtWords.remindReturn(amount, person, days);
+  if (days == 1) return debtWords.remindReturnTomorrow(amount, person);
+  if (days == 0) return debtWords.remindReturnToday(amount, person);
+  return debtWords.remindYouOwe(dueIn(days), person, amount);
 }
 
 Future<List<DueItem>> debtsDue(LedgerRepository repo) async {
+  await debtTexts.follow();
   final accounts = {
     for (final a in await repo.accounts())
       if (a.type == AccountType.debt && a.canEdit) a.id: a.name,

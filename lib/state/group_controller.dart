@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import '../data/models/models.dart';
 import '../data/repositories/group_repository.dart';
 import '../data/repositories/ledger_repository.dart';
+import '../l10n/group_texts.dart';
 import 'group.dart';
 import 'ledger_controller.dart';
 
@@ -36,8 +37,8 @@ class ExpenseDraft {
   SplitResult get paid => exactParts(
     toCents(amount),
     payers,
-    short: 'not paid by anyone yet',
-    over: 'paid more than the amount',
+    short: (v) => groupWords.paidLeft(v),
+    over: (v) => groupWords.paidOver(v),
   );
 
   SplitResult get parts => splitExpense(split, amount, inputs);
@@ -62,9 +63,9 @@ class GroupController extends ChangeNotifier {
 
   String get me => ledger.repo.actor.id;
 
-  String get title => ledger.current?.id == accountId ? ledger.current!.name : 'The group';
+  String get title => ledger.current?.id == accountId ? ledger.current!.name : groupWords.theGroup;
 
-  String get myName => ledger.settings.name.trim().isEmpty ? 'Me' : ledger.settings.name.trim();
+  String get myName => ledger.settings.name.trim().isEmpty ? groupWords.me : ledger.settings.name.trim();
 
   @override
   void dispose() {

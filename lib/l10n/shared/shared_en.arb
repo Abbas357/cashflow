@@ -157,6 +157,10 @@
     "description": "A field, and the head of a column."
   },
   "amountAboveZero": "Enter an amount greater than zero",
+  "amountAboveZeroStop": "Enter an amount greater than zero.",
+  "@amountAboveZeroStop": {
+    "description": "In place of an action: nothing was saved."
+  },
   "amountAsUsual": "{amount}, as usual",
   "@amountAsUsual": {
     "description": "A button: the amount that is usual for this note.",
@@ -181,6 +185,15 @@
   "amountFrom": "From",
   "@amountFrom": {
     "description": "The label of a field: the smallest amount."
+  },
+  "amountLeft": "{amount} left",
+  "@amountLeft": {
+    "description": "What is still to be paid of a sum.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
   },
   "amountLessThanFrom": "Less than From",
   "@amountLessThanFrom": {
@@ -235,6 +248,15 @@
   "arrearsToday": "Arrears today",
   "@arrearsToday": {
     "description": "Money from earlier months that has not come in."
+  },
+  "asOf": "As of {date}",
+  "@asOf": {
+    "description": "Under the title of a report: the day it shows.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
   },
   "back": "Back",
   "@back": {
@@ -347,6 +369,19 @@
     "description": "Under the loading bar when the start is slow. The value is one of the five steps, such as \"Opening your books\".",
     "placeholders": {
       "step": {
+        "type": "String"
+      }
+    }
+  },
+  "byPerson": "By person",
+  "@byPerson": {
+    "description": "A heading above a table with a line for each person."
+  },
+  "byWho": "by {name}",
+  "@byWho": {
+    "description": "On a line of the history, after its date: who wrote it.",
+    "placeholders": {
+      "name": {
         "type": "String"
       }
     }
@@ -738,6 +773,10 @@
       }
     }
   },
+  "colour": "Colour",
+  "@colour": {
+    "description": "The label of a row of colours."
+  },
   "comma": ", ",
   "@comma": {
     "description": "Between the parts of a list of facts, with its space."
@@ -886,6 +925,10 @@
   "@dates": {
     "description": "A heading: the period of a report."
   },
+  "dayAfterToday": "Pick a day after today",
+  "@dayAfterToday": {
+    "description": "Under a date that has to be in the future."
+  },
   "dayAndTime": "{day}, {time}",
   "@dayAndTime": {
     "description": "Such as \"today, 09:15 am\".",
@@ -900,6 +943,15 @@
   },
   "dayNext": "Next day",
   "dayPrevious": "Previous day",
+  "daysAgo": "{days, plural, =1{1 day ago} other{{days} days ago}}",
+  "@daysAgo": {
+    "description": "A day that has passed.",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
   "debtTell": "Tell the other person",
   "debtTellText": "When a debt is recorded with the email of a Cash Flow user, they get a notification of it and of its due date",
   "decimalsShow": "Always show decimals",
@@ -1009,6 +1061,19 @@
       }
     }
   },
+  "deleteLineTitle": "Delete this line?",
+  "@deleteLineTitle": {
+    "description": "The title of a question: a line of the history."
+  },
+  "deleteTitle": "Delete {name}?",
+  "@deleteTitle": {
+    "description": "The value is the name of what is deleted, such as a goal.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "deleteWord": "DELETE",
   "@deleteWord": {
     "description": "The word that is typed to confirm that an account is deleted for good. In capital letters if the language has them."
@@ -1026,6 +1091,15 @@
   "@due": {
     "description": "It is to be paid now."
   },
+  "dueInDays": "{days, plural, other{Due in {days} days}}",
+  "@dueInDays": {
+    "description": "From two days up.",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
   "dueLine": "Due {date}: {amount}",
   "@dueLine": {
     "description": "The day a month's money is due, and how much.",
@@ -1037,6 +1111,18 @@
         "type": "String"
       }
     }
+  },
+  "dueToday": "Due today",
+  "@dueToday": {
+    "description": "How many days are left for something to be paid."
+  },
+  "dueTomorrow": "Due tomorrow",
+  "@dueTomorrow": {
+    "description": "How many days are left for something to be paid."
+  },
+  "dueWhen": "When",
+  "@dueWhen": {
+    "description": "The head of a column: how many days are left."
   },
   "earlier": "Earlier",
   "@earlier": {
@@ -1406,6 +1492,15 @@
     "description": "A button under an empty page: opens the help of this type of account."
   },
   "idCard": "Identity card number (optional)",
+  "inDays": "{days, plural, other{In {days} days}}",
+  "@inDays": {
+    "description": "A day that comes, from two days on.",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
   "inOnly": "In only",
   "@inOnly": {
     "description": "A filter: only money that came in."
@@ -1723,6 +1818,30 @@
     "placeholders": {
       "account": {
         "type": "String"
+      }
+    }
+  },
+  "listAnd": "{first} and {last}",
+  "@listAnd": {
+    "description": "The end of a list, such as \"1, 2 and 3\".",
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
+  },
+  "listMore": "{names} and {count} more",
+  "@listMore": {
+    "description": "A list that is cut short, such as \"Ali, Sara and 3 more\".",
+    "placeholders": {
+      "names": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
       }
     }
   },
@@ -2213,6 +2332,10 @@
   },
   "noCashBook": "There is no cash book to add to",
   "noConnection": "No connection",
+  "noDueDate": "No due date",
+  "@noDueDate": {
+    "description": "The money has no day on which it is due."
+  },
   "noEntriesYet": "No entries yet",
   "@noEntriesYet": {
     "description": "Under the name of a person: they have written nothing in this account."
@@ -2235,6 +2358,18 @@
   },
   "notesNone": "No notes",
   "notesOptional": "Notes (optional)",
+  "notHereNow": "Not here any more",
+  "@notHereNow": {
+    "description": "The title of a page whose thing was removed meanwhile."
+  },
+  "nothingAdded": "Nothing added yet.",
+  "@nothingAdded": {
+    "description": "In place of a list that is still empty."
+  },
+  "nothingRecorded": "Nothing recorded yet.",
+  "@nothingRecorded": {
+    "description": "In place of a list that is still empty."
+  },
   "nothingSaved": "Nothing was saved.",
   "@nothingSaved": {
     "description": "Follows \"This account is no longer here.\""
@@ -2293,6 +2428,10 @@
   "@open": {
     "description": "A button: opens the thing it stands on."
   },
+  "openAgain": "Open again",
+  "@openAgain": {
+    "description": "A choice in a menu: something that was finished is open once more."
+  },
   "openingBalance": "Opening balance: {amount}",
   "@openingBalance": {
     "description": "What was in the account before the first entry of the report.",
@@ -2330,6 +2469,19 @@
   "outstanding": "Outstanding",
   "@outstanding": {
     "description": "Money that is still to be paid."
+  },
+  "overdue": "Overdue",
+  "@overdue": {
+    "description": "Money that was due before today. Also a heading and a choice above a list."
+  },
+  "overdueBy": "{days, plural, =1{Overdue by 1 day} other{Overdue by {days} days}}",
+  "@overdueBy": {
+    "description": "How long ago something was due.",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
   },
   "overview": "Overview",
   "overviewBalance": "Balance in {account}",
@@ -2466,6 +2618,10 @@
   "periodYearly": "Yearly",
   "@periodYearly": {
     "description": "A choice of a period."
+  },
+  "person": "Person",
+  "@person": {
+    "description": "The head of a column, and the title of a page when the name is not known."
   },
   "personEdit": "Edit person",
   "phone": "Phone",
@@ -2674,6 +2830,10 @@
   "reminders": "Reminders",
   "@reminders": {
     "description": "Notifications when money is due."
+  },
+  "reminderSend": "Send a reminder",
+  "@reminderSend": {
+    "description": "A button: opens a message to someone who owes money."
   },
   "reminderSkip": "Skip {name}",
   "@reminderSkip": {
@@ -3736,6 +3896,10 @@
   "@todayInside": {
     "description": "Inside a sentence, such as \"last change today\"."
   },
+  "tomorrow": "Tomorrow",
+  "@tomorrow": {
+    "description": "A day."
+  },
   "total": "Total",
   "@total": {
     "description": "Before a sum."
@@ -4024,6 +4188,10 @@
   "version": "Version",
   "@version": {
     "description": "Of the app."
+  },
+  "videoWatch": "Watch the video",
+  "@videoWatch": {
+    "description": "A button and a title."
   },
   "viewOnly": "View only",
   "@viewOnly": {

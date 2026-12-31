@@ -6,6 +6,8 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/calculator.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/responsive.dart';
+import '../../l10n/committee_texts.dart';
+import '../../l10n/shared_texts.dart';
 import '../../state/committee_controller.dart';
 import '../debt/debt_widgets.dart' show DebtButton;
 import '../entry/calculator_sheet.dart';
@@ -53,7 +55,7 @@ class _DayChip extends StatelessWidget {
       runSpacing: 8,
       children: [
         ChoiceChip(
-          label: const Text('Today'),
+          label: Text(texts.today),
           selected: day == today,
           showCheckmark: false,
           onSelected: (_) => onChanged(today),
@@ -136,8 +138,8 @@ class _CollectPageState extends State<CollectPage> {
     final missing = c.book.missingIn(m, _round);
     setState(() {
       _error = amount <= 0
-          ? 'Enter an amount greater than zero'
-          : (amount > missing + 0.005 ? 'More than the ${Fmt.money(missing)} still to pay' : null);
+          ? texts.amountAboveZero
+          : (amount > missing + 0.005 ? committeeWords.collectTooMuch(Fmt.money(missing)) : null);
     });
     if (_error != null) return;
     setState(() => _saving = true);
@@ -151,8 +153,8 @@ class _CollectPageState extends State<CollectPage> {
         SnackBar(
           content: Text(
             left < 0.005
-                ? '${m.person.name} has paid round $_round'
-                : '${m.person.name} paid ${Fmt.money(amount)}. ${Fmt.money(left)} still to pay.',
+                ? committeeWords.collectDone(m.person.name, _round)
+                : committeeWords.collectPart(m.person.name, Fmt.money(amount), Fmt.money(left)),
           ),
         ),
       );
@@ -183,7 +185,7 @@ class _CollectPageState extends State<CollectPage> {
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Collect'),
+            Text(committeeWords.collect),
             Text(c.title, style: t.labelSmall),
           ],
         ),
@@ -193,10 +195,10 @@ class _CollectPageState extends State<CollectPage> {
         children: [
           DropdownButtonFormField<int>(
             initialValue: _round,
-            decoration: const InputDecoration(labelText: 'Round', prefixIcon: Icon(Icons.event_note_rounded)),
+            decoration: InputDecoration(labelText: committeeWords.round, prefixIcon: const Icon(Icons.event_note_rounded)),
             items: [
               for (final r in rounds)
-                DropdownMenuItem(value: r.number, child: Text('Round ${r.number}, ${Fmt.dayShort(r.day)}')),
+                DropdownMenuItem(value: r.number, child: Text(committeeWords.roundOn(r.number, Fmt.dayShort(r.day)))),
             ],
             onChanged: (v) => setState(() {
               _round = v ?? _round;
@@ -208,13 +210,13 @@ class _CollectPageState extends State<CollectPage> {
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 24),
               child: Text(
-                'Everyone has paid round ${round.number}.',
+                committeeWords.collectAllPaid(round.number),
                 textAlign: TextAlign.center,
                 style: t.titleMedium?.copyWith(color: cash.inText),
               ),
             )
           else ...[
-            Text('From', style: t.labelLarge),
+            Text(committeeWords.collectFrom, style: t.labelLarge),
             const SizedBox(height: 6),
             RadioGroup<String>(
               groupValue: _member,
@@ -228,8 +230,9 @@ class _CollectPageState extends State<CollectPage> {
                       secondary: MemberAvatar(u),
                       title: Text(u.person.name),
                       subtitle: Text(
-                        '${Fmt.money(book.missingIn(u, _round))} to pay'
-                        '${u.shares.length > 1 ? ' for ${u.shares.length} shares' : ''}',
+                        u.shares.length > 1
+                            ? committeeWords.toPayShares(u.shares.length, Fmt.money(book.missingIn(u, _round)))
+                            : committeeWords.toPay(Fmt.money(book.missingIn(u, _round))),
                       ),
                     ),
                 ],
@@ -243,26 +246,26 @@ class _CollectPageState extends State<CollectPage> {
               style: moneyStyle(t.headlineSmall),
               onChanged: (_) => setState(() => _error = null),
               decoration: InputDecoration(
-                labelText: 'Amount',
+                labelText: texts.amount,
                 prefixText: Fmt.currency.isEmpty ? null : '${Fmt.currency}  ',
                 errorText: _error,
                 helperText: m == null
                     ? null
                     : (typed > 0.005 && typed < missing - 0.005
-                          ? 'A part payment: ${Fmt.money(missing - typed)} will still be missing'
-                          : 'Pays round $_round in full'),
+                          ? committeeWords.collectPartHelp(Fmt.money(missing - typed))
+                          : committeeWords.collectFull(_round)),
                 helperStyle: TextStyle(
                   color: typed > 0.005 && typed < missing - 0.005 ? warnColor(context) : cash.inText,
                 ),
                 suffixIcon: IconButton(
-                  tooltip: 'Calculator',
+                  tooltip: texts.calculator,
                   icon: const Icon(Icons.calculate_outlined),
                   onPressed: _calculator,
                 ),
               ),
             ),
             const SizedBox(height: 16),
-            Text('Paid on', style: t.labelLarge),
+            Text(committeeWords.paidOn, style: t.labelLarge),
             const SizedBox(height: 8),
             _DayChip(day: _day, onChanged: (d) => setState(() => _day = d)),
           ],
@@ -272,7 +275,7 @@ class _CollectPageState extends State<CollectPage> {
         child: Padding(
           padding: EdgeInsets.fromLTRB(side, 8, side, 12 + MediaQuery.viewInsetsOf(context).bottom),
           child: DebtButton(
-            label: typed > 0 ? 'Collect ${Fmt.money(typed)}' : 'Collect',
+            label: typed > 0 ? committeeWords.collectAmount(Fmt.money(typed)) : committeeWords.collect,
             icon: collectIcon,
             color: committeeColors(context).collect,
             onTap: _saving || m == null || !c.canEdit ? null : _save,
@@ -308,7 +311,7 @@ class _PayOutPageState extends State<PayOutPage> {
     final c = context.read<CommitteeController>();
     final v = evaluateExpression(_amount.text);
     final amount = v == null ? 0.0 : double.parse(v.toStringAsFixed(2));
-    setState(() => _error = amount <= 0 ? 'Enter an amount greater than zero' : null);
+    setState(() => _error = amount <= 0 ? texts.amountAboveZero : null);
     if (_error != null) return;
     setState(() => _saving = true);
     try {
@@ -320,7 +323,7 @@ class _PayOutPageState extends State<PayOutPage> {
       messenger.showSnackBar(
         SnackBar(
           content: Text(
-            finished ? 'The last pot is paid out: the committee is finished' : 'Round ${widget.round} paid out',
+            finished ? committeeWords.payOutLast : committeeWords.payOutDone(widget.round),
           ),
         ),
       );
@@ -346,7 +349,7 @@ class _PayOutPageState extends State<PayOutPage> {
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Pay out round ${widget.round}'),
+            Text(committeeWords.payOutRound(widget.round)),
             Text(c.title, style: t.labelSmall),
           ],
         ),
@@ -359,7 +362,7 @@ class _PayOutPageState extends State<PayOutPage> {
               contentPadding: EdgeInsets.zero,
               leading: MemberAvatar(taker, radius: 24),
               title: Text(taker.person.name, style: t.titleLarge),
-              subtitle: Text('takes the pot of round ${widget.round}'),
+              subtitle: Text(committeeWords.payOutTakes(widget.round)),
             ),
           const SizedBox(height: 12),
           if (unpaid.isNotEmpty)
@@ -370,13 +373,12 @@ class _PayOutPageState extends State<PayOutPage> {
                 borderRadius: BorderRadius.circular(AppTheme.radius),
               ),
               child: Text(
-                '${unpaid.length == 1 ? '1 member has' : '${unpaid.length} members have'} not paid all of this round '
-                '(${Fmt.money(round.missing)} missing). You can still pay out; what they owe stays on the list.',
+                committeeWords.payOutMissing(unpaid.length, Fmt.money(round.missing)),
                 style: t.bodyMedium?.copyWith(color: warnColor(context)),
               ),
             )
           else
-            Text('Everyone has paid this round.', style: t.bodyMedium?.copyWith(color: cash.inText)),
+            Text(committeeWords.roundAllPaid, style: t.bodyMedium?.copyWith(color: cash.inText)),
           const SizedBox(height: 16),
           TextField(
             controller: _amount,
@@ -385,14 +387,14 @@ class _PayOutPageState extends State<PayOutPage> {
             style: moneyStyle(t.headlineSmall),
             onChanged: (_) => setState(() => _error = null),
             decoration: InputDecoration(
-              labelText: 'Handed over',
+              labelText: committeeWords.payOutHanded,
               prefixText: Fmt.currency.isEmpty ? null : '${Fmt.currency}  ',
               errorText: _error,
-              helperText: 'The full pot is ${Fmt.money(book.pot)}',
+              helperText: committeeWords.payOutFull(Fmt.money(book.pot)),
             ),
           ),
           const SizedBox(height: 16),
-          Text('Paid out on', style: t.labelLarge),
+          Text(committeeWords.paidOutOn, style: t.labelLarge),
           const SizedBox(height: 8),
           _DayChip(day: _day, onChanged: (d) => setState(() => _day = d)),
         ],
@@ -401,7 +403,7 @@ class _PayOutPageState extends State<PayOutPage> {
         child: Padding(
           padding: EdgeInsets.fromLTRB(side, 8, side, 12 + MediaQuery.viewInsetsOf(context).bottom),
           child: DebtButton(
-            label: typed > 0 ? 'Pay out ${Fmt.money(typed)}' : 'Pay out',
+            label: typed > 0 ? committeeWords.payOutAmount(Fmt.money(typed)) : committeeWords.payOut,
             icon: payOutIcon,
             color: committeeColors(context).payOut,
             onTap: _saving || taker == null || !c.canEdit ? null : _save,

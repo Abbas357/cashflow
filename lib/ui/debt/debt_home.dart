@@ -6,6 +6,8 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/responsive.dart';
 import '../../data/models/models.dart';
+import '../../l10n/debt_texts.dart';
+import '../../l10n/shared_texts.dart';
 import '../../services/ads/ads.dart';
 import '../../state/debts.dart';
 import '../../state/ledger_controller.dart';
@@ -19,19 +21,17 @@ import 'debt_form.dart';
 import 'debt_widgets.dart';
 import 'person_pane.dart';
 
-// Its reports come in the same download as the type (lib/ui/parts.dart).
+// Its reports and its texts come in the same download as the type (lib/ui/parts.dart).
+export '../../l10n/debt_texts.dart' show debtTexts;
 export 'debt_guide.dart' show debtGuide;
 export 'debt_reports.dart' show debtReport;
 
 enum DebtFilter {
-  all('All'),
-  overdue('Overdue'),
-  dueSoon('Due soon'),
-  owing('Owing'),
-  settled('Settled');
-
-  final String label;
-  const DebtFilter(this.label);
+  all,
+  overdue,
+  dueSoon,
+  owing,
+  settled;
 
   bool matches(PersonDebt p, DateTime now) {
     final status = p.status(now);
@@ -43,6 +43,14 @@ enum DebtFilter {
       DebtFilter.settled => p.isSettled,
     };
   }
+
+  String get label => switch (this) {
+    DebtFilter.all => texts.all,
+    DebtFilter.overdue => texts.overdue,
+    DebtFilter.dueSoon => debtWords.filterDueSoon,
+    DebtFilter.owing => debtWords.filterOwing,
+    DebtFilter.settled => texts.settled,
+  };
 }
 
 class DebtHome extends StatefulWidget {
@@ -79,11 +87,11 @@ class _DebtHomeState extends State<DebtHome> {
   void _add(DebtKind kind) {
     final ledger = context.read<LedgerController>();
     if (!ledger.canEditDebts) {
-      toast(context, 'You can only view this account.');
+      toast(context, texts.viewOnlyAccount);
       return;
     }
     if (kind == DebtKind.settle && ledger.debts.people.every((p) => p.isSettled)) {
-      toast(context, 'Nothing is owed either way.');
+      toast(context, debtWords.nothingOwed);
       return;
     }
     openDebtForm(context, kind: kind);
@@ -126,8 +134,8 @@ class _DebtHomeState extends State<DebtHome> {
           ? TextField(
               controller: _search,
               focusNode: _searchFocus,
-              decoration: const InputDecoration(
-                hintText: 'Search people',
+              decoration: InputDecoration(
+                hintText: debtWords.homeSearchHint,
                 border: InputBorder.none,
                 enabledBorder: InputBorder.none,
                 focusedBorder: InputBorder.none,
@@ -139,11 +147,11 @@ class _DebtHomeState extends State<DebtHome> {
           : const AccountTitle(),
       actions: [
         if (_searching)
-          IconButton(tooltip: 'Close search', icon: const Icon(Icons.close_rounded), onPressed: _closeSearch)
+          IconButton(tooltip: texts.searchClose, icon: const Icon(Icons.close_rounded), onPressed: _closeSearch)
         else
           AccountActions(
             children: [
-              IconButton(tooltip: 'Search', icon: const Icon(Icons.search_rounded), onPressed: _openSearch),
+              IconButton(tooltip: texts.search, icon: const Icon(Icons.search_rounded), onPressed: _openSearch),
             ],
           ),
       ],
@@ -180,10 +188,10 @@ class _DebtHomeState extends State<DebtHome> {
                         VerticalDivider(width: 1, color: Theme.of(context).dividerTheme.color),
                         Expanded(
                           child: chosen == null
-                              ? const EmptyState(
+                              ? EmptyState(
                                   icon: Icons.handshake_outlined,
-                                  title: 'Pick a person',
-                                  message: 'What they owe, when it is due and every line show here.',
+                                  title: debtWords.homePick,
+                                  message: debtWords.homePickText,
                                 )
                               : MaxWidth(
                                   maxWidth: 720,
@@ -263,10 +271,9 @@ class _PeopleList extends StatelessWidget {
     if (book.people.isEmpty) {
       return EmptyState(
         icon: Icons.handshake_outlined,
-        title: 'Who owes what',
+        title: debtWords.homeEmpty,
         message:
-            'Use Give when you lend money and Take when you borrow it. '
-            'Add the day it is due back and you will be reminded.',
+            debtWords.homeEmptyText,
         help: true,
         action: canEdit
             ? Wrap(
@@ -276,9 +283,9 @@ class _PeopleList extends StatelessWidget {
                 children: [
                   Spot(
                     'give',
-                    child: FilledButton.icon(onPressed: onGive, icon: const Icon(giveIcon), label: const Text('I gave money')),
+                    child: FilledButton.icon(onPressed: onGive, icon: const Icon(giveIcon), label: Text(debtWords.homeIGave)),
                   ),
-                  OutlinedButton.icon(onPressed: onTake, icon: const Icon(takeIcon), label: const Text('I took money')),
+                  OutlinedButton.icon(onPressed: onTake, icon: const Icon(takeIcon), label: Text(debtWords.homeITook)),
                 ],
               )
             : null,
@@ -314,8 +321,8 @@ class _PeopleList extends StatelessWidget {
           child: people.isEmpty
               ? EmptyState(
                   icon: Icons.search_off_rounded,
-                  title: 'No one here',
-                  message: searching ? 'Try another name.' : 'No one is in "${filter.label}" right now.',
+                  title: debtWords.homeNoOne,
+                  message: searching ? debtWords.homeNoOneText : debtWords.homeNoOneIn(filter.label),
                 )
               : ListView.separated(
                   padding: const EdgeInsets.only(bottom: 12).clearOfSystemBars(context),
@@ -412,31 +419,31 @@ class _DebtBar extends StatelessWidget {
                           children: [
                             Expanded(
                               child: Tooltip(
-                                message: 'I lent money (Ctrl+G)',
+                                message: debtWords.homeGiveHint,
                                 waitDuration: const Duration(milliseconds: 600),
                                 child: Spot(
                                   'give',
-                                  child: DebtButton(label: 'Give', icon: giveIcon, color: colors.give, onTap: onGive),
+                                  child: DebtButton(label: debtWords.give, icon: giveIcon, color: colors.give, onTap: onGive),
                                 ),
                               ),
                             ),
                             const SizedBox(width: 10),
                             Expanded(
                               child: Tooltip(
-                                message: 'I borrowed money (Ctrl+T)',
+                                message: debtWords.homeTakeHint,
                                 waitDuration: const Duration(milliseconds: 600),
-                                child: DebtButton(label: 'Take', icon: takeIcon, color: colors.take, onTap: onTake),
+                                child: DebtButton(label: debtWords.take, icon: takeIcon, color: colors.take, onTap: onTake),
                               ),
                             ),
                             const SizedBox(width: 10),
                             Expanded(
                               child: Tooltip(
-                                message: 'Money came back',
+                                message: debtWords.homeSettleHint,
                                 waitDuration: const Duration(milliseconds: 600),
                                 child: Spot(
                                   'settle',
                                   child: DebtButton(
-                                    label: 'Settle',
+                                    label: debtWords.settle,
                                     icon: settleIcon,
                                     color: colors.settle,
                                     onTap: onSettle,
@@ -459,7 +466,7 @@ class _DebtBar extends StatelessWidget {
                             children: [
                               Icon(Icons.visibility_outlined, size: 18, color: c.muted),
                               const SizedBox(width: 8),
-                              Text('View only: shared with you', style: TextStyle(color: c.muted)),
+                              Text(texts.viewOnlyShared, style: TextStyle(color: c.muted)),
                             ],
                           ),
                         ),
@@ -467,11 +474,11 @@ class _DebtBar extends StatelessWidget {
                       IntrinsicHeight(
                         child: Row(
                           children: [
-                            _Total('You will get', veiled(context, Fmt.money(book.toGet)), c.inText),
+                            _Total(debtWords.willGet, veiled(context, Fmt.money(book.toGet)), c.inText),
                             VerticalDivider(width: 1, color: c.hairline),
-                            _Total('You will give', veiled(context, Fmt.money(book.toGive)), c.outText),
+                            _Total(debtWords.willGive, veiled(context, Fmt.money(book.toGive)), c.outText),
                             VerticalDivider(width: 1, color: c.hairline),
-                            _Total('Net', veiled(context, Fmt.money(book.net)), book.net < 0 ? c.outText : scheme.onSurface),
+                            _Total(texts.net, veiled(context, Fmt.money(book.net)), book.net < 0 ? c.outText : scheme.onSurface),
                           ],
                         ),
                       ),

@@ -5,6 +5,8 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/responsive.dart';
 import '../../data/models/models.dart';
+import '../../l10n/grocery_texts.dart';
+import '../../l10n/shared_texts.dart';
 import '../../state/grocery_controller.dart';
 import '../guide/spot.dart';
 import '../shop/shop_widgets.dart' show AmountField, qtyFormatter, readAmount;
@@ -54,7 +56,7 @@ class _GrocerySetupPageState extends State<GrocerySetupPage> {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, set) => AlertDialog(
-          title: const Text('Change item'),
+          title: Text(groceryWords.itemChange),
           content: SizedBox(
             width: 440,
             child: SingleChildScrollView(
@@ -63,7 +65,7 @@ class _GrocerySetupPageState extends State<GrocerySetupPage> {
                 children: [
                   TextField(
                     controller: name,
-                    decoration: const InputDecoration(labelText: 'Name'),
+                    decoration: InputDecoration(labelText: texts.name),
                   ),
                   const SizedBox(height: 14),
                   UnitCategoryFields(unit: unit, category: category, onUnit: (u) => set(() => unit = u), onCategory: (x) => set(() => category = x)),
@@ -76,12 +78,12 @@ class _GrocerySetupPageState extends State<GrocerySetupPage> {
                           controller: usual,
                           keyboardType: const TextInputType.numberWithOptions(decimal: true),
                           inputFormatters: [qtyFormatter],
-                          decoration: InputDecoration(labelText: 'Usual for a month', suffixText: unit.short),
+                          decoration: InputDecoration(labelText: groceryWords.usual, suffixText: unit.short),
                         ),
                       ),
                       const SizedBox(width: 12),
                       Expanded(
-                        child: AmountField(controller: price, label: 'Price of 1 ${unit.short}'),
+                        child: AmountField(controller: price, label: groceryWords.priceOfOne(unit.short)),
                       ),
                     ],
                   ),
@@ -90,8 +92,8 @@ class _GrocerySetupPageState extends State<GrocerySetupPage> {
             ),
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
-            FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Save')),
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(texts.cancel)),
+            FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(texts.save)),
           ],
         ),
       ),
@@ -141,9 +143,9 @@ class _GrocerySetupPageState extends State<GrocerySetupPage> {
     };
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Your household list'),
+        title: Text(groceryWords.setupTitle),
         actions: [
-          TextButton(onPressed: _saving ? null : () => Navigator.pop(context, true), child: const Text('Skip')),
+          TextButton(onPressed: _saving ? null : () => Navigator.pop(context, true), child: Text(texts.skip)),
           const SizedBox(width: 8),
         ],
       ),
@@ -156,8 +158,7 @@ class _GrocerySetupPageState extends State<GrocerySetupPage> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  'A list of common items to start from. Tap one to change its name, quantity or price, remove what you do not buy, '
-                  'or skip it and add your own. Prices fill in as you shop.',
+                  groceryWords.setupText,
                   style: t.bodyMedium?.copyWith(color: c.muted),
                 ),
                 for (final MapEntry(key: cat, value: list) in groups.entries) ...[
@@ -172,10 +173,10 @@ class _GrocerySetupPageState extends State<GrocerySetupPage> {
                             onTap: () => _edit(d),
                             title: Text(d.name, style: t.bodyLarge?.copyWith(fontWeight: FontWeight.w600)),
                             subtitle: Text(
-                              '${qtyText(d.usual)} ${d.unit.short} a month${d.price > 0 ? ' at ${Fmt.money(d.price)}' : ''}',
+                              d.price > 0 ? groceryWords.perMonthPrice(qtyText(d.usual), d.unit.short, Fmt.money(d.price)) : groceryWords.perMonth(qtyText(d.usual), d.unit.short),
                               style: t.bodySmall?.copyWith(color: c.muted),
                             ),
-                            trailing: IconButton(tooltip: 'Remove', icon: const Icon(Icons.close_rounded), onPressed: () => setState(() => _items.remove(d))),
+                            trailing: IconButton(tooltip: texts.remove, icon: const Icon(Icons.close_rounded), onPressed: () => setState(() => _items.remove(d))),
                           ),
                         ],
                       ],
@@ -201,7 +202,7 @@ class _GrocerySetupPageState extends State<GrocerySetupPage> {
                     style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(50), backgroundColor: groceryColors(context).add),
                     onPressed: _saving || _items.isEmpty ? null : _save,
                     icon: const Icon(Icons.check_rounded),
-                    label: Text('Use these ${_items.length} items'),
+                    label: Text(groceryWords.setupUse(_items.length)),
                   ),
                 ),
               ),

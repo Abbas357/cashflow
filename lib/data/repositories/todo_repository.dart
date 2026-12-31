@@ -1,6 +1,8 @@
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import '../../core/utils/days.dart';
+import '../../l10n/bills_texts.dart';
+import '../../l10n/shared_texts.dart';
 import '../models/models.dart';
 import 'ledger_repository.dart';
 
@@ -91,11 +93,11 @@ class TodoRepository {
 
   static Future<TodoItem> _item(DatabaseExecutor ex, String id, {bool? open}) async {
     final rows = await ex.query('todo_items', where: 'id = ? AND deleted_at IS NULL', whereArgs: [id]);
-    if (rows.isEmpty) throw const TodoRefused('This is no longer here.');
+    if (rows.isEmpty) throw TodoRefused(billsWords.refusedGone);
     final item = TodoItem.fromRow(rows.first);
     if (open != null && item.isOpen != open) {
       throw TodoRefused(
-        open ? (item.finishedOn == null ? 'This was dropped. Bring it back first.' : 'This is already finished.') : 'This is already open.',
+        open ? (item.finishedOn == null ? billsWords.refusedDropped : billsWords.refusedFinished) : billsWords.refusedOpen,
       );
     }
     return item;
@@ -110,7 +112,11 @@ class TodoRepository {
     // One put off keeps the days its repeats fall on, unless its day is changed here.
     final keep = old?.repeatFrom != null && old!.repeats == repeats && old.dueOn == due;
     if (old != null && old.kind.entry != d.kind.entry && (await _payments(txn, old.id)).isNotEmpty) {
-      throw TodoRefused('Money is already ${old.kind == TodoKind.collect ? 'collected' : 'paid'} for this. Take its parts back first to make it ${d.kind.label}.');
+      throw TodoRefused(
+        old.kind == TodoKind.collect
+            ? billsWords.refusedCollected(d.kind.label)
+            : billsWords.refusedPaid(d.kind.label),
+      );
     }
     final steps = [for (final s in d.steps) if (s.title.trim().isNotEmpty) s];
     final item = TodoItem(
@@ -167,7 +173,7 @@ class TodoRepository {
 
   Future<void> tick(String stepId, bool done) => db.transaction((txn) async {
     final rows = await txn.query('todo_steps', where: 'id = ? AND deleted_at IS NULL', whereArgs: [stepId]);
-    if (rows.isEmpty) throw const TodoRefused('This step is no longer here.');
+    if (rows.isEmpty) throw TodoRefused(billsWords.refusedStep);
     await _item(txn, rows.first['item_id'] as String, open: true);
     await _patch(txn, 'todo_steps', stepId, {'done': done ? 1 : 0});
   });
@@ -195,7 +201,7 @@ class TodoRepository {
             accountId: cashBook,
             type: type,
             amount: amount,
-            note: name.isEmpty || item.title.toLowerCase().contains(name.toLowerCase()) ? item.title : '${item.title}: $name',
+            note: name.isEmpty || item.title.toLowerCase().contains(name.toLowerCase()) ? item.title : texts.labelled(item.title, name),
             occurredAt: dayOf(day) == dayOf(now) ? now : DateTime(day.year, day.month, day.day, 12),
             txn: txn,
           );
@@ -294,7 +300,7 @@ class TodoRepository {
       db.transaction((txn) async {
         final item = await _item(txn, itemId, open: true);
         final money = _money(amount);
-        if (money == null) throw const TodoRefused('Enter an amount greater than zero.');
+        if (money == null) throw TodoRefused(texts.amountAboveZeroStop);
         final planned = todoPlanned(item, await _steps(txn, itemId));
         final paid = [for (final p in await _payments(txn, itemId)) _cents(p.amount)].fold(0, (sum, a) => sum + a);
         final last = planned != null && paid + _cents(money) >= _cents(planned);

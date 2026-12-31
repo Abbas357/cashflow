@@ -1,0 +1,861 @@
+{
+  "@@locale": "en",
+  "afterGets": "{name} gets back {amount}",
+  "@afterGets": {
+    "description": "How a person stands after a payment.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "afterOwes": "{name} owes {amount}",
+  "@afterOwes": {
+    "description": "How a person stands after a payment.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "afterSettled": "{name} is settled up",
+  "@afterSettled": {
+    "description": "How a person stands after a payment.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "afterYouGet": "You get back {amount}",
+  "@afterYouGet": {
+    "description": "How the user stands after a payment.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "afterYouOwe": "You owe {amount}",
+  "@afterYouOwe": {
+    "description": "How the user stands after a payment.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "afterYouSettled": "You are settled up",
+  "@afterYouSettled": {
+    "description": "How a person stands after a payment."
+  },
+  "allEven": "All even",
+  "@allEven": {
+    "description": "Nobody owes anybody."
+  },
+  "allFor": "All for {name}",
+  "@allFor": {
+    "description": "Beside an expense that is for one person.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "allForSomeone": "All for someone",
+  "@allForSomeone": {
+    "description": "Beside an expense that is for one person whose name is not known."
+  },
+  "allForYou": "All for You",
+  "@allForYou": {
+    "description": "Beside an expense that is for the user alone."
+  },
+  "anotherDay": "Another day",
+  "@anotherDay": {
+    "description": "A choice after Today: opens a calendar."
+  },
+  "everyoneSettled": "Everyone is settled up",
+  "@everyoneSettled": {
+    "description": "A heading."
+  },
+  "everyoneSettledStop": "Everyone is settled up.",
+  "expenseAdd": "Add expense",
+  "@expenseAdd": {
+    "description": "A title and a button."
+  },
+  "expenseAddsUp": "Adds up to {amount}",
+  "@expenseAddsUp": {
+    "description": "Under the parts of an expense.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "expenseClearAll": "Clear all",
+  "@expenseClearAll": {
+    "description": "A button: nobody is chosen any more."
+  },
+  "expenseDeleteText": "Its amount comes off everyone's balance. This cannot be undone.",
+  "expenseDeleteTitle": "Delete this expense?",
+  "expenseEdit": "Edit expense",
+  "expenseEveryone": "Everyone",
+  "@expenseEveryone": {
+    "description": "A button: everyone is chosen."
+  },
+  "expenseNoAmount": "Enter the amount to see each part",
+  "expenseNoteHint": "Anything to remember about it",
+  "expensePaidFull": "Paid in full: {amount}",
+  "@expensePaidFull": {
+    "description": "Under the amounts of who paid: they come to the whole expense.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "expensePhoto": "Photo of the bill",
+  "expenses": "{count, plural, =1{1 expense} other{{count} expenses}}",
+  "@expenses": {
+    "description": "How many expenses a group has.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "expenseSave": "Save expense",
+  "@expenseSave": {
+    "description": "A button."
+  },
+  "expenseSeveral": "Several people",
+  "@expenseSeveral": {
+    "description": "A choice: more than one person paid."
+  },
+  "expenseSplit": "Split",
+  "@expenseSplit": {
+    "description": "A heading above the ways to share the cost."
+  },
+  "expenseWhat": "What was it",
+  "@expenseWhat": {
+    "description": "The label of a field: what the money was for."
+  },
+  "expenseWhatHint": "Dinner, fuel, the hotel",
+  "expenseWhatMissing": "Say what it was",
+  "expenseWhen": "When",
+  "@expenseWhen": {
+    "description": "A heading above days to choose from."
+  },
+  "getsBack": "Gets back",
+  "@getsBack": {
+    "description": "Above an amount, beside a name."
+  },
+  "getsBackAmount": "Gets back {amount}",
+  "@getsBackAmount": {
+    "description": "In a table, beside a name.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "guideExpense": "When someone pays for the group, press here. It is shared between everyone.",
+  "guideName": "Type a name and press Add, once for each person. You are in the group already.",
+  "guideOwes": "Who owes whom shows here, in as few payments as possible.",
+  "guidePeople": "Press here to add the people who share the costs.",
+  "guideStart": "Press to start the group.",
+  "homeEmpty": "Split costs with a group",
+  "homeEmptyText": "Add the people on the trip, in the flat or at the dinner, then each expense and who paid it. Everyone sees who owes whom, in as few payments as possible.",
+  "homeEmptyViewer": "The group is not set up yet. It shows here once the owner adds the people.",
+  "homeExpenseHint": "What it was, who paid and who it is for (Ctrl+O)",
+  "@homeExpenseHint": {
+    "description": "Shown when the mouse rests on Add expense. Ctrl+O is a key and stays."
+  },
+  "homeLines": "Expenses and payments",
+  "@homeLines": {
+    "description": "A heading above the history of the group."
+  },
+  "homeSettleHint": "Record a payment between two people (Ctrl+I)",
+  "@homeSettleHint": {
+    "description": "Shown when the mouse rests on Settle up. Ctrl+I is a key and stays."
+  },
+  "homeShare": "Share with the group",
+  "@homeShare": {
+    "description": "A choice in a menu: others can open the account."
+  },
+  "left": "Left",
+  "@left": {
+    "description": "A mark on a person who is no longer in the group."
+  },
+  "lineAmounts": "{count, plural, other{Split by amounts between {count}}}",
+  "@lineAmounts": {
+    "description": "Beside an expense: how many people share it.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lineArriving": "Arriving",
+  "@lineArriving": {
+    "description": "Beside an expense that has not come in full from another device."
+  },
+  "lineBorrowed": "You borrowed",
+  "@lineBorrowed": {
+    "description": "Above an amount beside an expense: the user paid less than their part."
+  },
+  "lineEqually": "{count, plural, other{Split equally between {count}}}",
+  "@lineEqually": {
+    "description": "Beside an expense: how many people share it.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lineLent": "You lent",
+  "@lineLent": {
+    "description": "Above an amount beside an expense: the user paid more than their part."
+  },
+  "lineNotIn": "Not in it",
+  "@lineNotIn": {
+    "description": "Beside an expense: the user has no part in it."
+  },
+  "linePaidMine": "Your part, paid",
+  "@linePaidMine": {
+    "description": "Beside an expense: the user paid just their part."
+  },
+  "linePercentage": "{count, plural, other{Split by percentage between {count}}}",
+  "@linePercentage": {
+    "description": "Beside an expense: how many people share it.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "linesEmpty": "No expenses yet",
+  "linesEmptyText": "Add the first one with Add expense: what it was, who paid and who it is for.",
+  "linesEmptyViewer": "Expenses show here once someone adds them.",
+  "lineShares": "{count, plural, other{Split by shares between {count}}}",
+  "@lineShares": {
+    "description": "Beside an expense: how many people share it.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mailSettle": "{group}: settling up",
+  "@mailSettle": {
+    "description": "The subject of an email.",
+    "placeholders": {
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "me": "Me",
+  "@me": {
+    "description": "The name of the user in a group, until they type their own."
+  },
+  "mineNothing": "Nothing for you to pay or get back.",
+  "mineSettle": "Settle up with the payments below.",
+  "nameYou": "{name} (you)",
+  "@nameYou": {
+    "description": "The name of the user in a list of people.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "noteOptional": "Note (optional)",
+  "oweEmpty": "Add an expense and who owes whom shows here.",
+  "oweNobody": "No one owes anyone.",
+  "oweRecord": "Record",
+  "@oweRecord": {
+    "description": "A button: writes down that this payment was made."
+  },
+  "owes": "Owes",
+  "@owes": {
+    "description": "Above an amount, beside a name."
+  },
+  "owesAmount": "Owes {amount}",
+  "@owesAmount": {
+    "description": "In a table, beside a name.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "paidBy": "Paid by",
+  "@paidBy": {
+    "description": "A heading above the people who paid."
+  },
+  "paidLeft": "{amount} not paid by anyone yet",
+  "@paidLeft": {
+    "description": "Under the people who paid: the amounts are too small together.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "paidMany": "{count, plural, other{{count} people paid {amount}}}",
+  "@paidMany": {
+    "description": "Under an expense, from three people up.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "paidMine": "You paid {amount}",
+  "@paidMine": {
+    "description": "Under an expense.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "paidName": "{from} paid {to}",
+  "@paidName": {
+    "description": "A payment between two people.",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "paidOne": "{name} paid {amount}",
+  "@paidOne": {
+    "description": "Under an expense.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "paidOver": "{amount} paid more than the amount",
+  "@paidOver": {
+    "description": "Under the people who paid: the amounts are too large together.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "paidTwo": "{first} and {second} paid {amount}",
+  "@paidTwo": {
+    "description": "Under an expense.",
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "paidYou": "{name} paid you",
+  "@paidYou": {
+    "description": "A payment between two people.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentDeleteText": "The two go back to owing what they did before it.",
+  "paymentDeleteTitle": "Delete this payment?",
+  "paymentEdit": "Edit payment",
+  "paymentRecord": "Record payment",
+  "@paymentRecord": {
+    "description": "A button."
+  },
+  "payments": "{count, plural, =1{1 payment} other{{count} payments}}",
+  "@payments": {
+    "description": "How many payments make everyone even.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pays": "{from} pays {to}",
+  "@pays": {
+    "description": "A payment that makes the group even.",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "paysYou": "{name} pays you",
+  "@paysYou": {
+    "description": "A payment that makes the group even.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "peopleAlways": "Always in the group",
+  "@peopleAlways": {
+    "description": "Under the name of the user, who cannot be removed."
+  },
+  "peopleBack": "Back in the group",
+  "@peopleBack": {
+    "description": "A choice in a menu: a person who left is in the group again."
+  },
+  "peopleBackDone": "{name} is back in the group.",
+  "@peopleBackDone": {
+    "description": "A short notice.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "peopleCount": "{count, plural, other{{count} people}}",
+  "@peopleCount": {
+    "description": "How many people a group has, after the number of expenses.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "peopleCountIn": "{count, plural, other{{count} people in the group}}",
+  "@peopleCountIn": {
+    "description": "How many people a group has, after the number of expenses.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "peopleInExpenses": "In expenses",
+  "@peopleInExpenses": {
+    "description": "Under a person: they are part of an expense."
+  },
+  "peopleInGroup": "People in the group",
+  "@peopleInGroup": {
+    "description": "A title, and a choice in a menu."
+  },
+  "peopleLeft": "Mark as left",
+  "@peopleLeft": {
+    "description": "A choice in a menu: this person is no longer in the group."
+  },
+  "peopleLeftDone": "{name} left the group. Their expenses and balance stay.",
+  "@peopleLeftDone": {
+    "description": "A short notice.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "peopleMissing": "Add at least one other person",
+  "peopleNotYou": "You are not in the list yet. Pick yourself on the main screen, or add yourself there.",
+  "peopleRemoveText": "{name} has no expenses or payments, so nothing else changes.",
+  "@peopleRemoveText": {
+    "description": "Before a person is removed from the group.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "peopleSetUpElsewhere": "The group was set up on another device. Close this to see it.",
+  "peopleStart": "Start the group",
+  "@peopleStart": {
+    "description": "A button."
+  },
+  "peopleText": "People can be added at any time. Someone with expenses cannot be removed: mark them as left, and they keep their expenses and balance.",
+  "peopleTextNew": "Add everyone who shares the costs: friends on the trip, flatmates, the people at dinner. You are in it already.",
+  "remindMe": "Hi {name}, for {group} you owe me {amount}. Thank you!",
+  "@remindMe": {
+    "description": "A message to someone who owes the user money.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "group": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "remindOther": "Hi {name}, for {group} you owe {other} {amount}. Thank you!",
+  "@remindOther": {
+    "description": "A message to someone who owes another person money.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "group": {
+        "type": "String"
+      },
+      "other": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "reportByTitle": "By title",
+  "@reportByTitle": {
+    "description": "A heading above a table: the same names of expenses added together."
+  },
+  "reportExpenses": "Expenses",
+  "@reportExpenses": {
+    "description": "Above a number."
+  },
+  "reportGot": "Got {amount}",
+  "@reportGot": {
+    "description": "In a table: others paid this person back.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "reportNobody": "No one in the group yet.",
+  "reportNoExpenses": "No expenses in this period.",
+  "reportOfTotal": "Of the total",
+  "@reportOfTotal": {
+    "description": "The head of a column of percentages."
+  },
+  "reportPays": "Pays",
+  "@reportPays": {
+    "description": "The head of a column of names: who has to pay."
+  },
+  "reportPaysTo": "To",
+  "@reportPaysTo": {
+    "description": "The head of a column of names: who gets the money."
+  },
+  "reportSent": "Sent {amount}",
+  "@reportSent": {
+    "description": "In a table: this person paid others back.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "reportSpent": "Spent",
+  "@reportSpent": {
+    "description": "Above an amount."
+  },
+  "reportTimes": "Times",
+  "@reportTimes": {
+    "description": "The head of a column: how often."
+  },
+  "reportTitle": "Title",
+  "@reportTitle": {
+    "description": "The head of a column: what the money was for."
+  },
+  "reportToSettle": "Who pays whom to settle",
+  "@reportToSettle": {
+    "description": "A heading above a table."
+  },
+  "settleAfter": "After this",
+  "@settleAfter": {
+    "description": "A heading above two lines: how both people stand after this payment."
+  },
+  "settledUp": "Settled up",
+  "@settledUp": {
+    "description": "On a person or a group: nobody owes anything."
+  },
+  "settleFrom": "Who paid",
+  "@settleFrom": {
+    "description": "The label of a list of names."
+  },
+  "settleNobody": "Add someone to the group first.",
+  "settleNoteHint": "Cash, bank transfer",
+  "settleSame": "Choose two different people",
+  "settleSuggested": "Suggested: {amount}",
+  "@settleSuggested": {
+    "description": "Under the amount: what would make these two even.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "settleTo": "Who got it",
+  "@settleTo": {
+    "description": "The label of a list of names: the person who was paid."
+  },
+  "settleUp": "Settle up",
+  "@settleUp": {
+    "description": "A button and a title: records that one person paid another back."
+  },
+  "settleUse": "Use it",
+  "@settleUse": {
+    "description": "A small button: takes the suggested amount."
+  },
+  "setUp": "Set up the group",
+  "@setUp": {
+    "description": "A title and a button."
+  },
+  "share": "Share",
+  "@share": {
+    "description": "The head of a column: the part of the costs that is this person's."
+  },
+  "shareLine": "Share {amount}",
+  "@shareLine": {
+    "description": "Under a person, after \"Paid 500\": the part of the costs that is theirs.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "sheetArriving": "This expense is still arriving from another device. It counts once all of it is here.",
+  "sheetNote": "Note",
+  "@sheetNote": {
+    "description": "A heading above a note."
+  },
+  "someoneRemoved": "Someone removed",
+  "@someoneRemoved": {
+    "description": "In place of the name of a person who is gone."
+  },
+  "splitAmounts": "Amounts",
+  "@splitAmounts": {
+    "description": "A choice: an amount is typed for each person."
+  },
+  "splitBelowZero": "No part can be below zero",
+  "splitByPercentage": "By percentage",
+  "@splitByPercentage": {
+    "description": "A way to share a cost."
+  },
+  "splitByShares": "By shares",
+  "@splitByShares": {
+    "description": "A way to share a cost: a number of shares for each person."
+  },
+  "splitEqually": "Equally",
+  "@splitEqually": {
+    "description": "A choice: everyone pays the same."
+  },
+  "splitExact": "Exact amounts",
+  "@splitExact": {
+    "description": "A way to share a cost: an amount for each person."
+  },
+  "splitLeft": "{amount} still to split",
+  "@splitLeft": {
+    "description": "Under the parts of an expense: they are too small together.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "splitNoAmount": "Enter the amount first",
+  "splitNobody": "Choose who it is split between",
+  "splitNoParts": "Enter at least one amount",
+  "splitNoShare": "Give at least one person a share",
+  "splitOver": "{amount} more than the amount",
+  "@splitOver": {
+    "description": "Under the parts of an expense: they are too large together.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "splitPercent": "The percentages add up to {percent}%, not 100%",
+  "@splitPercent": {
+    "description": "The value is what the percentages make together.",
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "splitShares": "Shares",
+  "@splitShares": {
+    "description": "A choice: a number of shares is typed for each person."
+  },
+  "stillArriving": "Still arriving from another device",
+  "summaryGetsBack": "{name}: paid {paid}, share {share}, gets back {amount}",
+  "@summaryGetsBack": {
+    "description": "A line of a message that says how the group stands.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "paid": {
+        "type": "String"
+      },
+      "share": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "summaryOwes": "{name}: paid {paid}, share {share}, owes {amount}",
+  "@summaryOwes": {
+    "description": "A line of a message that says how the group stands.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "paid": {
+        "type": "String"
+      },
+      "share": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "summaryPays": "{from} pays {to} {amount}",
+  "@summaryPays": {
+    "description": "A line of a message: a payment that makes the group even.",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "summarySend": "Send a summary",
+  "summarySettled": "{name}: paid {paid}, share {share}, settled up",
+  "@summarySettled": {
+    "description": "A line of a message that says how the group stands.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "paid": {
+        "type": "String"
+      },
+      "share": {
+        "type": "String"
+      }
+    }
+  },
+  "summarySubject": "{group}: who owes whom",
+  "@summarySubject": {
+    "description": "The subject of an email.",
+    "placeholders": {
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "summaryTotal": "{count, plural, =1{Total spent: {amount} (1 expense)} other{Total spent: {amount} ({count} expenses)}}",
+  "@summaryTotal": {
+    "description": "A line of a message that says how the group stands.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "theGroup": "The group",
+  "@theGroup": {
+    "description": "In place of the name of the account."
+  },
+  "toSettle": "To settle up",
+  "@toSettle": {
+    "description": "Above an amount, and a heading: what people still owe each other."
+  },
+  "totalSpent": "Total spent",
+  "@totalSpent": {
+    "description": "Above an amount."
+  },
+  "weightShares": "{count, plural, =1{1 share} other{{number} shares}}",
+  "@weightShares": {
+    "description": "Beside a person: how many shares of an expense are theirs. The number can have a decimal, such as 1.5.",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      },
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "whichYou": "Which one are you?",
+  "whichYouNone": "I am not in the list",
+  "@whichYouNone": {
+    "description": "A choice below the names."
+  },
+  "whichYouText": "Pick yourself, and the group shows what you owe and what you get back.",
+  "whoOwes": "Who owes whom",
+  "@whoOwes": {
+    "description": "A heading."
+  },
+  "youAreOwed": "You are owed",
+  "@youAreOwed": {
+    "description": "Above an amount."
+  },
+  "youOwe": "You owe",
+  "@youOwe": {
+    "description": "Above an amount."
+  },
+  "youPaidName": "You paid {name}",
+  "@youPaidName": {
+    "description": "A payment between two people.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "youPay": "You pay {name}",
+  "@youPay": {
+    "description": "A payment that makes the group even.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "yourShare": "Your share",
+  "@yourShare": {
+    "description": "Above an amount: the part of all costs that is the user's."
+  }
+}

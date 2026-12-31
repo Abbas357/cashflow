@@ -5,6 +5,8 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/responsive.dart';
 import '../../data/models/models.dart';
+import '../../l10n/bills_texts.dart';
+import '../../l10n/shared_texts.dart';
 import '../../state/bills_and_todo.dart';
 import '../../state/bills_controller.dart';
 import '../../state/todo_controller.dart';
@@ -73,7 +75,7 @@ class BillsList extends StatelessWidget {
     final groups = <String, List<Listed>>{};
     for (final r in rows) {
       final head = showing.day != null
-          ? 'On this day'
+          ? billsWords.listDay
           : showing.closed
           ? Fmt.month(BillsAndTodo.closedOn(r))
           : BillsAndTodo.groupOf(r).label;
@@ -88,12 +90,12 @@ class BillsList extends StatelessWidget {
   }
 
   String get _nothing => showing.day != null
-      ? 'Nothing falls on this day any more.'
+      ? billsWords.listDayNothing
       : showing.narrowed
-      ? 'Nothing found here.'
+      ? billsWords.listFoundNothing
       : showing.closed
-      ? 'Nothing is done or paid yet.'
-      : 'Everything is done.';
+      ? billsWords.listDoneNothing
+      : billsWords.listAllDone;
 
   @override
   Widget build(BuildContext context) {
@@ -114,7 +116,7 @@ class BillsList extends StatelessWidget {
               TextButton.icon(
                 onPressed: () => onChange(() => showing.day = null),
                 icon: const Icon(Icons.close_rounded, size: 18),
-                label: const Text('All days'),
+                label: Text(billsWords.listAllDays),
               ),
             ],
           )
@@ -176,7 +178,7 @@ class _Filters extends StatelessWidget {
     final chips = [
       for (final f in [null, ...ListFilter.values])
         FilterChip(
-          label: Text(f?.label ?? 'All'),
+          label: Text(f?.label ?? texts.all),
           selected: showing.filter == f,
           showCheckmark: false,
           onSelected: (on) => onChange(() => showing.filter = on ? f : null),
@@ -184,14 +186,14 @@ class _Filters extends StatelessWidget {
       if (people.isNotEmpty)
         MenuAnchor(
           menuChildren: [
-            MenuItemButton(onPressed: () => onChange(() => showing.person = null), child: const Text('Everyone')),
+            MenuItemButton(onPressed: () => onChange(() => showing.person = null), child: Text(billsWords.listEveryone)),
             for (final p in people)
               MenuItemButton(onPressed: () => onChange(() => showing.person = p.id), child: Text(p.name)),
           ],
           builder: (context, menu, _) => FilterChip(
             avatar: const Icon(Icons.person_outline_rounded, size: 16),
             showCheckmark: false,
-            label: Text(people.where((p) => p.id == showing.person).firstOrNull?.name ?? 'Person'),
+            label: Text(people.where((p) => p.id == showing.person).firstOrNull?.name ?? texts.person),
             selected: showing.person != null,
             onSelected: (_) => menu.isOpen ? menu.close() : menu.open(),
           ),
@@ -209,12 +211,12 @@ class _Filters extends StatelessWidget {
                 controller: showing.search,
                 onChanged: (_) => onChange(() {}),
                 decoration: InputDecoration(
-                  hintText: 'Search',
+                  hintText: texts.search,
                   prefixIcon: const Icon(Icons.search_rounded),
                   suffixIcon: !typed
                       ? null
                       : IconButton(
-                          tooltip: 'Clear',
+                          tooltip: texts.clear,
                           icon: const Icon(Icons.close_rounded),
                           onPressed: () => onChange(showing.search.clear),
                         ),
@@ -224,7 +226,7 @@ class _Filters extends StatelessWidget {
             ),
             FilterChip(
               avatar: showing.closed ? null : const Icon(Icons.done_all_rounded, size: 16),
-              label: const Text('Done and paid'),
+              label: Text(billsWords.listDone),
               selected: showing.closed,
               onSelected: (on) => onChange(() => showing.closed = on),
             ),
@@ -354,7 +356,7 @@ class _BillTile extends StatelessWidget {
     final when = switch (s.status) {
       BillStatus.overdue || BillStatus.dueToday => '',
       BillStatus.due => Fmt.dayShort(due!),
-      BillStatus.paid => due == null ? 'Done' : 'next ${Fmt.dayShort(due)}',
+      BillStatus.paid => due == null ? texts.done : billsWords.rowNext(Fmt.dayShort(due)),
       BillStatus.paused || BillStatus.ended => everyShort(s.bill),
     };
     final late = s.overdueDays.length;
@@ -362,8 +364,8 @@ class _BillTile extends StatelessWidget {
       bill: s,
       selected: selected,
       onTap: onTap,
-      amount: s.bill.varies && s.expected < 0.005 ? 'Varies' : veiled(context, Fmt.money(s.expected)),
-      below: s.bill.varies ? '${everyShort(s.bill)}, varies' : everyShort(s.bill),
+      amount: s.bill.varies && s.expected < 0.005 ? billsWords.billVaries : veiled(context, Fmt.money(s.expected)),
+      below: s.bill.varies ? billsWords.rowVaries(everyShort(s.bill)) : everyShort(s.bill),
       tone: s.bill.active ? null : c.muted,
       under: Row(
         children: [
@@ -371,7 +373,7 @@ class _BillTile extends StatelessWidget {
           const SizedBox(width: 8),
           Flexible(
             child: Text(
-              late > 1 ? '$late unpaid' : when,
+              late > 1 ? billsWords.rowUnpaid(late) : when,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: t.bodySmall?.copyWith(
@@ -407,8 +409,8 @@ class _PaymentTile extends StatelessWidget {
       tone: c.muted,
       under: Text(
         p.skipped
-            ? 'Skipped, was due ${Fmt.dayShort(p.period)}'
-            : '${todoDay(dayOf(p.occurredAt), bill.today)}  ·  due ${Fmt.dayShort(p.period)}',
+            ? billsWords.rowSkipped(Fmt.dayShort(p.period))
+            : [todoDay(dayOf(p.occurredAt), bill.today), billsWords.rowDue(Fmt.dayShort(p.period))].join('  ·  '),
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         style: Theme.of(context).textTheme.bodySmall?.copyWith(color: c.muted),
@@ -490,13 +492,13 @@ class BillsTotals extends StatelessWidget {
         cell(f.label, amount, kindColor(context, f.kind!), icon: kindIcon(f.kind!), on: f),
     ];
     final rest = [
-      cell('Overdue', totals.overdue, cash.outText, under: '${totals.late} late'),
-      cell('Paid this month', totals.paidThisMonth, cash.inText, under: '${totals.done} done'),
+      cell(texts.overdue, totals.overdue, cash.outText, under: billsWords.totalsLate(totals.late)),
+      cell(billsWords.totalsPaid, totals.paidThisMonth, cash.inText, under: billsWords.totalsDone(totals.done)),
       cell(
-        'Bills a month',
+        billsWords.totalsBills,
         book.bills.perMonth,
         Theme.of(context).colorScheme.onSurface,
-        under: '${veiled(context, Fmt.money(book.bills.perYear))} a year',
+        under: billsWords.perYear(veiled(context, Fmt.money(book.bills.perYear))),
       ),
     ];
     return Card(
@@ -537,7 +539,7 @@ class BillsCost extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Your bills cost', style: t.labelLarge?.copyWith(color: c.muted)),
+            Text(billsWords.costTitle, style: t.labelLarge?.copyWith(color: c.muted)),
             const SizedBox(height: 6),
             Wrap(
               crossAxisAlignment: WrapCrossAlignment.end,
@@ -546,19 +548,19 @@ class BillsCost extends StatelessWidget {
                 Text(veiled(context, Fmt.money(book.perMonth)), style: moneyStyle(t.headlineSmall, weight: FontWeight.w800)),
                 Padding(
                   padding: const EdgeInsets.only(bottom: 3),
-                  child: Text('a month', style: t.bodyMedium?.copyWith(color: c.muted)),
+                  child: Text(billsWords.costMonth, style: t.bodyMedium?.copyWith(color: c.muted)),
                 ),
               ],
             ),
             const SizedBox(height: 2),
             Text(
-              ['${veiled(context, Fmt.money(book.perYear))} a year', '$running repeating', if (paused > 0) '$paused paused'].join('  ·  '),
+              [billsWords.perYear(veiled(context, Fmt.money(book.perYear))), billsWords.costRepeating(running), if (paused > 0) billsWords.costPaused(paused)].join('  ·  '),
               style: t.bodySmall,
             ),
             if (split.isNotEmpty) const SizedBox(height: 12),
             for (final (code, amount) in split.take(5))
               RankBar(
-                label: code.isEmpty ? 'No category' : billCategory(code).$2,
+                label: code.isEmpty ? billsWords.costNoCategory : billCategory(code).$2,
                 value: amount,
                 max: split.first.$2,
                 trailing: veiled(context, Fmt.money(amount)),

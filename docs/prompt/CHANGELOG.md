@@ -3,6 +3,49 @@
 One short section per finished phase: what later phases can rely on, and what was left open. It
 records only what still stands; the full story is in `git log`. Phase status is in `Prompt.md`.
 
+## Phase 40, part b: The words of the personal types and Help out of the code (2026-12-31)
+
+40.3 to 40.5 for Debt Tracker, Savings Goal, Committee, Bills with the things to do, Group Expenses, Grocery and Help: 1,521
+texts in 7 sets and 28 more in the shared one. No table, no migration, no package, no new local version. All that part a
+wrote about sets stands; what is new:
+
+- **A set is asked for as `debtWords`, `savingsWords`, `committeeWords`, `billsWords`, `groupWords`, `groceryWords`,
+  `helpWords`**; its `TextGroup` is `debtTexts` and so on. Bills and the things to do share one.
+- **The label of an enum in `lib/data/models/` is an extension** (`extension DebtKindText on DebtKind`), not a member. A
+  class goes whole into the file of the web where it is first used, so a member that reads the texts of a type brings them
+  all into `main.dart.js`. A library with an extension can only be imported `deferred` with a `show`: see `due_sources.dart`.
+- **Code of a type that runs before its part was opened** calls `follow()` on the set first: `debtsDue`, `savingsDue`,
+  `committeeDue`, `billsDue`, `todoDue`, `shopDue`, `GoalNotices.check` and `TodoNotices.check`.
+- **The Shop shows screens of the Debt Tracker** (its customers), so its part waits for `debtTexts`. In part c it needs two
+  sets: `Part` takes one, so give it a list then.
+- **Ids made from a name**: a grocery item offered at the start has a `key` that is never translated, and its id is made
+  from that (`groceryStarterKey`), so two phones in two languages still make one list. The clinic's starter services
+  (`ClinicRepository.starterId`) have the same trap in part d.
+- **Real flags in place of words that were compared**: `payOut` and `spin` in `committee_home.dart`, `kind` in `MonthLine`,
+  `TodoController.isMe`, and an empty name for a person who was removed (`GroupPerson.name`, `initial`).
+- **`Fmt.weekdayShort` and `Fmt.dayNoYear`** are new.
+- **Mended by the way**: when two phones paid out one committee round offline, the round without a taker read "null took
+  50,000"; it reads "Someone removed took 50,000".
+- **Still in the code, for part c**: the units (kg, pack) that Grocery shows are in
+  `lib/data/models/shop.dart`.
+- **Kept as it was in English**: "1 item at their usual quantities".
+- **How the words were checked** (worth doing again in parts c and d): every text between quotes in the old code was looked
+  up in the new files, each form of a plural by itself, and what had no exact match was read by eye, both ways. The
+  pictures alone do not show it: button labels, page titles and small lines are drawn as boxes in them.
+- **To compare pictures**, one more thing than part a says: `StaffRepository.lastCashBook` takes the payment made last, and
+  those of a scene are made in the same moment, so give that query a fixed order in both trees too.
+- **Android download**: 21.99 MB (21,989,798 bytes) after 21.92 MB (21,917,151 bytes), 73 KB more; 44.96 MB on the phone
+  after 44.76 MB.
+- **Web**: `main.dart.js` 5,057,937 bytes after 5,056,941 (1,468,637 packed after 1,467,358), `main.dart.wasm` 5,024,420
+  after 5,021,701. No text of a type is in it: the 1 KB is the shared ones that two types use.
+- **Checked**: all 2,644 pictures and 55 PDFs at the commit before and after: the same to the pixel, and the same pages. The
+  4 `videos` scenes fail in both, as before. The scenes, guides and reports of the seven folders in the try-out
+  language: what is left in English is names, dates, units and Flutter's own words. The release web build in Chromium,
+  JavaScript and WebAssembly, 390 and 1440 wide, light and dark: a new install, an account of each type of this part and a
+  Shop, with its guide, Help, then no network, and there a cash book, three of the types and their reports.
+  Then accounts made by the build before (a debt, a goal, a thing to do, a household list and its month), which read word
+  for word the same after the update.
+
 ## Phase 40, part a: The words of the cash book out of the code (2026-12-31)
 
 40.1 to 40.5 for the folders of part a and what all types share, decisions 65 to 68 with their defaults. No table, no

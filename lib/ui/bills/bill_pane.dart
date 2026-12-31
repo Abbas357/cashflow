@@ -5,6 +5,8 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/responsive.dart';
 import '../../data/models/models.dart';
+import '../../l10n/bills_texts.dart';
+import '../../l10n/shared_texts.dart';
 import '../../state/bills_controller.dart';
 import '../debt/debt_widgets.dart' show DebtButton;
 import '../reports/charts.dart';
@@ -35,7 +37,7 @@ class BillPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final name = context.select<BillsController, String?>((b) => b.bill(billId)?.bill.name);
     return Scaffold(
-      appBar: AppBar(title: Text(name ?? 'Bill')),
+      appBar: AppBar(title: Text(name ?? billsWords.bill)),
       body: BillPane(billId: billId, onGone: () => Navigator.maybePop(context)),
     );
   }
@@ -45,23 +47,30 @@ String billAdvice(BillState s) {
   final due = s.nextDue;
   switch (s.status) {
     case BillStatus.ended:
-      return 'Ended on ${Fmt.dayShort(s.bill.endedOn!)}. It is no longer due and its history stays here.';
+      return billsWords.adviceEnded(Fmt.dayShort(s.bill.endedOn!));
     case BillStatus.paused:
-      return 'Paused on ${Fmt.dayShort(s.bill.pausedOn!)}. Resume it to start again from the next due day.';
+      return billsWords.advicePaused(Fmt.dayShort(s.bill.pausedOn!));
     case BillStatus.overdue:
       final late = s.overdueDays;
-      final owed = s.expected < 0.005 ? '' : ': ${Fmt.money(s.overdueAmount)}';
-      return late.length == 1
-          ? 'Unpaid since ${Fmt.day(due!)}$owed.'
-          : '${late.length} due days unpaid since ${Fmt.dayShort(due!)}$owed. Mark each paid or skip it.';
+      final owed = s.expected < 0.005 ? null : Fmt.money(s.overdueAmount);
+      if (late.length == 1) {
+        final day = Fmt.day(due!);
+        return owed == null ? billsWords.adviceUnpaid(day) : billsWords.adviceUnpaidAmount(day, owed);
+      }
+      final n = late.length, day = Fmt.dayShort(due!);
+      return owed == null
+          ? billsWords.adviceLate(n, day)
+          : billsWords.adviceLateAmount(n, day, owed);
     case BillStatus.dueToday:
-      return 'Due today. Mark it paid once it is done.';
+      return billsWords.adviceToday;
     case BillStatus.due:
-      return 'Next due ${Fmt.day(due!)}.';
+      return billsWords.nextDue(Fmt.day(due!));
     case BillStatus.paid:
       final last = s.lastPaid;
-      final when = last == null ? '' : ' on ${Fmt.dayShort(last.occurredAt)}';
-      return due == null ? 'Paid$when. Nothing more is due.' : 'Paid$when. Next due ${Fmt.day(due)}.';
+      return [
+        last == null ? billsWords.advicePaid : billsWords.advicePaidOn(Fmt.dayShort(last.occurredAt)),
+        due == null ? billsWords.adviceNothingMore : billsWords.nextDue(Fmt.day(due)),
+      ].join(' ');
   }
 }
 
@@ -87,20 +96,19 @@ class BillPane extends StatelessWidget {
         }
         final ok = await confirm(
           context,
-          title: 'End ${s.bill.name}?',
-          message: 'It is no longer due and you are not reminded about it. Every payment stays in its history.',
-          confirmLabel: 'End bill',
+          title: billsWords.endTitle(s.bill.name),
+          message: billsWords.endText,
+          confirmLabel: billsWords.billEnd,
         );
         if (ok) await bills.setEnded(s, true);
       case 'delete':
         final n = s.payments.length;
         final ok = await confirm(
           context,
-          title: 'Delete ${s.bill.name}?',
+          title: texts.deleteTitle(s.bill.name),
           message: n == 0
-              ? 'The bill will be removed from this account.'
-              : 'The bill and its history of $n ${n == 1 ? 'payment' : 'payments'} will be removed. '
-                    'Cash Out lines it wrote stay in their cash books. To keep the history, end the bill instead.',
+              ? billsWords.billDeleteText
+              : billsWords.paneDeleteLines(n),
         );
         if (!ok) return;
         await bills.deleteBill(s.bill);
@@ -113,10 +121,10 @@ class BillPane extends StatelessWidget {
     final bills = context.watch<BillsController>();
     final s = bills.bill(billId);
     if (s == null) {
-      return const EmptyState(
+      return EmptyState(
         icon: Icons.receipt_long_outlined,
-        title: 'Not here any more',
-        message: 'This bill was deleted from the account.',
+        title: texts.notHereNow,
+        message: billsWords.paneGone,
       );
     }
     final t = Theme.of(context).textTheme;
@@ -158,16 +166,16 @@ class BillPane extends StatelessWidget {
                     ),
                     if (canEdit)
                       PopupMenuButton<String>(
-                        tooltip: 'Options',
+                        tooltip: texts.options,
                         onSelected: (v) => _menu(context, v, s),
                         itemBuilder: (_) => [
-                          const PopupMenuItem(value: 'edit', child: Text('Edit bill')),
+                          PopupMenuItem(value: 'edit', child: Text(billsWords.billEdit)),
                           if (!s.bill.ended)
-                            PopupMenuItem(value: 'pause', child: Text(s.bill.paused ? 'Resume' : 'Pause')),
-                          PopupMenuItem(value: 'end', child: Text(s.bill.ended ? 'Start again' : 'End bill')),
-                          const PopupMenuItem(
+                            PopupMenuItem(value: 'pause', child: Text(s.bill.paused ? billsWords.billResume : billsWords.billPause)),
+                          PopupMenuItem(value: 'end', child: Text(s.bill.ended ? billsWords.billStartAgain : billsWords.billEnd)),
+                          PopupMenuItem(
                             value: 'delete',
-                            child: Text('Delete bill', style: TextStyle(color: AppTheme.errorColor)),
+                            child: Text(billsWords.billDelete, style: const TextStyle(color: AppTheme.errorColor)),
                           ),
                         ],
                       ),
@@ -185,12 +193,12 @@ class BillPane extends StatelessWidget {
                             fit: BoxFit.scaleDown,
                             alignment: Alignment.centerLeft,
                             child: Text(
-                              s.bill.varies && s.expected < 0.005 ? 'Varies' : Fmt.money(s.expected),
+                              s.bill.varies && s.expected < 0.005 ? billsWords.billVaries : Fmt.money(s.expected),
                               style: moneyStyle(t.headlineMedium, weight: FontWeight.w800),
                             ),
                           ),
                           Text(
-                            s.bill.varies ? 'varies, about this each time' : 'each time',
+                            s.bill.varies ? billsWords.paneVaries : billsWords.paneEach,
                             style: t.bodyMedium?.copyWith(color: c.muted),
                           ),
                         ],
@@ -219,11 +227,11 @@ class BillPane extends StatelessWidget {
                 IntrinsicHeight(
                   child: Row(
                     children: [
-                      _Figure('A month', Fmt.money(s.perMonth)),
+                      _Figure(billsWords.aMonth, Fmt.money(s.perMonth)),
                       VerticalDivider(width: 1, color: c.hairline),
-                      _Figure('A year', Fmt.money(s.perYear)),
+                      _Figure(billsWords.aYear, Fmt.money(s.perYear)),
                       VerticalDivider(width: 1, color: c.hairline),
-                      _Figure('Paid in all', Fmt.money(s.paidTotal)),
+                      _Figure(billsWords.panePaidInAll, Fmt.money(s.paidTotal)),
                     ],
                   ),
                 ),
@@ -233,7 +241,7 @@ class BillPane extends StatelessWidget {
                     children: [
                       Expanded(
                         child: DebtButton(
-                          label: 'Mark paid',
+                          label: billsWords.markPaid,
                           icon: markPaidIcon,
                           color: colors.pay,
                           height: 46,
@@ -246,7 +254,7 @@ class BillPane extends StatelessWidget {
                           onPressed: () => _skip(context, s),
                           style: OutlinedButton.styleFrom(minimumSize: const Size(0, 46)),
                           icon: const Icon(skipIcon, size: 18),
-                          label: const Text('Skip'),
+                          label: Text(texts.skip),
                         ),
                       ],
                     ],
@@ -257,7 +265,7 @@ class BillPane extends StatelessWidget {
                   FilledButton.tonalIcon(
                     onPressed: () => s.bill.ended ? bills.setEnded(s, false) : bills.setPaused(s, false),
                     icon: const Icon(Icons.play_arrow_rounded),
-                    label: Text(s.bill.ended ? 'Start again' : 'Resume'),
+                    label: Text(s.bill.ended ? billsWords.billStartAgain : billsWords.billResume),
                   ),
                 ],
                 if (s.bill.active) ...[
@@ -266,8 +274,12 @@ class BillPane extends StatelessWidget {
                     onPressed: canEdit ? () => openBillForm(context, bill: s) : null,
                     icon: const Icon(Icons.alarm_on_outlined, size: 18),
                     label: Text(
-                      'Reminds you ${s.bill.remindDays == 0 ? 'on the day' : '${remindLabel(s.bill.remindDays).toLowerCase()} and on the day'}, '
-                      'then while overdue',
+                      switch (s.bill.remindDays) {
+                        0 => billsWords.paneRemindOn,
+                        1 => billsWords.paneRemindBefore,
+                        7 => billsWords.paneRemindWeek,
+                        final n => billsWords.paneRemindDays(n),
+                      },
                     ),
                   ),
                 ],
@@ -290,7 +302,7 @@ class BillPane extends StatelessWidget {
         if (paid.length > 1) ...[
           const SizedBox(height: 16),
           SectionCard(
-            title: 'How the amount changed',
+            title: billsWords.paneChanges,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -311,12 +323,12 @@ class BillPane extends StatelessWidget {
         const SizedBox(height: 16),
         Padding(
           padding: const EdgeInsets.only(left: 4, bottom: 8),
-          child: Text('History', style: t.titleMedium),
+          child: Text(texts.history, style: t.titleMedium),
         ),
         if (history.isEmpty)
           Padding(
             padding: const EdgeInsets.all(24),
-            child: Text('Nothing paid yet.', style: t.bodyMedium, textAlign: TextAlign.center),
+            child: Text(billsWords.paneNothingPaid, style: t.bodyMedium, textAlign: TextAlign.center),
           ),
       ],
       count: history.length,
@@ -343,9 +355,9 @@ class BillPane extends StatelessWidget {
     final messenger = ScaffoldMessenger.of(context);
     final ok = await confirm(
       context,
-      title: 'Skip ${s.bill.name} due ${Fmt.dayShort(s.nextDue!)}?',
-      message: 'It is not paid and no longer due, and you are not reminded about it. Undo brings it back.',
-      confirmLabel: 'Skip',
+      title: billsWords.skipTitle(s.bill.name, Fmt.dayShort(s.nextDue!)),
+      message: billsWords.skipText,
+      confirmLabel: texts.skip,
       destructive: false,
     );
     if (!ok) return;
@@ -354,11 +366,11 @@ class BillPane extends StatelessWidget {
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
-          content: Text('Skipped: ${s.bill.name}.'),
+          content: Text(billsWords.skipDone(s.bill.name)),
           // Gone by itself; the bill's history can still take it back.
           persist: false,
           duration: const Duration(seconds: 6),
-          action: SnackBarAction(label: 'Undo', onPressed: () => bills.undo(skipped)),
+          action: SnackBarAction(label: texts.undo, onPressed: () => bills.undo(skipped)),
         ),
       );
   }
@@ -372,11 +384,23 @@ class BillPane extends StatelessWidget {
     final last = paid.last.amount, before = paid[paid.length - 2].amount;
     final low = paid.map((p) => p.amount).reduce((a, b) => a < b ? a : b);
     final high = paid.map((p) => p.amount).reduce((a, b) => a > b ? a : b);
-    final range = high - low < 0.005 ? '' : ' Lowest ${Fmt.money(low)}, highest ${Fmt.money(high)}.';
     final diff = last - before;
-    if (diff.abs() < 0.005) return 'The last payment was the same as the one before.$range';
-    final percent = before < 0.005 ? '' : ' (${(diff.abs() / before * 100).round()}%)';
-    return 'The last payment was ${Fmt.money(diff.abs())}$percent ${diff > 0 ? 'more' : 'less'} than the one before.$range';
+    return [
+      _moveText(diff, before),
+      if (high - low >= 0.005) billsWords.changeRange(Fmt.money(low), Fmt.money(high)),
+    ].join(' ');
+  }
+
+  static String _moveText(double diff, double before) {
+    if (diff.abs() < 0.005) return billsWords.changeSame;
+    final amount = Fmt.money(diff.abs());
+    if (before < 0.005) {
+      return diff > 0 ? billsWords.changeMore(amount) : billsWords.changeLess(amount);
+    }
+    final percent = (diff.abs() / before * 100).round();
+    return diff > 0
+        ? billsWords.changeMorePercent(amount, percent)
+        : billsWords.changeLessPercent(amount, percent);
   }
 
   Future<void> _openPayment(BuildContext context, BillState s, BillPayment p) async {
@@ -387,30 +411,34 @@ class BillPane extends StatelessWidget {
       builder: (ctx) {
         final t = Theme.of(ctx).textTheme;
         return AlertDialog(
-          title: Text(p.skipped ? 'Skipped ${Fmt.dayShort(p.period)}' : 'Paid ${Fmt.money(p.amount)}'),
+          title: Text(p.skipped ? billsWords.paymentSkipped(Fmt.dayShort(p.period)) : texts.paidLine(Fmt.money(p.amount))),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('${s.bill.name}, due ${Fmt.day(p.period)}', style: t.bodyMedium),
-              if (!p.skipped) Text('Paid on ${Fmt.day(p.occurredAt)}', style: t.bodyMedium),
+              Text(billsWords.paymentDue(s.bill.name, Fmt.day(p.period)), style: t.bodyMedium),
+              if (!p.skipped) Text(billsWords.paymentPaidOn(Fmt.day(p.occurredAt)), style: t.bodyMedium),
               if (p.note.isNotEmpty) Text(p.note, style: t.bodyMedium),
               const SizedBox(height: 12),
               Text(
                 p.skipped
-                    ? 'Undo makes this due day due again.'
-                    : 'Undo takes this payment back, so the bill is due again for ${Fmt.dayShort(p.period)}.'
-                          '${p.entryId == null || (line?.$2 ?? false)
-                              ? ''
-                              : bills.canTakeLine(p)
-                              ? ' Its Cash Out line in ${line!.$1} is removed too.'
-                              : ' Its Cash Out line stays: ${line == null ? 'that cash book is not on this device' : 'you can only view ${line.$1}'}.'}',
+                    ? billsWords.undoSkipText
+                    : [
+                        billsWords.undoText(Fmt.dayShort(p.period)),
+                        if (p.entryId != null && !(line?.$2 ?? false))
+                          if (bills.canTakeLine(p))
+                            billsWords.undoLineGoes(line!.$1)
+                          else if (line == null)
+                            billsWords.undoLineElsewhere
+                          else
+                            billsWords.undoLineStays(line.$1),
+                      ].join(' '),
                 style: t.bodySmall,
               ),
             ],
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Close')),
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(texts.close)),
             FilledButton(
               style: FilledButton.styleFrom(
                 backgroundColor: AppTheme.errorColor,
@@ -418,7 +446,7 @@ class BillPane extends StatelessWidget {
                 minimumSize: const Size(88, 44),
               ),
               onPressed: () => Navigator.pop(ctx, true),
-              child: Text(p.skipped ? 'Undo skip' : 'Undo payment'),
+              child: Text(p.skipped ? billsWords.undoSkip : billsWords.undoPayment),
             ),
           ],
         );
@@ -481,10 +509,10 @@ class _PaymentLine extends StatelessWidget {
     final where = p.entryId == null
         ? null
         : line == null
-        ? 'Cash Out in another cash book'
+        ? billsWords.lineElsewhere
         : line!.$2
-        ? 'Cash Out line deleted from ${line!.$1}'
-        : 'Cash Out in ${line!.$1}';
+        ? billsWords.lineDeleted(line!.$1)
+        : billsWords.lineIn(line!.$1);
     return InkWell(
       onTap: onTap,
       child: Padding(
@@ -503,16 +531,16 @@ class _PaymentLine extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    p.skipped ? 'Skipped ${Fmt.dayShort(p.period)}' : 'Due ${Fmt.dayShort(p.period)}',
+                    p.skipped ? billsWords.paymentSkipped(Fmt.dayShort(p.period)) : texts.chartDue(Fmt.dayShort(p.period)),
                     style: t.bodyLarge?.copyWith(fontWeight: FontWeight.w500),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     [
-                      if (!p.skipped) 'Paid ${Fmt.dayShort(p.occurredAt)}',
+                      if (!p.skipped) billsWords.paidOnDay(Fmt.dayShort(p.occurredAt)),
                       if (p.note.isNotEmpty) p.note,
                       ?where,
-                      if (who != null) 'by $who',
+                      if (who != null) texts.byWho(who!),
                     ].join('  ·  '),
                     style: t.bodySmall,
                     maxLines: 2,

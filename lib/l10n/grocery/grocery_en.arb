@@ -1,0 +1,963 @@
+{
+  "@@locale": "en",
+  "addAlready": "Already on this month's list: the quantity is added to it.",
+  "addFromHousehold": "From your household list, for this month.",
+  "addKeep": "Keep on the household list",
+  "addKeepOff": "For this month only.",
+  "addKeepOn": "Planned every month from now, at this quantity.",
+  "addNotThisMonth": "On your household list, not this month",
+  "@addNotThisMonth": {
+    "description": "A heading above items to choose from."
+  },
+  "addQuantityMissing": "How much this month?",
+  "addSave": "Add to the list",
+  "@addSave": {
+    "description": "A button."
+  },
+  "addTitle": "Add to {month}",
+  "@addTitle": {
+    "description": "A title. The value is a month and a year.",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "addWhatHint": "Biscuits",
+  "addWhatMissing": "What do you need?",
+  "allBought": "Everything on the list is bought.",
+  "bought": "Bought",
+  "@bought": {
+    "description": "A heading, a mark on an item, and the label of an amount or a number: what is bought."
+  },
+  "budget": "Budget",
+  "@budget": {
+    "description": "The label of an amount and the head of a column: what may be spent in a month."
+  },
+  "budgetTitle": "Budget for {month}",
+  "@budgetTitle": {
+    "description": "A title. The value is a month and a year.",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "buy": "Buy",
+  "@buy": {
+    "description": "A button."
+  },
+  "buyAdd": "Add as bought",
+  "@buyAdd": {
+    "description": "A button."
+  },
+  "buyDone": "Bought",
+  "@buyDone": {
+    "description": "A button: this item is bought."
+  },
+  "buyExtra": "Not planned this month: it counts as extra.",
+  "buyGone": "This is no longer on the list.",
+  "buyNoCashBook": "Add an Expense Tracker to keep the ration in a cash book too.",
+  "buyOffList": "Bought, not on the list",
+  "@buyOffList": {
+    "description": "A title."
+  },
+  "buyOn": "Bought on",
+  "@buyOn": {
+    "description": "The label of a date."
+  },
+  "buyPriceMissing": "The price of one {unit}",
+  "@buyPriceMissing": {
+    "description": "Under an empty price. The value is a unit, such as kg.",
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "buyQuantityMissing": "How much?",
+  "buyShop": "Shop (optional)",
+  "@buyShop": {
+    "description": "The label of a field: the name of the shop."
+  },
+  "buyTitle": "Buy {item}",
+  "@buyTitle": {
+    "description": "A title: an item on the list is being bought.",
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "buyWhatHint": "Candles",
+  "buyWhatMissing": "What did you buy?",
+  "byCategory": "By category",
+  "@byCategory": {
+    "description": "A heading."
+  },
+  "byCategoryNone": "Nothing planned yet.",
+  "byCategoryText": "Bought against planned",
+  "categoryCleaning": "Cleaning",
+  "@categoryCleaning": {
+    "description": "A group of things to buy."
+  },
+  "categoryDairy": "Dairy",
+  "@categoryDairy": {
+    "description": "A group of things to buy."
+  },
+  "categoryMeat": "Meat",
+  "@categoryMeat": {
+    "description": "A group of things to buy."
+  },
+  "categoryProduce": "Vegetables and fruit",
+  "@categoryProduce": {
+    "description": "A group of things to buy."
+  },
+  "categoryRest": "Other",
+  "@categoryRest": {
+    "description": "A group of things to buy: all that fits no other group."
+  },
+  "categoryStaples": "Staples",
+  "@categoryStaples": {
+    "description": "A group of things to buy: flour, rice, oil and the like."
+  },
+  "changeDown": "down {percent}%",
+  "@changeDown": {
+    "description": "Beside a price: it went down.",
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "changeNone": "no change",
+  "@changeNone": {
+    "description": "Beside a price: it did not move."
+  },
+  "changeUp": "up {percent}%",
+  "@changeUp": {
+    "description": "Beside a price: it went up.",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "earlierMonth": "Earlier month",
+  "@earlierMonth": {
+    "description": "A mark on a month that is over."
+  },
+  "extras": "{count, plural, =1{One thing bought was not on the list.} other{{count} things bought were not on the list.}}",
+  "@extras": {
+    "description": "Under the amounts of a month.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "grocery": "Grocery",
+  "@grocery": {
+    "description": "In place of the name of the account."
+  },
+  "guideBudget": "Type what you want to spend this month. It can stay empty.",
+  "guideBuy": "At the shop, press here and tick things off as you buy them.",
+  "guideLeft": "What you have spent and what is left of the budget show here.",
+  "guideSetUp": "Press here to begin: first the list of what your home buys, then the month.",
+  "guideStart": "Press to start the month.",
+  "guideUse": "This is a list to start from. Press here to use it. You can change it at any time.",
+  "homeAddHint": "Add to this month's list (Ctrl+N)",
+  "@homeAddHint": {
+    "description": "Shown when the mouse rests on Add item. Ctrl+N is a key and stays."
+  },
+  "homeBudget": "Change the budget",
+  "@homeBudget": {
+    "description": "A choice in a menu."
+  },
+  "homeBuyHint": "Go shopping and tick things off (Ctrl+O)",
+  "@homeBuyHint": {
+    "description": "Shown when the mouse rests on Buy. Ctrl+O is a key and stays."
+  },
+  "homeEmpty": "Plan the month's ration",
+  "homeEmptyText": "Keep a list of what your household buys in a month, set a budget, and tick things off at the shop. See what it cost against the plan and against last month.",
+  "homeMailSubject": "Shopping list",
+  "@homeMailSubject": {
+    "description": "The subject of an email."
+  },
+  "homeNewMonth": "It is {month}: start this month's list.",
+  "@homeNewMonth": {
+    "description": "The value is a month and a year.",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "homeNoItems": "Nothing on this month's list yet. Add item puts something on it.",
+  "homeNoPlan": "Nothing was planned this month.",
+  "homeSend": "Send the list",
+  "@homeSend": {
+    "description": "A title, and a choice in a menu."
+  },
+  "homeSetUp": "Set up the list",
+  "@homeSetUp": {
+    "description": "A button."
+  },
+  "homeStartText": "A new month takes the usual quantities and the latest prices, with a budget.",
+  "homeToBuy": "Still to buy",
+  "@homeToBuy": {
+    "description": "A heading."
+  },
+  "householdItems": "Household items",
+  "@householdItems": {
+    "description": "A title, and a choice in a menu."
+  },
+  "item": "Item",
+  "@item": {
+    "description": "The head of a column."
+  },
+  "itemAdd": "Add item",
+  "@itemAdd": {
+    "description": "A title and a button: puts a thing on the list of this month."
+  },
+  "itemAlso": "Also on {month}'s list",
+  "@itemAlso": {
+    "description": "A switch. The value is a month and a year.",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "itemAlsoText": "At the usual quantity.",
+  "itemChange": "Change item",
+  "@itemChange": {
+    "description": "A title."
+  },
+  "itemNameHint": "Flour",
+  "itemNameMissing": "Give it a name",
+  "itemNew": "New item",
+  "@itemNew": {
+    "description": "A title and a button: an item of the household list."
+  },
+  "itemPriceHelp": "Filled in by what you pay",
+  "@itemPriceHelp": {
+    "description": "Under a price."
+  },
+  "itemRemoveText": "It leaves the household list and this month's list. What was already bought stays in its month.",
+  "items": "{count, plural, =1{1 item} other{{count} items}}",
+  "@items": {
+    "description": "Beside a heading.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "itemsAbout": "{count, plural, =1{1 item, about {amount}} other{{count} items, about {amount}}}",
+  "@itemsAbout": {
+    "description": "Beside a heading: how many things are still to buy, and what they may cost.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "itemSave": "Add to the household list",
+  "@itemSave": {
+    "description": "A button."
+  },
+  "itemsEmpty": "No items yet",
+  "itemsEmptyText": "Add what your household usually buys in a month, with the usual quantity.",
+  "itemsText": "Each new month starts from these quantities, at the latest price paid.",
+  "left": "Left",
+  "@left": {
+    "description": "Above an amount: what may still be spent."
+  },
+  "lineBought": "{quantity} bought for {amount}.",
+  "@lineBought": {
+    "description": "About an item, after what is planned. The first value is such as \"5 kg\".",
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "lineCashOut": "Cash Out in {cashBook}",
+  "@lineCashOut": {
+    "description": "Under a purchase. The value is the name of a cash book.",
+    "placeholders": {
+      "cashBook": {
+        "type": "String"
+      }
+    }
+  },
+  "lineExtra": "Not on the list: {quantity} bought for {amount}.",
+  "@lineExtra": {
+    "description": "About an item. The first value is such as \"5 kg\".",
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "lineGone": "No longer on the list.",
+  "lineLeft": "{quantity} still to buy.",
+  "@lineLeft": {
+    "description": "About an item, after what is bought. The value is such as \"5 kg\".",
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      }
+    }
+  },
+  "lineNothing": "Nothing bought yet.",
+  "@lineNothing": {
+    "description": "About an item, after what is planned."
+  },
+  "lineNotMonth": "Not this month",
+  "@lineNotMonth": {
+    "description": "A button: takes an item off the list of this month."
+  },
+  "lineOver": "Bought more than planned.",
+  "@lineOver": {
+    "description": "About an item, after what is bought."
+  },
+  "linePlanned": "{quantity} planned.",
+  "@linePlanned": {
+    "description": "About an item. The value is such as \"5 kg\".",
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      }
+    }
+  },
+  "linePlannedPrice": "{quantity} planned at {price}: {amount}.",
+  "@linePlannedPrice": {
+    "description": "About an item. The first value is such as \"5 kg\", the last is the cost of all of it.",
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "linePrices": "Prices",
+  "@linePrices": {
+    "description": "A button: shows what an item has cost."
+  },
+  "listNothing": "Nothing. Everything on the list is bought.",
+  "@listNothing": {
+    "description": "A message in place of a shopping list."
+  },
+  "listTitle": "Still to buy, {month}:",
+  "@listTitle": {
+    "description": "The first line of a message with a shopping list. The value is a month and a year.",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "noBudget": "No budget",
+  "@noBudget": {
+    "description": "In place of an amount."
+  },
+  "noPrice": "No price",
+  "@noPrice": {
+    "description": "In place of a price."
+  },
+  "noteTrip": "Grocery: {items}",
+  "@noteTrip": {
+    "description": "The note of a line in a cash book: what was bought.",
+    "placeholders": {
+      "items": {
+        "type": "String"
+      }
+    }
+  },
+  "noteTripAt": "Grocery at {shop}: {items}",
+  "@noteTripAt": {
+    "description": "The note of a line in a cash book: the shop, and what was bought.",
+    "placeholders": {
+      "shop": {
+        "type": "String"
+      },
+      "items": {
+        "type": "String"
+      }
+    }
+  },
+  "ofAmount": "of {amount}",
+  "@ofAmount": {
+    "description": "Beside what is spent: the budget, or what was planned.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "overBudget": "Over budget",
+  "@overBudget": {
+    "description": "Above an amount: spent beyond the budget."
+  },
+  "overBy": "Over by",
+  "@overBy": {
+    "description": "Above an amount: spent beyond the budget."
+  },
+  "pageCheapest": "Cheapest at {shop}: {price} / {unit}",
+  "@pageCheapest": {
+    "description": "Under the price of an item.",
+    "placeholders": {
+      "shop": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "pageEvery": "Every purchase",
+  "@pageEvery": {
+    "description": "A heading."
+  },
+  "pageLatest": "Latest price",
+  "@pageLatest": {
+    "description": "Above a price."
+  },
+  "pageNeverBought": "Nothing bought yet. Each purchase keeps its price.",
+  "pageNoPriceThen": "no price then",
+  "@pageNoPriceThen": {
+    "description": "In place of a price."
+  },
+  "pageOnce": "Bought once so far.",
+  "pageOverTime": "Price over time",
+  "@pageOverTime": {
+    "description": "A heading above a chart."
+  },
+  "pageRemoved": "Removed",
+  "pageRemovedText": "This item is no longer on the household list.",
+  "pageSinceThree": "Since three months ago",
+  "@pageSinceThree": {
+    "description": "How a price moved."
+  },
+  "pageUnknown": "Not known yet",
+  "@pageUnknown": {
+    "description": "In place of a price."
+  },
+  "pageWhenNeeded": "only when needed",
+  "@pageWhenNeeded": {
+    "description": "Beside the category of an item that has no usual quantity."
+  },
+  "perMonth": "{quantity} {unit} a month",
+  "@perMonth": {
+    "description": "Under an item, such as \"5 kg a month\".",
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "perMonthPrice": "{quantity} {unit} a month at {price}",
+  "@perMonthPrice": {
+    "description": "Under an item, such as \"5 kg a month at 250\".",
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "planHelp": "The household list keeps its usual quantity",
+  "planned": "Planned",
+  "@planned": {
+    "description": "The label of an amount, and the head of a column: what is on the list."
+  },
+  "planPrice": "{quantity} planned at {price}.",
+  "@planPrice": {
+    "description": "About an item. The first value is such as \"5 kg\".",
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "planPriceSoFar": "{quantity} planned at {price}, {bought} bought so far.",
+  "@planPriceSoFar": {
+    "description": "About an item. The quantities are such as \"5 kg\".",
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      },
+      "bought": {
+        "type": "String"
+      }
+    }
+  },
+  "planSoFar": "{quantity} planned, {bought} bought so far.",
+  "@planSoFar": {
+    "description": "About an item. The values are such as \"5 kg\".",
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      },
+      "bought": {
+        "type": "String"
+      }
+    }
+  },
+  "planTitle": "{item} this month",
+  "@planTitle": {
+    "description": "A title: how much of an item is planned.",
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "priceOfOne": "Price of 1 {unit}",
+  "@priceOfOne": {
+    "description": "The label of an amount. The value is a unit, such as kg.",
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "quantity": "Quantity",
+  "@quantity": {
+    "description": "The label of a number."
+  },
+  "quantityAt": "{quantity} at {price}",
+  "@quantityAt": {
+    "description": "A purchase, or a plan. The first value is such as \"5 kg\".",
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "quantityMonth": "Quantity this month",
+  "@quantityMonth": {
+    "description": "The label of a number and a button: how much of an item is planned."
+  },
+  "reportAverage": "A month on average",
+  "@reportAverage": {
+    "description": "Above an amount."
+  },
+  "reportDifference": "Difference",
+  "@reportDifference": {
+    "description": "The head of a column: between planned and bought."
+  },
+  "reportDown": "Down since last month",
+  "@reportDown": {
+    "description": "Above a number: items that cost less now."
+  },
+  "reportLeftOver": "Left or over",
+  "@reportLeftOver": {
+    "description": "The head of a column: what was left of the budget, or spent beyond it."
+  },
+  "reportNoList": "No list was started for {period}.",
+  "@reportNoList": {
+    "description": "The value is a period, such as \"December 2026\".",
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "reportNoMonth": "No month was started in {period}.",
+  "@reportNoMonth": {
+    "description": "The value is a period, such as \"2026\".",
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "reportNoPrices": "No price has moved yet. Each purchase keeps its price, so changes show here as you shop.",
+  "reportNothing": "Nothing planned or bought.",
+  "reportNow": "Now",
+  "@reportNow": {
+    "description": "The head of a column: the price today."
+  },
+  "reportOffList": "Not on the list",
+  "@reportOffList": {
+    "description": "A heading above a table: things bought that were not planned."
+  },
+  "reportOver": "Over {amount}",
+  "@reportOver": {
+    "description": "In a table: so much more than the budget was spent.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "reportOverPlan": "{amount} over",
+  "@reportOverPlan": {
+    "description": "In a table: bought for more than planned.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "reportPriced": "Items with a price",
+  "@reportPriced": {
+    "description": "Above a number."
+  },
+  "reportSinceThen": "Since then",
+  "@reportSinceThen": {
+    "description": "The head of a column: how the price moved."
+  },
+  "reportThreeAgo": "3 months ago",
+  "@reportThreeAgo": {
+    "description": "The head of a column: the price then."
+  },
+  "reportUnder": "{amount} under",
+  "@reportUnder": {
+    "description": "In a table: bought for less than planned.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "reportUp": "Up since last month",
+  "@reportUp": {
+    "description": "Above a number: items that cost more now."
+  },
+  "setupText": "A list of common items to start from. Tap one to change its name, quantity or price, remove what you do not buy, or skip it and add your own. Prices fill in as you shop.",
+  "setupTitle": "Your household list",
+  "@setupTitle": {
+    "description": "A title."
+  },
+  "setupUse": "{count, plural, other{Use these {count} items}}",
+  "@setupUse": {
+    "description": "A button.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shopBought": "BOUGHT",
+  "@shopBought": {
+    "description": "A small heading in capital letters."
+  },
+  "shopEmpty": "No month yet",
+  "shopEmptyText": "Start a month to shop from its list.",
+  "shopFinish": "Finish the trip",
+  "@shopFinish": {
+    "description": "A button."
+  },
+  "shopLeft": "Left of budget",
+  "@shopLeft": {
+    "description": "Above an amount."
+  },
+  "shopOffList": "Something not on the list",
+  "@shopOffList": {
+    "description": "A button."
+  },
+  "shopText": "Tap what you put in the basket. Each one is saved at once, so home sees it too.",
+  "shopTitle": "Shopping",
+  "@shopTitle": {
+    "description": "A title: the user is in a shop."
+  },
+  "shopToBuy": "{count, plural, other{{count} to buy}}",
+  "@shopToBuy": {
+    "description": "Beside a category.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shopTrip": "This trip",
+  "@shopTrip": {
+    "description": "Above an amount: what was spent since the shopping began."
+  },
+  "sinceLastMonth": "Since last month",
+  "@sinceLastMonth": {
+    "description": "How a price moved."
+  },
+  "spent": "Spent",
+  "@spent": {
+    "description": "Above an amount, and the head of a column."
+  },
+  "spentIn": "Spent in {month}",
+  "@spentIn": {
+    "description": "Above a large amount. The value is a month and a year.",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "start": "Start",
+  "@start": {
+    "description": "A button: begins a new month."
+  },
+  "startBudget": "Budget for the month",
+  "@startBudget": {
+    "description": "The label of an amount."
+  },
+  "startEmpty": "No item has a usual quantity yet. Add items to the list after starting.",
+  "starterBathSoap": "Bath soap",
+  "@starterBathSoap": {
+    "description": "A thing a home buys. It becomes the name of an item."
+  },
+  "starterBeef": "Beef or mutton",
+  "@starterBeef": {
+    "description": "A thing a home buys. It becomes the name of an item."
+  },
+  "starterButter": "Butter",
+  "@starterButter": {
+    "description": "A thing a home buys. It becomes the name of an item."
+  },
+  "starterChicken": "Chicken",
+  "@starterChicken": {
+    "description": "A thing a home buys. It becomes the name of an item."
+  },
+  "starterChickpeas": "Chickpeas",
+  "@starterChickpeas": {
+    "description": "A thing a home buys. It becomes the name of an item."
+  },
+  "starterDishSoap": "Dish soap",
+  "@starterDishSoap": {
+    "description": "A thing a home buys. It becomes the name of an item."
+  },
+  "starterEggs": "Eggs",
+  "@starterEggs": {
+    "description": "A thing a home buys. It becomes the name of an item."
+  },
+  "starterFlour": "Flour",
+  "@starterFlour": {
+    "description": "A thing a home buys. It becomes the name of an item."
+  },
+  "starterFruit": "Fruit",
+  "@starterFruit": {
+    "description": "A thing a home buys. It becomes the name of an item."
+  },
+  "starterGarlic": "Garlic and ginger",
+  "@starterGarlic": {
+    "description": "A thing a home buys. It becomes the name of an item."
+  },
+  "starterLentils": "Lentils",
+  "@starterLentils": {
+    "description": "A thing a home buys. It becomes the name of an item."
+  },
+  "starterMilk": "Milk",
+  "@starterMilk": {
+    "description": "A thing a home buys. It becomes the name of an item."
+  },
+  "starterOil": "Cooking oil",
+  "@starterOil": {
+    "description": "A thing a home buys. It becomes the name of an item."
+  },
+  "starterOnions": "Onions",
+  "@starterOnions": {
+    "description": "A thing a home buys. It becomes the name of an item."
+  },
+  "starterPotatoes": "Potatoes",
+  "@starterPotatoes": {
+    "description": "A thing a home buys. It becomes the name of an item."
+  },
+  "starterRice": "Rice",
+  "@starterRice": {
+    "description": "A thing a home buys. It becomes the name of an item."
+  },
+  "starterSalt": "Salt",
+  "@starterSalt": {
+    "description": "A thing a home buys. It becomes the name of an item."
+  },
+  "starterSpices": "Spices",
+  "@starterSpices": {
+    "description": "A thing a home buys. It becomes the name of an item."
+  },
+  "starterSugar": "Sugar",
+  "@starterSugar": {
+    "description": "A thing a home buys. It becomes the name of an item."
+  },
+  "starterTea": "Tea",
+  "@starterTea": {
+    "description": "A thing a home buys. It becomes the name of an item."
+  },
+  "starterTissues": "Tissues",
+  "@starterTissues": {
+    "description": "A thing a home buys. It becomes the name of an item."
+  },
+  "starterTomatoes": "Tomatoes",
+  "@starterTomatoes": {
+    "description": "A thing a home buys. It becomes the name of an item."
+  },
+  "starterWashingPowder": "Washing powder",
+  "@starterWashingPowder": {
+    "description": "A thing a home buys. It becomes the name of an item."
+  },
+  "starterYogurt": "Yogurt",
+  "@starterYogurt": {
+    "description": "A thing a home buys. It becomes the name of an item."
+  },
+  "startItems": "{count, plural, =1{1 item at their usual quantities. Prices fill in as you shop.} other{{count} items at their usual quantities. Prices fill in as you shop.}}",
+  "@startItems": {
+    "description": "Before a month is started.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "startItemsPrice": "{count, plural, =1{1 item at their usual quantities and latest prices: {amount} planned. Nothing is ticked yet.} other{{count} items at their usual quantities and latest prices: {amount} planned. Nothing is ticked yet.}}",
+  "@startItemsPrice": {
+    "description": "Before a month is started.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "startMonth": "Start {month}",
+  "@startMonth": {
+    "description": "A button and a title. The value is a month and a year.",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "takeBack": "Take back",
+  "@takeBack": {
+    "description": "A button: a purchase was a mistake."
+  },
+  "tileBought": "{quantity} bought",
+  "@tileBought": {
+    "description": "Under an item. The value is such as \"5 kg\".",
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      }
+    }
+  },
+  "tileExtra": "Extra: {quantity} bought",
+  "@tileExtra": {
+    "description": "Under an item that was not on the list. The value is such as \"5 kg\".",
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      }
+    }
+  },
+  "tileNoPrice": "{quantity}, no price yet",
+  "@tileNoPrice": {
+    "description": "Under an item. The value is such as \"5 kg\".",
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      }
+    }
+  },
+  "tileOver": "{bought} bought of {planned}",
+  "@tileOver": {
+    "description": "Under an item: more was bought than planned. The values are such as \"5 kg\".",
+    "placeholders": {
+      "bought": {
+        "type": "String"
+      },
+      "planned": {
+        "type": "String"
+      }
+    }
+  },
+  "tilePart": "{bought} of {planned}, {left} to buy",
+  "@tilePart": {
+    "description": "Under an item. The values are such as \"5 kg\".",
+    "placeholders": {
+      "bought": {
+        "type": "String"
+      },
+      "planned": {
+        "type": "String"
+      },
+      "left": {
+        "type": "String"
+      }
+    }
+  },
+  "tripNotInBook": "What you bought is saved, but not its line in the cash book.",
+  "undoText": "It no longer counts as bought or spent.",
+  "undoTextLine": "It no longer counts as bought or spent, and the trip's Cash Out line in {cashBook} is written again without it.",
+  "@undoTextLine": {
+    "description": "The value is the name of a cash book.",
+    "placeholders": {
+      "cashBook": {
+        "type": "String"
+      }
+    }
+  },
+  "undoTextStays": "It no longer counts as bought or spent. The trip's Cash Out line in {cashBook} stays as it is, as you cannot change that cash book.",
+  "@undoTextStays": {
+    "description": "The value is the name of a cash book.",
+    "placeholders": {
+      "cashBook": {
+        "type": "String"
+      }
+    }
+  },
+  "undoTitle": "Take this purchase back?",
+  "unit": "Unit",
+  "@unit": {
+    "description": "A heading above units, such as Kilogram."
+  },
+  "usual": "Usual for a month",
+  "@usual": {
+    "description": "The label of a number: how much of an item a home buys in a month."
+  },
+  "usualHelp": "0 to plan it only when needed",
+  "what": "What",
+  "@what": {
+    "description": "The label of a field: the name of a thing to buy."
+  },
+  "whenNeeded": "Only when needed",
+  "@whenNeeded": {
+    "description": "Under an item that has no usual quantity."
+  }
+}

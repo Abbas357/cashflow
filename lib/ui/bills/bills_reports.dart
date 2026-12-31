@@ -3,6 +3,8 @@ import 'package:provider/provider.dart';
 
 import '../../core/utils/formatters.dart';
 import '../../data/models/models.dart';
+import '../../l10n/bills_texts.dart';
+import '../../l10n/shared_texts.dart';
 import '../../state/bills_and_todo.dart';
 import '../../state/bills_controller.dart';
 import '../../state/ledger_controller.dart';
@@ -51,28 +53,28 @@ class _ThisMonth extends StatelessWidget {
   const _ThisMonth();
 
   static String _status(MonthLine l, DateTime today) => switch (l.mark) {
-    DayMark.overdue => l.what == 'Bill' ? 'Overdue' : 'Late',
-    DayMark.paid => switch (l.what) {
-      'Bill' || 'Pay' => 'Paid',
-      'Buy' => 'Bought',
-      'Collect' => 'Collected',
-      _ => 'Done',
+    DayMark.overdue => l.kind == null ? texts.overdue : texts.late,
+    DayMark.paid => switch (l.kind) {
+      null || TodoKind.pay => texts.paid,
+      TodoKind.buy => billsWords.bought,
+      TodoKind.collect => texts.collected,
+      TodoKind.other => texts.done,
     },
-    _ => l.day == today ? 'Due today' : 'Due',
+    _ => l.day == today ? texts.dueToday : texts.due,
   };
 
   @override
   Widget build(BuildContext context) {
-    const title = 'This month';
+    final title = texts.thisMonth;
     final book = _book(context);
-    if (book == null) return const ReportView(title: title, doc: null);
+    if (book == null) return ReportView(title: title, doc: null);
     final lines = book.monthLines;
     double sum(bool Function(MonthLine) test) =>
         lines.where((l) => l.counts && test(l)).fold(0, (s, l) => s + (l.amount * 100).round()) / 100;
     bool open(MonthLine l) => l.mark != DayMark.paid;
-    bool owed(MonthLine l) => l.what == 'Bill' || l.what == TodoKind.pay.label;
+    bool owed(MonthLine l) => l.kind == null || l.kind == TodoKind.pay;
     final overdue = sum((l) => l.mark == DayMark.overdue && owed(l));
-    final buy = sum((l) => open(l) && l.what == TodoKind.buy.label);
+    final buy = sum((l) => open(l) && l.kind == TodoKind.buy);
     final collect = sum((l) => open(l) && l.comes);
     final collected = sum((l) => !open(l) && l.comes);
     return ReportView(
@@ -82,27 +84,27 @@ class _ThisMonth extends StatelessWidget {
         account: _account(context),
         period: Fmt.month(book.today),
         totals: [
-          ReportTotal('Overdue', Fmt.money(overdue), overdue >= 0.005 ? ReportTone.bad : ReportTone.plain),
-          ReportTotal('To pay', Fmt.money(sum((l) => l.mark == DayMark.due && owed(l)))),
-          if (buy > 0) ReportTotal('To buy', Fmt.money(buy)),
-          if (collect > 0) ReportTotal('To collect', Fmt.money(collect), ReportTone.good),
-          ReportTotal('Paid this month', Fmt.money(sum((l) => !open(l) && !l.comes)), ReportTone.good),
-          if (collected > 0) ReportTotal('Collected', Fmt.money(collected), ReportTone.good),
+          ReportTotal(texts.overdue, Fmt.money(overdue), overdue >= 0.005 ? ReportTone.bad : ReportTone.plain),
+          ReportTotal(billsWords.toPay, Fmt.money(sum((l) => l.mark == DayMark.due && owed(l)))),
+          if (buy > 0) ReportTotal(billsWords.toBuy, Fmt.money(buy)),
+          if (collect > 0) ReportTotal(billsWords.toCollect, Fmt.money(collect), ReportTone.good),
+          ReportTotal(billsWords.totalsPaid, Fmt.money(sum((l) => !open(l) && !l.comes)), ReportTone.good),
+          if (collected > 0) ReportTotal(texts.collected, Fmt.money(collected), ReportTone.good),
         ],
         tables: [
           ReportTable(
-            columns: const [
-              ReportColumn('What'),
-              ReportColumn('Kind'),
-              ReportColumn('Day'),
-              ReportColumn('Status'),
-              ReportColumn('Amount', number: true),
+            columns: [
+              ReportColumn(billsWords.reportWhat),
+              ReportColumn(billsWords.reportKind),
+              ReportColumn(texts.reportDay),
+              ReportColumn(billsWords.reportStatus),
+              ReportColumn(texts.amount, number: true),
             ],
             rows: [
               for (final l in lines)
                 [
                   ReportCell(l.name),
-                  ReportCell(l.what),
+                  ReportCell(l.kind?.label ?? billsWords.bill),
                   ReportCell(Fmt.dayShort(l.day)),
                   ReportCell(_status(l, book.today), switch (l.mark) {
                     DayMark.overdue => ReportTone.bad,
@@ -110,7 +112,7 @@ class _ThisMonth extends StatelessWidget {
                     _ => ReportTone.plain,
                   }),
                   ReportCell(
-                    l.amount < 0.005 ? '' : '${l.about ? 'about ' : ''}${Fmt.money(l.amount)}',
+                    l.amount < 0.005 ? '' : (l.about ? billsWords.about(Fmt.money(l.amount)) : Fmt.money(l.amount)),
                     !l.counts
                         ? ReportTone.muted
                         : open(l)
@@ -119,7 +121,7 @@ class _ThisMonth extends StatelessWidget {
                   ),
                 ],
             ],
-            empty: 'Nothing is due, paid or done this month.',
+            empty: billsWords.reportMonthNothing,
           ),
         ],
       ),
@@ -132,29 +134,29 @@ class _CostPerYear extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const title = 'Cost per year';
+    final title = texts.reportCostPerYear;
     final book = _book(context)?.bills;
-    if (book == null) return const ReportView(title: title, doc: null);
+    if (book == null) return ReportView(title: title, doc: null);
     final bills = [for (final b in book.bills) if (b.perYear > 0) b]..sort((a, b) => b.perYear.compareTo(a.perYear));
     return ReportView(
       title: title,
       doc: ReportDoc(
         title: title,
         account: _account(context),
-        period: 'Bills that repeat, as they stand today',
+        period: billsWords.reportCostText,
         totals: [
-          ReportTotal('Per month', Fmt.money(book.perMonth)),
-          ReportTotal('Per year', Fmt.money(book.perYear)),
-          ReportTotal('Bills', '${bills.length}'),
+          ReportTotal(billsWords.reportPerMonth, Fmt.money(book.perMonth)),
+          ReportTotal(billsWords.reportPerYear, Fmt.money(book.perYear)),
+          ReportTotal(billsWords.bills, '${bills.length}'),
         ],
         tables: [
           ReportTable(
-            columns: const [
-              ReportColumn('Bill'),
-              ReportColumn('Repeats'),
-              ReportColumn('Amount', number: true),
-              ReportColumn('Per month', number: true),
-              ReportColumn('Per year', number: true),
+            columns: [
+              ReportColumn(billsWords.bill),
+              ReportColumn(billsWords.repeats),
+              ReportColumn(texts.amount, number: true),
+              ReportColumn(billsWords.reportPerMonth, number: true),
+              ReportColumn(billsWords.reportPerYear, number: true),
             ],
             rows: [
               for (final b in bills)
@@ -167,13 +169,13 @@ class _CostPerYear extends StatelessWidget {
                 ],
             ],
             total: [
-              const ReportCell('Total'),
+              ReportCell(texts.total),
               ReportCell.blank,
               ReportCell.blank,
               ReportCell(Fmt.money(book.perMonth)),
               ReportCell(Fmt.money(book.perYear)),
             ],
-            empty: 'No bills that repeat yet. Paused and ended bills cost nothing.',
+            empty: billsWords.reportCostNothing,
           ),
         ],
       ),
@@ -195,21 +197,21 @@ class _Coming extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const title = 'Coming up';
+    final title = texts.reportComingUp;
     final book = _book(context);
-    if (book == null) return const ReportView(title: title, doc: null);
+    if (book == null) return ReportView(title: title, doc: null);
     final (:after, :noDay) = book.beyond();
     double difference(ComingSums s) => s.collect - s.bills - s.buy - s.pay;
     bool any(ComingSums s) => s.bills + s.buy + s.collect + s.pay > 0;
     final rows = <(String, ComingSums, ReportTone)>[
       for (final m in book.comingUp())
         (
-          m.from == null ? 'Late' : Fmt.month(m.from!),
+          m.from == null ? texts.late : Fmt.month(m.from!),
           (bills: m.bills, buy: m.buy, collect: m.collect, pay: m.pay),
           m.from == null ? ReportTone.bad : ReportTone.plain,
         ),
-      if (any(after)) ('After that', after, ReportTone.muted),
-      if (any(noDay)) ('Some day', noDay, ReportTone.muted),
+      if (any(after)) (billsWords.reportAfter, after, ReportTone.muted),
+      if (any(noDay)) (billsWords.someDay, noDay, ReportTone.muted),
     ];
     double sum(double Function(ComingSums) f) => rows.fold(0, (s, r) => s + (f(r.$2) * 100).round()) / 100;
     final ComingSums all = (bills: sum((s) => s.bills), buy: sum((s) => s.buy), collect: sum((s) => s.collect), pay: sum((s) => s.pay));
@@ -226,26 +228,26 @@ class _Coming extends StatelessWidget {
       doc: ReportDoc(
         title: title,
         account: _account(context),
-        period: 'As of ${Fmt.dayShort(book.today)}. What repeats is counted on each of its days, for a year.',
+        period: billsWords.reportComingText(Fmt.dayShort(book.today)),
         totals: [
-          ReportTotal('Bills', Fmt.money(all.bills)),
-          ReportTotal('To buy and pay', Fmt.money(sum((s) => s.buy + s.pay))),
-          ReportTotal('To collect', Fmt.money(all.collect), ReportTone.good),
-          ReportTotal('Difference', Fmt.money(difference(all)), _sign(difference(all))),
+          ReportTotal(billsWords.bills, Fmt.money(all.bills)),
+          ReportTotal(billsWords.toBuyAndPay, Fmt.money(sum((s) => s.buy + s.pay))),
+          ReportTotal(billsWords.toCollect, Fmt.money(all.collect), ReportTone.good),
+          ReportTotal(billsWords.reportDifference, Fmt.money(difference(all)), _sign(difference(all))),
         ],
         tables: [
           ReportTable(
-            columns: const [
-              ReportColumn('Month'),
-              ReportColumn('Bills', number: true),
-              ReportColumn('To buy', number: true),
-              ReportColumn('To pay', number: true),
-              ReportColumn('To collect', number: true),
-              ReportColumn('Difference', number: true),
+            columns: [
+              ReportColumn(texts.month),
+              ReportColumn(billsWords.bills, number: true),
+              ReportColumn(billsWords.toBuy, number: true),
+              ReportColumn(billsWords.toPay, number: true),
+              ReportColumn(billsWords.toCollect, number: true),
+              ReportColumn(billsWords.reportDifference, number: true),
             ],
             rows: [for (final (name, s, tone) in rows) cells(name, s, tone)],
-            total: rows.isEmpty ? null : cells('Total', all),
-            empty: 'Nothing with an amount is coming up.',
+            total: rows.isEmpty ? null : cells(texts.total, all),
+            empty: billsWords.reportComingNothing,
           ),
         ],
       ),
@@ -266,9 +268,9 @@ class _RealState extends State<_Real> {
 
   @override
   Widget build(BuildContext context) {
-    const title = 'Planned and real';
+    final title = texts.reportPlannedAndReal;
     final book = _book(context)?.todo;
-    if (book == null) return const ReportView(title: title, doc: null);
+    if (book == null) return ReportView(title: title, doc: null);
     final all = book.finishedIn(_period.bounds);
     // One with no amount has nothing to compare: it is only counted.
     final states = [for (final s in all) if (s.planned != null) s];
@@ -278,8 +280,8 @@ class _RealState extends State<_Real> {
 
     /// Spending more is bad and collecting more is good.
     ReportCell gap(double over, TodoKind kind) => over.abs() < 0.005
-        ? const ReportCell('As planned', ReportTone.muted)
-        : ReportCell('${Fmt.money(over.abs())} ${over > 0 ? 'over' : 'under'}', switch (kind) {
+        ? ReportCell(billsWords.asPlanned, ReportTone.muted)
+        : ReportCell(over > 0 ? billsWords.over(Fmt.money(over)) : billsWords.under(Fmt.money(-over)), switch (kind) {
             TodoKind.other => ReportTone.plain,
             TodoKind.collect => over > 0 ? ReportTone.good : ReportTone.bad,
             _ => over > 0 ? ReportTone.bad : ReportTone.good,
@@ -301,20 +303,20 @@ class _RealState extends State<_Real> {
         account: _account(context),
         period: _period.label,
         totals: [
-          ReportTotal('Finished', '${all.length}'),
-          ReportTotal('Bought and paid', Fmt.money(sum(spent, real))),
-          ReportTotal(over < 0 ? 'Under the plan' : 'Over the plan', Fmt.money(over.abs()), over.abs() < 0.005 ? ReportTone.plain : (over > 0 ? ReportTone.bad : ReportTone.good)),
-          ReportTotal('Collected', Fmt.money(sum(got, real)), ReportTone.good),
+          ReportTotal(billsWords.finished, '${all.length}'),
+          ReportTotal(billsWords.reportBoughtPaid, Fmt.money(sum(spent, real))),
+          ReportTotal(over < 0 ? billsWords.underPlan : billsWords.overPlan, Fmt.money(over.abs()), over.abs() < 0.005 ? ReportTone.plain : (over > 0 ? ReportTone.bad : ReportTone.good)),
+          ReportTotal(texts.collected, Fmt.money(sum(got, real)), ReportTone.good),
         ],
         tables: [
           ReportTable(
-            title: 'By kind',
-            columns: const [
-              ReportColumn('Kind'),
-              ReportColumn('Finished', number: true),
-              ReportColumn('Planned', number: true),
-              ReportColumn('Real', number: true),
-              ReportColumn('Over or under', number: true),
+            title: billsWords.reportByKind,
+            columns: [
+              ReportColumn(billsWords.reportKind),
+              ReportColumn(billsWords.finished, number: true),
+              ReportColumn(billsWords.planned, number: true),
+              ReportColumn(billsWords.reportReal, number: true),
+              ReportColumn(billsWords.reportOverUnder, number: true),
             ],
             rows: [
               for (final k in kinds)
@@ -327,18 +329,18 @@ class _RealState extends State<_Real> {
                     gap(sum(of, real) - sum(of, planned), k),
                   ],
             ],
-            empty: 'Nothing with an amount was finished in ${_period.label}.',
+            empty: billsWords.reportFinishedNothing(_period.label),
           ),
           if (states.isNotEmpty)
             ReportTable(
-              title: 'One by one',
-              columns: const [
-                ReportColumn('Finished'),
-                ReportColumn('Day'),
-                ReportColumn('Kind'),
-                ReportColumn('Planned', number: true),
-                ReportColumn('Real', number: true),
-                ReportColumn('Over or under', number: true),
+              title: billsWords.reportOneByOne,
+              columns: [
+                ReportColumn(billsWords.finished),
+                ReportColumn(texts.reportDay),
+                ReportColumn(billsWords.reportKind),
+                ReportColumn(billsWords.planned, number: true),
+                ReportColumn(billsWords.reportReal, number: true),
+                ReportColumn(billsWords.reportOverUnder, number: true),
               ],
               rows: [
                 for (final s in states)

@@ -1,14 +1,24 @@
+import '../../l10n/savings_texts.dart';
 import 'models.dart';
 
 enum SavingsKind {
-  add('Add', 'Added'),
-  withdraw('Withdraw', 'Withdrew');
-
-  final String label;
-  final String past;
-  const SavingsKind(this.label, this.past);
+  add,
+  withdraw;
 
   static SavingsKind parse(String v) => v == 'withdraw' ? withdraw : add;
+}
+
+/// Apart from the enum, so that on the web the texts stay out of the first download.
+extension SavingsKindText on SavingsKind {
+  String get label => switch (this) {
+    SavingsKind.add => savingsWords.add,
+    SavingsKind.withdraw => savingsWords.withdraw,
+  };
+
+  String get past => switch (this) {
+    SavingsKind.add => savingsWords.added,
+    SavingsKind.withdraw => savingsWords.withdrew,
+  };
 }
 
 enum RemindEvery {

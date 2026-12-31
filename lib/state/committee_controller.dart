@@ -6,6 +6,8 @@ import 'package:flutter/foundation.dart';
 import '../data/models/models.dart';
 import '../data/repositories/committee_repository.dart';
 import '../data/repositories/ledger_repository.dart';
+import '../l10n/committee_texts.dart';
+import '../l10n/shared_texts.dart';
 import 'committee.dart';
 import 'ledger_controller.dart';
 
@@ -43,9 +45,9 @@ class CommitteeController extends ChangeNotifier {
 
   String get me => ledger.repo.actor.id;
 
-  String get title => ledger.current?.id == accountId ? ledger.current!.name : 'The committee';
+  String get title => ledger.current?.id == accountId ? ledger.current!.name : committeeWords.theCommittee;
 
-  String nameOf(String userId) => userId == me ? 'You' : (names[userId] ?? 'Someone');
+  String nameOf(String userId) => userId == me ? texts.you : (names[userId] ?? texts.someone);
 
   @override
   void dispose() {

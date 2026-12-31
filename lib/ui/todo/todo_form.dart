@@ -9,6 +9,8 @@ import '../../core/utils/days.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/responsive.dart';
 import '../../data/models/models.dart';
+import '../../l10n/bills_texts.dart';
+import '../../l10n/shared_texts.dart';
 import '../../services/contact_picker.dart';
 import '../../services/notifier.dart';
 import '../../state/settings_controller.dart';
@@ -187,12 +189,12 @@ class _TodoFormState extends State<_TodoForm> {
     final total = _stepsTotal;
     final amount = typedMoney(_amount);
     setState(() {
-      _titleError = _title.text.trim().isEmpty ? 'Type what it is' : null;
-      _amountError = total == null && _amount.text.trim().isNotEmpty && amount == null ? 'This is not an amount' : null;
+      _titleError = _title.text.trim().isEmpty ? billsWords.todoTitleMissing : null;
+      _amountError = total == null && _amount.text.trim().isNotEmpty && amount == null ? billsWords.todoNotAmount : null;
       for (final s in _steps) {
         final typed = s.amount.text.trim().isNotEmpty;
-        s.titleError = typed && s.title.text.trim().isEmpty ? 'Type what it is' : null;
-        s.amountError = typed && typedMoney(s.amount) == null ? 'Not an amount' : null;
+        s.titleError = typed && s.title.text.trim().isEmpty ? billsWords.todoTitleMissing : null;
+        s.amountError = typed && typedMoney(s.amount) == null ? billsWords.todoStepNotAmount : null;
       }
       if (_badStep) _more = true;
     });
@@ -252,7 +254,7 @@ class _TodoFormState extends State<_TodoForm> {
       appBar: AppBar(
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          children: [Text(_old == null ? 'Add' : 'Edit'), Text(c.account?.name ?? '', style: t.labelSmall)],
+          children: [Text(_old == null ? texts.add : texts.edit), Text(c.account?.name ?? '', style: t.labelSmall)],
         ),
       ),
       body: ListView(
@@ -283,12 +285,12 @@ class _TodoFormState extends State<_TodoForm> {
               textInputAction: TextInputAction.next,
               onChanged: (_) => _titleError == null ? null : setState(() => _titleError = null),
               decoration: InputDecoration(
-                labelText: 'What is it?',
+                labelText: billsWords.todoTitle,
                 hintText: switch (_kind) {
-                  TodoKind.buy => 'School shoes',
-                  TodoKind.collect => 'The rest of the money from Ali',
-                  TodoKind.pay => 'The electrician',
-                  TodoKind.other => 'Ask about the loan',
+                  TodoKind.buy => billsWords.todoHintBuy,
+                  TodoKind.collect => billsWords.todoHintCollect,
+                  TodoKind.pay => billsWords.todoHintPay,
+                  TodoKind.other => billsWords.todoHintOther,
                 },
                 counterText: '',
                 errorText: _titleError,
@@ -302,25 +304,25 @@ class _TodoFormState extends State<_TodoForm> {
               'amount',
               child: TodoMoneyField(
                 _amount,
-                'Amount (optional)',
+                billsWords.todoAmount,
                 color: color,
                 error: _amountError,
-                helper: _kind == TodoKind.other ? 'Not counted in the totals. Choose Buy, Collect or Pay for that.' : 'What you think it will be',
+                helper: _kind == TodoKind.other ? billsWords.todoOtherHelp : billsWords.todoAmountHelp,
                 onChanged: () => setState(() => _amountError = null),
                 onSubmitted: () => Spot.guiding ? null : _save(),
               ),
             )
           else
             InputDecorator(
-              decoration: const InputDecoration(labelText: 'Amount', helperText: 'The total of the steps'),
+              decoration: InputDecoration(labelText: texts.amount, helperText: billsWords.todoStepsHelp),
               child: Text(Fmt.money(total), style: moneyStyle(t.titleLarge, color: color)),
             ),
-          heading('When'),
+          heading(billsWords.todoWhen),
           Wrap(
             spacing: 8,
             runSpacing: 8,
             children: [
-              for (final (label, day) in [('Today', today), ('Tomorrow', dayAfter(today, 1)), ('Next week', dayAfter(today, 7))])
+              for (final (label, day) in [(texts.today, today), (texts.tomorrow, dayAfter(today, 1)), (billsWords.nextWeek, dayAfter(today, 7))])
                 ChoiceChip(
                   label: Text(label),
                   selected: _due == day,
@@ -329,12 +331,12 @@ class _TodoFormState extends State<_TodoForm> {
                 ),
               InputChip(
                 avatar: const Icon(Icons.event_rounded, size: 18),
-                label: Text(_due == null ? 'Pick a day' : Fmt.day(_due!)),
+                label: Text(_due == null ? billsWords.todoPickDay : Fmt.day(_due!)),
                 selected: _due != null,
                 showCheckmark: false,
                 onPressed: _pickDay,
                 onDeleted: _due == null ? null : () => setState(() => _setDay(null)),
-                deleteButtonTooltipMessage: 'No day',
+                deleteButtonTooltipMessage: billsWords.todoNoDay,
               ),
             ],
           ),
@@ -346,33 +348,33 @@ class _TodoFormState extends State<_TodoForm> {
             child: TextButton.icon(
               onPressed: () => setState(() => _more = !_more),
               icon: Icon(_more ? Icons.expand_less_rounded : Icons.expand_more_rounded),
-              label: Text(_more ? 'Less' : 'More: time, person, steps, repeat'),
+              label: Text(_more ? billsWords.todoLess : billsWords.todoMore),
             ),
           ),
           if (_more) ...[
-            heading('Time'),
+            heading(texts.time),
             Align(
               alignment: Alignment.centerLeft,
               child: InputChip(
                 avatar: const Icon(Icons.schedule_rounded, size: 18),
-                label: Text(_time == null ? 'Set a time' : todoTime(_time!)),
+                label: Text(_time == null ? billsWords.todoSetTime : todoTime(_time!)),
                 selected: _time != null,
                 showCheckmark: false,
                 onPressed: _pickTime,
                 onDeleted: _time == null ? null : () => setState(() => _time = null),
-                deleteButtonTooltipMessage: 'No time',
+                deleteButtonTooltipMessage: billsWords.todoNoTime,
               ),
             ),
-            heading('Remind me'),
+            heading(billsWords.remindMe),
             Wrap(
               spacing: 8,
               runSpacing: 8,
               children: [
                 for (final (label, on, pick) in [
-                  ('Not at all', !_remind, () => _remind = false),
-                  ('On the day', _remind && _before == 0, () => _setBefore(0)),
-                  ('Also the day before', _remind && _before == 1, () => _setBefore(1)),
-                  ('Also days before', _remind && _before > 1, () => _setBefore(_before > 1 ? _before : 3)),
+                  (billsWords.todoRemindNever, !_remind, () => _remind = false),
+                  (billsWords.remindOn, _remind && _before == 0, () => _setBefore(0)),
+                  (billsWords.todoRemindBefore, _remind && _before == 1, () => _setBefore(1)),
+                  (billsWords.todoRemindDays, _remind && _before > 1, () => _setBefore(_before > 1 ? _before : 3)),
                 ])
                   ChoiceChip(label: Text(label), selected: on, showCheckmark: false, onSelected: (_) => setState(pick)),
               ],
@@ -381,22 +383,22 @@ class _TodoFormState extends State<_TodoForm> {
               Row(
                 children: [
                   IconButton(
-                    tooltip: 'Fewer days',
+                    tooltip: billsWords.todoDaysLess,
                     onPressed: _before > 2 ? () => setState(() => _before--) : null,
                     icon: const Icon(Icons.remove_circle_outline_rounded),
                   ),
-                  Text('$_before days before', style: t.titleSmall),
+                  Text(billsWords.remindDays(_before), style: t.titleSmall),
                   IconButton(
-                    tooltip: 'More days',
+                    tooltip: billsWords.todoDaysMore,
                     onPressed: _before < 90 ? () => setState(() => _before++) : null,
                     icon: const Icon(Icons.add_circle_outline_rounded),
                   ),
                 ],
               ),
             heading(switch (_kind) {
-              TodoKind.collect => 'Who to collect from',
-              TodoKind.pay => 'Who to pay',
-              _ => 'Person',
+              TodoKind.collect => billsWords.todoWhoCollect,
+              TodoKind.pay => billsWords.todoWhoPay,
+              _ => texts.person,
             }),
             PersonNameField(
               controller: _name,
@@ -412,10 +414,10 @@ class _TodoFormState extends State<_TodoForm> {
                 controller: _phone,
                 keyboardType: TextInputType.phone,
                 maxLength: 30,
-                decoration: const InputDecoration(labelText: 'Phone (optional)', counterText: '', prefixIcon: Icon(Icons.phone_outlined)),
+                decoration: InputDecoration(labelText: texts.phoneOptional, counterText: '', prefixIcon: const Icon(Icons.phone_outlined)),
               ),
             ],
-            heading('Steps'),
+            heading(billsWords.steps),
             for (final (i, s) in _steps.indexed)
               Padding(
                 key: ObjectKey(s),
@@ -432,7 +434,7 @@ class _TodoFormState extends State<_TodoForm> {
                         textCapitalization: TextCapitalization.sentences,
                         textInputAction: TextInputAction.next,
                         onChanged: (_) => setState(() => s.titleError = null),
-                        decoration: InputDecoration(labelText: 'Step ${i + 1}', counterText: '', errorText: s.titleError, isDense: true),
+                        decoration: InputDecoration(labelText: billsWords.todoStep(i + 1), counterText: '', errorText: s.titleError, isDense: true),
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -444,11 +446,11 @@ class _TodoFormState extends State<_TodoForm> {
                         inputFormatters: moneyTyping,
                         onChanged: (_) => setState(() => s.amountError = null),
                         onSubmitted: (_) => _addStep(),
-                        decoration: InputDecoration(labelText: 'Amount', errorText: s.amountError, isDense: true),
+                        decoration: InputDecoration(labelText: texts.amount, errorText: s.amountError, isDense: true),
                       ),
                     ),
                     IconButton(
-                      tooltip: 'Remove this step',
+                      tooltip: billsWords.todoStepRemove,
                       icon: const Icon(Icons.close_rounded, size: 20),
                       onPressed: () {
                         setState(() => _steps.remove(s));
@@ -460,9 +462,9 @@ class _TodoFormState extends State<_TodoForm> {
               ),
             Align(
               alignment: Alignment.centerLeft,
-              child: OutlinedButton.icon(onPressed: _addStep, icon: const Icon(Icons.add_rounded, size: 18), label: const Text('Add a step')),
+              child: OutlinedButton.icon(onPressed: _addStep, icon: const Icon(Icons.add_rounded, size: 18), label: Text(billsWords.todoStepAdd)),
             ),
-            heading('Repeat'),
+            heading(texts.repeat),
             Wrap(
               spacing: 8,
               runSpacing: 8,
@@ -482,14 +484,14 @@ class _TodoFormState extends State<_TodoForm> {
             if (_repeats != TodoRepeat.never)
               Padding(
                 padding: const EdgeInsets.only(top: 6),
-                child: Text('Finishing it makes the next one.', style: t.bodySmall?.copyWith(color: cash.muted)),
+                child: Text(billsWords.todoRepeatHelp, style: t.bodySmall?.copyWith(color: cash.muted)),
               ),
             const SizedBox(height: 12),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
               secondary: Icon(Icons.priority_high_rounded, color: _important ? warnColor(context) : cash.muted),
-              title: const Text('Important'),
-              subtitle: const Text('Comes first on its day'),
+              title: Text(billsWords.important),
+              subtitle: Text(billsWords.todoImportantText),
               value: _important,
               onChanged: (v) => setState(() => _important = v),
             ),
@@ -500,7 +502,7 @@ class _TodoFormState extends State<_TodoForm> {
               maxLines: 5,
               maxLength: 1000,
               textCapitalization: TextCapitalization.sentences,
-              decoration: const InputDecoration(labelText: 'Note (optional)', counterText: '', prefixIcon: Icon(Icons.notes_rounded)),
+              decoration: InputDecoration(labelText: billsWords.noteOptional, counterText: '', prefixIcon: const Icon(Icons.notes_rounded)),
             ),
           ],
         ],
@@ -510,7 +512,7 @@ class _TodoFormState extends State<_TodoForm> {
           padding: EdgeInsets.fromLTRB(side, 8, side, 12 + MediaQuery.viewInsetsOf(context).bottom),
           child: Spot(
             'save',
-            child: DebtButton(label: 'Save', icon: finishIcon, color: todoColors(context).add, onTap: _saving ? null : _save),
+            child: DebtButton(label: texts.save, icon: finishIcon, color: todoColors(context).add, onTap: _saving ? null : _save),
           ),
         ),
       ),
@@ -531,10 +533,13 @@ class _TodoFormState extends State<_TodoForm> {
   }
 
   String get _reminderText {
-    if (_due == null) return 'With no day it waits under Some day and does not remind.';
-    if (!_remind) return 'It does not remind.';
-    final at = _time == null ? 'on the morning of that day' : 'at ${todoTime(_time!)} on that day';
-    final before = switch (_before) { 0 => '', 1 => ', and the day before', final n => ', and $n days before' };
-    return 'Reminds you $at$before.${kIsWeb ? ' On the web only while this page is open.' : ''}';
+    if (_due == null) return billsWords.todoNoDayText;
+    if (!_remind) return billsWords.noReminder;
+    return [
+      _time == null
+          ? billsWords.todoRemindMorning(_before)
+          : billsWords.todoRemindAt(_before, todoTime(_time!)),
+      if (kIsWeb) billsWords.todoRemindWeb,
+    ].join(' ');
   }
 }

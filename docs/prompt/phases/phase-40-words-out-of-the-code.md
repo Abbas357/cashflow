@@ -26,8 +26,9 @@ Four parts, each one conversation with its own hand-over; the app works after ea
 | d | `lib/ui/fees/`, `staff/`, `invoices/`, `bookings/`, `clinic/`, `instalments/` | 2,400 |
 
 A type moves whole: its folder, guide and reports, and the files that carry its name in
-`lib/state/`, `lib/data/` and `lib/services/`. Part a was built on 2026-12-31: the criterion about
-the try-out language is ticked, and the others are met for its folders and wait for parts b to d.
+`lib/state/`, `lib/data/` and `lib/services/`. Parts a and b were built on 2026-12-31: the criterion
+about the try-out language is ticked, and the others are met for their folders and wait for parts c
+and d.
 The line that starts part b:
 `Implement docs/prompt/phases/phase-40-words-out-of-the-code.md, part b`
 

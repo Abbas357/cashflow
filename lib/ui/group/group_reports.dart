@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/utils/formatters.dart';
+import '../../l10n/group_texts.dart';
+import '../../l10n/shared_texts.dart';
 import '../../state/group_controller.dart';
 import '../../state/ledger_controller.dart';
 import '../../state/settings_controller.dart';
@@ -29,7 +31,9 @@ String _account(BuildContext context) => context.select<LedgerController, String
 
 String _money(int cents) => Fmt.money(fromCents(cents));
 
-String _capital(String s) => s.isEmpty ? s : s[0].toUpperCase() + s.substring(1);
+String _balance(PersonBalance b) => b.cents > 0
+    ? groupWords.getsBackAmount(Fmt.money(b.amount))
+    : (b.cents < 0 ? groupWords.owesAmount(Fmt.money(-b.amount)) : groupWords.settledUp);
 
 class _Balances extends StatelessWidget {
   const _Balances();
@@ -37,12 +41,12 @@ class _Balances extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.watch<GroupController>();
-    const title = 'Balances';
-    if (c.loading) return const ReportView(title: title, doc: null);
+    final title = texts.reportBalances;
+    if (c.loading) return ReportView(title: title, doc: null);
     final book = c.book;
     final me = book.me;
     final toMake = book.suggestions.length;
-    String name(String id) => book.person(id)?.label ?? 'Someone';
+    String name(String id) => book.person(id)?.label ?? texts.someone;
     final rows = [
       for (final p in book.people)
         if (book.balanceOf(p.id) case final b when b.paid != 0 || b.share != 0 || !b.settled || !p.left) b,
@@ -53,26 +57,26 @@ class _Balances extends StatelessWidget {
       doc: ReportDoc(
         title: title,
         account: _account(context),
-        period: 'As of ${Fmt.dayShort(DateTime.now())}',
+        period: texts.asOf(Fmt.dayShort(DateTime.now())),
         totals: [
-          ReportTotal('Total spent', _money(book.spent)),
+          ReportTotal(groupWords.totalSpent, _money(book.spent)),
           me == null
-              ? ReportTotal('People', '${book.members.length}')
-              : ReportTotal('Your share', _money(book.balanceOf(me.id).share), ReportTone.bad),
+              ? ReportTotal(texts.people, '${book.members.length}')
+              : ReportTotal(groupWords.yourShare, _money(book.balanceOf(me.id).share), ReportTone.bad),
           ReportTotal(
-            'To settle up',
-            toMake == 0 ? 'All even' : (toMake == 1 ? '1 payment' : '$toMake payments'),
+            groupWords.toSettle,
+            toMake == 0 ? groupWords.allEven : groupWords.payments(toMake),
             toMake == 0 ? ReportTone.good : ReportTone.plain,
           ),
         ],
         tables: [
           ReportTable(
-            columns: const [
-              ReportColumn('Person'),
-              ReportColumn('Paid', number: true),
-              ReportColumn('Share', number: true),
-              ReportColumn('Settled', number: true),
-              ReportColumn('Balance', number: true),
+            columns: [
+              ReportColumn(texts.person),
+              ReportColumn(texts.paid, number: true),
+              ReportColumn(groupWords.share, number: true),
+              ReportColumn(texts.settled, number: true),
+              ReportColumn(texts.balance, number: true),
             ],
             rows: [
               for (final b in rows)
@@ -82,32 +86,32 @@ class _Balances extends StatelessWidget {
                   ReportCell(_money(b.share)),
                   ReportCell(switch (b.sent - b.received) {
                     0 => '',
-                    > 0 && final v => 'Sent ${_money(v)}',
-                    final v => 'Got ${_money(-v)}',
+                    > 0 && final v => groupWords.reportSent(_money(v)),
+                    final v => groupWords.reportGot(_money(-v)),
                   }),
                   ReportCell(
-                    _capital(balanceWords(b)),
+                    _balance(b),
                     b.cents > 0 ? ReportTone.good : (b.cents < 0 ? ReportTone.bad : ReportTone.muted),
                   ),
                 ],
             ],
             total: [
-              const ReportCell('Total'),
+              ReportCell(texts.total),
               ReportCell(_money(sum((b) => b.paid))),
               ReportCell(_money(sum((b) => b.share))),
               ReportCell.blank,
               ReportCell.blank,
             ],
-            empty: 'No one in the group yet.',
+            empty: groupWords.reportNobody,
           ),
           ReportTable(
-            title: 'Who pays whom to settle',
-            columns: const [ReportColumn('Pays'), ReportColumn('To'), ReportColumn('Amount', number: true)],
+            title: groupWords.reportToSettle,
+            columns: [ReportColumn(groupWords.reportPays), ReportColumn(groupWords.reportPaysTo), ReportColumn(texts.amount, number: true)],
             rows: [
               for (final s in book.suggestions)
                 [ReportCell(name(s.from)), ReportCell(name(s.to)), ReportCell(_money(s.cents))],
             ],
-            empty: 'Everyone is settled up.',
+            empty: groupWords.everyoneSettledStop,
           ),
         ],
       ),
@@ -128,8 +132,8 @@ class _SpendingState extends State<_Spending> {
   @override
   Widget build(BuildContext context) {
     final c = context.watch<GroupController>();
-    const title = 'Spending';
-    if (c.loading) return const ReportView(title: title, doc: null);
+    final title = texts.reportSpending;
+    if (c.loading) return ReportView(title: title, doc: null);
     final book = c.book;
     final b = _period.bounds;
     final s = book.spending(from: b?.$1, to: b?.$2);
@@ -150,18 +154,18 @@ class _SpendingState extends State<_Spending> {
         account: _account(context),
         period: _period.label,
         totals: [
-          ReportTotal('Spent', _money(s.spent)),
-          ReportTotal('Expenses', '${s.count}'),
-          ReportTotal('People', '${people.length}'),
+          ReportTotal(groupWords.reportSpent, _money(s.spent)),
+          ReportTotal(groupWords.reportExpenses, '${s.count}'),
+          ReportTotal(texts.people, '${people.length}'),
         ],
         tables: [
           ReportTable(
-            title: 'By person',
-            columns: const [
-              ReportColumn('Person'),
-              ReportColumn('Paid', number: true),
-              ReportColumn('Of the total', number: true),
-              ReportColumn('Share', number: true),
+            title: texts.byPerson,
+            columns: [
+              ReportColumn(texts.person),
+              ReportColumn(texts.paid, number: true),
+              ReportColumn(groupWords.reportOfTotal, number: true),
+              ReportColumn(groupWords.share, number: true),
             ],
             rows: [
               for (final p in people)
@@ -172,23 +176,23 @@ class _SpendingState extends State<_Spending> {
                   ReportCell(_money(s.share[p.id] ?? 0)),
                 ],
             ],
-            total: [const ReportCell('Total'), ReportCell(_money(s.spent)), ReportCell.blank, ReportCell(_money(s.spent))],
-            empty: 'No expenses in this period.',
+            total: [ReportCell(texts.total), ReportCell(_money(s.spent)), ReportCell.blank, ReportCell(_money(s.spent))],
+            empty: groupWords.reportNoExpenses,
           ),
           ReportTable(
-            title: 'By title',
-            columns: const [
-              ReportColumn('Title'),
-              ReportColumn('Times', number: true),
-              ReportColumn('Of the total', number: true),
-              ReportColumn('Amount', number: true),
+            title: groupWords.reportByTitle,
+            columns: [
+              ReportColumn(groupWords.reportTitle),
+              ReportColumn(groupWords.reportTimes, number: true),
+              ReportColumn(groupWords.reportOfTotal, number: true),
+              ReportColumn(texts.amount, number: true),
             ],
             rows: [
               for (final t in s.titles)
                 [ReportCell(t.what), ReportCell('${t.count}'), ReportCell(part(t.cents)), ReportCell(_money(t.cents))],
             ],
-            total: [const ReportCell('Total'), ReportCell('${s.count}'), ReportCell.blank, ReportCell(_money(s.spent))],
-            empty: 'No expenses in this period.',
+            total: [ReportCell(texts.total), ReportCell('${s.count}'), ReportCell.blank, ReportCell(_money(s.spent))],
+            empty: groupWords.reportNoExpenses,
           ),
         ],
       ),

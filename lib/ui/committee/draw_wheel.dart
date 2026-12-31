@@ -8,6 +8,8 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/responsive.dart';
 import '../../data/models/models.dart';
+import '../../l10n/committee_texts.dart';
+import '../../l10n/shared_texts.dart';
 import '../../state/committee_controller.dart';
 import '../debt/debt_widgets.dart' show DebtButton;
 import '../people/send_reminder.dart';
@@ -115,7 +117,7 @@ class _DrawWheelPageState extends State<DrawWheelPage> with TickerProviderStateM
     } catch (e) {
       if (!mounted) return;
       setState(() => _phase = _Phase.ready);
-      if (e is! ViewOnly) toast(context, 'Could not draw this round.');
+      if (e is! ViewOnly) toast(context, committeeWords.drawFailed);
     }
   }
 
@@ -180,12 +182,12 @@ class _DrawWheelPageState extends State<DrawWheelPage> with TickerProviderStateM
       switch (_phase) {
         case _Phase.ready:
           if (!c.canEdit) {
-            return Text('Waiting for the draw', style: t.titleMedium?.copyWith(color: context.cash.muted));
+            return Text(committeeWords.drawWaiting, style: t.titleMedium?.copyWith(color: context.cash.muted));
           }
           return SizedBox(
             width: 320,
             child: DebtButton(
-              label: _redraw ? 'Draw again' : 'Start',
+              label: _redraw ? committeeWords.drawAgain : committeeWords.drawStart,
               icon: Icons.play_arrow_rounded,
               color: Theme.of(context).brightness == Brightness.dark ? const Color(0xFF0E8A50) : AppTheme.brandColor,
               height: 56,
@@ -193,7 +195,7 @@ class _DrawWheelPageState extends State<DrawWheelPage> with TickerProviderStateM
             ),
           );
         case _Phase.spinning:
-          return Text('Spinning…', style: t.titleMedium?.copyWith(color: context.cash.muted));
+          return Text(committeeWords.drawSpinning, style: t.titleMedium?.copyWith(color: context.cash.muted));
         case _Phase.result:
           return Column(
             mainAxisSize: MainAxisSize.min,
@@ -213,14 +215,14 @@ class _DrawWheelPageState extends State<DrawWheelPage> with TickerProviderStateM
                 ),
               const SizedBox(height: 6),
               Text(
-                'takes the pot of ${Fmt.money(book.pot)} in round $_round, ${Fmt.day(round.day)}',
+                committeeWords.drawTakes(Fmt.money(book.pot), _round, Fmt.day(round.day)),
                 textAlign: TextAlign.center,
                 style: t.bodyLarge,
               ),
               if (lastOne != null) ...[
                 const SizedBox(height: 8),
                 Text(
-                  'Round $next goes to ${lastOne.person.name}, the last share left, with no spin.',
+                  committeeWords.drawLastOne(next, lastOne.person.name),
                   textAlign: TextAlign.center,
                   style: t.bodyMedium?.copyWith(color: context.cash.muted),
                 ),
@@ -236,24 +238,24 @@ class _DrawWheelPageState extends State<DrawWheelPage> with TickerProviderStateM
                     onPressed: () => showSendReminder(
                       context,
                       message: resultText(book, _round, c.title),
-                      title: 'Send the result',
-                      subject: '${c.title}: round $_round',
+                      title: committeeWords.resultSend,
+                      subject: committeeWords.mailRound(c.title, _round),
                     ),
                     icon: const Icon(Icons.send_rounded),
-                    label: const Text('Send the result'),
+                    label: Text(committeeWords.resultSend),
                   ),
                   if (nextSpins && c.canEdit)
                     FilledButton.icon(
                       style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
                       onPressed: _next,
                       icon: const Icon(Icons.arrow_forward_rounded),
-                      label: Text('Next: round $next'),
+                      label: Text(committeeWords.drawNext(next)),
                     )
                   else
                     FilledButton(
                       style: FilledButton.styleFrom(minimumSize: const Size(120, 48)),
                       onPressed: () => Navigator.maybePop(context),
-                      child: const Text('Done'),
+                      child: Text(texts.done),
                     ),
                 ],
               ),
@@ -265,14 +267,14 @@ class _DrawWheelPageState extends State<DrawWheelPage> with TickerProviderStateM
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
-          tooltip: 'Close',
+          tooltip: texts.close,
           icon: const Icon(Icons.close_rounded),
           onPressed: () => Navigator.maybePop(context),
         ),
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Round $_round of ${book.roundCount}'),
+            Text(committeeWords.roundOf(_round, book.roundCount)),
             Text(c.title, style: t.labelSmall),
           ],
         ),
@@ -285,8 +287,8 @@ class _DrawWheelPageState extends State<DrawWheelPage> with TickerProviderStateM
                 padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
                 child: Text(
                   _slices.length == 1
-                      ? 'One share left: it takes this round with no spin.'
-                      : '${_slices.length} shares on the wheel, each with the same chance',
+                      ? committeeWords.drawOneLeft
+                      : committeeWords.drawShares(_slices.length),
                   textAlign: TextAlign.center,
                   style: t.bodyMedium?.copyWith(color: context.cash.muted),
                 ),

@@ -5,6 +5,8 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/responsive.dart';
 import '../../data/models/models.dart';
+import '../../l10n/debt_texts.dart';
+import '../../l10n/shared_texts.dart';
 import '../../state/debts.dart';
 import '../../state/ledger_controller.dart';
 import '../../state/settings_controller.dart';
@@ -24,7 +26,7 @@ class PersonPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final debt = context.select<LedgerController, PersonDebt?>((l) => l.debts.person(personId));
     return Scaffold(
-      appBar: AppBar(title: Text(debt?.person.name ?? 'Person')),
+      appBar: AppBar(title: Text(debt?.person.name ?? texts.person)),
       body: PersonPane(personId: personId, onGone: () => Navigator.maybePop(context)),
     );
   }
@@ -34,16 +36,17 @@ String debtReminderMessage(PersonDebt debt, String from) {
   final due = debt.nextDue;
   // Kept on one line where the message wraps.
   final sum = Fmt.money(debt.balance.abs()).replaceAll(' ', '\u00a0');
-  final String when;
+  final name = debt.person.name;
+  final String text;
   if (due == null) {
-    when = 'is still to be returned';
+    text = debtWords.reminderNoDate(name, sum);
   } else if (daysBetween(DateTime.now(), due) < 0) {
-    when = 'was due on ${Fmt.dayShort(due)}';
+    text = debtWords.reminderWasDue(name, sum, Fmt.dayShort(due));
   } else {
-    when = 'is due on ${Fmt.dayShort(due)}';
+    text = debtWords.reminderIsDue(name, sum, Fmt.dayShort(due));
   }
-  final sign = from.trim().isEmpty || from == 'You' ? '' : '\n${from.trim()}';
-  return 'Hi ${debt.person.name}, a friendly reminder that $sum $when. Thank you.$sign';
+  final sign = from.trim().isEmpty || from == namelessYou ? '' : '\n${from.trim()}';
+  return '$text$sign';
 }
 
 class PersonPane extends StatelessWidget {
@@ -64,10 +67,10 @@ class PersonPane extends StatelessWidget {
     final n = debt.entries.length;
     final ok = await confirm(
       context,
-      title: 'Remove ${debt.person.name}?',
+      title: texts.memberRemoveTitle(debt.person.name),
       message: n == 0
-          ? 'They will be removed from this account.'
-          : 'They and their $n ${n == 1 ? 'line' : 'lines'} will be removed from this account.',
+          ? debtWords.personRemoveText
+          : debtWords.personRemoveLines(n),
     );
     if (!ok) return;
     await ledger.deletePerson(debt.person);
@@ -79,10 +82,10 @@ class PersonPane extends StatelessWidget {
     final (book, canEdit) = context.select<LedgerController, (DebtBook, bool)>((l) => (l.debts, l.canEditDebts));
     final debt = book.person(personId);
     if (debt == null) {
-      return const EmptyState(
+      return EmptyState(
         icon: Icons.person_off_outlined,
-        title: 'Not here any more',
-        message: 'This person was removed from the account.',
+        title: texts.notHereNow,
+        message: debtWords.personGoneText,
       );
     }
     final t = Theme.of(context).textTheme;
@@ -117,13 +120,13 @@ class PersonPane extends StatelessWidget {
                     ),
                     if (canEdit)
                       PopupMenuButton<String>(
-                        tooltip: 'Options',
+                        tooltip: texts.options,
                         onSelected: (v) => v == 'edit' ? _edit(context, person) : _delete(context, debt),
-                        itemBuilder: (_) => const [
-                          PopupMenuItem(value: 'edit', child: Text('Edit name, phone and email')),
+                        itemBuilder: (_) => [
+                          PopupMenuItem(value: 'edit', child: Text(debtWords.personEdit)),
                           PopupMenuItem(
                             value: 'delete',
-                            child: Text('Remove person', style: TextStyle(color: AppTheme.errorColor)),
+                            child: Text(debtWords.personRemove, style: const TextStyle(color: AppTheme.errorColor)),
                           ),
                         ],
                       ),
@@ -139,7 +142,7 @@ class PersonPane extends StatelessWidget {
                 ),
                 if (debt.nextDue != null) ...[
                   const SizedBox(height: 6),
-                  Text('Next due ${Fmt.day(debt.nextDue!)}', style: t.bodySmall),
+                  Text(debtWords.personNextDue(Fmt.day(debt.nextDue!)), style: t.bodySmall),
                 ],
                 if (canEdit) ...[
                   const SizedBox(height: 16),
@@ -147,7 +150,7 @@ class PersonPane extends StatelessWidget {
                     children: [
                       Expanded(
                         child: DebtButton(
-                          label: 'Give',
+                          label: debtWords.give,
                           icon: giveIcon,
                           color: colors.give,
                           height: 46,
@@ -157,7 +160,7 @@ class PersonPane extends StatelessWidget {
                       const SizedBox(width: 8),
                       Expanded(
                         child: DebtButton(
-                          label: 'Take',
+                          label: debtWords.take,
                           icon: takeIcon,
                           color: colors.take,
                           height: 46,
@@ -167,7 +170,7 @@ class PersonPane extends StatelessWidget {
                       const SizedBox(width: 8),
                       Expanded(
                         child: DebtButton(
-                          label: 'Settle',
+                          label: debtWords.settle,
                           icon: settleIcon,
                           color: colors.settle,
                           height: 46,
@@ -191,7 +194,7 @@ class PersonPane extends StatelessWidget {
                       );
                     },
                     icon: const Icon(Icons.send_outlined, size: 18),
-                    label: const Text('Send a reminder'),
+                    label: Text(texts.reminderSend),
                   ),
                 ],
               ],
@@ -201,12 +204,12 @@ class PersonPane extends StatelessWidget {
         const SizedBox(height: 16),
         Padding(
           padding: const EdgeInsets.only(left: 4, bottom: 8),
-          child: Text('History', style: t.titleMedium),
+          child: Text(texts.history, style: t.titleMedium),
         ),
         if (lines.isEmpty)
           Padding(
             padding: const EdgeInsets.all(24),
-            child: Text('Nothing recorded yet.', style: t.bodyMedium, textAlign: TextAlign.center),
+            child: Text(texts.nothingRecorded, style: t.bodyMedium, textAlign: TextAlign.center),
           ),
       ],
       count: lines.length,
@@ -248,9 +251,9 @@ class _Line extends StatelessWidget {
     Color? statusColor;
     if (lot != null) {
       final left = due == null ? null : daysBetween(now, due);
-      final part = lot.remaining < entry.amount - 0.005 ? '${Fmt.money(lot.remaining)} left' : null;
+      final part = lot.remaining < entry.amount - 0.005 ? texts.amountLeft(Fmt.money(lot.remaining)) : null;
       status = [
-        if (due != null) '${left! < 0 ? 'Was due' : 'Due'} ${Fmt.dayShort(due)}',
+        if (due != null) (left! < 0 ? debtWords.lineWasDue : debtWords.lineDue)(Fmt.dayShort(due)),
         ?part,
       ].join('  ·  ');
       statusColor = debtStatusColor(
@@ -265,7 +268,7 @@ class _Line extends StatelessWidget {
       );
       if (status.isEmpty) status = null;
     } else if (isDebt) {
-      status = 'Paid off';
+      status = debtWords.lineDone;
       statusColor = c.inText;
     }
 
@@ -282,7 +285,7 @@ class _Line extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    note.isEmpty ? entry.label : '${entry.label}: $note',
+                    note.isEmpty ? entry.label : texts.withNote(entry.label, note),
                     style: t.bodyLarge?.copyWith(fontWeight: FontWeight.w500),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,

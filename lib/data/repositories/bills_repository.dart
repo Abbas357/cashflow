@@ -1,5 +1,7 @@
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
+import '../../l10n/bills_texts.dart';
+import '../../l10n/shared_texts.dart';
 import '../models/models.dart';
 import 'ledger_repository.dart';
 
@@ -85,7 +87,7 @@ class BillsRepository {
               accountId: cashBook,
               type: EntryType.cashOut,
               amount: amount,
-              note: note.trim().isEmpty ? bill.name : '${bill.name}: ${note.trim()}',
+              note: note.trim().isEmpty ? bill.name : texts.withNote(bill.name, note.trim()),
               occurredAt: at,
               txn: txn,
             );
@@ -107,7 +109,7 @@ class BillsRepository {
       for (final d in skipped) {
         await txn.insert(
           'bill_payments',
-          _payment(bill, BillPaymentKind.skipped, d, 0, DateTime.now(), 'Paused', null).toRow(),
+          _payment(bill, BillPaymentKind.skipped, d, 0, DateTime.now(), billsWords.paused, null).toRow(),
         );
       }
     });

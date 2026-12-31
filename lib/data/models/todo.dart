@@ -1,6 +1,7 @@
 import 'package:uuid/uuid.dart';
 
 import '../../core/utils/days.dart';
+import '../../l10n/bills_texts.dart';
 import 'models.dart';
 
 /// Something made from another thing has the same id on every device: the next of a repeating one, its steps, the payment that finished it and that payment's cash book line.
@@ -13,13 +14,10 @@ bool _flag(Object? v) => (v as num? ?? 0) != 0;
 String? _code(DateTime? d) => d == null ? null : dayCode(d);
 
 enum TodoKind {
-  buy('Buy'),
-  collect('Collect'),
-  pay('Pay'),
-  other('Other');
-
-  final String label;
-  const TodoKind(this.label);
+  buy,
+  collect,
+  pay,
+  other;
 
   /// Which cash book line it can write; none for [other], which is in no total either.
   EntryType? get entry => switch (this) {
@@ -29,16 +27,32 @@ enum TodoKind {
   };
 }
 
-enum TodoRepeat {
-  never('Never', ''),
-  day('Every day', 'day'),
-  week('Every week', 'week'),
-  month('Every month', 'month'),
-  year('Every year', 'year');
+/// Apart from the enum, so that on the web the texts stay out of the first download.
+extension TodoKindText on TodoKind {
+  String get label => switch (this) {
+    TodoKind.buy => billsWords.kindBuy,
+    TodoKind.collect => billsWords.kindCollect,
+    TodoKind.pay => billsWords.kindPay,
+    TodoKind.other => billsWords.kindOther,
+  };
+}
 
-  final String label;
-  final String unit;
-  const TodoRepeat(this.label, this.unit);
+enum TodoRepeat {
+  never,
+  day,
+  week,
+  month,
+  year
+}
+
+extension TodoRepeatText on TodoRepeat {
+  String get label => switch (this) {
+    TodoRepeat.never => billsWords.repeatNever,
+    TodoRepeat.day => billsWords.repeatDay,
+    TodoRepeat.week => billsWords.repeatWeek,
+    TodoRepeat.month => billsWords.repeatMonth,
+    TodoRepeat.year => billsWords.repeatYear,
+  };
 }
 
 class TodoItem {

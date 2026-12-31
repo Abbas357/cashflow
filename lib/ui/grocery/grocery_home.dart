@@ -5,6 +5,8 @@ import 'package:provider/provider.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/responsive.dart';
+import '../../l10n/grocery_texts.dart';
+import '../../l10n/shared_texts.dart';
 import '../../services/ads/ads.dart';
 import '../../state/grocery_controller.dart';
 import '../../state/ledger_controller.dart';
@@ -22,7 +24,8 @@ import 'grocery_widgets.dart';
 import 'item_page.dart';
 import 'shopping_page.dart';
 
-// Its reports come in the same download as the type (lib/ui/parts.dart).
+// Its reports and its texts come in the same download as the type (lib/ui/parts.dart).
+export '../../l10n/grocery_texts.dart' show groceryTexts;
 export 'grocery_guide.dart' show groceryGuide;
 export 'grocery_reports.dart' show groceryReport;
 
@@ -53,7 +56,7 @@ class _GroceryViewState extends State<_GroceryView> {
 
   bool _writable() {
     if (_g.canEdit) return true;
-    toast(context, 'You can only view this account.');
+    toast(context, texts.viewOnlyAccount);
     return false;
   }
 
@@ -77,7 +80,7 @@ class _GroceryViewState extends State<_GroceryView> {
     if (mounted) setState(() => _monthId = null);
   }
 
-  void _send(GroceryMonthState m) => showSendReminder(context, message: groceryListText(m), subject: 'Shopping list', title: 'Send the list');
+  void _send(GroceryMonthState m) => showSendReminder(context, message: groceryListText(m), subject: groceryWords.homeMailSubject, title: groceryWords.homeSend);
 
   void _menu(String v) {
     final m = _g.book.current;
@@ -111,31 +114,31 @@ class _GroceryViewState extends State<_GroceryView> {
         AccountActions(
           children: [
             PopupMenuButton<String>(
-              tooltip: 'More',
+              tooltip: texts.more,
               onSelected: _menu,
               itemBuilder: (_) => [
-                const PopupMenuItem(
+                PopupMenuItem(
                   value: 'items',
                   height: menuRowHeight,
-                  child: MoreRow(leading: Icon(Icons.list_alt_rounded), title: Text('Household items')),
+                  child: MoreRow(leading: const Icon(Icons.list_alt_rounded), title: Text(groceryWords.householdItems)),
                 ),
                 if (book.current != null) ...[
-                  const PopupMenuItem(
+                  PopupMenuItem(
                     value: 'send',
                     height: menuRowHeight,
-                    child: MoreRow(leading: Icon(Icons.send_outlined), title: Text('Send the list')),
+                    child: MoreRow(leading: const Icon(Icons.send_outlined), title: Text(groceryWords.homeSend)),
                   ),
                   if (g.canEdit)
-                    const PopupMenuItem(
+                    PopupMenuItem(
                       value: 'budget',
                       height: menuRowHeight,
-                      child: MoreRow(leading: Icon(Icons.account_balance_wallet_outlined), title: Text('Change the budget')),
+                      child: MoreRow(leading: const Icon(Icons.account_balance_wallet_outlined), title: Text(groceryWords.homeBudget)),
                     ),
                   if (g.canEdit && book.toStart != null)
                     PopupMenuItem(
                       value: 'start',
                       height: menuRowHeight,
-                      child: MoreRow(leading: const Icon(Icons.event_available_outlined), title: Text('Start ${Fmt.month(book.toStart!)}')),
+                      child: MoreRow(leading: const Icon(Icons.event_available_outlined), title: Text(groceryWords.startMonth(Fmt.month(book.toStart!)))),
                     ),
                 ],
               ],
@@ -152,11 +155,10 @@ class _GroceryViewState extends State<_GroceryView> {
       final first = book.items.isEmpty;
       body = EmptyState(
         icon: Icons.shopping_basket_outlined,
-        title: first ? "Plan the month's ration" : 'Start ${Fmt.month(book.toStart!)}',
+        title: first ? groceryWords.homeEmpty : groceryWords.startMonth(Fmt.month(book.toStart!)),
         message: first
-            ? 'Keep a list of what your household buys in a month, set a budget, and tick things off at the shop. '
-                  'See what it cost against the plan and against last month.'
-            : 'A new month takes the usual quantities and the latest prices, with a budget.',
+            ? groceryWords.homeEmptyText
+            : groceryWords.homeStartText,
         help: true,
         action: g.canEdit
             ? Spot(
@@ -164,7 +166,7 @@ class _GroceryViewState extends State<_GroceryView> {
                 child: FilledButton.icon(
                   onPressed: first ? () => openGrocerySetup(context) : () => _start(book.toStart!),
                   icon: Icon(first ? Icons.checklist_rounded : Icons.event_available_outlined),
-                  label: Text(first ? 'Set up the list' : 'Start ${Fmt.month(book.toStart!)}'),
+                  label: Text(first ? groceryWords.homeSetUp : groceryWords.startMonth(Fmt.month(book.toStart!))),
                 ),
               )
             : null,
@@ -283,9 +285,9 @@ class _Bar extends StatelessWidget {
                   child: canEdit
                       ? Row(
                           children: [
-                            button('buy', 'Buy', 'Go shopping and tick things off (Ctrl+O)', buyIcon, colors.buy, onBuy),
+                            button('buy', groceryWords.buy, groceryWords.homeBuyHint, buyIcon, colors.buy, onBuy),
                             const SizedBox(width: 10),
-                            button('item', 'Add item', "Add to this month's list (Ctrl+N)", addItemIcon, colors.add, onAdd),
+                            button('item', groceryWords.itemAdd, groceryWords.homeAddHint, addItemIcon, colors.add, onAdd),
                           ],
                         )
                       : Container(
@@ -297,7 +299,7 @@ class _Bar extends StatelessWidget {
                             children: [
                               Icon(Icons.visibility_outlined, size: 18, color: c.muted),
                               const SizedBox(width: 8),
-                              Text('View only: shared with you', style: TextStyle(color: c.muted)),
+                              Text(texts.viewOnlyShared, style: TextStyle(color: c.muted)),
                             ],
                           ),
                         ),
@@ -362,8 +364,8 @@ class _StartCard extends StatelessWidget {
         children: [
           Icon(Icons.event_available_outlined, color: scheme.primary),
           const SizedBox(width: 10),
-          Expanded(child: Text("It is ${Fmt.month(month)}: start this month's list.", style: t.bodyMedium)),
-          TextButton(onPressed: onStart, child: const Text('Start')),
+          Expanded(child: Text(groceryWords.homeNewMonth(Fmt.month(month)), style: t.bodyMedium)),
+          TextButton(onPressed: onStart, child: Text(groceryWords.start)),
         ],
       ),
     );
@@ -420,7 +422,7 @@ class _MonthList extends StatelessWidget {
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: 32),
         child: Text(
-          editable ? 'Nothing on this month\'s list yet. Add item puts something on it.' : 'Nothing was planned this month.',
+          editable ? groceryWords.homeNoItems : groceryWords.homeNoPlan,
           style: t.bodyMedium?.copyWith(color: c.muted),
           textAlign: TextAlign.center,
         ),
@@ -430,13 +432,13 @@ class _MonthList extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (toBuy.isNotEmpty)
-          section('Still to buy', '${toBuy.length} ${toBuy.length == 1 ? 'item' : 'items'}${month.stillToSpend > 0 ? ', about ${veiled(context, Fmt.money(month.stillToSpend))}' : ''}', toBuy)
+          section(groceryWords.homeToBuy, month.stillToSpend > 0 ? groceryWords.itemsAbout(toBuy.length, veiled(context, Fmt.money(month.stillToSpend))) : groceryWords.items(toBuy.length), toBuy)
         else if (month.itemCount > 0)
           Padding(
             padding: const EdgeInsets.fromLTRB(4, 18, 4, 0),
-            child: Text('Everything on the list is bought.', style: t.titleSmall?.copyWith(color: c.inText)),
+            child: Text(groceryWords.allBought, style: t.titleSmall?.copyWith(color: c.inText)),
           ),
-        if (bought.isNotEmpty) section('Bought', veiled(context, Fmt.money(month.spent)), bought),
+        if (bought.isNotEmpty) section(groceryWords.bought, veiled(context, Fmt.money(month.spent)), bought),
       ],
     );
   }

@@ -3,6 +3,8 @@ import 'package:provider/provider.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
+import '../../l10n/group_texts.dart';
+import '../../l10n/shared_texts.dart';
 import '../../state/group_controller.dart';
 import '../entry/attachments.dart';
 import '../people/send_reminder.dart';
@@ -44,7 +46,7 @@ class YourSideCard extends StatelessWidget {
     final cash = context.cash;
     final me = book.me;
     final mine = me == null ? null : book.balanceOf(me.id);
-    final count = book.expenseCount == 1 ? '1 expense' : '${book.expenseCount} expenses';
+    final count = groupWords.expenses(book.expenseCount);
     final people = book.members.length;
 
     Widget figure(String label, String value) => Column(
@@ -73,7 +75,7 @@ class YourSideCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        mine == null ? 'Total spent' : balanceLabel(me!, mine.cents),
+                        mine == null ? groupWords.totalSpent : balanceLabel(me!, mine.cents),
                         style: t.labelLarge?.copyWith(color: cash.muted),
                       ),
                       const SizedBox(height: 4),
@@ -90,7 +92,7 @@ class YourSideCard extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        mine == null ? '$count · $people people' : '$count · $people people in the group',
+                        '$count · ${(mine == null ? groupWords.peopleCount : groupWords.peopleCountIn)(people)}',
                         style: t.bodySmall?.copyWith(color: cash.muted),
                       ),
                     ],
@@ -100,9 +102,9 @@ class YourSideCard extends StatelessWidget {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
-                      figure('Total spent', veiled(context, money(book.spent))),
+                      figure(groupWords.totalSpent, veiled(context, money(book.spent))),
                       const SizedBox(height: 8),
-                      figure('Your share', veiled(context, money(mine.share))),
+                      figure(groupWords.yourShare, veiled(context, money(mine.share))),
                     ],
                   ),
               ],
@@ -125,8 +127,8 @@ class YourSideCard extends StatelessWidget {
                       Expanded(
                         child: Text(
                           s.from == me.id
-                              ? 'You pay ${book.person(s.to)!.name}'
-                              : '${book.person(s.from)!.name} pays you',
+                              ? groupWords.youPay(book.person(s.to)!.name)
+                              : groupWords.paysYou(book.person(s.from)!.name),
                           style: t.bodyMedium,
                         ),
                       ),
@@ -137,7 +139,7 @@ class YourSideCard extends StatelessWidget {
             ] else if (mine != null && book.expenseCount > 0) ...[
               const SizedBox(height: 10),
               Text(
-                mine.settled ? 'Nothing for you to pay or get back.' : 'Settle up with the payments below.',
+                mine.settled ? groupWords.mineNothing : groupWords.mineSettle,
                 style: t.bodySmall?.copyWith(color: cash.muted),
               ),
             ],
@@ -171,12 +173,12 @@ class WhoAreYouCard extends StatelessWidget {
               children: [
                 Icon(Icons.person_search_outlined, color: scheme.primary),
                 const SizedBox(width: 10),
-                Expanded(child: Text('Which one are you?', style: t.titleMedium)),
+                Expanded(child: Text(groupWords.whichYou, style: t.titleMedium)),
               ],
             ),
             const SizedBox(height: 6),
             Text(
-              'Pick yourself, and the group shows what you owe and what you get back.',
+              groupWords.whichYouText,
               style: t.bodySmall,
             ),
             const SizedBox(height: 12),
@@ -192,7 +194,7 @@ class WhoAreYouCard extends StatelessWidget {
                   ),
                 ActionChip(
                   avatar: const Icon(Icons.person_add_alt_1_outlined, size: 18),
-                  label: const Text('I am not in the list'),
+                  label: Text(groupWords.whichYouNone),
                   onPressed: c.addMe,
                 ),
               ],
@@ -218,9 +220,9 @@ class SettleCard extends StatelessWidget {
       return Card(
         child: ListTile(
           leading: Icon(Icons.check_circle_outline_rounded, color: cash.inText),
-          title: const Text('Everyone is settled up'),
+          title: Text(groupWords.everyoneSettled),
           subtitle: Text(
-            book.expenseCount == 0 ? 'Add an expense and who owes whom shows here.' : 'No one owes anyone.',
+            book.expenseCount == 0 ? groupWords.oweEmpty : groupWords.oweNobody,
           ),
         ),
       );
@@ -247,8 +249,7 @@ class SettleCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          '${book.person(s.from)!.label} ${book.person(s.from)!.isMe ? 'pay' : 'pays'} '
-                          '${book.person(s.to)!.isMe ? 'you' : book.person(s.to)!.name}',
+                          _step(book.person(s.from)!, book.person(s.to)!),
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: t.bodyMedium,
@@ -259,19 +260,19 @@ class SettleCard extends StatelessWidget {
                   ),
                   if (!book.person(s.from)!.isMe)
                     IconButton(
-                      tooltip: 'Remind ${book.person(s.from)!.name}',
+                      tooltip: texts.reminderTo(book.person(s.from)!.name),
                       icon: const Icon(Icons.notifications_active_outlined),
                       onPressed: () => showSendReminder(
                         context,
                         person: book.person(s.from)!.person,
                         message: settleReminder(c.title, book, s),
-                        subject: '${c.title}: settling up',
+                        subject: groupWords.mailSettle(c.title),
                       ),
                     ),
                   if (c.canEdit)
                     TextButton(
                       onPressed: () => openSettleForm(context, from: s.from, to: s.to),
-                      child: const Text('Record'),
+                      child: Text(groupWords.oweRecord),
                     ),
                 ],
               ),
@@ -314,17 +315,17 @@ class BalanceList extends StatelessWidget {
                               children: [
                                 Flexible(
                                   child: Text(
-                                    p.isMe ? '${p.name} (you)' : p.name,
+                                    p.isMe ? groupWords.nameYou(p.name) : p.name,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: t.titleSmall,
                                   ),
                                 ),
-                                if (p.left) ...[const SizedBox(width: 6), const GroupTag('Left')],
+                                if (p.left) ...[const SizedBox(width: 6), GroupTag(groupWords.left)],
                               ],
                             ),
                             Text(
-                              'Paid ${veiled(context, money(book.balanceOf(p.id).paid))} · Share ${veiled(context, money(book.balanceOf(p.id).share))}',
+                              '${texts.paidLine(veiled(context, money(book.balanceOf(p.id).paid)))} · ${groupWords.shareLine(veiled(context, money(book.balanceOf(p.id).share)))}',
                               style: t.bodySmall?.copyWith(color: cash.muted),
                             ),
                           ],
@@ -359,12 +360,12 @@ class NoExpensesCard extends StatelessWidget {
           children: [
             Icon(Icons.receipt_long_outlined, size: 32, color: context.cash.muted),
             const SizedBox(height: 8),
-            Text('No expenses yet', style: t.titleSmall),
+            Text(groupWords.linesEmpty, style: t.titleSmall),
             const SizedBox(height: 4),
             Text(
               c.canEdit
-                  ? 'Add the first one with Add expense: what it was, who paid and who it is for.'
-                  : 'Expenses show here once someone adds them.',
+                  ? groupWords.linesEmptyText
+                  : groupWords.linesEmptyViewer,
               style: t.bodySmall,
               textAlign: TextAlign.center,
             ),
@@ -433,10 +434,10 @@ class _ExpenseTile extends StatelessWidget {
     final mine = me == null ? 0 : line.paidBy(me.id) - line.partOf(me.id);
     final inIt = me != null && (line.payers.containsKey(me.id) || line.shares.containsKey(me.id));
     final side = !line.complete
-        ? 'Arriving'
+        ? groupWords.lineArriving
         : (me == null
               ? splitLine(book, line)
-              : (!inIt ? 'Not in it' : (mine > 0 ? 'You lent' : (mine < 0 ? 'You borrowed' : 'Your part, paid'))));
+              : (!inIt ? groupWords.lineNotIn : (mine > 0 ? groupWords.lineLent : (mine < 0 ? groupWords.lineBorrowed : groupWords.linePaidMine))));
     return InkWell(
       onTap: () => showExpenseSheet(context, line),
       child: Padding(
@@ -463,8 +464,8 @@ class _ExpenseTile extends StatelessWidget {
                   const SizedBox(height: 2),
                   Text(
                     line.complete
-                        ? '${paidByLine(book, line)} ${veiled(context, money(toCents(e.amount)))}'
-                        : 'Still arriving from another device',
+                        ? paidByLine(book, line, veiled(context, money(toCents(e.amount))))
+                        : groupWords.stillArriving,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: t.bodySmall?.copyWith(color: cash.muted),
@@ -510,7 +511,10 @@ class _SettlementTile extends StatelessWidget {
     final cash = context.cash;
     final s = line.settlement;
     final color = groupColors(context).settle;
-    final who = '${line.from.label} paid ${line.to.isMe ? 'you' : line.to.name}';
+    final from = line.from, to = line.to;
+    final who = from.isMe
+        ? groupWords.youPaidName(to.name)
+        : (to.isMe ? groupWords.paidYou(from.name) : groupWords.paidName(from.name, to.name));
     return InkWell(
       onTap: c.canEdit ? () => openSettleForm(context, line: line) : null,
       child: Padding(
@@ -544,7 +548,7 @@ class _SettlementTile extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 Text(veiled(context, money(toCents(s.amount))), style: moneyStyle(t.titleSmall, color: color)),
-                Text('Settled up', style: t.labelSmall?.copyWith(color: color)),
+                Text(groupWords.settledUp, style: t.labelSmall?.copyWith(color: color)),
               ],
             ),
           ],
@@ -578,7 +582,7 @@ Future<void> showExpenseSheet(BuildContext context, ExpenseLine line) {
                 children: [
                   if (p != null) GroupAvatar(p, radius: 13) else const SizedBox(width: 26),
                   const SizedBox(width: 10),
-                  Expanded(child: Text(p?.label ?? 'Someone', style: t.bodyMedium)),
+                  Expanded(child: Text(p?.label ?? texts.someone, style: t.bodyMedium)),
                   if (note != null && note.isNotEmpty)
                     Padding(
                       padding: const EdgeInsets.only(right: 10),
@@ -615,12 +619,12 @@ Future<void> showExpenseSheet(BuildContext context, ExpenseLine line) {
                   if (!line.complete) ...[
                     const SizedBox(height: 12),
                     Text(
-                      'This expense is still arriving from another device. It counts once all of it is here.',
+                      groupWords.sheetArriving,
                       style: t.bodySmall?.copyWith(color: cash.muted),
                     ),
                   ],
                   const SizedBox(height: 16),
-                  Text('Paid by', style: t.labelLarge),
+                  Text(groupWords.paidBy, style: t.labelLarge),
                   for (final MapEntry(key: id, value: cents) in line.payers.entries) row(id, cents),
                   const SizedBox(height: 12),
                   Text(splitLine(book, line), style: t.labelLarge),
@@ -628,7 +632,7 @@ Future<void> showExpenseSheet(BuildContext context, ExpenseLine line) {
                     row(id, cents, note: weightLabel(e.split, line.weights[id])),
                   if (e.note.isNotEmpty) ...[
                     const SizedBox(height: 12),
-                    Text('Note', style: t.labelLarge),
+                    Text(groupWords.sheetNote, style: t.labelLarge),
                     const SizedBox(height: 4),
                     Text(e.note, style: t.bodyMedium),
                   ],
@@ -652,15 +656,15 @@ Future<void> showExpenseSheet(BuildContext context, ExpenseLine line) {
                             onPressed: () async {
                               final ok = await confirm(
                                 context,
-                                title: 'Delete this expense?',
-                                message: 'Its amount comes off everyone\'s balance. This cannot be undone.',
+                                title: groupWords.expenseDeleteTitle,
+                                message: groupWords.expenseDeleteText,
                               );
                               if (!ok || !context.mounted) return;
                               Navigator.pop(context);
                               await c.deleteExpense(e);
                             },
                             icon: const Icon(Icons.delete_outline_rounded),
-                            label: const Text('Delete'),
+                            label: Text(texts.delete),
                           ),
                         ),
                         const SizedBox(width: 10),
@@ -674,7 +678,7 @@ Future<void> showExpenseSheet(BuildContext context, ExpenseLine line) {
                                   }
                                 : null,
                             icon: const Icon(Icons.edit_outlined),
-                            label: const Text('Edit'),
+                            label: Text(texts.edit),
                           ),
                         ),
                       ],
@@ -688,4 +692,9 @@ Future<void> showExpenseSheet(BuildContext context, ExpenseLine line) {
       ),
     ),
   );
+}
+
+String _step(GroupPerson from, GroupPerson to) {
+  if (from.isMe) return groupWords.youPay(to.name);
+  return to.isMe ? groupWords.paysYou(from.name) : groupWords.pays(from.name, to.name);
 }

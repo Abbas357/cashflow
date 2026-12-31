@@ -1,16 +1,26 @@
+import '../../l10n/group_texts.dart';
 import 'models.dart';
 
 enum GroupSplit {
-  equal('equal', 'Equally'),
-  exact('exact', 'Exact amounts'),
-  shares('shares', 'By shares'),
-  percent('percent', 'By percentage');
+  equal('equal'),
+  exact('exact'),
+  shares('shares'),
+  percent('percent');
 
   final String code;
-  final String label;
-  const GroupSplit(this.code, this.label);
+  const GroupSplit(this.code);
 
   static GroupSplit parse(String? v) => values.where((e) => e.code == v).firstOrNull ?? equal;
+}
+
+/// Apart from the enum, so that on the web the texts stay out of the first download.
+extension GroupSplitText on GroupSplit {
+  String get label => switch (this) {
+    GroupSplit.equal => groupWords.splitEqually,
+    GroupSplit.exact => groupWords.splitExact,
+    GroupSplit.shares => groupWords.splitByShares,
+    GroupSplit.percent => groupWords.splitByPercentage,
+  };
 }
 
 /// Its id is the person's id.

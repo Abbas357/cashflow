@@ -3,29 +3,31 @@ import 'package:flutter/material.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../data/models/models.dart';
+import '../../l10n/savings_texts.dart';
+import '../../l10n/shared_texts.dart';
 import '../../state/savings_controller.dart';
 import '../shop/shop_widgets.dart' show moneyStyle, tint, warnColor;
 import '../widgets/common.dart';
 
 export '../shop/shop_widgets.dart' show categoryColors, moneyStyle, tint, warnColor;
 
-const goalIcons = <String, (IconData, String)>{
-  'savings': (Icons.savings_outlined, 'Savings'),
-  'phone': (Icons.smartphone_rounded, 'Phone'),
-  'hajj': (Icons.mosque_outlined, 'Hajj or Umrah'),
-  'wedding': (Icons.favorite_border_rounded, 'Wedding'),
-  'emergency': (Icons.shield_outlined, 'Emergency fund'),
-  'home': (Icons.home_outlined, 'Home'),
-  'car': (Icons.directions_car_outlined, 'Car'),
-  'bike': (Icons.two_wheeler_rounded, 'Motorbike'),
-  'education': (Icons.school_outlined, 'Education'),
-  'travel': (Icons.flight_takeoff_rounded, 'Travel'),
-  'laptop': (Icons.laptop_outlined, 'Laptop'),
-  'gift': (Icons.card_giftcard_rounded, 'Gift'),
-  'health': (Icons.medical_services_outlined, 'Health'),
-  'business': (Icons.storefront_outlined, 'Business'),
-  'baby': (Icons.child_friendly_outlined, 'Baby'),
-  'celebration': (Icons.celebration_outlined, 'Celebration'),
+Map<String, (IconData, String)> get goalIcons => <String, (IconData, String)>{
+  'savings': (Icons.savings_outlined, savingsWords.pictureSavings),
+  'phone': (Icons.smartphone_rounded, savingsWords.picturePhone),
+  'hajj': (Icons.mosque_outlined, savingsWords.pictureHajj),
+  'wedding': (Icons.favorite_border_rounded, savingsWords.pictureWedding),
+  'emergency': (Icons.shield_outlined, savingsWords.pictureEmergency),
+  'home': (Icons.home_outlined, savingsWords.pictureHome),
+  'car': (Icons.directions_car_outlined, savingsWords.pictureCar),
+  'bike': (Icons.two_wheeler_rounded, savingsWords.pictureMotorbike),
+  'education': (Icons.school_outlined, savingsWords.pictureEducation),
+  'travel': (Icons.flight_takeoff_rounded, savingsWords.pictureTravel),
+  'laptop': (Icons.laptop_outlined, savingsWords.pictureLaptop),
+  'gift': (Icons.card_giftcard_rounded, savingsWords.pictureGift),
+  'health': (Icons.medical_services_outlined, savingsWords.pictureHealth),
+  'business': (Icons.storefront_outlined, savingsWords.pictureBusiness),
+  'baby': (Icons.child_friendly_outlined, savingsWords.pictureBaby),
+  'celebration': (Icons.celebration_outlined, savingsWords.pictureCelebration),
 };
 
 IconData goalIcon(String code) => (goalIcons[code] ?? goalIcons['savings']!).$1;
@@ -52,7 +54,7 @@ class GoalBadge extends StatelessWidget {
 }
 
 (Color, IconData, String) goalState(BuildContext context, GoalProgress g) {
-  if (g.goal.finished) return (context.cash.muted, Icons.flag_outlined, 'Finished');
+  if (g.goal.finished) return (context.cash.muted, Icons.flag_outlined, savingsWords.finished);
   return switch (g.status) {
     GoalStatus.onTrack => (context.cash.inText, Icons.trending_up_rounded, g.status.label),
     GoalStatus.behind => (warnColor(context), Icons.schedule_rounded, g.status.label),
@@ -100,7 +102,7 @@ class GoalBar extends StatelessWidget {
     final tick = pace == null || goal.reached || goal.goal.finished ? null : (pace / goal.target).clamp(0.0, 1.0);
     final scheme = Theme.of(context).colorScheme;
     return Semantics(
-      label: '${goal.percent}% saved',
+      label: savingsWords.cardPercent(goal.percent),
       child: SizedBox(
         height: height + 6,
         child: Stack(
@@ -125,7 +127,7 @@ class GoalBar extends StatelessWidget {
               Align(
                 alignment: Alignment(tick * 2 - 1, 0),
                 child: Tooltip(
-                  message: 'Pace: ${veiled(context, Fmt.money(pace!))} by now',
+                  message: savingsWords.cardPace(veiled(context, Fmt.money(pace!))),
                   child: Container(width: 2, height: height + 6, color: scheme.onSurface.withValues(alpha: 0.55)),
                 ),
               ),
@@ -137,24 +139,22 @@ class GoalBar extends StatelessWidget {
 }
 
 String goalPlanLine(BuildContext context, GoalProgress g) {
-  if (g.goal.finished) return 'Finished on ${Fmt.dayShort(g.goal.finishedAt!)}';
+  if (g.goal.finished) return savingsWords.cardFinishedOn(Fmt.dayShort(g.goal.finishedAt!));
   if (g.reached) {
-    final when = g.reachedOn == null ? 'Reached' : 'Reached on ${Fmt.dayShort(g.reachedOn!)}';
-    return g.over >= 0.005 ? '$when  ·  ${veiled(context, Fmt.money(g.over))} over' : when;
+    final when = g.reachedOn == null ? savingsWords.reached : savingsWords.cardReachedOn(Fmt.dayShort(g.reachedOn!));
+    return g.over >= 0.005 ? '$when  ·  ${savingsWords.cardOver(veiled(context, Fmt.money(g.over)))}' : when;
   }
   final days = g.daysLeft;
   if (days == null) {
     final eta = g.eta;
-    if (eta == null) return 'No date set';
-    return 'About ${veiled(context, Fmt.money(g.averagePerMonth.roundToDouble()))} a month  ·  there by ${Fmt.month(eta)}';
+    if (eta == null) return savingsWords.cardNoDate;
+    return '${savingsWords.cardPerMonth(veiled(context, Fmt.money(g.averagePerMonth.roundToDouble())))}  ·  ${savingsWords.cardThereBy(Fmt.month(eta))}';
   }
-  if (days < 0) return 'Date passed ${-days} ${days == -1 ? 'day' : 'days'} ago';
-  if (days == 0) return 'Due today';
-  final left = '$days ${days == 1 ? 'day' : 'days'} left';
+  if (days < 0) return savingsWords.cardPassed(-days);
+  if (days == 0) return texts.dueToday;
+  final left = savingsWords.cardDaysLeft(days);
   final pace = g.perMonthShown!;
-  return g.monthsLeft == 1
-      ? '$left  ·  save ${veiled(context, Fmt.money(pace))}'
-      : '$left  ·  save ${veiled(context, Fmt.money(pace))} a month';
+  return '$left  ·  ${(g.monthsLeft == 1 ? savingsWords.cardSave : savingsWords.cardSaveMonthly)(veiled(context, Fmt.money(pace)))}';
 }
 
 class GoalCard extends StatelessWidget {
@@ -204,7 +204,7 @@ class GoalCard extends StatelessWidget {
                             overflow: TextOverflow.ellipsis,
                           ),
                           Text(
-                            target == null ? 'No date' : 'By ${Fmt.dayShort(target)}',
+                            target == null ? savingsWords.noDate : savingsWords.goalBy(Fmt.dayShort(target)),
                             style: t.bodySmall?.copyWith(color: c.muted),
                           ),
                         ],
@@ -226,7 +226,7 @@ class GoalCard extends StatelessWidget {
                     Padding(
                       padding: const EdgeInsets.only(bottom: 3),
                       child: Text(
-                        'of ${veiled(context, Fmt.money(g.target))}',
+                        savingsWords.cardOf(veiled(context, Fmt.money(g.target))),
                         style: t.bodyMedium?.copyWith(color: c.muted),
                       ),
                     ),
@@ -240,7 +240,7 @@ class GoalCard extends StatelessWidget {
                     Text('${g.percent}%', style: moneyStyle(t.labelLarge, color: stateColor)),
                     const Spacer(),
                     Text(
-                      g.reached ? 'Target reached' : '${veiled(context, Fmt.money(g.left))} left',
+                      g.reached ? savingsWords.cardTargetReached : texts.amountLeft(veiled(context, Fmt.money(g.left))),
                       style: moneyStyle(t.bodySmall, weight: FontWeight.w600),
                     ),
                   ],

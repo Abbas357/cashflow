@@ -1,30 +1,52 @@
+import '../../l10n/committee_texts.dart';
+import '../../l10n/shared_texts.dart';
 import 'models.dart';
 
 enum CommitteeEvery {
-  weekly('weekly', 'Weekly'),
-  monthly('monthly', 'Monthly'),
-  days('days', 'Every N days');
+  weekly('weekly'),
+  monthly('monthly'),
+  days('days');
 
   final String code;
-  final String label;
-  const CommitteeEvery(this.code, this.label);
+  const CommitteeEvery(this.code);
 
   static CommitteeEvery parse(String? v) => values.where((e) => e.code == v).firstOrNull ?? monthly;
 }
 
+/// Apart from the enum, so that on the web the texts stay out of the first download.
+extension CommitteeEveryText on CommitteeEvery {
+  String get label => switch (this) {
+    CommitteeEvery.weekly => texts.periodWeekly,
+    CommitteeEvery.monthly => texts.periodMonthly,
+    CommitteeEvery.days => committeeWords.everyNDays,
+  };
+}
+
 enum CommitteeOrder {
-  hand('hand', 'By hand', 'Put the members in order yourself'),
-  drawAll('draw_all', 'Draw it all now', 'Spin the wheel for every round now, one after another'),
-  drawEach('draw_each', 'Draw each round', 'Spin the wheel at each round to pick who takes it');
+  hand('hand'),
+  drawAll('draw_all'),
+  drawEach('draw_each');
 
   final String code;
-  final String label;
-  final String description;
-  const CommitteeOrder(this.code, this.label, this.description);
+  const CommitteeOrder(this.code);
 
   bool get draws => this != hand;
 
   static CommitteeOrder parse(String? v) => values.where((e) => e.code == v).firstOrNull ?? hand;
+}
+
+extension CommitteeOrderText on CommitteeOrder {
+  String get label => switch (this) {
+    CommitteeOrder.hand => committeeWords.orderHand,
+    CommitteeOrder.drawAll => committeeWords.orderDrawAll,
+    CommitteeOrder.drawEach => committeeWords.orderDrawEach,
+  };
+
+  String get description => switch (this) {
+    CommitteeOrder.hand => committeeWords.orderHandText,
+    CommitteeOrder.drawAll => committeeWords.orderDrawAllText,
+    CommitteeOrder.drawEach => committeeWords.orderDrawEachText,
+  };
 }
 
 /// One per account: its id is the account's id.

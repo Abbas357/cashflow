@@ -5,6 +5,8 @@ import '../core/utils/formatters.dart';
 import '../data/models/models.dart';
 import '../data/repositories/bills_repository.dart';
 import '../data/repositories/ledger_repository.dart';
+import '../l10n/bills_texts.dart';
+import '../l10n/shared_texts.dart';
 import '../services/reminders.dart';
 import 'debts.dart' show dueIn;
 
@@ -140,9 +142,9 @@ class BillState {
 
   String get statusLabel => switch (status) {
     BillStatus.overdue || BillStatus.dueToday || BillStatus.due => dueIn(daysLeft!),
-    BillStatus.paid => 'Paid',
-    BillStatus.paused => 'Paused',
-    BillStatus.ended => 'Ended',
+    BillStatus.paid => texts.paid,
+    BillStatus.paused => billsWords.paused,
+    BillStatus.ended => billsWords.ended,
   };
 
   List<(DateTime, DayMark, double)> marks(DateTime from, DateTime to) {
@@ -192,12 +194,15 @@ class BillState {
 }
 
 enum BillLineKind {
-  overdue('Overdue'),
-  due('Due'),
-  paid('Paid');
+  overdue,
+  due,
+  paid;
 
-  final String label;
-  const BillLineKind(this.label);
+  String get label => switch (this) {
+    BillLineKind.overdue => texts.overdue,
+    BillLineKind.due => texts.due,
+    BillLineKind.paid => texts.paid,
+  };
 }
 
 typedef BillLine = ({BillState bill, DateTime day, BillLineKind kind, double amount});
@@ -280,15 +285,17 @@ class BillsBook {
 String billAmountText(BillState s) {
   final v = s.expected;
   if (!s.bill.varies) return Fmt.money(v);
-  return v < 0.005 ? '' : 'about ${Fmt.money(v)}';
+  return v < 0.005 ? '' : billsWords.about(Fmt.money(v));
 }
 
 String billReminderText(BillState s, int days) {
   final amount = billAmountText(s);
-  return '${dueIn(days)}: ${s.bill.name}${amount.isEmpty ? '' : ', $amount'}';
+  final line = texts.labelled(dueIn(days), s.bill.name);
+  return amount.isEmpty ? line : billsWords.lineAmount(line, amount);
 }
 
 Future<List<DueItem>> billsDue(LedgerRepository repo) async {
+  await billsTexts.follow();
   final accounts = {
     for (final a in await repo.accounts())
       if (a.type == AccountType.bills && a.canEdit) a.id: a.name,

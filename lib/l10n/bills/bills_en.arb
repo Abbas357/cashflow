@@ -1,0 +1,2156 @@
+{
+  "@@locale": "en",
+  "about": "about {amount}",
+  "@about": {
+    "description": "An amount that is not known for sure.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "add": "Add",
+  "@add": {
+    "description": "A button: adds a bill or a thing to do."
+  },
+  "addBill": "A bill or subscription",
+  "@addBill": {
+    "description": "A choice."
+  },
+  "addBillText": "Comes again and again, with what it costs a year",
+  "addThing": "A thing to do",
+  "@addThing": {
+    "description": "A choice."
+  },
+  "addThingText": "Buy, collect or pay, once or now and then",
+  "addTitle": "What do you want to add?",
+  "adviceEnded": "Ended on {date}. It is no longer due and its history stays here.",
+  "@adviceEnded": {
+    "description": "About a bill.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "adviceLate": "{count, plural, other{{count} due days unpaid since {date}. Mark each paid or skip it.}}",
+  "@adviceLate": {
+    "description": "About a bill, from two days up.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "adviceLateAmount": "{count, plural, other{{count} due days unpaid since {date}: {amount}. Mark each paid or skip it.}}",
+  "@adviceLateAmount": {
+    "description": "About a bill, from two days up.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "date": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "adviceNothingMore": "Nothing more is due.",
+  "@adviceNothingMore": {
+    "description": "About a bill that is paid."
+  },
+  "advicePaid": "Paid.",
+  "@advicePaid": {
+    "description": "About a bill: it is paid."
+  },
+  "advicePaidOn": "Paid on {date}.",
+  "@advicePaidOn": {
+    "description": "About a bill: it is paid.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "advicePaused": "Paused on {date}. Resume it to start again from the next due day.",
+  "@advicePaused": {
+    "description": "About a bill.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "adviceToday": "Due today. Mark it paid once it is done.",
+  "adviceUnpaid": "Unpaid since {date}.",
+  "@adviceUnpaid": {
+    "description": "About a bill.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "adviceUnpaidAmount": "Unpaid since {date}: {amount}.",
+  "@adviceUnpaidAmount": {
+    "description": "About a bill.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "afford": "Can I afford it?",
+  "@afford": {
+    "description": "A title, a line in the list and a choice in a menu: whether the money is enough."
+  },
+  "affordBills": "Bills due",
+  "@affordBills": {
+    "description": "Beside an amount: the bills until that day."
+  },
+  "affordChoose": "Choose a cash book to see what is left.",
+  "affordIn": "In {cashBook} today",
+  "@affordIn": {
+    "description": "Beside an amount: what is in a cash book now.",
+    "placeholders": {
+      "cashBook": {
+        "type": "String"
+      }
+    }
+  },
+  "affordLeft": "{cashBook}, left by {day}",
+  "@affordLeft": {
+    "description": "Beside an amount. The last value is a day, such as \"31 Dec\" or \"today\".",
+    "placeholders": {
+      "cashBook": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "affordLeftBy": "Left by {day}",
+  "@affordLeftBy": {
+    "description": "Beside an amount. The value is a day, such as \"31 Dec\" or \"today\".",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "affordNextMonth": "End of next month",
+  "@affordNextMonth": {
+    "description": "A choice: until when it is counted."
+  },
+  "affordNoAmount": "{count, plural, =1{1 bill has no amount yet.} other{{count} bills have no amount yet.}}",
+  "@affordNoAmount": {
+    "description": "Under the sum.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "affordNoBook": "Add an Expense Tracker or a Shop to see this.",
+  "affordNoDay": "{count, plural, =1{1 with no day is not counted.} other{{count} with no day are not counted.}}",
+  "@affordNoDay": {
+    "description": "Under the sum: things to buy, collect or pay.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "affordRepeats": "What repeats is counted on each of its days.",
+  "affordShortBy": "Short by {day}",
+  "@affordShortBy": {
+    "description": "Beside an amount that is missing. The value is a day, such as \"31 Dec\" or \"today\".",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "affordText": "This only reads the cash book. Nothing is written in it.",
+  "affordThisMonth": "End of this month",
+  "@affordThisMonth": {
+    "description": "A choice: until when it is counted."
+  },
+  "affordUpTo": "Up to",
+  "@affordUpTo": {
+    "description": "The title of a calendar."
+  },
+  "affordVaries": "A bill that varies counts what it usually comes to.",
+  "affordWith": "With the money in",
+  "@affordWith": {
+    "description": "The label of a list of cash books."
+  },
+  "aMonth": "A month",
+  "@aMonth": {
+    "description": "Above an amount: what a bill costs in a month."
+  },
+  "anotherDay": "Another day",
+  "@anotherDay": {
+    "description": "A choice: opens a calendar."
+  },
+  "askHello": "Hello, a reminder: {line} Thank you.",
+  "@askHello": {
+    "description": "A message to someone who owes money. The value is a sentence.",
+    "placeholders": {
+      "line": {
+        "type": "String"
+      }
+    }
+  },
+  "askHelloName": "Hello {name}, a reminder: {line} Thank you.",
+  "@askHelloName": {
+    "description": "A message to someone who owes money. The last value is a sentence.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "line": {
+        "type": "String"
+      }
+    }
+  },
+  "askNoDay": "{what} is to be collected.",
+  "@askNoDay": {
+    "description": "A sentence of a message to someone who owes money. The value is such as: 500 for \"Books\".",
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "askOn": "{what} is to be collected on {date}.",
+  "@askOn": {
+    "description": "A sentence of a message to someone who owes money. The first value is such as: 500 for \"Books\".",
+    "placeholders": {
+      "what": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "askThing": "\"{thing}\"",
+  "@askThing": {
+    "description": "The first part of a sentence such as: \"Books\" is to be collected today.",
+    "placeholders": {
+      "thing": {
+        "type": "String"
+      }
+    }
+  },
+  "askToday": "{what} is to be collected today.",
+  "@askToday": {
+    "description": "A sentence of a message to someone who owes money. The value is such as: 500 for \"Books\".",
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "askTomorrow": "{what} is to be collected tomorrow.",
+  "@askTomorrow": {
+    "description": "A sentence of a message to someone who owes money. The value is such as: 500 for \"Books\".",
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "askWas": "{what} was to be collected on {date}.",
+  "@askWas": {
+    "description": "A sentence of a message to someone who owes money. The first value is such as: 500 for \"Books\".",
+    "placeholders": {
+      "what": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "askWhat": "{amount} for \"{thing}\"",
+  "@askWhat": {
+    "description": "The first part of a sentence such as: 500 for \"Books\" is to be collected today.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "thing": {
+        "type": "String"
+      }
+    }
+  },
+  "asPlanned": "As planned",
+  "@asPlanned": {
+    "description": "It cost just what was planned."
+  },
+  "aYear": "A year",
+  "@aYear": {
+    "description": "Above an amount: what a bill costs in a year."
+  },
+  "bill": "Bill",
+  "@bill": {
+    "description": "Something that is paid again and again. A title, and the head of a column."
+  },
+  "billAbout": "About how much (optional)",
+  "@billAbout": {
+    "description": "The label of an amount."
+  },
+  "billAmountMissing": "Enter the amount, or choose Varies",
+  "billBelowZero": "The amount cannot be below zero",
+  "billDelete": "Delete bill",
+  "billDeleteLines": "{count, plural, =1{The bill and its history of 1 payment will be removed from this account. Cash Out lines it wrote stay in their cash books. To keep the history, end the bill instead.} other{The bill and its history of {count} payments will be removed from this account. Cash Out lines it wrote stay in their cash books. To keep the history, end the bill instead.}}",
+  "@billDeleteLines": {
+    "description": "Before a bill is deleted.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "billDeleteText": "The bill will be removed from this account.",
+  "billDueOn": "Due on",
+  "@billDueOn": {
+    "description": "A heading above a date."
+  },
+  "billEach": "Amount each time",
+  "@billEach": {
+    "description": "The label of an amount."
+  },
+  "billEdit": "Edit bill",
+  "billEditHelp": "A new amount counts from the next payment. Past payments keep theirs.",
+  "billEnd": "End bill",
+  "@billEnd": {
+    "description": "A button, and a choice in a menu: the bill does not come any more."
+  },
+  "billEvery": "Every",
+  "@billEvery": {
+    "description": "The label of a list of numbers of months, such as \"3 months\"."
+  },
+  "billFirstDue": "First due",
+  "@billFirstDue": {
+    "description": "A heading above a date."
+  },
+  "billFixed": "Fixed",
+  "@billFixed": {
+    "description": "A choice: the amount is the same each time."
+  },
+  "billLastDay": "On the last day of every month",
+  "billMoved": "This applies from this due day on. Past payments keep theirs.",
+  "@billMoved": {
+    "description": "After \"Every month on the 3rd.\""
+  },
+  "billName": "Bill name",
+  "@billName": {
+    "description": "The label of a field."
+  },
+  "billNameHint": "Electricity, Internet, Netflix",
+  "billNameMissing": "Give the bill a name",
+  "billNew": "New bill",
+  "billNewer": "This bill repeats in a way only a newer Cash Flow knows. Update the app to change it.",
+  "billNextDue": "Next due",
+  "@billNextDue": {
+    "description": "A heading above a date."
+  },
+  "billNoteHint": "Customer number, how you pay it",
+  "billNotNumber": "Enter a number",
+  "billPause": "Pause",
+  "@billPause": {
+    "description": "A choice in a menu: the bill does not come for a while."
+  },
+  "billRemindBefore": "The day before the due day, then on the day, and every day while it is overdue.",
+  "@billRemindBefore": {
+    "description": "When the reminders of a bill come."
+  },
+  "billRemindDays": "{days, plural, other{{days} days before the due day, then on the day, and every day while it is overdue.}}",
+  "@billRemindDays": {
+    "description": "When the reminders of a bill come, from two days up.",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "billRemindOn": "On the due day, and every day while it is overdue.",
+  "@billRemindOn": {
+    "description": "When the reminders of a bill come."
+  },
+  "billRemindWeek": "A week before the due day, then on the day, and every day while it is overdue.",
+  "@billRemindWeek": {
+    "description": "When the reminders of a bill come."
+  },
+  "billResume": "Resume",
+  "@billResume": {
+    "description": "A button, and a choice in a menu: a paused bill goes on."
+  },
+  "bills": "Bills",
+  "@bills": {
+    "description": "Above a number or an amount, and the head of a column."
+  },
+  "billSave": "Add bill",
+  "@billSave": {
+    "description": "A button."
+  },
+  "billShortMonths": "In shorter months, on the last day.",
+  "@billShortMonths": {
+    "description": "After \"Every month on the 31st.\""
+  },
+  "billStart": "Quick start",
+  "@billStart": {
+    "description": "A heading above bills to choose from."
+  },
+  "billStartAgain": "Start again",
+  "@billStartAgain": {
+    "description": "A button, and a choice in a menu: a bill that has ended goes on."
+  },
+  "billVaries": "Varies",
+  "@billVaries": {
+    "description": "A choice, and in place of an amount: the amount is not the same each time."
+  },
+  "billVariesHelp": "Each payment asks for what it came to. The totals use the average of the last three.",
+  "bought": "Bought",
+  "@bought": {
+    "description": "On a thing that is done."
+  },
+  "categoryApps": "Apps",
+  "@categoryApps": {
+    "description": "A category of bills."
+  },
+  "categoryElectricity": "Electricity",
+  "@categoryElectricity": {
+    "description": "A category of bills."
+  },
+  "categoryGas": "Gas",
+  "@categoryGas": {
+    "description": "A category of bills."
+  },
+  "categoryGym": "Gym",
+  "@categoryGym": {
+    "description": "A category of bills."
+  },
+  "categoryInsurance": "Insurance",
+  "@categoryInsurance": {
+    "description": "A category of bills."
+  },
+  "categoryInternet": "Internet",
+  "@categoryInternet": {
+    "description": "A category of bills."
+  },
+  "categoryLoan": "Loan or card",
+  "@categoryLoan": {
+    "description": "A category of bills."
+  },
+  "categoryPhone": "Phone",
+  "@categoryPhone": {
+    "description": "A category of bills."
+  },
+  "categoryRent": "Rent",
+  "@categoryRent": {
+    "description": "A category of bills."
+  },
+  "categoryRest": "Other",
+  "@categoryRest": {
+    "description": "A category of bills: all that fits no other."
+  },
+  "categorySchool": "School fees",
+  "@categorySchool": {
+    "description": "A category of bills."
+  },
+  "categoryStreaming": "Streaming",
+  "@categoryStreaming": {
+    "description": "A category of bills: films and music."
+  },
+  "categoryWater": "Water",
+  "@categoryWater": {
+    "description": "A category of bills."
+  },
+  "changeLess": "The last payment was {amount} less than the one before.",
+  "@changeLess": {
+    "description": "About the payments of a bill.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "changeLessPercent": "The last payment was {amount} ({percent}%) less than the one before.",
+  "@changeLessPercent": {
+    "description": "About the payments of a bill.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "changeMore": "The last payment was {amount} more than the one before.",
+  "@changeMore": {
+    "description": "About the payments of a bill.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "changeMorePercent": "The last payment was {amount} ({percent}%) more than the one before.",
+  "@changeMorePercent": {
+    "description": "About the payments of a bill.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "changeRange": "Lowest {low}, highest {high}.",
+  "@changeRange": {
+    "description": "About the payments of a bill: two amounts.",
+    "placeholders": {
+      "low": {
+        "type": "String"
+      },
+      "high": {
+        "type": "String"
+      }
+    }
+  },
+  "changeSame": "The last payment was the same as the one before.",
+  "costMonth": "a month",
+  "@costMonth": {
+    "description": "Beside an amount: what all bills cost in a month."
+  },
+  "costNoCategory": "No category",
+  "@costNoCategory": {
+    "description": "Beside a bar: bills without a category."
+  },
+  "costPaused": "{count} paused",
+  "@costPaused": {
+    "description": "Under what all bills cost: how many of them are paused.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "costRepeating": "{count} repeating",
+  "@costRepeating": {
+    "description": "Under what all bills cost: how many of them come again.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "costTitle": "Your bills cost",
+  "@costTitle": {
+    "description": "Above an amount."
+  },
+  "costVaries": "Amount varies",
+  "@costVaries": {
+    "description": "In place of an amount."
+  },
+  "costVariesAbout": "Varies, about {amount}",
+  "@costVariesAbout": {
+    "description": "An amount that is not the same each time.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "dayNothing": "{date}, nothing",
+  "@dayNothing": {
+    "description": "Read aloud for a day of the calendar.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "dayThings": "{count, plural, other{{date}, {count} to see}}",
+  "@dayThings": {
+    "description": "Read aloud for a day of the calendar.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "doneMany": "{count, plural, other{{name} finished {count} things: {things}}}",
+  "@doneMany": {
+    "description": "A notice on the phone: another member did these.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      },
+      "things": {
+        "type": "String"
+      }
+    }
+  },
+  "doneMore": "{count, plural, other{{name} finished {count} things: {things} and more}}",
+  "@doneMore": {
+    "description": "A notice on the phone, from four things up.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      },
+      "things": {
+        "type": "String"
+      }
+    }
+  },
+  "doneOne": "{name} finished: {thing}",
+  "@doneOne": {
+    "description": "A notice on the phone: another member did this.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "thing": {
+        "type": "String"
+      }
+    }
+  },
+  "drop": "Drop",
+  "@drop": {
+    "description": "A button: the thing will not be done."
+  },
+  "dropDone": "Dropped: {thing}.",
+  "@dropDone": {
+    "description": "A short notice.",
+    "placeholders": {
+      "thing": {
+        "type": "String"
+      }
+    }
+  },
+  "dropOne": "Only this one",
+  "@dropOne": {
+    "description": "A button: it still comes again."
+  },
+  "dropped": "Dropped",
+  "@dropped": {
+    "description": "On a thing that will not be done."
+  },
+  "droppedDay": "Dropped {day}",
+  "@droppedDay": {
+    "description": "On a thing. The value is such as \"today\" or \"3 Jan\".",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "dropRepeats": "{every, select, day{It comes every day. Drop only this one, or stop it for good?} week{It comes every week. Drop only this one, or stop it for good?} month{It comes every month. Drop only this one, or stop it for good?} other{It comes every year. Drop only this one, or stop it for good?}}",
+  "@dropRepeats": {
+    "description": "The value is day, week, month or year: a code.",
+    "placeholders": {
+      "every": {
+        "type": "String"
+      }
+    }
+  },
+  "dropStop": "Stop it",
+  "@dropStop": {
+    "description": "A button: it does not come again."
+  },
+  "dropText": "It will not be done. It moves to Done, marked as dropped, and leaves the totals.",
+  "dropTitle": "Drop this?",
+  "electricity": "Electricity",
+  "@electricity": {
+    "description": "A bill for a home. It can become the name of one."
+  },
+  "ended": "Ended",
+  "@ended": {
+    "description": "On a bill, and a heading above such bills: it does not come any more."
+  },
+  "endText": "It is no longer due and you are not reminded about it. Every payment stays in its history.",
+  "endTitle": "End {bill}?",
+  "@endTitle": {
+    "description": "The title of a question.",
+    "placeholders": {
+      "bill": {
+        "type": "String"
+      }
+    }
+  },
+  "everyMonthOn": "Every month on {day}",
+  "@everyMonthOn": {
+    "description": "When a bill comes. The value is such as \"the 3rd\" or \"the last day\".",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "everyMonths": "{count, plural, other{Every {count} months}}",
+  "@everyMonths": {
+    "description": "How often a bill comes, from two months up.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "everyMonthsOn": "{count, plural, other{Every {count} months on {day}}}",
+  "@everyMonthsOn": {
+    "description": "When a bill comes, from two months up. The last value is such as \"the 3rd\" or \"the last day\".",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "everyWeekOn": "Every {day}",
+  "@everyWeekOn": {
+    "description": "When a bill comes. The value is the name of a day, such as Monday.",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "everyYearFebruary": "Every year on the last day of February",
+  "@everyYearFebruary": {
+    "description": "When a bill comes."
+  },
+  "everyYearOn": "Every year on {date}",
+  "@everyYearOn": {
+    "description": "When a bill comes. The value is a day and a month.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "finish": "Finish",
+  "@finish": {
+    "description": "A title and a button: the thing is done."
+  },
+  "finishAmountMissing": "Enter an amount, or 0",
+  "finishCollectedBefore": "{amount} collected before, {left} left",
+  "@finishCollectedBefore": {
+    "description": "Under the amount: two amounts.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "left": {
+        "type": "String"
+      }
+    }
+  },
+  "finishCollectedNow": "Collected now",
+  "@finishCollectedNow": {
+    "description": "The label of an amount."
+  },
+  "finishCost": "What it really cost",
+  "@finishCost": {
+    "description": "The label of an amount."
+  },
+  "finishDone": "Finished: {thing}.",
+  "@finishDone": {
+    "description": "A short notice.",
+    "placeholders": {
+      "thing": {
+        "type": "String"
+      }
+    }
+  },
+  "finished": "Finished",
+  "@finished": {
+    "description": "On a thing that is done, above a number, and the head of a column."
+  },
+  "finishedDay": "Finished {day}",
+  "@finishedDay": {
+    "description": "On a thing that is done. The value is such as \"today\" or \"3 Jan\".",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "finishedDayBy": "Finished {day} by {name}",
+  "@finishedDayBy": {
+    "description": "On a thing that is done. The first value is such as \"today\" or \"3 Jan\".",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "finishedDayYou": "Finished {day} by you",
+  "@finishedDayYou": {
+    "description": "On a thing that is done. The value is such as \"today\" or \"3 Jan\".",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "finishIt": "Finish it",
+  "@finishIt": {
+    "description": "A choice."
+  },
+  "finishLess": "{amount} less than planned.",
+  "@finishLess": {
+    "description": "Under the amount.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "finishMore": "{amount} more than planned.",
+  "@finishMore": {
+    "description": "Under the amount.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "finishNoCashBook": "Add an Expense Tracker or a Shop to keep this money in a cash book too.",
+  "finishNotCollected": "{amount} is not collected.",
+  "@finishNotCollected": {
+    "description": "Under the amount.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "finishNothing": "Nothing to finish",
+  "finishNothingLeft": "Nothing is left after this, so it is finished.",
+  "finishNothingText": "This was finished or removed on another device.",
+  "finishPaidBefore": "{amount} paid before, {left} left",
+  "@finishPaidBefore": {
+    "description": "Under the amount: two amounts.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "left": {
+        "type": "String"
+      }
+    }
+  },
+  "finishPaidNow": "Paid now",
+  "@finishPaidNow": {
+    "description": "The label of an amount."
+  },
+  "finishPartDone": "{amount} recorded. {left} left.",
+  "@finishPartDone": {
+    "description": "A short notice: two amounts.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "left": {
+        "type": "String"
+      }
+    }
+  },
+  "finishPartMissing": "Enter the amount of this part",
+  "finishPartSave": "Record this part",
+  "@finishPartSave": {
+    "description": "A button."
+  },
+  "finishPlanned": "Planned {amount}",
+  "@finishPlanned": {
+    "description": "Under the amount.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "finishRecord": "Also record in a cash book",
+  "finishRecordText": "As {kind}, an ordinary line there. Undo takes the line away too.",
+  "@finishRecordText": {
+    "description": "The value is Cash In or Cash Out.",
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "finishStillLeft": "{amount} is left after this.",
+  "@finishStillLeft": {
+    "description": "Under the amount of a part.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "gas": "Gas",
+  "@gas": {
+    "description": "A bill for a home. It can become the name of one."
+  },
+  "guideAdd": "Press here to add your first bill, such as rent, electricity or the internet.",
+  "guideAddThing": "Now a thing to do: something to buy, collect or pay. Press Add again.",
+  "guideAfford": "Choose a cash book here, and see what is left after all of it.",
+  "guideAmount": "Type how much you pay each time. If that changes, such as for electricity, choose Varies.",
+  "guideBill": "A bill comes again and again. Press it.",
+  "guideDone": "When a bill is paid or a thing is done, press here. It can record the money in your cash book too.",
+  "guideDue": "This is the day it is first due. Press it to choose another day, or go on.",
+  "guideHere": "Here is your bill, with the day it is due. Press it to see its payments or change it.",
+  "guideKeep": "Press to keep it.",
+  "guideName": "Type what the bill is called.",
+  "guideSave": "Press to save the bill. You are reminded before it is due.",
+  "guideThing": "This time choose a thing to do.",
+  "guideThingAmount": "Type what you think it will be. You can leave this out, and choose a day under it.",
+  "guideTitle": "Type what it is, such as school shoes. Above it, choose Buy, Collect, Pay or Other.",
+  "guideTotals": "What there is to pay, to buy and to collect, all together. Press one to see only those.",
+  "gym": "Gym",
+  "@gym": {
+    "description": "A bill for a home. It can become the name of one."
+  },
+  "homeAddBill": "Add a bill or subscription",
+  "@homeAddBill": {
+    "description": "A choice in a menu."
+  },
+  "homeAddHint": "Add a bill or a thing to do (Ctrl+I)",
+  "@homeAddHint": {
+    "description": "Shown when the mouse rests on Add. Ctrl+I is a key and stays."
+  },
+  "homeAddThing": "Add a thing to do",
+  "@homeAddThing": {
+    "description": "A choice in a menu."
+  },
+  "homeAllDone": "Everything here is done already.",
+  "homeBillEnded": "{bill} has ended.",
+  "@homeBillEnded": {
+    "description": "A short notice.",
+    "placeholders": {
+      "bill": {
+        "type": "String"
+      }
+    }
+  },
+  "homeBillPaid": "{bill} is already paid.",
+  "@homeBillPaid": {
+    "description": "A short notice.",
+    "placeholders": {
+      "bill": {
+        "type": "String"
+      }
+    }
+  },
+  "homeBillPaused": "{bill} is paused. Resume it first.",
+  "@homeBillPaused": {
+    "description": "A short notice.",
+    "placeholders": {
+      "bill": {
+        "type": "String"
+      }
+    }
+  },
+  "homeDone": "Mark done",
+  "@homeDone": {
+    "description": "A button: a bill is paid, or a thing is done."
+  },
+  "homeDoneHint": "A bill is paid, or a thing is done (Ctrl+O)",
+  "@homeDoneHint": {
+    "description": "Shown when the mouse rests on Mark done. Ctrl+O is a key and stays."
+  },
+  "homeEmpty": "Never miss a bill, or a thing to do",
+  "homeEmptyText": "Add your bills and subscriptions, and what you plan to buy, must collect or have to pay. You are reminded before each one, see what it all comes to, and can keep the money in your cash book too.",
+  "homeGone": "That is no longer here.",
+  "homeNothingChosen": "Nothing chosen",
+  "homeNothingChosenText": "Choose one from the list to see it here.",
+  "homeNothingDue": "Nothing is due right now.",
+  "homeThingDropped": "{thing} is already dropped.",
+  "@homeThingDropped": {
+    "description": "A short notice.",
+    "placeholders": {
+      "thing": {
+        "type": "String"
+      }
+    }
+  },
+  "homeThingFinished": "{thing} is already finished.",
+  "@homeThingFinished": {
+    "description": "A short notice.",
+    "placeholders": {
+      "thing": {
+        "type": "String"
+      }
+    }
+  },
+  "important": "Important",
+  "@important": {
+    "description": "A mark on a thing to do, and a switch."
+  },
+  "internet": "Internet",
+  "@internet": {
+    "description": "A bill for a home. It can become the name of one."
+  },
+  "kindBuy": "Buy",
+  "@kindBuy": {
+    "description": "A kind of thing to do."
+  },
+  "kindCollect": "Collect",
+  "@kindCollect": {
+    "description": "A kind of thing to do: money from someone."
+  },
+  "kindOther": "Other",
+  "@kindOther": {
+    "description": "A kind of thing to do: none of buy, collect and pay."
+  },
+  "kindPay": "Pay",
+  "@kindPay": {
+    "description": "A kind of thing to do."
+  },
+  "lineAmount": "{line}, {amount}",
+  "@lineAmount": {
+    "description": "A reminder with its amount at the end, such as \"Due today: Internet, 2,500\".",
+    "placeholders": {
+      "line": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "lineDeleted": "Cash Out line deleted from {cashBook}",
+  "@lineDeleted": {
+    "description": "Under a payment. The value is the name of a cash book.",
+    "placeholders": {
+      "cashBook": {
+        "type": "String"
+      }
+    }
+  },
+  "lineElsewhere": "Cash Out in another cash book",
+  "@lineElsewhere": {
+    "description": "Under a payment: it is a line in a cash book that is not on this device."
+  },
+  "lineFrom": "{thing} from {name}",
+  "@lineFrom": {
+    "description": "A thing to do with its person, such as \"Collect the deposit from Ali\".",
+    "placeholders": {
+      "thing": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "lineIn": "Cash Out in {cashBook}",
+  "@lineIn": {
+    "description": "Under a payment. The value is the name of a cash book.",
+    "placeholders": {
+      "cashBook": {
+        "type": "String"
+      }
+    }
+  },
+  "lineTo": "{thing} to {name}",
+  "@lineTo": {
+    "description": "A thing to do with its person, such as \"Pay the repair to Ali\".",
+    "placeholders": {
+      "thing": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "lineWith": "{thing}, {name}",
+  "@lineWith": {
+    "description": "A thing to do with its person, such as \"Buy school shoes, Sara\".",
+    "placeholders": {
+      "thing": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "listAllDays": "All days",
+  "@listAllDays": {
+    "description": "A button: no longer shows a single day."
+  },
+  "listAllDone": "Everything is done.",
+  "listDay": "On this day",
+  "@listDay": {
+    "description": "A heading above what falls on a day of the calendar."
+  },
+  "listDayNothing": "Nothing falls on this day any more.",
+  "listDone": "Done and paid",
+  "@listDone": {
+    "description": "A choice: shows what is over."
+  },
+  "listDoneNothing": "Nothing is done or paid yet.",
+  "listEveryone": "Everyone",
+  "@listEveryone": {
+    "description": "A choice in a list of people."
+  },
+  "listFoundNothing": "Nothing found here.",
+  "markPaid": "Mark paid",
+  "@markPaid": {
+    "description": "A button."
+  },
+  "mobile": "Mobile",
+  "@mobile": {
+    "description": "A bill for a home: a mobile phone. It can become the name of one."
+  },
+  "monthAfter": "Month after",
+  "@monthAfter": {
+    "description": "On an arrow."
+  },
+  "monthBefore": "Month before",
+  "@monthBefore": {
+    "description": "On an arrow."
+  },
+  "monthBills": "{count, plural, =1{1 bill} other{{count} bills}}",
+  "@monthBills": {
+    "description": "Under the calendar.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "monthNothing": "Nothing falls in {month}.",
+  "@monthNothing": {
+    "description": "Under the calendar. The value is a month and a year.",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "monthPaid": "Paid or done",
+  "@monthPaid": {
+    "description": "Beside a colour of the calendar."
+  },
+  "months": "{count, plural, other{{count} months}}",
+  "@months": {
+    "description": "From two months up.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "monthThings": "{count, plural, =1{1 thing to do} other{{count} things to do}}",
+  "@monthThings": {
+    "description": "Under the calendar.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "monthView": "Month view",
+  "@monthView": {
+    "description": "A title and a button: a calendar with what is due."
+  },
+  "nextDue": "Next due {date}.",
+  "@nextDue": {
+    "description": "About a bill.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "nextOne": "The next one is {day}.",
+  "@nextOne": {
+    "description": "After \"Finished: Water the plants.\" The value is such as \"tomorrow\" or \"3 Jan\".",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "nextWeek": "Next week",
+  "@nextWeek": {
+    "description": "A choice of a day."
+  },
+  "noDayNoReminder": "With no day it does not remind.",
+  "noReminder": "It does not remind.",
+  "noteOptional": "Note (optional)",
+  "once": "Once",
+  "@once": {
+    "description": "A choice: a bill that comes a single time."
+  },
+  "onceOn": "Once, on {date}",
+  "@onceOn": {
+    "description": "When a bill comes.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "onlyThisOne": "Only this one. The ones after it keep their days.",
+  "over": "{amount} over",
+  "@over": {
+    "description": "More than was planned.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "overPlan": "Over the plan",
+  "@overPlan": {
+    "description": "Above an amount: more than was planned."
+  },
+  "paidOnDay": "Paid {date}",
+  "@paidOnDay": {
+    "description": "Under a payment: the day it was paid.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "paneChanges": "How the amount changed",
+  "@paneChanges": {
+    "description": "A heading above a chart."
+  },
+  "paneDeleteLines": "{count, plural, =1{The bill and its history of 1 payment will be removed. Cash Out lines it wrote stay in their cash books. To keep the history, end the bill instead.} other{The bill and its history of {count} payments will be removed. Cash Out lines it wrote stay in their cash books. To keep the history, end the bill instead.}}",
+  "@paneDeleteLines": {
+    "description": "Before a bill is deleted.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "paneEach": "each time",
+  "@paneEach": {
+    "description": "Under an amount."
+  },
+  "paneGone": "This bill was deleted from the account.",
+  "paneNothingPaid": "Nothing paid yet.",
+  "panePaidInAll": "Paid in all",
+  "@panePaidInAll": {
+    "description": "Above an amount."
+  },
+  "paneRemindBefore": "Reminds you the day before and on the day, then while overdue",
+  "@paneRemindBefore": {
+    "description": "A button that shows when the reminders of a bill come."
+  },
+  "paneRemindDays": "{days, plural, other{Reminds you {days} days before and on the day, then while overdue}}",
+  "@paneRemindDays": {
+    "description": "A button that shows when the reminders of a bill come, from two days up.",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "paneRemindOn": "Reminds you on the day, then while overdue",
+  "@paneRemindOn": {
+    "description": "A button that shows when the reminders of a bill come."
+  },
+  "paneRemindWeek": "Reminds you a week before and on the day, then while overdue",
+  "@paneRemindWeek": {
+    "description": "A button that shows when the reminders of a bill come."
+  },
+  "paneVaries": "varies, about this each time",
+  "@paneVaries": {
+    "description": "Under an amount that is not the same each time."
+  },
+  "part": "Part of it",
+  "@part": {
+    "description": "A title and a button: a part of the money is paid or collected now."
+  },
+  "partLineDeleted": "Its line was deleted in {cashBook}",
+  "@partLineDeleted": {
+    "description": "Under a part. The value is the name of a cash book.",
+    "placeholders": {
+      "cashBook": {
+        "type": "String"
+      }
+    }
+  },
+  "partLineGoes": "Its line in {cashBook} goes too.",
+  "@partLineGoes": {
+    "description": "Before a part is taken back. The value is the name of a cash book.",
+    "placeholders": {
+      "cashBook": {
+        "type": "String"
+      }
+    }
+  },
+  "partLineIn": "Also in {cashBook}",
+  "@partLineIn": {
+    "description": "Under a part. The value is the name of a cash book.",
+    "placeholders": {
+      "cashBook": {
+        "type": "String"
+      }
+    }
+  },
+  "partText": "{amount} on {date} no longer counts.",
+  "@partText": {
+    "description": "Before a part is taken back.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "partTitle": "Take back this part?",
+  "paused": "Paused",
+  "@paused": {
+    "description": "On a bill, and a heading above such bills: it does not come for a while."
+  },
+  "payAmount": "Amount paid",
+  "@payAmount": {
+    "description": "The label of an amount."
+  },
+  "payAmountMissing": "Enter what you paid",
+  "payChoose": "Choose a bill",
+  "payDone": "Paid: {bill}.",
+  "@payDone": {
+    "description": "A short notice.",
+    "placeholders": {
+      "bill": {
+        "type": "String"
+      }
+    }
+  },
+  "payDoneBill": "bill",
+  "@payDoneBill": {
+    "description": "In a short notice, in place of the name of a bill that is gone, such as \"Paid: bill.\""
+  },
+  "payEarly": "Paying early. The next due day becomes {date}.",
+  "@payEarly": {
+    "description": "Before a bill is marked as paid.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "payLast": "This bill comes once, so nothing more is due after this.",
+  "payLastTime": "Last time {amount} on {date}",
+  "@payLastTime": {
+    "description": "Under the amount.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "payLineText": "An ordinary line in a cash book. Undo takes it away again.",
+  "paymentDue": "{bill}, due {date}",
+  "@paymentDue": {
+    "description": "Under the title of a payment.",
+    "placeholders": {
+      "bill": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentPaidOn": "Paid on {date}",
+  "@paymentPaidOn": {
+    "description": "Under the title of a payment.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentSkipped": "Skipped {date}",
+  "@paymentSkipped": {
+    "description": "A bill was skipped on this due day.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "payNext": "The next due day becomes {date}.",
+  "@payNext": {
+    "description": "Before a bill is marked as paid.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "payNoCashBook": "Add an Expense Tracker to keep bills in a cash book too.",
+  "payOldest": "{count, plural, other{{count} due days are unpaid. This pays the oldest, from {date}.}}",
+  "@payOldest": {
+    "description": "Before a bill is marked as paid, from two days up.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "payOn": "Paid on",
+  "@payOn": {
+    "description": "The label of a date."
+  },
+  "payVaries": "This bill varies: enter what this one came to",
+  "perYear": "{amount} a year",
+  "@perYear": {
+    "description": "Under what all bills cost in a month.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "phraseBuy": "Buy {thing}",
+  "@phraseBuy": {
+    "description": "A thing to do, such as \"Buy school shoes\".",
+    "placeholders": {
+      "thing": {
+        "type": "String"
+      }
+    }
+  },
+  "phraseCollect": "Collect {thing}",
+  "@phraseCollect": {
+    "description": "A thing to do, such as \"Collect the deposit\".",
+    "placeholders": {
+      "thing": {
+        "type": "String"
+      }
+    }
+  },
+  "phrasePay": "Pay {thing}",
+  "@phrasePay": {
+    "description": "A thing to do, such as \"Pay the electrician\".",
+    "placeholders": {
+      "thing": {
+        "type": "String"
+      }
+    }
+  },
+  "planned": "Planned",
+  "@planned": {
+    "description": "Above an amount, and the head of a column."
+  },
+  "putOff": "Put off: {thing}",
+  "@putOff": {
+    "description": "A title.",
+    "placeholders": {
+      "thing": {
+        "type": "String"
+      }
+    }
+  },
+  "putOffDone": "{thing}: put off to {day}",
+  "@putOffDone": {
+    "description": "A short notice. The last value is such as \"tomorrow\" or \"tomorrow, 06:00 PM\".",
+    "placeholders": {
+      "thing": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "putOffTo": "Put off to",
+  "@putOffTo": {
+    "description": "The title of a calendar."
+  },
+  "refusedCollected": "Money is already collected for this. Take its parts back first to make it {kind}.",
+  "@refusedCollected": {
+    "description": "The value is Buy, Collect, Pay or Other.",
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "refusedDropped": "This was dropped. Bring it back first.",
+  "refusedFinished": "This is already finished.",
+  "refusedGone": "This is no longer here.",
+  "refusedOpen": "This is already open.",
+  "refusedPaid": "Money is already paid for this. Take its parts back first to make it {kind}.",
+  "@refusedPaid": {
+    "description": "The value is Buy, Collect, Pay or Other.",
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "refusedStep": "This step is no longer here.",
+  "remindBefore": "The day before",
+  "@remindBefore": {
+    "description": "A choice: a reminder one day before something is due."
+  },
+  "remindDays": "{days, plural, other{{days} days before}}",
+  "@remindDays": {
+    "description": "A choice: a reminder some days before something is due.",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "remindMe": "Remind me",
+  "@remindMe": {
+    "description": "A heading."
+  },
+  "remindOn": "On the day",
+  "@remindOn": {
+    "description": "A choice: a reminder on the day something is due."
+  },
+  "remindsAt": "{days, plural, =0{Reminds at {time}.} =1{Reminds at {time}, and the day before.} other{Reminds at {time}, and {days} days before.}}",
+  "@remindsAt": {
+    "description": "When a reminder comes.",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "remindsMorning": "{days, plural, =0{Reminds that morning.} =1{Reminds that morning, and the day before.} other{Reminds that morning, and {days} days before.}}",
+  "@remindsMorning": {
+    "description": "When a reminder comes.",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "remindWeek": "A week before",
+  "@remindWeek": {
+    "description": "A choice: a reminder a week before something is due."
+  },
+  "rent": "Rent",
+  "@rent": {
+    "description": "A bill for a home. It can become the name of one."
+  },
+  "reopen": "Open it again",
+  "@reopen": {
+    "description": "A button."
+  },
+  "reopenDone": "Open again.",
+  "@reopenDone": {
+    "description": "A short notice."
+  },
+  "reopenStays": "Open again. Its line in {cashBook} stays: you cannot change that cash book.",
+  "@reopenStays": {
+    "description": "A short notice. The value is the name of a cash book.",
+    "placeholders": {
+      "cashBook": {
+        "type": "String"
+      }
+    }
+  },
+  "reopenUndo": "Undo, open it again",
+  "@reopenUndo": {
+    "description": "A button."
+  },
+  "repeatDay": "Every day",
+  "@repeatDay": {
+    "description": "A choice: how often a thing comes."
+  },
+  "repeatMonth": "Every month",
+  "@repeatMonth": {
+    "description": "A choice: how often a thing comes."
+  },
+  "repeatMonths": "Every few months",
+  "@repeatMonths": {
+    "description": "A choice: a bill that comes every two months or more."
+  },
+  "repeatNever": "Never",
+  "@repeatNever": {
+    "description": "A choice: it does not come again."
+  },
+  "repeats": "Repeats",
+  "@repeats": {
+    "description": "A heading, and the head of a column: how often a bill comes."
+  },
+  "repeatWeek": "Every week",
+  "@repeatWeek": {
+    "description": "A choice: how often a thing comes."
+  },
+  "repeatYear": "Every year",
+  "@repeatYear": {
+    "description": "A choice: how often a thing comes."
+  },
+  "reportAfter": "After that",
+  "@reportAfter": {
+    "description": "In a column of months: everything later than the last one."
+  },
+  "reportBoughtPaid": "Bought and paid",
+  "@reportBoughtPaid": {
+    "description": "Above an amount."
+  },
+  "reportByKind": "By kind",
+  "@reportByKind": {
+    "description": "A heading above a table."
+  },
+  "reportComingNothing": "Nothing with an amount is coming up.",
+  "reportComingText": "As of {date}. What repeats is counted on each of its days, for a year.",
+  "@reportComingText": {
+    "description": "Under the title of a report.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "reportCostNothing": "No bills that repeat yet. Paused and ended bills cost nothing.",
+  "reportCostText": "Bills that repeat, as they stand today",
+  "reportDifference": "Difference",
+  "@reportDifference": {
+    "description": "Above an amount, and the head of a column: what comes in less what goes out."
+  },
+  "reportFinishedNothing": "Nothing with an amount was finished in {period}.",
+  "@reportFinishedNothing": {
+    "description": "The value is a period, such as \"December 2026\".",
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "reportKind": "Kind",
+  "@reportKind": {
+    "description": "The head of a column: bill, buy, collect or pay."
+  },
+  "reportMonthNothing": "Nothing is due, paid or done this month.",
+  "reportOneByOne": "One by one",
+  "@reportOneByOne": {
+    "description": "A heading above a table."
+  },
+  "reportOverUnder": "Over or under",
+  "@reportOverUnder": {
+    "description": "The head of a column: how far it was from the plan."
+  },
+  "reportPerMonth": "Per month",
+  "@reportPerMonth": {
+    "description": "Above an amount, and the head of a column."
+  },
+  "reportPerYear": "Per year",
+  "@reportPerYear": {
+    "description": "Above an amount, and the head of a column."
+  },
+  "reportReal": "Real",
+  "@reportReal": {
+    "description": "The head of a column: what it came to in the end."
+  },
+  "reportStatus": "Status",
+  "@reportStatus": {
+    "description": "The head of a column: paid, due or late."
+  },
+  "reportWhat": "What",
+  "@reportWhat": {
+    "description": "The head of a column: the name of a bill or a thing."
+  },
+  "rowDue": "due {date}",
+  "@rowDue": {
+    "description": "On a payment, after the day it was made.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "rowFrom": "from {name}",
+  "@rowFrom": {
+    "description": "Under a thing, after its day: who has to pay it.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "rowNext": "next {date}",
+  "@rowNext": {
+    "description": "On a bill that is paid: the day it is due again.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "rowOf": "of {planned}",
+  "@rowOf": {
+    "description": "Beside what is left: the whole amount.",
+    "placeholders": {
+      "planned": {
+        "type": "String"
+      }
+    }
+  },
+  "rowRepeats": "{every, select, day{every day} week{every week} month{every month} other{every year}}",
+  "@rowRepeats": {
+    "description": "Under a thing, after its day: how often it comes. The value is day, week, month or year: a code.",
+    "placeholders": {
+      "every": {
+        "type": "String"
+      }
+    }
+  },
+  "rowSkipped": "Skipped, was due {date}",
+  "@rowSkipped": {
+    "description": "On a bill that was skipped.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "rowSteps": "{done} of {count} steps",
+  "@rowSteps": {
+    "description": "Under a thing: how many of its smaller parts are done.",
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rowTo": "to {name}",
+  "@rowTo": {
+    "description": "Under a thing, after its day: who gets the money.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "rowUnpaid": "{count, plural, other{{count} unpaid}}",
+  "@rowUnpaid": {
+    "description": "On a bill: how many of its due days are not paid, from two up.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rowVaries": "{every}, varies",
+  "@rowVaries": {
+    "description": "On a bill whose amount is not the same each time. The value is such as Monthly.",
+    "placeholders": {
+      "every": {
+        "type": "String"
+      }
+    }
+  },
+  "sayLate": "{days, plural, =1{Late by 1 day} other{Late by {days} days}}",
+  "@sayLate": {
+    "description": "The beginning of a reminder on the phone.",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "sayTodayAt": "Today at {time}",
+  "@sayTodayAt": {
+    "description": "The beginning of a reminder on the phone.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "sayTomorrowAt": "Tomorrow at {time}",
+  "@sayTomorrowAt": {
+    "description": "The beginning of a reminder on the phone.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "schoolFees": "School fees",
+  "@schoolFees": {
+    "description": "A bill for a home. It can become the name of one."
+  },
+  "skipDone": "Skipped: {bill}.",
+  "@skipDone": {
+    "description": "A short notice.",
+    "placeholders": {
+      "bill": {
+        "type": "String"
+      }
+    }
+  },
+  "skipped": "Skipped",
+  "@skipped": {
+    "description": "On a bill: this due day was not paid and does not count."
+  },
+  "skipText": "It is not paid and no longer due, and you are not reminded about it. Undo brings it back.",
+  "skipTitle": "Skip {bill} due {date}?",
+  "@skipTitle": {
+    "description": "The title of a question.",
+    "placeholders": {
+      "bill": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "someDay": "Some day",
+  "@someDay": {
+    "description": "On things without a day, and above them."
+  },
+  "steps": "Steps",
+  "@steps": {
+    "description": "A heading: the smaller parts of a thing to do."
+  },
+  "takeBack": "Take back",
+  "@takeBack": {
+    "description": "A button."
+  },
+  "thingDeleteLines": "What it recorded in {cashBooks} stays there.",
+  "@thingDeleteLines": {
+    "description": "Before a thing is deleted. The value is one cash book or more.",
+    "placeholders": {
+      "cashBooks": {
+        "type": "String"
+      }
+    }
+  },
+  "thingDeleteText": "It goes from the list and from the reports. To keep it, drop it instead.",
+  "thingDeleteTitle": "Delete this?",
+  "thingFrom": "From {name}",
+  "@thingFrom": {
+    "description": "Under a thing: who has to pay it.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "thingGone": "Not here",
+  "thingGoneText": "This is no longer here.",
+  "thingLate": "Late, {day}",
+  "@thingLate": {
+    "description": "On a thing that is late: the day it was due.",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "thingLeft": "Left",
+  "@thingLeft": {
+    "description": "Beside an amount: what is still to pay or to collect."
+  },
+  "thingTo": "To {name}",
+  "@thingTo": {
+    "description": "Under a thing: who gets the money.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "thisEvening": "This evening",
+  "@thisEvening": {
+    "description": "A choice of a time."
+  },
+  "thisWeek": "This week",
+  "@thisWeek": {
+    "description": "A heading above what is due."
+  },
+  "tickDone": "{step}: ticked",
+  "@tickDone": {
+    "description": "A short notice: a smaller part is done.",
+    "placeholders": {
+      "step": {
+        "type": "String"
+      }
+    }
+  },
+  "tickRecord": "Record {amount}",
+  "@tickRecord": {
+    "description": "A button.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "toBuy": "To buy",
+  "@toBuy": {
+    "description": "Above an amount or things: what is planned to be bought."
+  },
+  "toBuyAndPay": "To buy and pay",
+  "@toBuyAndPay": {
+    "description": "Above an amount."
+  },
+  "toCollect": "To collect",
+  "@toCollect": {
+    "description": "Above an amount or things: money that others have to pay."
+  },
+  "toDo": "To do",
+  "@toDo": {
+    "description": "On a thing that is still open."
+  },
+  "todoAmount": "Amount (optional)",
+  "todoAmountHelp": "What you think it will be",
+  "todoDaysLess": "Fewer days",
+  "@todoDaysLess": {
+    "description": "On a minus button."
+  },
+  "todoDaysMore": "More days",
+  "@todoDaysMore": {
+    "description": "On a plus button."
+  },
+  "todoHintBuy": "School shoes",
+  "todoHintCollect": "The rest of the money from Ali",
+  "@todoHintCollect": {
+    "description": "An example. Ali is a name."
+  },
+  "todoHintOther": "Ask about the loan",
+  "todoHintPay": "The electrician",
+  "todoImportantText": "Comes first on its day",
+  "todoLess": "Less",
+  "@todoLess": {
+    "description": "A button: shows fewer fields."
+  },
+  "todoMore": "More: time, person, steps, repeat",
+  "@todoMore": {
+    "description": "A button: shows more fields."
+  },
+  "todoNoDay": "No day",
+  "@todoNoDay": {
+    "description": "On a small cross: takes the day away."
+  },
+  "todoNoDayText": "With no day it waits under Some day and does not remind.",
+  "todoNotAmount": "This is not an amount",
+  "todoNoTime": "No time",
+  "@todoNoTime": {
+    "description": "On a small cross: takes the time away."
+  },
+  "todoOtherHelp": "Not counted in the totals. Choose Buy, Collect or Pay for that.",
+  "todoPickDay": "Pick a day",
+  "@todoPickDay": {
+    "description": "A button: opens a calendar."
+  },
+  "todoRemindAt": "{days, plural, =0{Reminds you at {time} on that day.} =1{Reminds you at {time} on that day, and the day before.} other{Reminds you at {time} on that day, and {days} days before.}}",
+  "@todoRemindAt": {
+    "description": "When a reminder comes.",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "todoRemindBefore": "Also the day before",
+  "@todoRemindBefore": {
+    "description": "A choice."
+  },
+  "todoRemindDays": "Also days before",
+  "@todoRemindDays": {
+    "description": "A choice: the number of days is set below it."
+  },
+  "todoRemindMorning": "{days, plural, =0{Reminds you on the morning of that day.} =1{Reminds you on the morning of that day, and the day before.} other{Reminds you on the morning of that day, and {days} days before.}}",
+  "@todoRemindMorning": {
+    "description": "When a reminder comes.",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "todoRemindNever": "Not at all",
+  "@todoRemindNever": {
+    "description": "A choice: no reminder."
+  },
+  "todoRemindWeb": "On the web only while this page is open.",
+  "todoRepeatHelp": "Finishing it makes the next one.",
+  "todoSetTime": "Set a time",
+  "@todoSetTime": {
+    "description": "A button."
+  },
+  "todoStep": "Step {number}",
+  "@todoStep": {
+    "description": "The label of a field: a smaller part of a thing to do.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "todoStepAdd": "Add a step",
+  "@todoStepAdd": {
+    "description": "A button."
+  },
+  "todoStepNotAmount": "Not an amount",
+  "todoStepRemove": "Remove this step",
+  "todoStepsHelp": "The total of the steps",
+  "todoTitle": "What is it?",
+  "@todoTitle": {
+    "description": "The label of a field."
+  },
+  "todoTitleMissing": "Type what it is",
+  "todoWhen": "When",
+  "@todoWhen": {
+    "description": "A heading above days to choose from."
+  },
+  "todoWhoCollect": "Who to collect from",
+  "@todoWhoCollect": {
+    "description": "A heading above people."
+  },
+  "todoWhoPay": "Who to pay",
+  "@todoWhoPay": {
+    "description": "A heading above people."
+  },
+  "tomorrowInside": "tomorrow",
+  "@tomorrowInside": {
+    "description": "Inside a sentence, such as \"The next one is tomorrow.\""
+  },
+  "toPay": "To pay",
+  "@toPay": {
+    "description": "Above an amount or things: money that has to be paid."
+  },
+  "totalsBills": "Bills a month",
+  "@totalsBills": {
+    "description": "Above an amount: what all bills cost in a month."
+  },
+  "totalsDone": "{count} done",
+  "@totalsDone": {
+    "description": "Under an amount: how many bills and things are done this month.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "totalsLate": "{count} late",
+  "@totalsLate": {
+    "description": "Under an amount: how many bills and things are late.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "totalsPaid": "Paid this month",
+  "@totalsPaid": {
+    "description": "Above an amount."
+  },
+  "under": "{amount} under",
+  "@under": {
+    "description": "Less than was planned.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "underPlan": "Under the plan",
+  "@underPlan": {
+    "description": "Above an amount: less than was planned."
+  },
+  "undoLineElsewhere": "Its Cash Out line stays: that cash book is not on this device.",
+  "@undoLineElsewhere": {
+    "description": "Before a payment is taken back."
+  },
+  "undoLineGoes": "Its Cash Out line in {cashBook} is removed too.",
+  "@undoLineGoes": {
+    "description": "Before a payment is taken back. The value is the name of a cash book.",
+    "placeholders": {
+      "cashBook": {
+        "type": "String"
+      }
+    }
+  },
+  "undoLineStays": "Its Cash Out line stays: you can only view {cashBook}.",
+  "@undoLineStays": {
+    "description": "Before a payment is taken back. The value is the name of a cash book.",
+    "placeholders": {
+      "cashBook": {
+        "type": "String"
+      }
+    }
+  },
+  "undoPayment": "Undo payment",
+  "@undoPayment": {
+    "description": "A button."
+  },
+  "undoSkip": "Undo skip",
+  "@undoSkip": {
+    "description": "A button."
+  },
+  "undoSkipText": "Undo makes this due day due again.",
+  "undoText": "Undo takes this payment back, so the bill is due again for {date}.",
+  "@undoText": {
+    "description": "Before a payment is taken back.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "water": "Water",
+  "@water": {
+    "description": "A bill for a home. It can become the name of one."
+  }
+}

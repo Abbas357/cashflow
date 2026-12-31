@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import '../core/utils/formatters.dart';
 import '../data/models/models.dart';
+import '../l10n/group_texts.dart';
+import '../l10n/shared_texts.dart';
 
 export '../core/utils/days.dart';
 
@@ -49,22 +51,22 @@ class SplitResult {
 /// Refused when the amounts do not add up to the total, the percentages to 100, or no one is in it.
 SplitResult splitExpense(GroupSplit how, double total, List<SplitInput> inputs) {
   final cents = toCents(total);
-  if (cents <= 0) return const SplitResult.refused('Enter the amount first');
-  if (inputs.any((i) => i.value < 0 || i.value.isNaN)) return const SplitResult.refused('No part can be below zero');
+  if (cents <= 0) return SplitResult.refused(groupWords.splitNoAmount);
+  if (inputs.any((i) => i.value < 0 || i.value.isNaN)) return SplitResult.refused(groupWords.splitBelowZero);
   final inIt = [
     for (final i in inputs)
       if (i.value > 0) i,
   ];
   switch (how) {
     case GroupSplit.equal:
-      if (inIt.isEmpty) return const SplitResult.refused('Choose who it is split between');
+      if (inIt.isEmpty) return SplitResult.refused(groupWords.splitNobody);
       final parts = apportion(cents, [for (final _ in inIt) 1]);
       return SplitResult({for (final (k, i) in inIt.indexed) i.personId: parts[k]});
     case GroupSplit.exact:
-      return exactParts(cents, inputs, short: 'still to split', over: 'more than the amount');
+      return exactParts(cents, inputs, short: (v) => groupWords.splitLeft(v), over: (v) => groupWords.splitOver(v));
     case GroupSplit.shares:
       final w = [for (final i in inIt) toCents(i.value)];
-      if (w.every((x) => x == 0)) return const SplitResult.refused('Give at least one person a share');
+      if (w.every((x) => x == 0)) return SplitResult.refused(groupWords.splitNoShare);
       final parts = apportion(cents, w);
       return SplitResult(
         {for (final (k, i) in inIt.indexed) i.personId: parts[k]},
@@ -74,7 +76,7 @@ SplitResult splitExpense(GroupSplit how, double total, List<SplitInput> inputs) 
       final w = [for (final i in inIt) toCents(i.value)];
       final sum = w.fold<int>(0, (a, x) => a + x);
       if (sum != 10000) {
-        return SplitResult.refused('The percentages add up to ${Fmt.number(fromCents(sum))}%, not 100%');
+        return SplitResult.refused(groupWords.splitPercent(Fmt.number(fromCents(sum))));
       }
       final parts = apportion(cents, w);
       return SplitResult(
@@ -84,15 +86,18 @@ SplitResult splitExpense(GroupSplit how, double total, List<SplitInput> inputs) 
   }
 }
 
-SplitResult exactParts(int total, List<SplitInput> inputs, {required String short, required String over}) {
+SplitResult exactParts(int total, List<SplitInput> inputs, {
+  required String Function(String amount) short,
+  required String Function(String amount) over,
+}) {
   final parts = {
     for (final i in inputs)
       if (toCents(i.value) > 0) i.personId: toCents(i.value),
   };
-  if (parts.isEmpty) return const SplitResult.refused('Enter at least one amount');
+  if (parts.isEmpty) return SplitResult.refused(groupWords.splitNoParts);
   final left = total - parts.values.fold<int>(0, (a, p) => a + p);
-  if (left > 0) return SplitResult.refused('${Fmt.money(fromCents(left))} $short');
-  if (left < 0) return SplitResult.refused('${Fmt.money(fromCents(-left))} $over');
+  if (left > 0) return SplitResult.refused(short(Fmt.money(fromCents(left))));
+  if (left < 0) return SplitResult.refused(over(Fmt.money(fromCents(-left))));
   return SplitResult(parts);
 }
 
@@ -182,10 +187,11 @@ class GroupPerson {
   const GroupPerson(this.person, this.member, this.index, {this.isMe = false});
 
   String get id => person.id;
-  String get name => person.name;
+  String get name => person.name.isEmpty ? groupWords.someoneRemoved : person.name;
+  String get initial => person.copyWith(name: name).initial;
   bool get left => member?.left ?? true;
 
-  String get label => isMe ? 'You' : name;
+  String get label => isMe ? texts.you : name;
 }
 
 class PersonBalance {
@@ -305,7 +311,7 @@ class GroupBook {
           Person(
             id: id,
             accountId: accountId,
-            name: 'Someone removed',
+            name: '',
             createdAt: DateTime(2000),
             updatedAt: DateTime(2000),
           ),
@@ -439,33 +445,37 @@ class GroupBook {
   }
 }
 
-String balanceWords(PersonBalance b) => b.cents > 0
-    ? 'gets back ${Fmt.money(b.amount)}'
-    : (b.cents < 0 ? 'owes ${Fmt.money(-b.amount)}' : 'settled up');
-
 String groupSummary(String title, GroupBook book) {
-  final count = book.expenseCount == 1 ? '1 expense' : '${book.expenseCount} expenses';
-  String name(String id) => book.person(id)?.name ?? 'Someone';
+  String name(String id) => book.person(id)?.name ?? texts.someone;
+  String line(PersonBalance b) {
+    final name = b.who.name, paid = Fmt.money(fromCents(b.paid)), share = Fmt.money(fromCents(b.share));
+    if (b.cents > 0) return groupWords.summaryGetsBack(name, paid, share, Fmt.money(b.amount));
+    if (b.cents < 0) return groupWords.summaryOwes(name, paid, share, Fmt.money(-b.amount));
+    return groupWords.summarySettled(name, paid, share);
+  }
+
   return [
     title,
-    'Total spent: ${Fmt.money(fromCents(book.spent))} ($count)',
+    groupWords.summaryTotal(book.expenseCount, Fmt.money(fromCents(book.spent))),
     '',
-    'Balances',
+    texts.reportBalances,
     for (final p in book.people)
       if (book.balanceOf(p.id) case final b when b.paid != 0 || b.share != 0 || !b.settled)
-        '${p.name}: paid ${Fmt.money(fromCents(b.paid))}, share ${Fmt.money(fromCents(b.share))}, ${balanceWords(b)}',
+        line(b),
     '',
     if (book.settled)
-      'Everyone is settled up.'
+      groupWords.everyoneSettledStop
     else ...[
-      'To settle up',
-      for (final s in book.suggestions) '${name(s.from)} pays ${name(s.to)} ${Fmt.money(fromCents(s.cents))}',
+      groupWords.toSettle,
+      for (final s in book.suggestions) groupWords.summaryPays(name(s.from), name(s.to), Fmt.money(fromCents(s.cents))),
     ],
   ].join('\n');
 }
 
 String settleReminder(String title, GroupBook book, SettleStep step) {
   final from = book.person(step.from)!, to = book.person(step.to)!;
-  final whom = to.isMe ? 'me' : to.name;
-  return 'Hi ${from.name}, for $title you owe $whom ${Fmt.money(fromCents(step.cents))}. Thank you!';
+  final amount = Fmt.money(fromCents(step.cents));
+  return to.isMe
+      ? groupWords.remindMe(from.name, title, amount)
+      : groupWords.remindOther(from.name, title, to.name, amount);
 }

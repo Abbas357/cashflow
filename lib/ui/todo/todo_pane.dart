@@ -4,6 +4,8 @@ import 'package:provider/provider.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../data/models/models.dart';
+import '../../l10n/bills_texts.dart';
+import '../../l10n/shared_texts.dart';
 import '../../state/todo_controller.dart';
 import '../debt/debt_widgets.dart' show DebtButton;
 import '../people/send_reminder.dart';
@@ -32,7 +34,7 @@ class _TodoPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(context.watch<TodoController>().book.state(id)?.kind.label ?? 'To do')),
+    appBar: AppBar(title: Text(context.watch<TodoController>().book.state(id)?.kind.label ?? billsWords.toDo)),
     body: Align(
       alignment: Alignment.topCenter,
       child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 720), child: TodoPane(id: id)),
@@ -52,9 +54,9 @@ class TodoPane extends StatelessWidget {
     if (s.item.repeats == TodoRepeat.never) {
       final ok = await confirm(
         context,
-        title: 'Drop this?',
-        message: 'It will not be done. It moves to Done, marked as dropped, and leaves the totals.',
-        confirmLabel: 'Drop',
+        title: billsWords.dropTitle,
+        message: billsWords.dropText,
+        confirmLabel: billsWords.drop,
         destructive: false,
       );
       if (!ok) return;
@@ -62,12 +64,12 @@ class TodoPane extends StatelessWidget {
       final picked = await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
-          title: const Text('Drop this?'),
-          content: Text('It comes ${s.item.repeats.label.toLowerCase()}. Drop only this one, or stop it for good?'),
+          title: Text(billsWords.dropTitle),
+          content: Text(billsWords.dropRepeats(s.item.repeats.name)),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
-            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Stop it')),
-            TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Only this one')),
+            TextButton(onPressed: () => Navigator.pop(ctx), child: Text(texts.cancel)),
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(billsWords.dropStop)),
+            TextButton(onPressed: () => Navigator.pop(ctx, true), child: Text(billsWords.dropOne)),
           ],
         ),
       );
@@ -77,7 +79,7 @@ class TodoPane extends StatelessWidget {
     if (!context.mounted) return;
     DateTime? next;
     if (!await todoTry(context, () async => next = await c.drop(s.id, goOn: goOn)) || !context.mounted) return;
-    toastUndo(context, 'Dropped: ${s.item.title}.${nextText(next, s.today)}', () => c.reopen(s.id));
+    toastUndo(context, [billsWords.dropDone(s.item.title), ?nextText(next, s.today)].join(' '), () => c.reopen(s.id));
   }
 
   Future<void> _delete(BuildContext context, TodoState s) async {
@@ -85,10 +87,11 @@ class TodoPane extends StatelessWidget {
     final lines = [for (final p in s.payments) if (c.lines[p.entryId] case final l? when !l.$2) l.$1];
     final ok = await confirm(
       context,
-      title: 'Delete this?',
-      message:
-          'It goes from the list and from the reports. To keep it, drop it instead.'
-          '${lines.isEmpty ? '' : ' What it recorded in ${lines.toSet().join(' and ')} stays there.'}',
+      title: billsWords.thingDeleteTitle,
+      message: [
+        billsWords.thingDeleteText,
+        if (lines.isNotEmpty) billsWords.thingDeleteLines(lines.toSet().reduce(texts.listAnd)),
+      ].join(' '),
     );
     if (ok && context.mounted) await c.delete(s.id);
   }
@@ -99,7 +102,7 @@ class TodoPane extends StatelessWidget {
     final line = c.lines[entry];
     final stays = line != null && !line.$2 && !c.canTakeLine(entry);
     if (!await todoTry(context, () => c.reopen(s.id)) || !context.mounted) return;
-    toast(context, stays ? 'Open again. Its line in ${line.$1} stays: you cannot change that cash book.' : 'Open again.');
+    toast(context, stays ? billsWords.reopenStays(line.$1) : billsWords.reopenDone);
   }
 
   /// A step with an amount was done: offers to record its money as a part.
@@ -112,10 +115,10 @@ class TodoPane extends StatelessWidget {
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
-          content: Text('${step.title}: ticked'),
+          content: Text(billsWords.tickDone(step.title)),
           persist: false,
           action: SnackBarAction(
-            label: 'Record ${Fmt.money(amount)}',
+            label: billsWords.tickRecord(Fmt.money(amount)),
             onPressed: () {
               final now = c.book.state(s.id);
               if (now != null && now.isOpen && context.mounted) finishTodo(context, now, part: true, amount: amount);
@@ -127,12 +130,14 @@ class TodoPane extends StatelessWidget {
 
   Future<void> _takeBack(BuildContext context, TodoState s, TodoPayment p) async {
     final c = context.read<TodoController>();
-    final line = c.canTakeLine(p.entryId) ? ' Its line in ${c.lines[p.entryId]!.$1} goes too.' : '';
     final ok = await confirm(
       context,
-      title: 'Take back this part?',
-      message: '${Fmt.money(p.amount)} on ${Fmt.dayShort(p.day)} no longer counts.$line',
-      confirmLabel: 'Take back',
+      title: billsWords.partTitle,
+      message: [
+        billsWords.partText(Fmt.money(p.amount), Fmt.dayShort(p.day)),
+        if (c.canTakeLine(p.entryId)) billsWords.partLineGoes(c.lines[p.entryId]!.$1),
+      ].join(' '),
+      confirmLabel: billsWords.takeBack,
     );
     if (ok && context.mounted) await todoTry(context, () => c.takeBackPart(p));
   }
@@ -144,7 +149,7 @@ class TodoPane extends StatelessWidget {
     final t = Theme.of(context).textTheme;
     final cash = context.cash;
     if (s == null) {
-      return const EmptyState(icon: Icons.checklist_rounded, title: 'Not here', message: 'This is no longer here.');
+      return EmptyState(icon: Icons.checklist_rounded, title: billsWords.thingGone, message: billsWords.thingGoneText);
     }
     final i = s.item;
     final color = kindColor(context, s.kind);
@@ -152,7 +157,10 @@ class TodoPane extends StatelessWidget {
     final colors = todoColors(context);
     final planned = s.planned;
     final phone = s.person?.phone.trim() ?? '';
-    final who = s.item.finishedBy == null || !c.shared ? '' : ' by ${c.nameOf(s.item.finishedBy) == 'You' ? 'you' : c.nameOf(s.item.finishedBy)}';
+    final by = c.shared ? s.item.finishedBy : null;
+    String finished(String day) => by == null
+        ? billsWords.finishedDay(day)
+        : (c.isMe(by) ? billsWords.finishedDayYou(day) : billsWords.finishedDayBy(day, c.nameOf(by)));
 
     Widget heading(String text) => Padding(
       padding: const EdgeInsets.fromLTRB(2, 22, 0, 8),
@@ -191,7 +199,7 @@ class TodoPane extends StatelessWidget {
                   if (s.person != null)
                     Text(
                       [
-                        switch (s.kind) { TodoKind.collect => 'From ${s.person!.name}', TodoKind.pay => 'To ${s.person!.name}', _ => s.person!.name },
+                        switch (s.kind) { TodoKind.collect => billsWords.thingFrom(s.person!.name), TodoKind.pay => billsWords.thingTo(s.person!.name), _ => s.person!.name },
                         if (phone.isNotEmpty) phone,
                       ].join('  ·  '),
                       style: t.bodyMedium?.copyWith(color: cash.muted),
@@ -203,22 +211,22 @@ class TodoPane extends StatelessWidget {
                     children: [
                       TodoPill(s.kind.label, color, icon: kindIcon(s.kind)),
                       if (s.finished)
-                        TodoPill('Finished ${dayWord(i.finishedOn!, s.today)}$who', cash.inText, icon: Icons.check_circle_outline_rounded)
+                        TodoPill(finished(dayWord(i.finishedOn!, s.today)), cash.inText, icon: Icons.check_circle_outline_rounded)
                       else if (s.dropped)
-                        TodoPill('Dropped', cash.muted, icon: Icons.do_not_disturb_on_outlined)
+                        TodoPill(billsWords.dropped, cash.muted, icon: Icons.do_not_disturb_on_outlined)
                       else ...[
                         if (i.dueOn == null)
-                          TodoPill('Some day', cash.muted, icon: Icons.event_outlined)
+                          TodoPill(billsWords.someDay, cash.muted, icon: Icons.event_outlined)
                         else
                           TodoPill(
                             [
-                              s.isLate ? 'Late, ${todoDay(i.dueOn!, s.today)}' : todoDay(i.dueOn!, s.today),
+                              s.isLate ? billsWords.thingLate(todoDay(i.dueOn!, s.today)) : todoDay(i.dueOn!, s.today),
                               if (i.dueTime != null) todoTime(i.dueTime!),
-                            ].join(', '),
+                            ].join(texts.comma),
                             s.isLate ? cash.outText : todoTone(context),
                             icon: s.isLate ? Icons.error_outline_rounded : Icons.event_outlined,
                           ),
-                        if (i.important) TodoPill('Important', warnColor(context), icon: Icons.priority_high_rounded),
+                        if (i.important) TodoPill(billsWords.important, warnColor(context), icon: Icons.priority_high_rounded),
                       ],
                       if (i.repeats != TodoRepeat.never) TodoPill(i.repeats.label, cash.muted, icon: Icons.repeat_rounded),
                     ],
@@ -236,11 +244,11 @@ class TodoPane extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
               child: Column(
                 children: [
-                  if (planned != null) TodoSum('Planned', Fmt.money(planned), strong: s.isOpen && s.paid <= 0),
+                  if (planned != null) TodoSum(billsWords.planned, Fmt.money(planned), strong: s.isOpen && s.paid <= 0),
                   if (s.finished || s.paid > 0)
-                    TodoSum(s.kind == TodoKind.collect ? 'Collected' : 'Paid', Fmt.money(s.paid), strong: s.finished),
-                  if (s.isOpen && s.paid > 0) TodoSum('Left', Fmt.money(s.left), strong: true, color: color),
-                  if (s.over != null && s.over != 0) TodoSum(s.over! > 0 ? 'Over the plan' : 'Under the plan', Fmt.money(s.over!.abs()), color: overColor(context, s)),
+                    TodoSum(s.kind == TodoKind.collect ? texts.collected : texts.paid, Fmt.money(s.paid), strong: s.finished),
+                  if (s.isOpen && s.paid > 0) TodoSum(billsWords.thingLeft, Fmt.money(s.left), strong: true, color: color),
+                  if (s.over != null && s.over != 0) TodoSum(s.over! > 0 ? billsWords.overPlan : billsWords.underPlan, Fmt.money(s.over!.abs()), color: overColor(context, s)),
                 ],
               ),
             ),
@@ -273,13 +281,13 @@ class TodoPane extends StatelessWidget {
             Row(
               children: [
                 Expanded(
-                  child: DebtButton(label: 'Finish', icon: finishIcon, color: colors.finish, height: 46, onTap: () => finishTodo(context, s)),
+                  child: DebtButton(label: billsWords.finish, icon: finishIcon, color: colors.finish, height: 46, onTap: () => finishTodo(context, s)),
                 ),
                 if (planned != null) ...[
                   const SizedBox(width: 8),
                   Expanded(
                     child: DebtButton(
-                      label: 'Part of it',
+                      label: billsWords.part,
                       icon: Icons.timelapse_rounded,
                       color: colors.add,
                       height: 46,
@@ -292,7 +300,7 @@ class TodoPane extends StatelessWidget {
           else
             Align(
               alignment: Alignment.centerLeft,
-              child: action(Icons.undo_rounded, s.finished ? 'Undo, open it again' : 'Open it again', () => _reopen(context, s)),
+              child: action(Icons.undo_rounded, s.finished ? billsWords.reopenUndo : billsWords.reopen, () => _reopen(context, s)),
             ),
           const SizedBox(height: 10),
           Wrap(
@@ -300,11 +308,11 @@ class TodoPane extends StatelessWidget {
             runSpacing: 8,
             children: [
               if (s.isOpen) ...[
-                action(Icons.edit_outlined, 'Edit', () => openTodoForm(context, edit: s)),
+                action(Icons.edit_outlined, texts.edit, () => openTodoForm(context, edit: s)),
                 if (s.kind == TodoKind.collect)
                   action(
                     Icons.notifications_active_outlined,
-                    'Send a reminder',
+                    texts.reminderSend,
                     () => showSendReminder(
                       context,
                       person: s.person,
@@ -312,14 +320,14 @@ class TodoPane extends StatelessWidget {
                       subject: i.title,
                     ),
                   ),
-                action(Icons.do_not_disturb_on_outlined, 'Drop', () => _drop(context, s)),
+                action(Icons.do_not_disturb_on_outlined, billsWords.drop, () => _drop(context, s)),
               ],
-              action(Icons.delete_outline_rounded, 'Delete', () => _delete(context, s), color: AppTheme.errorColor),
+              action(Icons.delete_outline_rounded, texts.delete, () => _delete(context, s), color: AppTheme.errorColor),
             ],
           ),
         ],
         if (edit && s.isOpen) ...[
-          heading('Later'),
+          heading(texts.later),
           Wrap(
             spacing: 8,
             runSpacing: 8,
@@ -332,7 +340,7 @@ class TodoPane extends StatelessWidget {
                 ),
               ActionChip(
                 avatar: const Icon(Icons.edit_calendar_outlined, size: 18),
-                label: const Text('Another day'),
+                label: Text(billsWords.anotherDay),
                 onPressed: () => putOffToAnother(context, s),
               ),
             ],
@@ -340,11 +348,11 @@ class TodoPane extends StatelessWidget {
           if (i.repeats != TodoRepeat.never)
             Padding(
               padding: const EdgeInsets.only(top: 6),
-              child: Text('Only this one. The ones after it keep their days.', style: t.bodySmall?.copyWith(color: cash.muted)),
+              child: Text(billsWords.onlyThisOne, style: t.bodySmall?.copyWith(color: cash.muted)),
             ),
         ],
         if (s.steps.isNotEmpty) ...[
-          heading('Steps  ${s.stepsDone} of ${s.steps.length}'),
+          heading('${billsWords.steps}  ${texts.stepOf(s.stepsDone, s.steps.length)}'),
           Card(
             margin: EdgeInsets.zero,
             clipBehavior: Clip.antiAlias,
@@ -366,7 +374,7 @@ class TodoPane extends StatelessWidget {
           ),
         ],
         if (s.payments.isNotEmpty) ...[
-          heading(s.kind == TodoKind.collect ? 'Collected' : 'Paid'),
+          heading(s.kind == TodoKind.collect ? texts.collected : texts.paid),
           Card(
             margin: EdgeInsets.zero,
             clipBehavior: Clip.antiAlias,
@@ -377,8 +385,8 @@ class TodoPane extends StatelessWidget {
                     title: Text(todoDay(p.day, s.today)),
                     subtitle: switch ([
                       if (c.shared) c.nameOf(p.createdBy),
-                      if (c.lines[p.entryId] case final l?) l.$2 ? 'Its line was deleted in ${l.$1}' : 'Also in ${l.$1}',
-                    ].join(', ')) {
+                      if (c.lines[p.entryId] case final l?) l.$2 ? billsWords.partLineDeleted(l.$1) : billsWords.partLineIn(l.$1),
+                    ].join(texts.comma)) {
                       '' => null,
                       final text => Text(text),
                     },
@@ -387,7 +395,7 @@ class TodoPane extends StatelessWidget {
                       children: [
                         Text(Fmt.money(p.amount), style: moneyStyle(t.titleSmall, color: color)),
                         if (edit && s.isOpen)
-                          IconButton(tooltip: 'Take back', icon: const Icon(Icons.undo_rounded, size: 20), onPressed: () => _takeBack(context, s, p)),
+                          IconButton(tooltip: billsWords.takeBack, icon: const Icon(Icons.undo_rounded, size: 20), onPressed: () => _takeBack(context, s, p)),
                       ],
                     ),
                   ),

@@ -1,4 +1,6 @@
 import '../data/models/models.dart';
+import '../l10n/bills_texts.dart';
+import '../l10n/shared_texts.dart';
 import 'bills.dart';
 import 'todo.dart';
 
@@ -7,29 +9,44 @@ int _cents(num v) => (v * 100).round();
 double _money(int cents) => cents / 100;
 
 enum ListGroup {
-  late('Late'),
-  today('Today'),
-  week('This week'),
-  later('Later'),
-  someday('Some day'),
-  settled('Paid'),
-  paused('Paused'),
-  ended('Ended');
+  late,
+  today,
+  week,
+  later,
+  someday,
+  settled,
+  paused,
+  ended;
 
-  final String label;
-  const ListGroup(this.label);
+  String get label => switch (this) {
+    ListGroup.late => texts.late,
+    ListGroup.today => texts.today,
+    ListGroup.week => billsWords.thisWeek,
+    ListGroup.later => texts.later,
+    ListGroup.someday => billsWords.someDay,
+    ListGroup.settled => texts.paid,
+    ListGroup.paused => billsWords.paused,
+    ListGroup.ended => billsWords.ended,
+  };
 }
 
 enum ListFilter {
-  bills('Bills'),
-  buy('To buy', TodoKind.buy),
-  collect('To collect', TodoKind.collect),
-  pay('To pay', TodoKind.pay),
-  other('Other', TodoKind.other);
+  bills,
+  buy(TodoKind.buy),
+  collect(TodoKind.collect),
+  pay(TodoKind.pay),
+  other(TodoKind.other);
 
-  final String label;
   final TodoKind? kind;
-  const ListFilter(this.label, [this.kind]);
+  const ListFilter([this.kind]);
+
+  String get label => switch (this) {
+    ListFilter.bills => billsWords.bills,
+    ListFilter.buy => billsWords.toBuy,
+    ListFilter.collect => billsWords.toCollect,
+    ListFilter.pay => billsWords.toPay,
+    ListFilter.other => billsWords.kindOther,
+  };
 }
 
 /// A row of the one list.
@@ -93,7 +110,7 @@ typedef ComingSums = ({double bills, double buy, double collect, double pay});
 typedef DayLine = ({Listed on, DateTime day, DayMark mark, double amount});
 
 /// [counts] is false for what is not money of yours: it is in no total.
-typedef MonthLine = ({String name, String what, DateTime day, DayMark mark, double amount, bool about, bool comes, bool counts});
+typedef MonthLine = ({String name, TodoKind? kind, DateTime day, DayMark mark, double amount, bool about, bool comes, bool counts});
 
 /// The bills and the things to do of one account, together. Each keeps its own book and its own rules.
 class BillsAndTodo {
@@ -343,7 +360,7 @@ class BillsAndTodo {
     bool inside(DateTime d) => !d.isBefore(from) && d.isBefore(to);
     MonthLine thing(TodoState s, DateTime day, DayMark mark, double amount) => (
       name: s.item.title,
-      what: s.kind.label,
+      kind: s.kind,
       day: day,
       mark: mark,
       amount: amount,
@@ -355,7 +372,7 @@ class BillsAndTodo {
       for (final l in bills.monthLines)
         (
           name: l.bill.bill.name,
-          what: 'Bill',
+          kind: null,
           day: l.day,
           mark: switch (l.kind) {
             BillLineKind.overdue => DayMark.overdue,

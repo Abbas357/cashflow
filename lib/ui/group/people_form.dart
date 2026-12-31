@@ -4,6 +4,8 @@ import 'package:provider/provider.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/responsive.dart';
 import '../../data/models/models.dart';
+import '../../l10n/group_texts.dart';
+import '../../l10n/shared_texts.dart';
 import '../../services/contact_picker.dart';
 import '../../state/group_controller.dart';
 import '../debt/debt_widgets.dart' show DebtButton;
@@ -60,7 +62,7 @@ class _GroupPeoplePageState extends State<GroupPeoplePage> {
     final n = (name ?? _name.text).trim();
     final ph = (phone ?? _phone.text).trim();
     if (n.isEmpty) {
-      setState(() => _nameError = 'Enter a name');
+      setState(() => _nameError = texts.nameMissing);
       return;
     }
     if (_setUp) {
@@ -86,11 +88,11 @@ class _GroupPeoplePageState extends State<GroupPeoplePage> {
 
   Future<void> _start() async {
     if (_drafts.isEmpty) {
-      setState(() => _listError = 'Add at least one other person');
+      setState(() => _listError = groupWords.peopleMissing);
       return;
     }
     if (_c.book.setUp) {
-      toast(context, 'The group was set up on another device. Close this to see it.');
+      toast(context, groupWords.peopleSetUpElsewhere);
       return;
     }
     setState(() => _saving = true);
@@ -128,16 +130,16 @@ class _GroupPeoplePageState extends State<GroupPeoplePage> {
           toast(
             context,
             p.left
-                ? '${p.name} is back in the group.'
-                : '${p.name} left the group. Their expenses and balance stay.',
+                ? groupWords.peopleBackDone(p.name)
+                : groupWords.peopleLeftDone(p.name),
           );
         }
       case 'remove':
         final ok = await confirm(
           context,
-          title: 'Remove ${p.name}?',
-          message: '${p.name} has no expenses or payments, so nothing else changes.',
-          confirmLabel: 'Remove',
+          title: texts.memberRemoveTitle(p.name),
+          message: groupWords.peopleRemoveText(p.name),
+          confirmLabel: texts.remove,
         );
         if (ok) await _c.remove(p);
     }
@@ -162,8 +164,8 @@ class _GroupPeoplePageState extends State<GroupPeoplePage> {
             foregroundColor: scheme.primary,
             child: Text(c.myName.characters.first.toUpperCase(), style: const TextStyle(fontWeight: FontWeight.w800)),
           ),
-          title: Text('${c.myName} (you)'),
-          subtitle: const Text('Always in the group'),
+          title: Text(groupWords.nameYou(c.myName)),
+          subtitle: Text(groupWords.peopleAlways),
         ),
         for (final (i, d) in _drafts.indexed)
           ListTile(
@@ -177,7 +179,7 @@ class _GroupPeoplePageState extends State<GroupPeoplePage> {
             subtitle: d.phone.isEmpty ? null : Text(d.phone),
             onTap: () => _editDraft(d),
             trailing: IconButton(
-              tooltip: 'Remove',
+              tooltip: texts.remove,
               icon: const Icon(Icons.close_rounded),
               onPressed: () => setState(() => _drafts.removeAt(i)),
             ),
@@ -190,15 +192,15 @@ class _GroupPeoplePageState extends State<GroupPeoplePage> {
             title: Row(
               children: [
                 Flexible(child: Text(p.name, maxLines: 1, overflow: TextOverflow.ellipsis)),
-                if (p.isMe) ...[const SizedBox(width: 6), GroupTag('You', color: scheme.primary)],
-                if (p.left) ...[const SizedBox(width: 6), const GroupTag('Left')],
+                if (p.isMe) ...[const SizedBox(width: 6), GroupTag(texts.you, color: scheme.primary)],
+                if (p.left) ...[const SizedBox(width: 6), GroupTag(groupWords.left)],
               ],
             ),
             subtitle: Text(
               [
                 if (p.person.phone.isNotEmpty) p.person.phone,
                 if (p.person.email.isNotEmpty) p.person.email,
-                if (p.person.phone.isEmpty && p.person.email.isEmpty) book.busy(p.id) ? 'In expenses' : 'No expenses yet',
+                if (p.person.phone.isEmpty && p.person.email.isEmpty) book.busy(p.id) ? groupWords.peopleInExpenses : groupWords.linesEmpty,
               ].join(' · '),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
@@ -206,24 +208,24 @@ class _GroupPeoplePageState extends State<GroupPeoplePage> {
             onTap: c.canEdit ? () => _menu(p, 'edit') : null,
             trailing: c.canEdit
                 ? PopupMenuButton<String>(
-                    tooltip: 'More',
+                    tooltip: texts.more,
                     onSelected: (a) => _menu(p, a),
                     itemBuilder: (_) => [
-                      const PopupMenuItem(
+                      PopupMenuItem(
                         value: 'edit',
                         height: menuRowHeight,
-                        child: MoreRow(leading: Icon(Icons.edit_outlined), title: Text('Edit')),
+                        child: MoreRow(leading: const Icon(Icons.edit_outlined), title: Text(texts.edit)),
                       ),
                       PopupMenuItem(
                         value: 'left',
                         height: menuRowHeight,
-                        child: MoreRow(leading: Icon(p.left ? Icons.undo_rounded : Icons.logout_rounded), title: Text(p.left ? 'Back in the group' : 'Mark as left')),
+                        child: MoreRow(leading: Icon(p.left ? Icons.undo_rounded : Icons.logout_rounded), title: Text(p.left ? groupWords.peopleBack : groupWords.peopleLeft)),
                       ),
                       if (!book.busy(p.id) && !p.isMe)
-                        const PopupMenuItem(
+                        PopupMenuItem(
                           value: 'remove',
                           height: menuRowHeight,
-                          child: MoreRow(leading: Icon(Icons.person_remove_outlined), title: Text('Remove')),
+                          child: MoreRow(leading: const Icon(Icons.person_remove_outlined), title: Text(texts.remove)),
                         ),
                     ],
                   )
@@ -236,7 +238,7 @@ class _GroupPeoplePageState extends State<GroupPeoplePage> {
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(_setUp ? 'Set up the group' : 'People in the group'),
+            Text(_setUp ? groupWords.setUp : groupWords.peopleInGroup),
             Text(c.title, style: t.labelSmall),
           ],
         ),
@@ -246,10 +248,8 @@ class _GroupPeoplePageState extends State<GroupPeoplePage> {
         children: [
           Text(
             _setUp
-                ? 'Add everyone who shares the costs: friends on the trip, flatmates, the people at dinner. '
-                      'You are in it already.'
-                : 'People can be added at any time. Someone with expenses cannot be removed: mark them as left, '
-                      'and they keep their expenses and balance.',
+                ? groupWords.peopleTextNew
+                : groupWords.peopleText,
             style: t.bodySmall,
           ),
           const SizedBox(height: 8),
@@ -280,10 +280,10 @@ class _GroupPeoplePageState extends State<GroupPeoplePage> {
                           keyboardType: TextInputType.phone,
                           maxLength: 30,
                           onSubmitted: (_) => _add(),
-                          decoration: const InputDecoration(
-                            labelText: 'Phone (optional)',
+                          decoration: InputDecoration(
+                            labelText: texts.phoneOptional,
                             counterText: '',
-                            prefixIcon: Icon(Icons.phone_outlined),
+                            prefixIcon: const Icon(Icons.phone_outlined),
                           ),
                         ),
                       ),
@@ -292,7 +292,7 @@ class _GroupPeoplePageState extends State<GroupPeoplePage> {
                         style: FilledButton.styleFrom(minimumSize: const Size(0, 52)),
                         onPressed: _add,
                         icon: const Icon(Icons.person_add_alt_1_rounded),
-                        label: const Text('Add'),
+                        label: Text(texts.add),
                       ),
                     ],
                   ),
@@ -307,7 +307,7 @@ class _GroupPeoplePageState extends State<GroupPeoplePage> {
           if (!_setUp && book.me == null && c.canEdit) ...[
             const SizedBox(height: 16),
             Text(
-              'You are not in the list yet. Pick yourself on the main screen, or add yourself there.',
+              groupWords.peopleNotYou,
               style: t.bodySmall?.copyWith(color: cash.muted),
             ),
           ],
@@ -319,7 +319,7 @@ class _GroupPeoplePageState extends State<GroupPeoplePage> {
           child: Spot(
             'save',
             child: DebtButton(
-              label: _setUp ? 'Start the group' : 'Done',
+              label: _setUp ? groupWords.peopleStart : texts.done,
               icon: _setUp ? Icons.groups_rounded : Icons.check_rounded,
               color: Theme.of(context).brightness == Brightness.dark ? const Color(0xFF0E8A50) : AppTheme.brandColor,
               onTap: _saving ? null : (_setUp ? _start : () => Navigator.pop(context)),

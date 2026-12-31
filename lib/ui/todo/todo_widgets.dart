@@ -7,6 +7,8 @@ import '../../core/utils/calculator.dart';
 import '../../core/utils/days.dart';
 import '../../core/utils/formatters.dart';
 import '../../data/models/models.dart';
+import '../../l10n/bills_texts.dart';
+import '../../l10n/shared_texts.dart';
 import '../../state/todo_controller.dart';
 import '../dues/due_widgets.dart';
 import '../entry/calculator_sheet.dart';
@@ -50,24 +52,27 @@ double? typedMoney(TextEditingController c) {
 
 /// "Today", "Tomorrow", "Yesterday" or the day.
 String todoDay(DateTime d, DateTime today) => switch (daysBetween(today, d)) {
-  0 => 'Today',
-  1 => 'Tomorrow',
-  -1 => 'Yesterday',
-  _ => d.year == today.year ? Fmt.day(d).replaceFirst(' ${d.year}', '') : Fmt.day(d),
+  0 => texts.today,
+  1 => texts.tomorrow,
+  -1 => texts.yesterday,
+  _ => d.year == today.year ? Fmt.dayNoYear(d) : Fmt.day(d),
 };
 
 /// The same, inside a sentence.
-String dayWord(DateTime d, DateTime today) => daysBetween(today, d).abs() < 2 ? todoDay(d, today).toLowerCase() : todoDay(d, today);
+String dayWord(DateTime d, DateTime today) => switch (daysBetween(today, d)) {
+  0 => texts.todayInside,
+  1 => billsWords.tomorrowInside,
+  -1 => texts.yesterdayInside,
+  _ => todoDay(d, today),
+};
 
 String remindText(TodoItem i) {
-  if (i.dueOn == null) return 'With no day it does not remind.';
-  if (!i.remind) return 'It does not remind.';
-  final at = i.dueTime == null ? 'that morning' : 'at ${todoTime(i.dueTime!)}';
-  return switch (i.remindBefore) {
-    0 => 'Reminds $at.',
-    1 => 'Reminds $at, and the day before.',
-    final n => 'Reminds $at, and $n days before.',
-  };
+  if (i.dueOn == null) return billsWords.noDayNoReminder;
+  if (!i.remind) return billsWords.noReminder;
+  final before = i.remindBefore;
+  return i.dueTime == null
+      ? billsWords.remindsMorning(before)
+      : billsWords.remindsAt(before, todoTime(i.dueTime!));
 }
 
 /// False when it was refused, with the reason on screen.
@@ -95,7 +100,7 @@ void toastUndo(BuildContext context, String message, Future<void> Function() und
         duration: const Duration(seconds: 6),
         persist: false,
         action: SnackBarAction(
-          label: 'Undo',
+          label: texts.undo,
           onPressed: () async {
             try {
               await undo();
@@ -108,7 +113,7 @@ void toastUndo(BuildContext context, String message, Future<void> Function() und
     );
 }
 
-String nextText(DateTime? next, DateTime today) => next == null ? '' : ' The next one is ${dayWord(next, today)}.';
+String? nextText(DateTime? next, DateTime today) => next == null ? null : billsWords.nextOne(dayWord(next, today));
 
 /// What an amount is typed with: a sum too, such as 200+50.
 final moneyTyping = [FilteringTextInputFormatter.allow(RegExp(r'[0-9.+\-*/×÷−]'))];
@@ -170,7 +175,7 @@ class TodoMoneyField extends StatelessWidget {
             ? null
             : OutlineInputBorder(borderRadius: BorderRadius.circular(AppTheme.radius), borderSide: BorderSide(color: color!, width: 1.5)),
         suffixIcon: IconButton(
-          tooltip: 'Calculator',
+          tooltip: texts.calculator,
           icon: const Icon(Icons.calculate_outlined),
           onPressed: enabled ? () => _calculator(context) : null,
         ),
@@ -244,7 +249,7 @@ class TodoCircle extends StatelessWidget {
     final s = state;
     final color = s.isLate ? context.cash.outText : kindColor(context, s.kind);
     return IconButton(
-      tooltip: s.isOpen ? 'Finish' : (s.finished ? 'Finished' : 'Dropped'),
+      tooltip: s.isOpen ? billsWords.finish : (s.finished ? billsWords.finished : billsWords.dropped),
       onPressed: s.isOpen ? onTap : null,
       disabledColor: s.isOpen ? color.withValues(alpha: 0.5) : (s.finished ? context.cash.inText : context.cash.muted),
       color: color,
@@ -281,11 +286,11 @@ class TodoTile extends StatelessWidget {
     final when = s.finished
         ? todoDay(i.finishedOn!, s.today)
         : s.dropped
-        ? 'Dropped ${dayWord(i.droppedOn!, s.today)}'
+        ? billsWords.droppedDay(dayWord(i.droppedOn!, s.today))
         : i.dueOn == null
         ? null
-        : [todoDay(i.dueOn!, s.today), if (i.dueTime != null) todoTime(i.dueTime!)].join(', ');
-    final who = s.person == null ? null : switch (s.kind) { TodoKind.collect => 'from ${s.person!.name}', TodoKind.pay => 'to ${s.person!.name}', _ => s.person!.name };
+        : [todoDay(i.dueOn!, s.today), if (i.dueTime != null) todoTime(i.dueTime!)].join(texts.comma);
+    final who = s.person == null ? null : switch (s.kind) { TodoKind.collect => billsWords.rowFrom(s.person!.name), TodoKind.pay => billsWords.rowTo(s.person!.name), _ => s.person!.name };
     final money = s.isOpen ? s.left : s.paid;
 
     return Material(
@@ -320,7 +325,7 @@ class TodoTile extends StatelessWidget {
                         ),
                         if (i.important && s.isOpen) ...[
                           const SizedBox(width: 4),
-                          Icon(Icons.priority_high_rounded, size: 16, color: warnColor(context), semanticLabel: 'Important'),
+                          Icon(Icons.priority_high_rounded, size: 16, color: warnColor(context), semanticLabel: billsWords.important),
                         ],
                       ],
                     ),
@@ -331,8 +336,8 @@ class TodoTile extends StatelessWidget {
                           for (final (n, part) in [
                             if (when != null) (when, s.isLate ? cash.outText : null),
                             if (who != null) (who, null),
-                            if (s.isOpen && s.steps.isNotEmpty) ('${s.stepsDone} of ${s.steps.length} steps', null),
-                            if (s.isOpen && i.repeats != TodoRepeat.never) (i.repeats.label.toLowerCase(), null),
+                            if (s.isOpen && s.steps.isNotEmpty) (billsWords.rowSteps(s.stepsDone, s.steps.length), null),
+                            if (s.isOpen && i.repeats != TodoRepeat.never) (billsWords.rowRepeats(i.repeats.name), null),
                           ].indexed) ...[
                             if (n > 0) const TextSpan(text: '  ·  '),
                             TextSpan(text: part.$1, style: part.$2 == null ? null : TextStyle(color: part.$2, fontWeight: FontWeight.w600)),
@@ -353,7 +358,7 @@ class TodoTile extends StatelessWidget {
                   children: [
                     Text(veiled(context, Fmt.money(s.dropped ? s.planned ?? 0 : money)), style: moneyStyle(t.titleSmall, color: s.isOpen ? color : cash.muted)),
                     if (s.isOpen && s.paid > 0)
-                      Text('of ${veiled(context, Fmt.money(s.planned ?? 0))}', style: t.labelSmall?.copyWith(color: cash.muted))
+                      Text(billsWords.rowOf(veiled(context, Fmt.money(s.planned ?? 0))), style: t.labelSmall?.copyWith(color: cash.muted))
                     else if (over != null && over != 0)
                       Text(overText(context, s), style: t.labelSmall?.copyWith(color: overColor(context, s))),
                   ],
@@ -361,7 +366,7 @@ class TodoTile extends StatelessWidget {
               ],
               if (onLater != null)
                 IconButton(
-                  tooltip: 'Later',
+                  tooltip: texts.later,
                   visualDensity: VisualDensity.compact,
                   icon: Icon(laterIcon, color: cash.muted, size: 20),
                   onPressed: onLater,
@@ -377,7 +382,7 @@ class TodoTile extends StatelessWidget {
 /// "1,200 over" or "500 under" the plan.
 String overText(BuildContext context, TodoState s) {
   final over = s.over ?? 0;
-  return over == 0 ? 'As planned' : '${veiled(context, Fmt.money(over.abs()))} ${over > 0 ? 'over' : 'under'}';
+  return over == 0 ? billsWords.asPlanned : (over > 0 ? billsWords.over(veiled(context, Fmt.money(over))) : billsWords.under(veiled(context, Fmt.money(-over))));
 }
 
 /// More than planned is good when it was collected, and bad when it was spent.
@@ -391,9 +396,9 @@ const _evening = 18 * 60;
 
 /// Where "Later" can put it: the day, and the time when that changes too. Not this evening when it is set for later than that today.
 List<(String, DateTime, int?)> laterChoices(TodoItem i, DateTime now) => [
-  if (now.hour < 18 && !(i.dueOn == dayOf(now) && (i.dueTime ?? 0) >= _evening)) ('This evening', dayOf(now), _evening),
-  ('Tomorrow', dayAfter(now, 1), null),
-  ('Next week', dayAfter(now, 7), null),
+  if (now.hour < 18 && !(i.dueOn == dayOf(now) && (i.dueTime ?? 0) >= _evening)) (billsWords.thisEvening, dayOf(now), _evening),
+  (texts.tomorrow, dayAfter(now, 1), null),
+  (billsWords.nextWeek, dayAfter(now, 7), null),
 ];
 
 /// To [day], at [time] or the time it has.
@@ -402,7 +407,7 @@ Future<void> putOffTo(BuildContext context, TodoState s, DateTime day, int? time
   final wasDay = s.item.dueOn, wasTime = s.item.dueTime;
   final at = time ?? wasTime;
   if (!await todoTry(context, () => c.move(s.id, day, at)) || !context.mounted) return;
-  toastUndo(context, '${s.item.title}: put off to ${dayWord(day, s.today)}${at == null ? '' : ', ${todoTime(at)}'}', () => c.move(s.id, wasDay, wasTime));
+  toastUndo(context, billsWords.putOffDone(s.item.title, at == null ? dayWord(day, s.today) : texts.dayAndTime(dayWord(day, s.today), todoTime(at))), () => c.move(s.id, wasDay, wasTime));
 }
 
 Future<void> putOffToAnother(BuildContext context, TodoState s) async {
@@ -410,7 +415,7 @@ Future<void> putOffToAnother(BuildContext context, TodoState s) async {
   final from = s.item.dueOn;
   final d = await showDatePicker(
     context: context,
-    helpText: 'Put off to',
+    helpText: billsWords.putOffTo,
     initialDate: from != null && from.isAfter(today) ? from : dayAfter(today, 1),
     firstDate: today,
     lastDate: DateTime(today.year + 20),
@@ -429,8 +434,8 @@ Future<void> showLater(BuildContext context, TodoState s) async {
         mainAxisSize: MainAxisSize.min,
         children: [
           ListTile(
-            title: Text('Put off: ${s.item.title}', maxLines: 1, overflow: TextOverflow.ellipsis),
-            subtitle: s.item.repeats == TodoRepeat.never ? null : const Text('Only this one. The ones after it keep their days.'),
+            title: Text(billsWords.putOff(s.item.title), maxLines: 1, overflow: TextOverflow.ellipsis),
+            subtitle: s.item.repeats == TodoRepeat.never ? null : Text(billsWords.onlyThisOne),
           ),
           for (final (label, day, time) in laterChoices(s.item, DateTime.now()))
             ListTile(
@@ -441,7 +446,7 @@ Future<void> showLater(BuildContext context, TodoState s) async {
             ),
           ListTile(
             leading: const Icon(Icons.edit_calendar_outlined),
-            title: const Text('Another day'),
+            title: Text(billsWords.anotherDay),
             onTap: () => Navigator.pop(ctx, (DateTime(0), null)),
           ),
         ],

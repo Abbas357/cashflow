@@ -5,6 +5,7 @@ import '../core/utils/formatters.dart';
 import '../data/models/models.dart';
 import '../data/repositories/ledger_repository.dart';
 import '../data/repositories/savings_repository.dart';
+import '../l10n/savings_texts.dart';
 import '../services/reminders.dart';
 
 export '../core/utils/days.dart';
@@ -16,12 +17,15 @@ const _cent = 0.005;
 const _monthDays = 30.4375;
 
 enum GoalStatus {
-  onTrack('On track'),
-  behind('Behind'),
-  reached('Reached');
+  onTrack,
+  behind,
+  reached;
 
-  final String label;
-  const GoalStatus(this.label);
+  String get label => switch (this) {
+    GoalStatus.onTrack => savingsWords.onTrack,
+    GoalStatus.behind => savingsWords.behind,
+    GoalStatus.reached => savingsWords.reached,
+  };
 }
 
 int monthsBetween(DateTime from, DateTime to) {
@@ -231,32 +235,19 @@ class SavingsBook {
 
 String markText(GoalProgress g, int mark) {
   final name = g.goal.name;
-  final of = '${Fmt.money(g.saved)} of ${Fmt.money(g.target)}';
+  final saved = Fmt.money(g.saved), target = Fmt.money(g.target);
   return switch (mark) {
-    100 => 'You reached $name: ${Fmt.money(g.saved)} saved',
-    50 => 'Halfway to $name: $of saved',
-    _ => '$mark% of $name saved: $of',
+    100 => savingsWords.markAll(name, Fmt.money(g.saved)),
+    50 => savingsWords.markHalf(name, saved, target),
+    _ => savingsWords.markPercent(mark, name, saved, target),
   };
 }
 
 String remindLabel(RemindEvery every, int day) => switch (every) {
-  RemindEvery.none => 'No reminder',
-  RemindEvery.weekly => 'Every ${weekdayName(day)}',
-  RemindEvery.monthly => 'Every month on the ${ordinal(day)}',
+  RemindEvery.none => savingsWords.remindNone,
+  RemindEvery.weekly => savingsWords.remindWeekly(Fmt.weekday(day)),
+  RemindEvery.monthly => savingsWords.remindMonthly('$day'),
 };
-
-String weekdayName(int day) =>
-    const ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'][(day - 1) % 7];
-
-String ordinal(int n) {
-  if (n % 100 >= 11 && n % 100 <= 13) return '${n}th';
-  return '$n${switch (n % 10) {
-    1 => 'st',
-    2 => 'nd',
-    3 => 'rd',
-    _ => 'th',
-  }}';
-}
 
 List<DateTime> remindDays(SavingsGoal goal, DateTime from, {int count = 4}) {
   final today = dayOf(from);
@@ -279,11 +270,12 @@ List<DateTime> remindDays(SavingsGoal goal, DateTime from, {int count = 4}) {
 
 String saveReminderText(GoalProgress g) {
   final pace = g.perMonthShown;
-  final plan = pace == null ? '' : ', ${Fmt.money(pace)} a month reaches it by ${Fmt.dayShort(g.goal.targetOn!)}';
-  return 'Time to save for ${g.goal.name}: ${Fmt.money(g.left)} to go$plan.';
+  if (pace == null) return savingsWords.remindSave(g.goal.name, Fmt.money(g.left));
+  return savingsWords.remindSavePace(g.goal.name, Fmt.money(g.left), Fmt.money(pace), Fmt.dayShort(g.goal.targetOn!));
 }
 
 Future<List<DueItem>> savingsDue(LedgerRepository repo) async {
+  await savingsTexts.follow();
   final accounts = {
     for (final a in await repo.accounts())
       if (a.type == AccountType.savings && a.canEdit) a.id: a.name,

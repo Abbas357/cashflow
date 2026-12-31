@@ -104,6 +104,7 @@ class Fmt {
   static String day(DateTime d) => _date('EEE, d MMM yyyy', d);
   static String dayShort(DateTime d) => _date('d MMM yyyy', d);
   static String dayMonth(DateTime d) => _date('d MMM', d);
+  static String dayNoYear(DateTime d) => _date('EEE, d MMM', d);
   static String time(DateTime d) => _date(clock24 ? 'HH:mm' : 'hh:mm a', d);
   static String formDate(DateTime d) => _date('dd-MMM-yyyy', d);
   static String month(DateTime d) => _date('MMMM yyyy', d);
@@ -118,6 +119,7 @@ class Fmt {
 
   /// [day] as [DateTime.weekday] counts it. The fourth of January 2027 is a Monday.
   static String weekday(int day) => _date('EEEE', DateTime(2027, 1, 3 + day));
+  static String weekdayShort(int day) => _date('EEE', DateTime(2027, 1, 3 + day));
 
   /// Inside a sentence: "today", "yesterday", "3 December", or "3 Dec 2025" for another year.
   static String dayAgo(DateTime d) {

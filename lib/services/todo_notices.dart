@@ -5,6 +5,8 @@ import 'package:flutter/foundation.dart';
 import '../core/utils/formatters.dart';
 import '../data/models/models.dart';
 import '../data/repositories/todo_repository.dart';
+import '../l10n/bills_texts.dart';
+import '../l10n/shared_texts.dart';
 import '../state/ledger_controller.dart';
 import '../state/settings_controller.dart';
 import '../state/todo.dart';
@@ -34,6 +36,7 @@ class TodoNotices {
 
   Future<void> check() async {
     try {
+      await billsTexts.follow();
       final repo = TodoRepository(ledger.repo);
       final told = settings.todoTold;
       final now = <String>{};
@@ -50,7 +53,7 @@ class TodoNotices {
           (byWho[names[s.item.finishedBy] ?? ''] ??= []).add(s);
         }
         for (final MapEntry(key: who, value: states) in byWho.entries) {
-          final text = Fmt.inBook(settings.currencyOf(a).symbol, () => finishedText(who.isEmpty ? 'Someone' : who, states));
+          final text = Fmt.inBook(settings.currencyOf(a).symbol, () => finishedText(who.isEmpty ? texts.someone : who, states));
           say.add((a.name, text, states.length == 1 ? thingAddress(a.id, states.single.id) : null));
         }
       }

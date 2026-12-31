@@ -5,6 +5,8 @@ import 'package:provider/provider.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/responsive.dart';
+import '../../l10n/savings_texts.dart';
+import '../../l10n/shared_texts.dart';
 import '../../services/ads/ads.dart';
 import '../../state/ledger_controller.dart';
 import '../../data/models/models.dart';
@@ -21,7 +23,8 @@ import 'goal_pane.dart';
 import 'savings_form.dart';
 import 'savings_widgets.dart';
 
-// Its reports come in the same download as the type (lib/ui/parts.dart).
+// Its reports and its texts come in the same download as the type (lib/ui/parts.dart).
+export '../../l10n/savings_texts.dart' show savingsTexts;
 export 'savings_guide.dart' show savingsGuide;
 export 'savings_reports.dart' show savingsReport;
 
@@ -82,7 +85,7 @@ class _SavingsViewState extends State<_SavingsView> {
   void _move(SavingsKind kind) {
     final savings = _savings;
     if (!savings.canEdit) {
-      toast(context, 'You can only view this account.');
+      toast(context, texts.viewOnlyAccount);
       return;
     }
     if (savings.book.open.isEmpty) {
@@ -90,7 +93,7 @@ class _SavingsViewState extends State<_SavingsView> {
       return;
     }
     if (kind == SavingsKind.withdraw && savings.book.open.every((g) => g.saved < 0.005)) {
-      toast(context, 'Nothing is saved yet.');
+      toast(context, savingsWords.homeNothingSaved);
       return;
     }
     var goal = _current;
@@ -113,7 +116,7 @@ class _SavingsViewState extends State<_SavingsView> {
         AccountActions(
           children: [
             if (savings.canEdit)
-              IconButton(tooltip: 'New goal', icon: const Icon(Icons.add_rounded), onPressed: () => openGoalForm(context)),
+              IconButton(tooltip: savingsWords.goalNew, icon: const Icon(Icons.add_rounded), onPressed: () => openGoalForm(context)),
           ],
         ),
       ],
@@ -131,10 +134,9 @@ class _SavingsViewState extends State<_SavingsView> {
                     if (book.goals.isEmpty) {
                       return EmptyState(
                         icon: Icons.savings_outlined,
-                        title: 'Save towards something',
+                        title: savingsWords.homeEmpty,
                         message:
-                            'Add a goal with a target amount and, if you like, a date. '
-                            'You will see how far you have come and what to put aside each month.',
+                            savingsWords.homeEmptyText,
                         help: true,
                         action: savings.canEdit
                             ? Spot(
@@ -142,7 +144,7 @@ class _SavingsViewState extends State<_SavingsView> {
                                 child: FilledButton.icon(
                                   onPressed: () => openGoalForm(context),
                                   icon: const Icon(Icons.flag_outlined),
-                                  label: const Text('Add a goal'),
+                                  label: Text(savingsWords.homeAddGoal),
                                 ),
                               )
                             : null,
@@ -248,7 +250,7 @@ class _GoalList extends StatelessWidget {
         if (finished.isNotEmpty) ...[
           Padding(
             padding: const EdgeInsets.fromLTRB(4, 8, 4, 10),
-            child: Text('Finished', style: t.titleSmall?.copyWith(color: context.cash.muted)),
+            child: Text(savingsWords.finished, style: t.titleSmall?.copyWith(color: context.cash.muted)),
           ),
           ...grid([for (final g in finished) card(g)]),
         ],
@@ -280,7 +282,7 @@ class _NewGoalTile extends StatelessWidget {
               Icon(Icons.add_rounded, color: scheme.primary),
               const SizedBox(width: 8),
               Text(
-                'New goal',
+                savingsWords.goalNew,
                 style: TextStyle(color: scheme.primary, fontWeight: FontWeight.w600),
               ),
             ],
@@ -337,21 +339,21 @@ class _SavingsBar extends StatelessWidget {
                           children: [
                             Expanded(
                               child: Tooltip(
-                                message: 'Put money towards a goal (Ctrl+I)',
+                                message: savingsWords.homeAddHint,
                                 waitDuration: const Duration(milliseconds: 600),
                                 child: Spot(
                                   'put',
-                                  child: DebtButton(label: 'Add', icon: addIcon, color: colors.add, onTap: onAdd),
+                                  child: DebtButton(label: savingsWords.add, icon: addIcon, color: colors.add, onTap: onAdd),
                                 ),
                               ),
                             ),
                             const SizedBox(width: 10),
                             Expanded(
                               child: Tooltip(
-                                message: 'Take money out of a goal (Ctrl+O)',
+                                message: savingsWords.homeWithdrawHint,
                                 waitDuration: const Duration(milliseconds: 600),
                                 child: DebtButton(
-                                  label: 'Withdraw',
+                                  label: savingsWords.withdraw,
                                   icon: withdrawIcon,
                                   color: colors.withdraw,
                                   onTap: onWithdraw,
@@ -373,7 +375,7 @@ class _SavingsBar extends StatelessWidget {
                             children: [
                               Icon(Icons.visibility_outlined, size: 18, color: c.muted),
                               const SizedBox(width: 8),
-                              Text('View only: shared with you', style: TextStyle(color: c.muted)),
+                              Text(texts.viewOnlyShared, style: TextStyle(color: c.muted)),
                             ],
                           ),
                         ),
@@ -381,12 +383,12 @@ class _SavingsBar extends StatelessWidget {
                       IntrinsicHeight(
                         child: Row(
                           children: [
-                            _Total('Total saved', veiled(context, Fmt.money(book.saved)), scheme.onSurface),
+                            _Total(savingsWords.totalSaved, veiled(context, Fmt.money(book.saved)), scheme.onSurface),
                             VerticalDivider(width: 1, color: c.hairline),
-                            _Total('Still to save', veiled(context, Fmt.money(book.left)), scheme.onSurface),
+                            _Total(savingsWords.stillToSave, veiled(context, Fmt.money(book.left)), scheme.onSurface),
                             VerticalDivider(width: 1, color: c.hairline),
                             _Total(
-                              'This month',
+                              texts.thisMonth,
                               veiled(context, Fmt.money(month, signed: true)),
                               month < 0 ? c.outText : (month > 0 ? c.inText : scheme.onSurface),
                             ),

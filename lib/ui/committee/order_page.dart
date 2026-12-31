@@ -6,6 +6,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/responsive.dart';
 import '../../data/models/models.dart';
+import '../../l10n/committee_texts.dart';
 import '../../state/committee_controller.dart';
 import '../debt/debt_widgets.dart' show DebtButton;
 import '../widgets/common.dart';
@@ -46,8 +47,8 @@ class _OrderPageState extends State<OrderPage> {
     final c = context.read<CommitteeController>();
     if (!listEquals(_takers(c.book), _takers(_book))) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('The rounds changed while this was open. Close it and open it again to see them.'),
+        SnackBar(
+          content: Text(committeeWords.orderChanged),
         ),
       );
       return;
@@ -85,8 +86,8 @@ class _OrderPageState extends State<OrderPage> {
                   child: Icon(wheelIcon, size: 18, color: cash.muted),
                 )
               : MemberAvatar(m),
-          title: Text(m?.person.name ?? 'Not drawn yet', style: m == null ? TextStyle(color: cash.muted) : null),
-          subtitle: Text('Round ${r.number}, ${Fmt.day(r.day)}'),
+          title: Text(m?.person.name ?? committeeWords.notDrawnYet, style: m == null ? TextStyle(color: cash.muted) : null),
+          subtitle: Text(committeeWords.roundOn(r.number, Fmt.day(r.day))),
           trailing: trailing,
         ),
       );
@@ -97,7 +98,7 @@ class _OrderPageState extends State<OrderPage> {
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Order of taking the pot'),
+            Text(committeeWords.orderOfPot),
             Text(c.title, style: t.labelSmall),
           ],
         ),
@@ -111,7 +112,7 @@ class _OrderPageState extends State<OrderPage> {
             Padding(
               padding: const EdgeInsets.fromLTRB(4, 0, 4, 12),
               child: Text(
-                'Drag a member to another round. Rounds already paid out stay where they are.',
+                committeeWords.orderHelp,
                 style: t.bodyMedium?.copyWith(color: cash.muted),
               ),
             ),
@@ -120,7 +121,7 @@ class _OrderPageState extends State<OrderPage> {
                 r,
                 r.taker,
                 trailing: Tooltip(
-                  message: 'Paid out',
+                  message: committeeWords.paidOut,
                   child: Icon(Icons.lock_outline_rounded, color: cash.muted),
                 ),
               ),
@@ -145,7 +146,7 @@ class _OrderPageState extends State<OrderPage> {
         child: Padding(
           padding: EdgeInsets.fromLTRB(side, 8, side, 12),
           child: DebtButton(
-            label: 'Save the order',
+            label: committeeWords.orderSave,
             icon: Icons.check_rounded,
             color: Theme.of(context).brightness == Brightness.dark ? const Color(0xFF0E8A50) : AppTheme.brandColor,
             onTap: _saving || !_changed || !c.canEdit ? null : _save,

@@ -18,8 +18,8 @@ closed by the user without the walk on real phones: a fault is mended when it sh
 built the same day too (decisions 42 to 46). Phase 35 was built in two parts on 2026-12-30 (decisions
 47 to 50) on a branch of its own, and Phase 36 the same day on `main` without it (decisions 51 to 54);
 the two were joined on `main` after that. Phase 37 was built the same day in two parts (decisions 55 to
-58), and so were Phase 38 (decisions 59 and 60) and Phase 39 (decisions 61 to 64). Part a of Phase
-40 was built on 2026-12-31 (decisions 65 to 68). Phases 49 to 52 are held until what their files name has
+58), and so were Phase 38 (decisions 59 and 60) and Phase 39 (decisions 61 to 64). Parts a and b of
+Phase 40 were built on 2026-12-31 (decisions 65 to 68). Phases 49 to 52 are held until what their files name has
 happened. A phase is built when the start line below is pasted.
 
 The one main file. You use it to start a phase; the agent uses it to find the current phase and
@@ -118,7 +118,7 @@ part, with the line its file gives.
 | 37 Faster entry in the cash book | `phase-37-faster-entry.md` | Done (2026-12-30) | Built in two parts. Not tried on a phone: an Urdu or Arabic keyboard, speaking into the quick line, and a long press on the icon, also of the installed web app. The steps are in `docs/checklists/expense.md` and `whole-app.md` |
 | 38 Right for each country | `phase-38-right-for-each-country.md` | Done (2026-12-30) | The migration `0030_account_currencies.sql` is still to be run on the live cloud, before the build is uploaded. Not tried on a phone: one set to India, one set to 24 hours, a reminder that WhatsApp opens, and an account's currency set on one device and read on another. The steps are in `docs/checklists/whole-app.md` |
 | 39 Categories, one simple budget and insights | `phase-39-categories-budget-insights.md` | Done (2026-12-30) | Built in two parts. The migration `0031_cash_categories.sql` is still to be run on the live cloud: until then categories and limits wait on each device. Not tried: a category or a limit set on one signed in device and read on another, a shared book opened with an app from before, and a phone. The user's own reading of the sentences on Insights decides their wording (39.9). The steps are in `docs/checklists/expense.md` |
-| 40 Move the words out of the code | `phase-40-words-out-of-the-code.md` | In progress (part a done, part b next) | Four parts. Nothing changes for people; Phases 41 to 43 need it |
+| 40 Move the words out of the code | `phase-40-words-out-of-the-code.md` | In progress (parts a and b done, part c next) | Four parts. Nothing changes for people; Phases 41 to 43 need it |
 | 41 Roman Urdu | `phase-41-roman-urdu.md` | Not started | Decisions 69 to 73. Needs Phase 40, and a person who reads the language before it is offered |
 | 42 Urdu and Arabic script, right to left | `phase-42-urdu-arabic-right-to-left.md` | Not started | Decisions 74 to 77. Three parts. Needs Phase 41 |
 | 43 Hindi, Bengali and the next languages | `phase-43-more-languages.md` | Not started | Decisions 78 to 80. One conversation for each language, each with a named reader |

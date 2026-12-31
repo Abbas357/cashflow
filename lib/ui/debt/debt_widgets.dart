@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
+import '../../l10n/debt_texts.dart';
+import '../../l10n/shared_texts.dart';
 import '../../state/debts.dart';
 import '../people/person_fields.dart';
 import '../widgets/common.dart';
@@ -96,7 +98,7 @@ class OwedAmount extends StatelessWidget {
           ),
         ),
         Text(
-          debt.isSettled ? 'Settled' : (debt.theyOwe ? 'You will get' : 'You will give'),
+          debt.isSettled ? texts.settled : (debt.theyOwe ? debtWords.willGet : debtWords.willGive),
           style: t.labelSmall?.copyWith(color: color),
         ),
       ],

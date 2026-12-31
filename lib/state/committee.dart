@@ -5,6 +5,8 @@ import '../core/utils/formatters.dart';
 import '../data/models/models.dart';
 import '../data/repositories/committee_repository.dart';
 import '../data/repositories/ledger_repository.dart';
+import '../l10n/committee_texts.dart';
+import '../l10n/shared_texts.dart';
 import '../services/reminders.dart';
 
 export '../core/utils/days.dart';
@@ -22,12 +24,15 @@ DateTime collectionDay(Committee c, int round) => switch (c.every) {
 CommitteeShare pickShare(List<CommitteeShare> pool, math.Random random) => pool[random.nextInt(pool.length)];
 
 enum PayState {
-  paid('Paid'),
-  part('Part paid'),
-  unpaid('Not paid');
+  paid,
+  part,
+  unpaid;
 
-  final String label;
-  const PayState(this.label);
+  String get label => switch (this) {
+    PayState.paid => texts.paid,
+    PayState.part => texts.partPaid,
+    PayState.unpaid => texts.notPaid,
+  };
 }
 
 enum RoundState { done, current, toCome }
@@ -331,44 +336,49 @@ class CommitteeBook {
   ];
 }
 
-String roundTitle(CommitteeRound r) => 'Round ${r.number}';
+String roundTitle(CommitteeRound r) => committeeWords.roundTitle(r.number);
 
 String roundReminderText(CommitteeBook book, CommitteeRound r, int days) {
   final unpaid = book.unpaidIn(r.number);
   final who = unpaid.length <= 3
-      ? unpaid.map((m) => m.person.name).join(', ')
-      : '${unpaid.take(2).map((m) => m.person.name).join(', ')} and ${unpaid.length - 2} more';
+      ? unpaid.map((m) => m.person.name).join(texts.comma)
+      : texts.listMore(unpaid.take(2).map((m) => m.person.name).join(texts.comma), unpaid.length - 2);
   final missing = Fmt.money(r.missing);
-  if (days > 1) return 'Round ${r.number} is collected on ${Fmt.dayShort(r.day)}. $missing to come in.';
-  if (days == 1) return 'Round ${r.number} is collected tomorrow. $missing to come in.';
-  if (days == 0) return 'Round ${r.number} is collected today. Not paid yet: $who ($missing).';
-  final late = -days == 1 ? '1 day' : '${-days} days';
-  return 'Round ${r.number} was due $late ago. Not paid yet: $who ($missing).';
+  if (days > 1) return committeeWords.remindOn(r.number, Fmt.dayShort(r.day), missing);
+  if (days == 1) return committeeWords.remindTomorrow(r.number, missing);
+  if (days == 0) return committeeWords.remindToday(r.number, who, missing);
+  return committeeWords.remindLate(-days, '${r.number}', who, missing);
 }
 
 String memberReminderText(CommitteeBook book, CommitteeMember m, int round, String committee) {
   final r = book.round(round);
   final missing = book.missingIn(m, round);
   final part = book.paidIn(m, round) >= _cent;
-  final what = part
-      ? '${Fmt.money(missing)} is still to pay for round $round'
-      : 'your payment of ${Fmt.money(missing)} for round $round';
-  final when = book.today.isAfter(r.day) ? 'was due on' : (part ? 'due on' : 'is due on');
-  return 'Hi ${m.person.name}, a reminder from $committee: $what $when ${Fmt.day(r.day)}. Thank you.';
+  final late = book.today.isAfter(r.day);
+  final name = m.person.name, amount = Fmt.money(missing), day = Fmt.day(r.day);
+  if (part) {
+    return late
+        ? committeeWords.messagePartLate(name, committee, amount, round, day)
+        : committeeWords.messagePartDue(name, committee, amount, round, day);
+  }
+  return late
+      ? committeeWords.messageLate(name, committee, amount, round, day)
+      : committeeWords.messageDue(name, committee, amount, round, day);
 }
 
 String turnText(CommitteeBook book, CommitteeMember m, int round, String committee) =>
-    'Hi ${m.person.name}, good news from $committee: round $round is your turn. '
-    'You take the pot of ${Fmt.money(book.pot)} on ${Fmt.day(book.round(round).day)}.';
+    committeeWords.messageTurn(m.person.name, committee, round, Fmt.money(book.pot), Fmt.day(book.round(round).day));
 
 String resultText(CommitteeBook book, int round, String committee) {
   final r = book.round(round);
   final m = r.taker == null ? null : book.memberOf(r.taker!);
-  return '$committee, round $round of ${book.roundCount}: ${m?.person.name ?? 'no one yet'} takes the pot of '
-      '${Fmt.money(book.pot)} on ${Fmt.day(r.day)}.';
+  return m == null
+      ? committeeWords.messageResultNobody(committee, round, book.roundCount, Fmt.money(book.pot), Fmt.day(r.day))
+      : committeeWords.messageResult(committee, round, book.roundCount, m.person.name, Fmt.money(book.pot), Fmt.day(r.day));
 }
 
 Future<List<DueItem>> committeeDue(LedgerRepository repo) async {
+  await committeeTexts.follow();
   final accounts = {
     for (final a in await repo.accounts())
       if (a.type == AccountType.committee && a.canEdit) a.id: a.name,

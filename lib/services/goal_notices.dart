@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import '../core/utils/formatters.dart';
 import '../data/models/models.dart';
 import '../data/repositories/savings_repository.dart';
+import '../l10n/savings_texts.dart';
 import '../state/ledger_controller.dart';
 import '../state/savings.dart';
 import '../state/settings_controller.dart';
@@ -39,6 +40,7 @@ class GoalNotices {
 
   Future<void> check() async {
     try {
+      await savingsTexts.follow();
       final accounts = {
         for (final a in await ledger.repo.accounts())
           if (a.type == AccountType.savings) a.id: a.name,

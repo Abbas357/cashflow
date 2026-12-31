@@ -4,6 +4,7 @@ import '../core/utils/formatters.dart';
 import '../data/models/models.dart';
 import '../data/repositories/ledger_repository.dart';
 import '../data/repositories/shop_repository.dart';
+import '../l10n/debt_texts.dart';
 import '../services/reminders.dart';
 import 'debts.dart';
 
@@ -436,6 +437,7 @@ List<({String productId, DateTime expiry, double quantity})> expiringStock(
 }
 
 Future<List<DueItem>> shopDue(LedgerRepository repo) async {
+  await debtTexts.follow();
   final shops = [
     for (final a in await repo.accounts())
       if (a.type == AccountType.shop && a.canEdit) a,

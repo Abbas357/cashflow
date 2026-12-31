@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/utils/formatters.dart';
+import '../../data/models/models.dart' show GroceryCategoryText;
+import '../../l10n/grocery_texts.dart';
+import '../../l10n/shared_texts.dart';
 import '../../state/grocery_controller.dart';
 import '../../state/ledger_controller.dart';
 import '../../state/settings_controller.dart';
@@ -32,8 +35,8 @@ String _money(double v) => v.abs() < 0.005 ? '' : Fmt.money(v);
 
 /// Left in green, over in red.
 ReportCell _leftCell(double left, {bool budgeted = true}) {
-  if (!budgeted) return const ReportCell('No budget', ReportTone.muted);
-  if (left < -0.004) return ReportCell('Over ${Fmt.money(-left)}', ReportTone.bad);
+  if (!budgeted) return ReportCell(groceryWords.noBudget, ReportTone.muted);
+  if (left < -0.004) return ReportCell(groceryWords.reportOver(Fmt.money(-left)), ReportTone.bad);
   return ReportCell(Fmt.money(left), ReportTone.good);
 }
 
@@ -51,8 +54,8 @@ class _ThisMonthState extends State<_ThisMonth> {
   @override
   Widget build(BuildContext context) {
     final c = context.watch<GroceryController>();
-    const title = 'This month';
-    if (c.loading) return const ReportView(title: title, doc: null);
+    final title = texts.thisMonth;
+    if (c.loading) return ReportView(title: title, doc: null);
     final book = c.book;
     final period = _period ?? context.read<SettingsController>().period(PeriodKind.monthly, anchor: book.current?.start);
     final start = period.bounds!.$1;
@@ -69,20 +72,20 @@ class _ThisMonthState extends State<_ThisMonth> {
         totals: m == null
             ? const []
             : [
-                ReportTotal('Budget', m.budget < 0.005 ? 'None' : Fmt.money(m.budget)),
-                ReportTotal('Planned', Fmt.money(m.planned)),
-                ReportTotal('Bought', Fmt.money(m.spent)),
+                ReportTotal(groceryWords.budget, m.budget < 0.005 ? texts.none : Fmt.money(m.budget)),
+                ReportTotal(groceryWords.planned, Fmt.money(m.planned)),
+                ReportTotal(groceryWords.bought, Fmt.money(m.spent)),
                 m.overBudget
-                    ? ReportTotal('Over budget', Fmt.money(-m.left), ReportTone.bad)
-                    : ReportTotal('Left', m.budget < 0.005 ? '-' : Fmt.money(m.left), ReportTone.good),
+                    ? ReportTotal(groceryWords.overBudget, Fmt.money(-m.left), ReportTone.bad)
+                    : ReportTotal(groceryWords.left, m.budget < 0.005 ? '-' : Fmt.money(m.left), ReportTone.good),
               ],
         tables: [
           ReportTable(
-            columns: const [
-              ReportColumn('Category'),
-              ReportColumn('Planned', number: true),
-              ReportColumn('Bought', number: true),
-              ReportColumn('Difference', number: true),
+            columns: [
+              ReportColumn(texts.category),
+              ReportColumn(groceryWords.planned, number: true),
+              ReportColumn(groceryWords.bought, number: true),
+              ReportColumn(groceryWords.reportDifference, number: true),
             ],
             rows: [
               for (final r in rows) [ReportCell(r.category.label), ReportCell(_money(r.planned)), ReportCell(_money(r.spent)), _difference(r.difference)],
@@ -90,17 +93,17 @@ class _ThisMonthState extends State<_ThisMonth> {
             total: m == null || rows.isEmpty
                 ? null
                 : [
-                    const ReportCell('Total'),
+                    ReportCell(texts.total),
                     ReportCell(Fmt.money(m.planned)),
                     ReportCell(Fmt.money(m.spent)),
                     _difference((m.planned * 100 - m.spent * 100).round() / 100),
                   ],
-            empty: m == null ? 'No list was started for ${period.label}.' : 'Nothing planned or bought.',
+            empty: m == null ? groceryWords.reportNoList(period.label) : groceryWords.reportNothing,
           ),
           if (m != null && m.extras.isNotEmpty)
             ReportTable(
-              title: 'Not on the list',
-              columns: const [ReportColumn('Item'), ReportColumn('Bought'), ReportColumn('Spent', number: true)],
+              title: groceryWords.reportOffList,
+              columns: [ReportColumn(groceryWords.item), ReportColumn(groceryWords.bought), ReportColumn(groceryWords.spent, number: true)],
               rows: [
                 for (final l in m.extras) [ReportCell(l.name), ReportCell(l.qty(l.bought)), ReportCell(Fmt.money(l.spent))],
               ],
@@ -113,7 +116,7 @@ class _ThisMonthState extends State<_ThisMonth> {
   /// Under the plan is good, over it is bad.
   static ReportCell _difference(double d) {
     if (d.abs() < 0.005) return const ReportCell('');
-    return d > 0 ? ReportCell('${Fmt.money(d)} under', ReportTone.good) : ReportCell('${Fmt.money(-d)} over', ReportTone.bad);
+    return d > 0 ? ReportCell(groceryWords.reportUnder(Fmt.money(d)), ReportTone.good) : ReportCell(groceryWords.reportOverPlan(Fmt.money(-d)), ReportTone.bad);
   }
 }
 
@@ -130,8 +133,8 @@ class _Prices extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.watch<GroceryController>();
-    const title = 'Price changes';
-    if (c.loading) return const ReportView(title: title, doc: null);
+    final title = texts.reportPriceChanges;
+    if (c.loading) return ReportView(title: title, doc: null);
     final book = c.book;
     final rows =
         [for (final i in book.items) (item: i, month: book.changeSinceLastMonth(i), three: book.changeSince(i, 3))]
@@ -145,21 +148,21 @@ class _Prices extends StatelessWidget {
       doc: ReportDoc(
         title: title,
         account: _account(context),
-        period: 'As of ${Fmt.dayShort(book.today)}',
+        period: texts.asOf(Fmt.dayShort(book.today)),
         totals: [
-          ReportTotal('Up since last month', '$up', up > 0 ? ReportTone.bad : ReportTone.plain),
-          ReportTotal('Down since last month', '$down', down > 0 ? ReportTone.good : ReportTone.plain),
-          ReportTotal('Items with a price', '${book.items.where((i) => book.latestPrice(i) > 0).length} of ${book.items.length}'),
+          ReportTotal(groceryWords.reportUp, '$up', up > 0 ? ReportTone.bad : ReportTone.plain),
+          ReportTotal(groceryWords.reportDown, '$down', down > 0 ? ReportTone.good : ReportTone.plain),
+          ReportTotal(groceryWords.reportPriced, texts.stepOf(book.items.where((i) => book.latestPrice(i) > 0).length, book.items.length)),
         ],
         tables: [
           ReportTable(
-            columns: const [
-              ReportColumn('Item'),
-              ReportColumn('Now', number: true),
-              ReportColumn('3 months ago', number: true),
-              ReportColumn('Since then', number: true),
-              ReportColumn('Last month', number: true),
-              ReportColumn('Since last month', number: true),
+            columns: [
+              ReportColumn(groceryWords.item),
+              ReportColumn(groceryWords.reportNow, number: true),
+              ReportColumn(groceryWords.reportThreeAgo, number: true),
+              ReportColumn(groceryWords.reportSinceThen, number: true),
+              ReportColumn(texts.lastMonth, number: true),
+              ReportColumn(groceryWords.sinceLastMonth, number: true),
             ],
             rows: [
               for (final r in rows)
@@ -172,7 +175,7 @@ class _Prices extends StatelessWidget {
                   _pct(r.month.percent),
                 ],
             ],
-            empty: 'No price has moved yet. Each purchase keeps its price, so changes show here as you shop.',
+            empty: groceryWords.reportNoPrices,
             onTap: (n) => openItemPage(context, rows[n].item.id),
           ),
         ],
@@ -195,8 +198,8 @@ class _ByMonthState extends State<_ByMonth> {
   @override
   Widget build(BuildContext context) {
     final c = context.watch<GroceryController>();
-    const title = 'By month';
-    if (c.loading) return const ReportView(title: title, doc: null);
+    final title = texts.reportByMonth;
+    if (c.loading) return ReportView(title: title, doc: null);
     final months = [
       for (final m in c.book.months)
         if (_period.contains(m.start)) m,
@@ -213,21 +216,21 @@ class _ByMonthState extends State<_ByMonth> {
         account: _account(context),
         period: _period.label,
         totals: [
-          ReportTotal('Spent', Fmt.money(spent)),
-          ReportTotal('Budget', Fmt.money(budget)),
+          ReportTotal(groceryWords.spent, Fmt.money(spent)),
+          ReportTotal(groceryWords.budget, Fmt.money(budget)),
           leftOfBudgeted < -0.004
-              ? ReportTotal('Over budget', Fmt.money(-leftOfBudgeted), ReportTone.bad)
-              : ReportTotal('Left', Fmt.money(leftOfBudgeted), ReportTone.good),
-          ReportTotal('A month on average', months.isEmpty ? '-' : Fmt.money((spent / months.length * 100).round() / 100)),
+              ? ReportTotal(groceryWords.overBudget, Fmt.money(-leftOfBudgeted), ReportTone.bad)
+              : ReportTotal(groceryWords.left, Fmt.money(leftOfBudgeted), ReportTone.good),
+          ReportTotal(groceryWords.reportAverage, months.isEmpty ? '-' : Fmt.money((spent / months.length * 100).round() / 100)),
         ],
         tables: [
           ReportTable(
-            columns: const [
-              ReportColumn('Month'),
-              ReportColumn('Budget', number: true),
-              ReportColumn('Planned', number: true),
-              ReportColumn('Spent', number: true),
-              ReportColumn('Left or over', number: true),
+            columns: [
+              ReportColumn(texts.month),
+              ReportColumn(groceryWords.budget, number: true),
+              ReportColumn(groceryWords.planned, number: true),
+              ReportColumn(groceryWords.spent, number: true),
+              ReportColumn(groceryWords.reportLeftOver, number: true),
             ],
             rows: [
               for (final m in months.reversed)
@@ -242,13 +245,13 @@ class _ByMonthState extends State<_ByMonth> {
             total: months.isEmpty
                 ? null
                 : [
-                    const ReportCell('Total'),
+                    ReportCell(texts.total),
                     ReportCell(Fmt.money(budget)),
                     ReportCell(Fmt.money(planned)),
                     ReportCell(Fmt.money(spent)),
                     _leftCell(leftOfBudgeted, budgeted: budgeted.isNotEmpty),
                   ],
-            empty: 'No month was started in ${_period.label}.',
+            empty: groceryWords.reportNoMonth(_period.label),
           ),
         ],
       ),

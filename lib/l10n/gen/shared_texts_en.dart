@@ -170,6 +170,9 @@ class SharedTextsEn extends SharedTexts {
   String get amountAboveZero => 'Enter an amount greater than zero';
 
   @override
+  String get amountAboveZeroStop => 'Enter an amount greater than zero.';
+
+  @override
   String amountAsUsual(String amount) {
     return '$amount, as usual';
   }
@@ -181,6 +184,11 @@ class SharedTextsEn extends SharedTexts {
 
   @override
   String get amountFrom => 'From';
+
+  @override
+  String amountLeft(String amount) {
+    return '$amount left';
+  }
 
   @override
   String get amountLessThanFrom => 'Less than From';
@@ -236,6 +244,11 @@ class SharedTextsEn extends SharedTexts {
 
   @override
   String get arrearsToday => 'Arrears today';
+
+  @override
+  String asOf(String date) {
+    return 'As of $date';
+  }
 
   @override
   String get back => 'Back';
@@ -377,6 +390,14 @@ class SharedTextsEn extends SharedTexts {
   @override
   String bootWaiting(String step) {
     return '$step…';
+  }
+
+  @override
+  String get byPerson => 'By person';
+
+  @override
+  String byWho(String name) {
+    return 'by $name';
   }
 
   @override
@@ -737,6 +758,9 @@ class SharedTextsEn extends SharedTexts {
   }
 
   @override
+  String get colour => 'Colour';
+
+  @override
   String get comma => ', ';
 
   @override
@@ -877,6 +901,9 @@ class SharedTextsEn extends SharedTexts {
   String get dates => 'Dates';
 
   @override
+  String get dayAfterToday => 'Pick a day after today';
+
+  @override
   String dayAndTime(String day, String time) {
     return '$day, $time';
   }
@@ -886,6 +913,17 @@ class SharedTextsEn extends SharedTexts {
 
   @override
   String get dayPrevious => 'Previous day';
+
+  @override
+  String daysAgo(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days ago',
+      one: '1 day ago',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get debtTell => 'Tell the other person';
@@ -1035,6 +1073,14 @@ class SharedTextsEn extends SharedTexts {
   }
 
   @override
+  String get deleteLineTitle => 'Delete this line?';
+
+  @override
+  String deleteTitle(String name) {
+    return 'Delete $name?';
+  }
+
+  @override
   String get deleteWord => 'DELETE';
 
   @override
@@ -1050,9 +1096,28 @@ class SharedTextsEn extends SharedTexts {
   String get due => 'Due';
 
   @override
+  String dueInDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Due in $days days',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String dueLine(String date, String amount) {
     return 'Due $date: $amount';
   }
+
+  @override
+  String get dueToday => 'Due today';
+
+  @override
+  String get dueTomorrow => 'Due tomorrow';
+
+  @override
+  String get dueWhen => 'When';
 
   @override
   String get earlier => 'Earlier';
@@ -1354,6 +1419,16 @@ class SharedTextsEn extends SharedTexts {
 
   @override
   String get idCard => 'Identity card number (optional)';
+
+  @override
+  String inDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'In $days days',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get inOnly => 'In only';
@@ -1674,6 +1749,16 @@ class SharedTextsEn extends SharedTexts {
   @override
   String limitText(String account) {
     return 'What you mean to spend in a month from $account. A new month starts from zero, and transfers to your other books are not counted.';
+  }
+
+  @override
+  String listAnd(String first, String last) {
+    return '$first and $last';
+  }
+
+  @override
+  String listMore(String names, int count) {
+    return '$names and $count more';
   }
 
   @override
@@ -2152,6 +2237,9 @@ class SharedTextsEn extends SharedTexts {
   String get noConnection => 'No connection';
 
   @override
+  String get noDueDate => 'No due date';
+
+  @override
   String get noEntriesYet => 'No entries yet';
 
   @override
@@ -2171,6 +2259,15 @@ class SharedTextsEn extends SharedTexts {
 
   @override
   String get notesOptional => 'Notes (optional)';
+
+  @override
+  String get notHereNow => 'Not here any more';
+
+  @override
+  String get nothingAdded => 'Nothing added yet.';
+
+  @override
+  String get nothingRecorded => 'Nothing recorded yet.';
 
   @override
   String get nothingSaved => 'Nothing was saved.';
@@ -2240,6 +2337,9 @@ class SharedTextsEn extends SharedTexts {
   String get open => 'Open';
 
   @override
+  String get openAgain => 'Open again';
+
+  @override
   String openingBalance(String amount) {
     return 'Opening balance: $amount';
   }
@@ -2263,6 +2363,20 @@ class SharedTextsEn extends SharedTexts {
 
   @override
   String get outstanding => 'Outstanding';
+
+  @override
+  String get overdue => 'Overdue';
+
+  @override
+  String overdueBy(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Overdue by $days days',
+      one: 'Overdue by 1 day',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get overview => 'Overview';
@@ -2384,6 +2498,9 @@ class SharedTextsEn extends SharedTexts {
 
   @override
   String get periodYearly => 'Yearly';
+
+  @override
+  String get person => 'Person';
 
   @override
   String get personEdit => 'Edit person';
@@ -2592,6 +2709,9 @@ class SharedTextsEn extends SharedTexts {
 
   @override
   String get reminders => 'Reminders';
+
+  @override
+  String get reminderSend => 'Send a reminder';
 
   @override
   String reminderSkip(String name) {
@@ -3620,6 +3740,9 @@ class SharedTextsEn extends SharedTexts {
   String get todayInside => 'today';
 
   @override
+  String get tomorrow => 'Tomorrow';
+
+  @override
   String get total => 'Total';
 
   @override
@@ -3949,6 +4072,9 @@ class SharedTextsEn extends SharedTexts {
 
   @override
   String get version => 'Version';
+
+  @override
+  String get videoWatch => 'Watch the video';
 
   @override
   String get viewOnly => 'View only';

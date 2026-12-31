@@ -5,6 +5,8 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/responsive.dart';
 import '../../data/models/models.dart';
+import '../../l10n/grocery_texts.dart';
+import '../../l10n/shared_texts.dart';
 import '../../state/grocery_controller.dart';
 import '../debt/debt_widgets.dart' show DebtButton;
 import '../dues/cash_book_choice.dart';
@@ -144,13 +146,13 @@ class _BuyFormPageState extends State<BuyFormPage> {
     final name = _name.text.trim();
     final item = _item != null && _item!.name.toLowerCase() == name.toLowerCase() ? _item : null;
     setState(() {
-      _nameError = l == null && name.isEmpty ? 'What did you buy?' : null;
-      _qtyError = q <= 0 ? 'How much?' : null;
-      _priceError = price == null || price < 0 ? 'The price of one ${(l?.unit ?? _unit).short}' : null;
+      _nameError = l == null && name.isEmpty ? groceryWords.buyWhatMissing : null;
+      _qtyError = q <= 0 ? groceryWords.buyQuantityMissing : null;
+      _priceError = price == null || price < 0 ? groceryWords.buyPriceMissing((l?.unit ?? _unit).short) : null;
     });
     if (_nameError != null || _qtyError != null || _priceError != null) return;
     if (widget.lineId != null && l == null) {
-      toast(context, 'This is no longer on the list.');
+      toast(context, groceryWords.buyGone);
       return;
     }
     setState(() => _saving = true);
@@ -197,15 +199,15 @@ class _BuyFormPageState extends State<BuyFormPage> {
     final shops = g.book.shops;
 
     return Scaffold(
-      appBar: AppBar(title: Text(l == null ? 'Bought, not on the list' : 'Buy ${l.name}')),
+      appBar: AppBar(title: Text(l == null ? groceryWords.buyOffList : groceryWords.buyTitle(l.name))),
       body: ListView(
         padding: EdgeInsets.fromLTRB(side, 12, side, 16),
         children: [
           if (l != null) ...[
             Text(
               l.onList
-                  ? '${l.qty(l.planned)} planned${l.plannedPrice > 0 ? ' at ${Fmt.money(l.plannedPrice)}' : ''}${l.bought > 0 ? ', ${l.qty(l.bought)} bought so far' : ''}.'
-                  : 'Not planned this month: it counts as extra.',
+                  ? _planLine(l)
+                  : groceryWords.buyExtra,
               style: t.bodyMedium?.copyWith(color: c.muted),
             ),
             const SizedBox(height: 16),
@@ -231,7 +233,7 @@ class _BuyFormPageState extends State<BuyFormPage> {
                     _name.text = v;
                     _nameError = null;
                   }),
-                  decoration: InputDecoration(labelText: 'What', hintText: 'Candles', errorText: _nameError),
+                  decoration: InputDecoration(labelText: groceryWords.what, hintText: groceryWords.buyWhatHint, errorText: _nameError),
                 );
               },
             ),
@@ -251,14 +253,14 @@ class _BuyFormPageState extends State<BuyFormPage> {
                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
                   inputFormatters: [qtyFormatter],
                   onChanged: (_) => setState(() => _qtyError = null),
-                  decoration: InputDecoration(labelText: 'Quantity', suffixText: unit.short, errorText: _qtyError),
+                  decoration: InputDecoration(labelText: groceryWords.quantity, suffixText: unit.short, errorText: _qtyError),
                 ),
               ),
               const SizedBox(width: 12),
               Expanded(
                 child: AmountField(
                   controller: _price,
-                  label: 'Price of 1 ${unit.short}',
+                  label: groceryWords.priceOfOne(unit.short),
                   error: _priceError,
                   onChanged: (_) => setState(() => _priceError = null),
                   onSubmitted: (_) => _save(),
@@ -272,7 +274,7 @@ class _BuyFormPageState extends State<BuyFormPage> {
             decoration: BoxDecoration(color: c.outSoft, borderRadius: BorderRadius.circular(AppTheme.radius)),
             child: Row(
               children: [
-                Expanded(child: Text('Total', style: t.titleSmall)),
+                Expanded(child: Text(texts.total, style: t.titleSmall)),
                 Text(total == null ? '-' : Fmt.money(total), style: moneyStyle(t.titleLarge, color: c.outText)),
               ],
             ),
@@ -283,7 +285,7 @@ class _BuyFormPageState extends State<BuyFormPage> {
               onTap: _pickDate,
               borderRadius: BorderRadius.circular(AppTheme.radius),
               child: InputDecorator(
-                decoration: const InputDecoration(labelText: 'Bought on', prefixIcon: Icon(Icons.calendar_today_outlined)),
+                decoration: InputDecoration(labelText: groceryWords.buyOn, prefixIcon: const Icon(Icons.calendar_today_outlined)),
                 child: Text(Fmt.day(_on)),
               ),
             ),
@@ -296,7 +298,7 @@ class _BuyFormPageState extends State<BuyFormPage> {
               books: g.cashBooks,
               onRecord: (v) => setState(() => _record = v),
               onBook: (a) => setState(() => _cashBook = a),
-              none: 'Add an Expense Tracker to keep the ration in a cash book too.',
+              none: groceryWords.buyNoCashBook,
             ),
           ],
         ],
@@ -305,7 +307,7 @@ class _BuyFormPageState extends State<BuyFormPage> {
         child: Padding(
           padding: EdgeInsets.fromLTRB(side, 8, side, 12 + MediaQuery.viewInsetsOf(context).bottom),
           child: DebtButton(
-            label: l == null ? 'Add as bought' : 'Bought',
+            label: l == null ? groceryWords.buyAdd : groceryWords.buyDone,
             icon: Icons.check_rounded,
             color: groceryColors(context).buy,
             onTap: _saving || !g.canEdit ? null : _save,
@@ -339,7 +341,7 @@ class ShopField extends StatelessWidget {
       focusNode: focus,
       textCapitalization: TextCapitalization.words,
       onChanged: (v) => controller.text = v,
-      decoration: const InputDecoration(labelText: 'Shop (optional)', prefixIcon: Icon(Icons.storefront_outlined)),
+      decoration: InputDecoration(labelText: groceryWords.buyShop, prefixIcon: const Icon(Icons.storefront_outlined)),
     ),
   );
 }
@@ -358,7 +360,7 @@ class UnitCategoryFields extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Unit', style: t.labelLarge),
+        Text(groceryWords.unit, style: t.labelLarge),
         const SizedBox(height: 6),
         Wrap(
           spacing: 8,
@@ -368,7 +370,7 @@ class UnitCategoryFields extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 14),
-        Text('Category', style: t.labelLarge),
+        Text(texts.category, style: t.labelLarge),
         const SizedBox(height: 6),
         Wrap(
           spacing: 8,
@@ -440,8 +442,8 @@ class _AddToMonthPageState extends State<AddToMonthPage> {
     final q = _readQty(_qty.text) ?? 0;
     final price = readAmount(_price.text) ?? 0;
     setState(() {
-      _nameError = name.isEmpty ? 'What do you need?' : null;
-      _qtyError = q <= 0 ? 'How much this month?' : null;
+      _nameError = name.isEmpty ? groceryWords.addWhatMissing : null;
+      _qtyError = q <= 0 ? groceryWords.addQuantityMissing : null;
     });
     if (_nameError != null || _qtyError != null) return;
     setState(() => _saving = true);
@@ -480,7 +482,7 @@ class _AddToMonthPageState extends State<AddToMonthPage> {
     final onAlready = match != null && listed.contains(match.id);
 
     return Scaffold(
-      appBar: AppBar(title: Text(m == null ? 'Add item' : 'Add to ${Fmt.month(m.start)}')),
+      appBar: AppBar(title: Text(m == null ? groceryWords.itemAdd : groceryWords.addTitle(Fmt.month(m.start)))),
       body: ListView(
         padding: EdgeInsets.fromLTRB(side, 12, side, 16),
         children: [
@@ -503,12 +505,12 @@ class _AddToMonthPageState extends State<AddToMonthPage> {
                 _name.text = v;
                 _nameError = null;
               }),
-              decoration: InputDecoration(labelText: 'What', hintText: 'Biscuits', errorText: _nameError),
+              decoration: InputDecoration(labelText: groceryWords.what, hintText: groceryWords.addWhatHint, errorText: _nameError),
             ),
           ),
           if (notListed.isNotEmpty && _name.text.isEmpty) ...[
             const SizedBox(height: 10),
-            Text('On your household list, not this month', style: t.labelLarge),
+            Text(groceryWords.addNotThisMonth, style: t.labelLarge),
             const SizedBox(height: 6),
             Wrap(
               spacing: 8,
@@ -524,7 +526,7 @@ class _AddToMonthPageState extends State<AddToMonthPage> {
             Padding(
               padding: const EdgeInsets.only(bottom: 14),
               child: Text(
-                onAlready ? 'Already on this month\'s list: the quantity is added to it.' : 'From your household list, for this month.',
+                onAlready ? groceryWords.addAlready : groceryWords.addFromHousehold,
                 style: t.bodyMedium?.copyWith(color: c.muted),
               ),
             ),
@@ -537,12 +539,12 @@ class _AddToMonthPageState extends State<AddToMonthPage> {
                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
                   inputFormatters: [qtyFormatter],
                   onChanged: (_) => setState(() => _qtyError = null),
-                  decoration: InputDecoration(labelText: 'Quantity this month', suffixText: unit.short, errorText: _qtyError),
+                  decoration: InputDecoration(labelText: groceryWords.quantityMonth, suffixText: unit.short, errorText: _qtyError),
                 ),
               ),
               const SizedBox(width: 12),
               Expanded(
-                child: AmountField(controller: _price, label: 'Price of 1 ${unit.short}', onChanged: (_) => setState(() {})),
+                child: AmountField(controller: _price, label: groceryWords.priceOfOne(unit.short), onChanged: (_) => setState(() {})),
               ),
             ],
           ),
@@ -552,8 +554,8 @@ class _AddToMonthPageState extends State<AddToMonthPage> {
               contentPadding: EdgeInsets.zero,
               value: _keep,
               onChanged: (v) => setState(() => _keep = v),
-              title: const Text('Keep on the household list'),
-              subtitle: Text(_keep ? 'Planned every month from now, at this quantity.' : 'For this month only.', style: t.bodySmall),
+              title: Text(groceryWords.addKeep),
+              subtitle: Text(_keep ? groceryWords.addKeepOn : groceryWords.addKeepOff, style: t.bodySmall),
             ),
           ],
         ],
@@ -562,7 +564,7 @@ class _AddToMonthPageState extends State<AddToMonthPage> {
         child: Padding(
           padding: EdgeInsets.fromLTRB(side, 8, side, 12 + MediaQuery.viewInsetsOf(context).bottom),
           child: DebtButton(
-            label: 'Add to the list',
+            label: groceryWords.addSave,
             icon: addItemIcon,
             color: groceryColors(context).add,
             onTap: _saving || !g.canEdit || m == null ? null : _save,
@@ -616,7 +618,7 @@ class _ItemFormPageState extends State<ItemFormPage> {
   Future<void> _save() async {
     if (_saving) return;
     final name = _name.text.trim();
-    setState(() => _nameError = name.isEmpty ? 'Give it a name' : null);
+    setState(() => _nameError = name.isEmpty ? groceryWords.itemNameMissing : null);
     if (_nameError != null) return;
     final usual = _readQty(_usual.text) ?? 0;
     final typed = readAmount(_price.text) ?? 0;
@@ -641,9 +643,9 @@ class _ItemFormPageState extends State<ItemFormPage> {
     final i = widget.item!;
     final ok = await confirm(
       context,
-      title: 'Remove ${i.name}?',
-      message: 'It leaves the household list and this month\'s list. What was already bought stays in its month.',
-      confirmLabel: 'Remove',
+      title: texts.memberRemoveTitle(i.name),
+      message: groceryWords.itemRemoveText,
+      confirmLabel: texts.remove,
     );
     if (!ok || !mounted) return;
     await _g.deleteItem(i);
@@ -658,9 +660,9 @@ class _ItemFormPageState extends State<ItemFormPage> {
     final editing = widget.item != null;
     return Scaffold(
       appBar: AppBar(
-        title: Text(editing ? 'Change item' : 'New item'),
+        title: Text(editing ? groceryWords.itemChange : groceryWords.itemNew),
         actions: [
-          if (editing && g.canEdit) IconButton(tooltip: 'Remove', onPressed: _delete, icon: const Icon(Icons.delete_outline_rounded)),
+          if (editing && g.canEdit) IconButton(tooltip: texts.remove, onPressed: _delete, icon: const Icon(Icons.delete_outline_rounded)),
           const SizedBox(width: 4),
         ],
       ),
@@ -672,7 +674,7 @@ class _ItemFormPageState extends State<ItemFormPage> {
             autofocus: !editing,
             textCapitalization: TextCapitalization.sentences,
             onChanged: (_) => setState(() => _nameError = null),
-            decoration: InputDecoration(labelText: 'Name', hintText: 'Flour', errorText: _nameError),
+            decoration: InputDecoration(labelText: texts.name, hintText: groceryWords.itemNameHint, errorText: _nameError),
           ),
           const SizedBox(height: 16),
           UnitCategoryFields(unit: _unit, category: _category, onUnit: (u) => setState(() => _unit = u), onCategory: (x) => setState(() => _category = x)),
@@ -685,12 +687,12 @@ class _ItemFormPageState extends State<ItemFormPage> {
                   controller: _usual,
                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
                   inputFormatters: [qtyFormatter],
-                  decoration: InputDecoration(labelText: 'Usual for a month', suffixText: _unit.short, helperText: '0 to plan it only when needed'),
+                  decoration: InputDecoration(labelText: groceryWords.usual, suffixText: _unit.short, helperText: groceryWords.usualHelp),
                 ),
               ),
               const SizedBox(width: 12),
               Expanded(
-                child: AmountField(controller: _price, label: 'Price of 1 ${_unit.short}', helper: 'Filled in by what you pay'),
+                child: AmountField(controller: _price, label: groceryWords.priceOfOne(_unit.short), helper: groceryWords.itemPriceHelp),
               ),
             ],
           ),
@@ -700,8 +702,8 @@ class _ItemFormPageState extends State<ItemFormPage> {
               contentPadding: EdgeInsets.zero,
               value: _toMonth,
               onChanged: (v) => setState(() => _toMonth = v),
-              title: Text('Also on ${Fmt.month(g.book.current!.start)}\'s list'),
-              subtitle: Text('At the usual quantity.', style: t.bodySmall),
+              title: Text(groceryWords.itemAlso(Fmt.month(g.book.current!.start))),
+              subtitle: Text(groceryWords.itemAlsoText, style: t.bodySmall),
             ),
           ],
         ],
@@ -712,7 +714,7 @@ class _ItemFormPageState extends State<ItemFormPage> {
           child: FilledButton(
             style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(50)),
             onPressed: _saving || !g.canEdit ? null : _save,
-            child: Text(editing ? 'Save' : 'Add to the household list'),
+            child: Text(editing ? texts.save : groceryWords.itemSave),
           ),
         ),
       ),
@@ -732,7 +734,7 @@ Future<void> openStartMonth(BuildContext context, DateTime month) async {
       final t = Theme.of(ctx).textTheme;
       return AlertDialog(
         scrollable: true,
-        title: Text('Start ${Fmt.month(month)}'),
+        title: Text(groceryWords.startMonth(Fmt.month(month))),
         content: SizedBox(
           width: 400,
           child: Column(
@@ -741,26 +743,25 @@ Future<void> openStartMonth(BuildContext context, DateTime month) async {
             children: [
               Text(
                 plan.isEmpty
-                    ? 'No item has a usual quantity yet. Add items to the list after starting.'
+                    ? groceryWords.startEmpty
                     : g.book.plannedCost(plan) > 0
-                    ? '${plan.length} ${plan.length == 1 ? 'item' : 'items'} at their usual quantities and latest prices: '
-                          '${Fmt.money(g.book.plannedCost(plan))} planned. Nothing is ticked yet.'
-                    : '${plan.length} ${plan.length == 1 ? 'item' : 'items'} at their usual quantities. Prices fill in as you shop.',
+                    ? groceryWords.startItemsPrice(plan.length, Fmt.money(g.book.plannedCost(plan)))
+                    : groceryWords.startItems(plan.length),
                 style: t.bodyMedium,
               ),
               const SizedBox(height: 16),
-              Spot('budget', child: AmountField(controller: ctrl, label: 'Budget for the month', autofocus: true)),
+              Spot('budget', child: AmountField(controller: ctrl, label: groceryWords.startBudget, autofocus: true)),
             ],
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(texts.cancel)),
           Spot(
             'start',
             child: FilledButton(
               style: FilledButton.styleFrom(minimumSize: const Size(88, 44)),
               onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Start'),
+              child: Text(groceryWords.start),
             ),
           ),
         ],
@@ -777,17 +778,17 @@ Future<void> openBudget(BuildContext context, GroceryMonthState m) async {
   final ok = await showDialog<bool>(
     context: context,
     builder: (ctx) => AlertDialog(
-      title: Text('Budget for ${Fmt.month(m.start)}'),
+      title: Text(groceryWords.budgetTitle(Fmt.month(m.start))),
       content: SizedBox(
         width: 380,
-        child: AmountField(controller: ctrl, label: 'Budget', autofocus: true),
+        child: AmountField(controller: ctrl, label: groceryWords.budget, autofocus: true),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+        TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(texts.cancel)),
         FilledButton(
           style: FilledButton.styleFrom(minimumSize: const Size(88, 44)),
           onPressed: () => Navigator.pop(ctx, true),
-          child: const Text('Save'),
+          child: Text(texts.save),
         ),
       ],
     ),
@@ -826,7 +827,7 @@ class _LineSheet extends StatelessWidget {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text('${l.name} this month'),
+        title: Text(groceryWords.planTitle(l.name)),
         content: SizedBox(
           width: 360,
           child: TextField(
@@ -834,12 +835,12 @@ class _LineSheet extends StatelessWidget {
             autofocus: true,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             inputFormatters: [qtyFormatter],
-            decoration: InputDecoration(labelText: 'Quantity', suffixText: l.unit.short, helperText: 'The household list keeps its usual quantity'),
+            decoration: InputDecoration(labelText: groceryWords.quantity, suffixText: l.unit.short, helperText: groceryWords.planHelp),
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Save')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(texts.cancel)),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(texts.save)),
         ],
       ),
     );
@@ -853,13 +854,13 @@ class _LineSheet extends StatelessWidget {
     final mine = line != null && !line.$2 && g.ledger.writableIds.contains(line.$3);
     final ok = await confirm(
       context,
-      title: 'Take this purchase back?',
+      title: groceryWords.undoTitle,
       message: line == null || line.$2
-          ? 'It no longer counts as bought or spent.'
+          ? groceryWords.undoText
           : mine
-          ? 'It no longer counts as bought or spent, and the trip\'s Cash Out line in ${line.$1} is written again without it.'
-          : 'It no longer counts as bought or spent. The trip\'s Cash Out line in ${line.$1} stays as it is, as you cannot change that cash book.',
-      confirmLabel: 'Take back',
+          ? groceryWords.undoTextLine(line.$1)
+          : groceryWords.undoTextStays(line.$1),
+      confirmLabel: groceryWords.takeBack,
     );
     if (ok) await g.undo(p);
   }
@@ -870,7 +871,7 @@ class _LineSheet extends StatelessWidget {
     final t = Theme.of(context).textTheme;
     final c = context.cash;
     final l = g.book.month(monthId)?.line(lineId);
-    if (l == null) return const SizedBox(height: 120, child: Center(child: Text('No longer on the list.')));
+    if (l == null) return SizedBox(height: 120, child: Center(child: Text(groceryWords.lineGone)));
     final can = editable && g.canEdit;
     final item = l.line.itemId == null ? null : g.book.item(l.line.itemId!);
     return SafeArea(
@@ -890,24 +891,29 @@ class _LineSheet extends StatelessWidget {
             const SizedBox(height: 12),
             Text(
               l.extra
-                  ? 'Not on the list: ${l.qty(l.bought)} bought for ${Fmt.money(l.spent)}.'
-                  : '${l.qty(l.planned)} planned${l.plannedPrice > 0 ? ' at ${Fmt.money(l.plannedPrice)}: ${Fmt.money(l.plannedCost)}' : ''}. '
-                        '${l.bought > 0 ? '${l.qty(l.bought)} bought for ${Fmt.money(l.spent)}.' : 'Nothing bought yet.'}'
-                        '${l.over ? ' Bought more than planned.' : (l.left > 0 && l.bought > 0 ? ' ${l.qty(l.left)} still to buy.' : '')}',
+                  ? groceryWords.lineExtra(l.qty(l.bought), Fmt.money(l.spent))
+                  : [
+                      l.plannedPrice > 0
+                          ? groceryWords.linePlannedPrice(l.qty(l.planned), Fmt.money(l.plannedPrice), Fmt.money(l.plannedCost))
+                          : groceryWords.linePlanned(l.qty(l.planned)),
+                      l.bought > 0 ? groceryWords.lineBought(l.qty(l.bought), Fmt.money(l.spent)) : groceryWords.lineNothing,
+                      if (l.over) groceryWords.lineOver,
+                      if (!l.over && l.left > 0 && l.bought > 0) groceryWords.lineLeft(l.qty(l.left)),
+                    ].join(' '),
               style: t.bodyMedium,
             ),
             if (l.purchases.isNotEmpty) ...[
               const SizedBox(height: 14),
-              Text('Bought', style: t.labelLarge),
+              Text(groceryWords.bought, style: t.labelLarge),
               for (final p in l.purchases.reversed)
                 ListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: Text('${l.qty(p.quantity)} at ${Fmt.money(p.price)}', style: moneyStyle(t.bodyMedium, weight: FontWeight.w600)),
+                  title: Text(groceryWords.quantityAt(l.qty(p.quantity), Fmt.money(p.price)), style: moneyStyle(t.bodyMedium, weight: FontWeight.w600)),
                   subtitle: Text(
                     [
                       Fmt.dayShort(p.boughtOn),
                       if (p.shop.isNotEmpty) p.shop,
-                      if (p.entryId != null && g.lines[p.entryId] != null) 'Cash Out in ${g.lines[p.entryId]!.$1}',
+                      if (p.entryId != null && g.lines[p.entryId] != null) groceryWords.lineCashOut(g.lines[p.entryId]!.$1),
                     ].join('  ·  '),
                     style: t.bodySmall?.copyWith(color: c.muted),
                   ),
@@ -915,7 +921,7 @@ class _LineSheet extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(Fmt.money(p.amount), style: moneyStyle(t.bodyLarge)),
-                      if (can) IconButton(tooltip: 'Take back', icon: const Icon(Icons.undo_rounded), onPressed: () => _undo(context, p)),
+                      if (can) IconButton(tooltip: groceryWords.takeBack, icon: const Icon(Icons.undo_rounded), onPressed: () => _undo(context, p)),
                     ],
                   ),
                 ),
@@ -929,13 +935,13 @@ class _LineSheet extends StatelessWidget {
                   FilledButton.icon(
                     onPressed: () => openBuyForm(context, line: l, trip: trip),
                     icon: const Icon(buyIcon, size: 18),
-                    label: const Text('Buy'),
+                    label: Text(groceryWords.buy),
                   ),
                 if (can)
                   OutlinedButton.icon(
                     onPressed: () => _quantity(context, l),
                     icon: const Icon(Icons.edit_outlined, size: 18),
-                    label: const Text('Quantity this month'),
+                    label: Text(groceryWords.quantityMonth),
                   ),
                 if (can && l.onList)
                   OutlinedButton.icon(
@@ -944,13 +950,13 @@ class _LineSheet extends StatelessWidget {
                       if (context.mounted) Navigator.pop(context);
                     },
                     icon: const Icon(Icons.remove_circle_outline_rounded, size: 18),
-                    label: const Text('Not this month'),
+                    label: Text(groceryWords.lineNotMonth),
                   ),
                 if (item != null)
                   OutlinedButton.icon(
                     onPressed: () => openItemPage(context, item.id),
                     icon: const Icon(Icons.show_chart_rounded, size: 18),
-                    label: const Text('Prices'),
+                    label: Text(groceryWords.linePrices),
                   ),
               ],
             ),
@@ -959,4 +965,12 @@ class _LineSheet extends StatelessWidget {
       ),
     );
   }
+}
+
+String _planLine(GroceryLineState l) {
+  final planned = l.qty(l.planned), price = Fmt.money(l.plannedPrice), bought = l.qty(l.bought);
+  if (l.plannedPrice > 0) {
+    return l.bought > 0 ? groceryWords.planPriceSoFar(planned, price, bought) : groceryWords.planPrice(planned, price);
+  }
+  return l.bought > 0 ? groceryWords.planSoFar(planned, bought) : groceryWords.linePlanned(planned);
 }

@@ -4,6 +4,8 @@ import 'package:provider/provider.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/responsive.dart';
+import '../../l10n/group_texts.dart';
+import '../../l10n/shared_texts.dart';
 import '../../state/group_controller.dart';
 import '../debt/debt_widgets.dart' show DebtButton;
 import '../shop/shop_widgets.dart' show amountFormatter, moneyStyle, readAmount;
@@ -13,11 +15,11 @@ import 'group_widgets.dart';
 Future<void> openSettleForm(BuildContext context, {String? from, String? to, SettlementLine? line}) {
   final c = context.read<GroupController>();
   if (!c.canEdit) {
-    toast(context, 'You can only view this account.');
+    toast(context, texts.viewOnlyAccount);
     return Future.value();
   }
   if (c.book.people.length < 2) {
-    toast(context, 'Add someone to the group first.');
+    toast(context, groupWords.settleNobody);
     return Future.value();
   }
   return openAdaptive<void>(
@@ -122,8 +124,8 @@ class _SettleFormPageState extends State<SettleFormPage> {
   Future<void> _save() async {
     final amount = readAmount(_amount.text) ?? 0;
     setState(() {
-      _amountError = toCents(amount) <= 0 ? 'Enter an amount greater than zero' : null;
-      _peopleError = _from == _to ? 'Choose two different people' : null;
+      _amountError = toCents(amount) <= 0 ? texts.amountAboveZero : null;
+      _peopleError = _from == _to ? groupWords.settleSame : null;
     });
     if (_amountError != null || _peopleError != null) return;
     setState(() => _saving = true);
@@ -138,8 +140,8 @@ class _SettleFormPageState extends State<SettleFormPage> {
   Future<void> _delete() async {
     final ok = await confirm(
       context,
-      title: 'Delete this payment?',
-      message: 'The two go back to owing what they did before it.',
+      title: groupWords.paymentDeleteTitle,
+      message: groupWords.paymentDeleteText,
     );
     if (!ok || !mounted) return;
     await _c.deleteSettlement(_old!);
@@ -161,9 +163,9 @@ class _SettleFormPageState extends State<SettleFormPage> {
     String after(String id, int change) {
       final p = _book.person(id)!;
       final cents = _book.balanceOf(id).cents + change;
-      if (cents == 0) return '${p.label} ${p.isMe ? 'are' : 'is'} settled up';
-      if (p.isMe) return cents > 0 ? 'You get back ${money(cents)}' : 'You owe ${money(cents)}';
-      return '${p.name} ${cents > 0 ? 'gets back' : 'owes'} ${money(cents)}';
+      if (cents == 0) return p.isMe ? groupWords.afterYouSettled : groupWords.afterSettled(p.name);
+      if (p.isMe) return cents > 0 ? groupWords.afterYouGet(money(cents)) : groupWords.afterYouOwe(money(cents));
+      return cents > 0 ? groupWords.afterGets(p.name, money(cents)) : groupWords.afterOwes(p.name, money(cents));
     }
 
     final sameAsOld = _old != null && _old.fromId == _from && _old.toId == _to;
@@ -182,7 +184,7 @@ class _SettleFormPageState extends State<SettleFormPage> {
               children: [
                 GroupAvatar(p, radius: 12),
                 const SizedBox(width: 10),
-                Flexible(child: Text(p.isMe ? '${p.name} (you)' : p.name, overflow: TextOverflow.ellipsis)),
+                Flexible(child: Text(p.isMe ? groupWords.nameYou(p.name) : p.name, overflow: TextOverflow.ellipsis)),
               ],
             ),
           ),
@@ -195,13 +197,13 @@ class _SettleFormPageState extends State<SettleFormPage> {
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(_old == null ? 'Settle up' : 'Edit payment'),
+            Text(_old == null ? groupWords.settleUp : groupWords.paymentEdit),
             Text(c.title, style: t.labelSmall),
           ],
         ),
         actions: [
           if (_old != null)
-            IconButton(tooltip: 'Delete', icon: const Icon(Icons.delete_outline_rounded), onPressed: _delete),
+            IconButton(tooltip: texts.delete, icon: const Icon(Icons.delete_outline_rounded), onPressed: _delete),
           const SizedBox(width: 4),
         ],
       ),
@@ -213,15 +215,15 @@ class _SettleFormPageState extends State<SettleFormPage> {
               Expanded(
                 child: Column(
                   children: [
-                    person('Who paid', _from, (v) => _pick(from: v)),
+                    person(groupWords.settleFrom, _from, (v) => _pick(from: v)),
                     const SizedBox(height: 12),
-                    person('Who got it', _to, (v) => _pick(to: v)),
+                    person(groupWords.settleTo, _to, (v) => _pick(to: v)),
                   ],
                 ),
               ),
               const SizedBox(width: 6),
               IconButton(
-                tooltip: 'Swap',
+                tooltip: texts.transferSwap,
                 icon: const Icon(Icons.swap_vert_rounded),
                 onPressed: () => _pick(from: _to, to: _from),
               ),
@@ -244,17 +246,17 @@ class _SettleFormPageState extends State<SettleFormPage> {
               _amountError = null;
             }),
             decoration: InputDecoration(
-              labelText: 'Amount',
+              labelText: texts.amount,
               prefixText: Fmt.currency.isEmpty ? null : '${Fmt.currency}  ',
               errorText: _amountError,
-              helperText: suggested > 0 ? 'Suggested: ${money(suggested)}' : null,
+              helperText: suggested > 0 ? groupWords.settleSuggested(money(suggested)) : null,
               suffixIcon: suggested > 0 && amount != suggested
                   ? TextButton(
                       onPressed: () => setState(() {
                         _amount.text = plain(fromCents(suggested));
                         _typed = false;
                       }),
-                      child: const Text('Use it'),
+                      child: Text(groupWords.settleUse),
                     )
                   : null,
             ),
@@ -265,14 +267,14 @@ class _SettleFormPageState extends State<SettleFormPage> {
             runSpacing: 8,
             children: [
               ChoiceChip(
-                label: const Text('Today'),
+                label: Text(texts.today),
                 selected: _day == today,
                 showCheckmark: false,
                 onSelected: (_) => setState(() => _day = today),
               ),
               InputChip(
                 avatar: const Icon(Icons.event_rounded, size: 18),
-                label: Text(_day == today ? 'Another day' : Fmt.day(_day)),
+                label: Text(_day == today ? groupWords.anotherDay : Fmt.day(_day)),
                 selected: _day != today,
                 showCheckmark: false,
                 onPressed: _pickDay,
@@ -283,7 +285,7 @@ class _SettleFormPageState extends State<SettleFormPage> {
           TextField(
             controller: _note,
             textCapitalization: TextCapitalization.sentences,
-            decoration: const InputDecoration(labelText: 'Note (optional)', hintText: 'Cash, bank transfer'),
+            decoration: InputDecoration(labelText: groupWords.noteOptional, hintText: groupWords.settleNoteHint),
           ),
           if (_from != _to && amount > 0) ...[
             const SizedBox(height: 20),
@@ -299,7 +301,7 @@ class _SettleFormPageState extends State<SettleFormPage> {
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
-                      'After this\n${after(_from, fromChange)}\n${after(_to, toChange)}',
+                      [groupWords.settleAfter, after(_from, fromChange), after(_to, toChange)].join('\n'),
                       style: t.bodyMedium?.copyWith(color: cash.inText),
                     ),
                   ),
@@ -313,7 +315,7 @@ class _SettleFormPageState extends State<SettleFormPage> {
         child: Padding(
           padding: EdgeInsets.fromLTRB(side, 8, side, 12 + MediaQuery.viewInsetsOf(context).bottom),
           child: DebtButton(
-            label: _old == null ? 'Record payment' : 'Save changes',
+            label: _old == null ? groupWords.paymentRecord : texts.saveChanges,
             icon: settleUpIcon,
             color: groupColors(context).settle,
             onTap: _saving || !c.canEdit ? null : _save,

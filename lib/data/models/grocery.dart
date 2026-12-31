@@ -1,19 +1,29 @@
+import '../../l10n/grocery_texts.dart';
 import 'models.dart';
 
 double _num(Object? v) => (v as num? ?? 0).toDouble();
 
 enum GroceryCategory {
-  staples('Staples'),
-  produce('Vegetables and fruit'),
-  dairy('Dairy'),
-  meat('Meat'),
-  cleaning('Cleaning'),
-  other('Other');
-
-  final String label;
-  const GroceryCategory(this.label);
+  staples,
+  produce,
+  dairy,
+  meat,
+  cleaning,
+  other;
 
   static GroceryCategory parse(String? v) => values.where((c) => c.name == v).firstOrNull ?? other;
+}
+
+/// Apart from the enum, so that on the web the texts stay out of the first download.
+extension GroceryCategoryText on GroceryCategory {
+  String get label => switch (this) {
+    GroceryCategory.staples => groceryWords.categoryStaples,
+    GroceryCategory.produce => groceryWords.categoryProduce,
+    GroceryCategory.dairy => groceryWords.categoryDairy,
+    GroceryCategory.meat => groceryWords.categoryMeat,
+    GroceryCategory.cleaning => groceryWords.categoryCleaning,
+    GroceryCategory.other => groceryWords.categoryRest,
+  };
 }
 
 /// The household's list: what is usually bought in a month.

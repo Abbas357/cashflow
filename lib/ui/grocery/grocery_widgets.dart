@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../data/models/models.dart';
+import '../../l10n/grocery_texts.dart';
+import '../../l10n/shared_texts.dart';
 import '../../state/grocery_controller.dart';
 import '../shop/shop_widgets.dart' show moneyStyle, tint, warnColor;
 import '../widgets/common.dart';
@@ -97,9 +99,9 @@ class MonthNumbers extends StatelessWidget {
             Row(
               children: [
                 Expanded(
-                  child: Text('Spent in ${Fmt.month(m.start)}', style: t.labelLarge?.copyWith(color: c.muted)),
+                  child: Text(groceryWords.spentIn(Fmt.month(m.start)), style: t.labelLarge?.copyWith(color: c.muted)),
                 ),
-                if (readOnly) Text('Earlier month', style: t.labelSmall?.copyWith(color: c.muted)),
+                if (readOnly) Text(groceryWords.earlierMonth, style: t.labelSmall?.copyWith(color: c.muted)),
               ],
             ),
             const SizedBox(height: 6),
@@ -111,7 +113,7 @@ class MonthNumbers extends StatelessWidget {
                 if (hasBudget)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 3),
-                    child: Text('of ${veiled(context, Fmt.money(m.budget))}', style: t.bodyMedium?.copyWith(color: c.muted)),
+                    child: Text(groceryWords.ofAmount(veiled(context, Fmt.money(m.budget))), style: t.bodyMedium?.copyWith(color: c.muted)),
                   ),
               ],
             ),
@@ -124,18 +126,18 @@ class MonthNumbers extends StatelessWidget {
             IntrinsicHeight(
               child: Row(
                 children: [
-                  _Figure(over ? 'Over by' : 'Left', hasBudget ? veiled(context, Fmt.money(m.left.abs())) : 'No budget', over ? c.outText : c.inText),
+                  _Figure(over ? groceryWords.overBy : groceryWords.left, hasBudget ? veiled(context, Fmt.money(m.left.abs())) : groceryWords.noBudget, over ? c.outText : c.inText),
                   VerticalDivider(width: 1, color: c.hairline),
-                  _Figure('Planned', veiled(context, Fmt.money(m.planned)), null),
+                  _Figure(groceryWords.planned, veiled(context, Fmt.money(m.planned)), null),
                   VerticalDivider(width: 1, color: c.hairline),
-                  _Figure('Bought', '${m.doneCount} of ${m.itemCount}', null),
+                  _Figure(groceryWords.bought, texts.stepOf(m.doneCount, m.itemCount), null),
                 ],
               ),
             ),
             if (m.extras.isNotEmpty) ...[
               const SizedBox(height: 8),
               Text(
-                m.extras.length == 1 ? 'One thing bought was not on the list.' : '${m.extras.length} things bought were not on the list.',
+                groceryWords.extras(m.extras.length),
                 style: t.bodySmall?.copyWith(color: c.muted),
               ),
             ],
@@ -189,13 +191,13 @@ class CategoryBars extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('By category', style: t.titleSmall),
+            Text(groceryWords.byCategory, style: t.titleSmall),
             const SizedBox(height: 4),
-            Text('Bought against planned', style: t.bodySmall?.copyWith(color: c.muted)),
+            Text(groceryWords.byCategoryText, style: t.bodySmall?.copyWith(color: c.muted)),
             if (rows.isEmpty)
               Padding(
                 padding: const EdgeInsets.only(top: 12),
-                child: Text('Nothing planned yet.', style: t.bodyMedium?.copyWith(color: c.muted)),
+                child: Text(groceryWords.byCategoryNone, style: t.bodyMedium?.copyWith(color: c.muted)),
               ),
             for (final r in rows) ...[
               const SizedBox(height: 14),
@@ -207,7 +209,7 @@ class CategoryBars extends StatelessWidget {
                     child: Text(r.category.label, style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w600)),
                   ),
                   Text(veiled(context, Fmt.money(r.spent)), style: moneyStyle(t.bodyMedium, color: r.spent > r.planned + 0.004 && r.planned > 0 ? c.outText : null)),
-                  Text('  of ${veiled(context, Fmt.money(r.planned))}', style: t.bodySmall?.copyWith(color: c.muted)),
+                  Text('  ${groceryWords.ofAmount(veiled(context, Fmt.money(r.planned)))}', style: t.bodySmall?.copyWith(color: c.muted)),
                 ],
               ),
               const SizedBox(height: 6),
@@ -270,15 +272,15 @@ class LineTile extends StatelessWidget {
     final finished = l.done || l.extra;
     final String sub;
     if (l.extra) {
-      sub = 'Extra: ${l.qty(l.bought)} bought';
+      sub = groceryWords.tileExtra(l.qty(l.bought));
     } else if (l.over) {
-      sub = '${l.qty(l.bought)} bought of ${l.qty(l.planned)}';
+      sub = groceryWords.tileOver(l.qty(l.bought), l.qty(l.planned));
     } else if (l.done) {
-      sub = '${l.qty(l.bought)} bought';
+      sub = groceryWords.tileBought(l.qty(l.bought));
     } else if (l.partly) {
-      sub = '${l.qty(l.bought)} of ${l.qty(l.planned)}, ${l.qty(l.left)} to buy';
+      sub = groceryWords.tilePart(l.qty(l.bought), l.qty(l.planned), l.qty(l.left));
     } else {
-      sub = l.lastPrice > 0 ? '${l.qty(l.planned)} at ${veiled(context, Fmt.money(l.lastPrice))}' : '${l.qty(l.planned)}, no price yet';
+      sub = l.lastPrice > 0 ? groceryWords.quantityAt(l.qty(l.planned), veiled(context, Fmt.money(l.lastPrice))) : groceryWords.tileNoPrice(l.qty(l.planned));
     }
     final amount = finished || l.partly ? veiled(context, Fmt.money(l.spent)) : (l.plannedCost > 0 ? veiled(context, Fmt.money(l.plannedCost)) : '');
     final tick = Icon(
@@ -293,7 +295,7 @@ class LineTile extends StatelessWidget {
         child: Row(
           children: [
             if (onTick != null)
-              IconButton(tooltip: finished ? 'Bought' : 'Buy', onPressed: onTick, icon: tick, visualDensity: VisualDensity.compact)
+              IconButton(tooltip: finished ? groceryWords.bought : groceryWords.buy, onPressed: onTick, icon: tick, visualDensity: VisualDensity.compact)
             else
               Padding(padding: const EdgeInsets.symmetric(horizontal: 8), child: tick),
             const SizedBox(width: 6),

@@ -36,17 +36,18 @@ import 'widgets/part.dart';
 
 /// Every piece the web fetches when first used. Show one with `PartView`, or wait for it with `loadPart`, before calling its builder here.
 final typeParts = <AccountType, Part>{
-  AccountType.debt: Part(debt.loadLibrary),
-  AccountType.savings: Part(savings.loadLibrary),
-  AccountType.committee: Part(committee.loadLibrary),
-  AccountType.bills: Part(bills.loadLibrary),
-  AccountType.group: Part(group.loadLibrary),
-  AccountType.shop: Part(shop.loadLibrary),
+  AccountType.debt: Part(debt.loadLibrary, () => debt.debtTexts),
+  AccountType.savings: Part(savings.loadLibrary, () => savings.savingsTexts),
+  AccountType.committee: Part(committee.loadLibrary, () => committee.committeeTexts),
+  AccountType.bills: Part(bills.loadLibrary, () => bills.billsTexts),
+  AccountType.group: Part(group.loadLibrary, () => group.groupTexts),
+  // Its customers are shown with the screens of the Debt Tracker.
+  AccountType.shop: Part(shop.loadLibrary, () => shop.debtTexts),
   AccountType.rent: Part(rent.loadLibrary),
   AccountType.fees: Part(fees.loadLibrary),
   AccountType.staff: Part(staff.loadLibrary),
   AccountType.invoices: Part(invoices.loadLibrary),
-  AccountType.grocery: Part(grocery.loadLibrary),
+  AccountType.grocery: Part(grocery.loadLibrary, () => grocery.groceryTexts),
   AccountType.bookings: Part(bookings.loadLibrary),
   AccountType.clinic: Part(clinic.loadLibrary),
   AccountType.bus: Part(bus.loadLibrary),
@@ -133,13 +134,13 @@ final chartsPart = Part(charts.loadLibrary);
 Widget inOutBarChart(List<Bucket> buckets, {required double height, bool numbers = true}) =>
     charts.InOutBarChart(buckets: buckets, height: height, numbers: numbers);
 
-final helpPart = Part(help.loadLibrary);
+final helpPart = Part(help.loadLibrary, () => help.helpTexts);
 Widget helpPage() => help.HelpPage();
 
-final howToPart = Part(how_to.loadLibrary);
+final howToPart = Part(how_to.loadLibrary, () => how_to.helpTexts);
 Widget howToUsePage() => how_to.HowToUsePage();
 
-final videoPart = Part(video.loadLibrary);
+final videoPart = Part(video.loadLibrary, () => video.helpTexts);
 Widget videoPage(String code) => video.VideoPage(code);
 
 final privacyPart = Part(privacy.loadLibrary);

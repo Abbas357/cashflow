@@ -366,6 +366,12 @@ abstract class SharedTexts {
   /// **'Enter an amount greater than zero'**
   String get amountAboveZero;
 
+  /// In place of an action: nothing was saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an amount greater than zero.'**
+  String get amountAboveZeroStop;
+
   /// A button: the amount that is usual for this note.
   ///
   /// In en, this message translates to:
@@ -383,6 +389,12 @@ abstract class SharedTexts {
   /// In en, this message translates to:
   /// **'From'**
   String get amountFrom;
+
+  /// What is still to be paid of a sum.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} left'**
+  String amountLeft(String amount);
 
   /// Under the field "To", when it is smaller than the field "From".
   ///
@@ -485,6 +497,12 @@ abstract class SharedTexts {
   /// In en, this message translates to:
   /// **'Arrears today'**
   String get arrearsToday;
+
+  /// Under the title of a report: the day it shows.
+  ///
+  /// In en, this message translates to:
+  /// **'As of {date}'**
+  String asOf(String date);
 
   /// A button: to the page before.
   ///
@@ -701,6 +719,18 @@ abstract class SharedTexts {
   /// In en, this message translates to:
   /// **'{step}…'**
   String bootWaiting(String step);
+
+  /// A heading above a table with a line for each person.
+  ///
+  /// In en, this message translates to:
+  /// **'By person'**
+  String get byPerson;
+
+  /// On a line of the history, after its date: who wrote it.
+  ///
+  /// In en, this message translates to:
+  /// **'by {name}'**
+  String byWho(String name);
 
   /// No description provided for @calculator.
   ///
@@ -1200,6 +1230,12 @@ abstract class SharedTexts {
   /// **'Nothing was owed in {period}.'**
   String collectionNone(String period);
 
+  /// The label of a row of colours.
+  ///
+  /// In en, this message translates to:
+  /// **'Colour'**
+  String get colour;
+
   /// Between the parts of a list of facts, with its space.
   ///
   /// In en, this message translates to:
@@ -1428,6 +1464,12 @@ abstract class SharedTexts {
   /// **'Dates'**
   String get dates;
 
+  /// Under a date that has to be in the future.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a day after today'**
+  String get dayAfterToday;
+
   /// Such as "today, 09:15 am".
   ///
   /// In en, this message translates to:
@@ -1445,6 +1487,12 @@ abstract class SharedTexts {
   /// In en, this message translates to:
   /// **'Previous day'**
   String get dayPrevious;
+
+  /// A day that has passed.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =1{1 day ago} other{{days} days ago}}'**
+  String daysAgo(int days);
 
   /// No description provided for @debtTell.
   ///
@@ -1692,6 +1740,18 @@ abstract class SharedTexts {
   /// **'{days, plural, other{Entries deleted in the last {days} days. Put back returns one just as it was.}}'**
   String deletedText(int days);
 
+  /// The title of a question: a line of the history.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this line?'**
+  String get deleteLineTitle;
+
+  /// The value is the name of what is deleted, such as a goal.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {name}?'**
+  String deleteTitle(String name);
+
   /// The word that is typed to confirm that an account is deleted for good. In capital letters if the language has them.
   ///
   /// In en, this message translates to:
@@ -1722,11 +1782,35 @@ abstract class SharedTexts {
   /// **'Due'**
   String get due;
 
+  /// From two days up.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, other{Due in {days} days}}'**
+  String dueInDays(int days);
+
   /// The day a month's money is due, and how much.
   ///
   /// In en, this message translates to:
   /// **'Due {date}: {amount}'**
   String dueLine(String date, String amount);
+
+  /// How many days are left for something to be paid.
+  ///
+  /// In en, this message translates to:
+  /// **'Due today'**
+  String get dueToday;
+
+  /// How many days are left for something to be paid.
+  ///
+  /// In en, this message translates to:
+  /// **'Due tomorrow'**
+  String get dueTomorrow;
+
+  /// The head of a column: how many days are left.
+  ///
+  /// In en, this message translates to:
+  /// **'When'**
+  String get dueWhen;
 
   /// A button beside a period: goes to the one before.
   ///
@@ -2171,6 +2255,12 @@ abstract class SharedTexts {
   /// In en, this message translates to:
   /// **'Identity card number (optional)'**
   String get idCard;
+
+  /// A day that comes, from two days on.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, other{In {days} days}}'**
+  String inDays(int days);
 
   /// A filter: only money that came in.
   ///
@@ -2699,6 +2789,18 @@ abstract class SharedTexts {
   /// In en, this message translates to:
   /// **'What you mean to spend in a month from {account}. A new month starts from zero, and transfers to your other books are not counted.'**
   String limitText(String account);
+
+  /// The end of a list, such as "1, 2 and 3".
+  ///
+  /// In en, this message translates to:
+  /// **'{first} and {last}'**
+  String listAnd(String first, String last);
+
+  /// A list that is cut short, such as "Ali, Sara and 3 more".
+  ///
+  /// In en, this message translates to:
+  /// **'{names} and {count} more'**
+  String listMore(String names, int count);
 
   /// A setting: how long the app may be away before it asks for the PIN.
   ///
@@ -3516,6 +3618,12 @@ abstract class SharedTexts {
   /// **'No connection'**
   String get noConnection;
 
+  /// The money has no day on which it is due.
+  ///
+  /// In en, this message translates to:
+  /// **'No due date'**
+  String get noDueDate;
+
   /// Under the name of a person: they have written nothing in this account.
   ///
   /// In en, this message translates to:
@@ -3557,6 +3665,24 @@ abstract class SharedTexts {
   /// In en, this message translates to:
   /// **'Notes (optional)'**
   String get notesOptional;
+
+  /// The title of a page whose thing was removed meanwhile.
+  ///
+  /// In en, this message translates to:
+  /// **'Not here any more'**
+  String get notHereNow;
+
+  /// In place of a list that is still empty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing added yet.'**
+  String get nothingAdded;
+
+  /// In place of a list that is still empty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing recorded yet.'**
+  String get nothingRecorded;
 
   /// Follows "This account is no longer here."
   ///
@@ -3678,6 +3804,12 @@ abstract class SharedTexts {
   /// **'Open'**
   String get open;
 
+  /// A choice in a menu: something that was finished is open once more.
+  ///
+  /// In en, this message translates to:
+  /// **'Open again'**
+  String get openAgain;
+
   /// What was in the account before the first entry of the report.
   ///
   /// In en, this message translates to:
@@ -3719,6 +3851,18 @@ abstract class SharedTexts {
   /// In en, this message translates to:
   /// **'Outstanding'**
   String get outstanding;
+
+  /// Money that was due before today. Also a heading and a choice above a list.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue'**
+  String get overdue;
+
+  /// How long ago something was due.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =1{Overdue by 1 day} other{Overdue by {days} days}}'**
+  String overdueBy(int days);
 
   /// No description provided for @overview.
   ///
@@ -3911,6 +4055,12 @@ abstract class SharedTexts {
   /// In en, this message translates to:
   /// **'Yearly'**
   String get periodYearly;
+
+  /// The head of a column, and the title of a page when the name is not known.
+  ///
+  /// In en, this message translates to:
+  /// **'Person'**
+  String get person;
 
   /// No description provided for @personEdit.
   ///
@@ -4277,6 +4427,12 @@ abstract class SharedTexts {
   /// In en, this message translates to:
   /// **'Reminders'**
   String get reminders;
+
+  /// A button: opens a message to someone who owes money.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a reminder'**
+  String get reminderSend;
 
   /// A button. The value is the name of a person.
   ///
@@ -5712,6 +5868,12 @@ abstract class SharedTexts {
   /// **'today'**
   String get todayInside;
 
+  /// A day.
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow'**
+  String get tomorrow;
+
   /// Before a sum.
   ///
   /// In en, this message translates to:
@@ -6341,6 +6503,12 @@ abstract class SharedTexts {
   /// In en, this message translates to:
   /// **'Version'**
   String get version;
+
+  /// A button and a title.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch the video'**
+  String get videoWatch;
 
   /// What somebody may do in an account that is shared with them.
   ///

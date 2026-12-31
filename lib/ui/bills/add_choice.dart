@@ -2,23 +2,27 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/responsive.dart';
+import '../../l10n/bills_texts.dart';
 import '../guide/spot.dart';
 import 'bills_widgets.dart';
 
 enum AddKind {
-  bill(
-    'add-bill',
-    Icons.event_repeat_rounded,
-    'A bill or subscription',
-    'Comes again and again, with what it costs a year',
-  ),
-  thing('add-thing', Icons.checklist_rounded, 'A thing to do', 'Buy, collect or pay, once or now and then');
+  bill('add-bill', Icons.event_repeat_rounded),
+  thing('add-thing', Icons.checklist_rounded);
 
   final String spot;
   final IconData icon;
-  final String title;
-  final String text;
-  const AddKind(this.spot, this.icon, this.title, this.text);
+  const AddKind(this.spot, this.icon);
+
+  String get title => switch (this) {
+    AddKind.bill => billsWords.addBill,
+    AddKind.thing => billsWords.addThing,
+  };
+
+  String get text => switch (this) {
+    AddKind.bill => billsWords.addBillText,
+    AddKind.thing => billsWords.addThingText,
+  };
 }
 
 /// Null when neither was chosen.
@@ -52,7 +56,7 @@ class _Choice extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text('What do you want to add?', style: t.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
+        Text(billsWords.addTitle, style: t.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
         const SizedBox(height: 14),
         for (final k in AddKind.values) ...[
           if (k != AddKind.values.first) const SizedBox(height: 10),

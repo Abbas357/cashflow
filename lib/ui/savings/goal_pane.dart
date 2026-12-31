@@ -5,6 +5,8 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/responsive.dart';
 import '../../data/models/models.dart';
+import '../../l10n/savings_texts.dart';
+import '../../l10n/shared_texts.dart';
 import '../../state/savings_controller.dart';
 import '../debt/debt_widgets.dart' show DebtButton;
 import '../reports/charts.dart';
@@ -23,7 +25,7 @@ class GoalPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final name = context.select<SavingsController, String?>((s) => s.goal(goalId)?.goal.name);
     return Scaffold(
-      appBar: AppBar(title: Text(name ?? 'Goal')),
+      appBar: AppBar(title: Text(name ?? savingsWords.goal)),
       body: GoalPane(goalId: goalId, onGone: () => Navigator.maybePop(context)),
     );
   }
@@ -31,26 +33,26 @@ class GoalPage extends StatelessWidget {
 
 String goalAdvice(GoalProgress g) {
   final by = g.goal.targetOn;
-  if (g.goal.finished) return 'Finished on ${Fmt.day(g.goal.finishedAt!)} with ${Fmt.money(g.saved)} saved.';
+  if (g.goal.finished) return savingsWords.goalFinishedWith(Fmt.day(g.goal.finishedAt!), Fmt.money(g.saved));
   if (g.reached) {
-    final when = g.reachedOn == null ? 'You reached it.' : 'You reached it on ${Fmt.day(g.reachedOn!)}.';
-    return g.over >= 0.005 ? '$when ${Fmt.money(g.over)} more than the target.' : when;
+    final when = g.reachedOn == null ? savingsWords.goalYouReached : savingsWords.goalYouReachedOn(Fmt.day(g.reachedOn!));
+    return g.over >= 0.005 ? '$when ${savingsWords.goalOver(Fmt.money(g.over))}' : when;
   }
   if (by == null) {
     final eta = g.eta;
-    if (eta == null) return 'Add money to see how fast you are saving and when you will get there.';
-    return 'You save about ${Fmt.money(g.averagePerMonth.roundToDouble())} a month. At this pace you reach it in ${Fmt.month(eta)}.';
+    if (eta == null) return savingsWords.goalNoPace;
+    return savingsWords.goalPace(Fmt.money(g.averagePerMonth.roundToDouble()), Fmt.month(eta));
   }
   final days = g.daysLeft!;
   if (days < 0) {
-    return 'The date passed on ${Fmt.dayShort(by)} with ${Fmt.money(g.left)} still to go. Change the date or keep saving.';
+    return savingsWords.goalDatePassed(Fmt.dayShort(by), Fmt.money(g.left));
   }
-  if (days == 0) return 'Today is the day, with ${Fmt.money(g.left)} still to go.';
+  if (days == 0) return savingsWords.goalToday(Fmt.money(g.left));
   final plan = g.monthsLeft == 1
-      ? 'Save ${Fmt.money(g.perMonthShown!)} by ${Fmt.dayShort(by)} to reach it.'
-      : 'Save ${Fmt.money(g.perMonthShown!)} a month to reach it by ${Fmt.dayShort(by)}.';
+      ? savingsWords.goalSaveBy(Fmt.money(g.perMonthShown!), Fmt.dayShort(by))
+      : savingsWords.goalSaveMonthly(Fmt.money(g.perMonthShown!), Fmt.dayShort(by));
   final short = g.shortOfPace;
-  return short >= 0.005 ? '$plan You are ${Fmt.money(short)} behind the pace.' : plan;
+  return short >= 0.005 ? '$plan ${savingsWords.goalBehind(Fmt.money(short))}' : plan;
 }
 
 class GoalPane extends StatelessWidget {
@@ -72,10 +74,10 @@ class GoalPane extends StatelessWidget {
         final n = g.entries.length;
         final ok = await confirm(
           context,
-          title: 'Delete ${g.goal.name}?',
+          title: texts.deleteTitle(g.goal.name),
           message: n == 0
-              ? 'The goal will be removed from this account.'
-              : 'The goal and its $n ${n == 1 ? 'line' : 'lines'} will be removed from this account.',
+              ? savingsWords.goalDeleteText
+              : savingsWords.goalDeleteLines(n),
         );
         if (!ok) return;
         await savings.deleteGoal(g.goal);
@@ -88,10 +90,10 @@ class GoalPane extends StatelessWidget {
     final savings = context.watch<SavingsController>();
     final g = savings.goal(goalId);
     if (g == null) {
-      return const EmptyState(
+      return EmptyState(
         icon: Icons.savings_outlined,
-        title: 'Not here any more',
-        message: 'This goal was deleted from the account.',
+        title: texts.notHereNow,
+        message: savingsWords.goalGoneText,
       );
     }
     final t = Theme.of(context).textTheme;
@@ -126,8 +128,8 @@ class GoalPane extends StatelessWidget {
                           Text(g.goal.name, style: t.titleLarge, overflow: TextOverflow.ellipsis),
                           Text(
                             [
-                              by == null ? 'No date' : 'By ${Fmt.dayShort(by)}',
-                              'started ${Fmt.dayShort(g.start)}',
+                              by == null ? savingsWords.noDate : savingsWords.goalBy(Fmt.dayShort(by)),
+                              savingsWords.goalStarted(Fmt.dayShort(g.start)),
                             ].join('  ·  '),
                             style: t.bodySmall,
                             overflow: TextOverflow.ellipsis,
@@ -137,14 +139,14 @@ class GoalPane extends StatelessWidget {
                     ),
                     if (canEdit)
                       PopupMenuButton<String>(
-                        tooltip: 'Options',
+                        tooltip: texts.options,
                         onSelected: (v) => _menu(context, v, g),
                         itemBuilder: (_) => [
-                          const PopupMenuItem(value: 'edit', child: Text('Edit goal and reminder')),
-                          PopupMenuItem(value: 'finish', child: Text(g.goal.finished ? 'Open again' : 'Mark finished')),
-                          const PopupMenuItem(
+                          PopupMenuItem(value: 'edit', child: Text(savingsWords.goalEditAll)),
+                          PopupMenuItem(value: 'finish', child: Text(g.goal.finished ? texts.openAgain : savingsWords.goalMarkFinished)),
+                          PopupMenuItem(
                             value: 'delete',
-                            child: Text('Delete goal', style: TextStyle(color: AppTheme.errorColor)),
+                            child: Text(savingsWords.goalDelete, style: const TextStyle(color: AppTheme.errorColor)),
                           ),
                         ],
                       ),
@@ -166,7 +168,7 @@ class GoalPane extends StatelessWidget {
                               style: moneyStyle(t.headlineMedium, weight: FontWeight.w800),
                             ),
                           ),
-                          Text('saved of ${Fmt.money(g.target)}', style: t.bodyMedium?.copyWith(color: c.muted)),
+                          Text(savingsWords.goalSavedOf(Fmt.money(g.target)), style: t.bodyMedium?.copyWith(color: c.muted)),
                         ],
                       ),
                     ),
@@ -179,13 +181,13 @@ class GoalPane extends StatelessWidget {
                 IntrinsicHeight(
                   child: Row(
                     children: [
-                      _Figure('Saved', '${g.percent}%', stateColor),
+                      _Figure(savingsWords.saved, '${g.percent}%', stateColor),
                       VerticalDivider(width: 1, color: c.hairline),
-                      _Figure(g.reached ? 'Over the target' : 'Left', Fmt.money(g.reached ? g.over : g.left), null),
+                      _Figure(g.reached ? savingsWords.goalOverTarget : savingsWords.left, Fmt.money(g.reached ? g.over : g.left), null),
                       VerticalDivider(width: 1, color: c.hairline),
                       _Figure(
-                        days == null ? 'Date' : (days < 0 ? 'Days late' : 'Days left'),
-                        days == null ? 'None' : Fmt.number(days.abs()),
+                        days == null ? texts.date : (days < 0 ? savingsWords.goalDaysLate : savingsWords.goalDaysLeft),
+                        days == null ? texts.none : Fmt.number(days.abs()),
                         days != null && days < 0 && !g.reached ? warnColor(context) : null,
                       ),
                     ],
@@ -212,7 +214,7 @@ class GoalPane extends StatelessWidget {
                   OutlinedButton.icon(
                     onPressed: () => savings.setFinished(g.goal, true),
                     icon: const Icon(Icons.flag_outlined, size: 18),
-                    label: const Text('Mark finished'),
+                    label: Text(savingsWords.goalMarkFinished),
                   ),
                 ],
                 if (open) ...[
@@ -221,7 +223,7 @@ class GoalPane extends StatelessWidget {
                     children: [
                       Expanded(
                         child: DebtButton(
-                          label: 'Add',
+                          label: savingsWords.add,
                           icon: addIcon,
                           color: colors.add,
                           height: 46,
@@ -231,7 +233,7 @@ class GoalPane extends StatelessWidget {
                       const SizedBox(width: 8),
                       Expanded(
                         child: DebtButton(
-                          label: 'Withdraw',
+                          label: savingsWords.withdraw,
                           icon: withdrawIcon,
                           color: colors.withdraw,
                           height: 46,
@@ -250,9 +252,7 @@ class GoalPane extends StatelessWidget {
                       size: 18,
                     ),
                     label: Text(
-                      g.goal.remind == RemindEvery.none
-                          ? 'Set a reminder to save'
-                          : 'Reminder: ${remindLabel(g.goal.remind, g.goal.remindDay).toLowerCase()}',
+                      switch (g.goal.remind) { RemindEvery.none => savingsWords.goalRemindSet, RemindEvery.weekly => savingsWords.goalRemindWeekly('${g.goal.remindDay}'), RemindEvery.monthly => savingsWords.goalRemindMonthly('${g.goal.remindDay}') },
                     ),
                   ),
                 ],
@@ -262,7 +262,7 @@ class GoalPane extends StatelessWidget {
         ),
         const SizedBox(height: 16),
         SectionCard(
-          title: 'Saved over time',
+          title: savingsWords.goalOverTime,
           child: GoalChart(
             balance: g.balance,
             start: g.start,
@@ -276,13 +276,13 @@ class GoalPane extends StatelessWidget {
         if (savings.shared || who.length > 1) ...[
           const SizedBox(height: 16),
           SectionCard(
-            title: 'Who added what',
+            title: savingsWords.goalWho,
             child: Column(
               children: [
                 for (final MapEntry(key: id, value: amount)
                     in (who.entries.toList()..sort((a, b) => b.value.compareTo(a.value))))
                   _Saver(name: savings.nameOf(id), amount: amount, of: g.saved, color: tint(context, g.goal.color)),
-                if (who.isEmpty) Text('Nobody has added money yet.', style: t.bodySmall),
+                if (who.isEmpty) Text(savingsWords.goalWhoNobody, style: t.bodySmall),
               ],
             ),
           ),
@@ -290,12 +290,12 @@ class GoalPane extends StatelessWidget {
         const SizedBox(height: 16),
         Padding(
           padding: const EdgeInsets.only(left: 4, bottom: 8),
-          child: Text('History', style: t.titleMedium),
+          child: Text(texts.history, style: t.titleMedium),
         ),
         if (lines.isEmpty)
           Padding(
             padding: const EdgeInsets.all(24),
-            child: Text('Nothing added yet.', style: t.bodyMedium, textAlign: TextAlign.center),
+            child: Text(texts.nothingAdded, style: t.bodyMedium, textAlign: TextAlign.center),
           ),
       ],
       count: lines.length,
@@ -422,13 +422,13 @@ class _Line extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    note.isEmpty ? entry.kind.past : '${entry.kind.past}: $note',
+                    note.isEmpty ? entry.kind.past : texts.withNote(entry.kind.past, note),
                     style: t.bodyLarge?.copyWith(fontWeight: FontWeight.w500),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
                   const SizedBox(height: 2),
-                  Text([Fmt.dayShort(entry.occurredAt), if (who != null) 'by $who'].join('  ·  '), style: t.bodySmall),
+                  Text([Fmt.dayShort(entry.occurredAt), if (who != null) texts.byWho(who!)].join('  ·  '), style: t.bodySmall),
                 ],
               ),
             ),

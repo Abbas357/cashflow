@@ -1,11 +1,12 @@
+import '../../l10n/debt_texts.dart';
 import '../guide/spot.dart';
 
 List<GuideStep> get debtGuide => [
-  GuideStep.press('give', 'Press here when you lend someone money.', keys: 'Ctrl+G'),
-  GuideStep.fill('name', 'Type the name of the person.'),
-  GuideStep.fill('amount', 'Type how much you gave.'),
-  GuideStep.press('save', 'Press to save it. Now you will not forget who owes you.', saves: true),
-  GuideStep.look('person', 'Here is the person, with what they owe. Press to see every line or remind them.'),
-  GuideStep.look('settle', 'When money is paid back, all of it or a part, press here.'),
+  GuideStep.press('give', debtWords.guideGive, keys: 'Ctrl+G'),
+  GuideStep.fill('name', debtWords.guideName),
+  GuideStep.fill('amount', debtWords.guideAmount),
+  GuideStep.press('save', debtWords.guideSave, saves: true),
+  GuideStep.look('person', debtWords.guidePerson),
+  GuideStep.look('settle', debtWords.guideSettle),
   GuideStep.help,
 ];

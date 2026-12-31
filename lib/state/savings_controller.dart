@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 
 import '../data/models/models.dart';
 import '../data/repositories/savings_repository.dart';
+import '../l10n/shared_texts.dart';
 import '../services/goal_notices.dart';
 import 'ledger_controller.dart';
 import 'savings.dart';
@@ -33,7 +34,7 @@ class SavingsController extends ChangeNotifier {
 
   String get me => ledger.repo.actor.id;
 
-  String nameOf(String userId) => userId == me ? 'You' : (names[userId] ?? 'Someone');
+  String nameOf(String userId) => userId == me ? texts.you : (names[userId] ?? texts.someone);
 
   @override
   void dispose() {

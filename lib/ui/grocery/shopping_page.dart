@@ -5,6 +5,8 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/responsive.dart';
 import '../../data/models/models.dart';
+import '../../l10n/grocery_texts.dart';
+import '../../l10n/shared_texts.dart';
 import '../../state/grocery_controller.dart';
 import '../debt/debt_widgets.dart' show DebtButton;
 import '../dues/cash_book_choice.dart';
@@ -111,7 +113,7 @@ class _ShoppingPageState extends State<ShoppingPage> {
           title: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('Shopping'),
+              Text(groceryWords.shopTitle),
               if (m != null) Text(Fmt.month(m.start), style: t.labelSmall),
             ],
           ),
@@ -121,24 +123,24 @@ class _ShoppingPageState extends State<ShoppingPage> {
           ],
         ),
         body: m == null
-            ? const EmptyState(icon: Icons.event_note_outlined, title: 'No month yet', message: 'Start a month to shop from its list.')
+            ? EmptyState(icon: Icons.event_note_outlined, title: groceryWords.shopEmpty, message: groceryWords.shopEmptyText)
             : ListView(
                 padding: EdgeInsets.fromLTRB(side, 8, side, 16),
                 children: [
                   ShopField(controller: _shop, shops: g.book.shops),
                   const SizedBox(height: 6),
-                  Text('Tap what you put in the basket. Each one is saved at once, so home sees it too.', style: t.bodySmall?.copyWith(color: c.muted)),
+                  Text(groceryWords.shopText, style: t.bodySmall?.copyWith(color: c.muted)),
                   if (m.toBuy.isEmpty)
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 20),
                       child: Text(
-                        'Everything on the list is bought.',
+                        groceryWords.allBought,
                         style: t.titleSmall?.copyWith(color: c.inText),
                         textAlign: TextAlign.center,
                       ),
                     ),
                   for (final MapEntry(key: cat, value: lines) in GroceryMonthState.grouped(m.toBuy).entries) ...[
-                    CategoryHeading(cat, trailing: '${lines.length} to buy'),
+                    CategoryHeading(cat, trailing: groceryWords.shopToBuy(lines.length)),
                     _Group(lines: lines, onTap: _buy),
                   ],
                   const SizedBox(height: 12),
@@ -146,13 +148,13 @@ class _ShoppingPageState extends State<ShoppingPage> {
                     style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(52)),
                     onPressed: g.canEdit ? () => _buy(null) : null,
                     icon: const Icon(Icons.add_shopping_cart_rounded),
-                    label: const Text('Something not on the list'),
+                    label: Text(groceryWords.shopOffList),
                   ),
                   if (m.bought.isNotEmpty) ...[
                     const SizedBox(height: 8),
                     Padding(
                       padding: const EdgeInsets.fromLTRB(4, 14, 4, 6),
-                      child: Text('BOUGHT', style: t.labelMedium?.copyWith(letterSpacing: 0.6, color: c.muted)),
+                      child: Text(groceryWords.shopBought, style: t.labelMedium?.copyWith(letterSpacing: 0.6, color: c.muted)),
                     ),
                     _Group(
                       lines: [
@@ -183,10 +185,10 @@ class _ShoppingPageState extends State<ShoppingPage> {
                         children: [
                           Row(
                             children: [
-                              _Sum('This trip', Fmt.money(tripTotal), null),
-                              _Sum('Spent this month', Fmt.money(m.spent), null),
+                              _Sum(groceryWords.shopTrip, Fmt.money(tripTotal), null),
+                              _Sum(texts.insightsSpent, Fmt.money(m.spent), null),
                               _Sum(
-                                m.overBudget ? 'Over budget' : 'Left of budget',
+                                m.overBudget ? groceryWords.overBudget : groceryWords.shopLeft,
                                 m.budget < 0.005 ? '-' : Fmt.money(m.left.abs()),
                                 m.overBudget ? c.outText : c.inText,
                               ),
@@ -204,7 +206,7 @@ class _ShoppingPageState extends State<ShoppingPage> {
                             ),
                           const SizedBox(height: 8),
                           DebtButton(
-                            label: trip.isEmpty ? 'Done' : 'Finish the trip',
+                            label: trip.isEmpty ? texts.done : groceryWords.shopFinish,
                             icon: Icons.check_rounded,
                             color: groceryColors(context).add,
                             onTap: _saving ? null : _finish,

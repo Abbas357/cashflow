@@ -4,6 +4,8 @@ import 'package:provider/provider.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../data/models/models.dart';
+import '../../l10n/bills_texts.dart';
+import '../../l10n/shared_texts.dart';
 import '../../state/bills_and_todo.dart';
 import '../../state/bills_controller.dart';
 import '../../state/todo_controller.dart';
@@ -69,7 +71,7 @@ class MonthView extends StatelessWidget {
         button: dots.isNotEmpty,
         selected: isPicked,
         label:
-            '${Fmt.day(date)}, ${dots.isEmpty ? 'nothing' : '${dots.length} to see'}',
+            dots.isEmpty ? billsWords.dayNothing(Fmt.day(date)) : billsWords.dayThings(dots.length, Fmt.day(date)),
         child: InkWell(
           borderRadius: BorderRadius.circular(10),
           onTap: dots.isEmpty ? null : () => onDay(isPicked ? null : date),
@@ -123,16 +125,16 @@ class MonthView extends StatelessWidget {
         Row(
           children: [
             IconButton(
-              tooltip: 'Month before',
+              tooltip: billsWords.monthBefore,
               icon: const Icon(Icons.chevron_left_rounded),
               onPressed: () => onMonth(DateTime(first.year, first.month - 1)),
             ),
             Expanded(
               child: Text(Fmt.month(first), style: t.titleMedium, textAlign: TextAlign.center),
             ),
-            if (!thisMonth) TextButton(onPressed: () => onMonth(today), child: const Text('Today')),
+            if (!thisMonth) TextButton(onPressed: () => onMonth(today), child: Text(texts.today)),
             IconButton(
-              tooltip: 'Month after',
+              tooltip: billsWords.monthAfter,
               icon: const Icon(Icons.chevron_right_rounded),
               onPressed: () => onMonth(DateTime(first.year, first.month + 1)),
             ),
@@ -144,7 +146,7 @@ class MonthView extends StatelessWidget {
             for (var i = 0; i < 7; i++)
               Expanded(
                 child: Text(
-                  const ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'][(weekStart - 1 + i) % 7],
+                  Fmt.weekdayShort((weekStart - 1 + i) % 7 + 1),
                   textAlign: TextAlign.center,
                   style: t.labelSmall?.copyWith(color: c.muted),
                 ),
@@ -174,10 +176,10 @@ class MonthView extends StatelessWidget {
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             for (final (mark, label) in [
-              (DayMark.paid, 'Paid or done'),
-              (DayMark.due, 'Due'),
-              (DayMark.overdue, 'Late'),
-              (DayMark.skipped, 'Skipped'),
+              (DayMark.paid, billsWords.monthPaid),
+              (DayMark.due, texts.due),
+              (DayMark.overdue, texts.late),
+              (DayMark.skipped, billsWords.skipped),
             ])
               Row(
                 mainAxisSize: MainAxisSize.min,
@@ -200,12 +202,12 @@ class MonthView extends StatelessWidget {
         const SizedBox(height: 8),
         Text(
           marks.isEmpty
-              ? 'Nothing falls in ${Fmt.month(first)}.'
+              ? billsWords.monthNothing(Fmt.month(first))
               : [
-                  if (out > 0) 'Out ${veiled(context, Fmt.money(out))}',
-                  if (come > 0) 'In ${veiled(context, Fmt.money(come))}',
-                  if (bills > 0) '$bills ${bills == 1 ? 'bill' : 'bills'}',
-                  if (things > 0) '$things ${things == 1 ? 'thing' : 'things'} to do',
+                  if (out > 0) texts.entriesOut(veiled(context, Fmt.money(out))),
+                  if (come > 0) texts.entriesIn(veiled(context, Fmt.money(come))),
+                  if (bills > 0) billsWords.monthBills(bills),
+                  if (things > 0) billsWords.monthThings(things),
                 ].join('  ·  '),
           style: t.bodySmall?.copyWith(color: c.muted),
         ),
@@ -231,18 +233,18 @@ class _MonthPageState extends State<MonthPage> {
     final kind = switch (l.on) { ListedThing(:final thing) => thing.kind, _ => TodoKind.pay };
     return switch (l.mark) {
       DayMark.paid => switch (kind) {
-        TodoKind.buy => 'Bought',
-        TodoKind.collect => 'Collected',
-        TodoKind.pay => 'Paid',
-        TodoKind.other => 'Done',
+        TodoKind.buy => billsWords.bought,
+        TodoKind.collect => texts.collected,
+        TodoKind.pay => texts.paid,
+        TodoKind.other => texts.done,
       },
-      DayMark.skipped => 'Skipped',
-      DayMark.overdue => 'Late',
+      DayMark.skipped => billsWords.skipped,
+      DayMark.overdue => texts.late,
       DayMark.due => switch (kind) {
-        TodoKind.buy => 'To buy',
-        TodoKind.collect => 'To collect',
-        TodoKind.pay => 'To pay',
-        TodoKind.other => 'To do',
+        TodoKind.buy => billsWords.toBuy,
+        TodoKind.collect => billsWords.toCollect,
+        TodoKind.pay => billsWords.toPay,
+        TodoKind.other => billsWords.toDo,
       },
     };
   }
@@ -256,7 +258,7 @@ class _MonthPageState extends State<MonthPage> {
     final to = _day ?? DateTime(_month.year, _month.month + 1, 0);
     final marks = book.marks(from, to);
     return Scaffold(
-      appBar: AppBar(title: const Text('Month view')),
+      appBar: AppBar(title: Text(billsWords.monthView)),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(12, 8, 12, 24).clearOfSystemBars(context),
         children: [

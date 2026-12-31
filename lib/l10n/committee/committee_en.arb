@@ -1,0 +1,1278 @@
+{
+  "@@locale": "en",
+  "cellMissing": "{name}, round {round}: {state}, {amount} to pay",
+  "@cellMissing": {
+    "description": "On a cell of a table. The third value is Part paid, Not paid or Late.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "round": {
+        "type": "int"
+      },
+      "state": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "cellPaid": "{name}, round {round}: {state}",
+  "@cellPaid": {
+    "description": "On a cell of a table. The last value is Paid, Part paid, Not paid or Late.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "round": {
+        "type": "int"
+      },
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "cellTakes": "{line}. Takes the pot.",
+  "@cellTakes": {
+    "description": "On a cell of a table, after \"Ali, round 3: Paid\".",
+    "placeholders": {
+      "line": {
+        "type": "String"
+      }
+    }
+  },
+  "collect": "Collect",
+  "@collect": {
+    "description": "A button and a title: takes the money of a member for a round."
+  },
+  "collectAllPaid": "Everyone has paid round {round}.",
+  "@collectAllPaid": {
+    "description": "In place of the names of members.",
+    "placeholders": {
+      "round": {
+        "type": "int"
+      }
+    }
+  },
+  "collectAmount": "Collect {amount}",
+  "@collectAmount": {
+    "description": "A button.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "collectDone": "{name} has paid round {round}",
+  "@collectDone": {
+    "description": "A short notice.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "round": {
+        "type": "int"
+      }
+    }
+  },
+  "collectFrom": "From",
+  "@collectFrom": {
+    "description": "A heading above the members to take money from."
+  },
+  "collectFull": "Pays round {round} in full",
+  "@collectFull": {
+    "description": "Under the amount.",
+    "placeholders": {
+      "round": {
+        "type": "int"
+      }
+    }
+  },
+  "collecting": "Collecting",
+  "@collecting": {
+    "description": "On a round: its money is coming in."
+  },
+  "collectPart": "{name} paid {amount}. {left} still to pay.",
+  "@collectPart": {
+    "description": "A short notice: a part of a round was paid.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "left": {
+        "type": "String"
+      }
+    }
+  },
+  "collectPartHelp": "A part payment: {amount} will still be missing",
+  "@collectPartHelp": {
+    "description": "Under the amount.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "collectTooMuch": "More than the {amount} still to pay",
+  "@collectTooMuch": {
+    "description": "Under the amount.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "committeeEdit": "Edit the committee",
+  "committeeSetUp": "Set up the committee",
+  "@committeeSetUp": {
+    "description": "A title and a button."
+  },
+  "drawAgain": "Draw again",
+  "@drawAgain": {
+    "description": "A button."
+  },
+  "drawAgainLine": "{name}, drawn again",
+  "@drawAgainLine": {
+    "description": "In a list of draws: this one was a second try.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "drawAgainText": "The result stays unless you draw again. The history will show that this round was redrawn, and by whom.",
+  "drawAgainTitle": "Draw round {round} again?",
+  "@drawAgainTitle": {
+    "description": "The title of a question.",
+    "placeholders": {
+      "round": {
+        "type": "int"
+      }
+    }
+  },
+  "drawBy": "By {name}, {date}",
+  "@drawBy": {
+    "description": "Under a draw: who spun the wheel, and when.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "drawFailed": "Could not draw this round.",
+  "drawLastOne": "Round {round} goes to {name}, the last share left, with no spin.",
+  "@drawLastOne": {
+    "description": "In place of the wheel, when one share is left.",
+    "placeholders": {
+      "round": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "drawMemberRemoved": "A member removed",
+  "@drawMemberRemoved": {
+    "description": "In place of a name."
+  },
+  "drawNext": "Next: round {round}",
+  "@drawNext": {
+    "description": "A button.",
+    "placeholders": {
+      "round": {
+        "type": "int"
+      }
+    }
+  },
+  "drawOneLeft": "One share left: it takes this round with no spin.",
+  "draws": "Draws",
+  "@draws": {
+    "description": "A heading above the times the wheel was spun for a round."
+  },
+  "drawShares": "{count, plural, other{{count} shares on the wheel, each with the same chance}}",
+  "@drawShares": {
+    "description": "Under the wheel, from two shares up.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "drawSpinning": "Spinning…",
+  "@drawSpinning": {
+    "description": "On a button while the wheel turns."
+  },
+  "drawStart": "Start",
+  "@drawStart": {
+    "description": "A button: the wheel begins to spin."
+  },
+  "drawTakes": "takes the pot of {amount} in round {round}, {date}",
+  "@drawTakes": {
+    "description": "Under the large name of the member the wheel picked.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "round": {
+        "type": "int"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "drawWaiting": "Waiting for the draw",
+  "everyDays": "{days, plural, =1{Every day} other{Every {days} days}}",
+  "@everyDays": {
+    "description": "How often a round comes.",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "everyNDays": "Every N days",
+  "@everyNDays": {
+    "description": "A choice. N stands for a number that is typed below it."
+  },
+  "finished": "Finished",
+  "@finished": {
+    "description": "A heading: the committee is over."
+  },
+  "finishedOwed": "Still owed: {names}",
+  "@finishedOwed": {
+    "description": "The value is a list, such as \"Ali 500, Sara 200\".",
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "finishedText": "Every share has taken the pot once. The last pot was paid out on {date}.",
+  "@finishedText": {
+    "description": "On a committee that is over.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "finishedTotals": "{count, plural, other{{collected} collected and {paidOut} paid out over {count} rounds.}}",
+  "@finishedTotals": {
+    "description": "About the whole committee.",
+    "placeholders": {
+      "collected": {
+        "type": "String"
+      },
+      "paidOut": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "formChanged": "The committee changed while this was open. Close it and open it again to see it.",
+  "formDays": "Days between rounds",
+  "@formDays": {
+    "description": "The label of a number."
+  },
+  "formDaysMissing": "Enter the days between rounds",
+  "formFirstDay": "First collection day",
+  "@formFirstDay": {
+    "description": "The title of a calendar and the label of a date."
+  },
+  "formFixed": "Fixed once money has been collected",
+  "@formFixed": {
+    "description": "Under a field that cannot be changed any more."
+  },
+  "formHowOften": "How often",
+  "formMembersFixed": "Members are fixed once money has been collected. Tap a name to change it or the phone.",
+  "formMembersHelp": "A member can hold more than one share: they pay and take the pot once for each.",
+  "formMembersMissing": "Add at least two members",
+  "formOrder": "Who takes the pot when",
+  "formShare": "Each share pays a round",
+  "@formShare": {
+    "description": "The label of an amount."
+  },
+  "formShareLess": "One share less",
+  "@formShareLess": {
+    "description": "On a minus button."
+  },
+  "formShareMore": "One share more",
+  "@formShareMore": {
+    "description": "On a plus button."
+  },
+  "formStart": "Start the committee",
+  "@formStart": {
+    "description": "A button."
+  },
+  "formSummaryDays": "{count, plural, =1{1 share of {share} every {days} days: a pot of {pot} each round, 1 round from {from} to {to}.} other{{count} shares of {share} every {days} days: a pot of {pot} each round, {count} rounds from {from} to {to}.}}",
+  "@formSummaryDays": {
+    "description": "The committee in one sentence. Amounts and dates are values.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "share": {
+        "type": "String"
+      },
+      "days": {
+        "type": "String"
+      },
+      "pot": {
+        "type": "String"
+      },
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "formSummaryEmpty": "Enter the amount and add the members to see the pot and the rounds.",
+  "formSummaryMonthly": "{count, plural, =1{1 share of {share} monthly: a pot of {pot} each round, 1 round from {from} to {to}.} other{{count} shares of {share} monthly: a pot of {pot} each round, {count} rounds from {from} to {to}.}}",
+  "@formSummaryMonthly": {
+    "description": "The committee in one sentence. Amounts and dates are values.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "share": {
+        "type": "String"
+      },
+      "pot": {
+        "type": "String"
+      },
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "formSummaryWeekly": "{count, plural, =1{1 share of {share} weekly: a pot of {pot} each round, 1 round from {from} to {to}.} other{{count} shares of {share} weekly: a pot of {pot} each round, {count} rounds from {from} to {to}.}}",
+  "@formSummaryWeekly": {
+    "description": "The committee in one sentence. Amounts and dates are values.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "share": {
+        "type": "String"
+      },
+      "pot": {
+        "type": "String"
+      },
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "guideAmount": "Type what each share pays every round.",
+  "guideCollect": "When a member pays, press here.",
+  "guideMembers": "Type a name and press Add, once for each member. You need two or more.",
+  "guideRound": "This round at a glance: who has paid, and who takes the pot.",
+  "guideSetUp": "Press here to set up your committee.",
+  "guideStart": "Press to start the committee.",
+  "homeAllTaken": "Finished: every share has taken the pot",
+  "homeCollectHint": "Mark a member paid for round {round} (Ctrl+I)",
+  "@homeCollectHint": {
+    "description": "Shown when the mouse rests on Collect. Ctrl+I is a key and stays.",
+    "placeholders": {
+      "round": {
+        "type": "int"
+      }
+    }
+  },
+  "homeEmpty": "Run a committee",
+  "homeEmptyText": "Everyone pays each round and one member takes the pot. Set the amount, add the members, and decide who takes it when: by hand, or by spinning the wheel.",
+  "homeEmptyViewer": "The committee is not set up yet. It shows here once the owner sets it up.",
+  "homeFinished": "The committee is finished.",
+  "homeNotSetUp": "The committee is not set up yet.",
+  "homePayOutHint": "Hand over the pot of round {round} (Ctrl+O)",
+  "@homePayOutHint": {
+    "description": "Shown when the mouse rests on Pay out. Ctrl+O is a key and stays.",
+    "placeholders": {
+      "round": {
+        "type": "int"
+      }
+    }
+  },
+  "lineOwed": "{amount} still owed",
+  "@lineOwed": {
+    "description": "On a round that is over, after \"Ali took 5,000\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "linePaid": "{paid} of {count} paid",
+  "@linePaid": {
+    "description": "On a round: the shares that are paid, of all shares.",
+    "placeholders": {
+      "paid": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lineTakes": "{name} takes the pot",
+  "@lineTakes": {
+    "description": "On a round.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "lineToDraw": "Drawn at its round",
+  "@lineToDraw": {
+    "description": "On a round to come: the wheel picks who takes it when it comes."
+  },
+  "lineTook": "{name} took {amount}",
+  "@lineTook": {
+    "description": "On a round that is over.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "mailRound": "{committee}: round {round}",
+  "@mailRound": {
+    "description": "The subject of an email.",
+    "placeholders": {
+      "committee": {
+        "type": "String"
+      },
+      "round": {
+        "type": "int"
+      }
+    }
+  },
+  "mailTurn": "{committee}: your turn",
+  "@mailTurn": {
+    "description": "The subject of an email.",
+    "placeholders": {
+      "committee": {
+        "type": "String"
+      }
+    }
+  },
+  "memberAllPaid": "all paid",
+  "@memberAllPaid": {
+    "description": "After \"5,000 paid\": this member has nothing left to pay."
+  },
+  "memberCollect": "Collect {amount} for round {round}",
+  "@memberCollect": {
+    "description": "A choice under a member.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "round": {
+        "type": "int"
+      }
+    }
+  },
+  "memberEdit": "Edit name and phone",
+  "memberLate": "{amount} late",
+  "@memberLate": {
+    "description": "About a member: this money should have been paid.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "memberPaid": "{amount} paid",
+  "@memberPaid": {
+    "description": "Under a member: what they paid.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "memberPaidInAll": "{amount} paid in all",
+  "@memberPaidInAll": {
+    "description": "About a member.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "memberPays": "pays {amount} a round",
+  "@memberPays": {
+    "description": "Under a member: what they pay each round.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "memberRoundsLeft": "{count, plural, =1{1 round left} other{{count} rounds left}}",
+  "@memberRoundsLeft": {
+    "description": "After \"5,000 paid\": what this member still has to pay.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "members": "Members",
+  "@members": {
+    "description": "A heading."
+  },
+  "memberShares": "{count, plural, other{{name} ({count} shares)}}",
+  "@memberShares": {
+    "description": "A member who holds two or more shares.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "memberTakesIn": "{count, plural, =1{Takes the pot in round {rounds}} other{Takes the pot in rounds {rounds}}}",
+  "@memberTakesIn": {
+    "description": "Under a member.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "rounds": {
+        "type": "String"
+      }
+    }
+  },
+  "memberTakesInMore": "{count, plural, =1{Takes the pot in round {rounds}, and one to draw} other{Takes the pot in rounds {rounds}, and one to draw}}",
+  "@memberTakesInMore": {
+    "description": "Under a member with two or more shares: one share has no round yet.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "rounds": {
+        "type": "String"
+      }
+    }
+  },
+  "memberTook": "Took the pot",
+  "@memberTook": {
+    "description": "Under a member: the pot was handed to them."
+  },
+  "memberTookIn": "{count, plural, =1{Took the pot in round {rounds}} other{Took the pot in rounds {rounds}}}",
+  "@memberTookIn": {
+    "description": "Under a member. The value is a number, or a list such as \"1, 2 and 3\".",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "rounds": {
+        "type": "String"
+      }
+    }
+  },
+  "memberTookMore": "{taken, plural, =1{Took one pot; more to draw} other{Took {taken} pots; more to draw}}",
+  "@memberTookMore": {
+    "description": "Under a member with two or more shares.",
+    "placeholders": {
+      "taken": {
+        "type": "int"
+      }
+    }
+  },
+  "memberTookOf": "{taken, plural, =1{Took one pot; pots in rounds {rounds}} other{Took {taken} pots; pots in rounds {rounds}}}",
+  "@memberTookOf": {
+    "description": "Under a member with two or more shares. The last value is a list, such as \"1, 2 and 3\".",
+    "placeholders": {
+      "taken": {
+        "type": "int"
+      },
+      "rounds": {
+        "type": "String"
+      }
+    }
+  },
+  "messageDue": "Hi {name}, a reminder from {committee}: your payment of {amount} for round {round} is due on {date}. Thank you.",
+  "@messageDue": {
+    "description": "A message to a member before a round is due.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "committee": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "round": {
+        "type": "int"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "messageLate": "Hi {name}, a reminder from {committee}: your payment of {amount} for round {round} was due on {date}. Thank you.",
+  "@messageLate": {
+    "description": "A message to a member who is late.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "committee": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "round": {
+        "type": "int"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "messagePartDue": "Hi {name}, a reminder from {committee}: {amount} is still to pay for round {round} due on {date}. Thank you.",
+  "@messagePartDue": {
+    "description": "A message to a member who paid a part of a round.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "committee": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "round": {
+        "type": "int"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "messagePartLate": "Hi {name}, a reminder from {committee}: {amount} is still to pay for round {round} was due on {date}. Thank you.",
+  "@messagePartLate": {
+    "description": "A message to a member who paid a part of a round that is late.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "committee": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "round": {
+        "type": "int"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "messageResult": "{committee}, round {round} of {count}: {name} takes the pot of {amount} on {date}.",
+  "@messageResult": {
+    "description": "A message to all members.",
+    "placeholders": {
+      "committee": {
+        "type": "String"
+      },
+      "round": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "messageResultNobody": "{committee}, round {round} of {count}: no one yet takes the pot of {amount} on {date}.",
+  "@messageResultNobody": {
+    "description": "A message about a round without a member yet.",
+    "placeholders": {
+      "committee": {
+        "type": "String"
+      },
+      "round": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "messageTurn": "Hi {name}, good news from {committee}: round {round} is your turn. You take the pot of {amount} on {date}.",
+  "@messageTurn": {
+    "description": "A message to the member who takes the pot.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "committee": {
+        "type": "String"
+      },
+      "round": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "notDrawnYet": "Not drawn yet",
+  "@notDrawnYet": {
+    "description": "In place of a name: the wheel has not picked who takes this round."
+  },
+  "orderChanged": "The rounds changed while this was open. Close it and open it again to see them.",
+  "orderDrawAll": "Draw it all now",
+  "@orderDrawAll": {
+    "description": "A choice: how the order of taking the pot is made."
+  },
+  "orderDrawAllText": "Spin the wheel for every round now, one after another",
+  "orderDrawEach": "Draw each round",
+  "@orderDrawEach": {
+    "description": "A choice: how the order of taking the pot is made."
+  },
+  "orderDrawEachText": "Spin the wheel at each round to pick who takes it",
+  "orderHand": "By hand",
+  "@orderHand": {
+    "description": "A choice: how the order of taking the pot is made."
+  },
+  "orderHandText": "Put the members in order yourself",
+  "orderHelp": "Drag a member to another round. Rounds already paid out stay where they are.",
+  "orderOfPot": "Order of taking the pot",
+  "orderSave": "Save the order",
+  "@orderSave": {
+    "description": "A button."
+  },
+  "orderSend": "Send the order",
+  "orderSet": "Set the order",
+  "@orderSet": {
+    "description": "A button."
+  },
+  "orderSubject": "{committee}: the order",
+  "@orderSubject": {
+    "description": "The subject of an email.",
+    "placeholders": {
+      "committee": {
+        "type": "String"
+      }
+    }
+  },
+  "orderTitle": "{committee}: who takes the pot of {amount}",
+  "@orderTitle": {
+    "description": "The first line of a message with the order. The names follow, one on each line.",
+    "placeholders": {
+      "committee": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "paidOn": "Paid on",
+  "@paidOn": {
+    "description": "The label of a date, and the head of a column: the day the pot was handed over or a member paid."
+  },
+  "paidOut": "Paid out",
+  "@paidOut": {
+    "description": "On a round, above an amount and at the head of a column: the pot was handed over."
+  },
+  "paidOutOn": "Paid out on",
+  "@paidOutOn": {
+    "description": "The label of a date."
+  },
+  "paymentDeleteText": "{amount} will no longer count as paid for round {round}.",
+  "@paymentDeleteText": {
+    "description": "Before a payment is deleted.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "round": {
+        "type": "int"
+      }
+    }
+  },
+  "paymentDeleteTitle": "Delete this payment?",
+  "payOut": "Pay out",
+  "@payOut": {
+    "description": "A button: hands the pot to a member."
+  },
+  "payOutAmount": "Pay out {amount}",
+  "@payOutAmount": {
+    "description": "A button.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "payOutDone": "Round {round} paid out",
+  "@payOutDone": {
+    "description": "A short notice.",
+    "placeholders": {
+      "round": {
+        "type": "int"
+      }
+    }
+  },
+  "payOutFull": "The full pot is {amount}",
+  "@payOutFull": {
+    "description": "Under the amount.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "payOutHanded": "Handed over",
+  "@payOutHanded": {
+    "description": "The label of an amount: what the member was given."
+  },
+  "payOutLast": "The last pot is paid out: the committee is finished",
+  "@payOutLast": {
+    "description": "A short notice."
+  },
+  "payOutMissing": "{count, plural, =1{1 member has not paid all of this round ({amount} missing). You can still pay out; what they owe stays on the list.} other{{count} members have not paid all of this round ({amount} missing). You can still pay out; what they owe stays on the list.}}",
+  "@payOutMissing": {
+    "description": "A warning before the pot is handed over.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "payOutRound": "Pay out round {round}",
+  "@payOutRound": {
+    "description": "A title.",
+    "placeholders": {
+      "round": {
+        "type": "int"
+      }
+    }
+  },
+  "payOutTakes": "takes the pot of round {round}",
+  "@payOutTakes": {
+    "description": "Under the name of a member.",
+    "placeholders": {
+      "round": {
+        "type": "int"
+      }
+    }
+  },
+  "payOutUndo": "Undo the payout",
+  "@payOutUndo": {
+    "description": "A button."
+  },
+  "payOutUndoText": "Round {round} will show as not paid out yet.",
+  "@payOutUndoText": {
+    "description": "Before a pay out is taken back.",
+    "placeholders": {
+      "round": {
+        "type": "int"
+      }
+    }
+  },
+  "payOutUndoTitle": "Undo the payout?",
+  "potEachRound": "Pot each round",
+  "@potEachRound": {
+    "description": "Above an amount."
+  },
+  "remindLate": "{days, plural, =1{Round {round} was due 1 day ago. Not paid yet: {names} ({amount}).} other{Round {round} was due {days} days ago. Not paid yet: {names} ({amount}).}}",
+  "@remindLate": {
+    "description": "A reminder on the phone.",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "round": {
+        "type": "String"
+      },
+      "names": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "remindOn": "Round {round} is collected on {date}. {amount} to come in.",
+  "@remindOn": {
+    "description": "A reminder on the phone. The amount is what is still missing.",
+    "placeholders": {
+      "round": {
+        "type": "int"
+      },
+      "date": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "remindToday": "Round {round} is collected today. Not paid yet: {names} ({amount}).",
+  "@remindToday": {
+    "description": "A reminder on the phone. The names are the members who have not paid.",
+    "placeholders": {
+      "round": {
+        "type": "int"
+      },
+      "names": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "remindTomorrow": "Round {round} is collected tomorrow. {amount} to come in.",
+  "@remindTomorrow": {
+    "description": "A reminder on the phone. The amount is what is still missing.",
+    "placeholders": {
+      "round": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "reportBehind": "Behind",
+  "@reportBehind": {
+    "description": "Above an amount, and the head of a column: what is late."
+  },
+  "reportCollectOn": "Collect on",
+  "@reportCollectOn": {
+    "description": "The head of a column of dates."
+  },
+  "reportMember": "Member",
+  "@reportMember": {
+    "description": "The head of a column of names."
+  },
+  "reportMembersBehind": "Members behind",
+  "@reportMembersBehind": {
+    "description": "Above a number."
+  },
+  "reportNoMembers": "No members yet.",
+  "reportPart": "Part",
+  "@reportPart": {
+    "description": "In a small cell of a table: a part of the round is paid."
+  },
+  "reportRoundsSpan": "Rounds {from} to {to}",
+  "@reportRoundsSpan": {
+    "description": "Above a table: the numbers of the first and the last round in it.",
+    "placeholders": {
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      }
+    }
+  },
+  "reportTakenBy": "Taken by",
+  "@reportTakenBy": {
+    "description": "The head of a column of names: who took the pot."
+  },
+  "reportToTake": "{name}, to take",
+  "@reportToTake": {
+    "description": "In a table: this member will take the pot.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "reportUpToDate": "Up to date",
+  "@reportUpToDate": {
+    "description": "In a table: this member is not late with anything."
+  },
+  "resultSend": "Send the result",
+  "round": "Round",
+  "@round": {
+    "description": "The label of a list of rounds, and the head of a column."
+  },
+  "roundAllPaid": "Everyone has paid this round.",
+  "roundCollected": "of {pot} collected",
+  "@roundCollected": {
+    "description": "Beside a large amount: so much is collected, of this pot.",
+    "placeholders": {
+      "pot": {
+        "type": "String"
+      }
+    }
+  },
+  "roundCollectedOf": "{amount} of {pot} collected",
+  "@roundCollectedOf": {
+    "description": "About a round.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "pot": {
+        "type": "String"
+      }
+    }
+  },
+  "roundDay": "Collection day {date}",
+  "@roundDay": {
+    "description": "Under the title of a round.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "roundDrawnBy": "Drawn by {name}, {date}",
+  "@roundDrawnBy": {
+    "description": "Under the member who takes the pot: who spun the wheel, and when.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "roundEveryonePaid": "Everyone has paid",
+  "@roundEveryonePaid": {
+    "description": "On a round."
+  },
+  "roundGone": "This round is gone.",
+  "roundHanded": "{amount} handed over on {date}",
+  "@roundHanded": {
+    "description": "Under the member who took the pot.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "roundLastShare": "The last share left, with no spin",
+  "@roundLastShare": {
+    "description": "Under the member who takes the pot: there was no one else to draw."
+  },
+  "roundNoDraw": "Not drawn yet: the wheel picks who takes this round.",
+  "roundNoTaker": "No one is set for this round yet.",
+  "roundNotPaid": "Not paid yet",
+  "@roundNotPaid": {
+    "description": "A heading above names."
+  },
+  "roundNotSetYet": "Not set yet",
+  "@roundNotSetYet": {
+    "description": "In place of a name."
+  },
+  "roundOf": "Round {number} of {count}",
+  "@roundOf": {
+    "description": "A title.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "roundOn": "Round {number}, {date}",
+  "@roundOn": {
+    "description": "A round and its day, such as \"Round 3, 5 Jan 2027\".",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "roundPaidOutOn": "Paid out on {date}",
+  "@roundPaidOutOn": {
+    "description": "On a round.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "roundPartLine": "{paid} of {owed}, {missing} missing",
+  "@roundPartLine": {
+    "description": "Under a member who paid a part of the round.",
+    "placeholders": {
+      "paid": {
+        "type": "String"
+      },
+      "owed": {
+        "type": "String"
+      },
+      "missing": {
+        "type": "String"
+      }
+    }
+  },
+  "roundReady": "Ready to pay out",
+  "@roundReady": {
+    "description": "On a round."
+  },
+  "roundRedrawn": "This round was drawn more than once; every draw is listed below.",
+  "roundSetInOrder": "Set in the order",
+  "@roundSetInOrder": {
+    "description": "Under the member who takes the pot: the order was made by hand."
+  },
+  "roundSharesPaid": "{paid} of {count} shares paid",
+  "@roundSharesPaid": {
+    "description": "About a round, after what is collected.",
+    "placeholders": {
+      "paid": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "roundShort": "R{number}",
+  "@roundShort": {
+    "description": "A very short \"Round 3\" at the head of a narrow column.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "roundsPaidOut": "Rounds paid out",
+  "@roundsPaidOut": {
+    "description": "Above a number."
+  },
+  "roundTitle": "Round {number}",
+  "@roundTitle": {
+    "description": "A round by its number.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "shares": "{count, plural, =1{1 share} other{{count} shares}}",
+  "@shares": {
+    "description": "How many shares a member holds.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "someoneRemoved": "Someone removed",
+  "@someoneRemoved": {
+    "description": "In place of the name of a member who is no longer there."
+  },
+  "spinWheel": "Spin the wheel",
+  "@spinWheel": {
+    "description": "A button: a wheel picks who takes the pot."
+  },
+  "takesPot": "Takes the pot",
+  "@takesPot": {
+    "description": "Above the name of a member, and on a mark in a table."
+  },
+  "tellTitle": "Tell {name}",
+  "@tellTitle": {
+    "description": "The title of a small window that sends a message.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tellTurn": "Tell them it is their turn",
+  "@tellTurn": {
+    "description": "A choice: sends a member a message that they take the pot."
+  },
+  "theCommittee": "The committee",
+  "@theCommittee": {
+    "description": "In place of the name of the account."
+  },
+  "toBeDrawn": "to be drawn",
+  "@toBeDrawn": {
+    "description": "In a message with the order, after a date: nobody has this round yet."
+  },
+  "toPay": "{amount} to pay",
+  "@toPay": {
+    "description": "Under a member.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "toPayShares": "{count, plural, other{{amount} to pay for {count} shares}}",
+  "@toPayShares": {
+    "description": "Under a member who holds two or more shares.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  }
+}

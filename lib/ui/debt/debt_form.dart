@@ -9,6 +9,8 @@ import '../../core/utils/calculator.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/responsive.dart';
 import '../../data/models/models.dart';
+import '../../l10n/debt_texts.dart';
+import '../../l10n/shared_texts.dart';
 import '../../services/contact_picker.dart';
 import '../../services/notifier.dart';
 import '../../state/debts.dart';
@@ -21,7 +23,7 @@ import '../widgets/common.dart';
 import '../widgets/note_field.dart';
 import 'debt_widgets.dart';
 
-const debtEmailHelp = 'If they use Cash Flow with this email, they get a notification of what is owed and when.';
+String get debtEmailHelp => debtWords.personEmailHelp;
 
 Future<void> openDebtForm(BuildContext context, {required DebtKind kind, Person? person, DebtEntry? entry}) =>
     openAdaptive<void>(context, DebtFormPage(kind: kind, person: person, entry: entry), height: 780);
@@ -182,7 +184,7 @@ class _DebtFormPageState extends State<DebtFormPage> {
     final now = DateTime.now();
     final d = await showDatePicker(
       context: context,
-      helpText: 'Due back on',
+      helpText: debtWords.formDueBackOn,
       initialDate: _due ?? dayOf(_date).add(const Duration(days: 7)),
       firstDate: DateTime(2000),
       lastDate: DateTime(now.year + 10),
@@ -200,9 +202,9 @@ class _DebtFormPageState extends State<DebtFormPage> {
     final phone = _phone.text.trim();
     final v = evaluateExpression(_amount.text);
     setState(() {
-      _nameError = _fixed || _person != null || name.isNotEmpty ? null : (_settling ? 'Choose who' : 'Enter a name');
-      _emailError = email.isNotEmpty && !looksLikeEmail(email) ? 'That does not look like an email address' : null;
-      _amountError = v == null || v <= 0 ? 'Enter an amount greater than zero' : null;
+      _nameError = _fixed || _person != null || name.isNotEmpty ? null : (_settling ? debtWords.formWhoMissing : texts.nameMissing);
+      _emailError = email.isNotEmpty && !looksLikeEmail(email) ? texts.emailWrong : null;
+      _amountError = v == null || v <= 0 ? texts.amountAboveZero : null;
     });
     if (_nameError != null || _emailError != null || _amountError != null) return;
     final amount = double.parse(v!.toStringAsFixed(2));
@@ -241,7 +243,7 @@ class _DebtFormPageState extends State<DebtFormPage> {
 
   Future<void> _delete() async {
     final ledger = context.read<LedgerController>();
-    final ok = await confirm(context, title: 'Delete this line?', message: 'What is owed changes to match.');
+    final ok = await confirm(context, title: debtWords.formDeleteTitle, message: debtWords.formDeleteText);
     if (!ok || !mounted) return;
     await ledger.deleteDebt(widget.entry!);
     if (mounted) Navigator.pop(context);
@@ -269,14 +271,14 @@ class _DebtFormPageState extends State<DebtFormPage> {
       DebtKind.take => colors.take,
       DebtKind.settle => colors.settle,
     };
-    final who = _name.text.trim().isEmpty ? 'they' : _name.text.trim();
+    final who = _name.text.trim();
     final amount = evaluateExpression(_amount.text);
     final side = context.isPhone ? 16.0 : 24.0;
 
     final title = switch (_kind) {
-      DebtKind.give => _editing ? 'Edit money given' : 'Give money',
-      DebtKind.take => _editing ? 'Edit money taken' : 'Take money',
-      DebtKind.settle => _editing ? 'Edit payment' : 'Settle',
+      DebtKind.give => _editing ? debtWords.formEditGiven : debtWords.formGive,
+      DebtKind.take => _editing ? debtWords.formEditTaken : debtWords.formTake,
+      DebtKind.settle => _editing ? debtWords.formEditPayment : debtWords.settle,
     };
 
     return Scaffold(
@@ -288,7 +290,7 @@ class _DebtFormPageState extends State<DebtFormPage> {
         actions: [
           if (_editing && canEdit)
             IconButton(
-              tooltip: 'Delete',
+              tooltip: texts.delete,
               icon: const Icon(Icons.delete_outline_rounded),
               color: AppTheme.errorColor,
               onPressed: _delete,
@@ -307,9 +309,9 @@ class _DebtFormPageState extends State<DebtFormPage> {
                 selectedForegroundColor: Colors.white,
                 textStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15),
               ),
-              segments: const [
-                ButtonSegment(value: DebtKind.give, icon: Icon(giveIcon, size: 18), label: Text('I gave')),
-                ButtonSegment(value: DebtKind.take, icon: Icon(takeIcon, size: 18), label: Text('I took')),
+              segments: [
+                ButtonSegment(value: DebtKind.give, icon: const Icon(giveIcon, size: 18), label: Text(debtWords.formIGave)),
+                ButtonSegment(value: DebtKind.take, icon: const Icon(takeIcon, size: 18), label: Text(debtWords.formITook)),
               ],
               selected: {_kind},
               onSelectionChanged: (s) => setState(() => _kind = s.first),
@@ -353,7 +355,7 @@ class _DebtFormPageState extends State<DebtFormPage> {
               onChanged: (_) => setState(() => _amountError = null),
               onSubmitted: (_) => Spot.guiding ? null : _save(),
               decoration: InputDecoration(
-                labelText: 'Amount',
+                labelText: texts.amount,
                 labelStyle: TextStyle(color: color, fontWeight: FontWeight.w600),
                 floatingLabelStyle: TextStyle(color: color, fontWeight: FontWeight.w600),
                 prefixText: Fmt.currency.isEmpty ? null : '${Fmt.currency}  ',
@@ -364,7 +366,7 @@ class _DebtFormPageState extends State<DebtFormPage> {
                   borderSide: BorderSide(color: color, width: 1.5),
                 ),
                 suffixIcon: IconButton(
-                  tooltip: 'Calculator',
+                  tooltip: texts.calculator,
                   icon: const Icon(Icons.calculate_outlined),
                   onPressed: _calculator,
                 ),
@@ -373,16 +375,16 @@ class _DebtFormPageState extends State<DebtFormPage> {
           ),
           if (!_settling) ...[
             const SizedBox(height: 18),
-            Text(_kind == DebtKind.give ? 'Due back on' : 'You will return it by', style: t.labelLarge),
+            Text(_kind == DebtKind.give ? debtWords.formDueBackOn : debtWords.formReturnBy, style: t.labelLarge),
             const SizedBox(height: 8),
             Wrap(
               spacing: 8,
               runSpacing: 8,
               children: [
                 for (final (label, day) in [
-                  ('1 week', _after(days: 7)),
-                  ('2 weeks', _after(days: 14)),
-                  ('1 month', _after(months: 1)),
+                  (debtWords.formOneWeek, _after(days: 7)),
+                  (debtWords.formTwoWeeks, _after(days: 14)),
+                  (debtWords.formOneMonth, _after(months: 1)),
                 ])
                   ChoiceChip(
                     label: Text(label),
@@ -392,20 +394,20 @@ class _DebtFormPageState extends State<DebtFormPage> {
                   ),
                 InputChip(
                   avatar: const Icon(Icons.event_rounded, size: 18),
-                  label: Text(_due == null ? 'Pick a date' : Fmt.dayShort(_due!)),
+                  label: Text(_due == null ? texts.datePick : Fmt.dayShort(_due!)),
                   selected: _due != null,
                   showCheckmark: false,
                   onPressed: _pickDue,
                   onDeleted: _due == null ? null : () => setState(() => _due = null),
-                  deleteButtonTooltipMessage: 'No due date',
+                  deleteButtonTooltipMessage: texts.noDueDate,
                 ),
               ],
             ),
             const SizedBox(height: 6),
             Text(
               _due == null
-                  ? 'With a date you are reminded the day before, on the day, and while it is overdue.'
-                  : '${dueIn(daysBetween(DateTime.now(), _due!))}. You will be reminded the day before, on the day, and while it is overdue.',
+                  ? debtWords.formRemindIfDate
+                  : debtWords.formRemindWhen(dueIn(daysBetween(DateTime.now(), _due!))),
               style: t.bodySmall,
             ),
           ],
@@ -426,14 +428,14 @@ class _DebtFormPageState extends State<DebtFormPage> {
             borderRadius: BorderRadius.circular(AppTheme.radius),
             child: InputDecorator(
               decoration: InputDecoration(
-                labelText: _settling ? 'Paid on' : (_kind == DebtKind.give ? 'Given on' : 'Taken on'),
+                labelText: _settling ? debtWords.formPaidOn : (_kind == DebtKind.give ? debtWords.formGivenOn : debtWords.formTakenOn),
                 prefixIcon: const Icon(Icons.calendar_today_outlined),
               ),
               child: Text(Fmt.day(_date)),
             ),
           ),
           const SizedBox(height: 14),
-          NoteField(controller: _note, focusNode: _noteFocus, notes: _notes, label: 'Notes (optional)'),
+          NoteField(controller: _note, focusNode: _noteFocus, notes: _notes, label: texts.notesOptional),
         ],
       ),
       bottomNavigationBar: SafeArea(
@@ -442,7 +444,7 @@ class _DebtFormPageState extends State<DebtFormPage> {
           child: Spot(
             'save',
             child: DebtButton(
-              label: _editing ? 'Save changes' : _kind.label,
+              label: _editing ? texts.saveChanges : _kind.label,
               icon: switch (_kind) {
                 DebtKind.give => giveIcon,
                 DebtKind.take => takeIcon,
@@ -458,16 +460,16 @@ class _DebtFormPageState extends State<DebtFormPage> {
   }
 
   String _standing(double owed, String who) {
-    if (owed.abs() < 0.005) return _settling ? 'Nothing is owed either way.' : 'Nothing owed yet.';
-    return owed > 0 ? '$who owes you ${Fmt.money(owed)}' : 'You owe $who ${Fmt.money(-owed)}';
+    if (owed.abs() < 0.005) return _settling ? debtWords.nothingOwed : debtWords.formNothingOwedYet;
+    return owed > 0 ? debtWords.owesYou(who, Fmt.money(owed)) : debtWords.youOwe(who, Fmt.money(-owed));
   }
 
   String? _amountHelp(double owed, double? amount) {
     if (_amount.text.contains(RegExp(r'[+\-*/×÷−]')) && amount != null) return '= ${Fmt.number(amount)}';
     if (!_settling || _editing || amount == null || owed.abs() < 0.005) return null;
     final left = owed.abs() - amount;
-    if (left.abs() < 0.005) return 'Settles it in full';
-    return left > 0 ? '${Fmt.money(left)} will still be owed' : '${Fmt.money(-left)} more than is owed';
+    if (left.abs() < 0.005) return debtWords.formSettlesInFull;
+    return left > 0 ? debtWords.formStillOwed(Fmt.money(left)) : debtWords.formMoreThanOwed(Fmt.money(-left));
   }
 }
 
@@ -495,7 +497,7 @@ class _PersonLine extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(p?.name ?? 'Removed person', style: t.titleMedium, overflow: TextOverflow.ellipsis),
+                Text(p?.name ?? debtWords.formPersonRemoved, style: t.titleMedium, overflow: TextOverflow.ellipsis),
                 Text(hint, style: t.bodySmall),
               ],
             ),
@@ -522,7 +524,7 @@ class _SettleWho extends StatelessWidget {
       initialValue: open.any((p) => p.person.id == selected?.id) ? selected?.id : null,
       isExpanded: true,
       decoration: InputDecoration(
-        labelText: 'Who',
+        labelText: debtWords.formWho,
         errorText: error,
         prefixIcon: const Icon(Icons.person_outline_rounded),
       ),
@@ -531,7 +533,7 @@ class _SettleWho extends StatelessWidget {
           DropdownMenuItem(
             value: p.person.id,
             child: Text(
-              '${p.person.name}: ${p.theyOwe ? 'owes you' : 'you owe'} ${Fmt.money(p.balance.abs())}',
+              p.theyOwe ? debtWords.formWhoOwesYou(p.person.name, Fmt.money(p.balance.abs())) : debtWords.formWhoYouOwe(p.person.name, Fmt.money(p.balance.abs())),
               overflow: TextOverflow.ellipsis,
             ),
           ),

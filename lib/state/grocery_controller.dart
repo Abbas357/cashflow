@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import '../data/models/models.dart';
 import '../data/repositories/grocery_repository.dart';
 import '../data/repositories/ledger_repository.dart';
+import '../l10n/grocery_texts.dart';
 import 'grocery.dart';
 import 'ledger_controller.dart';
 
@@ -35,7 +36,7 @@ class GroceryController extends ChangeNotifier {
 
   bool get canEdit => ledger.current?.id == accountId && (ledger.current?.canEdit ?? false);
 
-  String get name => ledger.accounts.where((a) => a.id == accountId).firstOrNull?.name ?? 'Grocery';
+  String get name => ledger.accounts.where((a) => a.id == accountId).firstOrNull?.name ?? groceryWords.grocery;
 
   @override
   void dispose() {
@@ -143,7 +144,7 @@ class GroceryController extends ChangeNotifier {
 
   Future<void> finishTrip(String tripId, Account cashBook) => _write(
     () => repo.finishTrip(tripId, cashBook.id),
-    outcome: 'What you bought is saved, but not its line in the cash book.',
+    outcome: groceryWords.tripNotInBook,
   );
 
   Future<void> undo(GroceryPurchase p) => _write(() => repo.undo(p, cashBooks: ledger.writableIds));

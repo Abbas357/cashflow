@@ -1,0 +1,837 @@
+{
+  "@@locale": "en",
+  "add": "Add",
+  "@add": {
+    "description": "A button: puts money aside for a goal."
+  },
+  "added": "Added",
+  "@added": {
+    "description": "The head of a column, and on a line of the history: money put aside."
+  },
+  "behind": "Behind",
+  "@behind": {
+    "description": "On a goal: less is saved than should be by today."
+  },
+  "cardDaysLeft": "{days, plural, =1{1 day left} other{{days} days left}}",
+  "@cardDaysLeft": {
+    "description": "On a goal.",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "cardFinishedOn": "Finished on {date}",
+  "@cardFinishedOn": {
+    "description": "On a goal.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "cardNoDate": "No date set",
+  "cardOf": "of {target}",
+  "@cardOf": {
+    "description": "On a goal, beside what is saved.",
+    "placeholders": {
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "cardOver": "{amount} over",
+  "@cardOver": {
+    "description": "On a goal, after \"Reached\": saved beyond the target.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "cardPace": "Pace: {amount} by now",
+  "@cardPace": {
+    "description": "On a mark in the bar of a goal: what should be saved by today.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "cardPassed": "{days, plural, =1{Date passed 1 day ago} other{Date passed {days} days ago}}",
+  "@cardPassed": {
+    "description": "On a goal that is not reached.",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "cardPercent": "{percent}% saved",
+  "@cardPercent": {
+    "description": "Read aloud for the bar of a goal.",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "cardPerMonth": "About {amount} a month",
+  "@cardPerMonth": {
+    "description": "On a goal: how fast it grows.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "cardReachedOn": "Reached on {date}",
+  "@cardReachedOn": {
+    "description": "On a goal.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "cardSave": "save {amount}",
+  "@cardSave": {
+    "description": "On a goal, after \"12 days left\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "cardSaveMonthly": "save {amount} a month",
+  "@cardSaveMonthly": {
+    "description": "On a goal, after \"120 days left\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "cardTargetReached": "Target reached",
+  "cardThereBy": "there by {month}",
+  "@cardThereBy": {
+    "description": "On a goal, after how fast it grows. The value is a month and a year.",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "finished": "Finished",
+  "@finished": {
+    "description": "A heading above goals that were marked as finished, and on one of them."
+  },
+  "formAdd": "Add money",
+  "@formAdd": {
+    "description": "A title."
+  },
+  "formAddedOn": "Added on",
+  "@formAddedOn": {
+    "description": "The label of a date."
+  },
+  "formAfter": "{goal} will have {amount}, {percent}% of the target",
+  "@formAfter": {
+    "description": "Under the amount: how the goal stands after it.",
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "formAlreadyReached": "Already reached",
+  "formAtLeast": "At least {amount}: the rest is already taken out",
+  "@formAtLeast": {
+    "description": "Under the amount: a deposit cannot be made smaller than what was withdrawn since.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "formChooseGoal": "Choose a goal",
+  "formCreate": "Create goal",
+  "@formCreate": {
+    "description": "A button."
+  },
+  "formDayOfMonth": "{day, select, 1{1st} 2{2nd} 3{3rd} 21{21st} 22{22nd} 23{23rd} 31{31st} other{{day}th}} of the month",
+  "@formDayOfMonth": {
+    "description": "A day from 1 to 31.",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "formDeleteText": "What is saved changes to match.",
+  "formEditAdded": "Edit money added",
+  "@formEditAdded": {
+    "description": "A title."
+  },
+  "formEditWithdrawn": "Edit money withdrawn",
+  "@formEditWithdrawn": {
+    "description": "A title."
+  },
+  "formGoalDeleted": "Deleted goal",
+  "@formGoalDeleted": {
+    "description": "In place of the name of a goal that is gone."
+  },
+  "formName": "Goal name",
+  "formNameHint": "A new phone, Hajj, a wedding",
+  "formNoDateText": "With a date you see what to save each month and whether you are on track.",
+  "formNoTargetText": "Enter the target to see what to save each month.",
+  "formOneYear": "1 year",
+  "@formOneYear": {
+    "description": "A choice: the goal is reached after this long."
+  },
+  "formOnly": "Only {amount} is saved in {goal}",
+  "@formOnly": {
+    "description": "Under the amount: more cannot be withdrawn.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "formPicture": "Picture",
+  "@formPicture": {
+    "description": "The label of a row of small pictures."
+  },
+  "formReachBy": "Reach it by",
+  "@formReachBy": {
+    "description": "The title of a calendar: the day the goal should be reached."
+  },
+  "formReachByOptional": "Reach it by (optional)",
+  "formRemind": "Remind me to save",
+  "formRemindMonthly": "Monthly",
+  "@formRemindMonthly": {
+    "description": "A choice: a reminder every month."
+  },
+  "formRemindNo": "No",
+  "@formRemindNo": {
+    "description": "A choice: no reminder."
+  },
+  "formRemindOn": "On the",
+  "@formRemindOn": {
+    "description": "The label of a list of days, such as \"3rd of the month\"."
+  },
+  "formRemindShort": "In shorter months, on the last day.",
+  "@formRemindShort": {
+    "description": "After \"Every month on the 31st at 10 in the morning\"."
+  },
+  "formRemindText": "{when} at 10 in the morning, until the goal is reached.",
+  "@formRemindText": {
+    "description": "The value is a text such as \"Every Monday\".",
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "formRemindWeekly": "Weekly",
+  "@formRemindWeekly": {
+    "description": "A choice: a reminder every week."
+  },
+  "formSaveBy": "Save {amount} by {date}",
+  "@formSaveBy": {
+    "description": "What to save when less than a month is left.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "formSaveMonthly": "{months, plural, other{Save {amount} a month for {months} months}}",
+  "@formSaveMonthly": {
+    "description": "From two months up.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "months": {
+        "type": "int"
+      }
+    }
+  },
+  "formSavingFor": "Saving for",
+  "@formSavingFor": {
+    "description": "A heading above things to save for."
+  },
+  "formTakenOn": "Taken out on",
+  "@formTakenOn": {
+    "description": "The label of a date."
+  },
+  "formTakenOut": "Part of this money was taken out. Delete or lower that withdrawal first.",
+  "formTarget": "Target amount",
+  "formTwoYears": "2 years",
+  "@formTwoYears": {
+    "description": "A choice: the goal is reached after this long."
+  },
+  "formUpTo": "Up to {amount} can be taken out",
+  "@formUpTo": {
+    "description": "Under the amount of a withdrawal.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "formWithdraw": "Withdraw money",
+  "@formWithdraw": {
+    "description": "A title."
+  },
+  "goal": "Goal",
+  "@goal": {
+    "description": "One thing to save for. A title, and the head of a column."
+  },
+  "goalBehind": "You are {amount} behind the pace.",
+  "@goalBehind": {
+    "description": "After what to save each month: how much less is saved than should be by today.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "goalBy": "By {date}",
+  "@goalBy": {
+    "description": "Under the name of a goal: the day it should be reached.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "goalDatePassed": "The date passed on {date} with {amount} still to go. Change the date or keep saving.",
+  "@goalDatePassed": {
+    "description": "About a goal: what is still missing.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "goalDaysLate": "Days late",
+  "@goalDaysLate": {
+    "description": "Above a number of days."
+  },
+  "goalDaysLeft": "Days left",
+  "@goalDaysLeft": {
+    "description": "Above a number of days."
+  },
+  "goalDelete": "Delete goal",
+  "goalDeleteLines": "{count, plural, =1{The goal and its 1 line will be removed from this account.} other{The goal and its {count} lines will be removed from this account.}}",
+  "@goalDeleteLines": {
+    "description": "Before a goal is deleted: what goes with it.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "goalDeleteText": "The goal will be removed from this account.",
+  "goalEdit": "Edit goal",
+  "goalEditAll": "Edit goal and reminder",
+  "goalFinishedWith": "Finished on {date} with {amount} saved.",
+  "@goalFinishedWith": {
+    "description": "A sentence about a goal that was marked as finished.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "goalGoneText": "This goal was deleted from the account.",
+  "goalMarkFinished": "Mark finished",
+  "@goalMarkFinished": {
+    "description": "A button, and a choice in a menu."
+  },
+  "goalNew": "New goal",
+  "goalNoPace": "Add money to see how fast you are saving and when you will get there.",
+  "goalOver": "{amount} more than the target.",
+  "@goalOver": {
+    "description": "After \"You reached it.\"",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "goalOverTarget": "Over the target",
+  "@goalOverTarget": {
+    "description": "Above an amount: saved beyond the target."
+  },
+  "goalOverTime": "Saved over time",
+  "@goalOverTime": {
+    "description": "A heading above a chart."
+  },
+  "goalPace": "You save about {amount} a month. At this pace you reach it in {month}.",
+  "@goalPace": {
+    "description": "About a goal with no date. The second value is a month and a year.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "goalRemindMonthly": "Reminder: every month on the {day, select, 1{1st} 2{2nd} 3{3rd} 21{21st} 22{22nd} 23{23rd} 31{31st} other{{day}th}}",
+  "@goalRemindMonthly": {
+    "description": "A button that shows the reminder of a goal. A day from 1 to 31.",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "goalRemindSet": "Set a reminder to save",
+  "@goalRemindSet": {
+    "description": "A button."
+  },
+  "goalRemindWeekly": "Reminder: every {day, select, 1{monday} 2{tuesday} 3{wednesday} 4{thursday} 5{friday} 6{saturday} other{sunday}}",
+  "@goalRemindWeekly": {
+    "description": "A button that shows the reminder of a goal. The day is a number, 1 for Monday to 7 for Sunday.",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "goalSaveBy": "Save {amount} by {date} to reach it.",
+  "@goalSaveBy": {
+    "description": "About a goal with less than a month left.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "goalSavedOf": "saved of {target}",
+  "@goalSavedOf": {
+    "description": "Beside a large amount: so much is saved, of this target.",
+    "placeholders": {
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "goalSaveMonthly": "Save {amount} a month to reach it by {date}.",
+  "@goalSaveMonthly": {
+    "description": "About a goal: what to save each month.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "goalStarted": "started {date}",
+  "@goalStarted": {
+    "description": "Under the name of a goal, after its date.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "goalToday": "Today is the day, with {amount} still to go.",
+  "@goalToday": {
+    "description": "About a goal whose date is today: what is still missing.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "goalWho": "Who added what",
+  "@goalWho": {
+    "description": "A heading above a list of names."
+  },
+  "goalWhoNobody": "Nobody has added money yet.",
+  "goalYouReached": "You reached it.",
+  "goalYouReachedOn": "You reached it on {date}.",
+  "@goalYouReachedOn": {
+    "description": "About a goal.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "guideAdd": "Press here to add your first goal, such as a phone, a trip or a safety fund.",
+  "guideGoal": "Here is your goal, with what is saved so far. Press it to see every deposit or change it.",
+  "guideName": "Type what you are saving for.",
+  "guidePut": "Each time you put money aside, press here. The goal fills up as you go.",
+  "guideSave": "Press to create the goal. You will see how far you have come.",
+  "guideTarget": "Type how much you need in all.",
+  "homeAddGoal": "Add a goal",
+  "@homeAddGoal": {
+    "description": "A button."
+  },
+  "homeAddHint": "Put money towards a goal (Ctrl+I)",
+  "@homeAddHint": {
+    "description": "Shown when the mouse rests on Add. Ctrl+I is a key and stays."
+  },
+  "homeEmpty": "Save towards something",
+  "homeEmptyText": "Add a goal with a target amount and, if you like, a date. You will see how far you have come and what to put aside each month.",
+  "homeNothingSaved": "Nothing is saved yet.",
+  "homeWithdrawHint": "Take money out of a goal (Ctrl+O)",
+  "@homeWithdrawHint": {
+    "description": "Shown when the mouse rests on Withdraw. Ctrl+O is a key and stays."
+  },
+  "left": "Left",
+  "@left": {
+    "description": "Above an amount: what is still missing."
+  },
+  "markAll": "You reached {goal}: {amount} saved",
+  "@markAll": {
+    "description": "A notice on the phone.",
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "markHalf": "Halfway to {goal}: {amount} of {target} saved",
+  "@markHalf": {
+    "description": "A notice on the phone: half of the target is saved.",
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "markPercent": "{percent}% of {goal} saved: {amount} of {target}",
+  "@markPercent": {
+    "description": "A notice on the phone.",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      },
+      "goal": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "noDate": "No date",
+  "onTrack": "On track",
+  "@onTrack": {
+    "description": "On a goal: enough is saved for today."
+  },
+  "pictureBaby": "Baby",
+  "@pictureBaby": {
+    "description": "The name of a small picture for a goal."
+  },
+  "pictureBusiness": "Business",
+  "@pictureBusiness": {
+    "description": "The name of a small picture for a goal."
+  },
+  "pictureCar": "Car",
+  "@pictureCar": {
+    "description": "The name of a small picture for a goal."
+  },
+  "pictureCelebration": "Celebration",
+  "@pictureCelebration": {
+    "description": "The name of a small picture for a goal."
+  },
+  "pictureEducation": "Education",
+  "@pictureEducation": {
+    "description": "The name of a small picture for a goal."
+  },
+  "pictureEmergency": "Emergency fund",
+  "@pictureEmergency": {
+    "description": "The name of a small picture for a goal."
+  },
+  "pictureGift": "Gift",
+  "@pictureGift": {
+    "description": "The name of a small picture for a goal."
+  },
+  "pictureHajj": "Hajj or Umrah",
+  "@pictureHajj": {
+    "description": "The name of a small picture for a goal: the pilgrimages to Makkah."
+  },
+  "pictureHealth": "Health",
+  "@pictureHealth": {
+    "description": "The name of a small picture for a goal."
+  },
+  "pictureHome": "Home",
+  "@pictureHome": {
+    "description": "The name of a small picture for a goal."
+  },
+  "pictureLaptop": "Laptop",
+  "@pictureLaptop": {
+    "description": "The name of a small picture for a goal."
+  },
+  "pictureMotorbike": "Motorbike",
+  "@pictureMotorbike": {
+    "description": "The name of a small picture for a goal."
+  },
+  "picturePhone": "Phone",
+  "@picturePhone": {
+    "description": "The name of a small picture for a goal."
+  },
+  "pictureSavings": "Savings",
+  "@pictureSavings": {
+    "description": "The name of a small picture for a goal."
+  },
+  "pictureTravel": "Travel",
+  "@pictureTravel": {
+    "description": "The name of a small picture for a goal."
+  },
+  "pictureWedding": "Wedding",
+  "@pictureWedding": {
+    "description": "The name of a small picture for a goal."
+  },
+  "reached": "Reached",
+  "@reached": {
+    "description": "On a goal, and above a number of goals: the target is saved."
+  },
+  "reachedKeep": "Keep saving",
+  "@reachedKeep": {
+    "description": "A button."
+  },
+  "reachedText": "{amount} saved of {target}. Mark it finished to keep it as it is, or keep saving.",
+  "@reachedText": {
+    "description": "Under \"You reached A new phone\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "reachedTitle": "You reached {goal}",
+  "@reachedTitle": {
+    "description": "The title of a small window, with confetti.",
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "remindMonthly": "Every month on the {day, select, 1{1st} 2{2nd} 3{3rd} 21{21st} 22{22nd} 23{23rd} 31{31st} other{{day}th}}",
+  "@remindMonthly": {
+    "description": "A day from 1 to 31.",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "remindNone": "No reminder",
+  "remindSave": "Time to save for {goal}: {amount} to go.",
+  "@remindSave": {
+    "description": "A reminder on the phone.",
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "remindSavePace": "Time to save for {goal}: {amount} to go, {pace} a month reaches it by {date}.",
+  "@remindSavePace": {
+    "description": "A reminder on the phone, for a goal with a date.",
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "pace": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "remindWeekly": "Every {day}",
+  "@remindWeekly": {
+    "description": "The value is the name of a day, such as Monday.",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "reportAbout": "About {date}",
+  "@reportAbout": {
+    "description": "In a table: the day a goal is expected to be reached.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "reportDatePassed": "Date passed",
+  "@reportDatePassed": {
+    "description": "In a table: the goal is not reached and its date is over."
+  },
+  "reportDone": "Done",
+  "@reportDone": {
+    "description": "The head of a column: how far a goal is, in percent."
+  },
+  "reportMonthly": "{amount} a month",
+  "@reportMonthly": {
+    "description": "In a table: what to save each month.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "reportNoGoals": "No goals yet.",
+  "reportNothing": "Nothing saved yet.",
+  "reportNothingInPeriod": "Nothing saved in this period.",
+  "reportOpenGoals": "Open goals",
+  "@reportOpenGoals": {
+    "description": "Above a number."
+  },
+  "reportPace": "Pace needed",
+  "@reportPace": {
+    "description": "The head of a column: what to save each month to reach the goal in time."
+  },
+  "reportReachBy": "Reach by",
+  "@reportReachBy": {
+    "description": "The head of a column: a date."
+  },
+  "reportSavedAll": "Saved, all time",
+  "@reportSavedAll": {
+    "description": "Above an amount."
+  },
+  "reportSavedIn": "Saved in {period}",
+  "@reportSavedIn": {
+    "description": "Above an amount. The value is a period, such as \"December 2026\".",
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "reportTakenOut": "Taken out",
+  "@reportTakenOut": {
+    "description": "Under a chart: the colour of money taken out."
+  },
+  "saved": "Saved",
+  "@saved": {
+    "description": "Above an amount: the money put aside."
+  },
+  "savedOf": "{amount} saved of {target}",
+  "@savedOf": {
+    "description": "How a goal stands.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "startCar": "Car",
+  "@startCar": {
+    "description": "A thing to save for."
+  },
+  "startEducation": "Education",
+  "@startEducation": {
+    "description": "A thing to save for."
+  },
+  "startEmergency": "Emergency fund",
+  "@startEmergency": {
+    "description": "A thing to save for: money kept for bad days."
+  },
+  "startHajj": "Hajj",
+  "@startHajj": {
+    "description": "A thing to save for: the pilgrimage to Makkah."
+  },
+  "startHome": "Home",
+  "@startHome": {
+    "description": "A thing to save for: a house or a flat."
+  },
+  "startPhone": "Phone",
+  "@startPhone": {
+    "description": "A thing to save for: one tap makes it the name of the goal."
+  },
+  "startTravel": "Travel",
+  "@startTravel": {
+    "description": "A thing to save for."
+  },
+  "startWedding": "Wedding",
+  "@startWedding": {
+    "description": "A thing to save for."
+  },
+  "stillToSave": "Still to save",
+  "@stillToSave": {
+    "description": "Above an amount: what is missing to all targets."
+  },
+  "target": "Target",
+  "@target": {
+    "description": "The head of a column: the amount to reach."
+  },
+  "totalSaved": "Total saved",
+  "@totalSaved": {
+    "description": "Above an amount."
+  },
+  "withdraw": "Withdraw",
+  "@withdraw": {
+    "description": "A button: takes money out of a goal."
+  },
+  "withdrawn": "Withdrawn",
+  "@withdrawn": {
+    "description": "The head of a column: money taken out."
+  },
+  "withdrew": "Withdrew",
+  "@withdrew": {
+    "description": "On a line of the history: money taken out."
+  }
+}

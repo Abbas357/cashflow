@@ -4,7 +4,7 @@ import '../state/bookings.dart' deferred as bookings;
 import '../state/bus.dart' deferred as bus;
 import '../state/clinic.dart' deferred as clinic;
 import '../state/committee.dart' deferred as committee;
-import '../state/debts.dart' deferred as debts;
+import '../state/debts.dart' deferred as debts show debtsDue;
 import '../state/fees.dart' deferred as fees;
 import '../state/instalments.dart' deferred as instalments;
 import '../state/invoices.dart' deferred as invoices;

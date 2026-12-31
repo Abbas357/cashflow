@@ -7,6 +7,8 @@ import '../../core/utils/calculator.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/responsive.dart';
 import '../../data/models/models.dart';
+import '../../l10n/committee_texts.dart';
+import '../../l10n/shared_texts.dart';
 import '../../services/contact_picker.dart';
 import '../../state/committee_controller.dart';
 import '../debt/debt_widgets.dart' show DebtButton;
@@ -99,7 +101,7 @@ class _CommitteeFormPageState extends State<CommitteeFormPage> {
   void _add({Person? person, String? name, String? phone}) {
     final n = (name ?? person?.name ?? _name.text).trim();
     if (n.isEmpty) {
-      setState(() => _nameError = 'Enter a name');
+      setState(() => _nameError = texts.nameMissing);
       return;
     }
     setState(() {
@@ -136,7 +138,7 @@ class _CommitteeFormPageState extends State<CommitteeFormPage> {
   Future<void> _pickStart() async {
     final d = await showDatePicker(
       context: context,
-      helpText: 'First collection day',
+      helpText: committeeWords.formFirstDay,
       initialDate: _start,
       firstDate: DateTime(2000),
       lastDate: DateTime(DateTime.now().year + 10),
@@ -163,18 +165,18 @@ class _CommitteeFormPageState extends State<CommitteeFormPage> {
     final c = context.read<CommitteeController>();
     final draft = _draft();
     setState(() {
-      _amountError = draft == null ? 'Enter an amount greater than zero' : null;
+      _amountError = draft == null ? texts.amountAboveZero : null;
       _daysError = _every == CommitteeEvery.days && (draft?.everyDays ?? 0) < 1
-          ? 'Enter the days between rounds'
+          ? committeeWords.formDaysMissing
           : null;
-      _membersError = _shareCount < 2 ? 'Add at least two members' : null;
+      _membersError = _shareCount < 2 ? committeeWords.formMembersMissing : null;
     });
     if (draft == null || _amountError != null || _daysError != null || _membersError != null) return;
     // Set up or started on another device while this was open: saving now would add the members twice, or change members who have paid.
     if ((_old == null && c.book.setUp) || (!_locked && c.book.started)) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('The committee changed while this was open. Close it and open it again to see it.'),
+        SnackBar(
+          content: Text(committeeWords.formChanged),
         ),
       );
       return;
@@ -236,16 +238,15 @@ class _CommitteeFormPageState extends State<CommitteeFormPage> {
 
   String _summary(Committee? c) {
     final n = _shareCount;
-    if (c == null || n == 0) return 'Enter the amount and add the members to see the pot and the rounds.';
+    if (c == null || n == 0) return committeeWords.formSummaryEmpty;
     final last = collectionDay(c, n);
-    final every = switch (c.every) {
-      CommitteeEvery.weekly => 'weekly',
-      CommitteeEvery.monthly => 'monthly',
-      CommitteeEvery.days => 'every ${c.everyDays} days',
+    final share = Fmt.money(c.amount), pot = Fmt.money(c.amount * n);
+    final from = Fmt.dayShort(c.startOn), to = Fmt.dayShort(last);
+    return switch (c.every) {
+      CommitteeEvery.weekly => committeeWords.formSummaryWeekly(n, share, pot, from, to),
+      CommitteeEvery.monthly => committeeWords.formSummaryMonthly(n, share, pot, from, to),
+      CommitteeEvery.days => committeeWords.formSummaryDays(n, share, '${c.everyDays}', pot, from, to),
     };
-    final shares = n == 1 ? '1 share' : '$n shares';
-    return '$shares of ${Fmt.money(c.amount)} $every: a pot of ${Fmt.money(c.amount * n)} each round, '
-        '$n ${n == 1 ? 'round' : 'rounds'} from ${Fmt.dayShort(c.startOn)} to ${Fmt.dayShort(last)}.';
   }
 
   @override
@@ -278,7 +279,7 @@ class _CommitteeFormPageState extends State<CommitteeFormPage> {
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(_editing ? 'Edit the committee' : 'Set up the committee'),
+            Text(_editing ? committeeWords.committeeEdit : committeeWords.committeeSetUp),
             Text(c.title, style: t.labelSmall),
           ],
         ),
@@ -297,27 +298,27 @@ class _CommitteeFormPageState extends State<CommitteeFormPage> {
               style: moneyStyle(t.headlineSmall),
               onChanged: (_) => setState(() => _amountError = null),
               decoration: InputDecoration(
-                labelText: 'Each share pays a round',
+                labelText: committeeWords.formShare,
                 prefixText: Fmt.currency.isEmpty ? null : '${Fmt.currency}  ',
                 errorText: _amountError,
-                helperText: _locked ? 'Fixed once money has been collected' : null,
+                helperText: _locked ? committeeWords.formFixed : null,
                 suffixIcon: _locked
                     ? null
                     : IconButton(
-                        tooltip: 'Calculator',
+                        tooltip: texts.calculator,
                         icon: const Icon(Icons.calculate_outlined),
                         onPressed: _calculator,
                       ),
               ),
             ),
           ),
-          label('How often'),
+          label(committeeWords.formHowOften),
           SegmentedButton<CommitteeEvery>(
             showSelectedIcon: false,
-            segments: const [
-              ButtonSegment(value: CommitteeEvery.weekly, label: Text('Weekly')),
-              ButtonSegment(value: CommitteeEvery.monthly, label: Text('Monthly')),
-              ButtonSegment(value: CommitteeEvery.days, label: Text('Every N days')),
+            segments: [
+              ButtonSegment(value: CommitteeEvery.weekly, label: Text(texts.periodWeekly)),
+              ButtonSegment(value: CommitteeEvery.monthly, label: Text(texts.periodMonthly)),
+              ButtonSegment(value: CommitteeEvery.days, label: Text(committeeWords.everyNDays)),
             ],
             selected: {_every},
             onSelectionChanged: (s) => setState(() {
@@ -333,19 +334,19 @@ class _CommitteeFormPageState extends State<CommitteeFormPage> {
               inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(3)],
               onChanged: (_) => setState(() => _daysError = null),
               decoration: InputDecoration(
-                labelText: 'Days between rounds',
+                labelText: committeeWords.formDays,
                 errorText: _daysError,
                 prefixIcon: const Icon(Icons.event_repeat_rounded),
               ),
             ),
           ],
-          label('First collection day'),
+          label(committeeWords.formFirstDay),
           Wrap(
             spacing: 8,
             runSpacing: 8,
             children: [
               ChoiceChip(
-                label: const Text('Today'),
+                label: Text(texts.today),
                 selected: _start == dayOf(DateTime.now()),
                 showCheckmark: false,
                 onSelected: (_) => setState(() => _start = dayOf(DateTime.now())),
@@ -359,7 +360,7 @@ class _CommitteeFormPageState extends State<CommitteeFormPage> {
               ),
             ],
           ),
-          label('Who takes the pot when'),
+          label(committeeWords.formOrder),
           RadioGroup<CommitteeOrder>(
             groupValue: _order,
             onChanged: (v) => setState(() => _order = v ?? _order),
@@ -381,10 +382,10 @@ class _CommitteeFormPageState extends State<CommitteeFormPage> {
             ),
           ),
           label(
-            'Members',
+            committeeWords.members,
             help: _locked
-                ? 'Members are fixed once money has been collected. Tap a name to change it or the phone.'
-                : 'A member can hold more than one share: they pay and take the pot once for each.',
+                ? committeeWords.formMembersFixed
+                : committeeWords.formMembersHelp,
           ),
           for (final (i, m) in _members.indexed)
             ListTile(
@@ -402,25 +403,25 @@ class _CommitteeFormPageState extends State<CommitteeFormPage> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   IconButton(
-                    tooltip: 'One share less',
+                    tooltip: committeeWords.formShareLess,
                     icon: const Icon(Icons.remove_circle_outline_rounded),
                     onPressed: _locked || m.shares <= 1 ? null : () => setState(() => m.shares--),
                   ),
                   SizedBox(
                     width: 64,
                     child: Text(
-                      m.shares == 1 ? '1 share' : '${m.shares} shares',
+                      committeeWords.shares(m.shares),
                       textAlign: TextAlign.center,
                       style: t.labelMedium,
                     ),
                   ),
                   IconButton(
-                    tooltip: 'One share more',
+                    tooltip: committeeWords.formShareMore,
                     icon: const Icon(Icons.add_circle_outline_rounded),
                     onPressed: _locked || m.shares >= 9 ? null : () => setState(() => m.shares++),
                   ),
                   IconButton(
-                    tooltip: 'Remove',
+                    tooltip: texts.remove,
                     icon: const Icon(Icons.close_rounded),
                     onPressed: _locked ? null : () => setState(() => _members.removeAt(i)),
                   ),
@@ -452,10 +453,10 @@ class _CommitteeFormPageState extends State<CommitteeFormPage> {
                           keyboardType: TextInputType.phone,
                           maxLength: 30,
                           onSubmitted: (_) => _add(),
-                          decoration: const InputDecoration(
-                            labelText: 'Phone (optional)',
+                          decoration: InputDecoration(
+                            labelText: texts.phoneOptional,
                             counterText: '',
-                            prefixIcon: Icon(Icons.phone_outlined),
+                            prefixIcon: const Icon(Icons.phone_outlined),
                           ),
                         ),
                       ),
@@ -464,7 +465,7 @@ class _CommitteeFormPageState extends State<CommitteeFormPage> {
                         style: FilledButton.styleFrom(minimumSize: const Size(0, 52)),
                         onPressed: _add,
                         icon: const Icon(Icons.person_add_alt_1_rounded),
-                        label: const Text('Add'),
+                        label: Text(texts.add),
                       ),
                     ],
                   ),
@@ -501,7 +502,7 @@ class _CommitteeFormPageState extends State<CommitteeFormPage> {
           child: Spot(
             'save',
             child: DebtButton(
-              label: _editing ? 'Save changes' : 'Start the committee',
+              label: _editing ? texts.saveChanges : committeeWords.formStart,
               icon: _editing ? Icons.check_rounded : Icons.groups_rounded,
               color: Theme.of(context).brightness == Brightness.dark ? const Color(0xFF0E8A50) : AppTheme.brandColor,
               onTap: _saving || !c.canEdit ? null : _save,

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/utils/formatters.dart';
+import '../../l10n/debt_texts.dart';
+import '../../l10n/shared_texts.dart';
 import '../../state/debts.dart';
 import '../../state/ledger_controller.dart';
 import '../reports/type_report.dart';
@@ -15,9 +17,9 @@ String _money(double v) => v.abs() < 0.005 ? '' : Fmt.money(v);
 
 /// Above zero they owe me.
 ReportCell _owed(double v) {
-  if (v >= 0.005) return ReportCell('To get ${Fmt.money(v)}', ReportTone.good);
-  if (v <= -0.005) return ReportCell('To give ${Fmt.money(-v)}', ReportTone.bad);
-  return const ReportCell('Settled', ReportTone.muted);
+  if (v >= 0.005) return ReportCell(debtWords.reportToGet(Fmt.money(v)), ReportTone.good);
+  if (v <= -0.005) return ReportCell(debtWords.reportToGive(Fmt.money(-v)), ReportTone.bad);
+  return ReportCell(texts.settled, ReportTone.muted);
 }
 
 (DebtBook, String, bool) _read(LedgerController l) => (l.debts, l.current?.name ?? '', l.loading);
@@ -28,8 +30,8 @@ class _Balances extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (book, account, loading) = context.select<LedgerController, (DebtBook, String, bool)>(_read);
-    const title = 'Balances';
-    if (loading) return const ReportView(title: title, doc: null);
+    final title = texts.reportBalances;
+    if (loading) return ReportView(title: title, doc: null);
     final people = [...book.people]..sort((a, b) => a.person.name.toLowerCase().compareTo(b.person.name.toLowerCase()));
     double sum(double Function(PersonDebt) f) => people.fold(0.0, (s, p) => s + f(p));
     return ReportView(
@@ -37,21 +39,21 @@ class _Balances extends StatelessWidget {
       doc: ReportDoc(
         title: title,
         account: account,
-        period: 'As of ${Fmt.dayShort(DateTime.now())}',
+        period: texts.asOf(Fmt.dayShort(DateTime.now())),
         totals: [
-          ReportTotal('You will get', Fmt.money(book.toGet), ReportTone.good),
-          ReportTotal('You will give', Fmt.money(book.toGive), ReportTone.bad),
-          ReportTotal('Net', Fmt.money(book.net), book.net < 0 ? ReportTone.bad : ReportTone.plain),
-          ReportTotal('People', '${people.length}'),
+          ReportTotal(debtWords.willGet, Fmt.money(book.toGet), ReportTone.good),
+          ReportTotal(debtWords.willGive, Fmt.money(book.toGive), ReportTone.bad),
+          ReportTotal(texts.net, Fmt.money(book.net), book.net < 0 ? ReportTone.bad : ReportTone.plain),
+          ReportTotal(texts.people, '${people.length}'),
         ],
         tables: [
           ReportTable(
-            columns: const [
-              ReportColumn('Person'),
-              ReportColumn('Given', number: true),
-              ReportColumn('Taken', number: true),
-              ReportColumn('Settled', number: true),
-              ReportColumn('Balance', number: true),
+            columns: [
+              ReportColumn(texts.person),
+              ReportColumn(debtWords.reportGiven, number: true),
+              ReportColumn(debtWords.reportTaken, number: true),
+              ReportColumn(debtWords.reportSettled, number: true),
+              ReportColumn(texts.balance, number: true),
             ],
             rows: [
               for (final p in people)
@@ -64,13 +66,13 @@ class _Balances extends StatelessWidget {
                 ],
             ],
             total: [
-              const ReportCell('Total'),
+              ReportCell(texts.total),
               ReportCell(Fmt.money(sum((p) => p.given))),
               ReportCell(Fmt.money(sum((p) => p.taken))),
               ReportCell(Fmt.money(sum((p) => p.settled))),
-              ReportCell('Net ${Fmt.money(book.net)}', book.net < 0 ? ReportTone.bad : ReportTone.plain),
+              ReportCell(debtWords.reportNet(Fmt.money(book.net)), book.net < 0 ? ReportTone.bad : ReportTone.plain),
             ],
-            empty: 'No people yet. Give or take money to start.',
+            empty: debtWords.reportNoPeople,
           ),
         ],
       ),
@@ -84,8 +86,8 @@ class _DueDates extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (book, account, loading) = context.select<LedgerController, (DebtBook, String, bool)>(_read);
-    const title = 'Due dates';
-    if (loading) return const ReportView(title: title, doc: null);
+    final title = texts.reportDueDates;
+    if (loading) return ReportView(title: title, doc: null);
     final now = DateTime.now();
     final lots = book.dueLots(now);
     double sum(DueWhen when, bool theyOwe) =>
@@ -96,22 +98,22 @@ class _DueDates extends StatelessWidget {
       doc: ReportDoc(
         title: title,
         account: account,
-        period: 'As of ${Fmt.dayShort(now)}',
+        period: texts.asOf(Fmt.dayShort(now)),
         totals: [
-          ReportTotal('You will get', Fmt.money(book.toGet), ReportTone.good),
-          ReportTotal('You will give', Fmt.money(book.toGive), ReportTone.bad),
-          ReportTotal('Overdue to get', Fmt.money(overdueGet), overdueGet >= 0.005 ? ReportTone.bad : ReportTone.plain),
-          ReportTotal('Overdue to give', Fmt.money(overdueGive), overdueGive >= 0.005 ? ReportTone.bad : ReportTone.plain),
+          ReportTotal(debtWords.willGet, Fmt.money(book.toGet), ReportTone.good),
+          ReportTotal(debtWords.willGive, Fmt.money(book.toGive), ReportTone.bad),
+          ReportTotal(debtWords.reportOverdueToGet, Fmt.money(overdueGet), overdueGet >= 0.005 ? ReportTone.bad : ReportTone.plain),
+          ReportTotal(debtWords.reportOverdueToGive, Fmt.money(overdueGive), overdueGive >= 0.005 ? ReportTone.bad : ReportTone.plain),
         ],
         tables: [
           for (final when in DueWhen.values)
             ReportTable(
               title: when.label,
-              columns: const [
-                ReportColumn('Person'),
-                ReportColumn('Due'),
-                ReportColumn('When'),
-                ReportColumn('Amount', number: true),
+              columns: [
+                ReportColumn(texts.person),
+                ReportColumn(texts.due),
+                ReportColumn(texts.dueWhen),
+                ReportColumn(texts.amount, number: true),
               ],
               rows: [
                 for (final d in lots)
@@ -127,20 +129,20 @@ class _DueDates extends StatelessWidget {
                     ],
               ],
               total: [
-                const ReportCell('Total'),
+                ReportCell(texts.total),
                 ReportCell.blank,
                 ReportCell.blank,
                 ReportCell(
                   [
-                    if (sum(when, true) >= 0.005) 'Get ${Fmt.money(sum(when, true))}',
-                    if (sum(when, false) >= 0.005) 'Give ${Fmt.money(sum(when, false))}',
-                  ].join(', '),
+                    if (sum(when, true) >= 0.005) debtWords.reportGet(Fmt.money(sum(when, true))),
+                    if (sum(when, false) >= 0.005) debtWords.reportGive(Fmt.money(sum(when, false))),
+                  ].join(texts.comma),
                 ),
               ],
               empty: switch (when) {
-                DueWhen.overdue => 'Nothing is overdue.',
-                DueWhen.thisWeek => 'Nothing is due in the next seven days.',
-                DueWhen.later => 'Nothing is due later.',
+                DueWhen.overdue => debtWords.reportNothingOverdue,
+                DueWhen.thisWeek => debtWords.reportNothingThisWeek,
+                DueWhen.later => debtWords.reportNothingLater,
               },
             ),
         ],

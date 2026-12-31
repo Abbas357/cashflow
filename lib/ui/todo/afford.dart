@@ -4,6 +4,8 @@ import 'package:provider/provider.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../data/models/models.dart';
+import '../../l10n/bills_texts.dart';
+import '../../l10n/shared_texts.dart';
 import '../../state/bills_and_todo.dart';
 import '../../state/bills_controller.dart';
 import '../../state/settings_controller.dart';
@@ -20,7 +22,7 @@ import 'todo_widgets.dart';
 
 BillsAndTodo _all(BuildContext context) => BillsAndTodo(context.watch<BillsController>().book, context.watch<TodoController>().book);
 
-String _untilText(DateTime d, DateTime today) => d == today ? 'today' : Fmt.dayShort(d).replaceFirst(' ${today.year}', '');
+String _untilText(DateTime d, DateTime today) => d == today ? texts.todayInside : (d.year == today.year ? Fmt.dayMonth(d) : Fmt.dayShort(d));
 
 /// "Can I afford it", in one line. A tap opens the sum behind it.
 class AffordRow extends StatelessWidget {
@@ -51,13 +53,13 @@ class AffordRow extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Can I afford it?', style: t.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+                    Text(billsWords.afford, style: t.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
                     Text(
                       sum != null
-                          ? '${book!.$1.name}, left by ${_untilText(until, c.book.today)}'
+                          ? billsWords.affordLeft(book!.$1.name, _untilText(until, c.book.today))
                           : c.balances.isEmpty
-                          ? noCashBook(context, 'Add an Expense Tracker or a Shop to see this.')
-                          : 'Choose a cash book to see what is left.',
+                          ? noCashBook(context, billsWords.affordNoBook)
+                          : billsWords.affordChoose,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: t.bodySmall?.copyWith(color: cash.muted),
@@ -119,7 +121,7 @@ class _AffordSheetState extends State<_AffordSheet> {
   Future<void> _pick(DateTime today) async {
     final d = await showDatePicker(
       context: context,
-      helpText: 'Up to',
+      helpText: billsWords.affordUpTo,
       initialDate: _until.isBefore(today) ? today : _until,
       firstDate: today,
       lastDate: DateTime(today.year + 5),
@@ -150,14 +152,14 @@ class _AffordSheetState extends State<_AffordSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('Can I afford it?', style: t.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
+            Text(billsWords.afford, style: t.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
             const SizedBox(height: 4),
-            Text('This only reads the cash book. Nothing is written in it.', style: t.bodySmall?.copyWith(color: cash.muted)),
+            Text(billsWords.affordText, style: t.bodySmall?.copyWith(color: cash.muted)),
             const SizedBox(height: 14),
             DropdownButtonFormField<String>(
               initialValue: book?.$1.id,
               isExpanded: true,
-              decoration: const InputDecoration(labelText: 'With the money in', prefixIcon: Icon(Icons.menu_book_outlined)),
+              decoration: InputDecoration(labelText: billsWords.affordWith, prefixIcon: const Icon(Icons.menu_book_outlined)),
               items: [
                 for (final (a, _) in c.balances) DropdownMenuItem(value: a.id, child: Text(a.name, overflow: TextOverflow.ellipsis)),
               ],
@@ -173,11 +175,11 @@ class _AffordSheetState extends State<_AffordSheet> {
               spacing: 8,
               runSpacing: 8,
               children: [
-                for (final (label, day) in [('End of this month', end(0)), ('End of next month', end(1))])
+                for (final (label, day) in [(billsWords.affordThisMonth, end(0)), (billsWords.affordNextMonth, end(1))])
                   ChoiceChip(label: Text(label), selected: _until == day, showCheckmark: false, onSelected: (_) => _set(day)),
                 InputChip(
                   avatar: const Icon(Icons.event_rounded, size: 18),
-                  label: Text(_until == end(0) || _until == end(1) ? 'Another day' : Fmt.dayShort(_until)),
+                  label: Text(_until == end(0) || _until == end(1) ? billsWords.anotherDay : Fmt.dayShort(_until)),
                   selected: _until != end(0) && _until != end(1),
                   showCheckmark: false,
                   onPressed: () => _pick(today),
@@ -192,13 +194,13 @@ class _AffordSheetState extends State<_AffordSheet> {
                   padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
                   child: Column(
                     children: [
-                      TodoSum('In ${book!.$1.name} today', Fmt.money(sum.balance)),
-                      TodoSum('To collect', '+${Fmt.money(sum.collect)}', color: cash.inText),
-                      TodoSum('To buy and pay', '-${Fmt.money(sum.spend)}', color: cash.outText),
-                      TodoSum('Bills due', '-${Fmt.money(sum.bills)}', color: cash.outText),
+                      TodoSum(billsWords.affordIn(book!.$1.name), Fmt.money(sum.balance)),
+                      TodoSum(billsWords.toCollect, '+${Fmt.money(sum.collect)}', color: cash.inText),
+                      TodoSum(billsWords.toBuyAndPay, '-${Fmt.money(sum.spend)}', color: cash.outText),
+                      TodoSum(billsWords.affordBills, '-${Fmt.money(sum.bills)}', color: cash.outText),
                       const Divider(),
                       TodoSum(
-                        sum.left < 0 ? 'Short by ${_untilText(_until, today)}' : 'Left by ${_untilText(_until, today)}',
+                        sum.left < 0 ? billsWords.affordShortBy(_untilText(_until, today)) : billsWords.affordLeftBy(_untilText(_until, today)),
                         Fmt.money(sum.left.abs()),
                         strong: true,
                         color: sum.left < 0 ? cash.outText : cash.inText,
@@ -210,10 +212,10 @@ class _AffordSheetState extends State<_AffordSheet> {
               const SizedBox(height: 10),
               Text(
                 [
-                  if (repeats) 'What repeats is counted on each of its days.',
-                  if (varies) 'A bill that varies counts what it usually comes to.',
-                  if (sum.noAmount > 0) '${sum.noAmount} ${sum.noAmount == 1 ? 'bill has' : 'bills have'} no amount yet.',
-                  if (sum.noDay > 0) '${sum.noDay} with no day ${sum.noDay == 1 ? 'is' : 'are'} not counted.',
+                  if (repeats) billsWords.affordRepeats,
+                  if (varies) billsWords.affordVaries,
+                  if (sum.noAmount > 0) billsWords.affordNoAmount(sum.noAmount),
+                  if (sum.noDay > 0) billsWords.affordNoDay(sum.noDay),
                 ].join(' '),
                 style: t.bodySmall?.copyWith(color: cash.muted),
               ),

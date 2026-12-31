@@ -6,6 +6,8 @@ import 'package:provider/provider.dart';
 
 import '../../core/utils/responsive.dart';
 import '../../data/models/models.dart';
+import '../../l10n/bills_texts.dart';
+import '../../l10n/shared_texts.dart';
 import '../../services/ads/ads.dart';
 import '../../state/bills_and_todo.dart';
 import '../../state/bills_controller.dart';
@@ -32,7 +34,8 @@ import 'bills_widgets.dart';
 import 'month_view.dart';
 import 'pay_form.dart';
 
-// Its reports come in the same download as the type (lib/ui/parts.dart).
+// Its reports and its texts come in the same download as the type (lib/ui/parts.dart).
+export '../../l10n/bills_texts.dart' show billsTexts;
 export 'bills_guide.dart' show billsGuide;
 export 'bills_reports.dart' show billsReport;
 
@@ -122,7 +125,7 @@ class _BillsViewState extends State<_BillsView> {
     openThing.value = null;
     final s = c.book.state(id);
     if (s == null) {
-      toast(context, 'That is no longer here.');
+      toast(context, billsWords.homeGone);
       return;
     }
     setState(() {
@@ -135,7 +138,7 @@ class _BillsViewState extends State<_BillsView> {
 
   bool _writable() {
     if (_bills.canEdit) return true;
-    toast(context, 'You can only view this account.');
+    toast(context, texts.viewOnlyAccount);
     return false;
   }
 
@@ -176,16 +179,16 @@ class _BillsViewState extends State<_BillsView> {
               .firstOrNull;
     switch (row) {
       case null:
-        toast(context, _showing.closed ? 'Everything here is done already.' : 'Nothing is due right now.');
+        toast(context, _showing.closed ? billsWords.homeAllDone : billsWords.homeNothingDue);
       case ListedThing(:final thing) when !thing.isOpen:
-        toast(context, '${thing.item.title} is already ${thing.finished ? 'finished' : 'dropped'}.');
+        toast(context, (thing.finished ? billsWords.homeThingFinished : billsWords.homeThingDropped)(thing.item.title));
       case ListedThing(:final thing):
         finishTodo(context, thing);
       case ListedBill(:final bill) || ListedPayment(:final bill) when !bill.payable:
         toast(context, switch (bill.status) {
-          BillStatus.paused => '${bill.bill.name} is paused. Resume it first.',
-          BillStatus.ended => '${bill.bill.name} has ended.',
-          _ => '${bill.bill.name} is already paid.',
+          BillStatus.paused => billsWords.homeBillPaused(bill.bill.name),
+          BillStatus.ended => billsWords.homeBillEnded(bill.bill.name),
+          _ => billsWords.homeBillPaid(bill.bill.name),
         });
       case ListedBill(:final bill) || ListedPayment(:final bill):
         openPayForm(context, bill, choose: !_wide);
@@ -252,18 +255,18 @@ class _BillsViewState extends State<_BillsView> {
         AccountActions(
           children: [
             if (!_monthBeside && !book.isEmpty)
-              IconButton(tooltip: 'Month view', icon: const Icon(Icons.calendar_month_outlined), onPressed: _openMonth),
+              IconButton(tooltip: billsWords.monthView, icon: const Icon(Icons.calendar_month_outlined), onPressed: _openMonth),
             if (canEdit || todo.balances.isNotEmpty)
               PopupMenuButton<_More>(
-                tooltip: 'More',
+                tooltip: texts.more,
                 onSelected: _more,
                 itemBuilder: (_) => [
                   if (canEdit) ...[
-                    _moreRow(_More.bill, AddKind.bill.icon, 'Add a bill or subscription'),
-                    _moreRow(_More.thing, AddKind.thing.icon, 'Add a thing to do'),
+                    _moreRow(_More.bill, AddKind.bill.icon, billsWords.homeAddBill),
+                    _moreRow(_More.thing, AddKind.thing.icon, billsWords.homeAddThing),
                   ],
                   if (todo.balances.isNotEmpty)
-                    _moreRow(_More.afford, Icons.account_balance_wallet_outlined, 'Can I afford it?'),
+                    _moreRow(_More.afford, Icons.account_balance_wallet_outlined, billsWords.afford),
                 ],
               ),
           ],
@@ -298,15 +301,14 @@ class _BillsViewState extends State<_BillsView> {
       if (book.isEmpty) {
         return EmptyState(
           icon: Icons.receipt_long_outlined,
-          title: 'Never miss a bill, or a thing to do',
+          title: billsWords.homeEmpty,
           message:
-              'Add your bills and subscriptions, and what you plan to buy, must collect or have to pay. '
-              'You are reminded before each one, see what it all comes to, and can keep the money in your cash book too.',
+              billsWords.homeEmptyText,
           help: true,
           action: canEdit
               ? Spot(
                   'add',
-                  child: FilledButton.icon(onPressed: _add, icon: const Icon(addBillIcon), label: const Text('Add')),
+                  child: FilledButton.icon(onPressed: _add, icon: const Icon(addBillIcon), label: Text(billsWords.add)),
                 )
               : null,
         );
@@ -338,10 +340,10 @@ class _BillsViewState extends State<_BillsView> {
                 Expanded(
                   flex: 10,
                   child: switch (chosen) {
-                    null => const EmptyState(
+                    null => EmptyState(
                       icon: Icons.receipt_long_outlined,
-                      title: 'Nothing chosen',
-                      message: 'Choose one from the list to see it here.',
+                      title: billsWords.homeNothingChosen,
+                      message: billsWords.homeNothingChosenText,
                     ),
                     ListedThing(:final id) => BesideList(
                       id: id,
@@ -407,16 +409,16 @@ class _BillsViewState extends State<_BillsView> {
                 canEdit: canEdit,
                 collect: (
                   spot: 'add',
-                  label: 'Add',
-                  tip: 'Add a bill or a thing to do (Ctrl+I)',
+                  label: billsWords.add,
+                  tip: billsWords.homeAddHint,
                   icon: addBillIcon,
                   color: billColors(context).add,
                   onTap: _add,
                 ),
                 add: (
                   spot: 'done',
-                  label: 'Mark done',
-                  tip: 'A bill is paid, or a thing is done (Ctrl+O)',
+                  label: billsWords.homeDone,
+                  tip: billsWords.homeDoneHint,
                   icon: markPaidIcon,
                   color: billColors(context).pay,
                   onTap: _done,

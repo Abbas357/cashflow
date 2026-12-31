@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/utils/formatters.dart';
+import '../../l10n/committee_texts.dart';
+import '../../l10n/shared_texts.dart';
 import '../../state/committee_controller.dart';
 import '../../state/ledger_controller.dart';
 import '../reports/type_report.dart';
@@ -27,10 +29,10 @@ class _Provide extends StatelessWidget {
 String _account(BuildContext context) => context.select<LedgerController, String>((l) => l.current?.name ?? '');
 
 List<ReportTotal> _totals(CommitteeBook book) => [
-  ReportTotal('Pot each round', Fmt.money(book.pot)),
-  ReportTotal('Collected', Fmt.money(book.collected), ReportTone.good),
-  ReportTotal('Paid out', Fmt.money(book.paidOut)),
-  ReportTotal('Rounds paid out', '${book.roundsDone} of ${book.roundCount}'),
+  ReportTotal(committeeWords.potEachRound, Fmt.money(book.pot)),
+  ReportTotal(texts.collected, Fmt.money(book.collected), ReportTone.good),
+  ReportTotal(committeeWords.paidOut, Fmt.money(book.paidOut)),
+  ReportTotal(committeeWords.roundsPaidOut, texts.stepOf(book.roundsDone, book.roundCount)),
 ];
 
 class _Rounds extends StatelessWidget {
@@ -39,14 +41,14 @@ class _Rounds extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.watch<CommitteeController>();
-    const title = 'Rounds';
-    if (c.loading) return const ReportView(title: title, doc: null);
+    final title = texts.reportRounds;
+    if (c.loading) return ReportView(title: title, doc: null);
     final book = c.book;
     String takerOf(CommitteeRound r) {
       final share = r.payout == null ? r.taker : book.share(r.payout!.shareId);
       final m = share == null ? null : book.memberOf(share);
-      if (m == null) return r.paidOut ? 'Someone removed' : 'Not drawn yet';
-      return r.paidOut ? m.person.name : '${m.person.name}, to take';
+      if (m == null) return r.paidOut ? committeeWords.someoneRemoved : committeeWords.notDrawnYet;
+      return r.paidOut ? m.person.name : committeeWords.reportToTake(m.person.name);
     }
 
     return ReportView(
@@ -54,17 +56,17 @@ class _Rounds extends StatelessWidget {
       doc: ReportDoc(
         title: title,
         account: _account(context),
-        period: book.setUp ? 'As of ${Fmt.dayShort(DateTime.now())}' : '',
+        period: book.setUp ? texts.asOf(Fmt.dayShort(DateTime.now())) : '',
         totals: _totals(book),
         tables: [
           ReportTable(
-            columns: const [
-              ReportColumn('Round'),
-              ReportColumn('Collect on'),
-              ReportColumn('Collected', number: true),
-              ReportColumn('Taken by'),
-              ReportColumn('Paid on'),
-              ReportColumn('Paid out', number: true),
+            columns: [
+              ReportColumn(committeeWords.round),
+              ReportColumn(committeeWords.reportCollectOn),
+              ReportColumn(texts.collected, number: true),
+              ReportColumn(committeeWords.reportTakenBy),
+              ReportColumn(committeeWords.paidOn),
+              ReportColumn(committeeWords.paidOut, number: true),
             ],
             rows: [
               for (final r in book.rounds)
@@ -81,14 +83,14 @@ class _Rounds extends StatelessWidget {
                 ],
             ],
             total: [
-              const ReportCell('Total'),
+              ReportCell(texts.total),
               ReportCell.blank,
               ReportCell(Fmt.money(book.collected), ReportTone.good),
               ReportCell.blank,
               ReportCell.blank,
               ReportCell(Fmt.money(book.paidOut)),
             ],
-            empty: 'The committee is not set up yet.',
+            empty: committeeWords.homeNotSetUp,
           ),
         ],
       ),
@@ -102,17 +104,17 @@ class _Payments extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.watch<CommitteeController>();
-    const title = 'Payments';
-    if (c.loading) return const ReportView(title: title, doc: null);
+    final title = texts.reportPayments;
+    if (c.loading) return ReportView(title: title, doc: null);
     final book = c.book;
     final behind = [for (final m in book.members) if (book.lateBy(m) >= 0.005) m];
     ReportCell state(CommitteeMember m, CommitteeRound r) {
       final s = book.stateIn(m, r.number);
-      if (s == PayState.paid) return const ReportCell('Paid', ReportTone.good);
+      if (s == PayState.paid) return ReportCell(texts.paid, ReportTone.good);
       if (!book.today.isAfter(r.day) && s == PayState.unpaid) return ReportCell.blank;
       final late = book.lateIn(m, r.number);
       return ReportCell(
-        s == PayState.part ? 'Part' : 'Not paid',
+        s == PayState.part ? committeeWords.reportPart : texts.notPaid,
         late ? ReportTone.bad : (s == PayState.part ? ReportTone.warn : ReportTone.muted),
       );
     }
@@ -122,12 +124,12 @@ class _Payments extends StatelessWidget {
       doc: ReportDoc(
         title: title,
         account: _account(context),
-        period: book.setUp ? 'As of ${Fmt.dayShort(DateTime.now())}' : '',
+        period: book.setUp ? texts.asOf(Fmt.dayShort(DateTime.now())) : '',
         totals: [
-          ReportTotal('Collected', Fmt.money(book.collected), ReportTone.good),
-          ReportTotal('Behind', Fmt.money(book.behind), book.behind >= 0.005 ? ReportTone.bad : ReportTone.plain),
-          ReportTotal('Members behind', '${behind.length} of ${book.members.length}'),
-          ReportTotal('Rounds paid out', '${book.roundsDone} of ${book.roundCount}'),
+          ReportTotal(texts.collected, Fmt.money(book.collected), ReportTone.good),
+          ReportTotal(committeeWords.reportBehind, Fmt.money(book.behind), book.behind >= 0.005 ? ReportTone.bad : ReportTone.plain),
+          ReportTotal(committeeWords.reportMembersBehind, texts.stepOf(behind.length, book.members.length)),
+          ReportTotal(committeeWords.roundsPaidOut, texts.stepOf(book.roundsDone, book.roundCount)),
         ],
         tables: [
           // Twelve rounds to a table, so a long committee fits a computer and a page.
@@ -147,32 +149,32 @@ ReportTable _table(
 }) => ReportTable(
   title: rounds.length == book.rounds.length || rounds.isEmpty
       ? ''
-      : 'Rounds ${rounds.first.number} to ${rounds.last.number}',
+      : committeeWords.reportRoundsSpan(rounds.first.number, rounds.last.number),
   columns: [
-    const ReportColumn('Member'),
-    for (final r in rounds) ReportColumn('R${r.number}'),
-    if (last) ...const [ReportColumn('Paid', number: true), ReportColumn('Behind', number: true)],
+    ReportColumn(committeeWords.reportMember),
+    for (final r in rounds) ReportColumn(committeeWords.roundShort(r.number)),
+    if (last) ...[ReportColumn(texts.paid, number: true), ReportColumn(committeeWords.reportBehind, number: true)],
   ],
   rows: [
     for (final m in book.members)
       [
-        ReportCell(m.shares.length == 1 ? m.person.name : '${m.person.name} (${m.shares.length} shares)'),
+        ReportCell(m.shares.length == 1 ? m.person.name : committeeWords.memberShares(m.person.name, m.shares.length)),
         for (final r in rounds) state(m, r),
         if (last) ...[
           ReportCell(Fmt.money(book.totalPaid(m))),
           book.lateBy(m) >= 0.005
               ? ReportCell(Fmt.money(book.lateBy(m)), ReportTone.bad)
-              : const ReportCell('Up to date', ReportTone.good),
+              : ReportCell(committeeWords.reportUpToDate, ReportTone.good),
         ],
       ],
   ],
   total: last
       ? [
-          const ReportCell('Total'),
+          ReportCell(texts.total),
           for (final _ in rounds) ReportCell.blank,
           ReportCell(Fmt.money(book.collected)),
           ReportCell(Fmt.money(book.behind), book.behind >= 0.005 ? ReportTone.bad : ReportTone.plain),
         ]
       : null,
-  empty: 'No members yet.',
+  empty: committeeWords.reportNoMembers,
 );

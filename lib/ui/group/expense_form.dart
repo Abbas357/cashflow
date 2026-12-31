@@ -6,6 +6,8 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/responsive.dart';
 import '../../data/models/models.dart';
+import '../../l10n/group_texts.dart';
+import '../../l10n/shared_texts.dart';
 import '../../state/group_controller.dart';
 import '../debt/debt_widgets.dart' show DebtButton;
 import '../entry/attachments.dart';
@@ -18,7 +20,7 @@ import 'group_widgets.dart';
 Future<void> openExpenseForm(BuildContext context, {ExpenseLine? line}) {
   final c = context.read<GroupController>();
   if (!c.canEdit) {
-    toast(context, 'You can only view this account.');
+    toast(context, texts.viewOnlyAccount);
     return Future.value();
   }
   return openAdaptive<void>(
@@ -214,12 +216,12 @@ class _ExpenseFormPageState extends State<ExpenseFormPage> {
             children: [
               ListTile(
                 leading: const Icon(Icons.photo_camera_outlined),
-                title: const Text('Take a photo'),
+                title: Text(texts.photoTake),
                 onTap: () => Navigator.pop(ctx, ImageSource.camera),
               ),
               ListTile(
                 leading: const Icon(Icons.photo_library_outlined),
-                title: const Text('Choose from gallery'),
+                title: Text(texts.photoChoose),
                 onTap: () => Navigator.pop(ctx, ImageSource.gallery),
               ),
             ],
@@ -232,7 +234,7 @@ class _ExpenseFormPageState extends State<ExpenseFormPage> {
       final path = await Attachments.pick(source);
       if (path != null) setState(() => _photo = path);
     } catch (_) {
-      if (mounted) toast(context, 'Could not attach the photo.');
+      if (mounted) toast(context, texts.photoFailed);
     }
   }
 
@@ -240,8 +242,8 @@ class _ExpenseFormPageState extends State<ExpenseFormPage> {
     final d = _draft;
     setState(() {
       _tried = true;
-      _amountError = d.amount <= 0 ? 'Enter an amount greater than zero' : null;
-      _whatError = d.what.isEmpty ? 'Say what it was' : null;
+      _amountError = d.amount <= 0 ? texts.amountAboveZero : null;
+      _whatError = d.what.isEmpty ? groupWords.expenseWhatMissing : null;
     });
     if (_amountError != null || _whatError != null || !d.paid.ok || !d.parts.ok) return;
     setState(() => _saving = true);
@@ -257,8 +259,8 @@ class _ExpenseFormPageState extends State<ExpenseFormPage> {
     final old = _old!;
     final ok = await confirm(
       context,
-      title: 'Delete this expense?',
-      message: 'Its amount comes off everyone\'s balance. This cannot be undone.',
+      title: groupWords.expenseDeleteTitle,
+      message: groupWords.expenseDeleteText,
     );
     if (!ok || !mounted) return;
     await _c.deleteExpense(old);
@@ -308,7 +310,7 @@ class _ExpenseFormPageState extends State<ExpenseFormPage> {
 
     Widget status(SplitResult? r, String ok) {
       final good = r?.ok ?? false;
-      final text = r == null ? 'Enter the amount to see each part' : (r.error ?? ok);
+      final text = r == null ? groupWords.expenseNoAmount : (r.error ?? ok);
       final color = r == null ? cash.muted : (good ? cash.inText : (_tried ? scheme.error : cash.outText));
       return Padding(
         padding: const EdgeInsets.only(top: 8),
@@ -339,7 +341,7 @@ class _ExpenseFormPageState extends State<ExpenseFormPage> {
             GroupAvatar(p, radius: 15),
             const SizedBox(width: 10),
             Expanded(
-              child: Text(p.isMe ? '${p.name} (you)' : p.name, maxLines: 1, overflow: TextOverflow.ellipsis),
+              child: Text(p.isMe ? groupWords.nameYou(p.name) : p.name, maxLines: 1, overflow: TextOverflow.ellipsis),
             ),
             trailing,
           ],
@@ -359,13 +361,13 @@ class _ExpenseFormPageState extends State<ExpenseFormPage> {
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(_editing ? 'Edit expense' : 'Add expense'),
+            Text(_editing ? groupWords.expenseEdit : groupWords.expenseAdd),
             Text(c.title, style: t.labelSmall),
           ],
         ),
         actions: [
           if (_editing)
-            IconButton(tooltip: 'Delete', icon: const Icon(Icons.delete_outline_rounded), onPressed: _delete),
+            IconButton(tooltip: texts.delete, icon: const Icon(Icons.delete_outline_rounded), onPressed: _delete),
           const SizedBox(width: 4),
         ],
       ),
@@ -382,11 +384,11 @@ class _ExpenseFormPageState extends State<ExpenseFormPage> {
             onChanged: (_) => setState(() => _amountError = null),
             onSubmitted: (_) => _whatFocus.requestFocus(),
             decoration: InputDecoration(
-              labelText: 'Amount',
+              labelText: texts.amount,
               prefixText: Fmt.currency.isEmpty ? null : '${Fmt.currency}  ',
               errorText: _amountError,
               suffixIcon: IconButton(
-                tooltip: 'Calculator',
+                tooltip: texts.calculator,
                 icon: const Icon(Icons.calculate_outlined),
                 onPressed: _calculator,
               ),
@@ -397,41 +399,41 @@ class _ExpenseFormPageState extends State<ExpenseFormPage> {
             controller: _what,
             focusNode: _whatFocus,
             notes: _book.titles,
-            label: 'What was it',
-            hint: 'Dinner, fuel, the hotel',
+            label: groupWords.expenseWhat,
+            hint: groupWords.expenseWhatHint,
           ),
           if (_whatError != null)
             Padding(
               padding: const EdgeInsets.only(left: 12, top: 6),
               child: Text(_whatError!, style: t.bodySmall?.copyWith(color: scheme.error)),
             ),
-          label('When'),
+          label(groupWords.expenseWhen),
           Wrap(
             spacing: 8,
             runSpacing: 8,
             children: [
               ChoiceChip(
-                label: const Text('Today'),
+                label: Text(texts.today),
                 selected: _day == today,
                 showCheckmark: false,
                 onSelected: (_) => setState(() => _day = today),
               ),
               ChoiceChip(
-                label: const Text('Yesterday'),
+                label: Text(texts.yesterday),
                 selected: _day == yesterday,
                 showCheckmark: false,
                 onSelected: (_) => setState(() => _day = yesterday),
               ),
               InputChip(
                 avatar: const Icon(Icons.event_rounded, size: 18),
-                label: Text(_day == today || _day == yesterday ? 'Another day' : Fmt.day(_day)),
+                label: Text(_day == today || _day == yesterday ? groupWords.anotherDay : Fmt.day(_day)),
                 selected: _day != today && _day != yesterday,
                 showCheckmark: false,
                 onPressed: _pickDay,
               ),
             ],
           ),
-          label('Paid by'),
+          label(groupWords.paidBy),
           Wrap(
             spacing: 8,
             runSpacing: 8,
@@ -449,7 +451,7 @@ class _ExpenseFormPageState extends State<ExpenseFormPage> {
                 ),
               ChoiceChip(
                 avatar: const Icon(Icons.groups_outlined, size: 18),
-                label: const Text('Several people'),
+                label: Text(groupWords.expenseSeveral),
                 selected: _several,
                 showCheckmark: false,
                 onSelected: (_) => setState(() {
@@ -465,16 +467,16 @@ class _ExpenseFormPageState extends State<ExpenseFormPage> {
           if (_several) ...[
             const SizedBox(height: 8),
             for (final p in _people) personRow(p, trailing: small(_paid[p.id]!, money: true)),
-            status(paid, 'Paid in full: $total'),
+            status(paid, groupWords.expensePaidFull(total)),
           ],
-          label('Split'),
+          label(groupWords.expenseSplit),
           SegmentedButton<GroupSplit>(
             showSelectedIcon: false,
-            segments: const [
-              ButtonSegment(value: GroupSplit.equal, label: Text('Equally')),
-              ButtonSegment(value: GroupSplit.exact, label: Text('Amounts')),
-              ButtonSegment(value: GroupSplit.shares, label: Text('Shares')),
-              ButtonSegment(value: GroupSplit.percent, label: Text('%')),
+            segments: [
+              ButtonSegment(value: GroupSplit.equal, label: Text(groupWords.splitEqually)),
+              ButtonSegment(value: GroupSplit.exact, label: Text(groupWords.splitAmounts)),
+              ButtonSegment(value: GroupSplit.shares, label: Text(groupWords.splitShares)),
+              const ButtonSegment(value: GroupSplit.percent, label: Text('%')),
             ],
             selected: {_split},
             onSelectionChanged: (s) => _setSplit(s.first),
@@ -491,7 +493,7 @@ class _ExpenseFormPageState extends State<ExpenseFormPage> {
                     _equal.addAll([for (final p in _people) p.id]);
                   }
                 }),
-                child: Text(_equal.length == _people.length ? 'Clear all' : 'Everyone'),
+                child: Text(_equal.length == _people.length ? groupWords.expenseClearAll : groupWords.expenseEveryone),
               ),
             ),
           for (final p in _people)
@@ -529,18 +531,18 @@ class _ExpenseFormPageState extends State<ExpenseFormPage> {
                 ),
               ),
             },
-          status(parts, parts?.ok ?? false ? 'Adds up to $total' : ''),
-          label('Note (optional)'),
+          status(parts, parts?.ok ?? false ? groupWords.expenseAddsUp(total) : ''),
+          label(groupWords.noteOptional),
           TextField(
             controller: _note,
             maxLines: 2,
             minLines: 1,
             textCapitalization: TextCapitalization.sentences,
             decoration: InputDecoration(
-              hintText: 'Anything to remember about it',
+              hintText: groupWords.expenseNoteHint,
               suffixIcon: Attachments.supported
                   ? IconButton(
-                      tooltip: 'Photo of the bill',
+                      tooltip: groupWords.expensePhoto,
                       icon: const Icon(Icons.photo_camera_outlined),
                       onPressed: _attach,
                     )
@@ -559,7 +561,7 @@ class _ExpenseFormPageState extends State<ExpenseFormPage> {
                   top: 6,
                   right: 6,
                   child: IconButton.filledTonal(
-                    tooltip: 'Remove photo',
+                    tooltip: texts.photoRemove,
                     icon: const Icon(Icons.close_rounded),
                     onPressed: () => setState(() => _photo = null),
                   ),
@@ -573,7 +575,7 @@ class _ExpenseFormPageState extends State<ExpenseFormPage> {
         child: Padding(
           padding: EdgeInsets.fromLTRB(side, 8, side, 12 + MediaQuery.viewInsetsOf(context).bottom),
           child: DebtButton(
-            label: _editing ? 'Save changes' : 'Save expense',
+            label: _editing ? texts.saveChanges : groupWords.expenseSave,
             icon: Icons.check_rounded,
             color: groupColors(context).settle,
             onTap: _saving || !c.canEdit ? null : _save,

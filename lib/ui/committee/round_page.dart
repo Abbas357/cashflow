@@ -4,6 +4,9 @@ import 'package:provider/provider.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/responsive.dart';
+import '../../l10n/committee_texts.dart';
+import '../../l10n/shared_texts.dart';
+import '../../data/models/committee.dart' show CommitteeDraw;
 import '../../state/committee_controller.dart';
 import '../people/send_reminder.dart';
 import '../widgets/common.dart';
@@ -31,10 +34,10 @@ Future<void> drawRound(BuildContext context, int round) async {
   if (drawn) {
     final ok = await confirm(
       context,
-      title: 'Draw round $round again?',
+      title: committeeWords.drawAgainTitle(round),
       message:
-          'The result stays unless you draw again. The history will show that this round was redrawn, and by whom.',
-      confirmLabel: 'Draw again',
+          committeeWords.drawAgainText,
+      confirmLabel: committeeWords.drawAgain,
     );
     if (!ok || !context.mounted) return;
   }
@@ -59,7 +62,7 @@ class RoundPage extends StatelessWidget {
       context,
       person: m.person,
       message: memberReminderText(c.book, m, round, c.title),
-      subject: '${c.title}: round $round',
+      subject: committeeWords.mailRound(c.title, round),
     );
   }
 
@@ -70,10 +73,10 @@ class RoundPage extends StatelessWidget {
     if (round > book.roundCount) {
       return Scaffold(
         appBar: AppBar(),
-        body: const EmptyState(
+        body: EmptyState(
           icon: Icons.event_busy_outlined,
-          title: 'Not here any more',
-          message: 'This round is gone.',
+          title: texts.notHereNow,
+          message: committeeWords.roundGone,
         ),
       );
     }
@@ -90,11 +93,15 @@ class RoundPage extends StatelessWidget {
     ].reversed.toList();
     final payments = book.paymentsIn(round).reversed.toList();
     final draws0 = book.committee!.orderBy.draws;
+    String drawn(CommitteeDraw d) {
+      final share = book.share(d.shareId);
+      return share == null ? committeeWords.drawMemberRemoved : book.memberOf(share)!.person.name;
+    }
 
     final state = switch (r.state) {
-      RoundState.done => 'Paid out on ${Fmt.day(r.payout!.occurredAt)}',
-      RoundState.current => r.allPaid ? 'Everyone has paid' : 'Collecting',
-      RoundState.toCome => 'To come',
+      RoundState.done => committeeWords.roundPaidOutOn(Fmt.day(r.payout!.occurredAt)),
+      RoundState.current => r.allPaid ? committeeWords.roundEveryonePaid : committeeWords.collecting,
+      RoundState.toCome => texts.toCome,
     };
 
     return Scaffold(
@@ -102,7 +109,7 @@ class RoundPage extends StatelessWidget {
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Round $round of ${book.roundCount}'),
+            Text(committeeWords.roundOf(round, book.roundCount)),
             Text(c.title, style: t.labelSmall),
           ],
         ),
@@ -135,7 +142,7 @@ class RoundPage extends StatelessWidget {
                   PotBar(collected: r.collected, pot: book.pot),
                   const SizedBox(height: 6),
                   Text(
-                    '${Fmt.money(r.collected)} of ${Fmt.money(book.pot)} collected · ${r.paidShares} of ${book.shares.length} shares paid',
+                    '${committeeWords.roundCollectedOf(Fmt.money(r.collected), Fmt.money(book.pot))} · ${committeeWords.roundSharesPaid(r.paidShares, book.shares.length)}',
                     style: t.bodySmall,
                   ),
                 ],
@@ -144,7 +151,7 @@ class RoundPage extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           SectionCard(
-            title: r.paidOut ? 'Took the pot' : 'Takes the pot',
+            title: r.paidOut ? committeeWords.memberTook : committeeWords.takesPot,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -155,12 +162,12 @@ class RoundPage extends StatelessWidget {
                     title: Text(taker.person.name, style: t.titleMedium),
                     subtitle: Text(
                       r.paidOut
-                          ? '${Fmt.money(r.payout!.amount)} handed over on ${Fmt.dayShort(r.payout!.occurredAt)}'
+                          ? committeeWords.roundHanded(Fmt.money(r.payout!.amount), Fmt.dayShort(r.payout!.occurredAt))
                           : (r.draw != null
-                                ? 'Drawn by ${c.nameOf(r.draw!.createdBy)}, ${Fmt.stamp(r.draw!.drawnAt)}'
+                                ? committeeWords.roundDrawnBy(c.nameOf(r.draw!.createdBy), Fmt.stamp(r.draw!.drawnAt))
                                 : (draws0 && book.pool(round).length == 1
-                                      ? 'The last share left, with no spin'
-                                      : 'Set in the order')),
+                                      ? committeeWords.roundLastShare
+                                      : committeeWords.roundSetInOrder)),
                     ),
                   )
                 else
@@ -168,14 +175,14 @@ class RoundPage extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(vertical: 8),
                     child: Text(
                       draws0
-                          ? 'Not drawn yet: the wheel picks who takes this round.'
-                          : 'No one is set for this round yet.',
+                          ? committeeWords.roundNoDraw
+                          : committeeWords.roundNoTaker,
                       style: t.bodyMedium?.copyWith(color: cash.muted),
                     ),
                   ),
                 if (r.redrawn) ...[
                   const SizedBox(height: 4),
-                  Text('This round was drawn more than once; every draw is listed below.', style: t.bodySmall),
+                  Text(committeeWords.roundRedrawn, style: t.bodySmall),
                 ],
                 const SizedBox(height: 8),
                 Wrap(
@@ -186,7 +193,7 @@ class RoundPage extends StatelessWidget {
                       FilledButton.icon(
                         onPressed: () => draws0 ? drawRound(context, round) : openOrder(context),
                         icon: Icon(draws0 ? wheelIcon : Icons.drag_indicator_rounded),
-                        label: Text(draws0 ? 'Spin the wheel' : 'Set the order'),
+                        label: Text(draws0 ? committeeWords.spinWheel : committeeWords.orderSet),
                       ),
                     if (edit && !r.paidOut && taker != null)
                       FilledButton.icon(
@@ -196,7 +203,7 @@ class RoundPage extends StatelessWidget {
                         ),
                         onPressed: () => openPayOut(context, round),
                         icon: const Icon(payOutIcon),
-                        label: const Text('Pay out'),
+                        label: Text(committeeWords.payOut),
                       ),
                     if (taker != null && !r.paidOut)
                       OutlinedButton.icon(
@@ -204,42 +211,42 @@ class RoundPage extends StatelessWidget {
                           context,
                           person: taker.person,
                           message: turnText(book, taker, round, c.title),
-                          subject: '${c.title}: your turn',
-                          title: 'Tell ${taker.person.name}',
+                          subject: committeeWords.mailTurn(c.title),
+                          title: committeeWords.tellTitle(taker.person.name),
                         ),
                         icon: const Icon(potIcon),
-                        label: const Text('Tell them it is their turn'),
+                        label: Text(committeeWords.tellTurn),
                       ),
                     if (taker != null && draws0)
                       OutlinedButton.icon(
                         onPressed: () => showSendReminder(
                           context,
                           message: resultText(book, round, c.title),
-                          title: 'Send the result',
-                          subject: '${c.title}: round $round',
+                          title: committeeWords.resultSend,
+                          subject: committeeWords.mailRound(c.title, round),
                         ),
                         icon: const Icon(Icons.send_rounded),
-                        label: const Text('Send the result'),
+                        label: Text(committeeWords.resultSend),
                       ),
                     if (edit && taker != null && book.canDraw(round))
                       TextButton.icon(
                         onPressed: () => drawRound(context, round),
                         icon: const Icon(Icons.refresh_rounded),
-                        label: const Text('Draw again'),
+                        label: Text(committeeWords.drawAgain),
                       ),
                     if (edit && r.paidOut)
                       TextButton.icon(
                         onPressed: () async {
                           final ok = await confirm(
                             context,
-                            title: 'Undo the payout?',
-                            message: 'Round $round will show as not paid out yet.',
-                            confirmLabel: 'Undo',
+                            title: committeeWords.payOutUndoTitle,
+                            message: committeeWords.payOutUndoText(round),
+                            confirmLabel: texts.undo,
                           );
                           if (ok) await c.undoPayout(r);
                         },
                         icon: const Icon(Icons.undo_rounded),
-                        label: const Text('Undo the payout'),
+                        label: Text(committeeWords.payOutUndo),
                       ),
                   ],
                 ),
@@ -248,7 +255,7 @@ class RoundPage extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           SectionCard(
-            title: 'Members',
+            title: committeeWords.members,
             padding: const EdgeInsets.fromLTRB(16, 16, 8, 8),
             child: Column(
               children: [
@@ -258,10 +265,10 @@ class RoundPage extends StatelessWidget {
                     leading: MemberAvatar(m),
                     title: Text(m.person.name, maxLines: 1, overflow: TextOverflow.ellipsis),
                     subtitle: Text(switch (book.stateIn(m, round)) {
-                      PayState.paid => '${Fmt.money(book.paidIn(m, round))} paid',
+                      PayState.paid => committeeWords.memberPaid(Fmt.money(book.paidIn(m, round))),
                       PayState.part =>
-                        '${Fmt.money(book.paidIn(m, round))} of ${Fmt.money(book.owes(m))}, ${Fmt.money(book.missingIn(m, round))} missing',
-                      PayState.unpaid => '${Fmt.money(book.owes(m))} to pay',
+                        committeeWords.roundPartLine(Fmt.money(book.paidIn(m, round)), Fmt.money(book.owes(m)), Fmt.money(book.missingIn(m, round))),
+                      PayState.unpaid => committeeWords.toPay(Fmt.money(book.owes(m))),
                     }),
                     trailing: Row(
                       mainAxisSize: MainAxisSize.min,
@@ -269,13 +276,13 @@ class RoundPage extends StatelessWidget {
                         PayPill(book.stateIn(m, round), late: book.lateIn(m, round)),
                         if (book.stateIn(m, round) != PayState.paid) ...[
                           IconButton(
-                            tooltip: 'Send a reminder',
+                            tooltip: texts.reminderSend,
                             icon: const Icon(Icons.notifications_active_outlined),
                             onPressed: () => _remind(context, m),
                           ),
                           if (edit)
                             IconButton(
-                              tooltip: 'Collect',
+                              tooltip: committeeWords.collect,
                               color: cash.inText,
                               icon: const Icon(collectIcon),
                               onPressed: () => openCollect(context, round: round, member: m),
@@ -290,7 +297,7 @@ class RoundPage extends StatelessWidget {
           if (payments.isNotEmpty) ...[
             const SizedBox(height: 8),
             SectionCard(
-              title: 'Payments',
+              title: texts.reportPayments,
               padding: const EdgeInsets.fromLTRB(16, 16, 8, 8),
               child: Column(
                 children: [
@@ -299,21 +306,21 @@ class RoundPage extends StatelessWidget {
                       dense: true,
                       contentPadding: EdgeInsets.zero,
                       title: Text(book.memberOf(book.share(p.shareId)!)!.person.name),
-                      subtitle: Text('${Fmt.dayShort(p.occurredAt)} · by ${c.nameOf(p.createdBy)}'),
+                      subtitle: Text('${Fmt.dayShort(p.occurredAt)} · ${texts.byWho(c.nameOf(p.createdBy))}'),
                       trailing: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(Fmt.money(p.amount), style: t.titleSmall?.copyWith(color: cash.inText)),
                           if (edit)
                             IconButton(
-                              tooltip: 'Delete',
+                              tooltip: texts.delete,
                               icon: const Icon(Icons.delete_outline_rounded, size: 20),
                               color: AppTheme.errorColor,
                               onPressed: () async {
                                 final ok = await confirm(
                                   context,
-                                  title: 'Delete this payment?',
-                                  message: '${Fmt.money(p.amount)} will no longer count as paid for round $round.',
+                                  title: committeeWords.paymentDeleteTitle,
+                                  message: committeeWords.paymentDeleteText(Fmt.money(p.amount), round),
                                 );
                                 if (ok) await c.deletePayment(p);
                               },
@@ -328,7 +335,7 @@ class RoundPage extends StatelessWidget {
           if (draws.isNotEmpty) ...[
             const SizedBox(height: 8),
             SectionCard(
-              title: 'Draws',
+              title: committeeWords.draws,
               child: Column(
                 children: [
                   for (final d in draws)
@@ -336,11 +343,8 @@ class RoundPage extends StatelessWidget {
                       dense: true,
                       contentPadding: EdgeInsets.zero,
                       leading: Icon(d.redraw ? Icons.refresh_rounded : wheelIcon, color: scheme.primary),
-                      title: Text(
-                        '${book.share(d.shareId) == null ? 'A member removed' : book.memberOf(book.share(d.shareId)!)!.person.name}'
-                        '${d.redraw ? ', drawn again' : ''}',
-                      ),
-                      subtitle: Text('By ${c.nameOf(d.createdBy)}, ${Fmt.stamp(d.drawnAt)}'),
+                      title: Text(d.redraw ? committeeWords.drawAgainLine(drawn(d)) : drawn(d)),
+                      subtitle: Text(committeeWords.drawBy(c.nameOf(d.createdBy), Fmt.stamp(d.drawnAt))),
                     ),
                 ],
               ),

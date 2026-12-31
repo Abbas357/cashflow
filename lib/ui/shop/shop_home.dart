@@ -14,7 +14,8 @@ import 'sales_view.dart';
 import 'sell_view.dart';
 import 'shop_widgets.dart';
 
-// Its reports come in the same download as the type (lib/ui/parts.dart).
+// Its reports and its texts come in the same download as the type (lib/ui/parts.dart).
+export '../../l10n/debt_texts.dart' show debtTexts;
 export 'shop_guide.dart' show shopGuide;
 export 'shop_reports.dart' show shopReport;
 

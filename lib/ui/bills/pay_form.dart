@@ -7,6 +7,8 @@ import '../../core/utils/calculator.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/responsive.dart';
 import '../../data/models/models.dart';
+import '../../l10n/bills_texts.dart';
+import '../../l10n/shared_texts.dart';
 import '../../state/bills_controller.dart';
 import '../debt/debt_widgets.dart' show DebtButton;
 import '../dues/cash_book_choice.dart' show noCashBook;
@@ -35,13 +37,15 @@ Future<void> openPayForm(BuildContext context, BillState bill, {bool choose = fa
     ..showSnackBar(
       SnackBar(
         content: Text(
-          '${done.skipped ? 'Skipped' : 'Paid'}: ${s?.bill.name ?? 'bill'}.'
-          '${next == null ? '' : ' Next due ${Fmt.dayShort(next)}.'}',
+          [
+            (done.skipped ? billsWords.skipDone : billsWords.payDone)(s?.bill.name ?? billsWords.payDoneBill),
+            if (next != null) billsWords.nextDue(Fmt.dayShort(next)),
+          ].join(' '),
         ),
         // Gone by itself; the bill's history can still take it back.
         persist: false,
         duration: const Duration(seconds: 6),
-        action: SnackBarAction(label: 'Undo', onPressed: () => bills.undo(done)),
+        action: SnackBarAction(label: texts.undo, onPressed: () => bills.undo(done)),
       ),
     );
 }
@@ -138,8 +142,8 @@ class _PayFormPageState extends State<PayFormPage> {
     final v = evaluateExpression(_amount.text);
     final amount = v == null ? 0.0 : double.parse(v.toStringAsFixed(2));
     setState(() {
-      _billError = s == null ? 'Choose a bill' : null;
-      _amountError = amount <= 0 ? 'Enter what you paid' : null;
+      _billError = s == null ? billsWords.payChoose : null;
+      _amountError = amount <= 0 ? billsWords.payAmountMissing : null;
     });
     if (s == null || _amountError != null) return;
     setState(() => _saving = true);
@@ -163,9 +167,9 @@ class _PayFormPageState extends State<PayFormPage> {
     if (s == null || _saving) return;
     final ok = await confirm(
       context,
-      title: 'Skip ${s.bill.name} due ${Fmt.dayShort(s.nextDue!)}?',
-      message: 'It is not paid and no longer due, and you are not reminded about it. Undo brings it back.',
-      confirmLabel: 'Skip',
+      title: billsWords.skipTitle(s.bill.name, Fmt.dayShort(s.nextDue!)),
+      message: billsWords.skipText,
+      confirmLabel: texts.skip,
       destructive: false,
     );
     if (!ok || !mounted || _saving || _bill?.nextDue != s.nextDue) return;
@@ -194,8 +198,8 @@ class _PayFormPageState extends State<PayFormPage> {
 
     String? helper() {
       if (_amount.text.contains(RegExp(r'[+\-*/×÷−]')) && amount != null) return '= ${Fmt.number(amount)}';
-      if (last == null) return s != null && s.bill.varies ? 'This bill varies: enter what this one came to' : null;
-      return 'Last time ${Fmt.money(last.amount)} on ${Fmt.dayShort(last.occurredAt)}';
+      if (last == null) return s != null && s.bill.varies ? billsWords.payVaries : null;
+      return billsWords.payLastTime(Fmt.money(last.amount), Fmt.dayShort(last.occurredAt));
     }
 
     return Scaffold(
@@ -203,7 +207,7 @@ class _PayFormPageState extends State<PayFormPage> {
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Mark paid'),
+            Text(billsWords.markPaid),
             Text(bills.ledger.current?.name ?? '', style: t.labelSmall),
           ],
         ),
@@ -212,7 +216,7 @@ class _PayFormPageState extends State<PayFormPage> {
         padding: EdgeInsets.fromLTRB(side, 12, side, 16),
         children: [
           if (widget.choose && payable.length > 1) ...[
-            Text('Bill', style: t.labelLarge),
+            Text(billsWords.bill, style: t.labelLarge),
             const SizedBox(height: 8),
             Builder(
               builder: (context) {
@@ -252,7 +256,7 @@ class _PayFormPageState extends State<PayFormPage> {
           if (s == null)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 24),
-              child: Text('Nothing is due right now.', style: t.bodyMedium, textAlign: TextAlign.center),
+              child: Text(billsWords.homeNothingDue, style: t.bodyMedium, textAlign: TextAlign.center),
             )
           else ...[
             _DueLine(bill: s),
@@ -266,7 +270,7 @@ class _PayFormPageState extends State<PayFormPage> {
               onChanged: (_) => setState(() => _amountError = null),
               onSubmitted: (_) => _save(),
               decoration: InputDecoration(
-                labelText: 'Amount paid',
+                labelText: billsWords.payAmount,
                 labelStyle: TextStyle(color: c.outText, fontWeight: FontWeight.w600),
                 floatingLabelStyle: TextStyle(color: c.outText, fontWeight: FontWeight.w600),
                 prefixText: Fmt.currency.isEmpty ? null : '${Fmt.currency}  ',
@@ -277,7 +281,7 @@ class _PayFormPageState extends State<PayFormPage> {
                   borderSide: BorderSide(color: c.outText, width: 1.5),
                 ),
                 suffixIcon: IconButton(
-                  tooltip: 'Calculator',
+                  tooltip: texts.calculator,
                   icon: const Icon(Icons.calculate_outlined),
                   onPressed: _calculator,
                 ),
@@ -288,15 +292,15 @@ class _PayFormPageState extends State<PayFormPage> {
               onTap: _pickDate,
               borderRadius: BorderRadius.circular(AppTheme.radius),
               child: InputDecorator(
-                decoration: const InputDecoration(
-                  labelText: 'Paid on',
-                  prefixIcon: Icon(Icons.calendar_today_outlined),
+                decoration: InputDecoration(
+                  labelText: billsWords.payOn,
+                  prefixIcon: const Icon(Icons.calendar_today_outlined),
                 ),
                 child: Text(Fmt.day(_date)),
               ),
             ),
             const SizedBox(height: 14),
-            NoteField(controller: _note, focusNode: _noteFocus, notes: _notes, label: 'Notes (optional)'),
+            NoteField(controller: _note, focusNode: _noteFocus, notes: _notes, label: texts.notesOptional),
             const SizedBox(height: 14),
             Container(
               decoration: BoxDecoration(
@@ -309,11 +313,11 @@ class _PayFormPageState extends State<PayFormPage> {
                     value: _record && books.isNotEmpty,
                     onChanged: books.isEmpty ? null : (v) => setState(() => _record = v),
                     secondary: Icon(Icons.menu_book_outlined, color: _record ? c.outText : c.muted),
-                    title: const Text('Also record as Cash Out'),
+                    title: Text(texts.cashBookAlsoOut),
                     subtitle: Text(
                       books.isEmpty
-                          ? noCashBook(context, 'Add an Expense Tracker to keep bills in a cash book too.', shops: false)
-                          : 'An ordinary line in a cash book. Undo takes it away again.',
+                          ? noCashBook(context, billsWords.payNoCashBook, shops: false)
+                          : billsWords.payLineText,
                       style: t.bodySmall,
                     ),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppTheme.radius)),
@@ -325,7 +329,7 @@ class _PayFormPageState extends State<PayFormPage> {
                         key: ValueKey(_book?.id),
                         initialValue: _book?.id,
                         isExpanded: true,
-                        decoration: const InputDecoration(labelText: 'In the cash book'),
+                        decoration: InputDecoration(labelText: texts.cashBookIn),
                         items: [
                           for (final a in books)
                             DropdownMenuItem(
@@ -352,13 +356,13 @@ class _PayFormPageState extends State<PayFormPage> {
                   onPressed: _saving || !bills.canEdit ? null : _skip,
                   style: OutlinedButton.styleFrom(minimumSize: const Size(0, 50)),
                   icon: const Icon(skipIcon, size: 18),
-                  label: const Text('Skip'),
+                  label: Text(texts.skip),
                 ),
                 const SizedBox(width: 10),
               ],
               Expanded(
                 child: DebtButton(
-                  label: 'Mark paid',
+                  label: billsWords.markPaid,
                   icon: markPaidIcon,
                   color: colors.pay,
                   onTap: _saving || s == null || !bills.canEdit ? null : _save,
@@ -387,10 +391,10 @@ class _DueLine extends StatelessWidget {
     final late = s.overdueDays.length;
     final after = BillState.of(s.bill, [...s.payments, _pending(s)], now: s.today).nextDue;
     final next = after == null
-        ? 'This bill comes once, so nothing more is due after this.'
+        ? billsWords.payLast
         : days > 0
-        ? 'Paying early. The next due day becomes ${Fmt.dayShort(after)}.'
-        : 'The next due day becomes ${Fmt.dayShort(after)}.';
+        ? billsWords.payEarly(Fmt.dayShort(after))
+        : billsWords.payNext(Fmt.dayShort(after));
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
@@ -409,7 +413,7 @@ class _DueLine extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(s.bill.name, style: t.titleMedium, overflow: TextOverflow.ellipsis),
-                    Text('Due ${Fmt.day(due)}', style: t.bodySmall),
+                    Text(texts.chartDue(Fmt.day(due)), style: t.bodySmall),
                   ],
                 ),
               ),
@@ -423,7 +427,7 @@ class _DueLine extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(top: 4),
               child: Text(
-                '$late due days are unpaid. This pays the oldest, from ${Fmt.dayShort(due)}.',
+                billsWords.payOldest(late, Fmt.dayShort(due)),
                 style: t.bodySmall?.copyWith(color: c.outText, fontWeight: FontWeight.w600),
               ),
             ),

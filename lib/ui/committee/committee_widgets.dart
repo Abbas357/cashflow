@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../data/models/models.dart';
+import '../../l10n/committee_texts.dart';
+import '../../l10n/shared_texts.dart';
 import '../../state/committee.dart';
 import '../shop/shop_widgets.dart' show categoryColors, tint, warnColor;
 
@@ -17,17 +19,17 @@ Color memberColor(BuildContext context, CommitteeMember m) =>
     tint(context, categoryColors[m.index % categoryColors.length]);
 
 String everyLabel(Committee c) => switch (c.every) {
-  CommitteeEvery.weekly => 'Weekly',
-  CommitteeEvery.monthly => 'Monthly',
-  CommitteeEvery.days => c.everyDays == 1 ? 'Every day' : 'Every ${c.everyDays} days',
+  CommitteeEvery.weekly => texts.periodWeekly,
+  CommitteeEvery.monthly => texts.periodMonthly,
+  CommitteeEvery.days => committeeWords.everyDays(c.everyDays),
 };
 
 String dayLabel(DateTime day, DateTime today) {
   final d = daysBetween(today, day);
-  if (d == 0) return 'Today';
-  if (d == 1) return 'Tomorrow';
-  if (d > 1) return 'In $d days';
-  return d == -1 ? '1 day ago' : '${-d} days ago';
+  if (d == 0) return texts.today;
+  if (d == 1) return texts.tomorrow;
+  if (d > 1) return texts.inDays(d);
+  return texts.daysAgo(-d);
 }
 
 class MemberAvatar extends StatelessWidget {
@@ -67,7 +69,7 @@ class PayPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = payColor(context, state, late: late);
-    final label = state != PayState.paid && late ? 'Late' : state.label;
+    final label = state != PayState.paid && late ? texts.late : state.label;
     final icon = switch (state) {
       PayState.paid => Icons.check_circle_rounded,
       PayState.part => Icons.timelapse_rounded,

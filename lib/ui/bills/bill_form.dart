@@ -7,6 +7,8 @@ import '../../core/utils/calculator.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/responsive.dart';
 import '../../data/models/models.dart';
+import '../../l10n/bills_texts.dart';
+import '../../l10n/shared_texts.dart';
 import '../../state/bills_controller.dart';
 import '../debt/debt_widgets.dart' show DebtButton;
 import '../entry/calculator_sheet.dart';
@@ -18,7 +20,7 @@ import 'bills_widgets.dart';
 Future<String?> openBillForm(BuildContext context, {BillState? bill}) async {
   final bills = context.read<BillsController>();
   if (bill?.bill.newerEvery != null) {
-    toast(context, 'This bill repeats in a way only a newer Cash Flow knows. Update the app to change it.');
+    toast(context, billsWords.billNewer);
     return null;
   }
   return openAdaptive<String>(
@@ -32,14 +34,11 @@ Future<String?> openBillForm(BuildContext context, {BillState? bill}) async {
 }
 
 enum _Repeat {
-  weekly('Weekly'),
-  monthly('Monthly'),
-  months('Every few months'),
-  yearly('Yearly'),
-  once('Once');
-
-  final String label;
-  const _Repeat(this.label);
+  weekly,
+  monthly,
+  months,
+  yearly,
+  once;
 
   static _Repeat of(Bill b) => switch (b.every) {
     BillEvery.weekly => weekly,
@@ -58,18 +57,26 @@ enum _Repeat {
   bool get byMonth => this == monthly || this == months;
 
   bool get byDay => byMonth || this == yearly;
+
+  String get label => switch (this) {
+    _Repeat.weekly => texts.periodWeekly,
+    _Repeat.monthly => texts.periodMonthly,
+    _Repeat.months => billsWords.repeatMonths,
+    _Repeat.yearly => texts.periodYearly,
+    _Repeat.once => billsWords.once,
+  };
 }
 
-const _starts = [
-  ('Electricity', 'electricity', true),
-  ('Gas', 'gas', true),
-  ('Water', 'water', false),
-  ('Internet', 'internet', false),
-  ('Mobile', 'phone', false),
-  ('Rent', 'rent', false),
+List<(String, String, bool)> get _starts => [
+  (billsWords.electricity, 'electricity', true),
+  (billsWords.gas, 'gas', true),
+  (billsWords.water, 'water', false),
+  (billsWords.internet, 'internet', false),
+  (billsWords.mobile, 'phone', false),
+  (billsWords.rent, 'rent', false),
   ('Netflix', 'streaming', false),
-  ('School fees', 'education', false),
-  ('Gym', 'fitness', false),
+  (billsWords.schoolFees, 'education', false),
+  (billsWords.gym, 'fitness', false),
 ];
 
 const _remindChoices = [0, 1, 2, 3, 5, 7];
@@ -173,13 +180,13 @@ class _BillFormPageState extends State<BillFormPage> {
     final v = evaluateExpression(_amount.text);
     final amount = v == null ? 0.0 : double.parse(v.toStringAsFixed(2));
     setState(() {
-      _nameError = _name.text.trim().isEmpty ? 'Give the bill a name' : null;
+      _nameError = _name.text.trim().isEmpty ? billsWords.billNameMissing : null;
       _amountError = v == null && _amount.text.trim().isNotEmpty
-          ? 'Enter a number'
+          ? billsWords.billNotNumber
           : amount < 0
-          ? 'The amount cannot be below zero'
+          ? billsWords.billBelowZero
           : !_varies && amount <= 0
-          ? 'Enter the amount, or choose Varies'
+          ? billsWords.billAmountMissing
           : null;
     });
     if (_nameError != null || _amountError != null) return;
@@ -238,11 +245,10 @@ class _BillFormPageState extends State<BillFormPage> {
     final n = old.payments.length;
     final ok = await confirm(
       context,
-      title: 'Delete ${old.bill.name}?',
+      title: texts.deleteTitle(old.bill.name),
       message: n == 0
-          ? 'The bill will be removed from this account.'
-          : 'The bill and its history of $n ${n == 1 ? 'payment' : 'payments'} will be removed from this account. '
-                'Cash Out lines it wrote stay in their cash books. To keep the history, end the bill instead.',
+          ? billsWords.billDeleteText
+          : billsWords.billDeleteLines(n),
     );
     if (!ok || !mounted) return;
     await bills.deleteBill(old.bill);
@@ -277,14 +283,14 @@ class _BillFormPageState extends State<BillFormPage> {
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(_editing ? 'Edit bill' : 'New bill'),
+            Text(_editing ? billsWords.billEdit : billsWords.billNew),
             Text(bills.ledger.current?.name ?? '', style: t.labelSmall),
           ],
         ),
         actions: [
           if (_editing && bills.canEdit)
             IconButton(
-              tooltip: 'Delete bill',
+              tooltip: billsWords.billDelete,
               icon: const Icon(Icons.delete_outline_rounded),
               color: AppTheme.errorColor,
               onPressed: _delete,
@@ -296,7 +302,7 @@ class _BillFormPageState extends State<BillFormPage> {
         padding: EdgeInsets.fromLTRB(side, 12, side, 16),
         children: [
           if (!_editing) ...[
-            Text('Quick start', style: t.labelLarge),
+            Text(billsWords.billStart, style: t.labelLarge),
             const SizedBox(height: 8),
             Wrap(
               spacing: 8,
@@ -322,15 +328,15 @@ class _BillFormPageState extends State<BillFormPage> {
               textCapitalization: TextCapitalization.sentences,
               maxLength: 60,
               decoration: InputDecoration(
-                labelText: 'Bill name',
-                hintText: 'Electricity, Internet, Netflix',
+                labelText: billsWords.billName,
+                hintText: billsWords.billNameHint,
                 errorText: _nameError,
                 counterText: '',
               ),
               onChanged: (_) => setState(() => _nameError = null),
             ),
           ),
-          label('Amount'),
+          label(texts.amount),
           Spot(
             'amount',
             ready: _varies || (amount ?? 0) > 0,
@@ -339,9 +345,9 @@ class _BillFormPageState extends State<BillFormPage> {
               children: [
                 SegmentedButton<bool>(
                   showSelectedIcon: false,
-                  segments: const [
-                    ButtonSegment(value: false, label: Text('Fixed'), icon: Icon(Icons.lock_outline_rounded, size: 18)),
-                    ButtonSegment(value: true, label: Text('Varies'), icon: Icon(Icons.show_chart_rounded, size: 18)),
+                  segments: [
+                    ButtonSegment(value: false, label: Text(billsWords.billFixed), icon: const Icon(Icons.lock_outline_rounded, size: 18)),
+                    ButtonSegment(value: true, label: Text(billsWords.billVaries), icon: const Icon(Icons.show_chart_rounded, size: 18)),
                   ],
                   selected: {_varies},
                   onSelectionChanged: (s) => setState(() {
@@ -357,19 +363,19 @@ class _BillFormPageState extends State<BillFormPage> {
                   style: moneyStyle(t.headlineSmall),
                   onChanged: (_) => setState(() => _amountError = null),
                   decoration: InputDecoration(
-                    labelText: _varies ? 'About how much (optional)' : 'Amount each time',
+                    labelText: _varies ? billsWords.billAbout : billsWords.billEach,
                     prefixText: Fmt.currency.isEmpty ? null : '${Fmt.currency}  ',
                     errorText: _amountError,
                     helperText:
                         sum ??
                         (_varies
-                            ? 'Each payment asks for what it came to. The totals use the average of the last three.'
+                            ? billsWords.billVariesHelp
                             : _editing
-                            ? 'A new amount counts from the next payment. Past payments keep theirs.'
+                            ? billsWords.billEditHelp
                             : null),
                     helperMaxLines: 2,
                     suffixIcon: IconButton(
-                      tooltip: 'Calculator',
+                      tooltip: texts.calculator,
                       icon: const Icon(Icons.calculate_outlined),
                       onPressed: _calculator,
                     ),
@@ -378,7 +384,7 @@ class _BillFormPageState extends State<BillFormPage> {
               ],
             ),
           ),
-          label('Repeats'),
+          label(billsWords.repeats),
           Wrap(
             spacing: 8,
             runSpacing: 8,
@@ -399,12 +405,12 @@ class _BillFormPageState extends State<BillFormPage> {
             const SizedBox(height: 12),
             DropdownButtonFormField<int>(
               initialValue: _everyN,
-              decoration: const InputDecoration(labelText: 'Every', prefixIcon: Icon(Icons.event_repeat_rounded)),
-              items: [for (var n = 2; n <= 11; n++) DropdownMenuItem(value: n, child: Text('$n months'))],
+              decoration: InputDecoration(labelText: billsWords.billEvery, prefixIcon: const Icon(Icons.event_repeat_rounded)),
+              items: [for (var n = 2; n <= 11; n++) DropdownMenuItem(value: n, child: Text(billsWords.months(n)))],
               onChanged: (n) => setState(() => _everyN = n ?? 3),
             ),
           ],
-          label(_editing ? 'Next due' : (_repeat == _Repeat.once ? 'Due on' : 'First due')),
+          label(_editing ? billsWords.billNextDue : (_repeat == _Repeat.once ? billsWords.billDueOn : billsWords.billFirstDue)),
           Spot(
             'due',
             child: InkWell(
@@ -422,14 +428,18 @@ class _BillFormPageState extends State<BillFormPage> {
               onChanged: (v) => setState(() => _dueDay = v == true ? 31 : _date.day),
               controlAffinity: ListTileControlAffinity.leading,
               contentPadding: EdgeInsets.zero,
-              title: const Text('On the last day of every month'),
+              title: Text(billsWords.billLastDay),
             ),
           const SizedBox(height: 6),
           Text(
-            '${[everyLabel(draft), if (shortMonths) 'In shorter months, on the last day', if (moved) 'This applies from this due day on. Past payments keep theirs'].join('. ')}.',
+            [
+              '${everyLabel(draft)}.',
+              if (shortMonths) billsWords.billShortMonths,
+              if (moved) billsWords.billMoved,
+            ].join(' '),
             style: t.bodySmall?.copyWith(color: c.inText, fontWeight: FontWeight.w600),
           ),
-          label('Remind me'),
+          label(billsWords.remindMe),
           Wrap(
             spacing: 8,
             runSpacing: 8,
@@ -445,11 +455,15 @@ class _BillFormPageState extends State<BillFormPage> {
           ),
           const SizedBox(height: 6),
           Text(
-            '${_remindDays == 0 ? 'On the due day' : '${remindLabel(_remindDays)} the due day, then on the day'}, '
-            'and every day while it is overdue.',
+            switch (_remindDays) {
+              0 => billsWords.billRemindOn,
+              1 => billsWords.billRemindBefore,
+              7 => billsWords.billRemindWeek,
+              _ => billsWords.billRemindDays(_remindDays),
+            },
             style: t.bodySmall,
           ),
-          label('Category (optional)'),
+          label(texts.categoryOptional),
           Wrap(
             spacing: 8,
             runSpacing: 8,
@@ -470,9 +484,9 @@ class _BillFormPageState extends State<BillFormPage> {
             textCapitalization: TextCapitalization.sentences,
             maxLines: 2,
             minLines: 1,
-            decoration: const InputDecoration(
-              labelText: 'Note (optional)',
-              hintText: 'Customer number, how you pay it',
+            decoration: InputDecoration(
+              labelText: billsWords.noteOptional,
+              hintText: billsWords.billNoteHint,
             ),
           ),
         ],
@@ -483,7 +497,7 @@ class _BillFormPageState extends State<BillFormPage> {
           child: Spot(
             'save',
             child: DebtButton(
-              label: _editing ? 'Save changes' : 'Add bill',
+              label: _editing ? texts.saveChanges : billsWords.billSave,
               icon: _editing ? Icons.check_rounded : addBillIcon,
               color: billColors(context).add,
               onTap: _saving || !bills.canEdit ? null : _save,

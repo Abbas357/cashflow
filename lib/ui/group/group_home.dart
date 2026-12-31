@@ -4,6 +4,8 @@ import 'package:provider/provider.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/responsive.dart';
+import '../../l10n/group_texts.dart';
+import '../../l10n/shared_texts.dart';
 import '../../services/ads/ads.dart';
 import '../../state/group_controller.dart';
 import '../../state/ledger_controller.dart';
@@ -23,7 +25,8 @@ import 'group_widgets.dart';
 import 'people_form.dart';
 import 'settle_form.dart';
 
-// Its reports come in the same download as the type (lib/ui/parts.dart).
+// Its reports and its texts come in the same download as the type (lib/ui/parts.dart).
+export '../../l10n/group_texts.dart' show groupTexts;
 export 'group_guide.dart' show groupGuide;
 export 'group_reports.dart' show groupReport;
 
@@ -62,8 +65,8 @@ class _GroupView extends StatelessWidget {
         await showSendReminder(
           context,
           message: groupSummary(c.title, c.book),
-          title: 'Send a summary',
-          subject: '${c.title}: who owes whom',
+          title: groupWords.summarySend,
+          subject: groupWords.summarySubject(c.title),
         );
       case 'me':
         await _pickMe(context);
@@ -75,7 +78,7 @@ class _GroupView extends StatelessWidget {
     final picked = await showDialog<GroupPerson>(
       context: context,
       builder: (ctx) => SimpleDialog(
-        title: const Text('Which one are you?'),
+        title: Text(groupWords.whichYou),
         children: [
           for (final p in c.book.members)
             if (p.member!.userId == null || p.isMe)
@@ -113,30 +116,30 @@ class _GroupView extends StatelessWidget {
           children: [
             if (book.setUp)
               PopupMenuButton<String>(
-                tooltip: 'More',
+                tooltip: texts.more,
                 onSelected: (a) => _menu(context, a),
                 itemBuilder: (_) => [
-                  const PopupMenuItem(
+                  PopupMenuItem(
                     value: 'people',
                     height: menuRowHeight,
-                    child: MoreRow(leading: Icon(Icons.group_outlined), title: Text('People in the group')),
+                    child: MoreRow(leading: const Icon(Icons.group_outlined), title: Text(groupWords.peopleInGroup)),
                   ),
                   if (owner)
-                    const PopupMenuItem(
+                    PopupMenuItem(
                       value: 'share',
                       height: menuRowHeight,
-                      child: MoreRow(leading: Icon(Icons.group_add_outlined), title: Text('Share with the group')),
+                      child: MoreRow(leading: const Icon(Icons.group_add_outlined), title: Text(groupWords.homeShare)),
                     ),
-                  const PopupMenuItem(
+                  PopupMenuItem(
                     value: 'summary',
                     height: menuRowHeight,
-                    child: MoreRow(leading: Icon(Icons.send_rounded), title: Text('Send a summary')),
+                    child: MoreRow(leading: const Icon(Icons.send_rounded), title: Text(groupWords.summarySend)),
                   ),
                   if (c.canEdit && book.me != null)
-                    const PopupMenuItem(
+                    PopupMenuItem(
                       value: 'me',
                       height: menuRowHeight,
-                      child: MoreRow(leading: Icon(Icons.person_search_outlined), title: Text('Which one are you?')),
+                      child: MoreRow(leading: const Icon(Icons.person_search_outlined), title: Text(groupWords.whichYou)),
                     ),
                 ],
               ),
@@ -156,11 +159,10 @@ class _GroupView extends StatelessWidget {
                 child: !book.setUp
                     ? EmptyState(
                         icon: Icons.groups_2_outlined,
-                        title: 'Split costs with a group',
+                        title: groupWords.homeEmpty,
                         message: c.canEdit
-                            ? 'Add the people on the trip, in the flat or at the dinner, then each expense and who paid it. '
-                                  'Everyone sees who owes whom, in as few payments as possible.'
-                            : 'The group is not set up yet. It shows here once the owner adds the people.',
+                            ? groupWords.homeEmptyText
+                            : groupWords.homeEmptyViewer,
                         help: true,
                         action: c.canEdit
                             ? Spot(
@@ -168,7 +170,7 @@ class _GroupView extends StatelessWidget {
                                 child: FilledButton.icon(
                                   onPressed: () => openGroupPeople(context),
                                   icon: const Icon(Icons.group_add_rounded),
-                                  label: const Text('Set up the group'),
+                                  label: Text(groupWords.setUp),
                                 ),
                               )
                             : null,
@@ -183,11 +185,11 @@ class _GroupView extends StatelessWidget {
                               head: [
                                 if (askMe) ...[const WhoAreYouCard(), const SizedBox(height: 8)],
                                 const YourSideCard(),
-                                const GroupSection('Who owes whom'),
+                                GroupSection(groupWords.whoOwes),
                                 const Spot('owes', child: SettleCard()),
-                                const GroupSection('Balances'),
+                                GroupSection(texts.reportBalances),
                                 const BalanceList(),
-                                const GroupSection('Expenses and payments'),
+                                GroupSection(groupWords.homeLines),
                                 if (activity.count == 0) const NoExpensesCard(),
                               ],
                               count: activity.count,
@@ -201,7 +203,7 @@ class _GroupView extends StatelessWidget {
                                 child: LazyList(
                                   padding: EdgeInsets.fromLTRB(side, 0, 12, 16),
                                   head: [
-                                    const GroupSection('Expenses and payments'),
+                                    GroupSection(groupWords.homeLines),
                                     if (activity.count == 0) const NoExpensesCard(),
                                   ],
                                   count: activity.count,
@@ -216,9 +218,9 @@ class _GroupView extends StatelessWidget {
                                   children: [
                                     if (askMe) ...[const WhoAreYouCard(), const SizedBox(height: 8)],
                                     const YourSideCard(),
-                                    const GroupSection('Who owes whom'),
+                                    GroupSection(groupWords.whoOwes),
                                     const Spot('owes', child: SettleCard()),
-                                    const GroupSection('Balances'),
+                                    GroupSection(texts.reportBalances),
                                     const BalanceList(),
                                   ],
                                 ),
@@ -299,7 +301,7 @@ class _GroupBar extends StatelessWidget {
                             children: [
                               Icon(Icons.visibility_outlined, size: 18, color: cash.muted),
                               const SizedBox(width: 8),
-                              Text('View only: shared with you', style: TextStyle(color: cash.muted)),
+                              Text(texts.viewOnlyShared, style: TextStyle(color: cash.muted)),
                             ],
                           ),
                         )
@@ -308,12 +310,12 @@ class _GroupBar extends StatelessWidget {
                           children: [
                             Expanded(
                               child: Tooltip(
-                                message: 'What it was, who paid and who it is for (Ctrl+O)',
+                                message: groupWords.homeExpenseHint,
                                 waitDuration: const Duration(milliseconds: 600),
                                 child: Spot(
                                   'expense',
                                   child: DebtButton(
-                                    label: 'Add expense',
+                                    label: groupWords.expenseAdd,
                                     icon: addExpenseIcon,
                                     color: colors.spend,
                                     onTap: onAdd,
@@ -324,10 +326,10 @@ class _GroupBar extends StatelessWidget {
                             const SizedBox(width: 10),
                             Expanded(
                               child: Tooltip(
-                                message: 'Record a payment between two people (Ctrl+I)',
+                                message: groupWords.homeSettleHint,
                                 waitDuration: const Duration(milliseconds: 600),
                                 child: DebtButton(
-                                  label: 'Settle up',
+                                  label: groupWords.settleUp,
                                   icon: settleUpIcon,
                                   color: colors.settle,
                                   onTap: onSettle,
@@ -340,19 +342,19 @@ class _GroupBar extends StatelessWidget {
                       IntrinsicHeight(
                         child: Row(
                           children: [
-                            _Total('Total spent', veiled(context, money(book.spent)), scheme.onSurface),
+                            _Total(groupWords.totalSpent, veiled(context, money(book.spent)), scheme.onSurface),
                             VerticalDivider(width: 1, color: cash.hairline),
                             me == null
-                                ? _Total('People', '${book.members.length}', scheme.onSurface)
+                                ? _Total(texts.people, '${book.members.length}', scheme.onSurface)
                                 : _Total(
-                                    'Your share',
+                                    groupWords.yourShare,
                                     veiled(context, money(book.balanceOf(me.id).share)),
                                     cash.outText,
                                   ),
                             VerticalDivider(width: 1, color: cash.hairline),
                             _Total(
-                              'To settle up',
-                              toMake == 0 ? 'All even' : (toMake == 1 ? '1 payment' : '$toMake payments'),
+                              groupWords.toSettle,
+                              toMake == 0 ? groupWords.allEven : groupWords.payments(toMake),
                               toMake == 0 ? cash.inText : scheme.onSurface,
                             ),
                           ],

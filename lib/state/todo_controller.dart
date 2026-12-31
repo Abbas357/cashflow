@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import '../core/utils/days.dart';
 import '../data/models/models.dart';
 import '../data/repositories/todo_repository.dart';
+import '../l10n/shared_texts.dart';
 import 'ledger_controller.dart';
 import 'todo.dart';
 
@@ -94,12 +95,14 @@ class TodoController extends ChangeNotifier {
     notifyListeners();
   }
 
+  bool isMe(String? userId) => userId == ledger.repo.actor.id;
+
   /// "You" for the person here, else the member's name.
   String nameOf(String? userId) {
     if (userId == null) return '';
-    if (userId == ledger.repo.actor.id) return 'You';
+    if (isMe(userId)) return texts.you;
     final name = _names[userId]?.trim() ?? '';
-    return name.isEmpty ? 'Someone' : name;
+    return name.isEmpty ? texts.someone : name;
   }
 
   /// After any write: the ledger tells sync and reminders, then this reloads.

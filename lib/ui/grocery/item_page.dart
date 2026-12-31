@@ -5,6 +5,8 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/responsive.dart';
 import '../../data/models/models.dart';
+import '../../l10n/grocery_texts.dart';
+import '../../l10n/shared_texts.dart';
 import '../../state/grocery_controller.dart';
 import '../dues/due_widgets.dart' show dayMonth;
 import '../shop/shop_widgets.dart' show moneyStyle;
@@ -52,15 +54,15 @@ class ItemsPage extends StatelessWidget {
           ],
     };
     return Scaffold(
-      appBar: AppBar(title: const Text('Household items')),
+      appBar: AppBar(title: Text(groceryWords.householdItems)),
       floatingActionButton: g.canEdit
-          ? FloatingActionButton.extended(onPressed: () => openItemForm(context), icon: const Icon(Icons.add_rounded), label: const Text('New item'))
+          ? FloatingActionButton.extended(onPressed: () => openItemForm(context), icon: const Icon(Icons.add_rounded), label: Text(groceryWords.itemNew))
           : null,
       body: items.isEmpty
-          ? const EmptyState(
+          ? EmptyState(
               icon: Icons.list_alt_rounded,
-              title: 'No items yet',
-              message: 'Add what your household usually buys in a month, with the usual quantity.',
+              title: groceryWords.itemsEmpty,
+              message: groceryWords.itemsEmptyText,
             )
           : ListView(
               padding: EdgeInsets.fromLTRB(context.isPhone ? 12 : 24, 8, context.isPhone ? 12 : 24, 96).clearOfSystemBars(context),
@@ -70,7 +72,7 @@ class ItemsPage extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Text('Each new month starts from these quantities, at the latest price paid.', style: t.bodyMedium?.copyWith(color: c.muted)),
+                      Text(groceryWords.itemsText, style: t.bodyMedium?.copyWith(color: c.muted)),
                       for (final MapEntry(key: cat, value: list) in groups.entries) ...[
                         CategoryHeading(cat, trailing: '${list.length}'),
                         Card(
@@ -105,12 +107,12 @@ class _ItemRow extends StatelessWidget {
     return ListTile(
       onTap: () => openItemPage(context, item.id),
       title: Text(item.name, style: t.bodyLarge?.copyWith(fontWeight: FontWeight.w600)),
-      subtitle: Text(item.usual > 0 ? '${qtyText(item.usual)} ${item.unit.short} a month' : 'Only when needed', style: t.bodySmall?.copyWith(color: c.muted)),
+      subtitle: Text(item.usual > 0 ? groceryWords.perMonth(qtyText(item.usual), item.unit.short) : groceryWords.whenNeeded, style: t.bodySmall?.copyWith(color: c.muted)),
       trailing: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
-          Text(change.now > 0 ? '${Fmt.money(change.now)} / ${item.unit.short}' : 'No price', style: moneyStyle(t.bodyMedium)),
+          Text(change.now > 0 ? '${Fmt.money(change.now)} / ${item.unit.short}' : groceryWords.noPrice, style: moneyStyle(t.bodyMedium)),
           PriceChange(change.percent),
         ],
       ),
@@ -133,7 +135,7 @@ class ItemPage extends StatelessWidget {
     if (item == null) {
       return Scaffold(
         appBar: AppBar(),
-        body: const EmptyState(icon: Icons.remove_shopping_cart_outlined, title: 'Removed', message: 'This item is no longer on the household list.'),
+        body: EmptyState(icon: Icons.remove_shopping_cart_outlined, title: groceryWords.pageRemoved, message: groceryWords.pageRemovedText),
       );
     }
     final history = g.book.history(item.id);
@@ -147,7 +149,7 @@ class ItemPage extends StatelessWidget {
         actions: [
           if (g.canEdit)
             IconButton(
-              tooltip: 'Change',
+              tooltip: texts.change,
               onPressed: () => openItemForm(context, item: item),
               icon: const Icon(Icons.edit_outlined),
             ),
@@ -170,26 +172,26 @@ class ItemPage extends StatelessWidget {
                       const SizedBox(width: 12),
                       Expanded(
                         child: Text(
-                          '${item.category.label}  ·  ${item.usual > 0 ? '${qtyText(item.usual)} $unit a month' : 'only when needed'}',
+                          [item.category.label, item.usual > 0 ? groceryWords.perMonth(qtyText(item.usual), unit) : groceryWords.pageWhenNeeded].join('  ·  '),
                           style: t.bodyMedium?.copyWith(color: c.muted),
                         ),
                       ),
                     ],
                   ),
                   const SizedBox(height: 14),
-                  Text('Latest price', style: t.labelLarge?.copyWith(color: c.muted)),
+                  Text(groceryWords.pageLatest, style: t.labelLarge?.copyWith(color: c.muted)),
                   const SizedBox(height: 4),
                   Wrap(
                     crossAxisAlignment: WrapCrossAlignment.center,
                     spacing: 10,
                     children: [
-                      Text(month.now > 0 ? '${Fmt.money(month.now)} / $unit' : 'Not known yet', style: moneyStyle(t.headlineSmall, weight: FontWeight.w800)),
+                      Text(month.now > 0 ? '${Fmt.money(month.now)} / $unit' : groceryWords.pageUnknown, style: moneyStyle(t.headlineSmall, weight: FontWeight.w800)),
                       PriceChange(month.percent, style: t.labelLarge),
                     ],
                   ),
                   const SizedBox(height: 12),
-                  _Since('Since last month', month.then, month.percent, unit),
-                  _Since('Since three months ago', three.then, three.percent, unit),
+                  _Since(groceryWords.sinceLastMonth, month.then, month.percent, unit),
+                  _Since(groceryWords.pageSinceThree, three.then, three.percent, unit),
                   if (cheapest != null)
                     Padding(
                       padding: const EdgeInsets.only(top: 8),
@@ -197,7 +199,7 @@ class ItemPage extends StatelessWidget {
                         children: [
                           Icon(Icons.storefront_outlined, size: 18, color: c.inText),
                           const SizedBox(width: 8),
-                          Expanded(child: Text('Cheapest at ${cheapest.shop}: ${Fmt.money(cheapest.price)} / $unit', style: t.bodyMedium)),
+                          Expanded(child: Text(groceryWords.pageCheapest(cheapest.shop, Fmt.money(cheapest.price), unit), style: t.bodyMedium)),
                         ],
                       ),
                     ),
@@ -207,12 +209,12 @@ class ItemPage extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           SectionCardLike(
-            title: 'Price over time',
+            title: groceryWords.pageOverTime,
             child: history.length < 2
                 ? Padding(
                     padding: const EdgeInsets.symmetric(vertical: 12),
                     child: Text(
-                      history.isEmpty ? 'Nothing bought yet. Each purchase keeps its price.' : 'Bought once so far.',
+                      history.isEmpty ? groceryWords.pageNeverBought : groceryWords.pageOnce,
                       style: t.bodyMedium?.copyWith(color: c.muted),
                     ),
                   )
@@ -224,7 +226,7 @@ class ItemPage extends StatelessWidget {
           const SizedBox(height: 16),
           if (history.isNotEmpty)
             SectionCardLike(
-              title: 'Every purchase',
+              title: groceryWords.pageEvery,
               child: Column(
                 children: [
                   for (final p in history.reversed)
@@ -266,7 +268,7 @@ class _Since extends StatelessWidget {
           Expanded(
             child: Text(label, style: t.bodyMedium?.copyWith(color: c.muted)),
           ),
-          Text(then == null ? 'no price then' : '${Fmt.money(then!)} / $unit', style: t.bodyMedium),
+          Text(then == null ? groceryWords.pageNoPriceThen : '${Fmt.money(then!)} / $unit', style: t.bodyMedium),
           const SizedBox(width: 10),
           SizedBox(
             width: 84,

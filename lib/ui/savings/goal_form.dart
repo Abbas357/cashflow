@@ -8,6 +8,8 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/calculator.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/responsive.dart';
+import '../../l10n/savings_texts.dart';
+import '../../l10n/shared_texts.dart';
 import '../../services/notifier.dart';
 import '../../data/models/models.dart';
 import '../../state/savings_controller.dart';
@@ -30,15 +32,15 @@ Future<void> openGoalForm(BuildContext context, {SavingsGoal? goal}) {
   );
 }
 
-const _starts = [
-  ('Phone', 'phone', 0xFF2563EB),
-  ('Hajj', 'hajj', 0xFF0F766E),
-  ('Wedding', 'wedding', 0xFFDB2777),
-  ('Emergency fund', 'emergency', 0xFFDC2626),
-  ('Home', 'home', 0xFFEA580C),
-  ('Car', 'car', 0xFF7C3AED),
-  ('Education', 'education', 0xFF0891B2),
-  ('Travel', 'travel', 0xFF65A30D),
+List<(String, String, int)> get _starts => [
+  (savingsWords.startPhone, 'phone', 0xFF2563EB),
+  (savingsWords.startHajj, 'hajj', 0xFF0F766E),
+  (savingsWords.startWedding, 'wedding', 0xFFDB2777),
+  (savingsWords.startEmergency, 'emergency', 0xFFDC2626),
+  (savingsWords.startHome, 'home', 0xFFEA580C),
+  (savingsWords.startCar, 'car', 0xFF7C3AED),
+  (savingsWords.startEducation, 'education', 0xFF0891B2),
+  (savingsWords.startTravel, 'travel', 0xFF65A30D),
 ];
 
 class GoalFormPage extends StatefulWidget {
@@ -96,7 +98,7 @@ class _GoalFormPageState extends State<GoalFormPage> {
     final now = DateTime.now();
     final d = await showDatePicker(
       context: context,
-      helpText: 'Reach it by',
+      helpText: savingsWords.formReachBy,
       initialDate: _by != null && _by!.isAfter(now) ? _by! : _after(months: 6),
       firstDate: dayAfter(now, 1),
       lastDate: DateTime(now.year + 50),
@@ -126,9 +128,9 @@ class _GoalFormPageState extends State<GoalFormPage> {
     final today = dayOf(DateTime.now());
     final dateMoved = _by != null && _by != _old?.targetOn;
     setState(() {
-      _nameError = name.isEmpty ? 'Enter a name' : null;
-      _targetError = target <= 0 ? 'Enter an amount greater than zero' : null;
-      _dateError = dateMoved && !_by!.isAfter(today) ? 'Pick a day after today' : null;
+      _nameError = name.isEmpty ? texts.nameMissing : null;
+      _targetError = target <= 0 ? texts.amountAboveZero : null;
+      _dateError = dateMoved && !_by!.isAfter(today) ? texts.dayAfterToday : null;
     });
     if (_nameError != null || _targetError != null || _dateError != null) return;
 
@@ -178,10 +180,10 @@ class _GoalFormPageState extends State<GoalFormPage> {
     final n = savings.goal(_old!.id)?.entries.length ?? 0;
     final ok = await confirm(
       context,
-      title: 'Delete ${_old.name}?',
+      title: texts.deleteTitle(_old.name),
       message: n == 0
-          ? 'The goal will be removed from this account.'
-          : 'The goal and its $n ${n == 1 ? 'line' : 'lines'} will be removed from this account.',
+          ? savingsWords.goalDeleteText
+          : savingsWords.goalDeleteLines(n),
     );
     if (!ok || !mounted) return;
     await savings.deleteGoal(_old);
@@ -195,11 +197,11 @@ class _GoalFormPageState extends State<GoalFormPage> {
     final saved = _old == null ? 0.0 : (context.read<SavingsController>().goal(_old.id)?.saved ?? 0);
     final left = target - saved;
     final months = savingMonths(DateTime.now(), by);
-    if (left <= 0) return 'Already reached';
+    if (left <= 0) return savingsWords.formAlreadyReached;
     if (months == 0) return null;
     return months == 1
-        ? 'Save ${Fmt.money(left)} by ${Fmt.dayShort(by)}'
-        : 'Save ${Fmt.money(wholeUp(left / months))} a month for $months months';
+        ? savingsWords.formSaveBy(Fmt.money(left), Fmt.dayShort(by))
+        : savingsWords.formSaveMonthly(Fmt.money(wholeUp(left / months)), months);
   }
 
   @override
@@ -223,14 +225,14 @@ class _GoalFormPageState extends State<GoalFormPage> {
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(_editing ? 'Edit goal' : 'New goal'),
+            Text(_editing ? savingsWords.goalEdit : savingsWords.goalNew),
             Text(savings.ledger.current?.name ?? '', style: t.labelSmall),
           ],
         ),
         actions: [
           if (_editing && savings.canEdit)
             IconButton(
-              tooltip: 'Delete goal',
+              tooltip: savingsWords.goalDelete,
               icon: const Icon(Icons.delete_outline_rounded),
               color: AppTheme.errorColor,
               onPressed: _delete,
@@ -242,7 +244,7 @@ class _GoalFormPageState extends State<GoalFormPage> {
         padding: EdgeInsets.fromLTRB(side, 12, side, 16),
         children: [
           if (!_editing) ...[
-            Text('Saving for', style: t.labelLarge),
+            Text(savingsWords.formSavingFor, style: t.labelLarge),
             const SizedBox(height: 8),
             Wrap(
               spacing: 8,
@@ -268,8 +270,8 @@ class _GoalFormPageState extends State<GoalFormPage> {
               textCapitalization: TextCapitalization.sentences,
               maxLength: 60,
               decoration: InputDecoration(
-                labelText: 'Goal name',
-                hintText: 'A new phone, Hajj, a wedding',
+                labelText: savingsWords.formName,
+                hintText: savingsWords.formNameHint,
                 errorText: _nameError,
                 counterText: '',
               ),
@@ -286,24 +288,24 @@ class _GoalFormPageState extends State<GoalFormPage> {
               style: moneyStyle(t.headlineSmall),
               onChanged: (_) => setState(() => _targetError = null),
               decoration: InputDecoration(
-                labelText: 'Target amount',
+                labelText: savingsWords.formTarget,
                 prefixText: Fmt.currency.isEmpty ? null : '${Fmt.currency}  ',
                 errorText: _targetError,
                 helperText: sum,
                 suffixIcon: IconButton(
-                  tooltip: 'Calculator',
+                  tooltip: texts.calculator,
                   icon: const Icon(Icons.calculate_outlined),
                   onPressed: _calculator,
                 ),
               ),
             ),
           ),
-          label('Reach it by (optional)'),
+          label(savingsWords.formReachByOptional),
           Wrap(
             spacing: 8,
             runSpacing: 8,
             children: [
-              for (final (text, months) in [('6 months', 6), ('1 year', 12), ('2 years', 24)])
+              for (final (text, months) in [(texts.months6, 6), (savingsWords.formOneYear, 12), (savingsWords.formTwoYears, 24)])
                 ChoiceChip(
                   label: Text(text),
                   selected: _by == _after(months: months),
@@ -315,28 +317,24 @@ class _GoalFormPageState extends State<GoalFormPage> {
                 ),
               InputChip(
                 avatar: const Icon(Icons.event_rounded, size: 18),
-                label: Text(_by == null ? 'Pick a date' : Fmt.dayShort(_by!)),
+                label: Text(_by == null ? texts.datePick : Fmt.dayShort(_by!)),
                 selected: _by != null,
                 showCheckmark: false,
                 onPressed: _pickDate,
                 onDeleted: _by == null ? null : () => setState(() => _by = null),
-                deleteButtonTooltipMessage: 'No date',
+                deleteButtonTooltipMessage: savingsWords.noDate,
               ),
             ],
           ),
           const SizedBox(height: 6),
           Text(
-            _dateError ??
-                plan ??
-                (_by == null
-                    ? 'With a date you see what to save each month and whether you are on track.'
-                    : 'Enter the target to see what to save each month.'),
+            _dateError ?? plan ?? (_by == null ? savingsWords.formNoDateText : savingsWords.formNoTargetText),
             style: t.bodySmall?.copyWith(
               color: _dateError != null ? scheme.error : (plan != null ? c.inText : null),
               fontWeight: plan != null && _dateError == null ? FontWeight.w600 : null,
             ),
           ),
-          label('Picture'),
+          label(savingsWords.formPicture),
           Wrap(
             spacing: 8,
             runSpacing: 8,
@@ -361,7 +359,7 @@ class _GoalFormPageState extends State<GoalFormPage> {
                 ),
             ],
           ),
-          label('Colour'),
+          label(texts.colour),
           Wrap(
             spacing: 10,
             runSpacing: 10,
@@ -387,13 +385,13 @@ class _GoalFormPageState extends State<GoalFormPage> {
                 ),
             ],
           ),
-          label('Remind me to save'),
+          label(savingsWords.formRemind),
           SegmentedButton<RemindEvery>(
             showSelectedIcon: false,
-            segments: const [
-              ButtonSegment(value: RemindEvery.none, label: Text('No')),
-              ButtonSegment(value: RemindEvery.weekly, label: Text('Weekly')),
-              ButtonSegment(value: RemindEvery.monthly, label: Text('Monthly')),
+            segments: [
+              ButtonSegment(value: RemindEvery.none, label: Text(savingsWords.formRemindNo)),
+              ButtonSegment(value: RemindEvery.weekly, label: Text(savingsWords.formRemindWeekly)),
+              ButtonSegment(value: RemindEvery.monthly, label: Text(savingsWords.formRemindMonthly)),
             ],
             selected: {_remind},
             onSelectionChanged: (s) => setState(() {
@@ -409,8 +407,8 @@ class _GoalFormPageState extends State<GoalFormPage> {
               children: [
                 for (var d = 1; d <= 7; d++)
                   ChoiceChip(
-                    label: Text(weekdayName(d).substring(0, 3)),
-                    tooltip: weekdayName(d),
+                    label: Text(Fmt.weekdayShort(d)),
+                    tooltip: Fmt.weekday(d),
                     selected: _remindDay == d,
                     showCheckmark: false,
                     onSelected: (_) => setState(() => _remindDay = d),
@@ -422,9 +420,9 @@ class _GoalFormPageState extends State<GoalFormPage> {
             const SizedBox(height: 12),
             DropdownButtonFormField<int>(
               initialValue: _remindDay.clamp(1, 31),
-              decoration: const InputDecoration(labelText: 'On the', prefixIcon: Icon(Icons.event_repeat_rounded)),
+              decoration: InputDecoration(labelText: savingsWords.formRemindOn, prefixIcon: const Icon(Icons.event_repeat_rounded)),
               items: [
-                for (var d = 1; d <= 31; d++) DropdownMenuItem(value: d, child: Text('${ordinal(d)} of the month')),
+                for (var d = 1; d <= 31; d++) DropdownMenuItem(value: d, child: Text(savingsWords.formDayOfMonth('$d'))),
               ],
               onChanged: (d) => setState(() => _remindDay = d ?? 1),
             ),
@@ -432,8 +430,10 @@ class _GoalFormPageState extends State<GoalFormPage> {
           if (_remind != RemindEvery.none) ...[
             const SizedBox(height: 6),
             Text(
-              '${remindLabel(_remind, _remindDay)} at 10 in the morning, until the goal is reached.'
-              '${_remind == RemindEvery.monthly && _remindDay > 28 ? ' In shorter months, on the last day.' : ''}',
+              [
+                savingsWords.formRemindText(remindLabel(_remind, _remindDay)),
+                if (_remind == RemindEvery.monthly && _remindDay > 28) savingsWords.formRemindShort,
+              ].join(' '),
               style: t.bodySmall,
             ),
           ],
@@ -445,7 +445,7 @@ class _GoalFormPageState extends State<GoalFormPage> {
           child: Spot(
             'save',
             child: DebtButton(
-              label: _editing ? 'Save changes' : 'Create goal',
+              label: _editing ? texts.saveChanges : savingsWords.formCreate,
               icon: _editing ? Icons.check_rounded : Icons.flag_outlined,
               color: Theme.of(context).brightness == Brightness.dark ? const Color(0xFF0E8A50) : AppTheme.brandColor,
               onTap: _saving || !savings.canEdit ? null : _save,
