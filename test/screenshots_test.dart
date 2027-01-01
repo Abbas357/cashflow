@@ -37,17 +37,23 @@ import 'package:cash_flow/data/repositories/shop_repository.dart';
 import 'package:cash_flow/data/repositories/staff_repository.dart';
 import 'package:cash_flow/data/backup/backup_saver_io.dart' show FolderSaver;
 import 'package:cash_flow/l10n/bills_texts.dart';
+import 'package:cash_flow/l10n/bookings_texts.dart';
 import 'package:cash_flow/l10n/bus_texts.dart';
+import 'package:cash_flow/l10n/clinic_texts.dart';
 import 'package:cash_flow/l10n/committee_texts.dart';
 import 'package:cash_flow/l10n/debt_texts.dart';
+import 'package:cash_flow/l10n/fees_texts.dart';
 import 'package:cash_flow/l10n/grocery_texts.dart';
 import 'package:cash_flow/l10n/group_texts.dart';
 import 'package:cash_flow/l10n/help_texts.dart';
+import 'package:cash_flow/l10n/instalments_texts.dart';
+import 'package:cash_flow/l10n/invoices_texts.dart';
 import 'package:cash_flow/l10n/language.dart';
 import 'package:cash_flow/l10n/rent_texts.dart';
 import 'package:cash_flow/l10n/savings_texts.dart';
 import 'package:cash_flow/l10n/shared_texts.dart';
 import 'package:cash_flow/l10n/shop_texts.dart';
+import 'package:cash_flow/l10n/staff_texts.dart';
 import 'package:cash_flow/l10n/tailor_texts.dart';
 import 'package:cash_flow/services/backups.dart';
 import 'package:cash_flow/services/cloud_sync.dart';
@@ -2840,9 +2846,9 @@ void main() {
         await tester.drag(pane, const Offset(0, 3000));
         await tester.pumpAndSettle();
 
-        await tester.tap(find.descendant(of: find.byType(MemberPane), matching: find.widgetWithText(DebtButton, 'Collect fee')));
+        await tester.tap(find.descendant(of: find.byType(MemberPane), matching: find.widgetWithText(DebtButton, feesWords.collect)));
         await _shot(tester, 'fees_${tag}_collect');
-        await tester.tap(find.descendant(of: find.byType(FeeCollectPage), matching: find.text('2 months')));
+        await tester.tap(find.descendant(of: find.byType(FeeCollectPage), matching: find.text(feesWords.collectMonths(2))));
         await _shot(tester, 'fees_${tag}_collect_more');
         await tester.tap(find.descendant(of: find.byType(FeeCollectPage), matching: find.byType(DebtButton)));
         await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
@@ -2863,39 +2869,41 @@ void main() {
           await tester.tap(find.descendant(of: find.byType(GroupPane), matching: find.text('Class 6')));
         }
         await tester.pumpAndSettle();
-        await tester.tap(find.descendant(of: find.byType(ChoiceChip), matching: find.textContaining('Overdue')));
+        // How many there are is not known here, so the 9 is taken out again.
+        Finder counted(String nine) => _saying(nine.replaceAll('9', _v));
+        await tester.tap(find.descendant(of: find.byType(ChoiceChip), matching: counted(feesWords.homeOverdue(9))));
         await _shot(tester, 'fees_${tag}_filter');
-        await tester.tap(find.descendant(of: find.byType(ChoiceChip), matching: find.textContaining('All ')).first);
+        await tester.tap(find.descendant(of: find.byType(ChoiceChip), matching: counted(feesWords.homeAll(9))).first);
         await tester.pumpAndSettle();
 
-        await tester.tap(find.textContaining('Send a reminder to'));
+        await tester.tap(counted(feesWords.homeRemind(9)));
         await _shot(tester, 'fees_${tag}_remind');
-        await tester.tap(find.textContaining('Skip '));
+        await tester.tap(_saying(texts.reminderSkip(_v)));
         await _shot(tester, 'fees_${tag}_remind_next');
         await tester.tap(find.text(texts.stop));
         await tester.pumpAndSettle();
 
         if (phone) {
-          await tester.tap(find.byTooltip('Groups'));
+          await tester.tap(find.byTooltip(feesWords.groups));
           await _shot(tester, 'fees_${tag}_groups');
           await _pageBack(tester);
           await tester.pumpAndSettle();
         }
 
-        await tester.tap(find.widgetWithText(DebtButton, 'Add member').last);
+        await tester.tap(find.widgetWithText(DebtButton, feesWords.memberAdd).last);
         await tester.pumpAndSettle();
-        await tester.tap(find.text('Paste a list'));
+        await tester.tap(find.text(feesWords.membersPaste));
         await tester.pumpAndSettle();
         await tester.enterText(
-          find.widgetWithText(TextField, 'Names'),
+          find.widgetWithText(TextField, feesWords.membersNames),
           '1. Kamran Shah 0300 5556667\n2. Nida Hassan, 0321 8889990\n3. Asad Mehmood\n4. Rabia Javed',
         );
         await tester.pumpAndSettle();
         await _shot(tester, 'fees_${tag}_add_list');
-        await tester.tap(find.text('One member'));
+        await tester.tap(find.text(feesWords.memberOne));
         await tester.pumpAndSettle();
         await tester.enterText(find.widgetWithText(TextField, texts.name), 'Kamran Shah');
-        await tester.enterText(find.widgetWithText(TextField, 'Monthly fee'), '2500');
+        await tester.enterText(find.widgetWithText(TextField, feesWords.feeMonthly), '2500');
         await tester.pumpAndSettle();
         await _shot(tester, 'fees_${tag}_add_member');
         Navigator.of(tester.element(find.byType(MemberFormPage))).pop();
@@ -2952,9 +2960,9 @@ void main() {
         await tester.drag(pane, const Offset(0, 3000));
         await tester.pumpAndSettle();
 
-        await tester.tap(find.descendant(of: find.byType(EmployeePane), matching: find.widgetWithText(DebtButton, 'Pay salary')));
+        await tester.tap(find.descendant(of: find.byType(EmployeePane), matching: find.widgetWithText(DebtButton, staffWords.paySalary)));
         await _shot(tester, 'staff_${tag}_pay');
-        await tester.enterText(find.widgetWithText(TextField, 'Amount paid'), '30000');
+        await tester.enterText(find.widgetWithText(TextField, staffWords.payAmount), '30000');
         await _shot(tester, 'staff_${tag}_pay_part');
         await tester.tap(find.descendant(of: find.byType(PaySalaryPage), matching: find.byType(DebtButton)));
         await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
@@ -2964,12 +2972,12 @@ void main() {
         await _shot(tester, 'staff_${tag}_paid');
         await back();
 
-        await tester.tap(find.widgetWithText(DebtButton, 'Give advance').last);
+        await tester.tap(find.widgetWithText(DebtButton, staffWords.giveAdvance).last);
         await tester.pumpAndSettle();
-        await tester.enterText(find.widgetWithText(TextField, 'Advance given'), '9000');
-        await tester.tap(find.text('Over months'));
+        await tester.enterText(find.widgetWithText(TextField, staffWords.advanceAmount), '9000');
+        await tester.tap(find.text(staffWords.advanceOver));
         await tester.pumpAndSettle();
-        await tester.enterText(find.widgetWithText(TextField, 'Taken off each month'), '3000');
+        await tester.enterText(find.widgetWithText(TextField, staffWords.advanceEach), '3000');
         await _shot(tester, 'staff_${tag}_advance');
         Navigator.of(tester.element(find.byType(AdvancePage))).pop();
         await tester.pumpAndSettle();
@@ -2979,17 +2987,20 @@ void main() {
           await tester.pumpAndSettle();
         }
 
+        // How many there are is not known here, so the 9 is taken out again.
+        Finder counted(String nine) => _saying(nine.replaceAll('9', _v));
+
         await top();
-        await tester.tap(find.textContaining('Pay everyone'));
+        await tester.tap(counted(staffWords.homePayEveryone(9, _v)));
         await _shot(tester, 'staff_${tag}_pay_all');
         Navigator.of(tester.element(find.byType(PayAllPage))).pop();
         await tester.pumpAndSettle();
 
         await open('Kashif Mehmood');
         await _shot(tester, 'staff_${tag}_carried');
-        await tester.tap(find.descendant(of: find.byType(EmployeePane), matching: find.text('Days absent')));
+        await tester.tap(find.descendant(of: find.byType(EmployeePane), matching: find.text(staffWords.daysAbsent)));
         await tester.pumpAndSettle();
-        await tester.enterText(find.widgetWithText(TextField, 'Days absent'), '1');
+        await tester.enterText(find.widgetWithText(TextField, staffWords.daysAbsent), '1');
         await _shot(tester, 'staff_${tag}_absent');
         await tester.tap(find.text(texts.cancel));
         await tester.pumpAndSettle();
@@ -3002,16 +3013,16 @@ void main() {
         await top();
         await tester.tap(find.descendant(of: find.byType(ChoiceChip), matching: find.textContaining(texts.notPaid)));
         await _shot(tester, 'staff_${tag}_filter');
-        await tester.tap(find.descendant(of: find.byType(ChoiceChip), matching: find.textContaining('Left')));
+        await tester.tap(find.descendant(of: find.byType(ChoiceChip), matching: counted(staffWords.homeLeft(9))));
         await _shot(tester, 'staff_${tag}_left');
-        await tester.tap(find.descendant(of: find.byType(ChoiceChip), matching: find.textContaining('All ')).first);
+        await tester.tap(find.descendant(of: find.byType(ChoiceChip), matching: counted(staffWords.homeAll(9))).first);
         await tester.pumpAndSettle();
 
-        await tester.tap(find.byTooltip('Add employee (Ctrl+M)'));
+        await tester.tap(find.byTooltip(staffWords.homeAddHint));
         await tester.pumpAndSettle();
         await tester.enterText(find.widgetWithText(TextField, texts.name), 'Asif Raza');
-        await tester.enterText(find.widgetWithText(TextField, 'Role (optional)'), 'Baker');
-        await tester.enterText(find.widgetWithText(TextField, 'Monthly salary'), '32000');
+        await tester.enterText(find.widgetWithText(TextField, staffWords.formRole), 'Baker');
+        await tester.enterText(find.widgetWithText(TextField, staffWords.monthlySalary), '32000');
         await tester.pumpAndSettle();
         await _shot(tester, 'staff_${tag}_add');
         Navigator.of(tester.element(find.byType(EmployeeFormPage))).pop();
@@ -3287,7 +3298,7 @@ void main() {
           await tester.pumpAndSettle();
         }
 
-        final invoiceList = find.ancestor(of: find.text('Search by customer or number'), matching: find.byType(Scrollable)).first;
+        final invoiceList = find.ancestor(of: find.text(invoicesWords.homeSearch), matching: find.byType(Scrollable)).first;
         await tester.scrollUntilVisible(find.textContaining('INV-1001'), 200, scrollable: invoiceList);
         await tester.tap(find.textContaining('INV-1001').first);
         await tester.pumpAndSettle();
@@ -3297,33 +3308,33 @@ void main() {
           await tester.pumpAndSettle();
         }
 
-        await tester.tap(find.widgetWithText(DebtButton, 'New invoice').last);
+        await tester.tap(find.widgetWithText(DebtButton, invoicesWords.newInvoice).last);
         await tester.pumpAndSettle();
         await tester.enterText(find.byType(TextField).first, 'Sana Textiles');
         await tester.pumpAndSettle();
-        await tester.enterText(find.widgetWithText(TextField, 'Line 1: what'), 'Logo');
+        await tester.enterText(find.widgetWithText(TextField, invoicesWords.formLine(1)), 'Logo');
         await tester.pumpAndSettle();
         await _shot(tester, 'invoices_${tag}_form_item');
         await tester.tap(find.text('Logo design').last);
         await tester.pumpAndSettle();
         await tester.scrollUntilVisible(
-          find.widgetWithText(TextField, 'Discount'),
+          find.widgetWithText(TextField, invoicesWords.discount),
           300,
           scrollable: find.descendant(of: find.byType(InvoiceFormPage), matching: find.byType(Scrollable)).first,
         );
-        await tester.enterText(find.widgetWithText(TextField, 'Discount'), '5');
+        await tester.enterText(find.widgetWithText(TextField, invoicesWords.discount), '5');
         await tester.tap(find.text('%').first);
         await tester.pumpAndSettle();
         await _shot(tester, 'invoices_${tag}_form');
         Navigator.of(tester.element(find.byType(InvoiceFormPage))).pop();
         await tester.pumpAndSettle();
 
-        await tester.tap(find.widgetWithText(DebtButton, 'Receive payment').last);
+        await tester.tap(find.widgetWithText(DebtButton, invoicesWords.receivePayment).last);
         await tester.pumpAndSettle();
-        await tester.enterText(find.widgetWithText(TextField, 'Amount received'), '20000');
+        await tester.enterText(find.widgetWithText(TextField, invoicesWords.receiveAmount), '20000');
         await tester.pumpAndSettle();
         await _shot(tester, 'invoices_${tag}_receive');
-        await tester.tap(find.widgetWithText(DebtButton, 'Receive payment').last);
+        await tester.tap(find.widgetWithText(DebtButton, invoicesWords.receivePayment).last);
         await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
         await tester.pumpAndSettle();
         await _shot(tester, 'invoices_${tag}_receipt');
@@ -3333,7 +3344,7 @@ void main() {
         await tester.tap(find.byTooltip(texts.more));
         await tester.pumpAndSettle();
         await _shot(tester, 'invoices_${tag}_menu');
-        await tester.tap(find.text('Customers'));
+        await tester.tap(find.text(invoicesWords.customers));
         await tester.pumpAndSettle();
         await _shot(tester, 'invoices_${tag}_customers');
         await tester.tap(find.text('Sara Ahmed').first);
@@ -3346,13 +3357,13 @@ void main() {
 
         await tester.tap(find.byTooltip(texts.more));
         await tester.pumpAndSettle();
-        await tester.tap(find.text('Business details'));
+        await tester.tap(find.text(invoicesWords.businessDetails));
         await tester.pumpAndSettle();
         await _shot(tester, 'invoices_${tag}_details');
         if (phone) {
           await _pageBack(tester);
         } else {
-          Navigator.of(tester.element(find.text('Business details').last)).pop();
+          Navigator.of(tester.element(find.text(invoicesWords.businessDetails).last)).pop();
         }
         await tester.pumpAndSettle();
 
@@ -3377,15 +3388,15 @@ void main() {
       await tester.runAsync(() => s.setCurrency('PKR'));
       await tester.pumpWidget(_app(s, l));
       await _shot(tester, 'invoice_line_${tag}_home');
-      await tester.tap(find.widgetWithText(DebtButton, 'New invoice').last);
+      await tester.tap(find.widgetWithText(DebtButton, invoicesWords.newInvoice).last);
       await tester.pumpAndSettle();
       final page = find.descendant(of: find.byType(InvoiceFormPage), matching: find.byType(Scrollable)).first;
-      await tester.scrollUntilVisible(find.widgetWithText(TextField, 'Unit price'), 200, scrollable: page);
-      await tester.enterText(find.widgetWithText(TextField, 'Line 1: what'), 'Marble floor');
-      await tester.enterText(find.widgetWithText(TextField, 'Unit price'), '1250000.00');
+      await tester.scrollUntilVisible(find.widgetWithText(TextField, invoicesWords.unitPrice), 200, scrollable: page);
+      await tester.enterText(find.widgetWithText(TextField, invoicesWords.formLine(1)), 'Marble floor');
+      await tester.enterText(find.widgetWithText(TextField, invoicesWords.unitPrice), '1250000.00');
       await tester.pumpAndSettle();
       await _shot(tester, 'invoice_line_$tag');
-      final price = find.descendant(of: find.widgetWithText(TextField, 'Unit price'), matching: find.byType(EditableText));
+      final price = find.descendant(of: find.widgetWithText(TextField, invoicesWords.unitPrice), matching: find.byType(EditableText));
       final typed = tester.state<EditableTextState>(price).renderEditable;
       expect(typed.maxScrollExtent, 0, reason: 'the unit price is cut');
     }, skip: _out.isEmpty);
@@ -3501,7 +3512,7 @@ void main() {
           await _shot(tester, 'bookings_${tag}_list');
           await tester.drag(find.byType(Scrollable).first, const Offset(0, 3000));
           await tester.pumpAndSettle();
-          await tester.tap(find.byTooltip('Calendar'));
+          await tester.tap(find.byTooltip(bookingsWords.calendar));
           await tester.pumpAndSettle();
           await _shot(tester, 'bookings_${tag}_calendar');
           await _pageBack(tester);
@@ -3530,7 +3541,7 @@ void main() {
 
         await open('Ali Raza', DateTime(now.year, now.month, now.day + 1), 'booking');
         await open('Sara Ahmed', DateTime(now.year, now.month, now.day - 1), 'late');
-        final clash = find.textContaining('Overbooked by 50: Chairs for Nadia');
+        final clash = _saying(bookingsWords.homeClash(50, 'Chairs', 'Nadia Hussain', _v));
         if (phone) await tester.scrollUntilVisible(clash, -200, scrollable: find.byType(Scrollable).first);
         await tester.tap(clash.first);
         await tester.pumpAndSettle();
@@ -3540,7 +3551,7 @@ void main() {
           await tester.pumpAndSettle();
         }
 
-        await tester.tap(find.widgetWithText(DebtButton, 'New booking').last);
+        await tester.tap(find.widgetWithText(DebtButton, bookingsWords.bookingNew).last);
         await tester.pumpAndSettle();
         await tester.enterText(find.byType(TextField).first, 'Zainab Bibi');
         await tester.pumpAndSettle();
@@ -3548,16 +3559,16 @@ void main() {
         Navigator.of(tester.element(find.byType(BookingFormPage))).pop();
         await tester.pumpAndSettle();
 
-        await tester.tap(find.widgetWithText(DebtButton, 'Receive payment').last);
+        await tester.tap(find.widgetWithText(DebtButton, bookingsWords.receive).last);
         await tester.pumpAndSettle();
         await _shot(tester, 'bookings_${tag}_receive');
-        Navigator.of(tester.element(find.text('Paid by').last)).pop();
+        Navigator.of(tester.element(find.text(bookingsWords.receivePaidBy).last)).pop();
         await tester.pumpAndSettle();
 
         await tester.tap(find.byTooltip(texts.more));
         await tester.pumpAndSettle();
         await _shot(tester, 'bookings_${tag}_menu');
-        await tester.tap(find.text('Things you hire out'));
+        await tester.tap(find.text(bookingsWords.thingsYouHire));
         await tester.pumpAndSettle();
         await _shot(tester, 'bookings_${tag}_items');
         await _pageBack(tester);
@@ -3611,7 +3622,7 @@ void main() {
         await open('Sara Ahmed', 'visit');
         await open('Hamza Iqbal', 'follow_up');
 
-        await tester.tap(find.widgetWithText(DebtButton, 'New visit').last);
+        await tester.tap(find.widgetWithText(DebtButton, clinicWords.visitNew).last);
         await tester.pumpAndSettle();
         await tester.enterText(find.byType(TextField).first, 'Hamza');
         await tester.pumpAndSettle();
@@ -3622,10 +3633,10 @@ void main() {
         Navigator.of(tester.element(find.byType(VisitFormPage))).pop();
         await tester.pumpAndSettle();
 
-        await tester.tap(find.widgetWithText(DebtButton, 'Receive payment').last);
+        await tester.tap(find.widgetWithText(DebtButton, clinicWords.receive).last);
         await tester.pumpAndSettle();
         await _shot(tester, 'clinic_${tag}_receive');
-        Navigator.of(tester.element(find.text('From').last)).pop();
+        Navigator.of(tester.element(find.text(clinicWords.receiveFrom).last)).pop();
         await tester.pumpAndSettle();
 
         Future<void> menu(String item, String shot, {bool sheet = false}) async {
@@ -3636,24 +3647,24 @@ void main() {
           await tester.pumpAndSettle();
           await _shot(tester, 'clinic_${tag}_$shot');
           if (sheet) {
-            Navigator.of(tester.element(find.text('Cash in the drawer'))).pop();
+            Navigator.of(tester.element(find.text(clinicWords.closeDrawer))).pop();
           } else {
             await _pageBack(tester);
           }
           await tester.pumpAndSettle();
         }
 
-        await menu('Close the day', 'close_day', sheet: true);
-        await menu('Doctors and shares', 'doctors');
-        await menu('Patients who owe', 'dues');
-        await menu('Costs', 'costs');
-        await menu('Services and fees', 'services');
+        await menu(clinicWords.close, 'close_day', sheet: true);
+        await menu(clinicWords.doctorsAndShares, 'doctors');
+        await menu(clinicWords.owing, 'dues');
+        await menu(clinicWords.costs, 'costs');
+        await menu(clinicWords.servicesAndFees, 'services');
 
         await tester.runAsync(() async {
           await l.selectAccount(await l.createAccount('Night clinic', type: AccountType.clinic));
         });
         await _shot(tester, 'clinic_${tag}_empty');
-        await tester.tap(find.text('Set up the clinic'));
+        await tester.tap(find.text(clinicWords.setUp));
         await tester.pumpAndSettle();
         await _shot(tester, 'clinic_${tag}_setup');
         debugDisableShadows = true;
@@ -4075,25 +4086,25 @@ void main() {
         await down(2000);
         await shot('plan_end');
         await down(-4000);
-        await tap(find.text('Agreement'));
+        await tap(find.text(instalmentsWords.agreement));
         await shot('agreement');
         await back();
-        await tap(find.text('Statement'));
+        await tap(find.text(instalmentsWords.statement));
         await shot('statement');
         await back();
-        await tap(find.text('Send a reminder'));
+        await tap(find.text(texts.reminderSend));
         await shot('remind');
         await tester.tapAt(Offset(entry.value.width - 10, 20));
         await settle();
-        await tap(find.text('Tell the guarantors'));
+        await tap(find.text(instalmentsWords.tellGuarantors));
         await shot('guarantor');
         await tap(find.text(texts.stop).last);
 
-        for (final (item, name, label, text) in const [
-          ('Finish early', 'finish', 'Discount (optional)', '1500'),
-          ('Add a late charge', 'charge', 'Late charge', '500'),
-          ('Move the days', 'move', 'How many', '18'),
-          ('Stop the plan', 'stop', 'Money given back (optional)', '20000'),
+        for (final (item, name, label, text) in [
+          (instalmentsWords.finishEarly, 'finish', instalmentsWords.finishDiscount, '1500'),
+          (instalmentsWords.chargeTitle, 'charge', instalmentsWords.lateCharge, '500'),
+          (instalmentsWords.moveDays, 'move', instalmentsWords.scheduleCount, '18'),
+          (instalmentsWords.stopTitle, 'stop', instalmentsWords.stopBack, '20000'),
         ]) {
           await down(-4000);
           await tap(find.text(texts.change));
@@ -4106,12 +4117,12 @@ void main() {
         }
 
         await down(-4000);
-        await tap(find.descendant(of: pane, matching: find.widgetWithText(DebtButton, 'Receive payment')));
-        await tester.enterText(field('Amount received'), '25000');
+        await tap(find.descendant(of: pane, matching: find.widgetWithText(DebtButton, instalmentsWords.receivePayment)));
+        await tester.enterText(field(instalmentsWords.payAmountReceived), '25000');
         await shot('receive');
-        await tap(find.widgetWithText(DebtButton, 'Receive payment').last);
+        await tap(find.widgetWithText(DebtButton, instalmentsWords.receivePayment).last);
         await shot('received');
-        await tap(find.text('Receipt: send, print or save'));
+        await tap(find.text(instalmentsWords.receiptOpen));
         await shot('receipt');
         await back();
         await tester.tapAt(Offset(entry.value.width - 10, 20));
@@ -4129,28 +4140,33 @@ void main() {
           await back();
         }
 
-        await tap(find.widgetWithText(DebtButton, 'New plan').last);
+        await tap(find.widgetWithText(DebtButton, instalmentsWords.newPlan).last);
         await shot('new');
-        await tester.enterText(field('Name').first, 'Kamran Shah');
-        await tap(find.text('Add a guarantor'));
-        await tester.enterText(field('Name').last, 'Hina Gul');
+        await tester.enterText(field(texts.name).first, 'Kamran Shah');
+        await tap(find.text(instalmentsWords.formGuarantorAdd));
+        await tester.enterText(field(texts.name).last, 'Hina Gul');
         await shot('new_people');
-        await tester.enterText(field('Name').last, 'Zahid Khan');
-        for (final (label, text) in const [('Instalment price', '60000'), ('Advance paid now (optional)', '12000'), ('Cash price (optional)', '50000'), ('How many', '12')]) {
+        await tester.enterText(field(texts.name).last, 'Zahid Khan');
+        for (final (label, text) in [
+          (instalmentsWords.instalmentPrice, '60000'),
+          (instalmentsWords.formAdvance, '12000'),
+          (instalmentsWords.formCashPrice, '50000'),
+          (instalmentsWords.scheduleCount, '12'),
+        ]) {
           await reach(field(label));
           await tester.enterText(field(label), text);
         }
         await settle();
         await shot('new_price');
-        await reach(find.text('Press a line to change its day or amount.'));
+        await reach(find.text(instalmentsWords.schedulePress));
         await shot('new_days');
         await tap(find.text('Rs 4,000').last);
-        await tester.enterText(field('Amount'), '6000');
+        await tester.enterText(field(texts.amount), '6000');
         await shot('new_line');
         await tap(find.text(texts.change).last);
         await shot('new_wrong');
-        await tap(find.text('Fix the last one'));
-        await tap(find.widgetWithText(DebtButton, 'Save the plan'));
+        await tap(find.text(instalmentsWords.scheduleFix));
+        await tap(find.widgetWithText(DebtButton, instalmentsWords.savePlan));
         await shot('saved');
 
         await tester.runAsync(() async {

@@ -5,6 +5,8 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/calculator.dart';
 import '../../core/utils/formatters.dart';
 import '../../data/models/models.dart';
+import '../../l10n/instalments_texts.dart';
+import '../../l10n/shared_texts.dart';
 import '../../state/instalment_controller.dart';
 import '../dues/due_widgets.dart';
 import '../dues/month_grid.dart' show monthMarkColor, monthMarkLabel;
@@ -182,7 +184,7 @@ class MethodChips extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      Text('Paid by', style: Theme.of(context).textTheme.labelLarge),
+      Text(instalmentsWords.paidBy, style: Theme.of(context).textTheme.labelLarge),
       const SizedBox(height: 8),
       Wrap(
         spacing: 8,
@@ -241,6 +243,9 @@ class PlanPill extends StatelessWidget {
   );
 }
 
+String paidOfTotal(PlanState p, String Function(double) money) =>
+    p.collecting ? instalmentsWords.barReceived(money(p.moved), money(p.total)) : instalmentsWords.barPaid(money(p.moved), money(p.total));
+
 /// The whole price in one bar: the advance, then a piece for each instalment, as wide as its amount and filled as far as it is paid.
 class PlanBar extends StatelessWidget {
   final PlanState plan;
@@ -254,7 +259,7 @@ class PlanBar extends StatelessWidget {
     final cash = context.cash;
     final paid = p.plan.stopped ? cash.muted : cash.inText;
     return Semantics(
-      label: '${p.side.done} ${veiled(context, Fmt.money(p.moved))} of ${veiled(context, Fmt.money(p.total))}',
+      label: paidOfTotal(p, (v) => veiled(context, Fmt.money(v))),
       child: CustomPaint(
         size: Size(double.infinity, height),
         painter: _Pieces(
@@ -327,14 +332,14 @@ class InstalmentGrid extends StatelessWidget {
       return Tooltip(
         message: [
           l.name,
-          'Due ${Fmt.day(l.day)}: ${Fmt.money(l.amount)}',
-          if (l.paid >= 0.005) 'Paid ${Fmt.money(l.paid)}',
-          if (!l.settled && !stopped) 'Left ${Fmt.money(l.left)}',
+          texts.dueLine(Fmt.day(l.day), Fmt.money(l.amount)),
+          if (l.paid >= 0.005) texts.paidLine(Fmt.money(l.paid)),
+          if (!l.settled && !stopped) texts.leftLine(Fmt.money(l.left)),
         ].join('\n'),
         triggerMode: TooltipTriggerMode.tap,
         waitDuration: const Duration(milliseconds: 300),
         child: Semantics(
-          label: '${l.name}, ${Fmt.day(l.day)}, ${Fmt.money(l.amount)}, ${monthMarkLabel(m)}',
+          label: [l.name, Fmt.day(l.day), Fmt.money(l.amount), monthMarkLabel(m)].join(texts.comma),
           excludeSemantics: true,
           child: Container(
             decoration: BoxDecoration(
@@ -358,7 +363,7 @@ class InstalmentGrid extends StatelessWidget {
                 Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Text(l.charge ? 'Charge' : '${l.number}', style: TextStyle(fontSize: l.charge ? 11 : 14, height: 1.15, fontWeight: FontWeight.w800, color: on)),
+                    Text(l.charge ? instalmentsWords.gridCharge : '${l.number}', style: TextStyle(fontSize: l.charge ? 11 : 14, height: 1.15, fontWeight: FontWeight.w800, color: on)),
                     Text(
                       years ? '${dayMonth(l.day)} ${'${l.day.year}'.substring(2)}' : dayMonth(l.day),
                       style: TextStyle(fontSize: 11, height: 1.2, color: on.withValues(alpha: 0.9)),
@@ -408,7 +413,7 @@ class InstalmentGrid extends StatelessWidget {
                     ),
                     const SizedBox(width: 5),
                     Text(
-                      stopped && m == MonthMark.upcoming ? 'Not paid' : (m == MonthMark.due ? 'Due today' : monthMarkLabel(m)),
+                      stopped && m == MonthMark.upcoming ? texts.notPaid : (m == MonthMark.due ? texts.dueToday : monthMarkLabel(m)),
                       style: t.labelSmall?.copyWith(color: cash.muted),
                     ),
                   ],
@@ -422,8 +427,8 @@ class InstalmentGrid extends StatelessWidget {
 
 /// "Today", "Tomorrow", or the day.
 String nearDay(DateTime day, DateTime today) => switch (daysBetween(today, day)) {
-  0 => 'Today',
-  1 => 'Tomorrow',
+  0 => texts.today,
+  1 => texts.tomorrow,
   _ => Fmt.dayShort(day),
 };
 
@@ -493,7 +498,7 @@ class PlanTile extends StatelessWidget {
                         const SizedBox(width: 8),
                         Text(
                           late
-                              ? '${p.lateCount > 1 ? '${p.lateCount} late' : 'Late'}, ${p.lateDays} ${p.lateDays == 1 ? 'day' : 'days'}'
+                              ? (p.lateCount > 1 ? instalmentsWords.tileLate(p.lateDays, p.lateCount) : instalmentsWords.tileLateOne(p.lateDays))
                               : next != null
                               ? nearDay(next.day, p.today)
                               : Fmt.dayShort(p.plan.stoppedOn ?? p.finishedOn ?? p.plan.startOn),
@@ -507,7 +512,7 @@ class PlanTile extends StatelessWidget {
                     Row(
                       children: [
                         Expanded(
-                          child: Text('${p.side.done} ${veiled(context, Fmt.money(p.moved))} of ${veiled(context, Fmt.money(p.total))}', style: t.bodySmall?.copyWith(color: cash.muted)),
+                          child: Text(paidOfTotal(p, (v) => veiled(context, Fmt.money(v))), style: t.bodySmall?.copyWith(color: cash.muted)),
                         ),
                         if (sided) PlanPill(p.side.label, p.collecting ? cash.inText : planTone(context)),
                       ],

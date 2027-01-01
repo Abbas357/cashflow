@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import '../data/models/models.dart';
+import '../l10n/instalments_texts.dart';
 import 'dues.dart';
 
 int planCents(num v) => (v * 100).round();
@@ -82,7 +83,9 @@ class PlanLine {
     return day == today ? MonthMark.due : MonthMark.upcoming;
   }
 
-  String get name => charge ? 'Late charge' : 'Instalment $number';
+  String get name => nameIn(instalmentsWords);
+
+  String nameIn(InstalmentsTexts words) => charge ? words.lateCharge : words.instalmentNumber(number!);
 }
 
 /// The list of the latest change that has one, else the days agreed at first. One list counts whole, so two devices that both

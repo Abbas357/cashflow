@@ -7,6 +7,8 @@ import '../../core/utils/calculator.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/responsive.dart';
 import '../../data/models/models.dart';
+import '../../l10n/clinic_texts.dart';
+import '../../l10n/shared_texts.dart';
 import '../../services/contact_picker.dart';
 import '../../state/clinic_controller.dart';
 import '../dues/cash_book_choice.dart';
@@ -49,6 +51,9 @@ class _VisitFormPageState extends State<VisitFormPage> {
   final _reason = TextEditingController();
   final _paid = TextEditingController();
 
+  /// As it was filled in for a visit that is changed.
+  String? _nameWas;
+
   /// The services chosen, each with its fee for this visit.
   final _fees = <String, TextEditingController>{};
 
@@ -84,7 +89,7 @@ class _VisitFormPageState extends State<VisitFormPage> {
     if (e != null) {
       final v = e.visit;
       _person = e.person;
-      _name.text = e.name;
+      _name.text = _nameWas = e.name;
       if (v.age != null) _age.text = '${v.age}';
       _doctorId = v.doctorId;
       _at = v.occurredAt;
@@ -236,7 +241,7 @@ class _VisitFormPageState extends State<VisitFormPage> {
       initialDate: _next != null && !_next!.isBefore(first) ? _next! : dayAfter(first, 6),
       firstDate: first,
       lastDate: DateTime(DateTime.now().year + 3),
-      helpText: 'Next visit',
+      helpText: clinicWords.next,
     );
     if (d != null && mounted) setState(() => _next = dayOf(d));
   }
@@ -260,11 +265,11 @@ class _VisitFormPageState extends State<VisitFormPage> {
         if (_phone.text.trim().isEmpty) _phone.text = name;
         _name.clear();
       }
-      _nameError = name.isEmpty || number ? 'Enter the patient\'s name' : null;
-      _doctorError = _doctorId == null ? 'Choose the doctor' : null;
-      _servicesError = drafts.isEmpty && !_free ? 'Choose at least one service' : null;
+      _nameError = name.isEmpty || number ? clinicWords.visitPatientMissing : null;
+      _doctorError = _doctorId == null ? clinicWords.visitDoctorMissing : null;
+      _servicesError = drafts.isEmpty && !_free ? clinicWords.visitServicesMissing : null;
       _paidError = (paid * 100).round() > sums.charged - (_paidBefore * 100).round()
-          ? 'More than the visit charges: at most ${Fmt.money(_dueNow(book))}'
+          ? clinicWords.visitPaidOver(Fmt.money(_dueNow(book)))
           : null;
     });
     if (_nameError != null || _doctorError != null || _servicesError != null || _paidError != null) return;
@@ -275,7 +280,7 @@ class _VisitFormPageState extends State<VisitFormPage> {
           : book.people.where((p) => p.name.toLowerCase() == name.toLowerCase()).firstOrNull;
       // A patient who has not reached this device yet stays the patient while the name is left as it was.
       final e = _editing;
-      final waiting = known == null && e != null && e.person == null && name == e.name ? e.visit.personId : null;
+      final waiting = known == null && e != null && e.person == null && name == _nameWas ? e.visit.personId : null;
       final saved = await _c.saveVisit(
         id: widget.visitId,
         personId: known?.id ?? waiting,
@@ -296,9 +301,9 @@ class _VisitFormPageState extends State<VisitFormPage> {
     } on ClinicLocked catch (e) {
       if (mounted) toast(context, e.message);
     } on ArgumentError catch (e) {
-      if (mounted) toast(context, '${e.message}.');
+      if (mounted) toast(context, '${e.message}');
     } on StateError catch (e) {
-      if (mounted) toast(context, '${e.message}.');
+      if (mounted) toast(context, e.message);
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -347,7 +352,7 @@ class _VisitFormPageState extends State<VisitFormPage> {
                 children: [
                   Text(name, style: t.bodyLarge?.copyWith(fontWeight: on ? FontWeight.w600 : null)),
                   Text(
-                    [Fmt.money(fee), if (!share) 'no doctor\'s share', if (s == null) 'removed'].join('  ·  '),
+                    [Fmt.money(fee), if (!share) clinicWords.serviceNotShared, if (s == null) clinicWords.serviceRemoved].join('  ·  '),
                     style: t.bodySmall?.copyWith(color: c.muted),
                   ),
                 ],
@@ -367,7 +372,7 @@ class _VisitFormPageState extends State<VisitFormPage> {
                   }),
                   decoration: InputDecoration(
                     isDense: true,
-                    labelText: 'Fee',
+                    labelText: clinicWords.fee,
                     prefixText: Fmt.currency.isEmpty ? null : '${Fmt.currency} ',
                   ),
                 ),
@@ -416,15 +421,15 @@ class _VisitFormPageState extends State<VisitFormPage> {
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(editing == null ? 'New visit' : 'Edit visit'),
-            Text(editing == null ? cc.issuer : '${editing.tokenText}, ${Fmt.dayShort(editing.at)}', style: t.labelSmall),
+            Text(editing == null ? clinicWords.visitNew : clinicWords.visitEdit),
+            Text(editing == null ? cc.issuer : [editing.tokenText, Fmt.dayShort(editing.at)].join(texts.comma), style: t.labelSmall),
           ],
         ),
       ),
       body: ListView(
         padding: EdgeInsets.fromLTRB(side, 4, side, 24),
         children: [
-          section('Patient'),
+          section(clinicWords.patient),
           PersonNameField(
             controller: _name,
             focusNode: _nameFocus,
@@ -449,7 +454,7 @@ class _VisitFormPageState extends State<VisitFormPage> {
               controller: _phone,
               keyboardType: TextInputType.phone,
               maxLength: 30,
-              decoration: const InputDecoration(labelText: 'Phone (optional)', counterText: '', prefixIcon: Icon(Icons.phone_outlined)),
+              decoration: InputDecoration(labelText: texts.phoneOptional, counterText: '', prefixIcon: const Icon(Icons.phone_outlined)),
             ),
           ],
           const SizedBox(height: 14),
@@ -459,29 +464,33 @@ class _VisitFormPageState extends State<VisitFormPage> {
               controller: _age,
               keyboardType: TextInputType.number,
               inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(3)],
-              decoration: const InputDecoration(labelText: 'Age (optional)', isDense: true),
+              decoration: InputDecoration(labelText: clinicWords.visitAgeOptional, isDense: true),
             ),
           ),
           if (last != null) ...[
             const SizedBox(height: 12),
             ClinicNotice(
-              'Last seen ${Fmt.dayShort(last.at)} by ${last.doctorName}${last.owing ? ', still owes ${Fmt.money(last.owed)}' : ''}.'
-              '${follow ? ' Within ${book.details.followUpDays} days, so the follow up fee is offered.' : ''}',
+              [
+                last.owing
+                    ? clinicWords.visitLastOwes(Fmt.dayShort(last.at), last.doctorName, Fmt.money(last.owed))
+                    : clinicWords.visitLast(Fmt.dayShort(last.at), last.doctorName),
+                if (follow) clinicWords.visitFollowUp(book.details.followUpDays),
+              ].join(' '),
               icon: Icons.history_rounded,
               action: follow && consult != null && followService != null && _fees.containsKey(consult.id) && !_fees.containsKey(followService.id)
-                  ? TextButton(onPressed: () => _swap(consult, followService), child: const Text('Follow up fee'))
+                  ? TextButton(onPressed: () => _swap(consult, followService), child: Text(clinicWords.visitFollowUpFee))
                   : (follow && consult != null && followService != null && _fees.containsKey(followService.id)
-                        ? TextButton(onPressed: () => _swap(followService, consult), child: const Text('Full fee'))
+                        ? TextButton(onPressed: () => _swap(followService, consult), child: Text(clinicWords.visitFullFee))
                         : null),
             ),
           ],
-          section('Doctor and time'),
+          section(clinicWords.visitDoctorAndTime),
           if (doctors.isEmpty)
             Card(
               margin: EdgeInsets.zero,
               child: ListTile(
                 leading: const Icon(Icons.medical_services_outlined),
-                title: const Text('Add a doctor first'),
+                title: Text(clinicWords.visitDoctorFirst),
                 trailing: const Icon(Icons.add_rounded),
                 onTap: () => openDoctorForm(context),
               ),
@@ -511,20 +520,20 @@ class _VisitFormPageState extends State<VisitFormPage> {
           const SizedBox(height: 12),
           Row(
             children: [
-              Expanded(child: _box('Day', Fmt.dayShort(_at), _pickDay, Icons.event_outlined)),
+              Expanded(child: _box(clinicWords.day, Fmt.dayShort(_at), _pickDay, Icons.event_outlined)),
               const SizedBox(width: 8),
-              SizedBox(width: 150, child: _box('Time', Fmt.time(_at), _pickTime, Icons.schedule_rounded)),
+              SizedBox(width: 150, child: _box(texts.time, Fmt.time(_at), _pickTime, Icons.schedule_rounded)),
             ],
           ),
           const SizedBox(height: 6),
-          Text('The token comes from the order of the day\'s patients for this doctor.', style: t.bodySmall?.copyWith(color: c.muted)),
-          section('Services'),
+          Text(clinicWords.visitTokenHelp, style: t.bodySmall?.copyWith(color: c.muted)),
+          section(clinicWords.services),
           for (final s in book.services) _service(book, s.id, s.name, s.fee, s.shareApplies),
           for (final MapEntry(key: id, value: (name, share)) in _old.entries)
             if (_fees.containsKey(id)) _service(book, id, name, _num(_fees[id]!), share),
           Align(
             alignment: Alignment.centerLeft,
-            child: TextButton.icon(onPressed: _addService, icon: const Icon(Icons.add_rounded), label: const Text('Add a service')),
+            child: TextButton.icon(onPressed: _addService, icon: const Icon(Icons.add_rounded), label: Text(clinicWords.serviceAdd)),
           ),
           if (_servicesError != null)
             Padding(
@@ -539,12 +548,12 @@ class _VisitFormPageState extends State<VisitFormPage> {
               _free = v;
               _fillPaid(book);
             }),
-            title: const Text('Free visit'),
-            subtitle: const Text('Counts as a patient, charges nothing and gives no share'),
+            title: Text(clinicWords.visitFree),
+            subtitle: Text(clinicWords.visitFreeText),
           ),
           if (!_free) ...[
             const SizedBox(height: 4),
-            _money(_discount, 'Discount (optional)', onChanged: () => _fillPaid(book)),
+            _money(_discount, clinicWords.visitDiscountOptional, onChanged: () => _fillPaid(book)),
           ],
           if (_free || _num(_discount) >= 0.005) ...[
             const SizedBox(height: 12),
@@ -562,20 +571,25 @@ class _VisitFormPageState extends State<VisitFormPage> {
                 onChanged: (v) => _reason.text = v,
                 textCapitalization: TextCapitalization.sentences,
                 decoration: InputDecoration(
-                  labelText: _free ? 'Why it is free' : 'Reason for the discount',
-                  hintText: 'Staff, family, poor patient',
+                  labelText: _free ? clinicWords.visitWhyFree : clinicWords.visitWhyDiscount,
+                  hintText: clinicWords.visitWhyHint,
                   isDense: true,
                 ),
               ),
             ),
           ],
-          section('Next visit'),
+          section(clinicWords.next),
           Wrap(
             spacing: 8,
             runSpacing: 8,
             children: [
-              ChoiceChip(label: const Text('None'), selected: _next == null, showCheckmark: false, onSelected: (_) => setState(() => _next = null)),
-              for (final (label, days) in [('3 days', 3), ('1 week', 7), ('2 weeks', 14), ('1 month', 30)])
+              ChoiceChip(label: Text(clinicWords.none), selected: _next == null, showCheckmark: false, onSelected: (_) => setState(() => _next = null)),
+              for (final (label, days) in [
+                (clinicWords.nextThreeDays, 3),
+                (clinicWords.nextWeek, 7),
+                (clinicWords.nextTwoWeeks, 14),
+                (clinicWords.nextMonth, 30),
+              ])
                 ChoiceChip(
                   label: Text(label),
                   selected: _next != null && _next == dayAfter(dayOf(_at), days),
@@ -584,7 +598,7 @@ class _VisitFormPageState extends State<VisitFormPage> {
                 ),
               ActionChip(
                 avatar: const Icon(Icons.event_outlined, size: 18),
-                label: Text(_next == null || [3, 7, 14, 30].any((n) => _next == dayAfter(dayOf(_at), n)) ? 'Pick a day' : Fmt.dayShort(_next!)),
+                label: Text(_next == null || [3, 7, 14, 30].any((n) => _next == dayAfter(dayOf(_at), n)) ? clinicWords.nextPick : Fmt.dayShort(_next!)),
                 onPressed: _pickNext,
               ),
             ],
@@ -592,15 +606,15 @@ class _VisitFormPageState extends State<VisitFormPage> {
           if (_next != null)
             Padding(
               padding: const EdgeInsets.only(top: 6, left: 4),
-              child: Text('You are reminded that morning: ${Fmt.day(_next!)}.', style: t.bodySmall?.copyWith(color: c.muted)),
+              child: Text(clinicWords.nextReminded(Fmt.day(_next!)), style: t.bodySmall?.copyWith(color: c.muted)),
             ),
           if (editing == null) ...[
-            section('Paid now'),
+            section(clinicWords.visitPaidNow),
             _money(
               _paid,
-              'Paid now',
+              clinicWords.visitPaidNow,
               error: _paidError,
-              helper: 'Leave it empty if the patient pays later: it is kept as owed.',
+              helper: clinicWords.visitPaidNowHelp,
               onChanged: () {
                 _paidTyped = true;
                 _paidError = null;
@@ -611,7 +625,7 @@ class _VisitFormPageState extends State<VisitFormPage> {
               spacing: 8,
               children: [
                 ActionChip(
-                  label: const Text('All of it'),
+                  label: Text(clinicWords.visitPaidAll),
                   onPressed: () => setState(() {
                     _paidTyped = true;
                     _paid.text = sums.charged <= 0 ? '' : plainMoney(sums.chargedAmount);
@@ -619,7 +633,7 @@ class _VisitFormPageState extends State<VisitFormPage> {
                   }),
                 ),
                 ActionChip(
-                  label: const Text('Pays later'),
+                  label: Text(clinicWords.visitPaidLater),
                   onPressed: () => setState(() {
                     _paidTyped = true;
                     _paid.clear();
@@ -630,7 +644,7 @@ class _VisitFormPageState extends State<VisitFormPage> {
             ),
             if (paidNow >= 0.005) ...[
               const SizedBox(height: 14),
-              Text('Paid by', style: t.labelLarge),
+              Text(clinicWords.paidBy, style: t.labelLarge),
               const SizedBox(height: 8),
               Wrap(
                 spacing: 8,
@@ -651,7 +665,7 @@ class _VisitFormPageState extends State<VisitFormPage> {
                 book: _book,
                 books: cc.cashBooks,
                 cashIn: true,
-                none: 'Add an Expense Tracker or a Shop to keep this money in a cash book too.',
+                none: clinicWords.cashBookNone,
                 onRecord: (v) => setState(() => _record = v),
                 onBook: (a) => setState(() => _book = a),
               ),
@@ -664,19 +678,19 @@ class _VisitFormPageState extends State<VisitFormPage> {
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
               child: Column(
                 children: [
-                  ClinicSum('Fees', Fmt.money(sums.feesAmount)),
-                  if (sums.discount > 0) ClinicSum(_free ? 'Free visit' : 'Discount', '-${Fmt.money(sums.discountAmount)}'),
-                  ClinicSum('Charged', Fmt.money(sums.chargedAmount), strong: true),
-                  if (_paidBefore >= 0.005) ClinicSum('Paid before', '-${Fmt.money(_paidBefore)}', color: c.inText),
-                  if (paidNow >= 0.005) ClinicSum('Paid now', '-${Fmt.money(paidNow)}', color: c.inText),
-                  ClinicSum('Owed', Fmt.money(owedAfter < 0 ? 0 : owedAfter), strong: true, color: owedAfter >= 0.005 ? c.outText : null),
+                  ClinicSum(clinicWords.fees, Fmt.money(sums.feesAmount)),
+                  if (sums.discount > 0) ClinicSum(_free ? clinicWords.visitFree : clinicWords.discount, '-${Fmt.money(sums.discountAmount)}'),
+                  ClinicSum(clinicWords.charged, Fmt.money(sums.chargedAmount), strong: true),
+                  if (_paidBefore >= 0.005) ClinicSum(clinicWords.visitPaidBefore, '-${Fmt.money(_paidBefore)}', color: c.inText),
+                  if (paidNow >= 0.005) ClinicSum(clinicWords.visitPaidNow, '-${Fmt.money(paidNow)}', color: c.inText),
+                  ClinicSum(clinicWords.owed, Fmt.money(owedAfter < 0 ? 0 : owedAfter), strong: true, color: owedAfter >= 0.005 ? c.outText : null),
                 ],
               ),
             ),
           ),
           const SizedBox(height: 10),
           Text(
-            'A visit keeps money only: no diagnosis, prescription or test result is written here.',
+            clinicWords.visitKeeps,
             style: t.bodySmall?.copyWith(color: c.muted),
           ),
         ],
@@ -688,7 +702,7 @@ class _VisitFormPageState extends State<VisitFormPage> {
             style: FilledButton.styleFrom(minimumSize: const Size(0, 52), backgroundColor: clinicColors(context).add),
             onPressed: _saving || !cc.canEdit ? null : _save,
             icon: Icon(editing == null ? newVisitIcon : Icons.check_rounded),
-            label: Text(editing == null ? 'Save visit' : 'Save changes'),
+            label: Text(editing == null ? clinicWords.visitSave : texts.saveChanges),
           ),
         ),
       ),

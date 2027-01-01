@@ -58,7 +58,9 @@ Counted in `lib/` on 2026-12-28. Count again first: before and after go into `CH
   totals of `CashBar` shrink to fit. Only the walkthrough was looked at with text twice as large.
 - **Recorded faults.** With the web's screen reader layer on, in the Instalment Plans form, the
   field being typed in was emptied when it scrolled out of sight, and the list of known names
-  (`PersonNameField`, in 14 files) took the focus after one letter. In the walkthrough a screen
+  (`PersonNameField`, in 14 files) took the focus after one letter. In the WebAssembly build a
+  form with a box of several lines (the note of an invoice) stops with "Cannot set property type of
+  #<HTMLTextAreaElement>", a fault of Flutter's own (found 2027-01-01). In the walkthrough a screen
   reader reaches the rest of a form (`GuideLayer`). By keyboard the rail (`AppSidebar`) comes last.
 
 ### 47.2 The way to check

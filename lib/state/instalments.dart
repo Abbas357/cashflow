@@ -3,6 +3,8 @@ import '../core/utils/phone_search.dart';
 import '../data/models/models.dart';
 import '../data/repositories/instalment_repository.dart';
 import '../data/repositories/ledger_repository.dart';
+import '../l10n/instalments_texts.dart';
+import '../l10n/shared_texts.dart';
 import '../services/reminders.dart' show DueItem;
 import 'dues.dart';
 import 'instalment_lines.dart';
@@ -10,20 +12,22 @@ import 'instalment_lines.dart';
 export 'dues.dart' show MonthMark, dayAfter, dayOf, daysBetween, dueIn, monthAfter, monthOf;
 export 'instalment_lines.dart';
 
-String instalmentsText(int n) => '$n ${n == 1 ? 'instalment' : 'instalments'}';
-
-String _days(int n) => '$n ${n == 1 ? 'day' : 'days'}';
-
 double _sum(Iterable<double> values) => values.fold(0, (s, v) => s + planCents(v)) / 100;
 
 enum PlanStatus {
-  late('Late'),
-  running('Running'),
-  finished('Finished'),
-  stopped('Stopped');
+  late,
+  running,
+  finished,
+  stopped;
 
-  final String label;
-  const PlanStatus(this.label);
+  String get label => labelIn(instalmentsWords, texts);
+
+  String labelIn(InstalmentsTexts words, SharedTexts say) => switch (this) {
+    late => say.late,
+    running => words.running,
+    finished => words.finished,
+    stopped => words.stopped,
+  };
 }
 
 /// The other person of a plan, or a guarantor.
@@ -33,7 +37,7 @@ class PartyState {
 
   const PartyState(this.person, this.row);
 
-  String get name => (person?.name.trim().isEmpty ?? true) ? 'Someone' : person!.name.trim();
+  String get name => (person?.name.trim().isEmpty ?? true) ? texts.someone : person!.name.trim();
   String get first => name.split(RegExp(r'\s+')).first;
   String get phone => person?.phone ?? '';
   String get email => person?.email ?? '';
@@ -64,7 +68,7 @@ class PlanState {
   PlanSide get side => plan.side;
   bool get collecting => side.collecting;
   String get name => other.name;
-  String get title => plan.item.trim().isEmpty ? 'Instalment plan' : plan.item.trim();
+  String get title => plan.item.trim().isEmpty ? instalmentsWords.planNoItem : plan.item.trim();
 
   List<PlanLine> get lines => money.lines;
   List<PlanLine> get instalments => [for (final l in lines) if (!l.charge) l];
@@ -100,11 +104,17 @@ class PlanState {
       : PlanStatus.running;
 
   /// "Late" with how many, how much and how long, or when the next one is.
-  String get statusText => switch (status) {
-    PlanStatus.late => [if (lateCount > 0) instalmentsText(lateCount) else 'a late charge', Fmt.money(lateAmount), _days(lateDays)].join(', '),
-    PlanStatus.running => dueIn(daysBetween(today, next!.day)),
-    PlanStatus.finished => finishedOn == null ? 'All paid' : 'All paid on ${Fmt.dayShort(finishedOn!)}',
-    PlanStatus.stopped => 'Stopped on ${Fmt.dayShort(plan.stoppedOn!)}',
+  String get statusText => statusIn(instalmentsWords, texts);
+
+  String statusIn(InstalmentsTexts words, SharedTexts say) => switch (status) {
+    PlanStatus.late => lateCount > 0 ? words.statusLate(lateCount, lateDays, Fmt.money(lateAmount)) : words.statusLateCharge(lateDays, Fmt.money(lateAmount)),
+    PlanStatus.running => switch (daysBetween(today, next!.day)) {
+      0 => say.dueToday,
+      1 => say.dueTomorrow,
+      final days => say.dueInDays(days),
+    },
+    PlanStatus.finished => finishedOn == null ? words.statusAllPaid : words.statusAllPaidOn(Fmt.dayShort(finishedOn!)),
+    PlanStatus.stopped => words.statusStoppedOn(Fmt.dayShort(plan.stoppedOn!)),
   };
 
   PlanLine? get next => unpaid.firstOrNull;
@@ -193,23 +203,30 @@ class PlanReceipt {
   }
 
   /// "Instalments 3 and 4", with a part said as a part.
-  String get paidText => switch (kind) {
-    PlanMoneyKind.advance => 'The advance',
-    PlanMoneyKind.charge => 'Added to what is left',
-    PlanMoneyKind.back => 'The plan was stopped',
-    _ => _linesText(paid),
+  String get paidText => paidIn(instalmentsWords, texts);
+
+  String paidIn(InstalmentsTexts words, SharedTexts say) => switch (kind) {
+    PlanMoneyKind.advance => words.paysAdvance,
+    PlanMoneyKind.charge => words.paysCharge,
+    PlanMoneyKind.back => words.paysBack,
+    _ => _linesText(paid, words, say),
   };
 }
 
-String _linesText(List<(PlanLine, double)> paid) {
+String _linesText(List<(PlanLine, double)> paid, InstalmentsTexts words, SharedTexts say) {
   final whole = [for (final (l, _) in paid) if (l.settled && !l.charge) l.number!];
   final part = [for (final (l, _) in paid) if (!l.settled && !l.charge) l.number!];
   final run = whole.length > 2 && whole.last - whole.first == whole.length - 1;
   return [
-    if (whole.isNotEmpty) '${whole.length == 1 ? 'Instalment' : 'Instalments'} ${run ? '${whole.first} to ${whole.last}' : whole.join(whole.length == 2 ? ' and ' : ', ')}',
-    for (final n in part) 'part of instalment $n',
-    if (paid.any((p) => p.$1.charge)) 'late charge',
-  ].join(', ').replaceFirstMapped(RegExp('^[a-z]'), (m) => m[0]!.toUpperCase());
+    if (whole.isNotEmpty)
+      switch (whole.length) {
+        1 => words.instalmentNumber(whole.first),
+        2 => words.paysTwo(whole.first, whole.last),
+        _ => run ? words.paysRun(whole.first, whole.last) : words.paysList(whole.join(say.comma)),
+      },
+    for (final (i, n) in part.indexed) whole.isEmpty && i == 0 ? words.paysPart(n) : words.paysPartInside(n),
+    if (paid.any((p) => p.$1.charge)) whole.isEmpty && part.isEmpty ? words.lateCharge : words.lateChargeInside,
+  ].join(say.comma);
 }
 
 class PersonPlans {
@@ -280,16 +297,23 @@ class SideTotals {
 }
 
 enum PlanFilter {
-  all('All'),
-  today('Due today'),
-  week('This week'),
-  late('Late'),
-  finished('Finished'),
-  collect('I collect'),
-  pay('I pay');
+  all,
+  today,
+  week,
+  late,
+  finished,
+  collect,
+  pay;
 
-  final String label;
-  const PlanFilter(this.label);
+  String get label => switch (this) {
+    all => texts.all,
+    today => texts.dueToday,
+    week => instalmentsWords.thisWeek,
+    late => texts.late,
+    finished => instalmentsWords.finished,
+    collect => instalmentsWords.collectSide,
+    pay => instalmentsWords.paySide,
+  };
 }
 
 class InstalmentBook {
@@ -414,36 +438,58 @@ class InstalmentBook {
   }
 }
 
-String _for(PlanState p) => p.plan.item.trim().isEmpty ? '' : ' for ${p.plan.item.trim()}';
+/// What was sold, or null when nothing is written.
+String? _item(PlanState p) => p.plan.item.trim().isEmpty ? null : p.plan.item.trim();
 
-String _from(String shop) => shop.trim().isEmpty ? '' : ', this is ${shop.trim()}';
-
-String _still(PlanState p) => ' ${Fmt.money(p.left)} is left in all. Thank you.';
+String _hello(String name, String shop) =>
+    shop.trim().isEmpty ? instalmentsWords.askHelloOnly(name) : instalmentsWords.askHello(name, shop.trim());
 
 /// To the customer: the amount, the day and what is left. Never an identity card number.
 String instalmentAskText(PlanState p, String shop) {
-  final hello = 'Hello ${p.other.first}${_from(shop)}.';
+  final w = instalmentsWords;
+  final hello = _hello(p.other.first, shop), item = _item(p);
   if (p.lateDays > 0) {
-    final what = p.lateCount > 0 ? instalmentsText(p.lateCount) : 'A late charge';
+    final late = Fmt.money(p.lateAmount), since = Fmt.day(p.lateSince!);
     final today = [for (final l in p.unpaid) if (l.day == p.today) l.left];
-    return '$hello $what${_for(p)}, ${Fmt.money(p.lateAmount)}, ${p.lateCount > 1 ? 'are' : 'is'} late since ${Fmt.day(p.lateSince!)}.'
-        '${today.isEmpty ? '' : ' Another ${Fmt.money(_sum(today))} is due today.'} Please pay it at your earliest.${_still(p)}';
+    return [
+      hello,
+      if (p.lateCount > 0)
+        item == null ? w.askLate(p.lateCount, late, since) : w.askLateFor(p.lateCount, item, late, since)
+      else
+        item == null ? w.askLateCharge(late, since) : w.askLateChargeFor(item, late, since),
+      if (today.isNotEmpty) w.askAlsoToday(Fmt.money(_sum(today))),
+      w.askPay,
+      w.askLeft(Fmt.money(p.left)),
+    ].join(' ');
   }
   final next = p.next;
-  if (next == null) return '$hello Everything${_for(p)} is paid. Thank you.';
-  final when = switch (daysBetween(p.today, next.day)) {
-    0 => 'today, ${Fmt.day(next.day)}',
-    1 => 'tomorrow, ${Fmt.day(next.day)}',
-    _ => 'on ${Fmt.day(next.day)}',
-  };
-  return '$hello A reminder that ${Fmt.money(next.left)}${_for(p)} is due $when.${_still(p)}';
+  if (next == null) return [hello, item == null ? w.askPaid : w.askPaidFor(item)].join(' ');
+  final amount = Fmt.money(next.left), day = Fmt.day(next.day);
+  return [
+    hello,
+    switch (daysBetween(p.today, next.day)) {
+      0 => item == null ? w.askDueToday(amount, day) : w.askDueTodayFor(amount, item, day),
+      1 => item == null ? w.askDueTomorrow(amount, day) : w.askDueTomorrowFor(amount, item, day),
+      _ => item == null ? w.askDueOn(amount, day) : w.askDueOnFor(amount, item, day),
+    },
+    w.askLeft(Fmt.money(p.left)),
+  ].join(' ');
 }
 
 /// To a guarantor, only while the customer is late.
-String guarantorAskText(PlanState p, PartyState guarantor, String shop) =>
-    'Hello ${guarantor.first}${_from(shop)}. ${p.name}, whose guarantor you are, is late with '
-    '${p.lateCount > 0 ? instalmentsText(p.lateCount) : 'a late charge'}${_for(p)}: ${Fmt.money(p.lateAmount)} since ${Fmt.day(p.lateSince!)}. '
-    'Please ask them to pay.${_still(p)}';
+String guarantorAskText(PlanState p, PartyState guarantor, String shop) {
+  final w = instalmentsWords;
+  final item = _item(p), late = Fmt.money(p.lateAmount), since = Fmt.day(p.lateSince!);
+  return [
+    _hello(guarantor.first, shop),
+    if (p.lateCount > 0)
+      item == null ? w.guarantorLate(p.lateCount, p.name, late, since) : w.guarantorLateFor(p.lateCount, p.name, item, late, since)
+    else
+      item == null ? w.guarantorCharge(p.name, late, since) : w.guarantorChargeFor(p.name, item, late, since),
+    w.guarantorAsk,
+    w.askLeft(Fmt.money(p.left)),
+  ].join(' ');
+}
 
 /// How far ahead each day's own reminder is planned; the set is made again whenever the app is opened.
 const _planned = 31;
@@ -461,11 +507,9 @@ List<DueItem> instalmentsDueOf(InstalmentBook book, String accountId, String acc
       final newest = late.map((l) => l.day).reduce((a, b) => a.isAfter(b) ? a : b);
       if (!_lateDays.contains(daysBetween(newest, day))) continue;
     }
-    String text() => [
-      if (due.isNotEmpty) '${_count(due)} due today, ${Fmt.money(_sum(due.map((l) => l.left)))}',
-      if (late.isNotEmpty) '${_count(late)} late, ${Fmt.money(_sum(late.map((l) => l.left)))}',
-    ].join('. ');
-    out.add(DueItem(key: 'instalments:collect:$accountId:${dayCode(day)}', due: day, title: account, account: accountId, say: (_) => text(), once: true));
+    out.add(
+      DueItem(key: 'instalments:collect:$accountId:${dayCode(day)}', due: day, title: account, account: accountId, say: (_) => _collectText(due, late), once: true),
+    );
   }
   for (final p in book.pay.plans) {
     for (final l in {?p.lateLines.firstOrNull, ?p.ahead}) {
@@ -476,7 +520,7 @@ List<DueItem> instalmentsDueOf(InstalmentBook book, String accountId, String acc
           title: account,
           account: accountId,
           before: p.plan.remindDays,
-          say: (days) => '${dueIn(days)}: ${Fmt.money(days < 0 && l == p.next ? _owedBefore(p, dayAfter(l.day, -days)) : l.left)} to ${p.name}${_for(p)}',
+          say: (days) => _payText(p, days, days < 0 && l == p.next ? _owedBefore(p, dayAfter(l.day, -days)) : l.left),
         ),
       );
     }
@@ -487,14 +531,27 @@ List<DueItem> instalmentsDueOf(InstalmentBook book, String accountId, String acc
 /// As the reminders of the other types: every day for a week, then less often.
 final _lateDays = {1, 2, 3, 4, 5, 6, 7, 10, 14, 21, for (var d = 30; d <= 720; d += 30) d};
 
-String _count(List<PlanLine> lines) {
-  final n = lines.where((l) => !l.charge).length;
-  return n > 0 ? instalmentsText(n) : '${lines.length} late ${lines.length == 1 ? 'charge' : 'charges'}';
+String _collectText(List<PlanLine> due, List<PlanLine> late) {
+  final w = instalmentsWords;
+  String text(List<PlanLine> lines, String Function(int, String) instalments, String Function(int, String) charges) {
+    final n = lines.where((l) => !l.charge).length, amount = Fmt.money(_sum(lines.map((l) => l.left)));
+    return n > 0 ? instalments(n, amount) : charges(lines.length, amount);
+  }
+
+  String today() => text(due, w.dueItemDue, w.dueItemDueCharges);
+  String before() => text(late, w.dueItemLate, w.dueItemLateCharges);
+  return late.isEmpty ? today() : (due.isEmpty ? before() : w.dueItemBoth(today(), before()));
+}
+
+String _payText(PlanState p, int days, double amount) {
+  final when = dueIn(days), money = Fmt.money(amount), item = _item(p);
+  return item == null ? instalmentsWords.dueItemPay(when, money, p.name) : instalmentsWords.dueItemPayFor(when, money, p.name, item);
 }
 
 double _owedBefore(PlanState p, DateTime day) => _sum([for (final l in p.unpaid) if (l.day.isBefore(day)) l.left]);
 
 Future<List<DueItem>> instalmentsDue(LedgerRepository ledger) async {
+  await instalmentsTexts.follow();
   final repo = InstalmentRepository(ledger);
   return [
     for (final a in await ledger.accounts())

@@ -5,6 +5,8 @@ import 'package:provider/provider.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/responsive.dart';
+import '../../l10n/clinic_texts.dart';
+import '../../l10n/shared_texts.dart';
 import '../../services/ads/ads.dart';
 import '../../state/clinic_controller.dart';
 import '../../state/ledger_controller.dart';
@@ -25,6 +27,7 @@ import 'visit_form.dart';
 import 'visit_pane.dart';
 
 // Its reports come in the same download as the type (lib/ui/parts.dart).
+export '../../l10n/clinic_texts.dart' show clinicTexts;
 export 'clinic_guide.dart' show clinicGuide;
 export 'clinic_reports.dart' show clinicReport;
 
@@ -61,7 +64,7 @@ class _ClinicViewState extends State<_ClinicView> {
 
   bool _writable() {
     if (_c.canEdit) return true;
-    toast(context, 'You can only view this account.');
+    toast(context, texts.viewOnlyAccount);
     return false;
   }
 
@@ -94,7 +97,7 @@ class _ClinicViewState extends State<_ClinicView> {
   void _receive() {
     if (!_writable()) return;
     if (_c.book.dues.isEmpty) {
-      toast(context, 'Nobody owes anything.');
+      toast(context, clinicWords.owedNobody);
       return;
     }
     final chosen = _wide && _selected != null ? _c.visit(_selected!) : null;
@@ -139,15 +142,15 @@ class _ClinicViewState extends State<_ClinicView> {
           children: [
             if (book.setUp)
               PopupMenuButton<String>(
-                tooltip: 'More',
+                tooltip: texts.more,
                 onSelected: _menu,
                 itemBuilder: (_) => [
-                  item('close', Icons.point_of_sale_outlined, 'Close the day'),
-                  item('dues', Icons.pending_actions_outlined, 'Patients who owe'),
-                  item('doctors', Icons.medical_services_outlined, 'Doctors and shares'),
-                  item('costs', Icons.receipt_outlined, 'Costs'),
-                  item('services', Icons.list_alt_rounded, 'Services and fees'),
-                  item('details', Icons.storefront_outlined, 'Clinic details'),
+                  item('close', Icons.point_of_sale_outlined, clinicWords.close),
+                  item('dues', Icons.pending_actions_outlined, clinicWords.owing),
+                  item('doctors', Icons.medical_services_outlined, clinicWords.doctorsAndShares),
+                  item('costs', Icons.receipt_outlined, clinicWords.costs),
+                  item('services', Icons.list_alt_rounded, clinicWords.servicesAndFees),
+                  item('details', Icons.storefront_outlined, clinicWords.details),
                 ],
               ),
           ],
@@ -183,7 +186,7 @@ class _ClinicViewState extends State<_ClinicView> {
             child: Row(
               children: [
                 ChoiceChip(
-                  label: Text('All  ${day.patients}'),
+                  label: Text(clinicWords.homeAll(day.patients)),
                   selected: doctor == null,
                   showCheckmark: false,
                   onSelected: (_) => setState(() => _doctor = null),
@@ -208,7 +211,11 @@ class _ClinicViewState extends State<_ClinicView> {
         Padding(
           padding: const EdgeInsets.fromLTRB(4, 16, 4, 8),
           child: Text(
-            tokens.isEmpty ? 'No patients' : 'Tokens  ${tokens.length}${day.waiting > 0 && doctor == null ? ', ${day.waiting} waiting' : ''}',
+            tokens.isEmpty
+                ? clinicWords.homeNoPatients
+                : day.waiting > 0 && doctor == null
+                ? clinicWords.homeTokensWaiting(tokens.length, day.waiting)
+                : clinicWords.homeTokens(tokens.length),
             style: Theme.of(context).textTheme.titleSmall?.copyWith(color: context.cash.muted),
           ),
         ),
@@ -220,7 +227,7 @@ class _ClinicViewState extends State<_ClinicView> {
       child: Column(
         children: [
           Text(
-            _day == book.today ? 'No patient yet today.' : 'No patient on this day.',
+            _day == book.today ? clinicWords.homeNobodyToday : clinicWords.homeNobody,
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: context.cash.muted),
             textAlign: TextAlign.center,
           ),
@@ -230,7 +237,7 @@ class _ClinicViewState extends State<_ClinicView> {
               onPressed: _new,
               style: FilledButton.styleFrom(backgroundColor: clinicColors(context).add),
               icon: const Icon(newVisitIcon),
-              label: const Text('New visit'),
+              label: Text(clinicWords.visitNew),
             ),
           ],
         ],
@@ -254,10 +261,8 @@ class _ClinicViewState extends State<_ClinicView> {
                     if (!book.setUp) {
                       return EmptyState(
                         icon: Icons.local_hospital_outlined,
-                        title: 'Run your clinic',
-                        message:
-                            'Add your doctors and their share, and your services with their fees. '
-                            'Then take each patient with a token, collect fees, and see what each doctor is owed.',
+                        title: clinicWords.homeEmpty,
+                        message: clinicWords.homeEmptyText,
                         help: true,
                         action: c.canEdit
                             ? Spot(
@@ -265,7 +270,7 @@ class _ClinicViewState extends State<_ClinicView> {
                                 child: FilledButton.icon(
                                   onPressed: () => openClinicSetup(context),
                                   icon: const Icon(Icons.add_rounded),
-                                  label: const Text('Set up the clinic'),
+                                  label: Text(clinicWords.setUp),
                                 ),
                               )
                             : null,
@@ -296,10 +301,10 @@ class _ClinicViewState extends State<_ClinicView> {
                             child: ConstrainedBox(
                               constraints: const BoxConstraints(maxWidth: 780),
                               child: selected == null
-                                  ? const EmptyState(
+                                  ? EmptyState(
                                       icon: Icons.person_search_outlined,
-                                      title: 'No visit chosen',
-                                      message: 'Choose a token to see the visit and the patient\'s earlier visits.',
+                                      title: clinicWords.homeNoVisit,
+                                      message: clinicWords.homeNoVisitText,
                                     )
                                   : BesideList(
                                       id: selected,
@@ -327,21 +332,21 @@ class _ClinicViewState extends State<_ClinicView> {
                   canEdit: c.canEdit,
                   collect: (
                     spot: 'receive',
-                    label: 'Receive payment',
-                    tip: 'Record money received (Ctrl+I)',
+                    label: clinicWords.receive,
+                    tip: clinicWords.homeReceiveHelp,
                     icon: collectIcon,
                     color: clinicColors(context).collect,
                     onTap: _receive,
                   ),
                   add: (
                     spot: 'visit',
-                    label: 'New visit',
-                    tip: 'Take a patient (Ctrl+N)',
+                    label: clinicWords.visitNew,
+                    tip: clinicWords.homeVisitHelp,
                     icon: newVisitIcon,
                     color: clinicColors(context).add,
                     onTap: _new,
                   ),
-                  labels: (_day == book.today ? 'Charged today' : 'Charged', 'Collected', 'Owed', 'All dues'),
+                  labels: (_day == book.today ? clinicWords.homeChargedToday : clinicWords.charged, texts.collected, clinicWords.owed, clinicWords.homeAllDues),
                   expected: day.charged,
                   collected: day.collected,
                   outstanding: day.owed,
@@ -395,10 +400,10 @@ class _DayCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                figure('${day.patients}', day.patients == 1 ? 'patient' : 'patients', null),
-                figure(veiled(context, Fmt.compact(day.collected)), 'collected', day.collected >= 0.005 ? c.inText : null),
-                figure(veiled(context, Fmt.compact(day.discounts)), 'discounts', null),
-                figure(veiled(context, Fmt.compact(day.owed)), 'owed', day.owed >= 0.005 ? c.outText : null),
+                figure('${day.patients}', clinicWords.homePatients(day.patients), null),
+                figure(veiled(context, Fmt.compact(day.collected)), clinicWords.homeCollected, day.collected >= 0.005 ? c.inText : null),
+                figure(veiled(context, Fmt.compact(day.discounts)), clinicWords.homeDiscounts, null),
+                figure(veiled(context, Fmt.compact(day.owed)), clinicWords.owedInside, day.owed >= 0.005 ? c.outText : null),
               ],
             ),
             if (day.byDoctor.length > 1) ...[
@@ -413,7 +418,7 @@ class _DayCard extends StatelessWidget {
               child: TextButton.icon(
                 onPressed: onClose,
                 icon: const Icon(Icons.point_of_sale_outlined, size: 18),
-                label: Text('Close the day: ${veiled(context, Fmt.money(day.drawer))} in cash'),
+                label: Text(clinicWords.closeWith(veiled(context, Fmt.money(day.drawer)))),
               ),
             ),
           ],
@@ -445,7 +450,7 @@ class _DueBack extends StatelessWidget {
               children: [
                 Icon(Icons.event_repeat_rounded, size: 18, color: Theme.of(context).colorScheme.primary),
                 const SizedBox(width: 8),
-                Text(today ? 'Due back today  ${visits.length}' : 'Due back this day  ${visits.length}', style: t.labelLarge),
+                Text(today ? clinicWords.dueBackToday(visits.length) : clinicWords.dueBack(visits.length), style: t.labelLarge),
               ],
             ),
             for (final v in visits)
@@ -456,18 +461,18 @@ class _DueBack extends StatelessWidget {
                       onTap: () => openVisitPage(context, v.id),
                       child: Padding(
                         padding: const EdgeInsets.symmetric(vertical: 8),
-                        child: Text('${v.name}, to see ${v.doctorName}', style: t.bodyMedium),
+                        child: Text(clinicWords.dueBackLine(v.name, v.doctorName), style: t.bodyMedium),
                       ),
                     ),
                   ),
                   IconButton(
-                    tooltip: 'Send a reminder',
+                    tooltip: texts.reminderSend,
                     icon: const Icon(Icons.notifications_active_outlined, size: 20),
                     onPressed: () => showSendReminder(
                       context,
                       person: v.person,
-                      title: 'Remind about the next visit',
-                      subject: 'Your next visit',
+                      title: clinicWords.nextRemind,
+                      subject: clinicWords.nextSubject,
                       message: nextVisitText(v, c.issuer),
                     ),
                   ),

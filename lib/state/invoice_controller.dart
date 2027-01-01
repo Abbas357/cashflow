@@ -4,6 +4,8 @@ import 'package:flutter/foundation.dart';
 
 import '../data/models/models.dart';
 import '../data/repositories/invoice_repository.dart';
+import '../l10n/invoices_texts.dart';
+import '../l10n/shared_texts.dart';
 import 'invoices.dart';
 import 'ledger_controller.dart';
 
@@ -32,7 +34,7 @@ class InvoiceController extends ChangeNotifier {
 
   bool get canEdit => ledger.current?.id == accountId && (ledger.current?.canEdit ?? false);
 
-  String get name => ledger.accounts.where((a) => a.id == accountId).firstOrNull?.name ?? 'Invoices';
+  String get name => ledger.accounts.where((a) => a.id == accountId).firstOrNull?.name ?? texts.typeInvoices;
 
   /// The name at the top of an invoice: the business set here, else the account's name.
   String get business => book.settings.name.trim().isEmpty ? name : book.settings.name.trim();
@@ -161,9 +163,9 @@ class InvoiceController extends ChangeNotifier {
 
   List<(InvoiceState, double)> _onOne(String invoiceId, double amount) {
     final i = book.invoice(invoiceId);
-    if (i == null || !i.counts) throw StateError('This invoice can no longer take a payment');
+    if (i == null || !i.counts) throw StateError(invoicesWords.refuseNoPaymentThis);
     if ((amount * 100).round() > (i.balance * 100).round()) {
-      throw ArgumentError.value(amount, 'amount', 'More than the invoice still owes');
+      throw ArgumentError.value(amount, 'amount', invoicesWords.refuseOverInvoice);
     }
     return [(i, amount)];
   }

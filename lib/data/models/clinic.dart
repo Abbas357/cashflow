@@ -1,3 +1,4 @@
+import '../../l10n/clinic_texts.dart';
 import 'models.dart';
 
 double _num(Object? v) => (v as num? ?? 0).toDouble();
@@ -64,12 +65,9 @@ class ClinicDetails {
 }
 
 enum ShareKind {
-  percent('A percent of the fees'),
-  fixed('A fixed amount per patient'),
-  none('No share');
-
-  final String label;
-  const ShareKind(this.label);
+  percent,
+  fixed,
+  none;
 
   static ShareKind parse(String? v) => values.where((k) => k.name == v).firstOrNull ?? none;
 }
@@ -130,16 +128,22 @@ class ClinicDoctor {
 }
 
 enum ServiceKind {
-  consultation('Consultation'),
-  followUp('Follow up'),
-  other('Other');
-
-  final String label;
-  const ServiceKind(this.label);
+  consultation,
+  followUp,
+  other;
 
   String get code => this == followUp ? 'follow_up' : name;
 
   static ServiceKind parse(String? v) => values.where((k) => k.code == v).firstOrNull ?? other;
+}
+
+/// Apart from the enum, so that on the web the texts stay out of the first download.
+extension ServiceKindText on ServiceKind {
+  String get label => switch (this) {
+    ServiceKind.consultation => clinicWords.consultation,
+    ServiceKind.followUp => clinicWords.followUp,
+    ServiceKind.other => clinicWords.serviceWhenChosen,
+  };
 }
 
 class ClinicService {

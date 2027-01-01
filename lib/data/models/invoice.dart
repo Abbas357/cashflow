@@ -1,3 +1,4 @@
+import '../../l10n/invoices_texts.dart';
 import 'models.dart';
 
 double _num(Object? v) => (v as num? ?? 0).toDouble();
@@ -133,6 +134,11 @@ class InvoiceItem {
 
 enum DiscountKind { amount, percent }
 
+/// Apart from the class, so that on the web the texts stay out of the first download.
+extension InvoiceText on Invoice {
+  String get numberText => number == null ? invoicesWords.estimate : '$prefix$number';
+}
+
 class Invoice {
   final String id;
   final String accountId;
@@ -179,8 +185,6 @@ class Invoice {
   bool get issued => issuedAt != null;
   bool get cancelled => cancelledAt != null;
   bool get estimate => !issued;
-
-  String get numberText => number == null ? 'Estimate' : '$prefix$number';
 
   Invoice copyWith({
     String? personId,

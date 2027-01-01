@@ -1,5 +1,6 @@
 import 'package:uuid/uuid.dart';
 
+import '../../l10n/instalments_texts.dart';
 import 'models.dart';
 
 double _num(Object? v) => (v as num? ?? 0).toDouble();
@@ -10,51 +11,67 @@ T _named<T extends Enum>(List<T> values, Object? v) => values.where((e) => e.nam
 String instalmentPartId(String planId, String part) => const Uuid().v5(Namespace.url.value, 'cashflow:instalments:$planId:$part');
 
 enum PlanSide {
-  collect('I collect', 'Received'),
-  pay('I pay', 'Paid');
-
-  final String label;
-
-  /// What was done with money that has moved.
-  final String done;
-  const PlanSide(this.label, this.done);
+  collect,
+  pay;
 
   bool get collecting => this == collect;
 }
 
-enum PlanEvery {
-  month('Every month', 'month', 'months'),
-  week('Every week', 'week', 'weeks'),
-  fortnight('Every two weeks', 'instalment', 'instalments');
+extension PlanSideText on PlanSide {
+  String get label => switch (this) {
+    PlanSide.collect => instalmentsWords.collectSide,
+    PlanSide.pay => instalmentsWords.paySide,
+  };
 
-  final String label;
-  final String one;
-  final String many;
-  const PlanEvery(this.label, this.one, this.many);
+  /// What was done with money that has moved.
+  String get done => doneIn(instalmentsWords);
+
+  String doneIn(InstalmentsTexts words) => collecting ? words.doneReceived : words.donePaid;
+}
+
+enum PlanEvery { month, week, fortnight }
+
+extension PlanEveryText on PlanEvery {
+  String get label => switch (this) {
+    PlanEvery.month => instalmentsWords.everyMonth,
+    PlanEvery.week => instalmentsWords.everyWeek,
+    PlanEvery.fortnight => instalmentsWords.everyTwoWeeks,
+  };
+
+  /// What is counted, after the number.
+  String get many => switch (this) {
+    PlanEvery.month => instalmentsWords.unitMonths,
+    PlanEvery.week => instalmentsWords.unitWeeks,
+    PlanEvery.fortnight => instalmentsWords.unitInstalments,
+  };
 }
 
 enum PlanRole { other, guarantor }
 
 /// Only [payment], [advance] and [back] are money that moved.
-enum PlanMoneyKind {
-  payment('Payment'),
-  advance('Advance'),
-  discount('Discount'),
-  charge('Late charge'),
-  back('Given back');
+enum PlanMoneyKind { payment, advance, discount, charge, back }
 
-  final String label;
-  const PlanMoneyKind(this.label);
+extension PlanMoneyKindText on PlanMoneyKind {
+  String get label => labelIn(instalmentsWords);
+
+  String labelIn(InstalmentsTexts words) => switch (this) {
+    PlanMoneyKind.payment => words.payment,
+    PlanMoneyKind.advance => words.advance,
+    PlanMoneyKind.discount => words.discount,
+    PlanMoneyKind.charge => words.lateCharge,
+    PlanMoneyKind.back => words.givenBack,
+  };
 }
 
-enum PlanChangeKind {
-  moved('Days moved'),
-  edited('Plan changed'),
-  stopped('Stopped'),
-  resumed('Started again');
+enum PlanChangeKind { moved, edited, stopped, resumed }
 
-  final String label;
-  const PlanChangeKind(this.label);
+extension PlanChangeKindText on PlanChangeKind {
+  String get label => switch (this) {
+    PlanChangeKind.moved => instalmentsWords.daysMoved,
+    PlanChangeKind.edited => instalmentsWords.planChanged,
+    PlanChangeKind.stopped => instalmentsWords.stopped,
+    PlanChangeKind.resumed => instalmentsWords.startedAgain,
+  };
 }
 
 /// Who gives the papers. One per account: its id is the account's.
@@ -293,7 +310,7 @@ class InstalmentChange {
   final DateTime day;
   final PlanChangeKind kind;
 
-  /// What was changed, in words.
+  /// What was changed, in words, in the language it was written in.
   final String what;
   final String note;
   final String createdBy;

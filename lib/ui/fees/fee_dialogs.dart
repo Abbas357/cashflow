@@ -6,6 +6,8 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/calculator.dart';
 import '../../core/utils/formatters.dart';
 import '../../data/models/models.dart';
+import '../../l10n/fees_texts.dart';
+import '../../l10n/shared_texts.dart';
 import '../../state/fee_controller.dart';
 import '../widgets/note_field.dart';
 import 'fee_widgets.dart';
@@ -52,18 +54,18 @@ class DueDayField extends StatelessWidget {
     initialValue: value,
     isExpanded: true,
     menuMaxHeight: 360,
-    decoration: const InputDecoration(labelText: 'Due each month on', prefixIcon: Icon(Icons.event_repeat_outlined)),
+    decoration: InputDecoration(labelText: feesWords.dueEachMonth, prefixIcon: const Icon(Icons.event_repeat_outlined)),
     items: [
-      const DropdownMenuItem(value: FeeGroup.joiningDay, child: Text('The day each member joined')),
-      for (var d = 1; d <= 28; d++) DropdownMenuItem(value: d, child: Text('The ${dueDayText(d).substring(4)}')),
-      const DropdownMenuItem(value: 31, child: Text('The last day')),
+      DropdownMenuItem(value: FeeGroup.joiningDay, child: Text(feesWords.dueJoiningDay)),
+      for (var d = 1; d <= 28; d++) DropdownMenuItem(value: d, child: Text(feesWords.dueOnDay('$d'))),
+      DropdownMenuItem(value: 31, child: Text(feesWords.dueOnDay('31'))),
     ],
     onChanged: (v) => onChanged(v ?? value),
   );
 }
 
 List<Widget> _actions(BuildContext context, String label, VoidCallback? onSave) => [
-  TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+  TextButton(onPressed: () => Navigator.pop(context), child: Text(texts.cancel)),
   FilledButton(
     style: FilledButton.styleFrom(minimumSize: const Size(88, 44)),
     onPressed: onSave,
@@ -87,7 +89,7 @@ Widget _fromField(List<DateTime> months, DateTime value, ValueChanged<DateTime> 
   initialValue: value,
   isExpanded: true,
   menuMaxHeight: 360,
-  decoration: const InputDecoration(labelText: 'From', prefixIcon: Icon(Icons.event_outlined)),
+  decoration: InputDecoration(labelText: feesWords.feeFrom, prefixIcon: const Icon(Icons.event_outlined)),
   items: [for (final m in months) DropdownMenuItem(value: m, child: Text(Fmt.month(m)))],
   onChanged: (m) => onChanged(m ?? value),
 );
@@ -126,8 +128,8 @@ class _GroupDialogState extends State<_GroupDialog> {
     final name = _name.text.trim();
     final fee = _feeFixed ? widget.group!.fee : feeMoney(_fee.text);
     setState(() {
-      _nameError = name.isEmpty ? 'Name the group, such as Class 5 or Morning batch' : null;
-      _feeError = fee == null || fee < 0 ? 'Enter the monthly fee' : null;
+      _nameError = name.isEmpty ? feesWords.groupNameMissing : null;
+      _feeError = fee == null || fee < 0 ? feesWords.feeMissing : null;
     });
     if (_nameError != null || _feeError != null) return;
     final g = widget.group;
@@ -147,7 +149,7 @@ class _GroupDialogState extends State<_GroupDialog> {
     final c = context.cash;
     final g = widget.group;
     return AlertDialog(
-      title: Text(g == null ? 'New group' : 'Edit group'),
+      title: Text(g == null ? feesWords.groupNew : feesWords.groupEdit),
       content: SizedBox(
         width: 420,
         child: SingleChildScrollView(
@@ -162,8 +164,8 @@ class _GroupDialogState extends State<_GroupDialog> {
                 textCapitalization: TextCapitalization.words,
                 onChanged: (_) => setState(() => _nameError = null),
                 decoration: InputDecoration(
-                  labelText: 'Group',
-                  hintText: 'Class 5, Morning batch, Gold plan',
+                  labelText: feesWords.group,
+                  hintText: feesWords.groupHint,
                   counterText: '',
                   errorText: _nameError,
                   prefixIcon: const Icon(groupIcon),
@@ -172,14 +174,13 @@ class _GroupDialogState extends State<_GroupDialog> {
               const SizedBox(height: 14),
               if (_feeFixed)
                 Text(
-                  'The fee is ${Fmt.money(widget.fees.book.feeNow(g!.id))} a month now. To set a new fee from a month, '
-                  'use Change the fee.',
+                  feesWords.groupFeeFixed(Fmt.money(widget.fees.book.feeNow(g!.id))),
                   style: t.bodySmall?.copyWith(color: c.muted),
                 )
               else
                 feeAmountField(
                   _fee,
-                  label: 'Monthly fee',
+                  label: feesWords.feeMonthly,
                   error: _feeError,
                   onChanged: (_) => setState(() => _feeError = null),
                 ),
@@ -189,7 +190,7 @@ class _GroupDialogState extends State<_GroupDialog> {
           ),
         ),
       ),
-      actions: _actions(context, g == null ? 'Add group' : 'Save', _save),
+      actions: _actions(context, g == null ? feesWords.groupAdd : texts.save, _save),
     );
   }
 }
@@ -226,7 +227,7 @@ class _GroupFeeDialogState extends State<_GroupFeeDialog> {
   Future<void> _save() async {
     final v = feeMoney(_amount.text);
     if (v == null || v < 0) {
-      setState(() => _error = 'Enter the new monthly fee');
+      setState(() => _error = feesWords.feeNewMissing);
       return;
     }
     Navigator.pop(context);
@@ -244,18 +245,18 @@ class _GroupFeeDialogState extends State<_GroupFeeDialog> {
     final own = members.length - onGroup;
     final before = book.rules.feeIn(g.id, monthAfter(_from, -1));
     return AlertDialog(
-      title: Text('Change the fee of ${g.name}'),
+      title: Text(feesWords.groupFeeTitle(g.name)),
       content: SizedBox(
         width: 440,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('The fee is ${Fmt.money(book.feeNow(g.id))} a month now.', style: t.bodyMedium),
+            Text(feesWords.groupFeeNow(Fmt.money(book.feeNow(g.id))), style: t.bodyMedium),
             const SizedBox(height: 16),
             feeAmountField(
               _amount,
-              label: 'New monthly fee',
+              label: feesWords.feeNew,
               error: _error,
               autofocus: true,
               onChanged: (_) => setState(() => _error = null),
@@ -265,21 +266,21 @@ class _GroupFeeDialogState extends State<_GroupFeeDialog> {
             _fromField(_months, _from, (m) => setState(() => _from = m)),
             const SizedBox(height: 10),
             Text(
-              '${Fmt.month(monthAfter(_from, -1))} and earlier stay at ${Fmt.money(before)}.',
+              feesWords.feeEarlier(Fmt.month(monthAfter(_from, -1)), Fmt.money(before)),
               style: t.bodySmall?.copyWith(color: c.muted),
             ),
             const SizedBox(height: 4),
             Text(
               [
-                onGroup == 1 ? '1 member pays the new fee.' : '$onGroup members pay the new fee.',
-                if (own > 0) own == 1 ? '1 with a fee of their own keeps it.' : '$own with a fee of their own keep theirs.',
+                feesWords.groupFeePay(onGroup),
+                if (own > 0) feesWords.groupFeeOwn(own),
               ].join(' '),
               style: t.bodySmall?.copyWith(color: c.muted),
             ),
           ],
         ),
       ),
-      actions: _actions(context, 'Change fee', _save),
+      actions: _actions(context, feesWords.feeSave, _save),
     );
   }
 }
@@ -320,7 +321,7 @@ class _MemberFeeDialogState extends State<_MemberFeeDialog> {
   Future<void> _save() async {
     final v = feeMoney(_amount.text);
     if (_own && (v == null || v < 0)) {
-      setState(() => _error = 'Enter their monthly fee');
+      setState(() => _error = feesWords.feeOwnMissing);
       return;
     }
     Navigator.pop(context);
@@ -337,7 +338,7 @@ class _MemberFeeDialogState extends State<_MemberFeeDialog> {
     final before = s.plan.amountIn(monthAfter(_from, -1));
     final paidAhead = s.dues.months.where((m) => !m.month.isBefore(_from) && m.paid >= 0.005).length;
     return AlertDialog(
-      title: const Text('Change the fee'),
+      title: Text(feesWords.feeChange),
       content: SizedBox(
         width: 440,
         child: SingleChildScrollView(
@@ -346,15 +347,16 @@ class _MemberFeeDialogState extends State<_MemberFeeDialog> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                '${s.name} pays ${Fmt.money(s.feeNow)} a month now, '
-                '${s.onGroupFeeNow ? 'the fee of ${s.group?.name ?? 'their group'}' : 'a fee of their own'}.',
+                s.onGroupFeeNow
+                    ? feesWords.feeNowGroup(s.name, Fmt.money(s.feeNow), s.group?.name ?? feesWords.theirGroup)
+                    : feesWords.feeNowOwn(s.name, Fmt.money(s.feeNow)),
                 style: t.bodyMedium,
               ),
               const SizedBox(height: 14),
               SegmentedButton<bool>(
-                segments: const [
-                  ButtonSegment(value: true, label: Text('Their own fee'), icon: Icon(Icons.sell_outlined)),
-                  ButtonSegment(value: false, label: Text("The group's fee"), icon: Icon(groupIcon)),
+                segments: [
+                  ButtonSegment(value: true, label: Text(feesWords.feeOwn), icon: const Icon(Icons.sell_outlined)),
+                  ButtonSegment(value: false, label: Text(feesWords.feeOfGroup), icon: const Icon(groupIcon)),
                 ],
                 selected: {_own},
                 onSelectionChanged: (v) => setState(() => _own = v.first),
@@ -363,8 +365,8 @@ class _MemberFeeDialogState extends State<_MemberFeeDialog> {
               if (_own)
                 feeAmountField(
                   _amount,
-                  label: 'Their monthly fee',
-                  helper: 'A discount, a scholarship or a different fee. Changes to the group fee no longer count for them.',
+                  label: feesWords.feeOwnAmount,
+                  helper: feesWords.feeOwnText,
                   error: _error,
                   autofocus: true,
                   onChanged: (_) => setState(() => _error = null),
@@ -372,8 +374,7 @@ class _MemberFeeDialogState extends State<_MemberFeeDialog> {
                 )
               else
                 Text(
-                  'Back to ${Fmt.money(groupFee)} a month, the fee of ${group?.name ?? 'their group'}, '
-                  'and any change to it from then on.',
+                  feesWords.feeBack(Fmt.money(groupFee), group?.name ?? feesWords.theirGroup),
                   style: t.bodyMedium,
                 ),
               const SizedBox(height: 14),
@@ -381,15 +382,15 @@ class _MemberFeeDialogState extends State<_MemberFeeDialog> {
               const SizedBox(height: 10),
               Text(
                 s.plan.covers(monthAfter(_from, -1))
-                    ? '${Fmt.month(monthAfter(_from, -1))} and earlier stay at ${Fmt.money(before)}.'
-                    : 'From the first month.',
+                    ? feesWords.feeEarlier(Fmt.month(monthAfter(_from, -1)), Fmt.money(before))
+                    : feesWords.feeFromFirst,
                 style: t.bodySmall?.copyWith(color: c.muted),
               ),
               if (paidAhead > 0)
                 Padding(
                   padding: const EdgeInsets.only(top: 4),
                   child: Text(
-                    'Money already paid for those months counts towards the new fee.',
+                    feesWords.feePaidAhead,
                     style: t.bodySmall?.copyWith(color: warnColor(context)),
                   ),
                 ),
@@ -397,7 +398,7 @@ class _MemberFeeDialogState extends State<_MemberFeeDialog> {
           ),
         ),
       ),
-      actions: _actions(context, 'Change fee', _save),
+      actions: _actions(context, feesWords.feeSave, _save),
     );
   }
 }
@@ -451,7 +452,7 @@ class _MoveDialogState extends State<_MoveDialog> {
     final from = book.group(groupIn(s.member, s.changes, _from));
     final own = !onGroupFee(s.member, s.changes, _from);
     return AlertDialog(
-      title: Text('Move ${s.name}'),
+      title: Text(feesWords.moveTitle(s.name)),
       content: SizedBox(
         width: 440,
         child: Column(
@@ -459,14 +460,14 @@ class _MoveDialogState extends State<_MoveDialog> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             if (others.isEmpty)
-              Text('There is no other group yet. Add one first.', style: t.bodyMedium)
+              Text(feesWords.moveNoGroup, style: t.bodyMedium)
             else ...[
-              Text('${s.name} is in ${from?.name ?? 'a group'} now.', style: t.bodyMedium),
+              Text(feesWords.moveNow(s.name, from?.name ?? feesWords.aGroup), style: t.bodyMedium),
               const SizedBox(height: 16),
               DropdownButtonFormField<String>(
                 initialValue: _to,
                 isExpanded: true,
-                decoration: const InputDecoration(labelText: 'To', prefixIcon: Icon(groupIcon)),
+                decoration: InputDecoration(labelText: feesWords.moveTo, prefixIcon: const Icon(groupIcon)),
                 items: [for (final g in others) DropdownMenuItem(value: g.id, child: Text(g.name))],
                 onChanged: (v) => setState(() => _to = v ?? _to),
               ),
@@ -476,16 +477,15 @@ class _MoveDialogState extends State<_MoveDialog> {
               if (to != null)
                 Text(
                   own
-                      ? 'They keep their own fee of ${Fmt.money(s.plan.amountIn(_from))}.'
-                      : 'From ${Fmt.month(_from)} they pay ${Fmt.money(book.rules.feeIn(to.id, _from))} a month, the fee of ${to.name}. '
-                            'Earlier months stay as they were.',
+                      ? feesWords.moveOwnFee(Fmt.money(s.plan.amountIn(_from)))
+                      : feesWords.moveText(Fmt.month(_from), Fmt.money(book.rules.feeIn(to.id, _from)), to.name),
                   style: t.bodySmall?.copyWith(color: c.muted),
                 ),
               if (to != null && to.dueDay != from?.dueDay)
                 Padding(
                   padding: const EdgeInsets.only(top: 4),
                   child: Text(
-                    'Fees in ${to.name} are due ${to.dueDay == FeeGroup.joiningDay ? 'on the day each joined' : 'on ${dueDayText(to.dueDay)}'}.',
+                    to.dueDay == FeeGroup.joiningDay ? feesWords.moveDueJoined(to.name) : feesWords.moveDueOn(to.name, dueDayText(to.dueDay)),
                     style: t.bodySmall?.copyWith(color: c.muted),
                   ),
                 ),
@@ -493,7 +493,7 @@ class _MoveDialogState extends State<_MoveDialog> {
           ],
         ),
       ),
-      actions: _actions(context, 'Move', others.isEmpty ? null : _save),
+      actions: _actions(context, feesWords.move, others.isEmpty ? null : _save),
     );
   }
 }
@@ -537,7 +537,7 @@ class _LeaveDialogState extends State<_LeaveDialog> {
       initialDate: _end,
       firstDate: widget.member.member.joinedOn,
       lastDate: DateTime.now().add(const Duration(days: 366)),
-      helpText: 'Last day',
+      helpText: feesWords.leaveLastDay,
     );
     if (d != null) setState(() => _end = d);
   }
@@ -555,7 +555,7 @@ class _LeaveDialogState extends State<_LeaveDialog> {
     final (after, charges) = _after;
     final owed = after.owed + charges;
     return AlertDialog(
-      title: Text('${s.name} is leaving'),
+      title: Text(feesWords.leaveTitle(s.name)),
       content: SizedBox(
         width: 440,
         child: Column(
@@ -566,24 +566,24 @@ class _LeaveDialogState extends State<_LeaveDialog> {
               onTap: _pick,
               borderRadius: BorderRadius.circular(AppTheme.radius),
               child: InputDecorator(
-                decoration: const InputDecoration(labelText: 'Last day', prefixIcon: Icon(Icons.logout_rounded)),
+                decoration: InputDecoration(labelText: feesWords.leaveLastDay, prefixIcon: const Icon(Icons.logout_rounded)),
                 child: Text(Fmt.day(_end)),
               ),
             ),
             const SizedBox(height: 8),
             Text(
-              'The fee is owed up to the end of ${Fmt.month(_end)} and not after. Their history stays.',
+              feesWords.leaveOwedUpTo(Fmt.month(_end)),
               style: t.bodySmall?.copyWith(color: c.muted),
             ),
             const SizedBox(height: 10),
             Text(
-              owed >= 0.005 ? 'Still owed then: ${Fmt.money(owed)}.' : 'Nothing will be owed.',
+              owed >= 0.005 ? feesWords.leaveOwed(Fmt.money(owed)) : feesWords.leaveNothingOwed,
               style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w600, color: owed >= 0.005 ? c.outText : c.inText),
             ),
           ],
         ),
       ),
-      actions: _actions(context, 'Member leaving', _save),
+      actions: _actions(context, feesWords.memberLeaving, _save),
     );
   }
 }
@@ -613,7 +613,16 @@ class _ChargeDialogState extends State<_ChargeDialog> {
   List<String> _used = const [];
   String? _whatError, _amountError;
 
-  static const _usual = ['Admission', 'Exam fee', 'Uniform', 'Books', 'Registration', 'Late fee', 'Annual charges', 'Trip'];
+  static List<String> get _usual => [
+    feesWords.usualAdmission,
+    feesWords.usualExam,
+    feesWords.usualUniform,
+    feesWords.usualBooks,
+    feesWords.usualRegistration,
+    feesWords.usualLate,
+    feesWords.usualAnnual,
+    feesWords.usualTrip,
+  ];
 
   List<MemberState> get _members => widget.member != null
       ? [widget.member!]
@@ -641,7 +650,7 @@ class _ChargeDialogState extends State<_ChargeDialog> {
       initialDate: _date,
       firstDate: DateTime(2000),
       lastDate: DateTime.now().add(const Duration(days: 366)),
-      helpText: 'Owed from',
+      helpText: feesWords.chargeOwedFrom,
     );
     if (d != null) setState(() => _date = d);
   }
@@ -650,8 +659,8 @@ class _ChargeDialogState extends State<_ChargeDialog> {
     final v = feeMoney(_amount.text);
     final members = _members;
     setState(() {
-      _whatError = _what.text.trim().isEmpty ? 'Say what it is for' : null;
-      _amountError = v == null || v <= 0 ? 'Enter the amount' : null;
+      _whatError = _what.text.trim().isEmpty ? feesWords.chargeWhatMissing : null;
+      _amountError = v == null || v <= 0 ? feesWords.chargeAmountMissing : null;
     });
     if (_whatError != null || _amountError != null || members.isEmpty) return;
     Navigator.pop(context);
@@ -665,7 +674,7 @@ class _ChargeDialogState extends State<_ChargeDialog> {
     final n = _members.length;
     final group = widget.group;
     return AlertDialog(
-      title: Text(group == null ? 'A charge for ${widget.member!.name}' : 'A charge for ${group.name}'),
+      title: Text(feesWords.chargeFor(group == null ? widget.member!.name : group.name)),
       content: SizedBox(
         width: 420,
         child: SingleChildScrollView(
@@ -673,7 +682,7 @@ class _ChargeDialogState extends State<_ChargeDialog> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              NoteField(controller: _what, focusNode: _whatFocus, notes: _used, label: 'What for', hint: 'Admission, exam fee'),
+              NoteField(controller: _what, focusNode: _whatFocus, notes: _used, label: feesWords.chargeWhat, hint: feesWords.chargeWhatHint),
               if (_whatError != null)
                 Padding(
                   padding: const EdgeInsets.only(left: 12, top: 4),
@@ -682,7 +691,7 @@ class _ChargeDialogState extends State<_ChargeDialog> {
               const SizedBox(height: 14),
               feeAmountField(
                 _amount,
-                label: group == null ? 'Amount' : 'Amount for each member',
+                label: group == null ? texts.amount : feesWords.chargeEachAmount,
                 error: _amountError,
                 onChanged: (_) => setState(() => _amountError = null),
               ),
@@ -691,24 +700,24 @@ class _ChargeDialogState extends State<_ChargeDialog> {
                 onTap: _pick,
                 borderRadius: BorderRadius.circular(AppTheme.radius),
                 child: InputDecorator(
-                  decoration: const InputDecoration(labelText: 'Owed from', prefixIcon: Icon(Icons.calendar_today_outlined)),
+                  decoration: InputDecoration(labelText: feesWords.chargeOwedFrom, prefixIcon: const Icon(Icons.calendar_today_outlined)),
                   child: Text(Fmt.day(_date)),
                 ),
               ),
               const SizedBox(height: 10),
               Text(
                 group == null
-                    ? 'Owed once, on top of the monthly fee, until it is paid.'
+                    ? feesWords.chargeOnce
                     : n == 0
-                    ? 'Nobody is in ${group.name} now.'
-                    : 'Each of the $n ${n == 1 ? 'member' : 'members'} in ${group.name} owes it once, until it is paid.',
+                    ? feesWords.chargeNobody(group.name)
+                    : feesWords.chargeEach(n, group.name),
                 style: t.bodySmall?.copyWith(color: c.muted),
               ),
             ],
           ),
         ),
       ),
-      actions: _actions(context, 'Add charge', n == 0 ? null : _save),
+      actions: _actions(context, feesWords.chargeAdd, n == 0 ? null : _save),
     );
   }
 }

@@ -1,0 +1,1653 @@
+{
+  "@@locale": "en",
+  "adjustAbsenceHint": "Sick, leave without pay",
+  "@adjustAbsenceHint": {
+    "description": "Examples in the field for a reason."
+  },
+  "adjustAbsenceSave": "Cut pay",
+  "@adjustAbsenceSave": {
+    "description": "A button: days not worked come off the pay."
+  },
+  "adjustAdded": "Added to the pay of {month}.",
+  "@adjustAdded": {
+    "description": "Under a bonus.",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "adjustAdds": "Adds {amount}.",
+  "@adjustAdds": {
+    "description": "After \"Paid Rs 1,200 a day.\": what the days worked come to.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "adjustAmountMissing": "Enter the amount",
+  "adjustBonus": "Add a bonus",
+  "@adjustBonus": {
+    "description": "A title."
+  },
+  "adjustBonusHint": "Eid, Diwali, overtime, good work",
+  "@adjustBonusHint": {
+    "description": "Examples in the field for a reason."
+  },
+  "adjustCuts": "Cuts {amount} a day.",
+  "@adjustCuts": {
+    "description": "Under a number of days not worked.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "adjustCutsPart": "Cuts {salary} ÷ {days} days = {amount} a day.",
+  "@adjustCutsPart": {
+    "description": "Under a number of days not worked: how the pay for one day is worked out.",
+    "placeholders": {
+      "salary": {
+        "type": "String"
+      },
+      "days": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "adjustDaysHint": "Week 1, the wedding season",
+  "@adjustDaysHint": {
+    "description": "Examples in the field for a reason."
+  },
+  "adjustDaysMissing": "Enter the number of days",
+  "adjustDaysSave": "Add days",
+  "@adjustDaysSave": {
+    "description": "A button: the days someone worked."
+  },
+  "adjustDeduction": "Add a deduction",
+  "@adjustDeduction": {
+    "description": "A title."
+  },
+  "adjustDeductionHint": "Damage, a loss, a fine",
+  "@adjustDeductionHint": {
+    "description": "Examples in the field for a reason."
+  },
+  "adjustMonth": "In the pay of",
+  "@adjustMonth": {
+    "description": "The label of a month."
+  },
+  "adjustPays": "Paid {amount} a day.",
+  "@adjustPays": {
+    "description": "Under a number of days worked.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "adjustTakesOff": "Takes off {amount}.",
+  "@adjustTakesOff": {
+    "description": "After \"Cuts Rs 1,000 a day.\": what the days not worked come to.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "adjustTooMany": "{month} has {days} days",
+  "@adjustTooMany": {
+    "description": "Under a number of days that is too high.",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "advance": "Advance",
+  "@advance": {
+    "description": "A part of the salary given before pay day: a line of a salary slip, the label of an amount and the head of a column."
+  },
+  "advanceAmount": "Advance given",
+  "@advanceAmount": {
+    "description": "The label of an amount."
+  },
+  "advanceAmountMissing": "Enter the advance given",
+  "advanceAtOnce": "All at once",
+  "@advanceAtOnce": {
+    "description": "A choice: the whole advance comes off one month of pay."
+  },
+  "advanceDone": "All taken off",
+  "@advanceDone": {
+    "description": "Under an advance: nothing of it is left to take off."
+  },
+  "advanceEach": "Taken off each month",
+  "@advanceEach": {
+    "description": "The label of an amount."
+  },
+  "advanceEachHigh": "Less than the advance, or take it all at once",
+  "@advanceEachHigh": {
+    "description": "Under the amount taken off each month, when it is too high."
+  },
+  "advanceEachMissing": "Enter what comes off each month",
+  "advanceEarlier": "{amount} of earlier advances is still to come off their pay.",
+  "@advanceEarlier": {
+    "description": "Under the employee an advance is given to.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "advanceFrom": "From the pay of",
+  "@advanceFrom": {
+    "description": "The label of a month: the first one the advance comes off."
+  },
+  "advanceGivenFor": "{amount} given {date}, {reason}",
+  "@advanceGivenFor": {
+    "description": "An advance in a list. The last value is what the user typed.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "advanceGivenOn": "{amount} given {date}",
+  "@advanceGivenOn": {
+    "description": "An advance in a list.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "advanceHow": "Take it off their pay",
+  "@advanceHow": {
+    "description": "A heading above the choices \"All at once\" and \"Over months\"."
+  },
+  "advanceLine": "Cash Out in {book}",
+  "@advanceLine": {
+    "description": "Under an advance: the cash book that has its line.",
+    "placeholders": {
+      "book": {
+        "type": "String"
+      }
+    }
+  },
+  "advanceOff": "Off the pay of {month}",
+  "@advanceOff": {
+    "description": "Under an advance: when it is taken off.",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "advanceOffEach": "{amount} a month, {from} to {to}",
+  "@advanceOffEach": {
+    "description": "Under an advance that is taken off over some months. The last two values are months.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "advanceOn": "Given on",
+  "@advanceOn": {
+    "description": "The label of a date."
+  },
+  "advanceOver": "Over months",
+  "@advanceOver": {
+    "description": "A choice: the advance comes off the pay in parts."
+  },
+  "advancePlan": "{count, plural, other{{amount} a month from {from} to {to}, {count} months.}}",
+  "@advancePlan": {
+    "description": "Under an advance that is taken off over some months. The values from and to are months.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "advancePlanLast": "{count, plural, other{{amount} a month from {from} to {to}, {count} months, the last {last}.}}",
+  "@advancePlanLast": {
+    "description": "Under an advance that is taken off over some months. The values from and to are months, the last one is the amount of the last month.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
+  },
+  "advanceReasonHint": "Medical, a wedding, school fees",
+  "@advanceReasonHint": {
+    "description": "Examples in the field for a reason."
+  },
+  "advances": "Advances",
+  "@advances": {
+    "description": "A heading above the parts of the salary given before pay day, and the head of a column: how many there were."
+  },
+  "advancesOut": "Advances out",
+  "@advancesOut": {
+    "description": "Above an amount: advances given and not yet taken off the pay."
+  },
+  "advanceStill": "{amount} still to come",
+  "@advanceStill": {
+    "description": "Under an advance: what is not yet taken off the pay.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "advancesToTakeOff": "{amount} to take off",
+  "@advancesToTakeOff": {
+    "description": "Beside the heading Advances: what still comes off the pay.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "advanceTakeBack": "Take back this advance",
+  "@advanceTakeBack": {
+    "description": "Shown when the mouse rests on a cross."
+  },
+  "backAbsence": "{count, plural, other{{days} days absent in {month}, {amount} off.}}",
+  "@backAbsence": {
+    "description": "What is removed: days not worked, and what they took off the pay.",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      },
+      "days": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "backAdvance": "The advance of {amount} given on {date}.",
+  "@backAdvance": {
+    "description": "What is removed.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "backAdvanceAll": "The whole advance of {amount}, every month it comes off.",
+  "@backAdvanceAll": {
+    "description": "What is removed.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "backBonus": "A bonus of {amount} in {month}.",
+  "@backBonus": {
+    "description": "What is removed.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "backDays": "{count, plural, other{{days} days worked in {month}.}}",
+  "@backDays": {
+    "description": "What is removed.",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      },
+      "days": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "backDeduction": "A deduction of {amount} in {month}.",
+  "@backDeduction": {
+    "description": "What is removed.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "backLineStays": "Its Cash Out line in {book} stays: you cannot change that cash book.",
+  "@backLineStays": {
+    "description": "Before something is removed. The value is the name of a cash book.",
+    "placeholders": {
+      "book": {
+        "type": "String"
+      }
+    }
+  },
+  "backLineToo": "Its Cash Out line in {book} is taken away too.",
+  "@backLineToo": {
+    "description": "Before something is removed. The value is the name of a cash book.",
+    "placeholders": {
+      "book": {
+        "type": "String"
+      }
+    }
+  },
+  "backPayment": "{amount} paid on {date} for {month}.",
+  "@backPayment": {
+    "description": "What is removed.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "backPaymentTitle": "Take back this payment?",
+  "backTitle": "Take this back?",
+  "@backTitle": {
+    "description": "Before a bonus, a deduction, an advance or days are removed."
+  },
+  "bonus": "Bonus",
+  "@bonus": {
+    "description": "Money on top of the salary: a line of a salary slip, the label of an amount and the head of a column."
+  },
+  "bonusAdd": "Add bonus",
+  "@bonusAdd": {
+    "description": "A button."
+  },
+  "cashBookNone": "Add an Expense Tracker or a Shop to keep salaries in a cash book too.",
+  "@cashBookNone": {
+    "description": "In place of the choice of a cash book, when there is none."
+  },
+  "changeFrom": "From {month}",
+  "@changeFrom": {
+    "description": "Under a changed salary: the first month it is for.",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "changeTakeBack": "Take back this change",
+  "@changeTakeBack": {
+    "description": "Shown when the mouse rests on a cross."
+  },
+  "changeTakeBackText": "From {month} the pay goes back to what it was before.",
+  "@changeTakeBackText": {
+    "description": "Before a change of the salary is removed.",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "changeTakeBackTitle": "Take back this change?",
+  "dailyWage": "Daily wage",
+  "@dailyWage": {
+    "description": "A choice beside \"Monthly salary\", and under the name of someone paid by the day."
+  },
+  "daysAbsent": "Days absent",
+  "@daysAbsent": {
+    "description": "A button, a title and the label of a number."
+  },
+  "daysUnit": "days",
+  "@daysUnit": {
+    "description": "Behind a field for a number of days."
+  },
+  "daysWorked": "Days worked",
+  "@daysWorked": {
+    "description": "A button, a title and the label of a number."
+  },
+  "deduction": "Deduction",
+  "@deduction": {
+    "description": "Money taken off the salary, such as for damage: a line of a salary slip and the label of an amount."
+  },
+  "deductionAdd": "Add deduction",
+  "@deductionAdd": {
+    "description": "A button."
+  },
+  "employee": "Employee",
+  "@employee": {
+    "description": "A person who works for the owner of the account: a heading, the head of a column, and the name of one whose name has not arrived yet."
+  },
+  "employeeAdd": "Add employee",
+  "@employeeAdd": {
+    "description": "A button and a title."
+  },
+  "employeeDelete": "Delete employee",
+  "@employeeDelete": {
+    "description": "A choice in a menu."
+  },
+  "employeeDeleteAll": "The employee, their payments, advances and changes will be removed, as if never entered. Lines already recorded in a cash book stay there. When someone leaves, use Employee leaving instead to keep the history.",
+  "@employeeDeleteAll": {
+    "description": "\"Employee leaving\" is the choice leaving."
+  },
+  "employeeDeleteText": "The employee will be removed, as if never entered. Lines already recorded in a cash book stay there. When someone leaves, use Employee leaving instead to keep the history.",
+  "@employeeDeleteText": {
+    "description": "\"Employee leaving\" is the choice leaving."
+  },
+  "employeeEdit": "Edit employee",
+  "@employeeEdit": {
+    "description": "A title, and a choice in a menu."
+  },
+  "factAdvance": "{amount} advance to take off",
+  "@factAdvance": {
+    "description": "About an employee: advances that still come off the pay.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "factLeaving": "Leaving {date}",
+  "@factLeaving": {
+    "description": "About an employee: their last day.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "factRaise": "{amount} from {month}",
+  "@factRaise": {
+    "description": "About an employee: the pay after the next raise, and when it starts.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "factSince": "Since {date}",
+  "@factSince": {
+    "description": "About an employee: the day they joined.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "factWorked": "{from} to {to}",
+  "@factWorked": {
+    "description": "Between two dates: when someone worked here.",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "figureNotYet": "nothing for {month}: joins {date}",
+  "@figureNotYet": {
+    "description": "Under an amount of 0.",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "figureOwed": "still owed to them",
+  "@figureOwed": {
+    "description": "Under an amount: for an employee who has left."
+  },
+  "figurePaid": "for {month}",
+  "@figurePaid": {
+    "description": "Under \"Paid\" or an amount of 0.",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "figureTheyOwe": "they owe, taken off their next pay",
+  "@figureTheyOwe": {
+    "description": "Under an amount: the employee was paid more than was earned."
+  },
+  "figureToPay": "to pay for {month}",
+  "@figureToPay": {
+    "description": "Under an amount.",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "formCountedDays": "Pay is counted from {month}, for the days worked.",
+  "@formCountedDays": {
+    "description": "Under the day someone joined.",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "formCountedMonth": "Pay is counted from {month}, the whole month.",
+  "@formCountedMonth": {
+    "description": "Under the day someone joined.",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "formDayHelp": "Paid for the days worked. Add the days worked each month.",
+  "@formDayHelp": {
+    "description": "Under the pay for one day."
+  },
+  "formDayMissing": "Enter the pay for one day",
+  "formFrom": "Count pay from",
+  "@formFrom": {
+    "description": "The label of a month."
+  },
+  "formFromJoining": "Every month from joining is counted, and what was not paid is owed.",
+  "@formFromJoining": {
+    "description": "Under \"Count pay from\"."
+  },
+  "formFromLater": "Months before {month} are not counted: they were settled before this account.",
+  "@formFromLater": {
+    "description": "Under \"Count pay from\".",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "formJoined": "Joined on",
+  "@formJoined": {
+    "description": "The label of a date."
+  },
+  "formMonthHelp": "Advances, deductions, bonuses and days absent change what each month pays.",
+  "@formMonthHelp": {
+    "description": "Under the monthly salary."
+  },
+  "formMonthMissing": "Enter the monthly salary",
+  "formNameMissing": "Enter the employee's name",
+  "formPart": "Joining on the {day}: {month} pays {days} of its {all} days.",
+  "@formPart": {
+    "description": "Under the day someone joined. The first value is the number of the day in the month.",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      },
+      "days": {
+        "type": "String"
+      },
+      "all": {
+        "type": "String"
+      }
+    }
+  },
+  "formPartAmount": "Joining on the {day}: {month} pays {days} of its {all} days, {amount}.",
+  "@formPartAmount": {
+    "description": "Under the day someone joined. The first value is the number of the day in the month.",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      },
+      "days": {
+        "type": "String"
+      },
+      "all": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "formPayNow": "{per, select, day{{amount} a day. To change it from a month, use Raise salary.} other{{amount} a month. To change it from a month, use Raise salary.}}",
+  "@formPayNow": {
+    "description": "What someone is paid, in the form that edits them. The first value is never shown: day for a daily wage, month for a salary. \"Raise salary\" is the choice raise.",
+    "placeholders": {
+      "per": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "formPhoneHelp": "For sending salary slips on WhatsApp or by text message",
+  "@formPhoneHelp": {
+    "description": "Under the field for a phone number."
+  },
+  "formRole": "Role (optional)",
+  "@formRole": {
+    "description": "The label of a field: what someone does at work."
+  },
+  "formRoleHint": "Cashier, Driver, Cook, Teacher",
+  "@formRoleHint": {
+    "description": "Examples in the field for what someone does at work."
+  },
+  "giveAdvance": "Give advance",
+  "@giveAdvance": {
+    "description": "A button and a title: a part of the salary is given before pay day."
+  },
+  "guideAdd": "Press here to add the first person who works for you.",
+  "guideAdvance": "If you give some of the salary early, press here. It is taken off on pay day.",
+  "guideEmployee": "Here they are, with what is still to be paid. Press to add days absent, a bonus or a deduction.",
+  "guideName": "Type their name.",
+  "guidePay": "On pay day, press here. You can give a salary slip too.",
+  "guideSalary": "Choose a monthly salary or a daily wage, and type how much it is.",
+  "guideSave": "Press to save. Their pay is worked out for you every month.",
+  "history": "Month by month",
+  "@history": {
+    "description": "A heading."
+  },
+  "historyAbsent": "{count, plural, other{{days} days absent}}",
+  "@historyAbsent": {
+    "description": "Under a month, alone or in a list with commas.",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      },
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "historyAdvance": "Advance off",
+  "@historyAdvance": {
+    "description": "Under a month, alone or the first in a list with commas: an advance was taken off."
+  },
+  "historyAdvanceNext": "advance off",
+  "@historyAdvanceNext": {
+    "description": "Under a month, in a list with commas after another word."
+  },
+  "historyChanges": "Changes to the daily wage",
+  "@historyChanges": {
+    "description": "A heading."
+  },
+  "historyCounted": "Pay is counted from {month}.",
+  "@historyCounted": {
+    "description": "About an employee.",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "historyDeduction": "Deduction",
+  "@historyDeduction": {
+    "description": "Under a month, alone or the first in a list with commas: something was taken off."
+  },
+  "historyDeductionNext": "deduction",
+  "@historyDeductionNext": {
+    "description": "Under a month, in a list with commas after another word."
+  },
+  "historyJoined": "{per, select, day{Joined on {date} at {amount} a day.} other{Joined on {date} at {amount} a month.}}",
+  "@historyJoined": {
+    "description": "About an employee. The first value is never shown: day for a daily wage, month for a salary.",
+    "placeholders": {
+      "per": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "historyLeaving": "Leaving on {date}.",
+  "@historyLeaving": {
+    "description": "About an employee: their last day.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "historyLeft": "Left on {date}.",
+  "@historyLeft": {
+    "description": "About an employee who no longer works here.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "historyPaidTotal": "{amount} paid",
+  "@historyPaidTotal": {
+    "description": "Beside the heading \"Month by month\", and under a month.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "historyPayable": "{amount} payable",
+  "@historyPayable": {
+    "description": "Under a month: the pay after everything added and taken off.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "historyRaises": "Raises",
+  "@historyRaises": {
+    "description": "A heading above the changes of a salary."
+  },
+  "homeAddFirst": "Add an employee",
+  "@homeAddFirst": {
+    "description": "A button."
+  },
+  "homeAddHint": "Add employee (Ctrl+M)",
+  "@homeAddHint": {
+    "description": "Shown when the mouse rests on a button. Ctrl+M is a key and stays."
+  },
+  "homeAdvanceHint": "Money given now, taken off pay later (Ctrl+G)",
+  "@homeAdvanceHint": {
+    "description": "Shown when the mouse rests on Give advance. Ctrl+G is a key and stays."
+  },
+  "homeAll": "All {count}",
+  "@homeAll": {
+    "description": "A choice above the list of employees, with their number.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeEmployeesPaid": "{count, plural, =1{{paid} of 1 employee is paid for {month}.} other{{paid} of {count} employees are paid for {month}.}}",
+  "@homeEmployeesPaid": {
+    "description": "Under the salaries of a month.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "paid": {
+        "type": "int"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "homeEmpty": "Salaries without the sums",
+  "homeEmptyText": "Add the people who work for you, on a monthly salary or a daily wage. Give advances, add bonuses, deductions and days absent, and see what each is owed on pay day. Pay one by one or everyone at once, and give a salary slip.",
+  "homeLeft": "Left {count}",
+  "@homeLeft": {
+    "description": "A choice above the list of employees, with their number: they no longer work here.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeNobody": "No employees here.",
+  "homeNoneChosen": "No employee chosen",
+  "homeNoneChosenText": "Choose an employee on the list to see their month and history.",
+  "homeNothing": "Nothing to pay for {month} yet.",
+  "@homeNothing": {
+    "description": "Under the salaries of a month.",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "homeNotPaid": "Not paid {count}",
+  "@homeNotPaid": {
+    "description": "A choice above the list of employees, with their number: nothing is paid to them yet.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeOfPaid": "of {amount} paid",
+  "@homeOfPaid": {
+    "description": "After an amount: how much of the salaries of this month is paid, out of the value.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "homePaid": "Paid {count}",
+  "@homePaid": {
+    "description": "A choice above the list of employees, with their number: the salary is paid.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homePartPaid": "Part paid {count}",
+  "@homePartPaid": {
+    "description": "A choice above the list of employees, with their number: a part of the salary is paid.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homePayDay": "Pay day {date}",
+  "@homePayDay": {
+    "description": "Above the salaries of a month.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "homePayEveryone": "Pay everyone: {count}, {amount}",
+  "@homePayEveryone": {
+    "description": "A button: how many employees are not paid yet, and the amount in all.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "homePayHint": "Record a salary paid (Ctrl+O)",
+  "@homePayHint": {
+    "description": "Shown when the mouse rests on Pay salary. Ctrl+O is a key and stays."
+  },
+  "homeToPay": "To pay",
+  "@homeToPay": {
+    "description": "Above an amount: what is still to be paid to everyone."
+  },
+  "joinsOn": "Joins {date}",
+  "@joinsOn": {
+    "description": "Beside an employee who starts on a later day.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "leaveDailyText": "Paid for the days worked up to then. Their history stays.",
+  "leaveDay": "Last day",
+  "@leaveDay": {
+    "description": "The label of a date."
+  },
+  "leaveNothing": "Nothing will be owed either way.",
+  "@leaveNothing": {
+    "description": "Before someone leaves."
+  },
+  "leaveOwes": "They will owe you {amount}.",
+  "@leaveOwes": {
+    "description": "Before someone leaves.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "leaveText": "Paid up to that day and not after. Any advance still to come off is taken from the last pay. Their history stays.",
+  "leaveTitle": "{name} is leaving",
+  "@leaveTitle": {
+    "description": "A title.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "leaveToPay": "Still to pay them then: {amount}.",
+  "@leaveToPay": {
+    "description": "Before someone leaves.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "leaving": "Employee leaving",
+  "@leaving": {
+    "description": "A choice in a menu and a button."
+  },
+  "leavingNot": "Not leaving after all",
+  "@leavingNot": {
+    "description": "A choice in a menu."
+  },
+  "lineAbsent": "{count, plural, =1{Absent 1 day} other{Absent {days} days}}",
+  "@lineAbsent": {
+    "description": "A line of a salary slip. The number can have a decimal, such as 1.5.",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      },
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "lineAdvancePart": "Advance of {amount}, {part} of {parts}",
+  "@lineAdvancePart": {
+    "description": "A line of a salary slip: an advance that is taken off over some months, and which of them this is, such as 2 of 3.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "part": {
+        "type": "int"
+      },
+      "parts": {
+        "type": "int"
+      }
+    }
+  },
+  "lineAhead": "Paid ahead in {month}",
+  "@lineAhead": {
+    "description": "A line of a salary slip: more was paid the month before than was earned.",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "lineOwedFrom": "Still owed from {month}",
+  "@lineOwedFrom": {
+    "description": "A line of a salary slip: what was not paid the month before.",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "linePart": "Salary for {days} of {all} days",
+  "@linePart": {
+    "description": "A line of a salary slip: only a part of the month was worked.",
+    "placeholders": {
+      "days": {
+        "type": "String"
+      },
+      "all": {
+        "type": "String"
+      }
+    }
+  },
+  "linePayDays": "{count, plural, =1{1 day at {rate}} other{{days} days at {rate}}}",
+  "@linePayDays": {
+    "description": "A line of a salary slip for someone paid by the day. The number can have a decimal, such as 1.5; the last value is the pay for one day.",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      },
+      "days": {
+        "type": "String"
+      },
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "monthAfter": "Month after",
+  "@monthAfter": {
+    "description": "Shown when the mouse rests on an arrow."
+  },
+  "monthAhead": "Paid ahead, taken off {month}",
+  "@monthAhead": {
+    "description": "A line under the pay of a month: more was paid than was earned.",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "monthBefore": "Month before",
+  "@monthBefore": {
+    "description": "Shown when the mouse rests on an arrow."
+  },
+  "monthChoose": "Choose a month",
+  "@monthChoose": {
+    "description": "Shown when the mouse rests on the name of the month."
+  },
+  "monthlySalary": "Monthly salary",
+  "@monthlySalary": {
+    "description": "A choice beside \"Daily wage\", and the label of an amount."
+  },
+  "monthNotYet": "Pay starts in {month}.",
+  "@monthNotYet": {
+    "description": "In place of the pay of a month before the first one.",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "monthNotYetJoins": "Pay starts in {month}, when they join on {date}.",
+  "@monthNotYetJoins": {
+    "description": "In place of the pay of a month before the first one.",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "monthOwedLast": "Still owed to them",
+  "@monthOwedLast": {
+    "description": "A line under the pay of the last month of someone who leaves."
+  },
+  "monthPaid": "Paid {date}",
+  "@monthPaid": {
+    "description": "A line under the pay of a month: a payment.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "monthPaidIn": "in {book}",
+  "@monthPaidIn": {
+    "description": "After a payment, in a list with commas: the cash book that has its line.",
+    "placeholders": {
+      "book": {
+        "type": "String"
+      }
+    }
+  },
+  "netPayable": "Net payable",
+  "@netPayable": {
+    "description": "A line under a list of amounts: the pay of a month after everything added and taken off."
+  },
+  "noteAdvance": "Advance: {name}",
+  "@noteAdvance": {
+    "description": "The note of a line in a cash book.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "noteAdvanceFor": "Advance: {name}, {reason}",
+  "@noteAdvanceFor": {
+    "description": "The note of a line in a cash book. The last value is what the user typed.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "noteSalary": "Salary: {name}, {month}",
+  "@noteSalary": {
+    "description": "The note of a line in a cash book.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "noteSalaryWith": "Salary: {name}, {month}, {note}",
+  "@noteSalaryWith": {
+    "description": "The note of a line in a cash book. The last value is what the user typed.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      },
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "owesAmount": "Owes {amount}",
+  "@owesAmount": {
+    "description": "Beside an employee who was paid more than was earned.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "paidInFull": "Paid in full",
+  "@paidInFull": {
+    "description": "A line under the pay of a month: nothing is left to pay."
+  },
+  "paidOn": "Paid on",
+  "@paidOn": {
+    "description": "The label of a date."
+  },
+  "paneGoneText": "This employee was deleted from the account.",
+  "paneOptions": "Employee options",
+  "@paneOptions": {
+    "description": "Shown when the mouse rests on the three dots."
+  },
+  "pay": "Pay",
+  "@pay": {
+    "description": "A heading above the salary and the day someone joined."
+  },
+  "payable": "Payable",
+  "@payable": {
+    "description": "Above an amount: the pay of everyone for this month."
+  },
+  "payAfterAhead": "{amount} paid ahead, taken off {month}.",
+  "@payAfterAhead": {
+    "description": "Under the amount that is being paid.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "payAfterFull": "Paid in full for {month}.",
+  "@payAfterFull": {
+    "description": "Under the amount that is being paid.",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "payAfterLeft": "{amount} still owed, carried to {month}.",
+  "@payAfterLeft": {
+    "description": "Under the amount that is being paid.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "payAllButton": "Pay {count}, {amount}",
+  "@payAllButton": {
+    "description": "A button: how many employees are paid, and the amount in all.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "payAllDone": "{count, plural, =1{Salary paid} other{Paid {count} salaries}}",
+  "@payAllDone": {
+    "description": "Shown for a moment after salaries were paid.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "payAllLines": "One Cash Out line for each salary.",
+  "@payAllLines": {
+    "description": "Under the choice of a cash book."
+  },
+  "payAllNobody": "Everyone is paid for {month}.",
+  "@payAllNobody": {
+    "description": "In place of the list of employees to pay.",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "payAllText": "Each is paid what is still owed. Untick anyone to pay them on their own later.",
+  "payAlready": "Paid already",
+  "@payAlready": {
+    "description": "A line under the pay of a month, before an amount."
+  },
+  "payAmount": "Amount paid",
+  "@payAmount": {
+    "description": "The label of an amount."
+  },
+  "payAmountMissing": "Enter the salary paid",
+  "payDay": "Pay day",
+  "@payDay": {
+    "description": "A title: the day of the month salaries are paid."
+  },
+  "payDayChoice": "{day, select, 0{The last day of the month} 1{The 1st of the next month} 2{The 2nd of the next month} 3{The 3rd of the next month} 21{The 21st of the next month} 22{The 22nd of the next month} 23{The 23rd of the next month} other{The {day}th of the next month}}",
+  "@payDayChoice": {
+    "description": "A choice in a list of days: when the salary of a month is paid. 0 is the last day of that month.",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "payDayLabel": "A month's salary is paid on",
+  "@payDayLabel": {
+    "description": "The label of a list of days: \"The last day of the month\", \"The 1st of the next month\" and so on."
+  },
+  "payDayText": "Until then the main screen shows the month being paid, and a reminder comes on the day for anyone not paid.",
+  "payDayTip": "{day, select, 0{Pay day: the last day of the month} 1{Pay day: the 1st of the next month} 2{Pay day: the 2nd of the next month} 3{Pay day: the 3rd of the next month} 21{Pay day: the 21st of the next month} 22{Pay day: the 22nd of the next month} 23{Pay day: the 23rd of the next month} other{Pay day: the {day}th of the next month}}",
+  "@payDayTip": {
+    "description": "Shown when the mouse rests on the calendar button. 0 is the last day of the month.",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "payEveryone": "Pay everyone",
+  "@payEveryone": {
+    "description": "A button and a title."
+  },
+  "payFor": "Salary for",
+  "@payFor": {
+    "description": "The label of a month."
+  },
+  "payForDay": "Pay for one day",
+  "@payForDay": {
+    "description": "The label of an amount."
+  },
+  "payNoteHint": "Cash, bank transfer",
+  "@payNoteHint": {
+    "description": "Examples in the field for a note on a payment."
+  },
+  "payOf": "{per, select, day{{amount} a day} other{{amount} a month}}",
+  "@payOf": {
+    "description": "What someone is paid. The first value is never shown: day for a daily wage, month for a salary.",
+    "placeholders": {
+      "per": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "paySalary": "Pay salary",
+  "@paySalary": {
+    "description": "A button and a title."
+  },
+  "raise": "Raise salary",
+  "@raise": {
+    "description": "A title, and a choice in a menu."
+  },
+  "raiseDaily": "Change the daily wage",
+  "@raiseDaily": {
+    "description": "A title, and a choice in a menu."
+  },
+  "raiseDayMissing": "Enter the new pay for one day",
+  "raiseEarlier": "{per, select, day{{month} and earlier stay at {amount} a day.} other{{month} and earlier stay at {amount} a month.}}",
+  "@raiseEarlier": {
+    "description": "Under the month the new pay starts from. The first value is never shown: day for a daily wage, month for a salary.",
+    "placeholders": {
+      "per": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "raiseFrom": "From",
+  "@raiseFrom": {
+    "description": "The label of a month: the first one with the new pay."
+  },
+  "raiseFromFirst": "From the first month.",
+  "@raiseFromFirst": {
+    "description": "Under the month the new pay starts from: no month keeps the old pay."
+  },
+  "raiseMonthMissing": "Enter the new monthly salary",
+  "raiseNewDay": "New pay for one day",
+  "@raiseNewDay": {
+    "description": "The label of an amount."
+  },
+  "raiseNewMonth": "New monthly salary",
+  "@raiseNewMonth": {
+    "description": "The label of an amount."
+  },
+  "raiseNow": "{per, select, day{{name} is paid {amount} a day now.} other{{name} is paid {amount} a month now.}}",
+  "@raiseNow": {
+    "description": "The first value is never shown: day for a daily wage, month for a salary.",
+    "placeholders": {
+      "per": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "raisePaid": "Salary already paid for those months counts towards the new amount.",
+  "reasonOptional": "Reason (optional)",
+  "@reasonOptional": {
+    "description": "The label of a field."
+  },
+  "remindMany": "{count, plural, other{Pay day: {count} staff to pay for {month}, {amount} in all}}",
+  "@remindMany": {
+    "description": "A reminder on the phone when more than one employee is not paid yet.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "month": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "remindOne": "Pay day: {name}'s salary for {month}, {amount} to pay",
+  "@remindOne": {
+    "description": "A reminder on the phone.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "reportBrought": "Brought",
+  "@reportBrought": {
+    "description": "The head of a column in a report. It is for what the month before left over, still to pay or paid too much."
+  },
+  "reportDeducted": "Deducted",
+  "@reportDeducted": {
+    "description": "The head of a column in a report."
+  },
+  "reportGiven": "Given",
+  "@reportGiven": {
+    "description": "The head of a column in a report. It is for all advances of an employee."
+  },
+  "reportGivenInAll": "Given in all",
+  "@reportGivenInAll": {
+    "description": "Above an amount: all advances."
+  },
+  "reportLeft": "Left",
+  "@reportLeft": {
+    "description": "The head of a column in a report. It is for what is still to pay."
+  },
+  "reportLeftToPay": "Left to pay",
+  "@reportLeftToPay": {
+    "description": "Above an amount."
+  },
+  "reportNameJoins": "{name}, joins {date}",
+  "@reportNameJoins": {
+    "description": "In a report, someone who starts on a later day.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "reportNameLeft": "{name}, left {date}",
+  "@reportNameLeft": {
+    "description": "In a report, someone who no longer works here, with their last day.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "reportNoAdvances": "No advances given.",
+  "reportNobody": "No one is on the payroll in {month}.",
+  "@reportNobody": {
+    "description": "In place of an empty report.",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "reportOwedBack": "Still owed back",
+  "@reportOwedBack": {
+    "description": "Above an amount: advances not yet taken off the pay."
+  },
+  "reportOwing": "Employees owing",
+  "@reportOwing": {
+    "description": "Above a number: how many employees have an advance that is not yet taken off."
+  },
+  "reportPaidBack": "Paid back",
+  "@reportPaidBack": {
+    "description": "Above an amount, the head of a column and in place of an amount: advances already taken off the pay."
+  },
+  "reportTap": "Tap an employee to see their salary slip.",
+  "salary": "Salary",
+  "@salary": {
+    "description": "A line of a salary slip and the head of a column: the pay for the whole month."
+  },
+  "salarySlip": "Salary slip",
+  "@salarySlip": {
+    "description": "A button, and the title of the paper that shows how the pay of a month is made up."
+  },
+  "searchHint": "Search by name, role or phone",
+  "@searchHint": {
+    "description": "In an empty search field."
+  },
+  "searchNone": "No employee found.",
+  "slipNetPaid": "Net paid",
+  "@slipNetPaid": {
+    "description": "The last line of a salary slip, before an amount."
+  },
+  "slipNone": "No slip",
+  "slipNoneText": "This employee is no longer in the account.",
+  "slipOwedBy": "Owed by {name}, taken off {month}",
+  "@slipOwedBy": {
+    "description": "On a salary slip: the employee was paid more than was earned.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "slipOwedCarried": "Still owed, carried to {month}",
+  "@slipOwedCarried": {
+    "description": "On a salary slip and under the pay of a month: what is left is paid with the next month.",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "slipPaid": "Salary paid: {amount}",
+  "@slipPaid": {
+    "description": "A title, after a salary was paid.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "slipPaidEach": "Paid {payments}",
+  "@slipPaidEach": {
+    "description": "On a salary slip that was paid in parts. The value is a list such as \"Rs 5,000 on 3 Jan 2027, Rs 8,000 on 9 Jan 2027\".",
+    "placeholders": {
+      "payments": {
+        "type": "String"
+      }
+    }
+  },
+  "slipPaidOn": "{amount} on {date}",
+  "@slipPaidOn": {
+    "description": "One payment in the list of slipPaidEach.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "slipPaidTo": "Paid to",
+  "@slipPaidTo": {
+    "description": "On a salary slip, before the name of the employee."
+  },
+  "statusLate": "{days, plural, =1{Not paid, 1 day late} other{Not paid, {days} days late}}",
+  "@statusLate": {
+    "description": "Beside an employee, after pay day.",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "statusLeft": "Left",
+  "@statusLeft": {
+    "description": "Beside an employee who no longer works here."
+  },
+  "statusNothing": "Nothing to pay",
+  "@statusNothing": {
+    "description": "Beside an employee who is owed nothing this month."
+  },
+  "takeBack": "Take back",
+  "@takeBack": {
+    "description": "A button, and shown when the mouse rests on a cross: the line was a mistake."
+  },
+  "takenOffPay": "Taken off the pay of {month}.",
+  "@takenOffPay": {
+    "description": "Under an amount: when it comes off.",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "theyOwe": "They owe",
+  "@theyOwe": {
+    "description": "A line under the pay of the last month: the employee was paid more than was earned."
+  },
+  "underDay": "a day",
+  "@underDay": {
+    "description": "Under an amount: the daily wage."
+  },
+  "underLeft": "left",
+  "@underLeft": {
+    "description": "Under an amount: still to pay, after a part was paid."
+  },
+  "underMonth": "a month",
+  "@underMonth": {
+    "description": "Under an amount: the salary."
+  },
+  "underPaid": "paid",
+  "@underPaid": {
+    "description": "Under an amount."
+  },
+  "underTheyOwe": "they owe",
+  "@underTheyOwe": {
+    "description": "Under an amount: the employee was paid more than was earned."
+  },
+  "underToPay": "to pay",
+  "@underToPay": {
+    "description": "Under an amount."
+  },
+  "whoMissing": "Choose an employee",
+  "whoNobody": "Add an employee first.",
+  "withReason": "{what}: {reason}",
+  "@withReason": {
+    "description": "A line of a salary slip. The first value is such as \"Bonus\", the second what the user typed.",
+    "placeholders": {
+      "what": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  }
+}

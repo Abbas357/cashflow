@@ -4,6 +4,7 @@ import 'package:pdf/widgets.dart' as pw;
 
 import '../core/utils/formatters.dart';
 import '../data/models/models.dart' show qtyText;
+import '../l10n/invoices_texts.dart';
 import '../state/invoice_paper.dart';
 
 class InvoicePdf {
@@ -21,6 +22,7 @@ class InvoicePdf {
   static final _bold = pw.TextStyle(fontSize: 10, fontWeight: pw.FontWeight.bold);
 
   static pw.MultiPage _page({
+    required InvoicesTexts texts,
     required String issuer,
     required List<String> issuerLines,
     required String title,
@@ -69,7 +71,7 @@ class InvoicePdf {
     footer: (ctx) => pw.Container(
       alignment: pw.Alignment.centerRight,
       margin: const pw.EdgeInsets.only(top: 12),
-      child: pw.Text('Page ${ctx.pageNumber} of ${ctx.pagesCount}', style: const pw.TextStyle(fontSize: 8, color: _muted)),
+      child: pw.Text(texts.paperPage(ctx.pageNumber, ctx.pagesCount), style: const pw.TextStyle(fontSize: 8, color: _muted)),
     ),
     build: (_) => build(),
   );
@@ -99,23 +101,25 @@ class InvoicePdf {
   );
 
   static Future<Uint8List> invoice(InvoicePaper p) async {
-    final doc = pw.Document(title: '${p.title} ${p.number}'.trim(), author: p.issuer);
+    final doc = pw.Document(title: p.name, author: p.issuer);
     final s = p.sums;
+    final words = p.texts;
     doc.addPage(
       _page(
+        texts: words,
         issuer: p.issuer,
         issuerLines: p.issuerLines,
         title: p.title,
         under: [
-          if (p.number.isNotEmpty) 'No. ${p.number}',
-          'Date ${Fmt.dayShort(p.date)}',
-          if (!p.estimate) 'Due ${Fmt.dayShort(p.due)}',
+          if (p.number.isNotEmpty) words.paperNumber(p.number),
+          words.paperDate(Fmt.dayShort(p.date)),
+          if (!p.estimate) words.paperDue(Fmt.dayShort(p.due)),
         ],
         build: () => [
-          _party('Bill to', p.customer, p.customerLines),
+          _party(words.paperBillTo, p.customer, p.customerLines),
           pw.SizedBox(height: 16),
           pw.TableHelper.fromTextArray(
-            headers: ['What', 'Quantity', 'Price', 'Amount'],
+            headers: [words.paperWhat, words.quantity, words.paperPrice, p.say.amount],
             data: [
               for (final (what, q, price, amount) in p.lines) [what, qtyText(q), Fmt.money(price), Fmt.money(amount)],
             ],
@@ -152,15 +156,15 @@ class InvoicePdf {
                 width: 230,
                 child: pw.Column(
                   children: [
-                    if (s.discount > 0 || s.tax > 0) _sum('Subtotal', Fmt.money(s.subtotalAmount)),
+                    if (s.discount > 0 || s.tax > 0) _sum(words.subtotal, Fmt.money(s.subtotalAmount)),
                     if (s.discount > 0) _sum(p.discountLabel, '-${Fmt.money(s.discountAmount)}'),
                     if (s.tax > 0) _sum(p.taxLabel, Fmt.money(s.taxAmount)),
                     pw.Divider(height: 8, thickness: 0.7, color: _rule),
-                    _sum('Total', Fmt.money(s.total), strong: true),
+                    _sum(p.say.total, Fmt.money(s.total), strong: true),
                     if (!p.estimate && p.paid >= 0.005) ...[
-                      _sum('Paid', '-${Fmt.money(p.paid)}'),
+                      _sum(words.paid, '-${Fmt.money(p.paid)}'),
                       pw.Divider(height: 8, thickness: 0.7, color: _rule),
-                      _sum('Balance due', Fmt.money(p.balance), strong: true, color: p.balance >= 0.005 ? _red : null),
+                      _sum(words.balanceDue, Fmt.money(p.balance), strong: true, color: p.balance >= 0.005 ? _red : null),
                     ],
                   ],
                 ),
@@ -175,7 +179,7 @@ class InvoicePdf {
           ],
           if (p.estimate) ...[
             pw.SizedBox(height: 20),
-            pw.Text('This is an estimate, not a bill.', style: _small),
+            pw.Text(words.paperNotBill, style: _small),
           ],
         ],
       ),
@@ -184,21 +188,23 @@ class InvoicePdf {
   }
 
   static Future<Uint8List> statement(CustomerStatement s) async {
-    final doc = pw.Document(title: 'Statement for ${s.customer}', author: s.issuer);
+    final words = s.texts;
+    final doc = pw.Document(title: words.statementFor(s.customer), author: s.issuer);
     doc.addPage(
       _page(
+        texts: words,
         issuer: s.issuer,
         issuerLines: s.issuerLines,
-        title: 'Statement',
+        title: words.statement,
         under: [Fmt.dayShort(s.date)],
         build: () => [
-          _party('To', s.customer, [s.customerPhone]),
+          _party(words.paperTo, s.customer, [s.customerPhone]),
           pw.SizedBox(height: 16),
           if (s.rows.isEmpty)
-            pw.Text('No invoices yet.', style: _small)
+            pw.Text(words.noInvoicesYet, style: _small)
           else
             pw.TableHelper.fromTextArray(
-              headers: ['Date', 'What', 'Charged', 'Paid', 'Owed'],
+              headers: [s.say.date, words.paperWhat, words.statementCharged, words.paid, words.owed],
               data: [
                 for (final (day, what, charged, paid, owed) in s.rows)
                   [
@@ -233,11 +239,11 @@ class InvoicePdf {
             alignment: pw.Alignment.centerRight,
             child: pw.SizedBox(
               width: 230,
-              child: _sum('Owed now', Fmt.money(s.owed), strong: true, color: s.owed >= 0.005 ? _red : null),
+              child: _sum(words.statementOwed, Fmt.money(s.owed), strong: true, color: s.owed >= 0.005 ? _red : null),
             ),
           ),
           pw.SizedBox(height: 28),
-          pw.Text('Thank you', style: _small),
+          pw.Text(s.say.thankYou, style: _small),
         ],
       ),
     );

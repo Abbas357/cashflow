@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../data/models/models.dart';
+import '../../l10n/fees_texts.dart';
+import '../../l10n/shared_texts.dart';
 import '../../state/fees.dart';
 import '../dues/due_widgets.dart';
 import '../people/person_fields.dart';
@@ -15,9 +17,9 @@ const groupIcon = Icons.groups_2_outlined;
 
 String feeStatusLabel(MemberState s) {
   final status = s.status;
-  if (status == DueStatus.notStarted) return 'Joins ${dayMonth(s.member.joinedOn)}';
-  if (status == DueStatus.settled) return s.left ? 'Left' : 'Settled';
-  if (status != s.dues.status) return status == DueStatus.partPaid ? 'Part paid' : 'Not paid';
+  if (status == DueStatus.notStarted) return feesWords.joinsOn(dayMonth(s.member.joinedOn));
+  if (status == DueStatus.settled) return s.left ? feesWords.statusLeft : texts.settled;
+  if (status != s.dues.status) return status == DueStatus.partPaid ? texts.partPaid : texts.notPaid;
   return s.dues.statusLabel;
 }
 
@@ -30,8 +32,10 @@ class FeeStatusPill extends StatelessWidget {
   Widget build(BuildContext context) => DueStatusPill(member.status, feeStatusLabel(member));
 }
 
-String groupTerms(BuildContext context, FeeGroup g, double fee) =>
-    '${veiled(context, Fmt.money(fee))} a month, due ${g.dueDay == FeeGroup.joiningDay ? 'on the day each joined' : 'on ${dueDayText(g.dueDay)}'}';
+String groupTerms(BuildContext context, FeeGroup g, double fee) {
+  final amount = veiled(context, Fmt.money(fee));
+  return g.dueDay == FeeGroup.joiningDay ? feesWords.termsJoined(amount) : feesWords.terms(amount, dueDayText(g.dueDay));
+}
 
 class MemberAvatar extends StatelessWidget {
   final MemberState member;

@@ -1,0 +1,1691 @@
+{
+  "@@locale": "en",
+  "askAfter": "{from, select, shop{Hello {name}, a reminder about your booking with {shop} for {when}: {amount} is still to pay. Thank you.} other{Hello {name}, a reminder about your booking for {when}: {amount} is still to pay. Thank you.}}",
+  "@askAfter": {
+    "description": "A message to a customer whose booking is over. The choice says whether the name of the business is known.",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "shop": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "askBefore": "{from, select, shop{Hello {name}, a reminder about your booking with {shop} for {when}: {amount} is still to pay before or on the day. Thank you.} other{Hello {name}, a reminder about your booking for {when}: {amount} is still to pay before or on the day. Thank you.}}",
+  "@askBefore": {
+    "description": "A message to a customer. The choice says whether the name of the business is known.",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "shop": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "at": "At",
+  "@at": {
+    "description": "The label of a field: the time of day."
+  },
+  "balance": "Balance",
+  "@balance": {
+    "description": "Beside an amount, and on a paper: what is still to be paid."
+  },
+  "booking": "Booking",
+  "@booking": {
+    "description": "A title, and beside an amount: the hire itself."
+  },
+  "bookingCancel": "Cancel booking",
+  "@bookingCancel": {
+    "description": "A button: the hire does not happen."
+  },
+  "bookingEdit": "Edit booking",
+  "@bookingEdit": {
+    "description": "A title."
+  },
+  "bookingGone": "This booking is no longer here.",
+  "bookingNew": "New booking",
+  "@bookingNew": {
+    "description": "A title and a button."
+  },
+  "bookingNumbered": "Booking {number}",
+  "@bookingNumbered": {
+    "description": "A title, and the subject of a message. The number is such as \"B-12AB34\".",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "bookings": "Bookings",
+  "@bookings": {
+    "description": "Beside a number, the head of a column, and in place of the name of the account."
+  },
+  "bookingsCount": "{count, plural, =1{1 booking} other{{count} bookings}}",
+  "@bookingsCount": {
+    "description": "How many hires there are.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bookThisDay": "Book this day",
+  "@bookThisDay": {
+    "description": "A button: a new hire from the day that is shown."
+  },
+  "calendar": "Calendar",
+  "@calendar": {
+    "description": "A title, a choice in a menu, and shown when the mouse rests on a button."
+  },
+  "cameBackOn": "Came back on",
+  "@cameBackOn": {
+    "description": "The title of a calendar, and the label of a date: the things are back."
+  },
+  "cancelDepositBack": "Security deposit given back",
+  "@cancelDepositBack": {
+    "description": "Beside an amount."
+  },
+  "cancelFree": "Its dates are free again for other bookings.",
+  "cancelGiveAll": "Give it all back",
+  "@cancelGiveAll": {
+    "description": "A choice: the customer gets back all that was paid."
+  },
+  "cancelKeepAll": "Keep it all",
+  "@cancelKeepAll": {
+    "description": "A choice: nothing that was paid is given back."
+  },
+  "cancelKeptHelp": "What is kept stays as income.",
+  "cancelKeptIncome": "Kept as income",
+  "@cancelKeptIncome": {
+    "description": "Beside an amount."
+  },
+  "cancelKeptOver": "At most {amount} was paid",
+  "@cancelKeptOver": {
+    "description": "Under an amount that is too large: what is kept of it.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "cancelNothingPaid": "Nothing was paid on it.",
+  "@cancelNothingPaid": {
+    "description": "On the page that cancels a booking."
+  },
+  "cancelTitle": "Cancel the booking",
+  "@cancelTitle": {
+    "description": "A title."
+  },
+  "cancelWasPaid": "{amount} was paid. How much is kept?",
+  "@cancelWasPaid": {
+    "description": "A question above the choices.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "chargeByBooking": "Per booking",
+  "@chargeByBooking": {
+    "description": "A choice: the thing costs the same however long the hire is."
+  },
+  "chargeByDay": "Per day",
+  "@chargeByDay": {
+    "description": "A choice: how the thing is charged."
+  },
+  "chargeByHour": "Per hour",
+  "@chargeByHour": {
+    "description": "A choice: how the thing is charged."
+  },
+  "chargeDamage": "Damage or missing",
+  "@chargeDamage": {
+    "description": "A charge on a bill: a thing came back broken, or did not come back."
+  },
+  "chargeExtra": "Extra",
+  "@chargeExtra": {
+    "description": "A charge on a bill that has no name of its own."
+  },
+  "chargeLate": "Late return",
+  "@chargeLate": {
+    "description": "A charge on a bill: the things came back late."
+  },
+  "chargeOf": "{kind, select, late{Late return: {what}} other{Damage or missing: {what}}}",
+  "@chargeOf": {
+    "description": "A charge on a bill, and what was written about it, such as \"3 chairs broken\".",
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      },
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "customer": "Customer",
+  "@customer": {
+    "description": "A heading, the head of a column, on a paper, and in place of a name that is not here."
+  },
+  "dayFrom": "From",
+  "@dayFrom": {
+    "description": "The title of a calendar, and the label of a date: the first day of a hire."
+  },
+  "dayTo": "To",
+  "@dayTo": {
+    "description": "The title of a calendar, and the label of a date: the last day of a hire."
+  },
+  "deposit": "Security deposit",
+  "@deposit": {
+    "description": "The label of an amount, a heading, and on a paper: money that is given back when the things are back."
+  },
+  "depositBack": "Deposit given back",
+  "@depositBack": {
+    "description": "The label of an amount, on a paper, and in a list of payments."
+  },
+  "depositsHeld": "Deposits held",
+  "@depositsHeld": {
+    "description": "Beside an amount: security deposits that are not given back yet."
+  },
+  "depositToPay": "Security deposit to pay",
+  "@depositToPay": {
+    "description": "On a paper, beside an amount: it was asked for and not taken yet."
+  },
+  "discount": "Discount",
+  "@discount": {
+    "description": "The label of an amount, and on a paper."
+  },
+  "endBeforeStart": "The end comes after the start",
+  "@endBeforeStart": {
+    "description": "Under a field: the end that was chosen is before the start."
+  },
+  "endBeforeStartText": "The end comes after the start.",
+  "@endBeforeStartText": {
+    "description": "Under the days and times: the end that was chosen is before the start."
+  },
+  "finalBill": "Final bill",
+  "@finalBill": {
+    "description": "A paper after the return, the button for it, and beside an amount: with late and damage charges."
+  },
+  "formBook": "Book",
+  "@formBook": {
+    "description": "A button: saves the new hire."
+  },
+  "formBookFree": "{count, plural, other{Book {count}}}",
+  "@formBookFree": {
+    "description": "A button: takes as many as are free.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "formChargeAdd": "Add a charge",
+  "@formChargeAdd": {
+    "description": "A button: one more line on the bill."
+  },
+  "formChargedFor": "Charged for {length}.",
+  "@formChargedFor": {
+    "description": "Under the days and times. The length is such as \"2 days\".",
+    "placeholders": {
+      "length": {
+        "type": "String"
+      }
+    }
+  },
+  "formChargeRemove": "Remove this charge",
+  "@formChargeRemove": {
+    "description": "Shown when the mouse rests on a cross."
+  },
+  "formCharges": "Extra charges",
+  "@formCharges": {
+    "description": "A heading."
+  },
+  "formChargesSum": "Charges",
+  "@formChargesSum": {
+    "description": "Beside an amount: all extra charges."
+  },
+  "formChargeWhat": "What",
+  "@formChargeWhat": {
+    "description": "The label of a field: what an extra charge is for."
+  },
+  "formChargeWhatHint": "Delivery or decoration",
+  "@formChargeWhatHint": {
+    "description": "An example, shown in an empty field."
+  },
+  "formDepositApart": "Security deposit, held apart",
+  "@formDepositApart": {
+    "description": "Beside an amount: it is not part of the bill."
+  },
+  "formFewer": "One fewer",
+  "@formFewer": {
+    "description": "Shown when the mouse rests on a minus."
+  },
+  "formFreeOf": "{free} of {total} free",
+  "@formFreeOf": {
+    "description": "Beside the rate of a thing: how many can be booked on these days, and how many there are.",
+    "placeholders": {
+      "free": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "formMore": "One more",
+  "@formMore": {
+    "description": "Shown when the mouse rests on a plus."
+  },
+  "formNameMissing": "Enter the customer's name",
+  "@formNameMissing": {
+    "description": "Under an empty field."
+  },
+  "formNoneFree": "None free on those dates.",
+  "@formNoneFree": {
+    "description": "Under a thing that was chosen."
+  },
+  "formNote": "Note",
+  "@formNote": {
+    "description": "A heading above a field."
+  },
+  "formNoteHint": "Anything to remember, or for the customer",
+  "@formNoteHint": {
+    "description": "Shown in an empty field."
+  },
+  "formOnlyFree": "{count, plural, other{Only {count} free on those dates.}}",
+  "@formOnlyFree": {
+    "description": "Under a thing: more were chosen than are free.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "formOver": "More {what} than are free on those dates",
+  "@formOver": {
+    "description": "Under the things: the value is the name of one, such as \"Chairs\".",
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "formPlace": "Place of the event (optional)",
+  "@formPlace": {
+    "description": "The label of a field: where the things are wanted."
+  },
+  "formThingMissing": "Choose at least one thing",
+  "@formThingMissing": {
+    "description": "Under the things."
+  },
+  "formThingsFirst": "Add the things you hire out first",
+  "@formThingsFirst": {
+    "description": "A button, when there is nothing to book yet."
+  },
+  "formThingsFor": "Things, {length}",
+  "@formThingsFor": {
+    "description": "Beside an amount: what the things cost for the whole hire. The length is such as \"2 days\".",
+    "placeholders": {
+      "length": {
+        "type": "String"
+      }
+    }
+  },
+  "formWholeDays": "Whole days",
+  "@formWholeDays": {
+    "description": "A choice: the hire is by the day."
+  },
+  "formWithTimes": "With times",
+  "@formWithTimes": {
+    "description": "A choice: the hire has a time it starts and a time it ends."
+  },
+  "givenBack": "Given back",
+  "@givenBack": {
+    "description": "Beside an amount, the head of a column, and in a list of payments: money that went back to the customer."
+  },
+  "givenBackBy": "Given back by",
+  "@givenBackBy": {
+    "description": "Above the ways to pay, such as Cash."
+  },
+  "guideAdd": "Press here to add the first thing you hire out, such as a hall, a car or chairs.",
+  "guideBook": "When someone wants it, press here to book it for their dates.",
+  "guideCalendar": "The calendar shows what is booked on each day.",
+  "guideName": "Type what it is called.",
+  "guideRate": "Choose how you charge for it, and type the rate.",
+  "guideSave": "Press to add it.",
+  "homeBack": "coming back",
+  "@homeBack": {
+    "description": "Under a number: bookings whose things are due back today."
+  },
+  "homeBackLate": "{count, plural, other{back, {count} late}}",
+  "@homeBackLate": {
+    "description": "Under the number of bookings whose things are due back: how many of them are late.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeBackToday": "Due back today",
+  "@homeBackToday": {
+    "description": "Under a booking that is out."
+  },
+  "homeBackTodayAt": "Due back today at {time}",
+  "@homeBackTodayAt": {
+    "description": "Under a booking that is out.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "homeBackWas": "Was due back {day}",
+  "@homeBackWas": {
+    "description": "Under a booking that is late. The day is such as \"5 Jan\".",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "homeBookHint": "Book something out (Ctrl+N)",
+  "@homeBookHint": {
+    "description": "Shown when the mouse rests on the button \"New booking\". Ctrl+N are keys of the keyboard."
+  },
+  "homeClash": "Overbooked by {count}: {what} for {name}, {when}.",
+  "@homeClash": {
+    "description": "A notice: so many more of a thing are booked than there are. Then the customer and the days of the booking.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "what": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "homeComingBack": "Coming back",
+  "@homeComingBack": {
+    "description": "A heading above bookings whose things are due back today or late."
+  },
+  "homeComingUp": "Coming up",
+  "@homeComingUp": {
+    "description": "A heading above bookings that start later."
+  },
+  "homeDayEmpty": "Nothing booked on this day.",
+  "homeDayFree": "Free",
+  "@homeDayFree": {
+    "description": "A title: nothing is booked on the day."
+  },
+  "homeDayFreeText": "Nothing is booked on {day}.",
+  "@homeDayFreeText": {
+    "description": "Under the title \"Free\".",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "homeDayNone": "Nothing booked",
+  "@homeDayNone": {
+    "description": "Under a day, in place of how many bookings it has."
+  },
+  "homeDepositsHeld": "{amount} in deposits held, to give back on return.",
+  "@homeDepositsHeld": {
+    "description": "Under the figures of today.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "homeDueBack": "Due back {day}",
+  "@homeDueBack": {
+    "description": "Under a booking that is out.",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "homeDueBackAt": "Due back {day} {time}",
+  "@homeDueBackAt": {
+    "description": "Under a booking that is out.",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "homeEmpty": "Hire out by date",
+  "@homeEmpty": {
+    "description": "The title of a new account."
+  },
+  "homeEmptyAdd": "Add what you hire out",
+  "@homeEmptyAdd": {
+    "description": "A button."
+  },
+  "homeEmptyText": "Add what you hire out, a hall, chairs, tents or a car, with its rate by the day, the hour or the booking. Then book it, take an advance and a deposit, and see what is out and what is owed.",
+  "homeGoes": "going out",
+  "@homeGoes": {
+    "description": "Under a number: bookings that start today."
+  },
+  "homeGoesToday": "Goes out today",
+  "@homeGoesToday": {
+    "description": "Under a booking that starts today."
+  },
+  "homeGoesTodayAt": "Goes out today at {time}",
+  "@homeGoesTodayAt": {
+    "description": "Under a booking that starts today.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "homeGoesWas": "Was to go out {day}",
+  "@homeGoesWas": {
+    "description": "Under a booking that has started, and its things were not handed over. The day is such as \"5 Jan\".",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "homeGoingOut": "Going out",
+  "@homeGoingOut": {
+    "description": "A heading above bookings that start today."
+  },
+  "homeNothingAhead": "Nothing booked ahead.",
+  "homeOutNow": "Out now",
+  "@homeOutNow": {
+    "description": "A heading above bookings whose things the customer has."
+  },
+  "homeReceiveHint": "Record money received (Ctrl+I)",
+  "@homeReceiveHint": {
+    "description": "Shown when the mouse rests on the button \"Receive payment\". Ctrl+I are keys of the keyboard."
+  },
+  "homeToday": "Today, {day}",
+  "@homeToday": {
+    "description": "A heading above the figures of today.",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "kept": "Kept",
+  "@kept": {
+    "description": "The label of an amount, and the head of a column: money that is not given back to the customer."
+  },
+  "keptTowardsBill": "Kept towards the bill",
+  "@keptTowardsBill": {
+    "description": "Beside an amount: the part of the security deposit that pays the bill."
+  },
+  "lengthDays": "{days, plural, =1{1 day} other{{days} days}}",
+  "@lengthDays": {
+    "description": "How long a hire is.",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "lengthDaysHours": "{days, plural, other{{days} days ({hours} hours)}}",
+  "@lengthDaysHours": {
+    "description": "How long a hire is, when it is not in whole days: the days that are charged, and the hours.",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "lengthHours": "{hours, plural, =1{1 hour} other{{hours} hours}}",
+  "@lengthHours": {
+    "description": "How long a hire is.",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "lineBooking": "{quantity} x {rate} a booking",
+  "@lineBooking": {
+    "description": "How a line of a bill is worked out: how many things, and what one costs for the whole hire.",
+    "placeholders": {
+      "quantity": {
+        "type": "int"
+      },
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "lineDays": "{days, plural, =1{{quantity} x {rate} a day x 1 day} other{{quantity} x {rate} a day x {days} days}}",
+  "@lineDays": {
+    "description": "How a line of a bill is worked out: how many things, what one costs a day, and for how long.",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "quantity": {
+        "type": "int"
+      },
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "lineHours": "{hours, plural, =1{{quantity} x {rate} an hour x 1 hour} other{{quantity} x {rate} an hour x {hours} hours}}",
+  "@lineHours": {
+    "description": "How a line of a bill is worked out: how many things, what one costs an hour, and for how long.",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "quantity": {
+        "type": "int"
+      },
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "monthAfter": "Month after",
+  "@monthAfter": {
+    "description": "Shown when the mouse rests on an arrow."
+  },
+  "monthBefore": "Month before",
+  "@monthBefore": {
+    "description": "Shown when the mouse rests on an arrow."
+  },
+  "noteCancelled": "Booking {number} cancelled: given back",
+  "@noteCancelled": {
+    "description": "The note of a line in a cash book: money that went back to the customer.",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "notePaid": "Booking {number}: {name}",
+  "@notePaid": {
+    "description": "The note of a line in a cash book: the number of the booking, and who paid.",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notePaidWith": "Booking {number}: {name}, {note}",
+  "@notePaidWith": {
+    "description": "The note of a line in a cash book: the number of the booking, who paid, and what was written.",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "notHere": "Not here",
+  "@notHere": {
+    "description": "A title: the booking was removed meanwhile."
+  },
+  "nothingToCollect": "No booking has money to collect.",
+  "owed": "Owed",
+  "@owed": {
+    "description": "Beside an amount, and the head of a column: what customers still have to pay."
+  },
+  "paid": "Paid",
+  "@paid": {
+    "description": "Beside an amount, and on a paper: what was paid so far."
+  },
+  "paidInFull": "Paid in full",
+  "@paidInFull": {
+    "description": "Under or beside an amount: nothing is owed on the booking."
+  },
+  "paneAskedFor": "Asked for",
+  "@paneAskedFor": {
+    "description": "Beside an amount: the security deposit that was asked for."
+  },
+  "paneCancelled": "Cancelled {day}",
+  "@paneCancelled": {
+    "description": "About a booking.",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "paneHandedOver": "Handed over {day}",
+  "@paneHandedOver": {
+    "description": "About a booking: the customer has the things since then.",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "paneHandOver": "Hand over",
+  "@paneHandOver": {
+    "description": "A button: the customer takes the things."
+  },
+  "paneHandOverText": "{count, plural, =1{{things} goes out to {name} now, due back on {day}.} other{{things} go out to {name} now, due back on {day}.}}",
+  "@paneHandOverText": {
+    "description": "Under the question \"Hand it over?\". The things are such as \"100 Chairs, Hall\", and the count is how many they are.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "things": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "paneHandOverTextAt": "{count, plural, =1{{things} goes out to {name} now, due back {day} at {time}.} other{{things} go out to {name} now, due back {day} at {time}.}}",
+  "@paneHandOverTextAt": {
+    "description": "Under the question \"Hand it over?\". The things are such as \"100 Chairs, Hall\", and the count is how many they are.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "things": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "paneHandOverTitle": "Hand it over?",
+  "@paneHandOverTitle": {
+    "description": "A question: the customer takes the things now."
+  },
+  "paneHeldNow": "Held now",
+  "@paneHeldNow": {
+    "description": "Beside an amount, and a heading: security deposits that are not given back yet."
+  },
+  "paneKeptOf": "kept of {amount}",
+  "@paneKeptOf": {
+    "description": "Under what a cancelled booking brought in: the whole price.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "paneLate": "Due back {day}. Coming back now adds {amount} at the booking's rates.",
+  "@paneLate": {
+    "description": "A notice on a booking that is late.",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "paneLateAt": "Due back {day} at {time}. Coming back now adds {amount} at the booking's rates.",
+  "@paneLateAt": {
+    "description": "A notice on a booking that is late.",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "paneMoney": "Money",
+  "@paneMoney": {
+    "description": "A heading above the payments of a booking."
+  },
+  "paneOverbooked": "Overbooked by {count}: more {what} are booked on these dates than you have. Two bookings were probably made at once on different devices. Change or cancel one of them.",
+  "@paneOverbooked": {
+    "description": "A notice on a booking. What is the name of a thing, such as \"Chairs\".",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "paneOverpaid": "Paid {amount} more than the total. It was probably changed after a payment; check it, or take a payment back.",
+  "@paneOverpaid": {
+    "description": "A notice on a booking.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "paneReturned": "Returned",
+  "@paneReturned": {
+    "description": "A button: the things are back."
+  },
+  "paneReturnedOn": "Returned {day}",
+  "@paneReturnedOn": {
+    "description": "About a booking: the things are back since then.",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "paneSendBill": "Send the final bill",
+  "@paneSendBill": {
+    "description": "A title."
+  },
+  "paneSendSlip": "Send the booking slip",
+  "@paneSendSlip": {
+    "description": "A title."
+  },
+  "paneSlip": "Slip",
+  "@paneSlip": {
+    "description": "A button: the paper of a booking."
+  },
+  "paneStillToTake": "Still to take",
+  "@paneStillToTake": {
+    "description": "Beside an amount: the security deposit that was asked for and did not come yet."
+  },
+  "paneTaken": "Taken",
+  "@paneTaken": {
+    "description": "Beside an amount, and the head of a column: the security deposit that was paid."
+  },
+  "paneToCollect": "{amount} to collect",
+  "@paneToCollect": {
+    "description": "Under the price of a booking.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "paneWithDeposit": "with {amount} deposit",
+  "@paneWithDeposit": {
+    "description": "In a list of facts about a payment: part of it is the security deposit.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "paperDate": "Date {date}",
+  "@paperDate": {
+    "description": "On a paper.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "paperDepositHeld": "Security deposit held",
+  "@paperDepositHeld": {
+    "description": "On a paper, beside an amount."
+  },
+  "paperDepositKept": "Deposit kept towards the bill",
+  "@paperDepositKept": {
+    "description": "On a paper, beside an amount."
+  },
+  "paperDepositNote": "The security deposit is not part of the bill: it is given back on return, less any charge for damage or missing things.",
+  "@paperDepositNote": {
+    "description": "At the end of a booking slip."
+  },
+  "paperFor": "For",
+  "@paperFor": {
+    "description": "On a paper, before the name of the customer."
+  },
+  "paperHow": "How",
+  "@paperHow": {
+    "description": "On a paper, the head of a column: how the amount is worked out."
+  },
+  "paperNumber": "No. {number}",
+  "@paperNumber": {
+    "description": "On a paper.",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "paperPage": "Page {page} of {pages}",
+  "@paperPage": {
+    "description": "At the bottom of a paper.",
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "pages": {
+        "type": "int"
+      }
+    }
+  },
+  "paperPaidSoFar": "Paid so far",
+  "@paperPaidSoFar": {
+    "description": "On a paper, beside an amount."
+  },
+  "paperPlace": "Place",
+  "@paperPlace": {
+    "description": "On a paper: where the things are wanted."
+  },
+  "paperSlip": "Booking slip",
+  "@paperSlip": {
+    "description": "The title of a paper: what was booked, for when and for how much."
+  },
+  "paperThanks": "Thank you.",
+  "@paperThanks": {
+    "description": "At the end of a final bill."
+  },
+  "paperWhat": "What",
+  "@paperWhat": {
+    "description": "On a paper, the head of a column: the things."
+  },
+  "paperWhen": "{when} ({length})",
+  "@paperWhen": {
+    "description": "On a paper: the days of the hire, and how long it is, such as \"2 days\".",
+    "placeholders": {
+      "when": {
+        "type": "String"
+      },
+      "length": {
+        "type": "String"
+      }
+    }
+  },
+  "payment": "Payment",
+  "@payment": {
+    "description": "In a list of payments, and on a receipt: money towards the booking, not the deposit."
+  },
+  "rate": "{by, select, day{{amount} a day} hour{{amount} an hour} other{{amount} a booking}}",
+  "@rate": {
+    "description": "What one thing costs. The last one is for the whole hire.",
+    "placeholders": {
+      "by": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "rateLabel": "{by, select, day{Rate a day} hour{Rate an hour} other{Rate a booking}}",
+  "@rateLabel": {
+    "description": "The label of an amount: what one thing costs. The last one is for the whole hire.",
+    "placeholders": {
+      "by": {
+        "type": "String"
+      }
+    }
+  },
+  "receiptAbout": "Booking {number}, {when}",
+  "@receiptAbout": {
+    "description": "On a receipt: what the money is for. The last value is the days of the hire.",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "receiptDeposit": "Security deposit, given back on return",
+  "@receiptDeposit": {
+    "description": "On a receipt, beside an amount."
+  },
+  "receiptGone": "Payment taken back",
+  "@receiptGone": {
+    "description": "A title in place of a receipt."
+  },
+  "receiptGoneText": "This payment no longer counts.",
+  "receiptLine": "Also a Cash In line in {account}.",
+  "@receiptLine": {
+    "description": "Under a receipt: the cash book that the payment was written in.",
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "receiptLineDeleted": "Its Cash In line was deleted in {account}.",
+  "@receiptLineDeleted": {
+    "description": "Under a receipt: the cash book that the payment was written in.",
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "receiptOutstanding": "this booking",
+  "@receiptOutstanding": {
+    "description": "On a receipt, after the amount that is still to be paid: \"Rs 500 for this booking\"."
+  },
+  "receiptReceived": "Received: {amount}",
+  "@receiptReceived": {
+    "description": "Above a new receipt.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "receiptTakeBack": "Take back this payment",
+  "@receiptTakeBack": {
+    "description": "A button: it was a mistake."
+  },
+  "receiptTakeBackButton": "Take back",
+  "@receiptTakeBackButton": {
+    "description": "A button under the question \"Take back this payment?\"."
+  },
+  "receiptTakeBackText": "{amount} on {day} no longer counts.",
+  "@receiptTakeBackText": {
+    "description": "Under the question \"Take back this payment?\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "receiptTakeBackTextLine": "{amount} on {day} no longer counts. Its Cash In line in {account} goes too.",
+  "@receiptTakeBackTextLine": {
+    "description": "Under the question \"Take back this payment?\". The account is the cash book that the payment was written in.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      },
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "receiptTakeBackTitle": "Take back this payment?",
+  "@receiptTakeBackTitle": {
+    "description": "A question."
+  },
+  "receiptTitle": "Payment receipt",
+  "@receiptTitle": {
+    "description": "The title of a receipt."
+  },
+  "receive": "Receive payment",
+  "@receive": {
+    "description": "A title and a button: money from a customer."
+  },
+  "receiveAmount": "Towards the booking",
+  "@receiveAmount": {
+    "description": "The label of an amount."
+  },
+  "receiveAmountHelp": "Total {total}, paid {paid}, still to pay {left}",
+  "@receiveAmountHelp": {
+    "description": "Under the amount: what the booking comes to.",
+    "placeholders": {
+      "total": {
+        "type": "String"
+      },
+      "paid": {
+        "type": "String"
+      },
+      "left": {
+        "type": "String"
+      }
+    }
+  },
+  "receiveAmountMissing": "Enter the amount received",
+  "@receiveAmountMissing": {
+    "description": "Under an empty amount."
+  },
+  "received": "Received",
+  "@received": {
+    "description": "Beside an amount, and the head of a column: the money that came in."
+  },
+  "receiveDepositHeld": "{amount} held already. Kept apart from income and given back on return.",
+  "@receiveDepositHeld": {
+    "description": "Under the amount of the security deposit.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "receiveDepositHelp": "Kept apart from income and given back on return, less any damage.",
+  "@receiveDepositHelp": {
+    "description": "Under the amount of the security deposit."
+  },
+  "receiveDepositNotIncome": "Only the payment is written there: the deposit is not income.",
+  "@receiveDepositNotIncome": {
+    "description": "Under the cash book that the payment is written in."
+  },
+  "receiveFor": "For",
+  "@receiveFor": {
+    "description": "A heading above bookings to choose from: which one is paid."
+  },
+  "receiveNoCashBook": "Add an Expense Tracker or a Shop to keep this money in a cash book too.",
+  "receiveNoteHint": "A cheque number or a reference",
+  "@receiveNoteHint": {
+    "description": "Shown in an empty field."
+  },
+  "receiveOn": "Received on",
+  "@receiveOn": {
+    "description": "The label of a date."
+  },
+  "receiveOver": "More than the booking owes: at most {amount}",
+  "@receiveOver": {
+    "description": "Under an amount that is too large.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "receivePaidBy": "Paid by",
+  "@receivePaidBy": {
+    "description": "Above the ways to pay, such as Cash."
+  },
+  "refuseBack": "This booking is back, so it can no longer be changed.",
+  "refuseCancelled": "A cancelled booking cannot be changed.",
+  "refuseCustomer": "A booking needs a customer.",
+  "refuseDepositBack": "Only {amount} of the deposit is held, so no more can be given back.",
+  "@refuseDepositBack": {
+    "description": "Shown when more is given back than there is.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "refuseDepositLate": "This booking is back: a deposit is no longer taken.",
+  "refuseDepositSettled": "The deposit on this receipt was settled when the booking closed, so it stays.",
+  "refuseEnd": "A booking ends after it starts.",
+  "refuseFull": "{free, plural, =1{Only {free} of {what} is free on those dates, not {asked}.} other{Only {free} of {what} are free on those dates, not {asked}.}}",
+  "@refuseFull": {
+    "description": "Shown when more of a thing is booked than is free. What is its name, such as \"Chairs\".",
+    "placeholders": {
+      "free": {
+        "type": "int"
+      },
+      "what": {
+        "type": "String"
+      },
+      "asked": {
+        "type": "int"
+      }
+    }
+  },
+  "refuseFullAll": "{many, select, yes{No {what} are free on those dates.} other{No {what} is free on those dates.}}",
+  "@refuseFullAll": {
+    "description": "Shown when none of a thing is free. What is its name, such as \"Chairs\". English only: many is \"yes\" when the name ends in s. Another language needs one sentence.",
+    "placeholders": {
+      "many": {
+        "type": "String"
+      },
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "refuseHandedOver": "This booking has been handed over: take it back instead.",
+  "refuseHandOver": "This booking can no longer be handed over.",
+  "refuseKept": "{amount} was paid, so no more can be kept.",
+  "@refuseKept": {
+    "description": "Shown when more is kept than was paid.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "refuseMost": "{count, plural, other{{count} of these are booked at one time, so you need at least {count}. Change or cancel a booking first.}}",
+  "@refuseMost": {
+    "description": "Shown when a thing gets a smaller number than is booked.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "refuseNothing": "Nothing to receive. Check the amount and try again.",
+  "refuseNoThing": "A booking needs at least one thing.",
+  "refuseOver": "More than the booking still owes. Check the amount and try again.",
+  "refusePayment": "This booking can no longer take a payment.",
+  "refuseReturn": "This booking can no longer be returned.",
+  "refuseSettled": "This booking was cancelled and its money settled, so its payments stay.",
+  "refuseThingGone": "A thing in this booking is no longer here.",
+  "refuseThingName": "A thing needs a name.",
+  "refuseThingUsed": "A booking that is not back yet has this. Change or cancel it first.",
+  "remindBack": "Due back today: {things} from {name}",
+  "@remindBack": {
+    "description": "A reminder on the phone.",
+    "placeholders": {
+      "things": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "remindBackLate": "{days, plural, =1{Not back, 1 day late: {things} from {name}} other{Not back, {days} days late: {things} from {name}}}",
+  "@remindBackLate": {
+    "description": "A reminder on the phone.",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "things": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "remindOwed": "Unpaid: {name} owes {amount} for the booking of {day}",
+  "@remindOwed": {
+    "description": "A reminder on the phone.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "remindStart": "Tomorrow: {name}, {things}",
+  "@remindStart": {
+    "description": "A reminder on the phone, the day before a booking.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "things": {
+        "type": "String"
+      }
+    }
+  },
+  "remindStartAt": "Tomorrow: {name}, {things} at {place}",
+  "@remindStartAt": {
+    "description": "A reminder on the phone, the day before a booking.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "things": {
+        "type": "String"
+      },
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "reportDaysBooked": "Days booked",
+  "@reportDaysBooked": {
+    "description": "The head of a column."
+  },
+  "reportDaysOf": "{count, plural, other{{count} of {days}}}",
+  "@reportDaysOf": {
+    "description": "In the column \"Days booked\": how many days of the month or year a thing was booked.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "reportDepositsNone": "No deposit held.",
+  "@reportDepositsNone": {
+    "description": "In place of a table."
+  },
+  "reportEachBooking": "Each booking",
+  "@reportEachBooking": {
+    "description": "A heading above a table."
+  },
+  "reportEarned": "Earned",
+  "@reportEarned": {
+    "description": "Beside an amount, and the head of a column: what a thing brought in."
+  },
+  "reportHave": "Have",
+  "@reportHave": {
+    "description": "The head of a column: how many of a thing there are."
+  },
+  "reportHeld": "Held",
+  "@reportHeld": {
+    "description": "The head of a column: the security deposit that is not given back yet."
+  },
+  "reportHeldFor": "Held for",
+  "@reportHeldFor": {
+    "description": "Beside how many bookings there are with a security deposit."
+  },
+  "reportMostBooked": "Most booked",
+  "@reportMostBooked": {
+    "description": "Beside the name of the thing that was booked on the most days."
+  },
+  "reportMostBookedNone": "None",
+  "@reportMostBookedNone": {
+    "description": "Beside \"Most booked\": nothing was booked."
+  },
+  "reportNone": "No bookings in {period}.",
+  "@reportNone": {
+    "description": "In place of a table. The period is such as \"2026\".",
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "reportNoThings": "Nothing to hire out yet.",
+  "@reportNoThings": {
+    "description": "In place of a table."
+  },
+  "reportNotStarted": "Not started yet",
+  "@reportNotStarted": {
+    "description": "Beside an amount: what is owed for hires to come."
+  },
+  "reportOwedNobody": "Nobody owes anything.",
+  "@reportOwedNobody": {
+    "description": "In place of a table."
+  },
+  "reportOwedNone": "None.",
+  "@reportOwedNone": {
+    "description": "In place of a table of bookings that are owed."
+  },
+  "reportOwing": "Customers owing",
+  "@reportOwing": {
+    "description": "Beside a number."
+  },
+  "reportSettledIn": "Settled in {period}",
+  "@reportSettledIn": {
+    "description": "A heading above a table of security deposits that were given back or kept. The period is such as \"January 2027\".",
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "reportSettledNone": "No deposit given back or kept in {period}.",
+  "@reportSettledNone": {
+    "description": "In place of a table. The period is such as \"January 2027\".",
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "reportSince": "Since",
+  "@reportSince": {
+    "description": "The head of a column: the first day of the oldest booking that is owed."
+  },
+  "reportStarted": "Already started",
+  "@reportStarted": {
+    "description": "Beside an amount: what is owed for hires that have begun."
+  },
+  "reportStillToCollect": "Still to collect",
+  "@reportStillToCollect": {
+    "description": "Beside an amount."
+  },
+  "reportThing": "Thing",
+  "@reportThing": {
+    "description": "The head of a column: what is hired out, such as chairs."
+  },
+  "reportValue": "Value",
+  "@reportValue": {
+    "description": "Beside an amount, and the head of a column: what the bookings come to."
+  },
+  "returnDamage": "Damage or missing things",
+  "@returnDamage": {
+    "description": "The label of an amount."
+  },
+  "returnDamageNote": "What was damaged or missing",
+  "@returnDamageNote": {
+    "description": "The label of a field."
+  },
+  "returnDamageNoteHint": "3 chairs broken",
+  "@returnDamageNoteHint": {
+    "description": "An example, shown in an empty field."
+  },
+  "returnDepositHelp": "{amount} held. What is not given back is kept towards the bill.",
+  "@returnDepositHelp": {
+    "description": "Under the amount of the security deposit that is given back.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "returnDepositKept": "Deposit kept",
+  "@returnDepositKept": {
+    "description": "Beside an amount: it pays a part of the bill."
+  },
+  "returnDepositOver": "At most {amount} is held",
+  "@returnDepositOver": {
+    "description": "Under an amount that is too large: the security deposit that is given back.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "returnLateCharge": "Late charge",
+  "@returnLateCharge": {
+    "description": "The label of an amount."
+  },
+  "returnLateDamage": "Late and damage",
+  "@returnLateDamage": {
+    "description": "Beside an amount: both charges together."
+  },
+  "returnLateDays": "{days, plural, =1{Late by 1 day, charged at the booking's rates.} other{Late by {days} days, charged at the booking's rates.}}",
+  "@returnLateDays": {
+    "description": "Under the day the things came back.",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "returnLateHours": "{hours, plural, =1{Late by 1 hour, charged at the booking's rates.} other{Late by {hours} hours, charged at the booking's rates.}}",
+  "@returnLateHours": {
+    "description": "Under the day the things came back.",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "returnOnTime": "On time: due back {day}.",
+  "@returnOnTime": {
+    "description": "Under the day the things came back.",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "returnOnTimeAt": "On time: due back {day} {time}.",
+  "@returnOnTimeAt": {
+    "description": "Under the day the things came back.",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "returnSave": "Mark as returned",
+  "@returnSave": {
+    "description": "A button: the things are back."
+  },
+  "returnStillToPay": "Still to pay",
+  "@returnStillToPay": {
+    "description": "Beside an amount."
+  },
+  "returnTitle": "Back from the hire",
+  "@returnTitle": {
+    "description": "A title: the things are back."
+  },
+  "status": "{status, select, booked{Booked} out{Out} returned{Returned} other{Cancelled}}",
+  "@status": {
+    "description": "A mark on a booking, and on a paper: it is to come, the customer has the things, they are back, or it does not happen.",
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "statusColumn": "Status",
+  "@statusColumn": {
+    "description": "The head of a column: whether a booking is out, late or back."
+  },
+  "statusLate": "{days, plural, =1{Late by 1 day} other{Late by {days} days}}",
+  "@statusLate": {
+    "description": "A mark on a booking, and on a paper: the things are not back yet.",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "statusOver": "Overbooked by {count}",
+  "@statusOver": {
+    "description": "A mark on a booking: so many more are booked than there are.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "thingAdd": "Add a thing",
+  "@thingAdd": {
+    "description": "A title and a button: a new thing to hire out."
+  },
+  "thingCharged": "Charged",
+  "@thingCharged": {
+    "description": "A heading above the ways to charge: per day, per hour, per booking."
+  },
+  "thingCount": "{count, plural, =1{one} other{{count} of them}}",
+  "@thingCount": {
+    "description": "In a list of facts about a thing: how many there are.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "thingDeposit": "Security deposit (optional)",
+  "@thingDeposit": {
+    "description": "The label of an amount."
+  },
+  "thingDepositHelp": "Asked for once per booking, given back on return",
+  "@thingDepositHelp": {
+    "description": "Under the amount of the security deposit."
+  },
+  "thingDepositIs": "deposit {amount}",
+  "@thingDepositIs": {
+    "description": "In a list of facts about a thing.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "thingEdit": "Edit {name}",
+  "@thingEdit": {
+    "description": "A title: the name of a thing, such as \"Chairs\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "thingFree": "{count, plural, other{{count} free}}",
+  "@thingFree": {
+    "description": "Above the word \"today\": how many of a thing can be booked.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "thingHave": "You have",
+  "@thingHave": {
+    "description": "Under the number of things."
+  },
+  "thingLimit": "A booking can never take more than you have on the same dates.",
+  "thingMany": "How many",
+  "@thingMany": {
+    "description": "The label of a number: how many of a thing there are."
+  },
+  "thingNameHint": "Hall, chairs, tent, generator or car",
+  "@thingNameHint": {
+    "description": "Examples, shown in an empty field."
+  },
+  "thingNameMissing": "Enter its name",
+  "@thingNameMissing": {
+    "description": "Under an empty field: the name of a thing."
+  },
+  "thingRateMissing": "Enter its rate",
+  "@thingRateMissing": {
+    "description": "Under an empty amount: what a thing costs."
+  },
+  "thingRemoveText": "It can no longer be booked. Past bookings keep it with their lines.",
+  "thingRemoveTitle": "Remove {name}?",
+  "@thingRemoveTitle": {
+    "description": "A question: the name of a thing, such as \"Chairs\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "things": "Things",
+  "@things": {
+    "description": "A heading, and beside a number: what is hired out, such as chairs."
+  },
+  "thingsNone": "Nothing yet",
+  "@thingsNone": {
+    "description": "A title: nothing to hire out was added."
+  },
+  "thingsNoneText": "Add each thing you hire out: a hall, chairs, tents, a generator or a car, with its rate.",
+  "thingsYouHire": "Things you hire out",
+  "@thingsYouHire": {
+    "description": "A title, and a choice in a menu."
+  },
+  "tileCancelled": "cancelled",
+  "@tileCancelled": {
+    "description": "Under an amount: the booking does not happen."
+  },
+  "tileKept": "kept",
+  "@tileKept": {
+    "description": "Under an amount: the booking was cancelled, and this much was not given back."
+  },
+  "tilePaid": "paid",
+  "@tilePaid": {
+    "description": "Under an amount: nothing is owed on the booking."
+  },
+  "toCollect": "To collect",
+  "@toCollect": {
+    "description": "A heading, beside an amount, and the head of a column: money that customers still have to pay."
+  },
+  "toCollectInside": "to collect",
+  "@toCollectInside": {
+    "description": "Under an amount: the customer still has to pay it."
+  },
+  "when": "When",
+  "@when": {
+    "description": "A heading, the head of a column, and on a paper: the days of a hire."
+  },
+  "whenDays": "{from} to {to}",
+  "@whenDays": {
+    "description": "The first and the last day of a hire, such as \"5 Jan 2027 to 6 Jan 2027\".",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "whenHours": "{day}, {from} to {to}",
+  "@whenHours": {
+    "description": "A hire on one day: the day, and the times it starts and ends.",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "whenTimes": "{fromDay} {fromTime} to {toDay} {toTime}",
+  "@whenTimes": {
+    "description": "A hire over some days: the day and time it starts, and the day and time it ends.",
+    "placeholders": {
+      "fromDay": {
+        "type": "String"
+      },
+      "fromTime": {
+        "type": "String"
+      },
+      "toDay": {
+        "type": "String"
+      },
+      "toTime": {
+        "type": "String"
+      }
+    }
+  }
+}

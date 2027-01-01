@@ -2,6 +2,8 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../core/utils/days.dart';
+import '../../l10n/invoices_texts.dart';
+import '../../l10n/shared_texts.dart';
 import '../models/models.dart';
 import 'ledger_repository.dart';
 
@@ -140,12 +142,12 @@ class InvoiceRepository {
         if (l.what.trim().isNotEmpty && thousandths(l.quantity) > 0)
           (what: l.what.trim(), quantity: thousandths(l.quantity), price: cents(l.price < 0 ? 0 : l.price)),
     ];
-    if (kept.isEmpty) throw ArgumentError('An invoice needs at least one line with a quantity');
+    if (kept.isEmpty) throw ArgumentError(invoicesWords.refuseNoLine);
     final old = id == null ? null : await _invoice(txn, id);
-    if (id != null && old == null) throw StateError('This invoice is no longer here');
-    if (old != null && old.cancelled) throw const InvoiceLocked('A cancelled invoice cannot be changed.');
+    if (id != null && old == null) throw StateError(invoicesWords.invoiceGone);
+    if (old != null && old.cancelled) throw InvoiceLocked(invoicesWords.refuseCancelled);
     if (old != null && await _paidOn(txn, old.id)) {
-      throw const InvoiceLocked('Money has been received on this invoice, so it cannot be changed. Take the payment back first.');
+      throw InvoiceLocked(invoicesWords.refuseChangePaid);
     }
     final now = DateTime.now();
     var person = personId;
@@ -162,7 +164,7 @@ class InvoiceRepository {
       await txn.insert('people', p.toRow());
       person = p.id;
     }
-    if (person == null) throw ArgumentError('An invoice needs a customer');
+    if (person == null) throw ArgumentError(invoicesWords.refuseNoCustomer);
     final issuing = issue && (old == null || old.estimate);
     final invoice = Invoice(
       id: old?.id ?? LedgerRepository.newId(),
@@ -222,7 +224,7 @@ class InvoiceRepository {
 
   Future<Invoice> issue(Invoice estimate) => db.transaction((txn) async {
     final old = await _invoice(txn, estimate.id);
-    if (old == null) throw StateError('This estimate is no longer here');
+    if (old == null) throw StateError(invoicesWords.refuseEstimateGone);
     if (old.issued) return old;
     final now = DateTime.now();
     final number = await _nextNumber(txn, old.accountId);
@@ -239,7 +241,7 @@ class InvoiceRepository {
   /// For a number given twice on two devices: this one takes the next free number.
   Future<Invoice> renumber(Invoice invoice) => db.transaction((txn) async {
     final old = await _invoice(txn, invoice.id);
-    if (old == null || !old.issued) throw StateError('Only an issued invoice has a number');
+    if (old == null || !old.issued) throw StateError(invoicesWords.refuseNoNumber);
     final number = await _nextNumber(txn, old.accountId);
     await txn.update(
       'invoices',
@@ -253,9 +255,9 @@ class InvoiceRepository {
   Future<void> cancel(Invoice invoice) => db.transaction((txn) async {
     final old = await _invoice(txn, invoice.id);
     if (old == null || old.cancelled) return;
-    if (!old.issued) throw const InvoiceLocked('An estimate is deleted, not cancelled.');
+    if (!old.issued) throw InvoiceLocked(invoicesWords.refuseCancelEstimate);
     if (await _paidOn(txn, old.id)) {
-      throw const InvoiceLocked('Money has been received on this invoice. Take the payment back before cancelling it.');
+      throw InvoiceLocked(invoicesWords.refuseCancelPaid);
     }
     await txn.update('invoices', {'cancelled_at': isoNow(), 'updated_at': isoNow()}, where: 'id = ?', whereArgs: [old.id]);
   });
@@ -264,7 +266,7 @@ class InvoiceRepository {
   Future<void> deleteEstimate(Invoice invoice) => db.transaction((txn) async {
     final old = await _invoice(txn, invoice.id);
     if (old == null) return;
-    if (old.issued) throw const InvoiceLocked('An issued invoice keeps its number: cancel it instead.');
+    if (old.issued) throw InvoiceLocked(invoicesWords.refuseDeleteIssued);
     await txn.update('invoices', _gone, where: 'id = ?', whereArgs: [old.id]);
     await txn.update('invoice_lines', _gone, where: 'invoice_id = ? AND deleted_at IS NULL', whereArgs: [old.id]);
   });
@@ -280,25 +282,26 @@ class InvoiceRepository {
     String? cashBook,
   }) => db.transaction((txn) async {
     final paying = [for (final (i, a) in parts) if (cents(a) >= 0.01) (i, cents(a))];
-    if (paying.isEmpty) throw ArgumentError('Nothing to receive');
+    if (paying.isEmpty) throw ArgumentError(invoicesWords.refuseNothing);
     for (final (i, _) in paying) {
       final live = await _invoice(txn, i.id);
       if (live == null || live.cancelled || !live.issued) {
-        throw InvoiceLocked('Invoice ${i.numberText} can no longer take a payment.');
+        throw InvoiceLocked(invoicesWords.refuseNoPayment(i.numberText));
       }
     }
     final now = DateTime.now();
     final receiptId = LedgerRepository.newId();
     final total = paying.fold(0, (s, p) => s + (p.$2 * 100).round()) / 100;
-    final numbers = [for (final (i, _) in paying) i.numberText].join(', ');
+    final numbers = [for (final (i, _) in paying) i.numberText].join(texts.comma);
     final entry = cashBook == null
         ? null
         : await ledger.addEntry(
             accountId: cashBook,
             type: EntryType.cashIn,
             amount: total,
-            note: '${paying.length == 1 ? 'Invoice' : 'Invoices'} $numbers: ${customer.trim()}'
-                '${note.trim().isEmpty ? '' : ', ${note.trim()}'}',
+            note: note.trim().isEmpty
+                ? invoicesWords.noteInvoices(paying.length, numbers, customer.trim())
+                : invoicesWords.noteInvoicesWith(paying.length, numbers, customer.trim(), note.trim()),
             occurredAt: at,
             txn: txn,
           );

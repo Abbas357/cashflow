@@ -4,6 +4,8 @@ import 'package:provider/provider.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../data/models/models.dart';
+import '../../l10n/instalments_texts.dart';
+import '../../l10n/shared_texts.dart';
 import '../../state/instalment_controller.dart';
 import '../debt/debt_widgets.dart' show DebtButton;
 import '../people/person_fields.dart' show PersonAvatar;
@@ -30,7 +32,7 @@ class _PlanPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(context.watch<InstalmentController>().book.plan(planId)?.title ?? 'Plan')),
+    appBar: AppBar(title: Text(context.watch<InstalmentController>().book.plan(planId)?.title ?? instalmentsWords.plan)),
     body: Align(
       alignment: Alignment.topCenter,
       child: ConstrainedBox(
@@ -53,18 +55,18 @@ class PlanPane extends StatelessWidget {
   const PlanPane({super.key, required this.planId, required this.onGone, this.onPerson});
 
   Future<void> _delete(BuildContext context, PlanState p) async {
-    final ok = await confirm(context, title: 'Delete this plan?', message: '${p.title} with ${p.name}. Only for one written by mistake.');
+    final ok = await confirm(context, title: instalmentsWords.deleteTitle, message: instalmentsWords.deleteText(p.title, p.name));
     if (!ok || !context.mounted) return;
     if (await planTry(context, () => context.read<InstalmentController>().deletePlan(p.id))) onGone();
   }
 
   Future<void> _resume(BuildContext context, PlanState p) async {
+    final left = Fmt.money(p.money.left);
     final ok = await confirm(
       context,
-      title: 'Start this plan again?',
-      message:
-          '${Fmt.money(p.money.left)} is owed again on the days agreed.${p.givenBack >= 0.005 ? ' The ${Fmt.money(p.givenBack)} given back is taken off, with its cash book line.' : ''}',
-      confirmLabel: 'Start again',
+      title: instalmentsWords.resumeTitle,
+      message: p.givenBack >= 0.005 ? instalmentsWords.resumeTextBack(left, Fmt.money(p.givenBack)) : instalmentsWords.resumeText(left),
+      confirmLabel: instalmentsWords.startAgain,
     );
     if (ok && context.mounted) await planTry(context, () => context.read<InstalmentController>().resume(p.id));
   }
@@ -84,7 +86,7 @@ class PlanPane extends StatelessWidget {
     final cash = context.cash;
     final p = c.book.plan(planId);
     if (p == null) {
-      return const EmptyState(icon: planIcon, title: 'Not here', message: 'This plan is no longer here.');
+      return EmptyState(icon: planIcon, title: instalmentsWords.notHere, message: instalmentsWords.planGone);
     }
     final edit = c.canEdit;
     final colors = planColors(context);
@@ -114,7 +116,7 @@ class PlanPane extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Flexible(child: Text(p.name, style: t.titleLarge?.copyWith(fontWeight: FontWeight.w700))),
-                        Icon(Icons.chevron_right_rounded, color: cash.muted, semanticLabel: 'Open their page'),
+                        Icon(Icons.chevron_right_rounded, color: cash.muted, semanticLabel: instalmentsWords.openTheirPage),
                       ],
                     ),
                   ),
@@ -136,7 +138,10 @@ class PlanPane extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 Text(Fmt.money(p.plan.stopped ? p.moved : p.left), style: moneyStyle(t.titleLarge, weight: FontWeight.w800, color: late ? cash.outText : null)),
-                Text(p.plan.stopped ? p.side.done.toLowerCase() : 'left', style: t.bodySmall?.copyWith(color: cash.muted)),
+                Text(
+                  p.plan.stopped ? (p.collecting ? instalmentsWords.receivedInside : instalmentsWords.paidInside) : instalmentsWords.leftInside,
+                  style: t.bodySmall?.copyWith(color: cash.muted),
+                ),
               ],
             ),
           ],
@@ -153,7 +158,7 @@ class PlanPane extends StatelessWidget {
                 const SizedBox(height: 10),
                 Row(
                   children: [
-                    Expanded(child: Text('${p.side.done} ${Fmt.money(p.moved)} of ${Fmt.money(p.total)}', style: t.bodyMedium)),
+                    Expanded(child: Text(paidOfTotal(p, Fmt.money), style: t.bodyMedium)),
                     Text('${(p.progress * 100).floor()}%', style: moneyStyle(t.bodyMedium, weight: FontWeight.w700)),
                   ],
                 ),
@@ -170,8 +175,11 @@ class PlanPane extends StatelessWidget {
                     Expanded(
                       child: Text(
                         switch (p.status) {
-                          PlanStatus.late => 'Late: ${p.statusText}, since ${Fmt.dayShort(p.lateSince!)}',
-                          PlanStatus.running => '${Fmt.money(p.next!.left)} on ${Fmt.day(p.next!.day)}. ${p.statusText}',
+                          PlanStatus.late =>
+                            p.lateCount > 0
+                                ? instalmentsWords.paneLate(p.lateCount, p.lateDays, Fmt.money(p.lateAmount), Fmt.dayShort(p.lateSince!))
+                                : instalmentsWords.paneLateCharge(p.lateDays, Fmt.money(p.lateAmount), Fmt.dayShort(p.lateSince!)),
+                          PlanStatus.running => instalmentsWords.paneNext(Fmt.money(p.next!.left), Fmt.day(p.next!.day), p.statusText),
                           _ => p.statusText,
                         },
                         style: t.bodyMedium?.copyWith(color: planStatusColor(context, p.status), fontWeight: FontWeight.w600),
@@ -182,7 +190,7 @@ class PlanPane extends StatelessWidget {
                 if (late && p.ahead != null)
                   Padding(
                     padding: const EdgeInsets.only(left: 26, top: 2),
-                    child: Text('Next ${Fmt.money(p.ahead!.left)} on ${Fmt.dayShort(p.ahead!.day)}', style: t.bodySmall?.copyWith(color: cash.muted)),
+                    child: Text(instalmentsWords.paneAhead(Fmt.money(p.ahead!.left), Fmt.dayShort(p.ahead!.day)), style: t.bodySmall?.copyWith(color: cash.muted)),
                   ),
               ],
             ),
@@ -191,7 +199,7 @@ class PlanPane extends StatelessWidget {
         if (p.money.over >= 0.005) ...[
           const SizedBox(height: 12),
           PlanNotice(
-            '${Fmt.money(p.money.over)} more than the plan was written, probably on two devices. Check the payments, and take one back if it is there twice.',
+            instalmentsWords.paneOver(Fmt.money(p.money.over)),
             icon: Icons.warning_amber_rounded,
             color: warnColor(context),
           ),
@@ -202,7 +210,7 @@ class PlanPane extends StatelessWidget {
             children: [
               Expanded(
                 child: DebtButton(
-                  label: p.collecting ? 'Receive payment' : 'Pay an instalment',
+                  label: p.collecting ? instalmentsWords.receivePayment : instalmentsWords.payInstalment,
                   icon: moneyIcon(p.side),
                   color: p.collecting ? colors.collect : colors.pay,
                   height: 46,
@@ -211,20 +219,20 @@ class PlanPane extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               PopupMenuButton<_More>(
-                tooltip: 'More for this plan',
+                tooltip: instalmentsWords.paneMore,
                 onSelected: (v) => _more(context, p, v),
                 itemBuilder: (_) => [
-                  item(_More.finish, Icons.done_all_rounded, 'Finish early'),
-                  item(_More.charge, Icons.more_time_rounded, 'Add a late charge'),
-                  if (p.money.instalmentsLeft >= 0.005) item(_More.move, Icons.event_repeat_rounded, 'Move the days'),
-                  item(_More.stop, Icons.block_rounded, 'Stop the plan'),
-                  if (!paid) item(_More.delete, Icons.delete_outline_rounded, 'Delete the plan'),
+                  item(_More.finish, Icons.done_all_rounded, instalmentsWords.finishEarly),
+                  item(_More.charge, Icons.more_time_rounded, instalmentsWords.chargeTitle),
+                  if (p.money.instalmentsLeft >= 0.005) item(_More.move, Icons.event_repeat_rounded, instalmentsWords.moveDays),
+                  item(_More.stop, Icons.block_rounded, instalmentsWords.stopTitle),
+                  if (!paid) item(_More.delete, Icons.delete_outline_rounded, instalmentsWords.deletePlan),
                 ],
                 child: Container(
                   height: 46,
                   padding: const EdgeInsets.symmetric(horizontal: 14),
                   decoration: BoxDecoration(border: Border.all(color: Theme.of(context).colorScheme.outline), borderRadius: BorderRadius.circular(7)),
-                  child: Row(children: [Text('Change', style: t.labelLarge), const SizedBox(width: 4), const Icon(Icons.arrow_drop_down_rounded, size: 22)]),
+                  child: Row(children: [Text(texts.change, style: t.labelLarge), const SizedBox(width: 4), const Icon(Icons.arrow_drop_down_rounded, size: 22)]),
                 ),
               ),
             ],
@@ -235,19 +243,19 @@ class PlanPane extends StatelessWidget {
           spacing: 8,
           runSpacing: 8,
           children: [
-            if (p.open && p.collecting) PaneAction(Icons.notifications_active_outlined, 'Send a reminder', () => remindPlan(context, p)),
+            if (p.open && p.collecting) PaneAction(Icons.notifications_active_outlined, texts.reminderSend, () => remindPlan(context, p)),
             if (late && p.collecting && p.guarantors.isNotEmpty)
-              PaneAction(Icons.shield_outlined, p.guarantors.length == 1 ? 'Tell the guarantor' : 'Tell the guarantors', () => remindGuarantors(context, p)),
-            PaneAction(Icons.draw_outlined, 'Agreement', () => showAgreement(context, p)),
-            PaneAction(Icons.description_outlined, 'Statement', () => showStatement(context, p)),
-            if (edit && !p.plan.stopped) PaneAction(Icons.edit_outlined, 'Edit', () => openPlanForm(context, planId: p.id)),
-            if (edit && p.plan.stopped) PaneAction(Icons.play_arrow_rounded, 'Start again', () => _resume(context, p)),
+              PaneAction(Icons.shield_outlined, p.guarantors.length == 1 ? instalmentsWords.tellGuarantor : instalmentsWords.tellGuarantors, () => remindGuarantors(context, p)),
+            PaneAction(Icons.draw_outlined, instalmentsWords.agreement, () => showAgreement(context, p)),
+            PaneAction(Icons.description_outlined, instalmentsWords.statement, () => showStatement(context, p)),
+            if (edit && !p.plan.stopped) PaneAction(Icons.edit_outlined, texts.edit, () => openPlanForm(context, planId: p.id)),
+            if (edit && p.plan.stopped) PaneAction(Icons.play_arrow_rounded, instalmentsWords.startAgain, () => _resume(context, p)),
           ],
         ),
-        PlanHeading('Instalments  ${p.instalments.length}'),
+        PlanHeading('${instalmentsWords.instalments}  ${p.instalments.length}'),
         InstalmentGrid(p),
-        if (p.receipts.isNotEmpty) ...[PlanHeading(p.collecting ? 'Payments received' : 'Payments made'), ReceiptRows(p)],
-        const PlanHeading('The plan'),
+        if (p.receipts.isNotEmpty) ...[PlanHeading(p.collecting ? instalmentsWords.paymentsReceived : instalmentsWords.paymentsMade), ReceiptRows(p)],
+        PlanHeading(instalmentsWords.thePlan),
         Card(
           margin: EdgeInsets.zero,
           child: Padding(
@@ -255,16 +263,16 @@ class PlanPane extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                PlanSum('Agreed on', Fmt.day(p.plan.startOn)),
-                PlanSum('Instalment price', Fmt.money(p.plan.price)),
-                if (p.plan.advance >= 0.005) PlanSum('Advance', Fmt.money(p.plan.advance)),
-                if (p.charges >= 0.005) PlanSum('Late charges', Fmt.money(p.charges)),
-                if (p.discount >= 0.005) PlanSum('Discount', '-${Fmt.money(p.discount)}'),
-                if (p.givenBack >= 0.005) PlanSum('Given back', Fmt.money(p.givenBack)),
-                if (p.plan.cashPrice case final cost?) PlanSum('Cash price', Fmt.money(cost)),
+                PlanSum(instalmentsWords.agreedOn, Fmt.day(p.plan.startOn)),
+                PlanSum(instalmentsWords.instalmentPrice, Fmt.money(p.plan.price)),
+                if (p.plan.advance >= 0.005) PlanSum(instalmentsWords.advance, Fmt.money(p.plan.advance)),
+                if (p.charges >= 0.005) PlanSum(instalmentsWords.lateCharges, Fmt.money(p.charges)),
+                if (p.discount >= 0.005) PlanSum(instalmentsWords.discount, '-${Fmt.money(p.discount)}'),
+                if (p.givenBack >= 0.005) PlanSum(instalmentsWords.givenBack, Fmt.money(p.givenBack)),
+                if (p.plan.cashPrice case final cost?) PlanSum(instalmentsWords.cashPrice, Fmt.money(cost)),
                 if (p.profit case final v?)
                   PlanSum(
-                    p.collecting ? 'Profit of this plan' : 'More than the cash price',
+                    p.collecting ? instalmentsWords.profitOfPlan : instalmentsWords.moreThanCash,
                     Fmt.money(v),
                     strong: true,
                     color: p.collecting ? (v >= 0 ? cash.inText : cash.outText) : null,
@@ -279,7 +287,7 @@ class PlanPane extends StatelessWidget {
           ),
         ),
         if (p.guarantors.isNotEmpty) ...[
-          PlanHeading(p.guarantors.length == 1 ? 'Guarantor' : 'Guarantors'),
+          PlanHeading(p.guarantors.length == 1 ? instalmentsWords.guarantor : instalmentsWords.guarantors),
           Card(
             margin: EdgeInsets.zero,
             clipBehavior: Clip.antiAlias,
@@ -298,7 +306,7 @@ class PlanPane extends StatelessWidget {
           ),
         ],
         if (p.history.isNotEmpty) ...[
-          const PlanHeading('History'),
+          PlanHeading(texts.history),
           Card(
             margin: EdgeInsets.zero,
             clipBehavior: Clip.antiAlias,
@@ -341,7 +349,7 @@ class _Change extends StatelessWidget {
       childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
       expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text('Agreed before', style: t.labelLarge),
+        Text(instalmentsWords.agreedBefore, style: t.labelLarge),
         const SizedBox(height: 4),
         for (final (i, d) in before.indexed) PlanSum('${i + 1}.  ${Fmt.day(d.day)}', Fmt.money(d.amount)),
       ],

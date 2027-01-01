@@ -4,6 +4,8 @@ import 'package:provider/provider.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/responsive.dart';
+import '../../l10n/instalments_texts.dart';
+import '../../l10n/shared_texts.dart';
 import '../../state/instalment_controller.dart';
 import '../debt/debt_widgets.dart' show DebtButton;
 import '../widgets/common.dart';
@@ -77,16 +79,22 @@ class _MoveFormState extends State<_MoveForm> {
         _plan.id,
         lines,
         every: _schedule.every,
-        what:
-            '${Fmt.money(_schedule.total)} left, now in ${instalmentsText(lines.length)} from ${Fmt.dayShort(lines.first.day)} to ${Fmt.dayShort(lines.last.day)}.'
-            ' Before: ${_open.length}, from ${Fmt.dayShort(_open.first.day)} to ${Fmt.dayShort(_open.last.day)}.',
+        what: instalmentsWords.historyMoved(
+          lines.length,
+          Fmt.money(_schedule.total),
+          Fmt.dayShort(lines.first.day),
+          Fmt.dayShort(lines.last.day),
+          _open.length,
+          Fmt.dayShort(_open.first.day),
+          Fmt.dayShort(_open.last.day),
+        ),
         note: _note.text,
       ),
     );
     if (!mounted) return;
     setState(() => _saving = false);
     if (!ok) return;
-    toast(context, 'The days are moved. What was agreed before is in the history.');
+    toast(context, instalmentsWords.moveDone);
     Navigator.pop(context);
   }
 
@@ -99,14 +107,14 @@ class _MoveFormState extends State<_MoveForm> {
       appBar: AppBar(
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          children: [const Text('Move the days'), Text('${_plan.name}, ${_plan.title}', style: t.labelSmall)],
+          children: [Text(instalmentsWords.moveDays), Text([_plan.name, _plan.title].join(texts.comma), style: t.labelSmall)],
         ),
       ),
       body: ListView(
         padding: EdgeInsets.fromLTRB(side, 12, side, 24),
         children: [
-          PlanSum('Left in instalments', Fmt.money(_plan.money.instalmentsLeft), strong: true),
-          PlanSum('Now', '${instalmentsText(_open.length)}, ${Fmt.dayShort(_open.first.day)} to ${Fmt.dayShort(_open.last.day)}'),
+          PlanSum(instalmentsWords.moveLeft, Fmt.money(_plan.money.instalmentsLeft), strong: true),
+          PlanSum(instalmentsWords.moveNow, instalmentsWords.moveNowText(_open.length, Fmt.dayShort(_open.first.day), Fmt.dayShort(_open.last.day))),
           const SizedBox(height: 18),
           ScheduleEditor(_schedule, earliest: kept.isEmpty ? _plan.plan.startOn : kept.last.day, showProblem: _tried),
           const SizedBox(height: 16),
@@ -116,16 +124,16 @@ class _MoveFormState extends State<_MoveForm> {
             maxLines: 3,
             maxLength: 300,
             textCapitalization: TextCapitalization.sentences,
-            decoration: const InputDecoration(labelText: 'Why (optional)', counterText: '', prefixIcon: Icon(Icons.notes_rounded)),
+            decoration: InputDecoration(labelText: instalmentsWords.whyOptional, counterText: '', prefixIcon: const Icon(Icons.notes_rounded)),
           ),
           const SizedBox(height: 14),
-          Text('Payments stay as they were, and the days agreed before stay in the history of the plan.', style: t.bodySmall?.copyWith(color: context.cash.muted)),
+          Text(instalmentsWords.moveText, style: t.bodySmall?.copyWith(color: context.cash.muted)),
         ],
       ),
       bottomNavigationBar: SafeArea(
         child: Padding(
           padding: EdgeInsets.fromLTRB(side, 8, side, 12 + MediaQuery.viewInsetsOf(context).bottom),
-          child: DebtButton(label: 'Move the days', icon: Icons.event_repeat_rounded, color: planColors(context).add, onTap: _saving ? null : _save),
+          child: DebtButton(label: instalmentsWords.moveDays, icon: Icons.event_repeat_rounded, color: planColors(context).add, onTap: _saving ? null : _save),
         ),
       ),
     );

@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 
 import '../data/models/models.dart';
 import '../data/repositories/instalment_repository.dart';
+import '../l10n/shared_texts.dart';
 import 'instalments.dart';
 import 'ledger_controller.dart';
 
@@ -33,7 +34,7 @@ class InstalmentController extends ChangeNotifier {
 
   bool get canEdit => ledger.current?.id == accountId && (ledger.current?.canEdit ?? false);
 
-  String get name => ledger.accounts.where((a) => a.id == accountId).firstOrNull?.name ?? 'Instalment Plans';
+  String get name => ledger.accounts.where((a) => a.id == accountId).firstOrNull?.name ?? texts.typeInstalments;
 
   /// The name at the top of the papers: the one set here, else the account's.
   String get shop => book.settings.name.trim().isEmpty ? name : book.settings.name.trim();

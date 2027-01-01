@@ -1,3 +1,4 @@
+import '../../l10n/bookings_texts.dart';
 import 'models.dart';
 
 double _num(Object? v) => (v as num? ?? 0).toDouble();
@@ -16,20 +17,20 @@ DateTime _whenOf(String s, bool timed) {
 }
 
 enum ChargeBy {
-  day('Per day', 'a day', 'days'),
-  hour('Per hour', 'an hour', 'hours'),
-  booking('Per booking', 'a booking', 'bookings');
-
-  final String label;
-
-  /// "20 a day".
-  final String each;
-
-  final String plural;
-
-  const ChargeBy(this.label, this.each, this.plural);
+  day,
+  hour,
+  booking;
 
   static ChargeBy parse(String? v) => values.where((c) => c.name == v).firstOrNull ?? day;
+}
+
+/// Extensions, here and below, so that on the web the texts stay out of the first download.
+extension ChargeByText on ChargeBy {
+  String get label => switch (this) {
+    ChargeBy.day => bookingsWords.chargeByDay,
+    ChargeBy.hour => bookingsWords.chargeByHour,
+    ChargeBy.booking => bookingsWords.chargeByBooking,
+  };
 }
 
 class BookingItem {
@@ -236,12 +237,9 @@ class BookingLine {
 }
 
 enum ChargeKind {
-  extra('Extra'),
-  late('Late return'),
-  damage('Damage or missing');
-
-  final String label;
-  const ChargeKind(this.label);
+  extra,
+  late,
+  damage;
 
   static ChargeKind parse(String? v) => values.where((k) => k.name == v).firstOrNull ?? extra;
 }
@@ -269,8 +267,6 @@ class BookingCharge {
     required this.updatedAt,
   });
 
-  String get label => what.trim().isEmpty ? kind.label : (kind == ChargeKind.extra ? what.trim() : '${kind.label}: ${what.trim()}');
-
   factory BookingCharge.fromRow(Map<String, Object?> r) => BookingCharge(
     id: r['id'] as String,
     accountId: r['account_id'] as String,
@@ -296,22 +292,40 @@ class BookingCharge {
   };
 }
 
+extension BookingChargeText on BookingCharge {
+  String get label => labelIn(bookingsWords);
+
+  String labelIn(BookingsTexts texts) => what.trim().isEmpty
+      ? switch (kind) {
+          ChargeKind.extra => texts.chargeExtra,
+          ChargeKind.late => texts.chargeLate,
+          ChargeKind.damage => texts.chargeDamage,
+        }
+      : (kind == ChargeKind.extra ? what.trim() : texts.chargeOf(kind.name, what.trim()));
+}
+
 enum BookingPayKind {
-  payment('Payment'),
+  payment,
 
   /// Held apart from income until the return.
-  deposit('Security deposit'),
-  depositBack('Deposit given back'),
+  deposit,
+  depositBack,
 
   /// Given back on a cancelled booking.
-  refund('Given back');
-
-  final String label;
-  const BookingPayKind(this.label);
+  refund;
 
   String get code => this == depositBack ? 'deposit_back' : name;
 
   static BookingPayKind parse(String? v) => values.where((k) => k.code == v).firstOrNull ?? payment;
+}
+
+extension BookingPayKindText on BookingPayKind {
+  String get label => switch (this) {
+    BookingPayKind.payment => bookingsWords.payment,
+    BookingPayKind.deposit => bookingsWords.deposit,
+    BookingPayKind.depositBack => bookingsWords.depositBack,
+    BookingPayKind.refund => bookingsWords.givenBack,
+  };
 }
 
 class BookingPayment {

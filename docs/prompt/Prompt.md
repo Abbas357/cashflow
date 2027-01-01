@@ -1,6 +1,6 @@
 # Cash Flow: Master Build Prompt
 
-Status: phases 1 to 39 are Done. Phases 14 to 18 and decisions 9 to 14 (`decisions.md`) were
+Status: phases 1 to 40 are Done. Phases 14 to 18 and decisions 9 to 14 (`decisions.md`) were
 approved by the user on 2026-12-20. Phases 19 to 22, four more account types, and decisions 15
 to 19 were approved by the user on 2026-12-20. Phases 23 to 26, four more account types, were
 approved by the user on 2026-12-24 (decision 20), and decisions 27 and 29 the same day. Phase 27, a guided start for every type, was approved (decision 30) and
@@ -19,8 +19,10 @@ built the same day too (decisions 42 to 46). Phase 35 was built in two parts on 
 47 to 50) on a branch of its own, and Phase 36 the same day on `main` without it (decisions 51 to 54);
 the two were joined on `main` after that. Phase 37 was built the same day in two parts (decisions 55 to
 58), and so were Phase 38 (decisions 59 and 60) and Phase 39 (decisions 61 to 64). Parts a and b of
-Phase 40 were built on 2026-12-31 and part c on 2027-01-01 (decisions 65 to 68). Phases 49 to 52 are
-held until what their files name has happened. A phase is built when the start line below is pasted.
+Phase 40 were built on 2026-12-31 and parts c and d on 2027-01-01 (decisions 65 to 68). On that
+day the user also chose to keep the app in English only for now, so Phases 41 to 43, the other
+languages, are held. Phases 49 to 52 are held until what their files name has happened. A phase is
+built when the start line below is pasted.
 
 The one main file. You use it to start a phase; the agent uses it to find the current phase and
 to record progress. It never holds a phase's content: each phase is its own file, and the agent
@@ -118,11 +120,11 @@ part, with the line its file gives.
 | 37 Faster entry in the cash book | `phase-37-faster-entry.md` | Done (2026-12-30) | Built in two parts. Not tried on a phone: an Urdu or Arabic keyboard, speaking into the quick line, and a long press on the icon, also of the installed web app. The steps are in `docs/checklists/expense.md` and `whole-app.md` |
 | 38 Right for each country | `phase-38-right-for-each-country.md` | Done (2026-12-30) | The migration `0030_account_currencies.sql` is still to be run on the live cloud, before the build is uploaded. Not tried on a phone: one set to India, one set to 24 hours, a reminder that WhatsApp opens, and an account's currency set on one device and read on another. The steps are in `docs/checklists/whole-app.md` |
 | 39 Categories, one simple budget and insights | `phase-39-categories-budget-insights.md` | Done (2026-12-30) | Built in two parts. The migration `0031_cash_categories.sql` is still to be run on the live cloud: until then categories and limits wait on each device. Not tried: a category or a limit set on one signed in device and read on another, a shared book opened with an app from before, and a phone. The user's own reading of the sentences on Insights decides their wording (39.9). The steps are in `docs/checklists/expense.md` |
-| 40 Move the words out of the code | `phase-40-words-out-of-the-code.md` | In progress (parts a, b and c done, part d next) | Four parts. Nothing changes for people; Phases 41 to 43 need it |
-| 41 Roman Urdu | `phase-41-roman-urdu.md` | Not started | Decisions 69 to 73. Needs Phase 40, and a person who reads the language before it is offered |
-| 42 Urdu and Arabic script, right to left | `phase-42-urdu-arabic-right-to-left.md` | Not started | Decisions 74 to 77. Three parts. Needs Phase 41 |
-| 43 Hindi, Bengali and the next languages | `phase-43-more-languages.md` | Not started | Decisions 78 to 80. One conversation for each language, each with a named reader |
-| 44 Today, across all books | `phase-44-today.md` | Not started | Decisions 81 and 82. Two parts; part b adds one table and one migration |
+| 40 Move the words out of the code | `phase-40-words-out-of-the-code.md` | Done (2027-01-01) | Built in four parts. Nothing changes for people; Phases 41 to 43 need it. Not tried: a real phone that updates with reminders waiting on it, and the live cloud |
+| 41 Roman Urdu | `phase-41-roman-urdu.md` | Held | Until the user wants a second language: on 2027-01-01 they chose English only. Decisions 69 to 71 are answered, 72 and 73 are not. Needs a person who reads the language before it is offered |
+| 42 Urdu and Arabic script, right to left | `phase-42-urdu-arabic-right-to-left.md` | Held | As Phase 41. Decisions 74 to 77. Three parts. Needs Phase 41 |
+| 43 Hindi, Bengali and the next languages | `phase-43-more-languages.md` | Held | As Phase 41. Decisions 78 to 80. One conversation for each language, each with a named reader |
+| 44 Today, across all books | `phase-44-today.md` | Next | Decisions 81 and 82. Two parts; part b adds one table and one migration |
 | 45 Payment details on papers and reminders | `phase-45-payment-details.md` | Not started | Decisions 83 to 86. One table and one migration. The privacy texts change |
 | 46 Data in and out | `phase-46-data-in-and-out.md` | Not started | Decisions 87 and 88. Needs Phases 35 and 37. No table |
 | 47 Screen reader, large text and colour | `phase-47-accessibility.md` | Not started | Decisions 89 to 91. Two parts. No table |
@@ -143,8 +145,9 @@ newer Flutter (31) and a second test of WebAssembly for the web app (32); trust 
 app proved on real phones, crash reports, backups and undo, a lock; the cash book itself (37
 to 39): faster entry, each country's formats, categories and one budget; languages (40 to 43);
 and reach (44 to 48): one page for today, payment details on papers, data in and out, a screen
-reader, updates. Four phases are held (49 to 52): paying to remove ads, a home screen widget,
-speaking an entry, and the move to the `material_ui` package.
+reader, updates. The other languages (41 to 43) are held, and so are four more phases (49 to 52):
+paying to remove ads, a home screen widget, speaking an entry, and the move to the `material_ui`
+package.
 
 The order of phases 6 to 13 can be changed at any time by moving rows in this table; each of
 those phases needs only phases 3 and 4 before it.

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
+import '../../l10n/bookings_texts.dart';
 import '../../state/bookings.dart';
 import '../dues/due_widgets.dart';
 import '../widgets/common.dart';
@@ -44,7 +44,7 @@ class BookingStatusPill extends StatelessWidget {
   Widget build(BuildContext context) {
     final b = booking;
     final color = bookingStatusColor(context, b);
-    final label = b.overbooked ? 'Overbooked by ${b.overBy}' : b.statusLabel;
+    final label = b.overbooked ? bookingsWords.statusOver(b.overBy) : b.statusLabel;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(20)),
@@ -86,7 +86,7 @@ class BookingBadge extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Text(
-            DateFormat('MMM').format(booking.starts).toUpperCase(),
+            Fmt.monthNameShort(booking.starts).toUpperCase(),
             style: t.labelSmall?.copyWith(color: color, fontSize: size * 0.2, height: 1, fontWeight: FontWeight.w700),
           ),
           Text(
@@ -117,8 +117,11 @@ class BookingTile extends StatelessWidget {
     final b = booking;
     final cancelled = b.booking.cancelled;
     final (amount, note) = b.owing
-        ? (veiled(context, Fmt.money(b.balance)), 'to collect')
-        : (veiled(context, Fmt.money(b.value)), cancelled ? (b.paid >= 0.005 ? 'kept' : 'cancelled') : 'paid');
+        ? (veiled(context, Fmt.money(b.balance)), bookingsWords.toCollectInside)
+        : (
+            veiled(context, Fmt.money(b.value)),
+            cancelled ? (b.paid >= 0.005 ? bookingsWords.tileKept : bookingsWords.tileCancelled) : bookingsWords.tilePaid,
+          );
     return Material(
       color: selected ? scheme.primary.withValues(alpha: 0.08) : Colors.transparent,
       child: InkWell(
@@ -253,7 +256,7 @@ class BookingCalendar extends StatelessWidget {
     final first = DateTime(month.year, month.month);
     final days = DateTime(month.year, month.month + 1, 0).day;
     final lead = (first.weekday + 6) % 7;
-    final names = [for (var i = 0; i < 7; i++) DateFormat('E').format(DateTime(2027, 1, 4 + i)).substring(0, 2)];
+    final names = [for (var i = 0; i < 7; i++) Fmt.weekdayShort(i + 1).substring(0, 2)];
     final cells = lead + days;
     final rows = (cells / 7).ceil();
 
@@ -314,7 +317,7 @@ class BookingCalendar extends StatelessWidget {
         Row(
           children: [
             IconButton(
-              tooltip: 'Month before',
+              tooltip: bookingsWords.monthBefore,
               onPressed: () => onMonth(DateTime(month.year, month.month - 1)),
               icon: const Icon(Icons.chevron_left_rounded),
             ),
@@ -322,7 +325,7 @@ class BookingCalendar extends StatelessWidget {
               child: Text(Fmt.month(month), textAlign: TextAlign.center, style: t.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
             ),
             IconButton(
-              tooltip: 'Month after',
+              tooltip: bookingsWords.monthAfter,
               onPressed: () => onMonth(DateTime(month.year, month.month + 1)),
               icon: const Icon(Icons.chevron_right_rounded),
             ),

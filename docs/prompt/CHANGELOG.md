@@ -3,6 +3,58 @@
 One short section per finished phase: what later phases can rely on, and what was left open. It
 records only what still stands; the full story is in `git log`. Phase status is in `Prompt.md`.
 
+## Phase 40, part d: The words of Fees, Staff, Invoices, Bookings, Clinic and Instalments out of the code (2027-01-01)
+
+40.3 to 40.6 for the last six types: 1,671 texts in 6 sets (Fees 245, Staff 259, Invoices 214, Bookings 288, Clinic 305,
+Instalments 360) and 1 more in the shared one. No table, no migration, no package, no new local version. With it Phase 40 is
+done: 5,901 texts in 18 sets. All that parts a to c wrote still stands; what is new:
+
+- **English only for now.** The user chose it on the day this part was built, so Phases 41 to 43 are held. Nothing of
+  the frame is taken out: with one language the app shows no choice of one, and a later phase only adds files.
+- **The sets are `feesWords`, `staffWords`, `invoicesWords`, `bookingsWords`, `clinicWords` and `instalmentsWords`.**
+  No type has its words in the code now: `rules.md` has a rule for it (15), and a new type brings its own set.
+- **The six types' reminders** (`feesDue`, `staffDue` and so on) call `follow()` on their set first, as the others do.
+- **Papers carry `texts` and `say`**, as in part c: the invoice, the booking slip and final bill, the visit receipt,
+  the salary slip, the papers of an instalment plan, and the receipts of all six. The name of a customer who was
+  removed and the way to pay on some of them still follow the app's language and not the paper's.
+- **Ids made from a name**: the clinic's starter services and first doctor have a key that is never translated
+  (`clinicServiceKey`, `clinicDoctorKey`), so two phones in two languages still make one list.
+- **Real flags in place of words that were compared or put in small letters**: `PlanSide.collecting`, `late` for a
+  heading of the plans, `VisitPay` in the clinic, `finalBill` of a booking's paper, and the place of a line on a
+  salary slip.
+- **A refusal is a whole sentence** with its full stop, so a message shows `e.message` and adds nothing to it.
+- **Saved in the language of the moment**, and the user's own text from then on: notes of cash book lines, an extra
+  charge of a booking without a name ("Extra"), what was changed in an instalment plan (`InstalmentChange.what`), and
+  the charges that Fees suggests (Admission, Exam fee).
+- **Mended by the way**: the payroll report of Staff wrote "joins 5 dec"; it reads "joins 5 Dec".
+- **Kept as it was in English**, though it is wrong for one. Mending it is a word in the `.arb` file: "1 invoices", "1
+  days absent", "1 days worked", "1 patients", "with 1 more visits", "Within 1 days", "Each of the 1 member", "1 of
+  these are booked", "Only 1 of Chairs is free", "1 late charge late", "now in 1 instalment from ... to ...", and
+  "Joining on the 15:".
+- **What is left in quotes in `lib/`** (40.6): the name Cash Flow and those of others (Netflix, WhatsApp, JavaScript);
+  keyboard shortcuts and the calculator's OK; the page that says the app could not start, which comes before any text
+  is read; debug lines and errors no screen shows; currency and country names; the privacy policy (decision 67); date
+  patterns in `Fmt` and the placeholder `INV-`; the saved words `You` and "From the advance"; the Pakistani words
+  beside a measurement; the words a quick line is read by; and codes, keys, SQL and patterns.
+- **How the words were checked**: as in part c, over 25 days (about 92,800 lines, none different), and by putting the
+  English back into the new code and reading what differed. New: a test pressed the buttons of each type one after
+  another in the old code and the new, two levels deep, and compared every text that came up, which reaches the
+  questions, refusals and messages that no picture shows. Three traps in it: a row's id must be the same in both, a
+  press that saves needs a rest before the page is read, and a plugin must be answered.
+- **Found, not mended**: in the WebAssembly build, with the screen reader layer on, a form with a box of several lines (the
+  note of an invoice) stops with an error of Flutter's own. The build before does the same. It is with the faults of Phase 47.
+- **Android download**: 22.12 MB (22,123,798 bytes) after 22.06 MB (22,064,077 bytes), 60 KB more; 45.42 MB on the phone
+  after 45.22 MB.
+- **Web**: `main.dart.js` 5,024,583 bytes after 5,024,644 (1,459,559 packed after 1,460,003), `main.dart.wasm` 5,032,552
+  after 5,029,763.
+- **Checked**: all 2,644 pictures and 55 PDFs at the commit before and after: the same to the pixel, and the same
+  pages. 122 pictures show numbers made up at each run, and were drawn again with fixed ones. The 4 `videos` scenes
+  fail in both, as before. The scenes, guides and reports of the six types in the try-out language: what is left in
+  English is names, dates, what the seeds save and Flutter's own words. The release web build in Chromium, JavaScript
+  and WebAssembly, 1440 wide, and 390 wide in light and dark: a new install, an account of each of the six types with
+  a first record, its reports, then no network. (The first invoice in JavaScript only, for the fault above.) Then
+  accounts of the six types made by the build before, which read word for word the same after the update.
+
 ## Phase 40, part c: The words of Shop, Bus Fare, Tailor and Rent out of the code (2027-01-01)
 
 40.3 to 40.5 for the four types: 1,583 texts in 4 sets (Shop 406, Bus Fare 507, Tailor 476, Rent 194) and 16 more in the
@@ -142,9 +194,9 @@ texts.
   Flutter's own, so **77 KB for each 1,000 texts**. Letters outside Latin take two bytes, so expect about twice for Urdu
   and Arabic. On the web it is a part of 63 KB (17 KB packed) and one of 11 KB for Flutter's widgets, and `main.dart.js`
   grows by 39 KB when there is a second language at all.
-- **Two limits are near.** With about 8,000 texts after part d a language in Latin letters comes to about 0.6 MB, more
-  than the 0.5 MB of rule 14: Phase 41 asks first. With a second language `main.dart.js` is 5,095,600 bytes, 14 KB under
-  its limit of 5.11 MB, so parts b to d really may add nothing to it.
+- **Two limits are near.** With the 5,901 texts there are after part d, a language in Latin letters comes to about 0.45 MB,
+  just under the 0.5 MB of rule 14, and one in Arabic letters to about twice that: Phase 42 asks first. A second language
+  adds its 39 KB to `main.dart.js`, which then is about 46 KB under its limit of 5.11 MB.
 - **`tool/compare_pictures.dart`** names the pictures that differ between two folders, and `--dart-define=LANG=<code>`
   draws them in a language. The scenes of the folders of part a were drawn that way in the try-out language; those of a
   type follow with its part. A button of Flutter's own is found through `_flutter(tester)`, since `tester.pageBack` looks

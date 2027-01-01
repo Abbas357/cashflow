@@ -5,6 +5,8 @@ import 'package:provider/provider.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/responsive.dart';
+import '../../l10n/bookings_texts.dart';
+import '../../l10n/shared_texts.dart';
 import '../../services/ads/ads.dart';
 import '../../state/booking_controller.dart';
 import '../../state/ledger_controller.dart';
@@ -22,7 +24,8 @@ import 'booking_widgets.dart';
 import 'items_page.dart';
 import 'receive_form.dart';
 
-// Its reports come in the same download as the type (lib/ui/parts.dart).
+// Its reports and its texts come in the same download as the type (lib/ui/parts.dart).
+export '../../l10n/bookings_texts.dart' show bookingsTexts;
 export 'bookings_guide.dart' show bookingsGuide;
 export 'booking_reports.dart' show bookingReport;
 
@@ -59,7 +62,7 @@ class _BookingsViewState extends State<_BookingsView> {
 
   bool _writable() {
     if (_c.canEdit) return true;
-    toast(context, 'You can only view this account.');
+    toast(context, texts.viewOnlyAccount);
     return false;
   }
 
@@ -97,7 +100,7 @@ class _BookingsViewState extends State<_BookingsView> {
     if (!_writable()) return;
     final chosen = _wide && _selected != null ? _c.booking(_selected!) : null;
     if (openToPay(_c.book).isEmpty) {
-      toast(context, 'No booking has money to collect.');
+      toast(context, bookingsWords.nothingToCollect);
       return;
     }
     openReceiveForm(context, bookingId: chosen != null && chosen.live && (chosen.owing || chosen.depositDue >= 0.005) ? chosen.id : null);
@@ -133,22 +136,22 @@ class _BookingsViewState extends State<_BookingsView> {
             if (!_wide && book.items.isNotEmpty)
               Spot(
                 'calendar',
-                child: IconButton(tooltip: 'Calendar', icon: const Icon(Icons.calendar_month_outlined), onPressed: _calendar),
+                child: IconButton(tooltip: bookingsWords.calendar, icon: const Icon(Icons.calendar_month_outlined), onPressed: _calendar),
               ),
             PopupMenuButton<String>(
-              tooltip: 'More',
+              tooltip: texts.more,
               onSelected: _menu,
               itemBuilder: (_) => [
-                const PopupMenuItem(
+                PopupMenuItem(
                   value: 'items',
                   height: menuRowHeight,
-                  child: MoreRow(leading: Icon(Icons.inventory_2_outlined), title: Text('Things you hire out')),
+                  child: MoreRow(leading: const Icon(Icons.inventory_2_outlined), title: Text(bookingsWords.thingsYouHire)),
                 ),
                 if (!_wide)
-                  const PopupMenuItem(
+                  PopupMenuItem(
                     value: 'calendar',
                     height: menuRowHeight,
-                    child: MoreRow(leading: Icon(Icons.calendar_month_outlined), title: Text('Calendar')),
+                    child: MoreRow(leading: const Icon(Icons.calendar_month_outlined), title: Text(bookingsWords.calendar)),
                   ),
               ],
             ),
@@ -174,10 +177,8 @@ class _BookingsViewState extends State<_BookingsView> {
                     if (book.items.isEmpty) {
                       return EmptyState(
                         icon: Icons.event_available_outlined,
-                        title: 'Hire out by date',
-                        message:
-                            'Add what you hire out, a hall, chairs, tents or a car, with its rate by the day, the hour or the booking. '
-                            'Then book it, take an advance and a deposit, and see what is out and what is owed.',
+                        title: bookingsWords.homeEmpty,
+                        message: bookingsWords.homeEmptyText,
                         help: true,
                         action: c.canEdit
                             ? Spot(
@@ -185,7 +186,7 @@ class _BookingsViewState extends State<_BookingsView> {
                                 child: FilledButton.icon(
                                   onPressed: () => openBookingItemForm(context),
                                   icon: const Icon(Icons.add_rounded),
-                                  label: const Text('Add what you hire out'),
+                                  label: Text(bookingsWords.homeEmptyAdd),
                                 ),
                               )
                             : null,
@@ -267,8 +268,8 @@ class _BookingsViewState extends State<_BookingsView> {
                                     child: selected == null
                                         ? EmptyState(
                                             icon: Icons.event_outlined,
-                                            title: 'Free',
-                                            message: 'Nothing is booked on ${Fmt.dayShort(_day)}.',
+                                            title: bookingsWords.homeDayFree,
+                                            message: bookingsWords.homeDayFreeText(Fmt.dayShort(_day)),
                                           )
                                         : BesideList(
                                             id: selected,
@@ -294,21 +295,21 @@ class _BookingsViewState extends State<_BookingsView> {
                 canEdit: c.canEdit,
                 collect: (
                   spot: 'receive',
-                  label: 'Receive payment',
-                  tip: 'Record money received (Ctrl+I)',
+                  label: bookingsWords.receive,
+                  tip: bookingsWords.homeReceiveHint,
                   icon: collectIcon,
                   color: bookingColors(context).collect,
                   onTap: _receive,
                 ),
                 add: (
                   spot: 'book',
-                  label: 'New booking',
-                  tip: 'Book something out (Ctrl+N)',
+                  label: bookingsWords.bookingNew,
+                  tip: bookingsWords.homeBookHint,
                   icon: newBookingIcon,
                   color: bookingColors(context).add,
                   onTap: _new,
                 ),
-                labels: const ('This month', 'Received', 'To collect', 'Deposits held'),
+                labels: (texts.thisMonth, bookingsWords.received, bookingsWords.toCollect, bookingsWords.depositsHeld),
                 expected: book.valueThisMonth,
                 collected: book.receivedThisMonth,
                 outstanding: book.toCollect,
@@ -353,14 +354,14 @@ class _DayHead extends StatelessWidget {
               children: [
                 Text(Fmt.day(day), style: t.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
                 Text(
-                  count == 0 ? 'Nothing booked' : '$count ${count == 1 ? 'booking' : 'bookings'}',
+                  count == 0 ? bookingsWords.homeDayNone : bookingsWords.bookingsCount(count),
                   style: t.bodySmall?.copyWith(color: context.cash.muted),
                 ),
               ],
             ),
           ),
           if (canEdit && !day.isBefore(dayOf(DateTime.now())))
-            TextButton.icon(onPressed: onNew, icon: const Icon(Icons.add_rounded), label: const Text('Book this day')),
+            TextButton.icon(onPressed: onNew, icon: const Icon(Icons.add_rounded), label: Text(bookingsWords.bookThisDay)),
         ],
       ),
     );
@@ -397,18 +398,18 @@ class _TodayCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Today, ${Fmt.dayShort(book.today)}', style: t.labelLarge?.copyWith(color: c.muted)),
+            Text(bookingsWords.homeToday(Fmt.dayShort(book.today)), style: t.labelLarge?.copyWith(color: c.muted)),
             const SizedBox(height: 10),
             Row(
               children: [
-                figure('$going', 'going out', null),
-                figure('$back', late > 0 ? 'back, $late late' : 'coming back', late > 0 ? c.outText : null),
-                figure(veiled(context, Fmt.compact(due)), 'to collect', due >= 0.005 ? c.outText : null),
+                figure('$going', bookingsWords.homeGoes, null),
+                figure('$back', late > 0 ? bookingsWords.homeBackLate(late) : bookingsWords.homeBack, late > 0 ? c.outText : null),
+                figure(veiled(context, Fmt.compact(due)), bookingsWords.toCollectInside, due >= 0.005 ? c.outText : null),
               ],
             ),
             if (book.depositsHeld >= 0.005) ...[
               const SizedBox(height: 10),
-              Text('${veiled(context, Fmt.money(book.depositsHeld))} in deposits held, to give back on return.', style: t.bodySmall),
+              Text(bookingsWords.homeDepositsHeld(veiled(context, Fmt.money(book.depositsHeld))), style: t.bodySmall),
             ],
           ],
         ),
@@ -428,7 +429,7 @@ class _ClashNotice extends StatelessWidget {
     onTap: onTap,
     borderRadius: BorderRadius.circular(AppTheme.radius),
     child: BookingNotice(
-      'Overbooked by ${booking.overBy}: ${booking.overWhat} for ${booking.name}, ${booking.when}.',
+      bookingsWords.homeClash(booking.overBy, booking.overWhat, booking.name, booking.when),
       color: context.cash.outText,
     ),
   );
@@ -457,9 +458,18 @@ class _Today extends StatelessWidget {
     final out = fresh(book.bookings.where((b) => b.status == BookingStatus.out));
     final coming = fresh(book.upcoming);
 
-    String goingText(BookingState b) =>
-        dayOf(b.starts) == today ? 'Goes out today${b.timed ? ' at ${Fmt.time(b.starts)}' : ''}' : 'Was to go out ${dayMonth(b.starts)}';
-    String backText(BookingState b) => b.late ? 'Was due back ${dayMonth(b.ends)}' : 'Due back today${b.timed ? ' at ${Fmt.time(b.ends)}' : ''}';
+    String goingText(BookingState b) {
+      if (dayOf(b.starts) != today) return bookingsWords.homeGoesWas(dayMonth(b.starts));
+      return b.timed ? bookingsWords.homeGoesTodayAt(Fmt.time(b.starts)) : bookingsWords.homeGoesToday;
+    }
+
+    String backText(BookingState b) {
+      if (b.late) return bookingsWords.homeBackWas(dayMonth(b.ends));
+      return b.timed ? bookingsWords.homeBackTodayAt(Fmt.time(b.ends)) : bookingsWords.homeBackToday;
+    }
+
+    String outText(BookingState b) =>
+        b.timed ? bookingsWords.homeDueBackAt(dayMonth(b.ends), Fmt.time(b.ends)) : bookingsWords.homeDueBack(dayMonth(b.ends));
 
     Widget group(String title, List<BookingState> list, {String Function(BookingState)? under}) {
       if (list.isEmpty) return const SizedBox.shrink();
@@ -490,20 +500,20 @@ class _Today extends StatelessWidget {
           const SizedBox(height: 10),
           _ClashNotice(booking: b, onTap: () => onOpen(b)),
         ],
-        group('Going out', going, under: goingText),
-        group('Coming back', back, under: backText),
-        group('To collect', collect),
-        group('Out now', out, under: (b) => 'Due back ${b.timed ? '${dayMonth(b.ends)} ${Fmt.time(b.ends)}' : dayMonth(b.ends)}'),
-        group('Coming up', coming),
+        group(bookingsWords.homeGoingOut, going, under: goingText),
+        group(bookingsWords.homeComingBack, back, under: backText),
+        group(bookingsWords.toCollect, collect),
+        group(bookingsWords.homeOutNow, out, under: outText),
+        group(bookingsWords.homeComingUp, coming),
         if (nothing)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 32),
             child: Column(
               children: [
-                Text('Nothing booked ahead.', style: t.bodyMedium?.copyWith(color: c.muted), textAlign: TextAlign.center),
+                Text(bookingsWords.homeNothingAhead, style: t.bodyMedium?.copyWith(color: c.muted), textAlign: TextAlign.center),
                 if (canEdit) ...[
                   const SizedBox(height: 12),
-                  FilledButton.icon(onPressed: onNew, icon: const Icon(newBookingIcon), label: const Text('New booking')),
+                  FilledButton.icon(onPressed: onNew, icon: const Icon(newBookingIcon), label: Text(bookingsWords.bookingNew)),
                 ],
               ],
             ),
@@ -538,14 +548,14 @@ class _CalendarPageState extends State<_CalendarPage> {
     final cash = context.cash;
     final onDay = book.onDay(_day);
     return Scaffold(
-      appBar: AppBar(title: const Text('Calendar')),
+      appBar: AppBar(title: Text(bookingsWords.calendar)),
       floatingActionButton: c.canEdit && !_day.isBefore(book.today)
           ? FloatingActionButton.extended(
               onPressed: _new,
               backgroundColor: bookingColors(context).add,
               foregroundColor: Colors.white,
               icon: const Icon(newBookingIcon),
-              label: const Text('Book this day'),
+              label: Text(bookingsWords.bookThisDay),
             )
           : null,
       body: ListView(
@@ -573,7 +583,7 @@ class _CalendarPageState extends State<_CalendarPage> {
           if (onDay.isEmpty)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 24),
-              child: Text('Nothing booked on this day.', style: t.bodyMedium?.copyWith(color: cash.muted), textAlign: TextAlign.center),
+              child: Text(bookingsWords.homeDayEmpty, style: t.bodyMedium?.copyWith(color: cash.muted), textAlign: TextAlign.center),
             )
           else
             for (final (i, b) in onDay.indexed)

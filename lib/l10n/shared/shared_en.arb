@@ -3716,6 +3716,10 @@
   },
   "signInNotOnDesktop": "Sign in on the web or the Android app. This desktop app keeps its books on this device.",
   "signInNotSetUp": "Cloud sign-in is not set up in this build yet",
+  "signInOpening": "Opening Google…",
+  "@signInOpening": {
+    "description": "In the small window of the browser, until Google's own page is there."
+  },
   "signInWithGoogle": "Sign in with Google",
   "signOut": "Sign out",
   "signOutLock": "App lock is turned off.",

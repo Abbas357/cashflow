@@ -78,8 +78,8 @@ class BookingPdf {
                               p.title.toUpperCase(),
                               style: pw.TextStyle(fontSize: 18, fontWeight: pw.FontWeight.bold, letterSpacing: 1.5, color: _brand),
                             ),
-                            pw.Text('No. ${p.number}', style: _small),
-                            pw.Text('Date ${Fmt.dayShort(p.date)}', style: _small),
+                            pw.Text(p.texts.paperNumber(p.number), style: _small),
+                            pw.Text(p.texts.paperDate(Fmt.dayShort(p.date)), style: _small),
                             pw.Text(p.status, style: _small),
                           ],
                         ),
@@ -93,7 +93,7 @@ class BookingPdf {
         footer: (ctx) => pw.Container(
           alignment: pw.Alignment.centerRight,
           margin: const pw.EdgeInsets.only(top: 12),
-          child: pw.Text('Page ${ctx.pageNumber} of ${ctx.pagesCount}', style: const pw.TextStyle(fontSize: 8, color: _muted)),
+          child: pw.Text(p.texts.paperPage(ctx.pageNumber, ctx.pagesCount), style: const pw.TextStyle(fontSize: 8, color: _muted)),
         ),
         build: (_) => [
           pw.Row(
@@ -103,7 +103,7 @@ class BookingPdf {
                 child: pw.Column(
                   crossAxisAlignment: pw.CrossAxisAlignment.start,
                   children: [
-                    _fact('Customer', p.customer),
+                    _fact(p.texts.customer, p.customer),
                     for (final l in p.customerLines)
                       if (l.trim().isNotEmpty) pw.Text(l.trim(), style: _small),
                   ],
@@ -113,8 +113,8 @@ class BookingPdf {
                 child: pw.Column(
                   crossAxisAlignment: pw.CrossAxisAlignment.start,
                   children: [
-                    _fact('When', '${p.when} (${p.length})'),
-                    if (p.place.trim().isNotEmpty) _fact('Place', p.place.trim()),
+                    _fact(p.texts.when, p.texts.paperWhen(p.when, p.length)),
+                    if (p.place.trim().isNotEmpty) _fact(p.texts.paperPlace, p.place.trim()),
                   ],
                 ),
               ),
@@ -122,7 +122,7 @@ class BookingPdf {
           ),
           pw.SizedBox(height: 16),
           pw.TableHelper.fromTextArray(
-            headers: ['What', 'How', 'Amount'],
+            headers: [p.texts.paperWhat, p.texts.paperHow, p.say.amount],
             data: [
               for (final (what, how, amount) in p.lines) [what, how, Fmt.money(amount)],
               for (final (what, amount) in p.charges) [what, '', Fmt.money(amount)],
@@ -147,21 +147,21 @@ class BookingPdf {
                 width: 240,
                 child: pw.Column(
                   children: [
-                    if (p.discount >= 0.005) _sum('Discount', '-${Fmt.money(p.discount)}'),
-                    _sum('Total', Fmt.money(p.total), strong: true),
-                    _sum('Paid so far', '-${Fmt.money(p.paid)}'),
+                    if (p.discount >= 0.005) _sum(p.texts.discount, '-${Fmt.money(p.discount)}'),
+                    _sum(p.say.total, Fmt.money(p.total), strong: true),
+                    _sum(p.texts.paperPaidSoFar, '-${Fmt.money(p.paid)}'),
                     pw.Divider(height: 8, thickness: 0.7, color: _rule),
-                    _sum('Balance', Fmt.money(p.balance), strong: true, color: p.balance >= 0.005 ? _red : null),
+                    _sum(p.texts.balance, Fmt.money(p.balance), strong: true, color: p.balance >= 0.005 ? _red : null),
                     if (p.depositTaken >= 0.005) ...[
                       pw.SizedBox(height: 10),
-                      _sum('Security deposit held', Fmt.money(p.depositTaken)),
+                      _sum(p.texts.paperDepositHeld, Fmt.money(p.depositTaken)),
                       if (p.finalBill) ...[
-                        _sum('Deposit given back', Fmt.money(p.depositBack)),
-                        if (p.depositKept >= 0.005) _sum('Kept towards the bill', Fmt.money(p.depositKept)),
+                        _sum(p.texts.depositBack, Fmt.money(p.depositBack)),
+                        if (p.depositKept >= 0.005) _sum(p.texts.keptTowardsBill, Fmt.money(p.depositKept)),
                       ],
                     ] else if (p.depositDue >= 0.005) ...[
                       pw.SizedBox(height: 10),
-                      _sum('Security deposit to pay', Fmt.money(p.depositDue)),
+                      _sum(p.texts.depositToPay, Fmt.money(p.depositDue)),
                     ],
                   ],
                 ),
@@ -171,8 +171,8 @@ class BookingPdf {
           pw.SizedBox(height: 28),
           pw.Text(
             p.finalBill
-                ? 'Thank you.'
-                : 'The security deposit is not part of the bill: it is given back on return, less any charge for damage or missing things.',
+                ? p.texts.paperThanks
+                : p.texts.paperDepositNote,
             style: _small,
           ),
         ],

@@ -7,6 +7,8 @@ import '../../core/utils/calculator.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/responsive.dart';
 import '../../data/models/models.dart';
+import '../../l10n/invoices_texts.dart';
+import '../../l10n/shared_texts.dart';
 import '../../state/invoice_controller.dart';
 import '../widgets/common.dart';
 
@@ -61,9 +63,9 @@ class _InvoiceSettingsPageState extends State<InvoiceSettingsPage> {
     final used = c.book.invoices.fold(0, (top, i) => (i.invoice.number ?? 0) > top ? i.invoice.number! : top) + 1;
     setState(() {
       _nextError = next < 1
-          ? 'Enter a number, such as 1001'
+          ? invoicesWords.settingsNumberMissing
           : next < used
-          ? 'Numbers up to ${used - 1} are already given'
+          ? invoicesWords.settingsNumberUsed(used - 1)
           : null;
     });
     if (_nextError != null) return;
@@ -110,21 +112,21 @@ class _InvoiceSettingsPageState extends State<InvoiceSettingsPage> {
     );
     final digits = [FilteringTextInputFormatter.digitsOnly];
     return Scaffold(
-      appBar: AppBar(title: const Text('Business details')),
+      appBar: AppBar(title: Text(invoicesWords.businessDetails)),
       body: ListView(
         padding: EdgeInsets.fromLTRB(side, 4, side, 24),
         children: [
-          section('At the top of every invoice'),
-          field(_name, 'Business name', hint: c.name, helper: 'Left empty, the account name is used.'),
-          field(_address, 'Address', lines: 2),
-          field(_phone, 'Phone', type: TextInputType.phone),
-          field(_taxNumber, 'Tax number (optional)'),
-          field(_footer, 'Footer', hint: 'Bank details, or how to pay', lines: 2),
-          section('Numbers'),
+          section(invoicesWords.settingsTop),
+          field(_name, invoicesWords.settingsName, hint: c.name, helper: invoicesWords.settingsNameHelp),
+          field(_address, texts.address, lines: 2),
+          field(_phone, texts.phone, type: TextInputType.phone),
+          field(_taxNumber, invoicesWords.settingsTaxNumber),
+          field(_footer, invoicesWords.settingsFooter, hint: invoicesWords.settingsFooterHint, lines: 2),
+          section(invoicesWords.settingsNumbers),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              SizedBox(width: 130, child: field(_prefix, 'Prefix', hint: 'INV-', type: TextInputType.text)),
+              SizedBox(width: 130, child: field(_prefix, invoicesWords.settingsPrefix, hint: 'INV-', type: TextInputType.text)),
               const SizedBox(width: 12),
               Expanded(
                 child: Padding(
@@ -134,17 +136,17 @@ class _InvoiceSettingsPageState extends State<InvoiceSettingsPage> {
                     keyboardType: TextInputType.number,
                     inputFormatters: digits,
                     onChanged: (_) => setState(() => _nextError = null),
-                    decoration: InputDecoration(labelText: 'Next number', errorText: _nextError),
+                    decoration: InputDecoration(labelText: invoicesWords.settingsNext, errorText: _nextError),
                   ),
                 ),
               ),
             ],
           ),
           Text(
-            'The next invoice is ${_prefix.text.trim()}${_next.text.trim()}. A number already given is never given again.',
+            invoicesWords.settingsNextText('${_prefix.text.trim()}${_next.text.trim()}'),
             style: t.bodySmall,
           ),
-          section('For a new invoice'),
+          section(invoicesWords.settingsNew),
           Row(
             children: [
               Expanded(
@@ -152,7 +154,7 @@ class _InvoiceSettingsPageState extends State<InvoiceSettingsPage> {
                   controller: _days,
                   keyboardType: TextInputType.number,
                   inputFormatters: digits,
-                  decoration: const InputDecoration(labelText: 'Due after', suffixText: 'days'),
+                  decoration: InputDecoration(labelText: invoicesWords.settingsDueAfter, suffixText: invoicesWords.settingsDays),
                 ),
               ),
               const SizedBox(width: 12),
@@ -160,7 +162,7 @@ class _InvoiceSettingsPageState extends State<InvoiceSettingsPage> {
                 child: TextField(
                   controller: _tax,
                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                  decoration: const InputDecoration(labelText: 'Tax', suffixText: '%', hintText: 'None'),
+                  decoration: InputDecoration(labelText: invoicesWords.tax, suffixText: '%', hintText: invoicesWords.settingsTaxNone),
                 ),
               ),
             ],
@@ -173,7 +175,7 @@ class _InvoiceSettingsPageState extends State<InvoiceSettingsPage> {
           child: FilledButton(
             style: FilledButton.styleFrom(minimumSize: const Size(0, 52)),
             onPressed: _saving || !c.canEdit ? null : _save,
-            child: const Text('Save'),
+            child: Text(texts.save),
           ),
         ),
       ),
@@ -191,7 +193,7 @@ class SavedItemsPage extends StatelessWidget {
     final ok = await showDialog<bool>(
       context: context,
       builder: (_) => AlertDialog(
-        title: Text(item == null ? 'New item' : 'Edit item'),
+        title: Text(item == null ? invoicesWords.itemNew : invoicesWords.itemEdit),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -199,19 +201,19 @@ class SavedItemsPage extends StatelessWidget {
               controller: name,
               autofocus: true,
               textCapitalization: TextCapitalization.sentences,
-              decoration: const InputDecoration(labelText: 'Name', hintText: 'Logo design'),
+              decoration: InputDecoration(labelText: texts.name, hintText: invoicesWords.itemNameHint),
             ),
             const SizedBox(height: 12),
             TextField(
               controller: price,
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              decoration: InputDecoration(labelText: 'Unit price', prefixText: Fmt.currency.isEmpty ? null : '${Fmt.currency} '),
+              decoration: InputDecoration(labelText: invoicesWords.unitPrice, prefixText: Fmt.currency.isEmpty ? null : '${Fmt.currency} '),
             ),
           ],
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
-          FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Save')),
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(texts.cancel)),
+          FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(texts.save)),
         ],
       ),
     );
@@ -229,19 +231,19 @@ class SavedItemsPage extends StatelessWidget {
     final t = Theme.of(context).textTheme;
     final items = c.book.items;
     return Scaffold(
-      appBar: AppBar(title: const Text('Saved items')),
+      appBar: AppBar(title: Text(invoicesWords.items)),
       floatingActionButton: c.canEdit
           ? FloatingActionButton.extended(
               onPressed: () => _edit(context),
               icon: const Icon(Icons.add_rounded),
-              label: const Text('New item'),
+              label: Text(invoicesWords.itemNew),
             )
           : null,
       body: items.isEmpty
-          ? const EmptyState(
+          ? EmptyState(
               icon: Icons.sell_outlined,
-              title: 'Things you bill often',
-              message: 'Save an item with its price, and it is offered as you type a line on an invoice.',
+              title: invoicesWords.itemsEmpty,
+              message: invoicesWords.itemsEmptyText,
             )
           : ListView(
               padding: const EdgeInsets.fromLTRB(12, 12, 12, 96),
@@ -260,7 +262,7 @@ class SavedItemsPage extends StatelessWidget {
                               Text(Fmt.money(i.price), style: t.titleSmall),
                               if (c.canEdit)
                                 IconButton(
-                                  tooltip: 'Delete',
+                                  tooltip: texts.delete,
                                   onPressed: () => c.deleteItem(i),
                                   icon: const Icon(Icons.delete_outline_rounded, color: AppTheme.errorColor),
                                 ),

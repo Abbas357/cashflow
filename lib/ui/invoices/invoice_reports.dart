@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/utils/formatters.dart';
+import '../../l10n/invoices_texts.dart';
+import '../../l10n/shared_texts.dart';
 import '../../state/invoice_controller.dart';
 import '../../state/ledger_controller.dart';
 import '../../state/settings_controller.dart';
@@ -54,7 +56,7 @@ class _YearState extends State<_Year> {
   @override
   Widget build(BuildContext context) {
     final c = context.watch<InvoiceController>();
-    final title = widget.tax ? 'Tax' : 'Sales';
+    final title = widget.tax ? texts.reportTax : texts.reportSales;
     if (c.loading) return ReportView(title: title, doc: null);
     final book = c.book;
     final now = DateTime.now();
@@ -71,11 +73,11 @@ class _YearState extends State<_Year> {
     final bar = ReportPeriodBar(period: _period, kinds: const [PeriodKind.yearly], onChanged: (p) => setState(() => _period = p));
     final table = widget.tax
         ? ReportTable(
-            columns: const [
-              ReportColumn('Month'),
-              ReportColumn('Invoiced', number: true),
-              ReportColumn('Before tax', number: true),
-              ReportColumn('Tax', number: true),
+            columns: [
+              ReportColumn(texts.month),
+              ReportColumn(invoicesWords.invoiced, number: true),
+              ReportColumn(invoicesWords.reportBeforeTax, number: true),
+              ReportColumn(invoicesWords.tax, number: true),
             ],
             rows: [
               for (final m in months.reversed)
@@ -87,21 +89,21 @@ class _YearState extends State<_Year> {
                 ],
             ],
             total: [
-              const ReportCell('Total'),
+              ReportCell(texts.total),
               ReportCell(Fmt.money(invoiced)),
               ReportCell(Fmt.money(invoiced - tax)),
               ReportCell(Fmt.money(tax), ReportTone.warn),
             ],
             empty: book.taxUsed
-                ? 'No invoices in ${_period.label}.'
-                : 'No invoice has tax yet. Set a tax percent on an invoice, or for every new one in Business details.',
+                ? invoicesWords.reportNoInvoices(_period.label)
+                : invoicesWords.reportNoTax,
           )
         : ReportTable(
-            columns: const [
-              ReportColumn('Month'),
-              ReportColumn('Invoiced', number: true),
-              ReportColumn('Received', number: true),
-              ReportColumn('Still owed', number: true),
+            columns: [
+              ReportColumn(texts.month),
+              ReportColumn(invoicesWords.invoiced, number: true),
+              ReportColumn(invoicesWords.received, number: true),
+              ReportColumn(texts.stillOwed, number: true),
             ],
             rows: [
               for (final m in months.reversed)
@@ -110,17 +112,17 @@ class _YearState extends State<_Year> {
                   ReportCell(_money(m.invoiced)),
                   ReportCell(_money(m.received), ReportTone.good),
                   m.owed < 0.005
-                      ? ReportCell(m.invoiced < 0.005 ? '' : 'Paid', ReportTone.muted)
+                      ? ReportCell(m.invoiced < 0.005 ? '' : texts.paid, ReportTone.muted)
                       : ReportCell(Fmt.money(m.owed), ReportTone.bad),
                 ],
             ],
             total: [
-              const ReportCell('Total'),
+              ReportCell(texts.total),
               ReportCell(Fmt.money(invoiced)),
               ReportCell(Fmt.money(received), ReportTone.good),
               ReportCell(Fmt.money(owed), _owedTone(owed)),
             ],
-            empty: 'No invoices in ${_period.label}.',
+            empty: invoicesWords.reportNoInvoices(_period.label),
           );
     return ReportView(
       title: title,
@@ -131,17 +133,17 @@ class _YearState extends State<_Year> {
         period: _period.label,
         totals: widget.tax
             ? [
-                ReportTotal('Tax charged', Fmt.money(tax), ReportTone.warn),
-                ReportTotal('Invoiced', Fmt.money(invoiced)),
-                ReportTotal('Before tax', Fmt.money(invoiced - tax)),
+                ReportTotal(invoicesWords.reportTaxCharged, Fmt.money(tax), ReportTone.warn),
+                ReportTotal(invoicesWords.invoiced, Fmt.money(invoiced)),
+                ReportTotal(invoicesWords.reportBeforeTax, Fmt.money(invoiced - tax)),
               ]
             : [
-                ReportTotal('Invoiced', Fmt.money(invoiced)),
-                ReportTotal('Received', Fmt.money(received), ReportTone.good),
-                ReportTotal('Still owed', Fmt.money(owed), _owedTone(owed)),
-                ReportTotal('Owed today, all time', Fmt.money(book.outstanding), _owedTone(book.outstanding)),
+                ReportTotal(invoicesWords.invoiced, Fmt.money(invoiced)),
+                ReportTotal(invoicesWords.received, Fmt.money(received), ReportTone.good),
+                ReportTotal(texts.stillOwed, Fmt.money(owed), _owedTone(owed)),
+                ReportTotal(invoicesWords.reportOwedToday, Fmt.money(book.outstanding), _owedTone(book.outstanding)),
               ],
-        tables: [if (!widget.tax || book.taxUsed) table else ReportTable(columns: const [ReportColumn('Month')], rows: const [], empty: table.empty)],
+        tables: [if (!widget.tax || book.taxUsed) table else ReportTable(columns: [ReportColumn(texts.month)], rows: const [], empty: table.empty)],
       ),
     );
   }
@@ -153,8 +155,8 @@ class _Outstanding extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.watch<InvoiceController>();
-    const title = 'Outstanding';
-    if (c.loading) return const ReportView(title: title, doc: null);
+    final title = texts.reportOutstanding;
+    if (c.loading) return ReportView(title: title, doc: null);
     final book = c.book;
     final ages = book.byAge;
     double sum(InvoiceAge a) => ages[a]!.fold(0.0, (s, i) => s + i.balance);
@@ -163,23 +165,23 @@ class _Outstanding extends StatelessWidget {
       doc: ReportDoc(
         title: title,
         account: _account(context),
-        period: 'As of ${Fmt.dayShort(book.today)}',
+        period: texts.asOf(Fmt.dayShort(book.today)),
         totals: [
-          ReportTotal('Outstanding', Fmt.money(book.outstanding), _owedTone(book.outstanding)),
-          ReportTotal('Overdue', Fmt.money(book.overdue), _owedTone(book.overdue)),
-          ReportTotal('Not yet due', Fmt.money(sum(InvoiceAge.notDue))),
-          ReportTotal('Unpaid invoices', '${ages.values.fold(0, (s, l) => s + l.length)}'),
+          ReportTotal(texts.outstanding, Fmt.money(book.outstanding), _owedTone(book.outstanding)),
+          ReportTotal(texts.overdue, Fmt.money(book.overdue), _owedTone(book.overdue)),
+          ReportTotal(invoicesWords.ageNotDue, Fmt.money(sum(InvoiceAge.notDue))),
+          ReportTotal(invoicesWords.reportUnpaidCount, '${ages.values.fold(0, (s, l) => s + l.length)}'),
         ],
         tables: [
           for (final age in InvoiceAge.values)
             ReportTable(
               title: age.label,
-              columns: const [
-                ReportColumn('Customer'),
-                ReportColumn('Invoice'),
-                ReportColumn('Due'),
-                ReportColumn('Total', number: true),
-                ReportColumn('Owed', number: true),
+              columns: [
+                ReportColumn(invoicesWords.customer),
+                ReportColumn(invoicesWords.invoice),
+                ReportColumn(invoicesWords.due),
+                ReportColumn(texts.total, number: true),
+                ReportColumn(invoicesWords.owed, number: true),
               ],
               rows: [
                 for (final i in ages[age]!)
@@ -194,13 +196,13 @@ class _Outstanding extends StatelessWidget {
               total: ages[age]!.isEmpty
                   ? null
                   : [
-                      const ReportCell('Total'),
+                      ReportCell(texts.total),
                       ReportCell.blank,
                       ReportCell.blank,
                       ReportCell.blank,
                       ReportCell(Fmt.money(sum(age)), age == InvoiceAge.notDue ? ReportTone.plain : ReportTone.bad),
                     ],
-              empty: 'None.',
+              empty: invoicesWords.reportNone,
               onTap: (r) => openInvoicePage(context, ages[age]![r].id),
             ),
         ],
@@ -215,8 +217,8 @@ class _ByCustomer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.watch<InvoiceController>();
-    const title = 'By customer';
-    if (c.loading) return const ReportView(title: title, doc: null);
+    final title = texts.reportByCustomer;
+    if (c.loading) return ReportView(title: title, doc: null);
     final book = c.book;
     final customers = [for (final cu in book.customers) if (cu.invoices.any((i) => i.counts)) cu];
     double sum(double Function(CustomerState) f) => customers.fold(0.0, (s, cu) => s + f(cu));
@@ -226,21 +228,21 @@ class _ByCustomer extends StatelessWidget {
       doc: ReportDoc(
         title: title,
         account: _account(context),
-        period: 'All time, as of ${Fmt.dayShort(book.today)}',
+        period: invoicesWords.reportAllTime(Fmt.dayShort(book.today)),
         totals: [
-          ReportTotal('Invoiced', Fmt.money(invoiced)),
-          ReportTotal('Paid', Fmt.money(paid), ReportTone.good),
-          ReportTotal('Owed', Fmt.money(owed), _owedTone(owed)),
-          ReportTotal('Customers owing', '${customers.where((cu) => cu.owing).length}'),
+          ReportTotal(invoicesWords.invoiced, Fmt.money(invoiced)),
+          ReportTotal(invoicesWords.paid, Fmt.money(paid), ReportTone.good),
+          ReportTotal(invoicesWords.owed, Fmt.money(owed), _owedTone(owed)),
+          ReportTotal(invoicesWords.reportOwing, '${customers.where((cu) => cu.owing).length}'),
         ],
         tables: [
           ReportTable(
-            columns: const [
-              ReportColumn('Customer'),
-              ReportColumn('Invoices', number: true),
-              ReportColumn('Invoiced', number: true),
-              ReportColumn('Paid', number: true),
-              ReportColumn('Owed', number: true),
+            columns: [
+              ReportColumn(invoicesWords.customer),
+              ReportColumn(invoicesWords.invoices, number: true),
+              ReportColumn(invoicesWords.invoiced, number: true),
+              ReportColumn(invoicesWords.paid, number: true),
+              ReportColumn(invoicesWords.owed, number: true),
             ],
             rows: [
               for (final cu in customers)
@@ -251,17 +253,17 @@ class _ByCustomer extends StatelessWidget {
                   ReportCell(_money(cu.paid), ReportTone.good),
                   cu.owing
                       ? ReportCell(Fmt.money(cu.owed), cu.lateDays > 0 ? ReportTone.bad : ReportTone.plain)
-                      : const ReportCell('Paid up', ReportTone.muted),
+                      : ReportCell(invoicesWords.paidUp, ReportTone.muted),
                 ],
             ],
             total: [
-              const ReportCell('Total'),
+              ReportCell(texts.total),
               ReportCell('${customers.fold(0, (s, cu) => s + cu.invoices.where((i) => i.counts).length)}'),
               ReportCell(Fmt.money(invoiced)),
               ReportCell(Fmt.money(paid), ReportTone.good),
               ReportCell(Fmt.money(owed), _owedTone(owed)),
             ],
-            empty: 'No invoices yet.',
+            empty: invoicesWords.noInvoicesYet,
             onTap: (r) => openCustomerPage(context, customers[r].person.id),
           ),
         ],

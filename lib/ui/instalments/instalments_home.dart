@@ -6,6 +6,8 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/responsive.dart';
 import '../../data/models/models.dart';
+import '../../l10n/instalments_texts.dart';
+import '../../l10n/shared_texts.dart';
 import '../../services/ads/ads.dart';
 import '../../state/instalment_controller.dart';
 import '../../state/ledger_controller.dart';
@@ -24,7 +26,8 @@ import 'plan_form.dart';
 import 'plan_pane.dart';
 import 'plan_papers.dart';
 
-// Its reports come in the same download as the type (lib/ui/parts.dart).
+// Its texts and reports come in the same download as the type (lib/ui/parts.dart).
+export '../../l10n/instalments_texts.dart' show instalmentsTexts;
 export 'instalments_guide.dart' show instalmentsGuide;
 export 'instalments_reports.dart' show instalmentReport;
 
@@ -69,7 +72,7 @@ class _HomeViewState extends State<_HomeView> {
 
   bool _writable() {
     if (_c.canEdit) return true;
-    toast(context, 'You can only view this account.');
+    toast(context, texts.viewOnlyAccount);
     return false;
   }
 
@@ -85,13 +88,13 @@ class _HomeViewState extends State<_HomeView> {
     if (_c.loading || !_writable()) return;
     final id = await openPlanForm(context);
     if (id == null || !mounted) return;
-    toast(context, 'The plan is saved.');
+    toast(context, instalmentsWords.homeSaved);
     if (_wide) _openPlan(id);
   }
 
   void _receive() {
     if (_c.loading || !_writable()) return;
-    if (_c.book.open.isEmpty) return toast(context, 'No plan has anything left to pay.');
+    if (_c.book.open.isEmpty) return toast(context, instalmentsWords.homeNothingOpen);
     final beside = _wide && _person == null && _plan != null ? _c.book.plan(_plan!) : null;
     openPayForm(context, planId: beside?.open ?? false ? beside!.id : null);
   }
@@ -116,13 +119,13 @@ class _HomeViewState extends State<_HomeView> {
           children: [
             if (c.canEdit)
               PopupMenuButton<int>(
-                tooltip: 'More',
+                tooltip: texts.more,
                 onSelected: (_) => openPaperDetails(context),
-                itemBuilder: (_) => const [
+                itemBuilder: (_) => [
                   PopupMenuItem(
                     value: 0,
                     height: menuRowHeight,
-                    child: MoreRow(leading: Icon(Icons.storefront_outlined), title: Text('My details for papers')),
+                    child: MoreRow(leading: const Icon(Icons.storefront_outlined), title: Text(instalmentsWords.myDetails)),
                   ),
                 ],
               ),
@@ -148,15 +151,13 @@ class _HomeViewState extends State<_HomeView> {
                     if (!started) {
                       return EmptyState(
                         icon: planIcon,
-                        title: 'Goods or money on instalments',
-                        message:
-                            'Write what you sold or bought and how it is paid. Cash Flow works out every due day, '
-                            'shows who is due and who is late, and makes the agreement and the receipts.',
+                        title: instalmentsWords.homeEmpty,
+                        message: instalmentsWords.homeEmptyText,
                         help: true,
                         action: c.canEdit
                             ? Spot(
                                 'plan',
-                                child: FilledButton.icon(onPressed: _new, icon: const Icon(newPlanIcon), label: const Text('New plan')),
+                                child: FilledButton.icon(onPressed: _new, icon: const Icon(newPlanIcon), label: Text(instalmentsWords.newPlan)),
                               )
                             : null,
                       );
@@ -201,7 +202,7 @@ class _HomeViewState extends State<_HomeView> {
                                         onPerson: (id) => setState(() => _person = id),
                                       ),
                                     )
-                                  : const EmptyState(icon: planIcon, title: 'No plan chosen', message: 'Choose a plan to see it here.'),
+                                  : EmptyState(icon: planIcon, title: instalmentsWords.homeNoneChosen, message: instalmentsWords.homeNoneChosenText),
                             ),
                           ),
                         ),
@@ -215,14 +216,14 @@ class _HomeViewState extends State<_HomeView> {
                   canEdit: c.canEdit,
                   collect: (
                     spot: 'receive',
-                    label: collecting ? 'Receive payment' : 'Pay an instalment',
-                    tip: collecting ? 'Record money received (Ctrl+I)' : 'Record money paid (Ctrl+I)',
+                    label: collecting ? instalmentsWords.receivePayment : instalmentsWords.payInstalment,
+                    tip: collecting ? instalmentsWords.homeReceiveHint : instalmentsWords.homePayHint,
                     icon: moneyIcon(total.side),
                     color: collecting ? colors.collect : colors.pay,
                     onTap: _receive,
                   ),
-                  add: (spot: 'plan', label: 'New plan', tip: 'Write a new plan (Ctrl+N)', icon: newPlanIcon, color: colors.add, onTap: _new),
-                  labels: const ('Due today', 'Paid today', 'Next 7 days', 'Left in all'),
+                  add: (spot: 'plan', label: instalmentsWords.newPlan, tip: instalmentsWords.homeNewHint, icon: newPlanIcon, color: colors.add, onTap: _new),
+                  labels: (texts.dueToday, instalmentsWords.homePaidToday, instalmentsWords.homeNextWeek, instalmentsWords.homeLeftInAll),
                   expected: total.dueWithin(0),
                   collected: total.movedToday,
                   outstanding: total.dueWithin(7),
@@ -247,7 +248,7 @@ class _HomeViewState extends State<_HomeView> {
 }
 
 /// A heading of the list, or a plan and its place in the card under that heading.
-typedef _Row = ({String head, PlanState? plan, int index, int count});
+typedef _Row = ({String head, bool late, PlanState? plan, int index, int count});
 
 class _PlanList extends StatelessWidget {
   final InstalmentBook book;
@@ -271,13 +272,11 @@ class _PlanList extends StatelessWidget {
   });
 
   String _head(PlanState p) => switch (p.status) {
-    PlanStatus.late => 'Late',
-    PlanStatus.finished => 'Finished',
-    PlanStatus.stopped => 'Stopped',
+    PlanStatus.late || PlanStatus.finished || PlanStatus.stopped => p.status.label,
     PlanStatus.running => switch (daysBetween(book.today, p.next!.day)) {
-      0 => 'Due today',
-      <= 7 => 'Next 7 days',
-      _ => 'Later',
+      0 => texts.dueToday,
+      <= 7 => instalmentsWords.homeNextWeek,
+      _ => instalmentsWords.homeLater,
     },
   };
 
@@ -288,8 +287,8 @@ class _PlanList extends StatelessWidget {
     }
     return [
       for (final MapEntry(key: head, value: plans) in groups.entries) ...[
-        (head: '$head  ${plans.length}', plan: null, index: 0, count: 0),
-        for (final (i, p) in plans.indexed) (head: '', plan: p, index: i, count: plans.length),
+        (head: '$head  ${plans.length}', late: plans.first.lateDays > 0, plan: null, index: 0, count: 0),
+        for (final (i, p) in plans.indexed) (head: '', late: false, plan: p, index: i, count: plans.length),
       ],
     ];
   }
@@ -323,12 +322,12 @@ class _PlanList extends StatelessWidget {
           controller: search,
           onChanged: (_) => onSearch(),
           decoration: InputDecoration(
-            hintText: 'Name, phone, thing or serial number',
+            hintText: instalmentsWords.searchHint,
             prefixIcon: const Icon(Icons.search_rounded),
             suffixIcon: typed.isEmpty
                 ? null
                 : IconButton(
-                    tooltip: 'Clear',
+                    tooltip: texts.clear,
                     icon: const Icon(Icons.close_rounded),
                     onPressed: () {
                       search.clear();
@@ -349,7 +348,7 @@ class _PlanList extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.only(right: 8),
                     child: ChoiceChip(
-                      label: Text(f == PlanFilter.late && late > 0 ? 'Late $late' : f.label),
+                      label: Text(f == PlanFilter.late && late > 0 ? instalmentsWords.homeLateCount(late) : f.label),
                       selected: filter == f,
                       showCheckmark: false,
                       onSelected: (_) => onFilter(f),
@@ -361,16 +360,16 @@ class _PlanList extends StatelessWidget {
         if (shown.isEmpty)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 24),
-            child: Text('No plans here.', style: t.bodyMedium?.copyWith(color: cash.muted), textAlign: TextAlign.center),
+            child: Text(instalmentsWords.homeNone, style: t.bodyMedium?.copyWith(color: cash.muted), textAlign: TextAlign.center),
           ),
       ],
       count: rows.length,
       row: (context, i) => switch (rows[i]) {
-        (plan: null, :final head, index: _, count: _) => Padding(
+        (plan: null, :final head, :final late, index: _, count: _) => Padding(
           padding: const EdgeInsets.fromLTRB(4, 16, 4, 8),
-          child: Text(head, style: t.titleSmall?.copyWith(color: head.startsWith('Late ') ? cash.outText : cash.muted)),
+          child: Text(head, style: t.titleSmall?.copyWith(color: late ? cash.outText : cash.muted)),
         ),
-        (plan: final p?, head: _, :final index, :final count) => CardRow(
+        (plan: final p?, head: _, late: _, :final index, :final count) => CardRow(
           index: index,
           count: count,
           divider: Divider(height: 1, indent: 64, color: cash.hairline),
@@ -427,13 +426,13 @@ class _MonthCard extends StatelessWidget {
             const SizedBox(height: 8),
             Row(
               children: [
-                figure('Due', s.due),
+                figure(instalmentsWords.due, s.due),
                 const SizedBox(width: 10),
                 figure(s.side.done, s.moved, collecting ? cash.inText : null),
                 const SizedBox(width: 10),
-                figure('Late', s.late, cash.outText),
+                figure(texts.late, s.late, cash.outText),
                 const SizedBox(width: 10),
-                figure('Still to come', s.toCome),
+                figure(instalmentsWords.homeToCome, s.toCome),
               ],
             ),
             const SizedBox(height: 10),
@@ -447,8 +446,8 @@ class _MonthCard extends StatelessWidget {
                 spacing: 8,
                 runSpacing: 8,
                 children: [
-                  if (today.isNotEmpty) _remind(context, 'Remind due today', today),
-                  if (late.isNotEmpty) _remind(context, 'Remind late', late),
+                  if (today.isNotEmpty) _remind(context, instalmentsWords.homeRemindToday, today),
+                  if (late.isNotEmpty) _remind(context, instalmentsWords.homeRemindLate, late),
                 ],
               ),
             ],

@@ -3,6 +3,8 @@ import 'package:provider/provider.dart';
 
 import '../../core/utils/responsive.dart';
 import '../../data/models/models.dart';
+import '../../l10n/instalments_texts.dart';
+import '../../l10n/shared_texts.dart';
 import '../../state/instalment_controller.dart';
 import '../../state/instalment_paper.dart';
 import '../../state/settings_controller.dart';
@@ -23,7 +25,7 @@ Future<void> showReceiptPaper(BuildContext context, PlanReceipt r) {
   final c = context.read<InstalmentController>();
   return _show(
     context,
-    '${receiptKind(r)}, ${r.plan.name}',
+    [receiptKind(r), r.plan.name].join(texts.comma),
     [planReceipt(r, c.book.settings, shop: c.shop)],
     message: receiptText(r, c.book.settings, shop: c.shop),
     to: r.plan.other.person,
@@ -32,7 +34,7 @@ Future<void> showReceiptPaper(BuildContext context, PlanReceipt r) {
 
 Future<void> showStatement(BuildContext context, PlanState p) {
   final c = context.read<InstalmentController>();
-  return _show(context, 'Statement, ${p.name}', statementPapers(p, c.book.settings, shop: c.shop), to: p.other.person);
+  return _show(context, instalmentsWords.statementOf(p.name), statementPapers(p, c.book.settings, shop: c.shop), to: p.other.person);
 }
 
 /// Both people are named on it, so mine are asked for the first time.
@@ -43,7 +45,7 @@ Future<void> showAgreement(BuildContext context, PlanState p) async {
     final saved = await openPaperDetails(context, first: true);
     if (saved != true || !context.mounted) return;
   }
-  await _show(context, 'Agreement, ${p.name}', agreementPapers(p, c.book.settings, shop: c.shop, country: country), to: p.other.person);
+  await _show(context, instalmentsWords.agreementOf(p.name), agreementPapers(p, c.book.settings, shop: c.shop, country: country), to: p.other.person);
 }
 
 void remindPlan(BuildContext context, PlanState p) => showSendReminder(
@@ -60,7 +62,7 @@ void remindAll(BuildContext context, List<PlanState> plans) {
   showSendReminders(
     context,
     to: [for (final p in plans) (person: p.other.person, name: p.name, message: instalmentAskText(p, shop))],
-    subject: 'Instalment reminder',
+    subject: instalmentsWords.remindSubject,
   );
 }
 
@@ -69,7 +71,7 @@ void remindGuarantors(BuildContext context, PlanState p) {
   showSendReminders(
     context,
     to: [for (final g in p.guarantors) (person: g.person, name: g.name, message: guarantorAskText(p, g, shop))],
-    subject: 'Instalment reminder',
+    subject: instalmentsWords.remindSubject,
   );
 }
 
@@ -109,7 +111,7 @@ class _PaperDetailsState extends State<_PaperDetails> {
   Future<void> _save() async {
     if (_saving) return;
     final c = context.read<InstalmentController>();
-    if (_name.text.trim().isEmpty) return setState(() => _error = 'Enter your name or your shop');
+    if (_name.text.trim().isEmpty) return setState(() => _error = instalmentsWords.detailsEnterName);
     setState(() => _saving = true);
     final ok = await planTry(
       context,
@@ -136,12 +138,12 @@ class _PaperDetailsState extends State<_PaperDetails> {
     final side = context.isPhone ? 16.0 : 24.0;
     const gap = SizedBox(height: 14);
     return Scaffold(
-      appBar: AppBar(title: const Text('My details for papers')),
+      appBar: AppBar(title: Text(instalmentsWords.myDetails)),
       body: ListView(
         padding: EdgeInsets.fromLTRB(side, 12, side, 24),
         children: [
           if (widget.first) ...[
-            const PlanNotice('The agreement names both of you. Write yours once: the same details go on every paper.'),
+            PlanNotice(instalmentsWords.detailsText),
             const SizedBox(height: 16),
           ],
           TextField(
@@ -151,7 +153,7 @@ class _PaperDetailsState extends State<_PaperDetails> {
             textCapitalization: TextCapitalization.words,
             textInputAction: TextInputAction.next,
             onChanged: (_) => _error == null ? null : setState(() => _error = null),
-            decoration: InputDecoration(labelText: 'My name or shop', counterText: '', errorText: _error, prefixIcon: const Icon(Icons.storefront_outlined)),
+            decoration: InputDecoration(labelText: instalmentsWords.detailsName, counterText: '', errorText: _error, prefixIcon: const Icon(Icons.storefront_outlined)),
           ),
           gap,
           TextField(
@@ -159,7 +161,7 @@ class _PaperDetailsState extends State<_PaperDetails> {
             keyboardType: TextInputType.phone,
             maxLength: 60,
             textInputAction: TextInputAction.next,
-            decoration: const InputDecoration(labelText: 'Phone (optional)', counterText: '', prefixIcon: Icon(Icons.phone_outlined)),
+            decoration: InputDecoration(labelText: texts.phoneOptional, counterText: '', prefixIcon: const Icon(Icons.phone_outlined)),
           ),
           gap,
           TextField(
@@ -168,10 +170,10 @@ class _PaperDetailsState extends State<_PaperDetails> {
             minLines: 1,
             maxLines: 3,
             textCapitalization: TextCapitalization.words,
-            decoration: const InputDecoration(labelText: 'Address (optional)', counterText: '', prefixIcon: Icon(Icons.place_outlined)),
+            decoration: InputDecoration(labelText: instalmentsWords.addressOptional, counterText: '', prefixIcon: const Icon(Icons.place_outlined)),
           ),
           gap,
-          IdCardField(controller: _card, helper: 'Printed only on the agreement.'),
+          IdCardField(controller: _card, helper: instalmentsWords.detailsCardHelp),
           gap,
           TextField(
             controller: _footer,
@@ -179,11 +181,11 @@ class _PaperDetailsState extends State<_PaperDetails> {
             minLines: 1,
             maxLines: 3,
             textCapitalization: TextCapitalization.sentences,
-            decoration: const InputDecoration(
-              labelText: 'Last line of every paper (optional)',
-              hintText: 'Thank you for paying on time',
+            decoration: InputDecoration(
+              labelText: instalmentsWords.detailsLastLine,
+              hintText: instalmentsWords.detailsLastLineHint,
               counterText: '',
-              prefixIcon: Icon(Icons.short_text_rounded),
+              prefixIcon: const Icon(Icons.short_text_rounded),
             ),
           ),
         ],
@@ -192,7 +194,7 @@ class _PaperDetailsState extends State<_PaperDetails> {
         child: Padding(
           padding: EdgeInsets.fromLTRB(side, 8, side, 12 + MediaQuery.viewInsetsOf(context).bottom),
           child: DebtButton(
-            label: widget.first ? 'Save and make the agreement' : 'Save',
+            label: widget.first ? instalmentsWords.detailsSaveAndMake : texts.save,
             icon: Icons.check_rounded,
             color: planColors(context).add,
             onTap: c.canEdit && !_saving ? _save : null,

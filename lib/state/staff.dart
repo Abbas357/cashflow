@@ -1,11 +1,11 @@
 import 'dart:math' as math;
 
-import 'package:intl/intl.dart';
-
 import '../core/utils/formatters.dart';
 import '../data/models/models.dart';
 import '../data/repositories/ledger_repository.dart';
 import '../data/repositories/staff_repository.dart';
+import '../l10n/shared_texts.dart';
+import '../l10n/staff_texts.dart';
 import '../services/receipt.dart';
 import '../services/reminders.dart';
 import 'dues.dart';
@@ -255,7 +255,7 @@ class StaffState {
   }
 
   String get id => member.id;
-  String get name => person?.name ?? 'Employee';
+  String get name => person?.name ?? staffWords.employee;
   bool get daily => member.daily;
   DateTime get thisMonth => monthOf(today);
   DateTime get firstMonth => plan.firstMonth;
@@ -364,18 +364,15 @@ class StaffState {
     final status = statusIn(m);
     final mo = at(m);
     return switch (status) {
-      DueStatus.paid => 'Paid',
-      DueStatus.partPaid => 'Part paid',
-      DueStatus.notPaid => 'Not paid',
-      DueStatus.overdue => () {
-        final n = daysBetween(mo!.payDay, today);
-        return 'Not paid, $n ${n == 1 ? 'day' : 'days'} late';
-      }(),
-      DueStatus.notStarted => 'Joins ${DateFormat('d MMM').format(member.joinedOn)}',
+      DueStatus.paid => texts.paid,
+      DueStatus.partPaid => texts.partPaid,
+      DueStatus.notPaid => texts.notPaid,
+      DueStatus.overdue => staffWords.statusLate(daysBetween(mo!.payDay, today)),
+      DueStatus.notStarted => staffWords.joinsOn(Fmt.dayMonth(member.joinedOn)),
       DueStatus.settled =>
         balanceIn(m) <= -0.005
-            ? 'Owes ${(amount ?? Fmt.money)(-balanceIn(m))}'
-            : (after(m) || left ? 'Left' : 'Nothing to pay'),
+            ? staffWords.owesAmount((amount ?? Fmt.money)(-balanceIn(m)))
+            : (after(m) || left ? staffWords.statusLeft : staffWords.statusNothing),
     };
   }
 
@@ -513,77 +510,87 @@ class StaffBook {
   }
 }
 
-String _days(double d) => '${Fmt.number(d)} ${d == 1 ? 'day' : 'days'}';
-
-String baseLabel(StaffMonth mo) {
-  if (mo.daily) return '${_days(mo.days)} at ${Fmt.money(mo.rate)}';
-  return mo.whole ? 'Salary' : 'Salary for ${Fmt.number(mo.days)} of ${mo.daysInIt} days';
+String baseLabel(StaffMonth mo, [StaffTexts? words]) {
+  final w = words ?? staffWords;
+  if (mo.daily) return w.linePayDays(mo.days, Fmt.number(mo.days), Fmt.money(mo.rate));
+  return mo.whole ? w.salary : w.linePart(Fmt.number(mo.days), '${mo.daysInIt}');
 }
 
-String _reason(String label, String reason) => reason.trim().isEmpty ? label : '$label: ${reason.trim()}';
+String _reason(StaffTexts words, String label, String reason) => reason.trim().isEmpty ? label : words.withReason(label, reason.trim());
 
-String advanceLabel(AdvanceTake t) {
+String advanceLabel(AdvanceTake t, [StaffTexts? words]) {
+  final w = words ?? staffWords;
   final a = t.advance;
-  final what = t.parts == 1 && (t.amount - a.amount).abs() < 0.005 ? 'Advance' : 'Advance of ${Fmt.money(a.amount)}, ${t.part} of ${t.parts}';
-  return _reason(what, a.reason);
+  final what = t.parts == 1 && (t.amount - a.amount).abs() < 0.005 ? w.advance : w.lineAdvancePart(Fmt.money(a.amount), t.part, t.parts);
+  return _reason(w, what, a.reason);
 }
 
-List<(String, double)> payLines(StaffMonth mo) => [
-  (baseLabel(mo), mo.base),
-  for (final b in mo.bonuses) (_reason('Bonus', b.reason), b.amount),
-  for (final (a, cut) in mo.absences) (_reason('Absent ${_days(a.days)}', a.reason), -cut),
-  for (final d in mo.deductions) (_reason('Deduction', d.reason), -d.amount),
-  for (final t in mo.advances) (advanceLabel(t), -t.amount),
-  if (mo.carried.abs() >= 0.005)
-    (
-      mo.carried > 0
-          ? 'Still owed from ${Fmt.month(monthAfter(mo.month, -1))}'
-          : 'Paid ahead in ${Fmt.month(monthAfter(mo.month, -1))}',
-      mo.carried,
-    ),
-];
+/// The first is always the salary or the days worked.
+List<(String, double)> payLines(StaffMonth mo, [StaffTexts? words]) {
+  final w = words ?? staffWords;
+  final before = Fmt.month(monthAfter(mo.month, -1));
+  return [
+    (baseLabel(mo, w), mo.base),
+    for (final b in mo.bonuses) (_reason(w, w.bonus, b.reason), b.amount),
+    for (final (a, cut) in mo.absences) (_reason(w, w.lineAbsent(a.days, Fmt.number(a.days)), a.reason), -cut),
+    for (final d in mo.deductions) (_reason(w, w.deduction, d.reason), -d.amount),
+    for (final t in mo.advances) (advanceLabel(t, w), -t.amount),
+    if (mo.carried.abs() >= 0.005) (mo.carried > 0 ? w.lineOwedFrom(before) : w.lineAhead(before), mo.carried),
+  ];
+}
 
-MoneyReceipt? salarySlip(StaffState s, DateTime month, {required String issuer, List<String> issuerLines = const []}) {
+MoneyReceipt? salarySlip(
+  StaffState s,
+  DateTime month, {
+  required String issuer,
+  List<String> issuerLines = const [],
+  StaffTexts? texts,
+  SharedTexts? say,
+}) {
   final mo = s.at(month);
   if (mo == null) return null;
+  final words = texts ?? staffWords;
+  final shared = say ?? sharedTexts.now;
   final next = Fmt.month(monthAfter(mo.month, 1));
   final left = mo.left;
   final paid = mo.payments.toList()..sort((a, b) => a.occurredAt.compareTo(b.occurredAt));
   return MoneyReceipt(
-    title: 'Salary slip',
-    number: 'S-${DateFormat('yyyyMM').format(mo.month)}-${s.id.replaceAll('-', '').substring(0, 4).toUpperCase()}',
+    texts: shared,
+    title: words.salarySlip,
+    number: 'S-${mo.month.year}${'${mo.month.month}'.padLeft(2, '0')}-${s.id.replaceAll('-', '').substring(0, 4).toUpperCase()}',
     date: mo.paidOn ?? s.today,
     issuer: issuer,
     issuerLines: issuerLines,
-    payerLabel: 'Paid to',
+    payerLabel: words.slipPaidTo,
     payer: s.name,
     payerPhone: s.person?.phone ?? '',
-    about: [Fmt.month(mo.month), if (s.member.role.isNotEmpty) s.member.role].join(', '),
-    lines: payLines(mo),
+    about: [Fmt.month(mo.month), if (s.member.role.isNotEmpty) s.member.role].join(shared.comma),
+    lines: payLines(mo, words),
     signed: true,
-    net: ('Net payable', mo.due),
-    amountLabel: 'Net paid',
+    net: (words.netPayable, mo.due),
+    amountLabel: words.slipNetPaid,
     amount: mo.paid,
     outstandingLabel: left >= 0.005
-        ? 'Still owed, carried to $next'
+        ? words.slipOwedCarried(next)
         : left <= -0.005
-        ? 'Owed by ${s.name}, taken off $next'
-        : 'Still owed',
+        ? words.slipOwedBy(s.name, next)
+        : shared.stillOwed,
     outstanding: left.abs(),
     note: paid.length < 2
         ? (paid.firstOrNull?.note ?? '')
-        : 'Paid ${[for (final p in paid) '${Fmt.money(p.amount)} on ${Fmt.dayShort(p.occurredAt)}'].join(', ')}',
+        : words.slipPaidEach([for (final p in paid) words.slipPaidOn(Fmt.money(p.amount), Fmt.dayShort(p.occurredAt))].join(shared.comma)),
   );
 }
 
 String staffDayText(List<(String, double)> owed, DateTime month) {
   final total = _sum(owed.map((x) => _cents(x.$2)));
-  final name = DateFormat('MMMM').format(month);
-  if (owed.length == 1) return "Pay day: ${owed.single.$1}'s salary for $name, ${Fmt.money(total)} to pay";
-  return 'Pay day: ${owed.length} staff to pay for $name, ${Fmt.money(total)} in all';
+  final name = Fmt.monthName(month);
+  if (owed.length == 1) return staffWords.remindOne(owed.single.$1, name, Fmt.money(total));
+  return staffWords.remindMany(owed.length, name, Fmt.money(total));
 }
 
 Future<List<DueItem>> staffDue(LedgerRepository repo) async {
+  await staffTexts.follow();
   final accounts = {
     for (final a in await repo.accounts())
       if (a.type == AccountType.staff && a.canEdit) a.id: a.name,

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/utils/formatters.dart';
+import '../../l10n/fees_texts.dart';
+import '../../l10n/shared_texts.dart';
 import '../../state/fee_controller.dart';
 import '../../state/ledger_controller.dart';
 import '../../state/settings_controller.dart';
@@ -40,7 +42,7 @@ class _Collection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.watch<FeeController>();
-    if (c.loading) return const ReportView(title: 'Collection', doc: null);
+    if (c.loading) return ReportView(title: texts.reportCollection, doc: null);
     final book = c.book;
     final starts = [
       for (final m in book.members) ...[m.plan.firstMonth, for (final ch in m.charges) ch.charge.dueOn],
@@ -63,8 +65,8 @@ class _Unpaid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.watch<FeeController>();
-    const title = 'Unpaid';
-    if (c.loading) return const ReportView(title: title, doc: null);
+    final title = texts.reportUnpaid;
+    if (c.loading) return ReportView(title: title, doc: null);
     final book = c.book;
     final owing = [for (final m in book.members) if (m.owing) m]
       ..sort((a, b) => (a.owingSince ?? book.today).compareTo(b.owingSince ?? book.today));
@@ -75,52 +77,52 @@ class _Unpaid extends StatelessWidget {
       doc: ReportDoc(
         title: title,
         account: _account(context),
-        period: 'As of ${Fmt.dayShort(book.today)}',
+        period: texts.asOf(Fmt.dayShort(book.today)),
         totals: [
-          ReportTotal('Owed in all', Fmt.money(owed), _owedTone(owed)),
-          ReportTotal('Arrears', Fmt.money(book.totals().arrears), _owedTone(book.totals().arrears)),
-          ReportTotal('Members owing', '${owing.length}'),
-          ReportTotal('Late', '$late', late > 0 ? ReportTone.bad : ReportTone.plain),
+          ReportTotal(feesWords.reportOwedInAll, Fmt.money(owed), _owedTone(owed)),
+          ReportTotal(texts.arrears, Fmt.money(book.totals().arrears), _owedTone(book.totals().arrears)),
+          ReportTotal(feesWords.reportMembersOwing, '${owing.length}'),
+          ReportTotal(texts.late, '$late', late > 0 ? ReportTone.bad : ReportTone.plain),
         ],
         tables: [
           ReportTable(
-            columns: const [
-              ReportColumn('Member'),
-              ReportColumn('Group'),
-              ReportColumn('For'),
-              ReportColumn('Due'),
-              ReportColumn('Late'),
-              ReportColumn('Owed', number: true),
+            columns: [
+              ReportColumn(feesWords.member),
+              ReportColumn(feesWords.group),
+              ReportColumn(feesWords.reportFor),
+              ReportColumn(texts.due),
+              ReportColumn(texts.late),
+              ReportColumn(feesWords.reportOwed, number: true),
             ],
             rows: [
               for (final m in owing)
                 [
                   ReportCell(m.name, m.left ? ReportTone.muted : ReportTone.plain),
-                  ReportCell([m.group?.name ?? '', if (m.left) 'left'].where((s) => s.isNotEmpty).join(', ')),
+                  ReportCell([m.group?.name ?? '', if (m.left) feesWords.reportLeft].where((s) => s.isNotEmpty).join(texts.comma)),
                   ReportCell(
                     [
                       monthsText([for (final d in m.dues.unpaid) d.month]),
                       for (final ch in m.chargesOwing) ch.charge.what,
-                    ].where((s) => s.isNotEmpty).join(', '),
+                    ].where((s) => s.isNotEmpty).join(texts.comma),
                   ),
                   ReportCell(m.owingSince == null ? '' : Fmt.dayShort(m.owingSince!)),
                   () {
                     final since = m.owingSince;
                     final days = since == null ? 0 : daysBetween(since, book.today);
-                    return days > 0 ? ReportCell(dueIn(-days), ReportTone.bad) : const ReportCell('Not late', ReportTone.muted);
+                    return days > 0 ? ReportCell(dueIn(-days), ReportTone.bad) : ReportCell(feesWords.reportNotLate, ReportTone.muted);
                   }(),
                   ReportCell(Fmt.money(m.owed), ReportTone.bad),
                 ],
             ],
             total: [
-              const ReportCell('Total'),
+              ReportCell(texts.total),
               ReportCell.blank,
               ReportCell.blank,
               ReportCell.blank,
               ReportCell.blank,
               ReportCell(Fmt.money(owed), ReportTone.bad),
             ],
-            empty: 'No member owes a fee.',
+            empty: feesWords.reportNobodyOwes,
           ),
         ],
       ),
@@ -141,8 +143,8 @@ class _ByGroupState extends State<_ByGroup> {
   @override
   Widget build(BuildContext context) {
     final c = context.watch<FeeController>();
-    const title = 'By group';
-    if (c.loading) return const ReportView(title: title, doc: null);
+    final title = texts.reportByGroup;
+    if (c.loading) return ReportView(title: title, doc: null);
     final book = c.book;
     final month = _period.bounds!.$1;
     final all = book.totals(null, month);
@@ -152,7 +154,7 @@ class _ByGroupState extends State<_ByGroup> {
       for (final g in book.groups)
         if (book.inGroupAt(g.id, month) case final list)
           (g.name, list.where((m) => m.memberIn(month)).length, FeeTotals.of(list, book.today, month: month)),
-      if (loose.isNotEmpty) ('No group', loose.where((m) => m.memberIn(month)).length, FeeTotals.of(loose, book.today, month: month)),
+      if (loose.isNotEmpty) (feesWords.reportNoGroup, loose.where((m) => m.memberIn(month)).length, FeeTotals.of(loose, book.today, month: month)),
     ];
     String money(double v) => v.abs() < 0.005 ? '' : Fmt.money(v);
     return ReportView(
@@ -167,19 +169,19 @@ class _ByGroupState extends State<_ByGroup> {
         account: _account(context),
         period: _period.label,
         totals: [
-          ReportTotal('Due', Fmt.money(all.expected)),
-          ReportTotal('Paid', Fmt.money(all.collected), ReportTone.good),
-          ReportTotal('Still owed', Fmt.money(all.outstanding), _owedTone(all.outstanding)),
-          ReportTotal('Groups', '${book.groups.length}'),
+          ReportTotal(feesWords.reportDue, Fmt.money(all.expected)),
+          ReportTotal(feesWords.reportPaid, Fmt.money(all.collected), ReportTone.good),
+          ReportTotal(texts.stillOwed, Fmt.money(all.outstanding), _owedTone(all.outstanding)),
+          ReportTotal(feesWords.groups, '${book.groups.length}'),
         ],
         tables: [
           ReportTable(
-            columns: const [
-              ReportColumn('Group'),
-              ReportColumn('Members', number: true),
-              ReportColumn('Due', number: true),
-              ReportColumn('Paid', number: true),
-              ReportColumn('Still owed', number: true),
+            columns: [
+              ReportColumn(feesWords.group),
+              ReportColumn(feesWords.members, number: true),
+              ReportColumn(feesWords.reportDue, number: true),
+              ReportColumn(feesWords.reportPaid, number: true),
+              ReportColumn(texts.stillOwed, number: true),
             ],
             rows: [
               for (final (name, count, v) in rows)
@@ -189,18 +191,18 @@ class _ByGroupState extends State<_ByGroup> {
                   ReportCell(money(v.expected)),
                   ReportCell(money(v.collected), ReportTone.good),
                   v.outstanding < 0.005
-                      ? ReportCell(v.expected < 0.005 ? '' : 'Paid', ReportTone.muted)
+                      ? ReportCell(v.expected < 0.005 ? '' : texts.paid, ReportTone.muted)
                       : ReportCell(Fmt.money(v.outstanding), ReportTone.bad),
                 ],
             ],
             total: [
-              const ReportCell('Total'),
+              ReportCell(texts.total),
               ReportCell('${rows.fold(0, (s, r) => s + r.$2)}'),
               ReportCell(Fmt.money(all.expected)),
               ReportCell(Fmt.money(all.collected), ReportTone.good),
               ReportCell(Fmt.money(all.outstanding), _owedTone(all.outstanding)),
             ],
-            empty: 'No groups yet.',
+            empty: feesWords.groupsNone,
           ),
         ],
       ),

@@ -7,6 +7,8 @@ import '../../core/utils/calculator.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/responsive.dart';
 import '../../data/models/models.dart';
+import '../../l10n/bookings_texts.dart';
+import '../../l10n/shared_texts.dart';
 import '../../services/contact_picker.dart';
 import '../../state/booking_controller.dart';
 import '../people/person_fields.dart';
@@ -162,7 +164,7 @@ class _BookingFormPageState extends State<BookingFormPage> {
 
   List<(String, double)> get _extraList => [
     for (final x in _extras)
-      if (_num(x.amount) > 0) (x.what.text.trim().isEmpty ? 'Extra' : x.what.text.trim(), _num(x.amount)),
+      if (_num(x.amount) > 0) (x.what.text.trim().isEmpty ? bookingsWords.chargeExtra : x.what.text.trim(), _num(x.amount)),
   ];
 
   Span get _span => bookingSpan(_from, _to, timed: _timed);
@@ -218,7 +220,7 @@ class _BookingFormPageState extends State<BookingFormPage> {
       initialDate: current.isBefore(first) ? first : current,
       firstDate: first,
       lastDate: DateTime(DateTime.now().year + 10),
-      helpText: start ? 'From' : 'To',
+      helpText: start ? bookingsWords.dayFrom : bookingsWords.dayTo,
     );
     if (d == null || !mounted) return;
     setState(() {
@@ -254,13 +256,13 @@ class _BookingFormPageState extends State<BookingFormPage> {
     final drafts = _drafts(book);
     final over = [for (final d in drafts) if (d.quantity > _free(book, d.itemId)) d];
     setState(() {
-      _nameError = name.isEmpty ? 'Enter the customer\'s name' : null;
+      _nameError = name.isEmpty ? bookingsWords.formNameMissing : null;
       _thingsError = drafts.isEmpty
-          ? 'Choose at least one thing'
+          ? bookingsWords.formThingMissing
           : over.isNotEmpty
-          ? 'More ${over.first.name} than are free on those dates'
+          ? bookingsWords.formOver(over.first.name)
           : (_timed && !_to.isAfter(_from))
-          ? 'The end comes after the start'
+          ? bookingsWords.endBeforeStart
           : null;
     });
     if (_nameError != null || _thingsError != null) return;
@@ -292,9 +294,9 @@ class _BookingFormPageState extends State<BookingFormPage> {
     } on BookingLocked catch (e) {
       if (mounted) toast(context, e.message);
     } on ArgumentError catch (e) {
-      if (mounted) toast(context, '${e.message}.');
+      if (mounted) toast(context, '${e.message}');
     } on StateError catch (e) {
-      if (mounted) toast(context, '${e.message}.');
+      if (mounted) toast(context, e.message);
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -346,14 +348,14 @@ class _BookingFormPageState extends State<BookingFormPage> {
                     children: [
                       Text(i.name, style: t.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
                       Text(
-                        '${itemRateText(i)}  ·  $free of ${i.quantity} free',
+                        '${itemRateText(i)}  ·  ${bookingsWords.formFreeOf(free, i.quantity)}',
                         style: t.bodySmall?.copyWith(color: free == 0 ? c.outText : c.muted),
                       ),
                     ],
                   ),
                 ),
                 IconButton(
-                  tooltip: 'One fewer',
+                  tooltip: bookingsWords.formFewer,
                   onPressed: n == 0 ? null : () => _setQty(book, i, n - 1),
                   icon: const Icon(Icons.remove_circle_outline_rounded),
                 ),
@@ -369,7 +371,7 @@ class _BookingFormPageState extends State<BookingFormPage> {
                   ),
                 ),
                 IconButton(
-                  tooltip: 'One more',
+                  tooltip: bookingsWords.formMore,
                   onPressed: () => _setQty(book, i, n + 1),
                   icon: const Icon(Icons.add_circle_outline_rounded),
                 ),
@@ -381,7 +383,7 @@ class _BookingFormPageState extends State<BookingFormPage> {
                 padding: const EdgeInsets.only(right: 6),
                 child: Row(
                   children: [
-                    Expanded(child: _numberField(_pick(i.id).rate, 'Rate ${_by(i).each}', prefix: money)),
+                    Expanded(child: _numberField(_pick(i.id).rate, bookingsWords.rateLabel(_by(i).name), prefix: money)),
                     const SizedBox(width: 12),
                     Text(Fmt.money(amount), style: moneyStyle(t.titleSmall)),
                   ],
@@ -395,11 +397,11 @@ class _BookingFormPageState extends State<BookingFormPage> {
                   children: [
                     Expanded(
                       child: Text(
-                        free == 0 ? 'None free on those dates.' : 'Only $free free on those dates.',
+                        free == 0 ? bookingsWords.formNoneFree : bookingsWords.formOnlyFree(free),
                         style: t.bodySmall?.copyWith(color: c.outText, fontWeight: FontWeight.w600),
                       ),
                     ),
-                    if (free > 0) TextButton(onPressed: () => _setQty(book, i, free), child: Text('Book $free')),
+                    if (free > 0) TextButton(onPressed: () => _setQty(book, i, free), child: Text(bookingsWords.formBookFree(free))),
                   ],
                 ),
               ),
@@ -439,7 +441,7 @@ class _BookingFormPageState extends State<BookingFormPage> {
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(editing == null ? 'New booking' : 'Edit booking'),
+            Text(editing == null ? bookingsWords.bookingNew : bookingsWords.bookingEdit),
             Text(editing == null ? bc.name : bookingNumber(editing.id), style: t.labelSmall),
           ],
         ),
@@ -447,7 +449,7 @@ class _BookingFormPageState extends State<BookingFormPage> {
       body: ListView(
         padding: EdgeInsets.fromLTRB(side, 4, side, 24),
         children: [
-          section('Customer'),
+          section(bookingsWords.customer),
           PersonNameField(
             controller: _name,
             focusNode: _nameFocus,
@@ -470,12 +472,12 @@ class _BookingFormPageState extends State<BookingFormPage> {
             const SizedBox(height: 14),
             PersonContactFields(email: _email, phone: _phone, onEmailChanged: () {}, onEmailContacts: _contacts),
           ],
-          section('When'),
+          section(bookingsWords.when),
           SegmentedButton<bool>(
             showSelectedIcon: false,
-            segments: const [
-              ButtonSegment(value: false, label: Text('Whole days'), icon: Icon(Icons.calendar_month_outlined)),
-              ButtonSegment(value: true, label: Text('With times'), icon: Icon(Icons.schedule_rounded)),
+            segments: [
+              ButtonSegment(value: false, label: Text(bookingsWords.formWholeDays), icon: const Icon(Icons.calendar_month_outlined)),
+              ButtonSegment(value: true, label: Text(bookingsWords.formWithTimes), icon: const Icon(Icons.schedule_rounded)),
             ],
             selected: {_timed},
             onSelectionChanged: (s) => setState(() => _setTimed(s.first)),
@@ -483,26 +485,26 @@ class _BookingFormPageState extends State<BookingFormPage> {
           const SizedBox(height: 12),
           Row(
             children: [
-              Expanded(child: _box('From', Fmt.dayShort(_from), () => _pickDay(start: true), Icons.event_outlined)),
+              Expanded(child: _box(bookingsWords.dayFrom, Fmt.dayShort(_from), () => _pickDay(start: true), Icons.event_outlined)),
               if (_timed) ...[
                 const SizedBox(width: 8),
-                SizedBox(width: 120, child: _box('At', Fmt.time(_from), () => _pickTime(start: true), Icons.schedule_rounded)),
+                SizedBox(width: 120, child: _box(bookingsWords.at, Fmt.time(_from), () => _pickTime(start: true), Icons.schedule_rounded)),
               ],
             ],
           ),
           const SizedBox(height: 10),
           Row(
             children: [
-              Expanded(child: _box('To', Fmt.dayShort(_to), () => _pickDay(start: false), Icons.event_available_outlined)),
+              Expanded(child: _box(bookingsWords.dayTo, Fmt.dayShort(_to), () => _pickDay(start: false), Icons.event_available_outlined)),
               if (_timed) ...[
                 const SizedBox(width: 8),
-                SizedBox(width: 120, child: _box('At', Fmt.time(_to), () => _pickTime(start: false), Icons.schedule_rounded)),
+                SizedBox(width: 120, child: _box(bookingsWords.at, Fmt.time(_to), () => _pickTime(start: false), Icons.schedule_rounded)),
               ],
             ],
           ),
           const SizedBox(height: 6),
           Text(
-            _timed && !_to.isAfter(_from) ? 'The end comes after the start.' : 'Charged for ${lengthText(length, timed: _timed)}.',
+            _timed && !_to.isAfter(_from) ? bookingsWords.endBeforeStartText : bookingsWords.formChargedFor(lengthText(length, timed: _timed)),
             style: t.bodySmall?.copyWith(color: _timed && !_to.isAfter(_from) ? c.outText : c.muted),
           ),
           const SizedBox(height: 12),
@@ -518,9 +520,9 @@ class _BookingFormPageState extends State<BookingFormPage> {
               controller: controller,
               focusNode: focus,
               textCapitalization: TextCapitalization.sentences,
-              decoration: const InputDecoration(
-                labelText: 'Place of the event (optional)',
-                prefixIcon: Icon(Icons.place_outlined),
+              decoration: InputDecoration(
+                labelText: bookingsWords.formPlace,
+                prefixIcon: const Icon(Icons.place_outlined),
                 isDense: true,
               ),
             ),
@@ -540,13 +542,13 @@ class _BookingFormPageState extends State<BookingFormPage> {
               ),
             ),
           ),
-          section('Things'),
+          section(bookingsWords.things),
           if (book.items.isEmpty)
             Card(
               margin: EdgeInsets.zero,
               child: ListTile(
                 leading: const Icon(Icons.inventory_2_outlined),
-                title: const Text('Add the things you hire out first'),
+                title: Text(bookingsWords.formThingsFirst),
                 trailing: const Icon(Icons.add_rounded),
                 onTap: () => openBookingItemForm(context),
               ),
@@ -558,7 +560,7 @@ class _BookingFormPageState extends State<BookingFormPage> {
               padding: const EdgeInsets.only(left: 4, bottom: 8),
               child: Text(_thingsError!, style: t.bodySmall?.copyWith(color: Theme.of(context).colorScheme.error)),
             ),
-          section('Extra charges'),
+          section(bookingsWords.formCharges),
           for (final (n, x) in _extras.indexed)
             Padding(
               padding: const EdgeInsets.only(bottom: 10),
@@ -569,13 +571,13 @@ class _BookingFormPageState extends State<BookingFormPage> {
                     child: TextField(
                       controller: x.what,
                       textCapitalization: TextCapitalization.sentences,
-                      decoration: const InputDecoration(labelText: 'What', hintText: 'Delivery or decoration', isDense: true),
+                      decoration: InputDecoration(labelText: bookingsWords.formChargeWhat, hintText: bookingsWords.formChargeWhatHint, isDense: true),
                     ),
                   ),
                   const SizedBox(width: 10),
-                  Expanded(flex: 2, child: _numberField(x.amount, 'Amount', prefix: money)),
+                  Expanded(flex: 2, child: _numberField(x.amount, texts.amount, prefix: money)),
                   IconButton(
-                    tooltip: 'Remove this charge',
+                    tooltip: bookingsWords.formChargeRemove,
                     onPressed: () => setState(() => _extras.removeAt(n).dispose()),
                     icon: const Icon(Icons.close_rounded),
                   ),
@@ -587,28 +589,28 @@ class _BookingFormPageState extends State<BookingFormPage> {
             child: TextButton.icon(
               onPressed: () => setState(() => _extras.add(_Extra())),
               icon: const Icon(Icons.add_rounded),
-              label: const Text('Add a charge'),
+              label: Text(bookingsWords.formChargeAdd),
             ),
           ),
           const SizedBox(height: 8),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(child: _numberField(_discount, 'Discount', prefix: money, dense: false)),
+              Expanded(child: _numberField(_discount, bookingsWords.discount, prefix: money, dense: false)),
               const SizedBox(width: 12),
               Expanded(
-                child: _numberField(_deposit, 'Security deposit', prefix: money, dense: false, onChanged: () => _depositTyped = true),
+                child: _numberField(_deposit, bookingsWords.deposit, prefix: money, dense: false, onChanged: () => _depositTyped = true),
               ),
             ],
           ),
-          section('Note'),
+          section(bookingsWords.formNote),
           TextField(
             controller: _note,
             minLines: 2,
             maxLines: 5,
             maxLength: 1000,
             textCapitalization: TextCapitalization.sentences,
-            decoration: const InputDecoration(hintText: 'Anything to remember, or for the customer', counterText: ''),
+            decoration: InputDecoration(hintText: bookingsWords.formNoteHint, counterText: ''),
           ),
           const SizedBox(height: 16),
           Card(
@@ -617,12 +619,12 @@ class _BookingFormPageState extends State<BookingFormPage> {
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
               child: Column(
                 children: [
-                  BookingSum('Things, ${lengthText(length, timed: _timed)}', Fmt.money(sums.thingsAmount)),
-                  if (sums.charges > 0) BookingSum('Charges', Fmt.money(sums.chargesAmount)),
-                  if (sums.discount > 0) BookingSum('Discount', '-${Fmt.money(sums.discountAmount)}'),
-                  BookingSum('Total', Fmt.money(sums.total), strong: true),
+                  BookingSum(bookingsWords.formThingsFor(lengthText(length, timed: _timed)), Fmt.money(sums.thingsAmount)),
+                  if (sums.charges > 0) BookingSum(bookingsWords.formChargesSum, Fmt.money(sums.chargesAmount)),
+                  if (sums.discount > 0) BookingSum(bookingsWords.discount, '-${Fmt.money(sums.discountAmount)}'),
+                  BookingSum(texts.total, Fmt.money(sums.total), strong: true),
                   if (_num(_deposit) >= 0.005)
-                    BookingSum('Security deposit, held apart', Fmt.money(_num(_deposit)), color: c.muted),
+                    BookingSum(bookingsWords.formDepositApart, Fmt.money(_num(_deposit)), color: c.muted),
                 ],
               ),
             ),
@@ -636,7 +638,7 @@ class _BookingFormPageState extends State<BookingFormPage> {
             style: FilledButton.styleFrom(minimumSize: const Size(0, 52), backgroundColor: bookingColors(context).add),
             onPressed: _saving || !bc.canEdit ? null : _save,
             icon: Icon(editing == null ? newBookingIcon : Icons.check_rounded),
-            label: Text(editing == null ? 'Book' : 'Save changes'),
+            label: Text(editing == null ? bookingsWords.formBook : texts.saveChanges),
           ),
         ),
       ),

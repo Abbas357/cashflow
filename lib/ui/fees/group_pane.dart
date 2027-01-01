@@ -5,6 +5,8 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/responsive.dart';
 import '../../data/models/models.dart';
+import '../../l10n/fees_texts.dart';
+import '../../l10n/shared_texts.dart';
 import '../../state/fee_controller.dart';
 import '../widgets/common.dart';
 import 'fee_dialogs.dart';
@@ -17,7 +19,7 @@ Future<void> openGroups(BuildContext context) {
     MaterialPageRoute<void>(
       builder: (_) => ChangeNotifierProvider.value(
         value: fees,
-        child: Scaffold(appBar: AppBar(title: const Text('Groups')), body: const GroupPane()),
+        child: Scaffold(appBar: AppBar(title: Text(feesWords.groups)), body: const GroupPane()),
       ),
     ),
   );
@@ -42,12 +44,12 @@ class GroupPane extends StatelessWidget {
       children: [
         Row(
           children: [
-            Expanded(child: Text('Groups', style: t.titleSmall?.copyWith(color: c.muted))),
+            Expanded(child: Text(feesWords.groups, style: t.titleSmall?.copyWith(color: c.muted))),
             if (fees.canEdit)
               TextButton.icon(
                 onPressed: () => openGroupForm(context),
                 icon: const Icon(Icons.add_rounded, size: 18),
-                label: const Text('New group'),
+                label: Text(feesWords.groupNew),
               ),
           ],
         ),
@@ -59,8 +61,8 @@ class GroupPane extends StatelessWidget {
             children: [
               if (pick != null) ...[
                 _GroupTile(
-                  name: 'All members',
-                  detail: '${book.groups.length} ${book.groups.length == 1 ? 'group' : 'groups'}',
+                  name: feesWords.groupAllMembers,
+                  detail: feesWords.groupCount(book.groups.length),
                   members: [for (final m in book.members) if (!m.left) m],
                   selected: groupId == null,
                   onTap: () => pick(null),
@@ -85,7 +87,7 @@ class GroupPane extends StatelessWidget {
         if (book.groups.isEmpty)
           Padding(
             padding: const EdgeInsets.all(16),
-            child: Text('No groups yet.', style: t.bodySmall?.copyWith(color: c.muted), textAlign: TextAlign.center),
+            child: Text(feesWords.groupsNone, style: t.bodySmall?.copyWith(color: c.muted), textAlign: TextAlign.center),
           ),
       ],
     );
@@ -138,7 +140,7 @@ class _GroupTile extends StatelessWidget {
                     Text(detail, style: t.bodySmall?.copyWith(color: c.muted), maxLines: 2, overflow: TextOverflow.ellipsis),
                     if (next != null)
                       Text(
-                        '${veiled(context, Fmt.money(next!.amount!))} from ${Fmt.month(next!.fromMonth)}',
+                        feesWords.nextFee(veiled(context, Fmt.money(next!.amount!)), Fmt.month(next!.fromMonth)),
                         style: t.bodySmall?.copyWith(color: scheme.primary),
                       ),
                     const SizedBox(height: 6),
@@ -154,9 +156,9 @@ class _GroupTile extends StatelessWidget {
                     const SizedBox(height: 4),
                     Text(
                       [
-                        '${members.length} ${members.length == 1 ? 'member' : 'members'}',
-                        if (paying.isNotEmpty) '$paid paid',
-                        if (late > 0) '$late overdue',
+                        feesWords.groupMembers(members.length),
+                        if (paying.isNotEmpty) feesWords.groupPaid(paid),
+                        if (late > 0) feesWords.groupOverdue(late),
                       ].join('  ·  '),
                       style: t.labelSmall?.copyWith(color: late > 0 ? c.outText : c.muted),
                     ),
@@ -189,7 +191,7 @@ class _GroupMenu extends StatelessWidget {
       case 'charge':
         await openChargeForm(context, group: group);
       case 'delete':
-        final ok = await confirm(context, title: 'Delete ${group.name}?', message: 'The group has no members, so nothing else is removed.');
+        final ok = await confirm(context, title: texts.deleteTitle(group.name), message: feesWords.groupDeleteText);
         if (ok) await fees.deleteGroup(group);
     }
   }
@@ -198,18 +200,18 @@ class _GroupMenu extends StatelessWidget {
   Widget build(BuildContext context) {
     final used = context.watch<FeeController>().book.used(group.id);
     return PopupMenuButton<String>(
-      tooltip: 'Group options',
+      tooltip: feesWords.groupOptions,
       onSelected: (v) => _act(context, v),
       itemBuilder: (_) => [
-        const PopupMenuItem(value: 'edit', child: Text('Edit group')),
-        const PopupMenuItem(value: 'fee', child: Text('Change the fee')),
-        const PopupMenuItem(value: 'members', child: Text('Add members')),
-        if (used) const PopupMenuItem(value: 'charge', child: Text('A charge for everyone')),
+        PopupMenuItem(value: 'edit', child: Text(feesWords.groupEdit)),
+        PopupMenuItem(value: 'fee', child: Text(feesWords.feeChange)),
+        PopupMenuItem(value: 'members', child: Text(feesWords.membersAdd)),
+        if (used) PopupMenuItem(value: 'charge', child: Text(feesWords.groupCharge)),
         PopupMenuItem(
           value: 'delete',
           enabled: !used,
           child: Text(
-            used ? 'Delete group (it has members)' : 'Delete group',
+            used ? feesWords.groupDeleteUsed : feesWords.groupDelete,
             style: TextStyle(color: used ? null : AppTheme.errorColor),
           ),
         ),

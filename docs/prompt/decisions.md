@@ -13,7 +13,7 @@ by the user the same day, with its default. Decisions 33 to 35 were made by the 
 35 with its default. Decisions 36 to 99 belong to phases 31 to 52, which were written on
 2026-12-28. The user asked for 36 that day, answered 37, 38, 39 and 41 with their defaults on
 2026-12-29, and 40 with its other choice, 42 to 46 with their defaults the same day, 47 to 64 with
-theirs on 2026-12-30, and 65 to 68 with theirs on 2026-12-31; the others wait for an answer. Each has a default,
+theirs on 2026-12-30, 65 to 68 with theirs on 2026-12-31, and 69 to 71 with theirs on 2027-01-01; the others wait for an answer. Each has a default,
 and it is enough to tick the decisions of one phase before that phase starts. A phase follows
 them as written, and one that needs a decision is not started until it is ticked. To change one, edit it here before starting the phase it belongs to.
 
@@ -563,6 +563,7 @@ them as written, and one that needs a decision is not started until it is ticked
   phases keep writing their texts in the code. It can be taken up later at the same cost plus
   the texts added in between.
   Answered on 2026-12-31: the default.
+  On 2027-01-01, with Phase 40 built, the user chose English only for now: Phases 41 to 43 are held.
 
 - [x] **66. The package `flutter_localizations` (Phase 40).**
   It is inside the app already, brought by `go_router`; naming it in `pubspec.yaml` lets the
@@ -594,15 +595,16 @@ them as written, and one that needs a decision is not started until it is ticked
   every phase after Phase 41 waits for each reviewer before it can ship to anyone.
   Answered on 2026-12-31: the default.
 
-- [ ] **69. Who writes and reviews Roman Urdu, and how much is read first (Phase 41).**
+- [x] **69. Who writes and reviews Roman Urdu, and how much is read first (Phase 41).**
   Default: the session writes the draft from the agreed list of words. The user is the
   reviewer: reads every line of the cash book and of what all types share on a sheet (about
   1,100 lines), and for the other types looks at the pictures and corrects what reads wrong.
   The language is offered after that. A type nobody looked at stays in English.
   Other choices: a second reader the user names reads the sheet as well; or every line of
   every type is read before the language is offered (about 8,000 lines).
+  Answered on 2027-01-01: the default.
 
-- [ ] **70. The list of money words in Roman Urdu (Phase 41).**
+- [x] **70. The list of money words in Roman Urdu (Phase 41).**
   Default: the list in section 41.1 of the phase file, with the user's corrections written
   into it before the conversation starts. It keeps Cash In, Cash Out, Balance, Entry, Report
   and Committee in English, and uses Khata, Udhaar, Raqam, Baqaya, Raseed, Kiraya, Tankhwah,
@@ -610,11 +612,14 @@ them as written, and one that needs a decision is not started until it is ticked
   Other choices: more Urdu words (Aamdani and Kharcha for the two buttons, Indraj for Entry),
   or more English ones. Any word can be changed on the list; changing one later means going
   through every text that uses it.
+  Answered on 2027-01-01: the default, as the user left the choice to what is recommended. A row
+  for Tomorrow was added to the list, because "kal" means yesterday and tomorrow.
 
-- [ ] **71. Hinglish, Hindi in Latin letters (Phase 41).**
+- [x] **71. Hinglish, Hindi in Latin letters (Phase 41).**
   Default: not made now. India is served by Hindi in Phase 43.
   Other choices: yes, as a conversation of its own by the routine of Phase 41, with its own
   list of words and a reviewer who reads Hindi. Without that reviewer it is not built.
+  Answered on 2027-01-01: the default.
 
 - [ ] **72. The language of a new install in Pakistan (Phase 41).**
   Default: it starts in English, and the welcome popup offers English and Roman Urdu to tap.

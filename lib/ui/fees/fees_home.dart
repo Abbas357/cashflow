@@ -5,6 +5,8 @@ import 'package:provider/provider.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/responsive.dart';
+import '../../l10n/fees_texts.dart';
+import '../../l10n/shared_texts.dart';
 import '../../services/ads/ads.dart';
 import '../../state/fee_controller.dart';
 import '../../state/ledger_controller.dart';
@@ -24,6 +26,7 @@ import 'member_form.dart';
 import 'member_pane.dart';
 
 // Its reports come in the same download as the type (lib/ui/parts.dart).
+export '../../l10n/fees_texts.dart' show feesTexts;
 export 'fees_guide.dart' show feesGuide;
 export 'fee_reports.dart' show feeReport;
 
@@ -83,7 +86,7 @@ class _FeesViewState extends State<_FeesView> {
 
   bool _writable() {
     if (_fees.canEdit) return true;
-    toast(context, 'You can only view this account.');
+    toast(context, texts.viewOnlyAccount);
     return false;
   }
 
@@ -112,7 +115,7 @@ class _FeesViewState extends State<_FeesView> {
     showSendReminders(
       context,
       to: [for (final m in list) (person: m.person, name: m.name, message: feeAskText(m, from: from))],
-      subject: 'Fee reminder',
+      subject: feesWords.remindSubject,
     );
   }
 
@@ -133,7 +136,7 @@ class _FeesViewState extends State<_FeesView> {
         AccountActions(
           children: [
             if (!_threePane && book.groups.isNotEmpty)
-              IconButton(tooltip: 'Groups', icon: const Icon(groupIcon), onPressed: () => openGroups(context)),
+              IconButton(tooltip: feesWords.groups, icon: const Icon(groupIcon), onPressed: () => openGroups(context)),
           ],
         ),
       ],
@@ -162,11 +165,9 @@ class _FeesViewState extends State<_FeesView> {
                     if (book.members.isEmpty && book.groups.isEmpty) {
                       return EmptyState(
                         icon: Icons.school_outlined,
-                        title: 'Every fee, month by month',
+                        title: feesWords.homeEmpty,
                         message:
-                            'Add your classes, batches or plans and the members in each. See at a glance who has paid '
-                            'this month and who has not, collect one month or several, give a receipt, and remind '
-                            'everyone who is late in a few taps.',
+                            feesWords.homeEmptyText,
                         help: true,
                         action: fees.canEdit
                             ? Spot(
@@ -174,7 +175,7 @@ class _FeesViewState extends State<_FeesView> {
                                 child: FilledButton.icon(
                                   onPressed: _addMember,
                                   icon: const Icon(addMemberIcon),
-                                  label: const Text('Add a member'),
+                                  label: Text(feesWords.homeAddFirst),
                                 ),
                               )
                             : null,
@@ -216,10 +217,10 @@ class _FeesViewState extends State<_FeesView> {
                             child: ConstrainedBox(
                               constraints: const BoxConstraints(maxWidth: 760),
                               child: selected == null
-                                  ? const EmptyState(
+                                  ? EmptyState(
                                       icon: Icons.person_search_outlined,
-                                      title: 'No member chosen',
-                                      message: 'Choose a member on the list to see their months and payments.',
+                                      title: feesWords.homeNoneChosen,
+                                      message: feesWords.homeNoneChosenText,
                                     )
                                   : BesideList(
                                       id: selected,
@@ -242,16 +243,16 @@ class _FeesViewState extends State<_FeesView> {
                 canEdit: fees.canEdit,
                 collect: (
                   spot: 'collect',
-                  label: 'Collect fee',
-                  tip: 'Record a fee received (Ctrl+I)',
+                  label: feesWords.collect,
+                  tip: feesWords.homeCollectHint,
                   icon: collectIcon,
                   color: dueColors(context).collect,
                   onTap: _collect,
                 ),
                 add: (
                   spot: 'add',
-                  label: 'Add member',
-                  tip: 'Add a member or student (Ctrl+M)',
+                  label: feesWords.memberAdd,
+                  tip: feesWords.homeAddHint,
                   icon: addMemberIcon,
                   color: dueColors(context).add,
                   onTap: _addMember,
@@ -315,15 +316,15 @@ class _MemberList extends StatelessWidget {
     final counts = FeeBook.counts(listed);
     final left = book.list(groupId: groupId, show: FeeShow.left).length;
     final filters = [
-      (FeeShow.all, 'All ${listed.length}'),
+      (FeeShow.all, feesWords.homeAll(listed.length)),
       for (final (s, status, label) in [
-        (FeeShow.overdue, DueStatus.overdue, 'Overdue'),
-        (FeeShow.notPaid, DueStatus.notPaid, 'Not paid'),
-        (FeeShow.partPaid, DueStatus.partPaid, 'Part paid'),
-        (FeeShow.paid, DueStatus.paid, 'Paid'),
+        (FeeShow.overdue, DueStatus.overdue, feesWords.homeOverdue),
+        (FeeShow.notPaid, DueStatus.notPaid, feesWords.homeNotPaid),
+        (FeeShow.partPaid, DueStatus.partPaid, feesWords.homePartPaid),
+        (FeeShow.paid, DueStatus.paid, feesWords.homePaid),
       ])
-        if ((counts[status] ?? 0) > 0 || show == s) (s, '$label ${counts[status] ?? 0}'),
-      if (left > 0 || show == FeeShow.left) (FeeShow.left, 'Left $left'),
+        if ((counts[status] ?? 0) > 0 || show == s) (s, label(counts[status] ?? 0)),
+      if (left > 0 || show == FeeShow.left) (FeeShow.left, feesWords.homeLeft(left)),
     ];
     final onGroup = this.onGroup;
 
@@ -347,13 +348,13 @@ class _MemberList extends StatelessWidget {
           onChanged: (_) => onSearch(),
           textInputAction: TextInputAction.search,
           decoration: InputDecoration(
-            hintText: 'Search by name or phone',
+            hintText: feesWords.searchHint,
             prefixIcon: const Icon(Icons.search_rounded),
             isDense: true,
             suffixIcon: search.text.isEmpty
                 ? null
                 : IconButton(
-                    tooltip: 'Clear',
+                    tooltip: texts.clear,
                     icon: const Icon(Icons.close_rounded),
                     onPressed: () {
                       search.clear();
@@ -367,7 +368,7 @@ class _MemberList extends StatelessWidget {
           chips([
             ChoiceChip(
               avatar: const Icon(groupIcon, size: 18),
-              label: const Text('All groups'),
+              label: Text(feesWords.homeAllGroups),
               selected: groupId == null,
               showCheckmark: false,
               onSelected: (_) => onGroup(null),
@@ -396,7 +397,7 @@ class _MemberList extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 24),
             child: Text(
-              book.members.isEmpty ? 'No members yet. Add one, or paste a list of names.' : 'No members here.',
+              book.members.isEmpty ? feesWords.homeNoMembers : feesWords.homeNobodyHere,
               style: t.bodyMedium?.copyWith(color: c.muted),
               textAlign: TextAlign.center,
             ),
@@ -454,7 +455,7 @@ class _MonthCard extends StatelessWidget {
                 Text(veiled(context, Fmt.money(settled)), style: moneyStyle(t.headlineSmall, weight: FontWeight.w800, color: c.inText)),
                 Padding(
                   padding: const EdgeInsets.only(bottom: 3),
-                  child: Text('of ${veiled(context, Fmt.money(totals.expected))} in', style: t.bodyMedium?.copyWith(color: c.muted)),
+                  child: Text(feesWords.homeOfIn(veiled(context, Fmt.money(totals.expected))), style: t.bodyMedium?.copyWith(color: c.muted)),
                 ),
               ],
             ),
@@ -466,8 +467,8 @@ class _MonthCard extends StatelessWidget {
             const SizedBox(height: 8),
             Text(
               paying.isEmpty
-                  ? 'No member pays this month yet.'
-                  : '$paid of ${paying.length} ${paying.length == 1 ? 'member has' : 'members have'} paid this month.',
+                  ? feesWords.homeNobodyPays
+                  : feesWords.homeMembersPaid(paying.length, paid),
               style: t.bodySmall,
             ),
             if (onRemind != null && owing > 0) ...[
@@ -478,7 +479,7 @@ class _MonthCard extends StatelessWidget {
                 icon: const Icon(Icons.send_outlined, size: 18),
                 label: FittedBox(
                   fit: BoxFit.scaleDown,
-                  child: Text(owing == 1 ? 'Send a reminder to the 1 who owes' : 'Send a reminder to all $owing who owe'),
+                  child: Text(feesWords.homeRemind(owing)),
                 ),
               ),
             ],
@@ -508,15 +509,18 @@ class _MemberTile extends StatelessWidget {
     final charges = m.chargesOwing;
     final detail = [
       if (showGroup && m.group != null) m.group!.name,
-      if (charges.isNotEmpty) '${charges.map((x) => x.charge.what).join(', ')} owed',
+      if (charges.isNotEmpty) feesWords.tileChargesOwed(charges.map((x) => x.charge.what).join(texts.comma)),
       if (!showGroup || m.group == null)
         if ((m.person?.phone ?? '').isNotEmpty) m.person!.phone,
     ].join('  ·  ');
     final (amount, under) = switch (status) {
-      DueStatus.overdue => (veiled(context, Fmt.money(m.owed)), 'owed'),
-      DueStatus.partPaid => (veiled(context, Fmt.money(m.owed)), 'left'),
-      DueStatus.notPaid => (veiled(context, Fmt.money(m.owed)), current == null || m.dues.owed < 0.005 ? 'owed' : 'due ${dayMonth(current.dueOn)}'),
-      DueStatus.paid || DueStatus.notStarted => (veiled(context, Fmt.money(m.feeNow)), 'a month'),
+      DueStatus.overdue => (veiled(context, Fmt.money(m.owed)), feesWords.tileOwed),
+      DueStatus.partPaid => (veiled(context, Fmt.money(m.owed)), feesWords.tileLeft),
+      DueStatus.notPaid => (
+        veiled(context, Fmt.money(m.owed)),
+        current == null || m.dues.owed < 0.005 ? feesWords.tileOwed : feesWords.dueDate(dayMonth(current.dueOn)),
+      ),
+      DueStatus.paid || DueStatus.notStarted => (veiled(context, Fmt.money(m.feeNow)), feesWords.tileAMonth),
       DueStatus.settled => ('', ''),
     };
     final amountColor = switch (status) {

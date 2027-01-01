@@ -1,5 +1,7 @@
 import '../core/utils/formatters.dart';
 import '../core/utils/id_card.dart';
+import '../l10n/instalments_texts.dart';
+import '../l10n/shared_texts.dart';
 import '../services/receipt.dart' show receiptNumber;
 import 'instalments.dart';
 import 'sheet.dart';
@@ -15,42 +17,58 @@ SheetRow _row(String label, String value, {String under = '', bool strong = fals
 
 List<SheetPart> _footer(InstalmentSettings s) => s.footer.trim().isEmpty ? const [] : [const SheetRule(), SheetNote(s.footer.trim())];
 
-String _nextText(PlanLine l) => '${Fmt.day(l.day)}, ${Fmt.money(l.left)}';
+String _nextText(PlanLine l, SharedTexts say) => [Fmt.day(l.day), Fmt.money(l.left)].join(say.comma);
 
-String receiptKind(PlanReceipt r) => switch (r.kind) {
-  PlanMoneyKind.advance => 'Advance',
-  PlanMoneyKind.back => 'Money given back',
-  _ => r.plan.collecting ? 'Receipt' : 'Payment',
+String _method(PayMethod m, SharedTexts say) => switch (m) {
+  PayMethod.cash => say.methodCash,
+  PayMethod.card => say.methodCard,
+  PayMethod.bank => say.methodBank,
+  PayMethod.wallet => say.methodWallet,
 };
 
-String receiptWho(PlanReceipt r) => r.plan.collecting == (r.kind != PlanMoneyKind.back) ? 'Received from ${r.plan.name}' : 'Paid to ${r.plan.name}';
+String receiptKind(PlanReceipt r, {InstalmentsTexts? texts}) {
+  final words = texts ?? instalmentsWords;
+  return switch (r.kind) {
+    PlanMoneyKind.advance => words.advance,
+    PlanMoneyKind.back => words.paperGivenBack,
+    _ => r.plan.collecting ? words.receipt : words.payment,
+  };
+}
+
+String receiptWho(PlanReceipt r, {InstalmentsTexts? texts}) {
+  final words = texts ?? instalmentsWords;
+  return r.plan.collecting == (r.kind != PlanMoneyKind.back) ? words.receivedFromName(r.plan.name) : words.paidToName(r.plan.name);
+}
 
 /// For the other person: never an identity card number.
-Sheet planReceipt(PlanReceipt r, InstalmentSettings s, {required String shop}) {
+Sheet planReceipt(PlanReceipt r, InstalmentSettings s, {required String shop, InstalmentsTexts? texts, SharedTexts? say}) {
+  final words = texts ?? instalmentsWords;
+  final shared = say ?? sharedTexts.now;
   final p = r.plan;
   return Sheet(
-    kind: receiptKind(r),
+    texts: shared,
+    kind: receiptKind(r, texts: words),
     number: receiptNumber(r.id),
     parts: [
       _head(s, shop),
       const SheetRule(),
-      SheetTitle(Fmt.money(r.amount), under: receiptWho(r)),
+      SheetTitle(Fmt.money(r.amount), under: receiptWho(r, texts: words)),
       SheetFacts([
-        ('Date', Fmt.day(r.at)),
-        ('Paid by', r.first.method.label),
-        if (p.plan.item.trim().isNotEmpty) ('For', p.plan.item.trim()),
-        if (p.plan.serial.trim().isNotEmpty) ('Serial number', p.plan.serial.trim()),
-        if (r.kind != PlanMoneyKind.back) ('Pays', r.paidText),
-        if (r.first.note.trim().isNotEmpty) ('Note', r.first.note.trim()),
+        (shared.date, Fmt.day(r.at)),
+        (words.paidBy, _method(r.first.method, shared)),
+        if (p.plan.item.trim().isNotEmpty) (shared.receiptForLabel, p.plan.item.trim()),
+        if (p.plan.serial.trim().isNotEmpty) (words.serialNumber, p.plan.serial.trim()),
+        if (r.kind != PlanMoneyKind.back) (words.pays, r.paidIn(words, shared)),
+        if (r.first.note.trim().isNotEmpty) (words.note, r.first.note.trim()),
       ]),
       if (r.kind != PlanMoneyKind.back) ...[
         const SheetRule(),
         SheetSums([
-          _row('Price', Fmt.money(p.plan.price)),
-          if (r.discount >= 0.005) _row('Discount', '-${Fmt.money(r.discount)}'),
-          _row('Left to pay', r.leftAfter >= 0.005 ? Fmt.money(r.leftAfter) : 'Nothing, all paid', strong: true),
+          _row(words.price, Fmt.money(p.plan.price)),
+          if (r.discount >= 0.005) _row(words.discount, '-${Fmt.money(r.discount)}'),
+          _row(words.leftToPay, r.leftAfter >= 0.005 ? Fmt.money(r.leftAfter) : words.paperAllPaid, strong: true),
         ]),
-        if (r.nextAfter case final next?) SheetFacts([('Next due', _nextText(next))]),
+        if (r.nextAfter case final next?) SheetFacts([(words.nextDue, _nextText(next, shared))]),
       ],
       ..._footer(s),
     ],
@@ -58,20 +76,25 @@ Sheet planReceipt(PlanReceipt r, InstalmentSettings s, {required String shop}) {
 }
 
 /// The same as a message.
-String receiptText(PlanReceipt r, InstalmentSettings s, {required String shop}) => [
-  shop,
-  '${receiptKind(r)} ${receiptNumber(r.id)}, ${Fmt.dayShort(r.at)}',
-  '',
-  '${receiptWho(r)}: ${Fmt.money(r.amount)}',
-  if (r.plan.plan.item.trim().isNotEmpty) 'For: ${r.plan.plan.item.trim()}',
-  if (r.kind != PlanMoneyKind.back) ...[
-    'Pays: ${r.paidText}',
-    if (r.discount >= 0.005) 'Discount: ${Fmt.money(r.discount)}',
-    'Left to pay: ${r.leftAfter >= 0.005 ? Fmt.money(r.leftAfter) : 'nothing, all paid'}',
-    if (r.nextAfter case final next?) 'Next due: ${_nextText(next)}',
-  ],
-  if (s.footer.trim().isNotEmpty) ...['', s.footer.trim()],
-].join('\n');
+String receiptText(PlanReceipt r, InstalmentSettings s, {required String shop, InstalmentsTexts? texts, SharedTexts? say}) {
+  final words = texts ?? instalmentsWords;
+  final shared = say ?? sharedTexts.now;
+  final line = shared.labelled;
+  return [
+    shop,
+    shared.receiptHead(receiptKind(r, texts: words), receiptNumber(r.id), Fmt.dayShort(r.at)),
+    '',
+    line(receiptWho(r, texts: words), Fmt.money(r.amount)),
+    if (r.plan.plan.item.trim().isNotEmpty) line(shared.receiptForLabel, r.plan.plan.item.trim()),
+    if (r.kind != PlanMoneyKind.back) ...[
+      line(words.pays, r.paidIn(words, shared)),
+      if (r.discount >= 0.005) line(words.discount, Fmt.money(r.discount)),
+      line(words.leftToPay, r.leftAfter >= 0.005 ? Fmt.money(r.leftAfter) : words.paperAllPaidInside),
+      if (r.nextAfter case final next?) line(words.nextDue, _nextText(next, shared)),
+    ],
+    if (s.footer.trim().isNotEmpty) ...['', s.footer.trim()],
+  ].join('\n');
+}
 
 /// A long table goes on over as many pages as it needs, so that a drawn page stays readable.
 List<List<List<String>>> _split(List<List<String>> rows, int first, int next) {
@@ -83,17 +106,19 @@ List<List<List<String>>> _split(List<List<String>> rows, int first, int next) {
 }
 
 /// The only paper with whole identity card numbers: it is signed (decision 29).
-List<Sheet> agreementPapers(PlanState p, InstalmentSettings s, {required String shop, String? country}) {
+List<Sheet> agreementPapers(PlanState p, InstalmentSettings s, {required String shop, String? country, InstalmentsTexts? texts, SharedTexts? say}) {
+  final words = texts ?? instalmentsWords;
+  final shared = say ?? sharedTexts.now;
   final plan = p.plan;
   SheetFacts person(String card, String phone, String address, String email) => SheetFacts([
-    ('Identity card', card.trim().isEmpty ? '-' : idCardText(card, country: country)),
-    ('Phone', phone.trim().isEmpty ? '-' : phone.trim()),
-    ('Address', address.trim().isEmpty ? '-' : address.trim()),
-    if (email.trim().isNotEmpty) ('Email', email.trim()),
+    (words.paperCard, card.trim().isEmpty ? '-' : idCardText(card, country: country)),
+    (shared.phone, phone.trim().isEmpty ? '-' : phone.trim()),
+    (shared.address, address.trim().isEmpty ? '-' : address.trim()),
+    if (email.trim().isNotEmpty) (shared.email, email.trim()),
   ]);
   List<SheetPart> party(String role, PartyState x) => [SheetTitle(x.name, under: role), person(x.card, x.phone, x.address, x.email)];
-  final mine = [SheetTitle(shop, under: p.collecting ? 'Seller' : 'Buyer'), person(s.card, s.phone, s.address, '')];
-  final other = party(p.collecting ? 'Buyer' : 'Seller', p.other);
+  final mine = [SheetTitle(shop, under: p.collecting ? words.seller : words.buyer), person(s.card, s.phone, s.address, '')];
+  final other = party(p.collecting ? words.buyer : words.seller, p.other);
 
   final dues = p.dues;
   List<String> cells(int i) => i >= dues.length ? const ['', '', ''] : ['${i + 1}', Fmt.day(dues[i].day), Fmt.money(dues[i].amount)];
@@ -103,50 +128,51 @@ List<Sheet> agreementPapers(PlanState p, InstalmentSettings s, {required String 
     return [for (var i = from; i < from + half; i++) [...cells(i), '', ...(i + half < to ? cells(i + half) : cells(dues.length))]];
   }
 
-  const columns = <SheetColumn>[
-    (label: 'No.', flex: 2, end: false),
-    (label: 'Due day', flex: 7, end: false),
-    (label: 'Amount', flex: 5, end: true),
+  final columns = <SheetColumn>[
+    (label: words.paperNo, flex: 2, end: false),
+    (label: words.dueDay, flex: 7, end: false),
+    (label: shared.amount, flex: 5, end: true),
     (label: '', flex: 1, end: false),
-    (label: 'No.', flex: 2, end: false),
-    (label: 'Due day', flex: 7, end: false),
-    (label: 'Amount', flex: 5, end: true),
+    (label: words.paperNo, flex: 2, end: false),
+    (label: words.dueDay, flex: 7, end: false),
+    (label: shared.amount, flex: 5, end: true),
   ];
   const firstPage = 32, page = 80;
   final cuts = [0, for (var i = firstPage; i < dues.length; i += page) i, dues.length];
-  final number = 'No. ${receiptNumber(p.id).substring(2)}';
+  final number = receiptNumber(p.id).substring(2);
   final sign = SheetSign([
-    (role: p.collecting ? 'Seller' : 'Buyer', name: shop),
-    (role: p.collecting ? 'Buyer' : 'Seller', name: p.name),
-    for (final g in p.guarantors) (role: 'Guarantor', name: g.name),
+    (role: p.collecting ? words.seller : words.buyer, name: shop),
+    (role: p.collecting ? words.buyer : words.seller, name: p.name),
+    for (final g in p.guarantors) (role: words.guarantor, name: g.name),
   ]);
   return [
     for (var i = 0; i + 1 < cuts.length; i++)
       Sheet(
-        kind: 'Instalment agreement',
-        number: cuts.length > 2 ? '$number, page ${i + 1} of ${cuts.length - 1}' : number,
+        texts: shared,
+        kind: words.paperAgreement,
+        number: cuts.length > 2 ? words.paperNumberPage(number, i + 1, cuts.length - 1) : words.paperNumber(number),
         wide: true,
         parts: [
           if (i == 0) ...[
             SheetBeside(p.collecting ? [mine, other] : [other, mine]),
             if (p.guarantors.isNotEmpty) ...[
               const SheetRule(),
-              SheetBeside([for (final g in p.guarantors) party('Guarantor', g), if (p.guarantors.length == 1) const <SheetPart>[]]),
+              SheetBeside([for (final g in p.guarantors) party(words.guarantor, g), if (p.guarantors.length == 1) const <SheetPart>[]]),
             ],
             const SheetRule(),
             SheetBeside([
               [
                 SheetFacts([
-                  ('For', plan.item.trim().isEmpty ? '-' : plan.item.trim()),
-                  if (plan.serial.trim().isNotEmpty) ('Serial number', plan.serial.trim()),
-                  ('Agreed on', Fmt.day(plan.startOn)),
+                  (shared.receiptForLabel, plan.item.trim().isEmpty ? '-' : plan.item.trim()),
+                  if (plan.serial.trim().isNotEmpty) (words.serialNumber, plan.serial.trim()),
+                  (words.agreedOn, Fmt.day(plan.startOn)),
                 ]),
               ],
               [
                 SheetSums([
-                  _row('Price', Fmt.money(plan.price), strong: true),
-                  _row('Advance', plan.advance >= 0.005 ? Fmt.money(plan.advance) : 'None'),
-                  _row('By ${instalmentsText(dues.length)}', Fmt.money(amountOf([for (final d in dues) (day: d.day, amount: d.amount)]))),
+                  _row(words.price, Fmt.money(plan.price), strong: true),
+                  _row(words.advance, plan.advance >= 0.005 ? Fmt.money(plan.advance) : words.paperNoAdvance),
+                  _row(words.paperBy(dues.length), Fmt.money(amountOf([for (final d in dues) (day: d.day, amount: d.amount)]))),
                 ]),
               ],
             ]),
@@ -155,7 +181,7 @@ List<Sheet> agreementPapers(PlanState p, InstalmentSettings s, {required String 
           SheetTable(columns, beside(cuts[i], cuts[i + 1])),
           if (i + 2 == cuts.length) ...[
             if (plan.note.trim().isNotEmpty) SheetNote(plan.note.trim()),
-            const SheetNote('The buyer pays each instalment on or before its due day.'),
+            SheetNote(words.paperBuyerPays),
             sign,
             ..._footer(s),
           ],
@@ -165,38 +191,47 @@ List<Sheet> agreementPapers(PlanState p, InstalmentSettings s, {required String 
 }
 
 /// Every due day and every payment: never an identity card number.
-List<Sheet> statementPapers(PlanState p, InstalmentSettings s, {required String shop}) {
+List<Sheet> statementPapers(PlanState p, InstalmentSettings s, {required String shop, InstalmentsTexts? texts, SharedTexts? say}) {
+  final words = texts ?? instalmentsWords;
+  final shared = say ?? sharedTexts.now;
   final plan = p.plan;
-  const lines = <SheetColumn>[
-    (label: 'Instalment', flex: 6, end: false),
-    (label: 'Due day', flex: 7, end: false),
-    (label: 'Amount', flex: 5, end: true),
-    (label: 'Paid', flex: 5, end: true),
-    (label: 'Left', flex: 5, end: true),
+  final lines = <SheetColumn>[
+    (label: words.instalment, flex: 6, end: false),
+    (label: words.dueDay, flex: 7, end: false),
+    (label: shared.amount, flex: 5, end: true),
+    (label: words.donePaid, flex: 5, end: true),
+    (label: words.left, flex: 5, end: true),
     (label: '', flex: 5, end: false),
   ];
-  const paid = <SheetColumn>[
-    (label: 'Day', flex: 6, end: false),
-    (label: 'What', flex: 6, end: false),
-    (label: 'Paid by', flex: 5, end: false),
-    (label: 'Pays', flex: 11, end: false),
-    (label: 'Amount', flex: 5, end: true),
+  final paid = <SheetColumn>[
+    (label: words.paperDay, flex: 6, end: false),
+    (label: words.paperWhat, flex: 6, end: false),
+    (label: words.paidBy, flex: 5, end: false),
+    (label: words.pays, flex: 11, end: false),
+    (label: shared.amount, flex: 5, end: true),
   ];
   final dues = [
     for (final l in p.lines)
-      [l.name, Fmt.day(l.day), Fmt.money(l.amount), Fmt.money(l.paid), plan.stopped ? '-' : Fmt.money(l.left), plan.stopped && !l.settled ? 'Stopped' : planMarkText(l.mark(p.today))],
+      [
+        l.nameIn(words),
+        Fmt.day(l.day),
+        Fmt.money(l.amount),
+        Fmt.money(l.paid),
+        plan.stopped ? '-' : Fmt.money(l.left),
+        plan.stopped && !l.settled ? words.stopped : planMarkText(l.mark(p.today), shared),
+      ],
   ];
   final money = [
     for (final r in p.receipts.reversed) ...[
       if (r.amount >= 0.005)
         [
           Fmt.dayShort(r.at),
-          r.kind.label,
-          r.kind == PlanMoneyKind.charge ? '' : r.first.method.label,
-          r.paidText,
+          r.kind.labelIn(words),
+          r.kind == PlanMoneyKind.charge ? '' : _method(r.first.method, shared),
+          r.paidIn(words, shared),
           '${r.kind == PlanMoneyKind.back ? '-' : ''}${Fmt.money(r.amount)}',
         ],
-      if (r.discount >= 0.005) [Fmt.dayShort(r.at), PlanMoneyKind.discount.label, '', r.amount < 0.005 ? r.paidText : '', Fmt.money(r.discount)],
+      if (r.discount >= 0.005) [Fmt.dayShort(r.at), PlanMoneyKind.discount.labelIn(words), '', r.amount < 0.005 ? r.paidIn(words, shared) : '', Fmt.money(r.discount)],
     ],
   ];
   final head = <SheetPart>[
@@ -204,22 +239,22 @@ List<Sheet> statementPapers(PlanState p, InstalmentSettings s, {required String 
     const SheetRule(),
     SheetBeside([
       [
-        SheetTitle(p.name, under: p.collecting ? 'Buyer' : 'Seller'),
+        SheetTitle(p.name, under: p.collecting ? words.buyer : words.seller),
         SheetFacts([
-          if (plan.item.trim().isNotEmpty) ('For', plan.item.trim()),
-          if (plan.serial.trim().isNotEmpty) ('Serial number', plan.serial.trim()),
-          ('Agreed on', Fmt.day(plan.startOn)),
-          ('State', [p.status.label, p.statusText].join(': ')),
+          if (plan.item.trim().isNotEmpty) (shared.receiptForLabel, plan.item.trim()),
+          if (plan.serial.trim().isNotEmpty) (words.serialNumber, plan.serial.trim()),
+          (words.agreedOn, Fmt.day(plan.startOn)),
+          (words.state, shared.labelled(p.status.labelIn(words, shared), p.statusIn(words, shared))),
         ]),
       ],
       [
         SheetSums([
-          _row('Price', Fmt.money(plan.price)),
-          if (p.charges >= 0.005) _row('Late charges', Fmt.money(p.charges)),
-          if (p.discount >= 0.005) _row('Discount', '-${Fmt.money(p.discount)}'),
-          _row(p.side.done, Fmt.money(p.moved), under: plan.advance >= 0.005 ? 'with an advance of ${Fmt.money(plan.advance)}' : ''),
-          if (p.givenBack >= 0.005) _row('Given back', Fmt.money(p.givenBack)),
-          _row('Left to pay', plan.stopped || p.left < 0.005 ? 'Nothing' : Fmt.money(p.left), strong: true),
+          _row(words.price, Fmt.money(plan.price)),
+          if (p.charges >= 0.005) _row(words.lateCharges, Fmt.money(p.charges)),
+          if (p.discount >= 0.005) _row(words.discount, '-${Fmt.money(p.discount)}'),
+          _row(p.side.doneIn(words), Fmt.money(p.moved), under: plan.advance >= 0.005 ? words.paperWithAdvance(Fmt.money(plan.advance)) : ''),
+          if (p.givenBack >= 0.005) _row(words.givenBack, Fmt.money(p.givenBack)),
+          _row(words.leftToPay, plan.stopped || p.left < 0.005 ? shared.receiptNothing : Fmt.money(p.left), strong: true),
         ]),
       ],
     ]),
@@ -236,21 +271,27 @@ List<Sheet> statementPapers(PlanState p, InstalmentSettings s, {required String 
     final parts = _split(money, room >= 4 ? room : 0, page);
     for (final (i, rows) in parts.indexed) {
       if (rows.isEmpty) continue;
-      final table = [if (i == 0 || parts.first.isEmpty && i == 1) const SheetTitle('Payments'), SheetTable(paid, rows)];
+      final table = [if (i == 0 || parts.first.isEmpty && i == 1) SheetTitle(words.payments), SheetTable(paid, rows)];
       i == 0 ? pages.last.addAll(table) : pages.add(table);
     }
   }
   pages.last.addAll(_footer(s));
   return [
     for (final (i, parts) in pages.indexed)
-      Sheet(kind: 'Statement', number: '${Fmt.dayShort(p.today)}${pages.length > 1 ? ', page ${i + 1} of ${pages.length}' : ''}', wide: true, parts: parts),
+      Sheet(
+        texts: shared,
+        kind: words.statement,
+        number: pages.length > 1 ? words.paperDatePage(Fmt.dayShort(p.today), i + 1, pages.length) : Fmt.dayShort(p.today),
+        wide: true,
+        parts: parts,
+      ),
   ];
 }
 
-String planMarkText(MonthMark mark) => switch (mark) {
-  MonthMark.paid => 'Paid',
-  MonthMark.part => 'Part paid',
-  MonthMark.late => 'Late',
-  MonthMark.due => 'Due today',
-  MonthMark.upcoming => 'To come',
+String planMarkText(MonthMark mark, SharedTexts say) => switch (mark) {
+  MonthMark.paid => say.paid,
+  MonthMark.part => say.partPaid,
+  MonthMark.late => say.late,
+  MonthMark.due => say.dueToday,
+  MonthMark.upcoming => say.toCome,
 };

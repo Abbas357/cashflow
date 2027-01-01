@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/utils/formatters.dart';
+import '../../data/models/models.dart';
+import '../../l10n/instalments_texts.dart';
+import '../../l10n/shared_texts.dart';
 import '../../state/instalment_controller.dart';
 import '../../state/ledger_controller.dart';
 import '../../state/settings_controller.dart';
@@ -56,8 +59,8 @@ class _CollectionState extends State<_Collection> {
   @override
   Widget build(BuildContext context) {
     final c = context.watch<InstalmentController>();
-    const title = 'Collection';
-    if (c.loading) return const ReportView(title: title, doc: null);
+    final title = texts.reportCollection;
+    if (c.loading) return ReportView(title: title, doc: null);
     final book = c.book;
     List<DateTime> months(SideTotals s) => [for (final m in s.pastMonths.reversed) if (_period.contains(m)) m];
     double sum(SideTotals s, double Function(DateTime) of) => months(s).fold(0.0, (v, m) => v + of(m));
@@ -69,19 +72,19 @@ class _CollectionState extends State<_Collection> {
         account: _account(context),
         period: _period.label,
         totals: [
-          ReportTotal('Due', Fmt.money(sum(book.collect, book.collect.dueInMonth))),
-          ReportTotal('Received', Fmt.money(sum(book.collect, book.collect.movedInMonth)), ReportTone.good),
-          ReportTotal('Still late', Fmt.money(sum(book.collect, book.collect.lateInMonth)), _bad(sum(book.collect, book.collect.lateInMonth))),
+          ReportTotal(instalmentsWords.due, Fmt.money(sum(book.collect, book.collect.dueInMonth))),
+          ReportTotal(instalmentsWords.doneReceived, Fmt.money(sum(book.collect, book.collect.movedInMonth)), ReportTone.good),
+          ReportTotal(instalmentsWords.reportStillLate, Fmt.money(sum(book.collect, book.collect.lateInMonth)), _bad(sum(book.collect, book.collect.lateInMonth))),
         ],
         tables: [
           for (final s in _sides(book))
             ReportTable(
               title: _title(book, s),
               columns: [
-                const ReportColumn('Month'),
-                const ReportColumn('Due', number: true),
-                const ReportColumn('Still late', number: true),
-                if (sum(s, s.backInMonth) >= 0.005) const ReportColumn('Given back', number: true),
+                ReportColumn(texts.month),
+                ReportColumn(instalmentsWords.due, number: true),
+                ReportColumn(instalmentsWords.reportStillLate, number: true),
+                if (sum(s, s.backInMonth) >= 0.005) ReportColumn(instalmentsWords.givenBack, number: true),
                 ReportColumn(s.side.done, number: true),
               ],
               rows: [
@@ -97,13 +100,13 @@ class _CollectionState extends State<_Collection> {
               total: months(s).isEmpty
                   ? null
                   : [
-                      const ReportCell('Total'),
+                      ReportCell(texts.total),
                       ReportCell(Fmt.money(sum(s, s.dueInMonth))),
                       ReportCell(Fmt.money(sum(s, s.lateInMonth)), _bad(sum(s, s.lateInMonth))),
                       if (sum(s, s.backInMonth) >= 0.005) ReportCell(Fmt.money(sum(s, s.backInMonth))),
                       ReportCell(Fmt.money(sum(s, s.movedInMonth)), s.side.collecting ? ReportTone.good : ReportTone.plain),
                     ],
-              empty: 'Nothing in ${_period.label}.',
+              empty: instalmentsWords.reportNothingIn(_period.label),
             ),
         ],
       ),
@@ -117,38 +120,38 @@ class _Late extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.watch<InstalmentController>();
-    const title = 'Late';
-    if (c.loading) return const ReportView(title: title, doc: null);
+    final title = texts.reportLate;
+    if (c.loading) return ReportView(title: title, doc: null);
     final book = c.book;
     return ReportView(
       title: title,
       doc: ReportDoc(
         title: title,
         account: _account(context),
-        period: 'As of ${Fmt.dayShort(book.today)}',
+        period: texts.asOf(Fmt.dayShort(book.today)),
         totals: [
-          ReportTotal('Late', Fmt.money(book.collect.late), _bad(book.collect.late)),
-          ReportTotal('Instalments', '${book.collect.lateCount}'),
-          ReportTotal('Plans', '${book.collect.latePlans.length}'),
+          ReportTotal(texts.late, Fmt.money(book.collect.late), _bad(book.collect.late)),
+          ReportTotal(instalmentsWords.instalments, '${book.collect.lateCount}'),
+          ReportTotal(texts.reportPlans, '${book.collect.latePlans.length}'),
         ],
         tables: [
           for (final s in _sides(book))
             ReportTable(
               title: _title(book, s),
               columns: [
-                ReportColumn(s.side.collecting ? 'Who' : 'To whom'),
-                const ReportColumn('Phone'),
-                const ReportColumn('Guarantor'),
-                const ReportColumn('Since'),
-                const ReportColumn('Instalments', number: true),
-                const ReportColumn('Late', number: true),
+                ReportColumn(s.side.collecting ? instalmentsWords.reportWho : instalmentsWords.reportToWhom),
+                ReportColumn(texts.phone),
+                ReportColumn(instalmentsWords.guarantor),
+                ReportColumn(instalmentsWords.reportSince),
+                ReportColumn(instalmentsWords.instalments, number: true),
+                ReportColumn(texts.late, number: true),
               ],
               rows: [
                 for (final p in s.latePlans)
                   [
-                    ReportCell(p.plan.item.trim().isEmpty ? p.name : '${p.name}, ${p.plan.item.trim()}'),
+                    ReportCell(p.plan.item.trim().isEmpty ? p.name : [p.name, p.plan.item.trim()].join(texts.comma)),
                     ReportCell(p.other.phone),
-                    ReportCell([for (final g in p.guarantors) g.phone.isEmpty ? g.name : '${g.name} ${g.phone}'].join(', ')),
+                    ReportCell([for (final g in p.guarantors) g.phone.isEmpty ? g.name : '${g.name} ${g.phone}'].join(texts.comma)),
                     ReportCell(Fmt.dayShort(p.lateSince!)),
                     ReportCell(p.lateCount == 0 ? '' : '${p.lateCount}'),
                     ReportCell(Fmt.money(p.lateAmount), ReportTone.bad),
@@ -157,14 +160,14 @@ class _Late extends StatelessWidget {
               total: s.latePlans.isEmpty
                   ? null
                   : [
-                      const ReportCell('Total'),
+                      ReportCell(texts.total),
                       ReportCell.blank,
                       ReportCell.blank,
                       ReportCell.blank,
                       ReportCell('${s.lateCount}'),
                       ReportCell(Fmt.money(s.late), ReportTone.bad),
                     ],
-              empty: s.side.collecting ? 'Nobody is late.' : 'You are not late with anything.',
+              empty: s.side.collecting ? instalmentsWords.reportNobodyLate : instalmentsWords.reportNotLate,
               onTap: (r) => openPlanPage(context, s.latePlans[r].id),
             ),
         ],
@@ -180,8 +183,8 @@ class _Coming extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.watch<InstalmentController>();
-    const title = 'Coming months';
-    if (c.loading) return const ReportView(title: title, doc: null);
+    final title = texts.reportComingMonths;
+    if (c.loading) return ReportView(title: title, doc: null);
     final book = c.book;
     List<DateTime> months(SideTotals s) => [
       if (s.lastMonth case final last?)
@@ -193,22 +196,22 @@ class _Coming extends StatelessWidget {
       doc: ReportDoc(
         title: title,
         account: _account(context),
-        period: 'From ${Fmt.dayShort(book.today)}',
+        period: instalmentsWords.reportFrom(Fmt.dayShort(book.today)),
         totals: [
-          ReportTotal('To me', Fmt.money(book.collect.toCome), ReportTone.good),
-          if (book.pay.plans.isNotEmpty) ReportTotal('From me', Fmt.money(book.pay.toCome)),
-          if (book.collect.late >= 0.005) ReportTotal('Late, not in here', Fmt.money(book.collect.late), ReportTone.bad),
+          ReportTotal(instalmentsWords.reportToMe, Fmt.money(book.collect.toCome), ReportTone.good),
+          if (book.pay.plans.isNotEmpty) ReportTotal(instalmentsWords.reportFromMe, Fmt.money(book.pay.toCome)),
+          if (book.collect.late >= 0.005) ReportTotal(instalmentsWords.reportLateApart, Fmt.money(book.collect.late), ReportTone.bad),
         ],
         tables: [
           for (final s in _sides(book))
             ReportTable(
-              title: s.side.collecting ? 'Due to me' : 'Due from me',
-              columns: const [ReportColumn('Month'), ReportColumn('Due', number: true)],
+              title: s.side.collecting ? instalmentsWords.reportDueToMe : instalmentsWords.reportDueFromMe,
+              columns: [ReportColumn(texts.month), ReportColumn(instalmentsWords.due, number: true)],
               rows: [
                 for (final m in months(s)) [ReportCell(Fmt.month(m)), ReportCell(_money(s.comingInMonth(m)), s.side.collecting ? ReportTone.good : ReportTone.plain)],
               ],
-              total: months(s).isEmpty ? null : [const ReportCell('Total'), ReportCell(Fmt.money(s.toCome), s.side.collecting ? ReportTone.good : ReportTone.plain)],
-              empty: 'Nothing is still to come.',
+              total: months(s).isEmpty ? null : [ReportCell(texts.total), ReportCell(Fmt.money(s.toCome), s.side.collecting ? ReportTone.good : ReportTone.plain)],
+              empty: instalmentsWords.reportNothingToCome,
             ),
         ],
       ),
@@ -222,8 +225,8 @@ class _Plans extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.watch<InstalmentController>();
-    const title = 'Plans';
-    if (c.loading) return const ReportView(title: title, doc: null);
+    final title = texts.reportPlans;
+    if (c.loading) return ReportView(title: title, doc: null);
     final book = c.book;
     double sum(SideTotals s, double Function(PlanState) of) => s.plans.fold(0.0, (v, p) => v + of(p));
     final profit = sum(book.collect, (p) => p.profit ?? 0);
@@ -232,29 +235,29 @@ class _Plans extends StatelessWidget {
       doc: ReportDoc(
         title: title,
         account: _account(context),
-        period: 'As of ${Fmt.dayShort(book.today)}',
+        period: texts.asOf(Fmt.dayShort(book.today)),
         totals: [
-          ReportTotal('Price', Fmt.money(sum(book.collect, (p) => p.total))),
-          ReportTotal('Received', Fmt.money(sum(book.collect, (p) => p.moved)), ReportTone.good),
-          ReportTotal('Left', Fmt.money(book.collect.left)),
-          if (book.collect.plans.any((p) => p.profit != null)) ReportTotal('Known profit', Fmt.money(profit)),
+          ReportTotal(instalmentsWords.price, Fmt.money(sum(book.collect, (p) => p.total))),
+          ReportTotal(instalmentsWords.doneReceived, Fmt.money(sum(book.collect, (p) => p.moved)), ReportTone.good),
+          ReportTotal(instalmentsWords.left, Fmt.money(book.collect.left)),
+          if (book.collect.plans.any((p) => p.profit != null)) ReportTotal(instalmentsWords.reportKnownProfit, Fmt.money(profit)),
         ],
         tables: [
           for (final s in _sides(book))
             ReportTable(
               title: _title(book, s),
               columns: [
-                ReportColumn(s.side.collecting ? 'Who' : 'To whom'),
-                const ReportColumn('State'),
-                const ReportColumn('Price', number: true),
+                ReportColumn(s.side.collecting ? instalmentsWords.reportWho : instalmentsWords.reportToWhom),
+                ReportColumn(instalmentsWords.state),
+                ReportColumn(instalmentsWords.price, number: true),
                 ReportColumn(s.side.done, number: true),
-                if (s.side.collecting) const ReportColumn('Profit', number: true),
-                const ReportColumn('Left', number: true),
+                if (s.side.collecting) ReportColumn(instalmentsWords.reportProfit, number: true),
+                ReportColumn(instalmentsWords.left, number: true),
               ],
               rows: [
                 for (final p in s.plans)
                   [
-                    ReportCell(p.plan.item.trim().isEmpty ? p.name : '${p.name}, ${p.plan.item.trim()}'),
+                    ReportCell(p.plan.item.trim().isEmpty ? p.name : [p.name, p.plan.item.trim()].join(texts.comma)),
                     ReportCell(p.status.label, p.status == PlanStatus.late ? ReportTone.bad : (p.finished ? ReportTone.good : ReportTone.plain)),
                     ReportCell(Fmt.money(p.total)),
                     ReportCell(_money(p.moved), s.side.collecting ? ReportTone.good : ReportTone.plain),
@@ -265,14 +268,14 @@ class _Plans extends StatelessWidget {
               total: s.plans.isEmpty
                   ? null
                   : [
-                      const ReportCell('Total'),
+                      ReportCell(texts.total),
                       ReportCell.blank,
                       ReportCell(Fmt.money(sum(s, (p) => p.total))),
                       ReportCell(Fmt.money(sum(s, (p) => p.moved)), s.side.collecting ? ReportTone.good : ReportTone.plain),
                       if (s.side.collecting) ReportCell(_money(profit)),
                       ReportCell(Fmt.money(s.left)),
                     ],
-              empty: 'No plans yet.',
+              empty: instalmentsWords.reportNoPlans,
               onTap: (r) => openPlanPage(context, s.plans[r].id),
             ),
         ],

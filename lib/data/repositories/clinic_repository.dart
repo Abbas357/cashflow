@@ -2,6 +2,7 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../core/utils/formatters.dart';
+import '../../l10n/clinic_texts.dart';
 import '../../state/clinic.dart';
 import '../models/models.dart';
 import 'ledger_repository.dart';
@@ -91,7 +92,7 @@ class ClinicRepository {
           if (d.name.trim().isEmpty) continue;
           await _upsert(txn, 'clinic_doctors', {
             ...ClinicDoctor(
-              id: starterId(accountId, key('doctor', d.name)),
+              id: starterId(accountId, key('doctor', clinicDoctorKey(d.name))),
               accountId: accountId,
               name: d.name.trim(),
               shareKind: d.kind,
@@ -106,7 +107,7 @@ class ClinicRepository {
           if (s.name.trim().isEmpty) continue;
           await _upsert(txn, 'clinic_services', {
             ...ClinicService(
-              id: starterId(accountId, key('service', s.name)),
+              id: starterId(accountId, key('service', clinicServiceKey(s.name))),
               accountId: accountId,
               name: s.name.trim(),
               fee: cents(s.fee < 0 ? 0 : s.fee),
@@ -123,8 +124,8 @@ class ClinicRepository {
 
   Future<ClinicDoctor> saveDoctor({required String accountId, String? id, required String name, required ShareKind kind, double value = 0}) async {
     final now = DateTime.now();
-    if (name.trim().isEmpty) throw ArgumentError('A doctor needs a name');
-    if (kind == ShareKind.percent && value > 100) throw ArgumentError('A share is at most 100%');
+    if (name.trim().isEmpty) throw ArgumentError(clinicWords.refuseDoctorName);
+    if (kind == ShareKind.percent && value > 100) throw ArgumentError(clinicWords.refuseShare);
     final old = id == null ? null : await db.query('clinic_doctors', where: 'id = ? AND account_id = ?', whereArgs: [id, accountId]);
     final d = ClinicDoctor(
       id: id ?? LedgerRepository.newId(),
@@ -155,7 +156,7 @@ class ClinicRepository {
   Future<void> deleteDoctor(ClinicDoctor d) => db.transaction((txn) async {
     for (final t in ['clinic_visits', 'clinic_payouts']) {
       final used = await txn.query(t, columns: ['id'], where: 'doctor_id = ? AND deleted_at IS NULL', whereArgs: [d.id], limit: 1);
-      if (used.isNotEmpty) throw const ClinicLocked('This doctor has visits or payments, so they stay. Mark them as no longer here instead.');
+      if (used.isNotEmpty) throw ClinicLocked(clinicWords.refuseDoctorUsed);
     }
     await txn.update('clinic_doctors', _gone, where: 'id = ? AND account_id = ?', whereArgs: [d.id, d.accountId]);
   });
@@ -259,23 +260,23 @@ class ClinicRepository {
     String? cashBook,
   }) => db.transaction((txn) async {
     final old = id == null ? null : await _visit(txn, id);
-    if (id != null && old == null) throw StateError('This visit is no longer here');
+    if (id != null && old == null) throw StateError(clinicWords.visitGone);
     final kept = [
       for (final l in lines)
         if (l.serviceId.isNotEmpty) (serviceId: l.serviceId, name: l.name.trim(), fee: cents(l.fee < 0 ? 0 : l.fee), shareApplies: l.shareApplies),
     ];
-    if (kept.isEmpty && !free) throw ArgumentError('A visit needs at least one service');
+    if (kept.isEmpty && !free) throw ArgumentError(clinicWords.refuseNoService);
     final sums = VisitSums.of(kept, discount: cents(discount), free: free);
     final book = await _book(txn, accountId);
     final paid = old == null ? 0.0 : book.visit(old.id)?.paid ?? 0;
     if ((paid * 100).round() > sums.charged) {
-      throw ClinicLocked('${Fmt.money(paid)} is paid on this visit, more than the ${Fmt.money(sums.chargedAmount)} it would charge. Take a payment back first.');
+      throw ClinicLocked(clinicWords.refusePaidMore(Fmt.money(paid), Fmt.money(sums.chargedAmount)));
     }
     if ((cents(paidNow) * 100).round() > sums.charged - (paid * 100).round()) {
-      throw ArgumentError('More than the visit charges');
+      throw ArgumentError(clinicWords.refuseOver);
     }
     final doctor = book.doctor(doctorId);
-    if (doctor == null) throw StateError('This doctor is no longer here');
+    if (doctor == null) throw StateError(clinicWords.refuseDoctorGone);
 
     final now = DateTime.now();
     var person = personId;
@@ -292,7 +293,7 @@ class ClinicRepository {
       await txn.insert('people', p.toRow());
       person = p.id;
     }
-    if (person == null) throw ArgumentError('A visit needs a patient');
+    if (person == null) throw ArgumentError(clinicWords.refuseNoPatient);
     final sameDoctor = old != null && old.doctorId == doctorId;
     final visit = ClinicVisit(
       id: old?.id ?? LedgerRepository.newId(),
@@ -326,7 +327,7 @@ class ClinicRepository {
           accountId: accountId,
           visitId: visit.id,
           serviceId: l.serviceId,
-          name: l.name.isEmpty ? (book.service(l.serviceId)?.name ?? 'Service') : l.name,
+          name: l.name.isEmpty ? (book.service(l.serviceId)?.name ?? clinicWords.service) : l.name,
           fee: l.fee,
           shareApplies: l.shareApplies,
           sortOrder: i,
@@ -346,8 +347,8 @@ class ClinicRepository {
     );
 
     if (cents(paidNow) >= 0.01) {
-      final name = newPerson?.name.trim() ?? book.person(person)?.name ?? 'Patient';
-      final entry = await _cashIn(txn, cashBook, paidNow, 'Clinic: $name, ${doctor.name}', at);
+      final name = newPerson?.name.trim() ?? book.person(person)?.name ?? clinicWords.patient;
+      final entry = await _cashIn(txn, cashBook, paidNow, clinicWords.noteVisit(name, doctor.name), at);
       await _pay(txn, visit, LedgerRepository.newId(), paidNow, at, method, '', entry);
     }
     return visit;
@@ -370,7 +371,7 @@ class ClinicRepository {
   /// Only a visit with no money on it.
   Future<void> deleteVisit(ClinicVisit v) => db.transaction((txn) async {
     final paid = await txn.query('clinic_payments', columns: ['id'], where: 'visit_id = ? AND deleted_at IS NULL', whereArgs: [v.id], limit: 1);
-    if (paid.isNotEmpty) throw const ClinicLocked('Money was paid on this visit. Take the payment back first.');
+    if (paid.isNotEmpty) throw ClinicLocked(clinicWords.refusePaid);
     await txn.update('clinic_visit_lines', _gone, where: 'visit_id = ? AND deleted_at IS NULL', whereArgs: [v.id]);
     await txn.update('clinic_visits', _gone, where: 'id = ? AND account_id = ?', whereArgs: [v.id, v.accountId]);
   });
@@ -388,8 +389,9 @@ class ClinicRepository {
     final book = await _book(txn, accountId);
     final split = book.allocate(personId, cents(amount));
     final receiptId = LedgerRepository.newId();
-    final name = book.person(personId)?.name ?? 'Patient';
-    final entry = await _cashIn(txn, cashBook, amount, 'Clinic: $name${note.trim().isEmpty ? '' : ', ${note.trim()}'}', at);
+    final name = book.person(personId)?.name ?? clinicWords.patient;
+    final about = note.trim();
+    final entry = await _cashIn(txn, cashBook, amount, about.isEmpty ? clinicWords.notePayment(name) : clinicWords.notePaymentWith(name, about), at);
     for (final (v, part) in split) {
       await _pay(txn, v.visit, receiptId, part, at, method, note, entry);
     }
@@ -418,7 +420,7 @@ class ClinicRepository {
     final c = ClinicCost(
       id: id ?? LedgerRepository.newId(),
       accountId: accountId,
-      what: what.trim().isEmpty ? 'Cost' : what.trim(),
+      what: what.trim().isEmpty ? clinicWords.cost : what.trim(),
       amount: cents(amount),
       occurredAt: at,
       fromCash: fromCash,

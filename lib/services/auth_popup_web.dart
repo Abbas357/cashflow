@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:js_interop';
 
+import '../l10n/shared_texts.dart';
+
 @JS('window.open')
 external _Window? _open(String url, String name, String features);
 
@@ -89,7 +91,7 @@ class AuthPopup {
     );
     if (window == null) return null;
     window.document.title = 'Cash Flow';
-    window.document.body?.textContent = 'Opening Google…';
+    window.document.body?.textContent = texts.signInOpening;
     return AuthPopup._(window);
   }
 

@@ -9,6 +9,8 @@ import '../../core/utils/calculator.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/responsive.dart';
 import '../../data/models/models.dart';
+import '../../l10n/bookings_texts.dart';
+import '../../l10n/shared_texts.dart';
 import '../../state/booking_controller.dart';
 import '../widgets/common.dart';
 import 'booking_widgets.dart';
@@ -130,7 +132,7 @@ class _ReturnFormState extends State<_ReturnForm> {
       // Handed over early, it can come back before the booking's first day.
       firstDate: b == null ? DateTime(2000) : [dayOf(b.starts), dayOf(b.booking.outAt ?? b.starts), dayOf(_at)].reduce((x, y) => x.isBefore(y) ? x : y),
       lastDate: now,
-      helpText: 'Came back on',
+      helpText: bookingsWords.cameBackOn,
     );
     if (d == null || !mounted) return;
     setState(() {
@@ -152,7 +154,7 @@ class _ReturnFormState extends State<_ReturnForm> {
     final b = _b;
     if (_saving || b == null) return;
     final back = _value(_back);
-    setState(() => _error = (back * 100).round() > (b.depositHeld * 100).round() ? 'At most ${Fmt.money(b.depositHeld)} is held' : null);
+    setState(() => _error = (back * 100).round() > (b.depositHeld * 100).round() ? bookingsWords.returnDepositOver(Fmt.money(b.depositHeld)) : null);
     if (_error != null) return;
     setState(() => _saving = true);
     try {
@@ -180,7 +182,7 @@ class _ReturnFormState extends State<_ReturnForm> {
     final t = Theme.of(context).textTheme;
     final c = context.cash;
     final side = context.isPhone ? 16.0 : 24.0;
-    if (b == null) return const Scaffold(body: EmptyState(icon: Icons.event_busy_outlined, title: 'Not here', message: 'This booking is no longer here.'));
+    if (b == null) return Scaffold(body: EmptyState(icon: Icons.event_busy_outlined, title: bookingsWords.notHere, message: bookingsWords.bookingGone));
     final late = lateLength(b.ends, _at, timed: b.timed);
     final charges = _value(_late) + _value(_damage);
     final total = b.total + charges;
@@ -191,7 +193,7 @@ class _ReturnFormState extends State<_ReturnForm> {
       appBar: AppBar(
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          children: [const Text('Back from the hire'), Text('${b.name}, ${b.things}', style: t.labelSmall)],
+          children: [Text(bookingsWords.returnTitle), Text('${b.name}${texts.comma}${b.things}', style: t.labelSmall)],
         ),
       ),
       body: ListView(
@@ -204,7 +206,7 @@ class _ReturnFormState extends State<_ReturnForm> {
                   onTap: _pickDay,
                   borderRadius: BorderRadius.circular(AppTheme.radius),
                   child: InputDecorator(
-                    decoration: const InputDecoration(labelText: 'Came back on', prefixIcon: Icon(Icons.event_available_outlined)),
+                    decoration: InputDecoration(labelText: bookingsWords.cameBackOn, prefixIcon: const Icon(Icons.event_available_outlined)),
                     child: Text(Fmt.dayShort(_at)),
                   ),
                 ),
@@ -216,7 +218,7 @@ class _ReturnFormState extends State<_ReturnForm> {
                   child: InkWell(
                     onTap: _pickTime,
                     borderRadius: BorderRadius.circular(AppTheme.radius),
-                    child: InputDecorator(decoration: const InputDecoration(labelText: 'At'), child: Text(Fmt.time(_at))),
+                    child: InputDecorator(decoration: InputDecoration(labelText: bookingsWords.at), child: Text(Fmt.time(_at))),
                   ),
                 ),
               ],
@@ -225,14 +227,16 @@ class _ReturnFormState extends State<_ReturnForm> {
           const SizedBox(height: 6),
           Text(
             late.hours == 0
-                ? 'On time: due back ${b.timed ? '${Fmt.dayShort(b.ends)} ${Fmt.time(b.ends)}' : Fmt.dayShort(b.ends)}.'
-                : 'Late by ${b.timed && late.hours < 24 ? '${late.hours} ${late.hours == 1 ? 'hour' : 'hours'}' : '${late.days} ${late.days == 1 ? 'day' : 'days'}'}, charged at the booking\'s rates.',
+                ? (b.timed ? bookingsWords.returnOnTimeAt(Fmt.dayShort(b.ends), Fmt.time(b.ends)) : bookingsWords.returnOnTime(Fmt.dayShort(b.ends)))
+                : b.timed && late.hours < 24
+                ? bookingsWords.returnLateHours(late.hours)
+                : bookingsWords.returnLateDays(late.days),
             style: t.bodySmall?.copyWith(color: late.hours == 0 ? c.muted : c.outText),
           ),
           const SizedBox(height: 16),
           _moneyField(
             _late,
-            'Late charge',
+            bookingsWords.returnLateCharge,
             icon: Icons.alarm_rounded,
             onChanged: () => setState(() {
               _lateTyped = true;
@@ -242,7 +246,7 @@ class _ReturnFormState extends State<_ReturnForm> {
           const SizedBox(height: 14),
           _moneyField(
             _damage,
-            'Damage or missing things',
+            bookingsWords.returnDamage,
             icon: Icons.build_outlined,
             onChanged: () => setState(_suggest),
           ),
@@ -250,15 +254,15 @@ class _ReturnFormState extends State<_ReturnForm> {
           TextField(
             controller: _damageNote,
             textCapitalization: TextCapitalization.sentences,
-            decoration: const InputDecoration(labelText: 'What was damaged or missing', hintText: '3 chairs broken', isDense: true),
+            decoration: InputDecoration(labelText: bookingsWords.returnDamageNote, hintText: bookingsWords.returnDamageNoteHint, isDense: true),
           ),
           if (b.depositHeld >= 0.005) ...[
             const SizedBox(height: 18),
             _moneyField(
               _back,
-              'Deposit given back',
+              bookingsWords.depositBack,
               icon: Icons.lock_open_rounded,
-              helper: '${Fmt.money(b.depositHeld)} held. What is not given back is kept towards the bill.',
+              helper: bookingsWords.returnDepositHelp(Fmt.money(b.depositHeld)),
               onChanged: () => setState(() {
                 _backTyped = true;
                 _error = null;
@@ -270,7 +274,7 @@ class _ReturnFormState extends State<_ReturnForm> {
                 child: Text(_error!, style: t.bodySmall?.copyWith(color: Theme.of(context).colorScheme.error)),
               ),
             const SizedBox(height: 12),
-            Text('Given back by', style: t.labelLarge),
+            Text(bookingsWords.givenBackBy, style: t.labelLarge),
             const SizedBox(height: 8),
             _methods(context, _method, (m) => setState(() => _method = m)),
           ],
@@ -281,12 +285,12 @@ class _ReturnFormState extends State<_ReturnForm> {
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
               child: Column(
                 children: [
-                  BookingSum('Booking', Fmt.money(b.total)),
-                  if (charges >= 0.005) BookingSum('Late and damage', Fmt.money(charges)),
-                  BookingSum('Final bill', Fmt.money(total), strong: true),
-                  BookingSum('Paid', '-${Fmt.money(b.paymentsIn)}', color: c.inText),
-                  if (kept >= 0.005) BookingSum('Deposit kept', '-${Fmt.money(kept)}', color: c.inText),
-                  BookingSum(owed >= 0.005 ? 'Still to pay' : 'Paid in full', Fmt.money(owed), strong: true, color: owed >= 0.005 ? c.outText : c.inText),
+                  BookingSum(bookingsWords.booking, Fmt.money(b.total)),
+                  if (charges >= 0.005) BookingSum(bookingsWords.returnLateDamage, Fmt.money(charges)),
+                  BookingSum(bookingsWords.finalBill, Fmt.money(total), strong: true),
+                  BookingSum(bookingsWords.paid, '-${Fmt.money(b.paymentsIn)}', color: c.inText),
+                  if (kept >= 0.005) BookingSum(bookingsWords.returnDepositKept, '-${Fmt.money(kept)}', color: c.inText),
+                  BookingSum(owed >= 0.005 ? bookingsWords.returnStillToPay : bookingsWords.paidInFull, Fmt.money(owed), strong: true, color: owed >= 0.005 ? c.outText : c.inText),
                 ],
               ),
             ),
@@ -300,7 +304,7 @@ class _ReturnFormState extends State<_ReturnForm> {
             style: FilledButton.styleFrom(minimumSize: const Size(0, 52), backgroundColor: bookingColors(context).add),
             onPressed: _saving || !bc.canEdit ? null : _save,
             icon: const Icon(Icons.assignment_turned_in_outlined),
-            label: const Text('Mark as returned'),
+            label: Text(bookingsWords.returnSave),
           ),
         ),
       ),
@@ -340,7 +344,7 @@ class _CancelFormState extends State<_CancelForm> {
     final b = _c.booking(widget.bookingId);
     if (_saving || b == null) return;
     final keep = _value(_keep);
-    setState(() => _error = (keep * 100).round() > (_paid * 100).round() ? 'At most ${Fmt.money(_paid)} was paid' : null);
+    setState(() => _error = (keep * 100).round() > (_paid * 100).round() ? bookingsWords.cancelKeptOver(Fmt.money(_paid)) : null);
     if (_error != null) return;
     setState(() => _saving = true);
     try {
@@ -360,36 +364,36 @@ class _CancelFormState extends State<_CancelForm> {
     final t = Theme.of(context).textTheme;
     final c = context.cash;
     final side = context.isPhone ? 16.0 : 24.0;
-    if (b == null) return const Scaffold(body: EmptyState(icon: Icons.event_busy_outlined, title: 'Not here', message: 'This booking is no longer here.'));
+    if (b == null) return Scaffold(body: EmptyState(icon: Icons.event_busy_outlined, title: bookingsWords.notHere, message: bookingsWords.bookingGone));
     final paid = _paid;
     final keep = math.min(_value(_keep), paid);
     return Scaffold(
       appBar: AppBar(
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          children: [const Text('Cancel the booking'), Text('${b.name}, ${b.when}', style: t.labelSmall)],
+          children: [Text(bookingsWords.cancelTitle), Text('${b.name}${texts.comma}${b.when}', style: t.labelSmall)],
         ),
       ),
       body: ListView(
         padding: EdgeInsets.fromLTRB(side, 12, side, 16),
         children: [
-          Text('Its dates are free again for other bookings.', style: t.bodyMedium),
+          Text(bookingsWords.cancelFree, style: t.bodyMedium),
           const SizedBox(height: 16),
           if (paid >= 0.005) ...[
-            Text('${Fmt.money(paid)} was paid. How much is kept?', style: t.titleSmall),
+            Text(bookingsWords.cancelWasPaid(Fmt.money(paid)), style: t.titleSmall),
             const SizedBox(height: 10),
             Wrap(
               spacing: 8,
               runSpacing: 8,
               children: [
                 ChoiceChip(
-                  label: const Text('Give it all back'),
+                  label: Text(bookingsWords.cancelGiveAll),
                   selected: keep < 0.005,
                   showCheckmark: false,
                   onSelected: (_) => setState(() => _keep.text = ''),
                 ),
                 ChoiceChip(
-                  label: const Text('Keep it all'),
+                  label: Text(bookingsWords.cancelKeepAll),
                   selected: (keep - paid).abs() < 0.005,
                   showCheckmark: false,
                   onSelected: (_) => setState(() => _keep.text = _plain(paid)),
@@ -397,24 +401,24 @@ class _CancelFormState extends State<_CancelForm> {
               ],
             ),
             const SizedBox(height: 14),
-            _moneyField(_keep, 'Kept', helper: 'What is kept stays as income.', onChanged: () => setState(() => _error = null)),
+            _moneyField(_keep, bookingsWords.kept, helper: bookingsWords.cancelKeptHelp, onChanged: () => setState(() => _error = null)),
             if (_error != null)
               Padding(
                 padding: const EdgeInsets.only(top: 6, left: 4),
                 child: Text(_error!, style: t.bodySmall?.copyWith(color: Theme.of(context).colorScheme.error)),
               ),
             const SizedBox(height: 12),
-            BookingSum('Given back', Fmt.money(paid - keep), color: c.outText),
-            BookingSum('Kept as income', Fmt.money(keep), color: c.inText),
+            BookingSum(bookingsWords.givenBack, Fmt.money(paid - keep), color: c.outText),
+            BookingSum(bookingsWords.cancelKeptIncome, Fmt.money(keep), color: c.inText),
           ] else
-            Text('Nothing was paid on it.', style: t.bodyMedium?.copyWith(color: c.muted)),
+            Text(bookingsWords.cancelNothingPaid, style: t.bodyMedium?.copyWith(color: c.muted)),
           if (b.depositHeld >= 0.005) ...[
             const SizedBox(height: 12),
-            BookingSum('Security deposit given back', Fmt.money(b.depositHeld), color: c.outText),
+            BookingSum(bookingsWords.cancelDepositBack, Fmt.money(b.depositHeld), color: c.outText),
           ],
           if (paid - keep >= 0.005 || b.depositHeld >= 0.005) ...[
             const SizedBox(height: 16),
-            Text('Given back by', style: t.labelLarge),
+            Text(bookingsWords.givenBackBy, style: t.labelLarge),
             const SizedBox(height: 8),
             _methods(context, _method, (m) => setState(() => _method = m)),
           ],
@@ -427,7 +431,7 @@ class _CancelFormState extends State<_CancelForm> {
             style: FilledButton.styleFrom(minimumSize: const Size(0, 52), backgroundColor: AppTheme.errorColor),
             onPressed: _saving || !bc.canEdit ? null : _save,
             icon: const Icon(Icons.event_busy_outlined),
-            label: const Text('Cancel booking'),
+            label: Text(bookingsWords.bookingCancel),
           ),
         ),
       ),

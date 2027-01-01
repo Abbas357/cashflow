@@ -7,6 +7,8 @@ import '../../core/utils/calculator.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/responsive.dart';
 import '../../data/models/models.dart';
+import '../../l10n/clinic_texts.dart';
+import '../../l10n/shared_texts.dart';
 import '../../state/clinic_controller.dart';
 import '../../state/settings_controller.dart';
 import '../debt/debt_widgets.dart' show DebtButton;
@@ -109,9 +111,9 @@ class _ReceiveFormState extends State<_ReceiveForm> {
     final amount = _value;
     setState(() {
       _error = amount <= 0
-          ? 'Enter the amount received'
+          ? clinicWords.receiveAmountMissing
           : (amount * 100).round() > (d.owed * 100).round()
-          ? 'More than ${d.person.name} owes: at most ${Fmt.money(d.owed)}'
+          ? clinicWords.receiveOver(d.person.name, Fmt.money(d.owed))
           : null;
     });
     if (_error != null) return;
@@ -127,7 +129,7 @@ class _ReceiveFormState extends State<_ReceiveForm> {
       );
       if (mounted) Navigator.pop(context, receipt);
     } on ArgumentError catch (e) {
-      if (mounted) toast(context, '${e.message}. Check the amount and try again.');
+      if (mounted) toast(context, '${e.message}');
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -157,7 +159,7 @@ class _ReceiveFormState extends State<_ReceiveForm> {
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Receive payment'),
+            Text(clinicWords.receive),
             Text(d == null ? cc.issuer : d.person.name, style: t.labelSmall),
           ],
         ),
@@ -168,17 +170,17 @@ class _ReceiveFormState extends State<_ReceiveForm> {
           if (dues.isEmpty)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 24),
-              child: Text('No patient owes anything.', style: t.bodyMedium, textAlign: TextAlign.center),
+              child: Text(clinicWords.receiveNobody, style: t.bodyMedium, textAlign: TextAlign.center),
             )
           else ...[
             if (widget.personId == null || d == null) ...[
-              Text('From', style: t.labelLarge),
+              Text(clinicWords.receiveFrom, style: t.labelLarge),
               const SizedBox(height: 8),
               if (dues.length > 6) ...[
                 TextField(
                   controller: _search,
                   onChanged: (_) => setState(() {}),
-                  decoration: const InputDecoration(hintText: 'Find by name or phone', prefixIcon: Icon(Icons.search_rounded), isDense: true),
+                  decoration: InputDecoration(hintText: clinicWords.receiveSearch, prefixIcon: const Icon(Icons.search_rounded), isDense: true),
                 ),
                 const SizedBox(height: 8),
               ],
@@ -209,18 +211,18 @@ class _ReceiveFormState extends State<_ReceiveForm> {
                 onChanged: (_) => setState(() => _error = null),
                 onSubmitted: (_) => _save(),
                 decoration: InputDecoration(
-                  labelText: 'Amount received',
+                  labelText: clinicWords.receiveAmount,
                   labelStyle: TextStyle(color: c.inText, fontWeight: FontWeight.w600),
                   floatingLabelStyle: TextStyle(color: c.inText, fontWeight: FontWeight.w600),
                   prefixText: Fmt.currency.isEmpty ? null : '${Fmt.currency}  ',
                   errorText: _error,
                   errorMaxLines: 2,
-                  helperText: 'Owes ${Fmt.money(d.owed)} for ${d.visits.length == 1 ? '1 visit' : '${d.visits.length} visits'} since ${Fmt.dayShort(d.since)}',
+                  helperText: clinicWords.receiveOwes(d.visits.length, Fmt.money(d.owed), Fmt.dayShort(d.since)),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(AppTheme.radius),
                     borderSide: BorderSide(color: c.inText, width: 1.5),
                   ),
-                  suffixIcon: IconButton(tooltip: 'Calculator', icon: const Icon(Icons.calculate_outlined), onPressed: _calculator),
+                  suffixIcon: IconButton(tooltip: texts.calculator, icon: const Icon(Icons.calculate_outlined), onPressed: _calculator),
                 ),
               ),
               if (split.isNotEmpty) ...[
@@ -232,21 +234,23 @@ class _ReceiveFormState extends State<_ReceiveForm> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Text('Oldest visit first', style: t.labelMedium?.copyWith(color: c.muted)),
+                        Text(clinicWords.receiveOldest, style: t.labelMedium?.copyWith(color: c.muted)),
                         const SizedBox(height: 4),
                         for (final (v, part) in split)
                           ClinicSum(
-                            '${Fmt.dayShort(v.at)}, ${v.doctorName}${(part * 100).round() < (v.owed * 100).round() ? ' (part)' : ''}',
+                            (part * 100).round() < (v.owed * 100).round()
+                                ? clinicWords.receivePart(Fmt.dayShort(v.at), v.doctorName)
+                                : [Fmt.dayShort(v.at), v.doctorName].join(texts.comma),
                             Fmt.money(part),
                           ),
-                        if ((d.owed - amount) >= 0.005) ClinicSum('Still owed after this', Fmt.money(d.owed - amount), color: c.outText),
+                        if ((d.owed - amount) >= 0.005) ClinicSum(clinicWords.receiveStill, Fmt.money(d.owed - amount), color: c.outText),
                       ],
                     ),
                   ),
                 ),
               ],
               const SizedBox(height: 16),
-              Text('Paid by', style: t.labelLarge),
+              Text(clinicWords.paidBy, style: t.labelLarge),
               const SizedBox(height: 8),
               Wrap(
                 spacing: 8,
@@ -261,7 +265,7 @@ class _ReceiveFormState extends State<_ReceiveForm> {
                 onTap: _pickDate,
                 borderRadius: BorderRadius.circular(AppTheme.radius),
                 child: InputDecorator(
-                  decoration: const InputDecoration(labelText: 'Received on', prefixIcon: Icon(Icons.calendar_today_outlined)),
+                  decoration: InputDecoration(labelText: clinicWords.receiveOn, prefixIcon: const Icon(Icons.calendar_today_outlined)),
                   child: Text(Fmt.day(_date)),
                 ),
               ),
@@ -269,7 +273,7 @@ class _ReceiveFormState extends State<_ReceiveForm> {
               TextField(
                 controller: _note,
                 textCapitalization: TextCapitalization.sentences,
-                decoration: const InputDecoration(labelText: 'Note (optional)', hintText: 'A reference'),
+                decoration: InputDecoration(labelText: clinicWords.noteOptional, hintText: clinicWords.receiveNoteHint),
               ),
               const SizedBox(height: 14),
               CashBookChoice(
@@ -277,7 +281,7 @@ class _ReceiveFormState extends State<_ReceiveForm> {
                 book: _book,
                 books: cc.cashBooks,
                 cashIn: true,
-                none: 'Add an Expense Tracker or a Shop to keep this money in a cash book too.',
+                none: clinicWords.cashBookNone,
                 onRecord: (v) => setState(() => _record = v),
                 onBook: (a) => setState(() => _book = a),
               ),
@@ -289,7 +293,7 @@ class _ReceiveFormState extends State<_ReceiveForm> {
         child: Padding(
           padding: EdgeInsets.fromLTRB(side, 8, side, 12 + MediaQuery.viewInsetsOf(context).bottom),
           child: DebtButton(
-            label: 'Receive payment',
+            label: clinicWords.receive,
             icon: collectIcon,
             color: clinicColors(context).collect,
             onTap: _saving || d == null || !cc.canEdit ? null : _save,
@@ -333,9 +337,9 @@ class _VisitReceiptSheet extends StatelessWidget {
     final c = context.watch<ClinicController>();
     final v = c.visit(visitId);
     if (v == null) {
-      return const Padding(
-        padding: EdgeInsets.all(24),
-        child: EmptyState(icon: Icons.receipt_outlined, title: 'Not here', message: 'This visit is no longer here.'),
+      return Padding(
+        padding: const EdgeInsets.all(24),
+        child: EmptyState(icon: Icons.receipt_outlined, title: clinicWords.notHere, message: clinicWords.visitGone),
       );
     }
     final receipt = visitReceipt(v, issuer: c.issuer, issuerLines: c.issuerLines);
@@ -370,12 +374,14 @@ class _ReceiptSheet extends StatelessWidget {
     final c = context.read<ClinicController>();
     final r = c.book.receipt(receiptId);
     if (r == null) return;
-    final line = c.canTakeLine(r.entryId) ? ' Its Cash In line in ${c.lines[r.entryId]!.$1} goes too.' : '';
+    final amount = Fmt.money(r.amount), day = Fmt.dayShort(r.at);
     final ok = await confirm(
       context,
-      title: 'Take back this payment?',
-      message: '${Fmt.money(r.amount)} on ${Fmt.dayShort(r.at)} no longer counts, and ${r.name} owes it again.$line',
-      confirmLabel: 'Take back',
+      title: clinicWords.takeBackTitle,
+      message: c.canTakeLine(r.entryId)
+          ? clinicWords.receiptTakeTextLine(amount, day, r.name, c.lines[r.entryId]!.$1)
+          : clinicWords.receiptTakeText(amount, day, r.name),
+      confirmLabel: clinicWords.takeBack,
     );
     if (!ok || !context.mounted) return;
     await c.deleteReceipt(receiptId);
@@ -389,9 +395,9 @@ class _ReceiptSheet extends StatelessWidget {
     final cash = context.cash;
     final r = c.book.receipt(receiptId);
     if (r == null) {
-      return const Padding(
-        padding: EdgeInsets.all(24),
-        child: EmptyState(icon: Icons.receipt_outlined, title: 'Payment taken back', message: 'This payment no longer counts.'),
+      return Padding(
+        padding: const EdgeInsets.all(24),
+        child: EmptyState(icon: Icons.receipt_outlined, title: clinicWords.receiptTaken, message: clinicWords.receiptTakenText),
       );
     }
     final receipt = paymentReceipt(r, c.book, issuer: c.issuer, issuerLines: c.issuerLines);
@@ -410,7 +416,7 @@ class _ReceiptSheet extends StatelessWidget {
                   children: [
                     Icon(Icons.check_circle_rounded, color: cash.inText),
                     const SizedBox(width: 8),
-                    Expanded(child: Text('Received: ${Fmt.money(r.amount)}', style: t.titleMedium)),
+                    Expanded(child: Text(clinicWords.receiptReceived(Fmt.money(r.amount)), style: t.titleMedium)),
                   ],
                 ),
               ),
@@ -419,7 +425,7 @@ class _ReceiptSheet extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.only(top: 8),
                 child: Text(
-                  line.$2 ? 'Its Cash In line was deleted in ${line.$1}.' : 'Also a Cash In line in ${line.$1}.',
+                  line.$2 ? clinicWords.receiptInBookGone(line.$1) : clinicWords.receiptInBook(line.$1),
                   style: t.bodySmall?.copyWith(color: cash.muted),
                 ),
               ),
@@ -432,7 +438,7 @@ class _ReceiptSheet extends StatelessWidget {
                   onPressed: () => _delete(context),
                   style: TextButton.styleFrom(foregroundColor: AppTheme.errorColor),
                   icon: const Icon(Icons.undo_rounded, size: 18),
-                  label: const Text('Take back this payment'),
+                  label: Text(clinicWords.receiptTakeBack),
                 ),
               ),
           ],

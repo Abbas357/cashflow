@@ -5,6 +5,8 @@ import 'package:provider/provider.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/responsive.dart';
+import '../../l10n/shared_texts.dart';
+import '../../l10n/staff_texts.dart';
 import '../../services/ads/ads.dart';
 import '../../state/ledger_controller.dart';
 import '../../state/staff_controller.dart';
@@ -22,6 +24,7 @@ import 'staff_forms.dart';
 import 'staff_widgets.dart';
 
 // Its reports come in the same download as the type (lib/ui/parts.dart).
+export '../../l10n/staff_texts.dart' show staffTexts;
 export 'staff_guide.dart' show staffGuide;
 export 'staff_reports.dart' show staffReport;
 
@@ -87,7 +90,7 @@ class _StaffViewState extends State<_StaffView> {
 
   bool _writable() {
     if (_staff.canEdit) return true;
-    toast(context, 'You can only view this account.');
+    toast(context, texts.viewOnlyAccount);
     return false;
   }
 
@@ -136,11 +139,11 @@ class _StaffViewState extends State<_StaffView> {
           children: [
             if (staff.canEdit) ...[
               IconButton(
-                tooltip: 'Pay day: ${payDayText(book.settings.payDay)}',
+                tooltip: staffWords.payDayTip('${book.settings.payDay}'),
                 icon: const Icon(Icons.event_repeat_outlined),
                 onPressed: () => openPayDay(context),
               ),
-              IconButton(tooltip: 'Add employee (Ctrl+M)', icon: const Icon(addStaffIcon), onPressed: _add),
+              IconButton(tooltip: staffWords.homeAddHint, icon: const Icon(addStaffIcon), onPressed: _add),
             ],
           ],
         ),
@@ -164,16 +167,13 @@ class _StaffViewState extends State<_StaffView> {
                     if (book.members.isEmpty) {
                       return EmptyState(
                         icon: Icons.badge_outlined,
-                        title: 'Salaries without the sums',
-                        message:
-                            'Add the people who work for you, on a monthly salary or a daily wage. Give advances, add '
-                            'bonuses, deductions and days absent, and see what each is owed on pay day. Pay one by one '
-                            'or everyone at once, and give a salary slip.',
+                        title: staffWords.homeEmpty,
+                        message: staffWords.homeEmptyText,
                         help: true,
                         action: staff.canEdit
                             ? Spot(
                                 'add',
-                                child: FilledButton.icon(onPressed: _add, icon: const Icon(addStaffIcon), label: const Text('Add an employee')),
+                                child: FilledButton.icon(onPressed: _add, icon: const Icon(addStaffIcon), label: Text(staffWords.homeAddFirst)),
                               )
                             : null,
                       );
@@ -208,10 +208,10 @@ class _StaffViewState extends State<_StaffView> {
                             child: ConstrainedBox(
                               constraints: const BoxConstraints(maxWidth: 760),
                               child: selected == null
-                                  ? const EmptyState(
+                                  ? EmptyState(
                                       icon: Icons.person_search_outlined,
-                                      title: 'No employee chosen',
-                                      message: 'Choose an employee on the list to see their month and history.',
+                                      title: staffWords.homeNoneChosen,
+                                      message: staffWords.homeNoneChosenText,
                                     )
                                   : BesideList(
                                       id: selected,
@@ -236,16 +236,16 @@ class _StaffViewState extends State<_StaffView> {
                 canEdit: staff.canEdit,
                 collect: (
                   spot: 'pay',
-                  label: 'Pay salary',
-                  tip: 'Record a salary paid (Ctrl+O)',
+                  label: staffWords.paySalary,
+                  tip: staffWords.homePayHint,
                   icon: paySalaryIcon,
                   color: colors.pay,
                   onTap: _pay,
                 ),
                 add: (
                   spot: 'advance',
-                  label: 'Give advance',
-                  tip: 'Money given now, taken off pay later (Ctrl+G)',
+                  label: staffWords.giveAdvance,
+                  tip: staffWords.homeAdvanceHint,
                   icon: advanceIcon,
                   color: colors.advance,
                   onTap: _advance,
@@ -254,7 +254,7 @@ class _StaffViewState extends State<_StaffView> {
                 collected: totals.paid,
                 outstanding: totals.left,
                 arrears: totals.advances,
-                labels: ('Payable', 'Paid', 'To pay', 'Advances out'),
+                labels: (staffWords.payable, texts.paid, staffWords.homeToPay, staffWords.advancesOut),
                 footer: const AdBanner(),
               ),
             ],
@@ -312,14 +312,14 @@ class _StaffList extends StatelessWidget {
     final counts = StaffBook.counts(listed, month);
     final left = book.list(month, show: StaffShow.left).length;
     final filters = [
-      (StaffShow.all, 'All ${listed.length}'),
+      (StaffShow.all, staffWords.homeAll(listed.length)),
       for (final (s, n, label) in [
-        (StaffShow.notPaid, (counts[DueStatus.notPaid] ?? 0) + (counts[DueStatus.overdue] ?? 0), 'Not paid'),
-        (StaffShow.partPaid, counts[DueStatus.partPaid] ?? 0, 'Part paid'),
-        (StaffShow.paid, counts[DueStatus.paid] ?? 0, 'Paid'),
+        (StaffShow.notPaid, (counts[DueStatus.notPaid] ?? 0) + (counts[DueStatus.overdue] ?? 0), staffWords.homeNotPaid),
+        (StaffShow.partPaid, counts[DueStatus.partPaid] ?? 0, staffWords.homePartPaid),
+        (StaffShow.paid, counts[DueStatus.paid] ?? 0, staffWords.homePaid),
       ])
-        if (n > 0 || show == s) (s, '$label $n'),
-      if (left > 0 || show == StaffShow.left) (StaffShow.left, 'Left $left'),
+        if (n > 0 || show == s) (s, label(n)),
+      if (left > 0 || show == StaffShow.left) (StaffShow.left, staffWords.homeLeft(left)),
     ];
 
     return LazyList(
@@ -334,13 +334,13 @@ class _StaffList extends StatelessWidget {
             onChanged: (_) => onSearch(),
             textInputAction: TextInputAction.search,
             decoration: InputDecoration(
-              hintText: 'Search by name, role or phone',
+              hintText: staffWords.searchHint,
               prefixIcon: const Icon(Icons.search_rounded),
               isDense: true,
               suffixIcon: search.text.isEmpty
                   ? null
                   : IconButton(
-                      tooltip: 'Clear',
+                      tooltip: texts.clear,
                       icon: const Icon(Icons.close_rounded),
                       onPressed: () {
                         search.clear();
@@ -367,7 +367,7 @@ class _StaffList extends StatelessWidget {
         if (shown.isEmpty)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 24),
-            child: Text('No employees here.', style: t.bodyMedium?.copyWith(color: c.muted), textAlign: TextAlign.center),
+            child: Text(staffWords.homeNobody, style: t.bodyMedium?.copyWith(color: c.muted), textAlign: TextAlign.center),
           ),
       ],
       count: shown.length,
@@ -392,7 +392,7 @@ class _StaffList extends StatelessWidget {
               style: TextButton.styleFrom(minimumSize: const Size.fromHeight(44)),
               onPressed: onAdd,
               icon: const Icon(addStaffIcon, size: 18),
-              label: const Text('Add employee'),
+              label: Text(staffWords.employeeAdd),
             ),
           ),
       ],
@@ -428,7 +428,7 @@ class _MonthCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Pay day ${Fmt.dayShort(payDay)}', style: t.labelLarge?.copyWith(color: c.muted)),
+            Text(staffWords.homePayDay(Fmt.dayShort(payDay)), style: t.labelLarge?.copyWith(color: c.muted)),
             const SizedBox(height: 6),
             Wrap(
               crossAxisAlignment: WrapCrossAlignment.end,
@@ -437,7 +437,7 @@ class _MonthCard extends StatelessWidget {
                 Text(veiled(context, Fmt.money(settled)), style: moneyStyle(t.headlineSmall, weight: FontWeight.w800, color: c.inText)),
                 Padding(
                   padding: const EdgeInsets.only(bottom: 3),
-                  child: Text('of ${veiled(context, Fmt.money(totals.payable))} paid', style: t.bodyMedium?.copyWith(color: c.muted)),
+                  child: Text(staffWords.homeOfPaid(veiled(context, Fmt.money(totals.payable))), style: t.bodyMedium?.copyWith(color: c.muted)),
                 ),
               ],
             ),
@@ -449,8 +449,8 @@ class _MonthCard extends StatelessWidget {
             const SizedBox(height: 8),
             Text(
               paying.isEmpty
-                  ? 'Nothing to pay for ${Fmt.month(month)} yet.'
-                  : '$paid of ${paying.length} ${paying.length == 1 ? 'employee is' : 'employees are'} paid for ${Fmt.month(month)}.',
+                  ? staffWords.homeNothing(Fmt.month(month))
+                  : staffWords.homeEmployeesPaid(paying.length, paid, Fmt.month(month)),
               style: t.bodySmall,
             ),
             if (onPayAll != null && owed.length > 1) ...[
@@ -461,7 +461,7 @@ class _MonthCard extends StatelessWidget {
                 icon: const Icon(paySalaryIcon, size: 18),
                 label: FittedBox(
                   fit: BoxFit.scaleDown,
-                  child: Text('Pay everyone: ${owed.length}, ${veiled(context, Fmt.money(totals.left))}'),
+                  child: Text(staffWords.homePayEveryone(owed.length, veiled(context, Fmt.money(totals.left)))),
                 ),
               ),
             ],
@@ -491,16 +491,16 @@ class _StaffTile extends StatelessWidget {
     final detail = [
       if (s.member.role.isNotEmpty) s.member.role,
       if (s.member.role.isEmpty && (s.person?.phone ?? '').isNotEmpty) s.person!.phone,
-      if (s.daily) 'Daily wage',
+      if (s.daily) staffWords.dailyWage,
     ].join('  ·  ');
     final (amount, under) = balance >= 0.005
-        ? (veiled(context, Fmt.money(balance)), status == DueStatus.partPaid ? 'left' : 'to pay')
+        ? (veiled(context, Fmt.money(balance)), status == DueStatus.partPaid ? staffWords.underLeft : staffWords.underToPay)
         : balance <= -0.005
-        ? (veiled(context, Fmt.money(-balance)), 'they owe')
+        ? (veiled(context, Fmt.money(-balance)), staffWords.underTheyOwe)
         : status == DueStatus.paid
-        ? (veiled(context, Fmt.money(s.paidIn(month))), 'paid')
+        ? (veiled(context, Fmt.money(s.paidIn(month))), staffWords.underPaid)
         : status == DueStatus.notStarted
-        ? (veiled(context, Fmt.money(s.salaryIn(month))), s.daily ? 'a day' : 'a month')
+        ? (veiled(context, Fmt.money(s.salaryIn(month))), s.daily ? staffWords.underDay : staffWords.underMonth)
         : ('', '');
     final amountColor = switch (status) {
       DueStatus.overdue => c.outText,

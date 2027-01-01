@@ -4,6 +4,8 @@ import 'package:provider/provider.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../data/models/models.dart';
+import '../../l10n/bookings_texts.dart';
+import '../../l10n/shared_texts.dart';
 import '../../state/booking_controller.dart';
 import '../people/send_reminder.dart';
 import '../reports/pdf_door.dart';
@@ -29,7 +31,7 @@ class BookingPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final b = context.watch<BookingController>().booking(bookingId);
     return Scaffold(
-      appBar: AppBar(title: Text(b == null ? 'Booking' : 'Booking ${bookingNumber(b.id)}')),
+      appBar: AppBar(title: Text(b == null ? bookingsWords.booking : bookingsWords.bookingNumbered(bookingNumber(b.id)))),
       body: BookingPane(bookingId: bookingId, onGone: () => Navigator.of(context).maybePop()),
     );
   }
@@ -45,12 +47,14 @@ class BookingPane extends StatelessWidget {
   const BookingPane({super.key, required this.bookingId, required this.onGone});
 
   Future<void> _handOver(BuildContext context, BookingState b) async {
+    final count = b.lines.fold(0, (s, l) => s + l.quantity);
     final ok = await confirm(
       context,
-      title: 'Hand it over?',
-      message: '${b.things} ${b.lines.length == 1 && b.lines.first.quantity == 1 ? 'goes' : 'go'} out to ${b.name} now, due back '
-          '${b.timed ? '${Fmt.dayShort(b.ends)} at ${Fmt.time(b.ends)}' : 'on ${Fmt.dayShort(b.ends)}'}.',
-      confirmLabel: 'Hand over',
+      title: bookingsWords.paneHandOverTitle,
+      message: b.timed
+          ? bookingsWords.paneHandOverTextAt(count, b.things, b.name, Fmt.dayShort(b.ends), Fmt.time(b.ends))
+          : bookingsWords.paneHandOverText(count, b.things, b.name, Fmt.dayShort(b.ends)),
+      confirmLabel: bookingsWords.paneHandOver,
       destructive: false,
     );
     if (ok && context.mounted) await context.read<BookingController>().handOver(b.booking, DateTime.now());
@@ -60,7 +64,7 @@ class BookingPane extends StatelessWidget {
     final done = await openReturnForm(context, b.id);
     if (!done || !context.mounted) return;
     final now = context.read<BookingController>().booking(b.id);
-    if (now != null) await Pdf.preview(context, 'Final bill ${bookingNumber(now.id)}', Pdf.booking(paperOf(context, now)));
+    if (now != null) await Pdf.preview(context, '${bookingsWords.finalBill} ${bookingNumber(now.id)}', Pdf.booking(paperOf(context, now)));
   }
 
   void _send(BuildContext context, BookingState b) {
@@ -68,7 +72,7 @@ class BookingPane extends StatelessWidget {
     showSendReminder(
       context,
       person: b.person,
-      title: 'Send the ${p.title.toLowerCase()}',
+      title: p.finalBill ? bookingsWords.paneSendBill : bookingsWords.paneSendSlip,
       subject: '${p.title} ${p.number}',
       message: p.text,
     );
@@ -77,7 +81,7 @@ class BookingPane extends StatelessWidget {
   void _remind(BuildContext context, BookingState b) => showSendReminder(
     context,
     person: b.person,
-    subject: 'Booking ${bookingNumber(b.id)}',
+    subject: bookingsWords.bookingNumbered(bookingNumber(b.id)),
     message: bookingAskText(b, context.read<BookingController>().name),
   );
 
@@ -88,7 +92,7 @@ class BookingPane extends StatelessWidget {
     final t = Theme.of(context).textTheme;
     final cash = context.cash;
     if (b == null) {
-      return const EmptyState(icon: Icons.event_busy_outlined, title: 'Not here', message: 'This booking is no longer here.');
+      return EmptyState(icon: Icons.event_busy_outlined, title: bookingsWords.notHere, message: bookingsWords.bookingGone);
     }
     final bk = b.booking;
     final edit = c.canEdit;
@@ -142,42 +146,42 @@ class BookingPane extends StatelessWidget {
                 Text(Fmt.money(b.value), style: moneyStyle(t.titleLarge, weight: FontWeight.w800)),
                 if (b.live)
                   Text(
-                    b.owing ? '${Fmt.money(b.balance)} to collect' : 'Paid in full',
+                    b.owing ? bookingsWords.paneToCollect(Fmt.money(b.balance)) : bookingsWords.paidInFull,
                     style: t.bodySmall?.copyWith(color: b.owing ? cash.outText : cash.inText, fontWeight: FontWeight.w600),
                   )
                 else
-                  Text('kept of ${Fmt.money(b.total)}', style: t.bodySmall?.copyWith(color: cash.muted)),
+                  Text(bookingsWords.paneKeptOf(Fmt.money(b.total)), style: t.bodySmall?.copyWith(color: cash.muted)),
               ],
             ),
           ],
         ),
         const SizedBox(height: 8),
-        fact(Icons.event_outlined, '${b.when}, ${lengthText(b.length, timed: b.timed)}'),
+        fact(Icons.event_outlined, '${b.when}${texts.comma}${lengthText(b.length, timed: b.timed)}'),
         if (bk.place.trim().isNotEmpty) fact(Icons.place_outlined, bk.place.trim()),
         if (b.person?.phone.isNotEmpty ?? false) fact(Icons.phone_outlined, b.person!.phone),
-        if (bk.outAt != null) fact(Icons.local_shipping_outlined, 'Handed over ${Fmt.dayShort(bk.outAt!)}'),
-        if (bk.returnedAt != null) fact(Icons.assignment_turned_in_outlined, 'Returned ${Fmt.dayShort(bk.returnedAt!)}'),
-        if (bk.cancelledAt != null) fact(Icons.event_busy_outlined, 'Cancelled ${Fmt.dayShort(bk.cancelledAt!)}'),
+        if (bk.outAt != null) fact(Icons.local_shipping_outlined, bookingsWords.paneHandedOver(Fmt.dayShort(bk.outAt!))),
+        if (bk.returnedAt != null) fact(Icons.assignment_turned_in_outlined, bookingsWords.paneReturnedOn(Fmt.dayShort(bk.returnedAt!))),
+        if (bk.cancelledAt != null) fact(Icons.event_busy_outlined, bookingsWords.paneCancelled(Fmt.dayShort(bk.cancelledAt!))),
         if (b.overbooked) ...[
           const SizedBox(height: 12),
           BookingNotice(
-            'Overbooked by ${b.overBy}: more ${b.overWhat} are booked on these dates than you have. Two bookings were probably '
-            'made at once on different devices. Change or cancel one of them.',
+            bookingsWords.paneOverbooked(b.overBy, b.overWhat),
             color: cash.outText,
-            action: edit ? TextButton(onPressed: () => openBookingForm(context, bookingId: b.id), child: const Text('Change')) : null,
+            action: edit ? TextButton(onPressed: () => openBookingForm(context, bookingId: b.id), child: Text(texts.change)) : null,
           ),
         ],
         if (b.late) ...[
           const SizedBox(height: 12),
           BookingNotice(
-            'Due back ${b.timed ? '${Fmt.dayShort(b.ends)} at ${Fmt.time(b.ends)}' : Fmt.dayShort(b.ends)}. Coming back now adds '
-            '${Fmt.money(b.lateChargeAt(DateTime.now()))} at the booking\'s rates.',
+            b.timed
+                ? bookingsWords.paneLateAt(Fmt.dayShort(b.ends), Fmt.time(b.ends), Fmt.money(b.lateChargeAt(DateTime.now())))
+                : bookingsWords.paneLate(Fmt.dayShort(b.ends), Fmt.money(b.lateChargeAt(DateTime.now()))),
             icon: Icons.alarm_rounded,
           ),
         ],
         if (b.overpaid >= 0.005) ...[
           const SizedBox(height: 12),
-          BookingNotice('Paid ${Fmt.money(b.overpaid)} more than the total. It was probably changed after a payment; check it, or take a payment back.'),
+          BookingNotice(bookingsWords.paneOverpaid(Fmt.money(b.overpaid))),
         ],
         const SizedBox(height: 14),
         Wrap(
@@ -185,22 +189,22 @@ class BookingPane extends StatelessWidget {
           runSpacing: 8,
           children: [
             if (edit && b.live && (b.owing || b.depositDue >= 0.005))
-              action(collectIcon, 'Receive payment', () => openReceiveForm(context, bookingId: b.id), filled: true, color: colors.collect),
+              action(collectIcon, bookingsWords.receive, () => openReceiveForm(context, bookingId: b.id), filled: true, color: colors.collect),
             if (edit && b.status == BookingStatus.booked)
-              action(Icons.local_shipping_outlined, 'Hand over', () => _handOver(context, b), filled: true, color: colors.add),
+              action(Icons.local_shipping_outlined, bookingsWords.paneHandOver, () => _handOver(context, b), filled: true, color: colors.add),
             if (edit && b.status == BookingStatus.out)
-              action(Icons.assignment_turned_in_outlined, 'Returned', () => _returned(context, b), filled: true, color: colors.add),
-            if (edit && b.live && !bk.returned) action(Icons.edit_outlined, 'Edit', () => openBookingForm(context, bookingId: b.id)),
-            action(Icons.picture_as_pdf_outlined, bk.returned ? 'Final bill' : 'Slip', () {
+              action(Icons.assignment_turned_in_outlined, bookingsWords.paneReturned, () => _returned(context, b), filled: true, color: colors.add),
+            if (edit && b.live && !bk.returned) action(Icons.edit_outlined, texts.edit, () => openBookingForm(context, bookingId: b.id)),
+            action(Icons.picture_as_pdf_outlined, bk.returned ? bookingsWords.finalBill : bookingsWords.paneSlip, () {
               final p = paperOf(context, b);
               Pdf.preview(context, '${p.title} ${p.number}', Pdf.booking(p));
             }),
-            action(Icons.print_outlined, 'Print', () {
+            action(Icons.print_outlined, texts.print, () {
               final p = paperOf(context, b);
               Pdf.print(context, '${p.title} ${p.number}', Pdf.booking(p));
             }),
-            action(Icons.share_outlined, 'Send', () => _send(context, b)),
-            if (b.owing) action(Icons.notifications_active_outlined, 'Send a reminder', () => _remind(context, b)),
+            action(Icons.share_outlined, texts.send, () => _send(context, b)),
+            if (b.owing) action(Icons.notifications_active_outlined, texts.reminderSend, () => _remind(context, b)),
           ],
         ),
         const SizedBox(height: 16),
@@ -232,12 +236,12 @@ class BookingPane extends StatelessWidget {
                   ),
                 if (b.charges.isNotEmpty || b.sums.discount > 0) Divider(height: 18, color: cash.hairline),
                 for (final x in b.charges) BookingSum(x.label, Fmt.money(x.amount)),
-                if (b.sums.discount > 0) BookingSum('Discount', '-${Fmt.money(b.sums.discountAmount)}'),
+                if (b.sums.discount > 0) BookingSum(bookingsWords.discount, '-${Fmt.money(b.sums.discountAmount)}'),
                 Divider(height: 18, color: cash.hairline),
-                BookingSum('Total', Fmt.money(b.total), strong: true),
+                BookingSum(texts.total, Fmt.money(b.total), strong: true),
                 if (b.paid >= 0.005 || b.live) ...[
-                  BookingSum('Paid', '-${Fmt.money(b.paid)}', color: cash.inText),
-                  if (b.live) BookingSum('Balance', Fmt.money(b.balance), strong: true, color: b.owing ? cash.outText : null),
+                  BookingSum(bookingsWords.paid, '-${Fmt.money(b.paid)}', color: cash.inText),
+                  if (b.live) BookingSum(bookingsWords.balance, Fmt.money(b.balance), strong: true, color: b.owing ? cash.outText : null),
                 ],
               ],
             ),
@@ -256,17 +260,17 @@ class BookingPane extends StatelessWidget {
                     children: [
                       Icon(Icons.lock_outline_rounded, size: 18, color: cash.muted),
                       const SizedBox(width: 8),
-                      Text('Security deposit', style: t.titleSmall),
+                      Text(bookingsWords.deposit, style: t.titleSmall),
                     ],
                   ),
                   const SizedBox(height: 6),
-                  if (bk.deposit >= 0.005) BookingSum('Asked for', Fmt.money(bk.deposit)),
-                  BookingSum('Taken', Fmt.money(b.depositTaken)),
-                  if (b.depositHeld >= 0.005) BookingSum('Held now', Fmt.money(b.depositHeld), strong: true),
-                  if (b.depositDue >= 0.005) BookingSum('Still to take', Fmt.money(b.depositDue), color: warnColor(context)),
+                  if (bk.deposit >= 0.005) BookingSum(bookingsWords.paneAskedFor, Fmt.money(bk.deposit)),
+                  BookingSum(bookingsWords.paneTaken, Fmt.money(b.depositTaken)),
+                  if (b.depositHeld >= 0.005) BookingSum(bookingsWords.paneHeldNow, Fmt.money(b.depositHeld), strong: true),
+                  if (b.depositDue >= 0.005) BookingSum(bookingsWords.paneStillToTake, Fmt.money(b.depositDue), color: warnColor(context)),
                   if (b.closed && b.depositTaken >= 0.005) ...[
-                    BookingSum('Given back', Fmt.money(b.depositBack)),
-                    if (b.depositKept >= 0.005) BookingSum('Kept towards the bill', Fmt.money(b.depositKept), color: cash.inText),
+                    BookingSum(bookingsWords.givenBack, Fmt.money(b.depositBack)),
+                    if (b.depositKept >= 0.005) BookingSum(bookingsWords.keptTowardsBill, Fmt.money(b.depositKept), color: cash.inText),
                   ],
                 ],
               ),
@@ -279,7 +283,7 @@ class BookingPane extends StatelessWidget {
         ],
         if (receipts.isNotEmpty || backs.isNotEmpty) ...[
           const SizedBox(height: 20),
-          Text('Money', style: t.titleSmall?.copyWith(color: cash.muted)),
+          Text(bookingsWords.paneMoney, style: t.titleSmall?.copyWith(color: cash.muted)),
           const SizedBox(height: 6),
           Card(
             margin: EdgeInsets.zero,
@@ -292,9 +296,9 @@ class BookingPane extends StatelessWidget {
                     subtitle: Text(
                       [
                         r.method.label,
-                        if (r.deposit >= 0.005) 'with ${Fmt.money(r.deposit)} deposit',
+                        if (r.deposit >= 0.005) bookingsWords.paneWithDeposit(Fmt.money(r.deposit)),
                         if (r.note.isNotEmpty) r.note,
-                      ].join(', '),
+                      ].join(texts.comma),
                     ),
                     trailing: Text(Fmt.money(r.amount), style: moneyStyle(t.titleSmall, color: cash.inText)),
                     onTap: () => showBookingReceipt(context, r.id),
@@ -303,7 +307,7 @@ class BookingPane extends StatelessWidget {
                   ListTile(
                     leading: Icon(Icons.north_east_rounded, color: cash.outText),
                     title: Text(Fmt.dayShort(p.occurredAt)),
-                    subtitle: Text('${p.kind.label}, ${p.method.label}'),
+                    subtitle: Text('${p.kind.label}${texts.comma}${p.method.label}'),
                     trailing: Text('-${Fmt.money(p.amount)}', style: moneyStyle(t.titleSmall, color: cash.outText)),
                   ),
               ],
@@ -318,7 +322,7 @@ class BookingPane extends StatelessWidget {
               style: TextButton.styleFrom(foregroundColor: AppTheme.errorColor),
               onPressed: () => openCancelForm(context, b.id),
               icon: const Icon(Icons.event_busy_outlined, size: 18),
-              label: const Text('Cancel booking'),
+              label: Text(bookingsWords.bookingCancel),
             ),
           ),
         ],

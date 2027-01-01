@@ -611,9 +611,8 @@ What the app says is not in the code. The texts stand in `lib/l10n/`, one
 folder for each set, in English (`lib/l10n/shared/shared_en.arb`), and the code
 asks for one by its name: `texts.save`, or `texts.memberRemoveTitle(name)` for one with
 a value. The set `shared` is what the first screen and all account types
-share. Debt, Savings, Committee, Bills (with the things to do), Group, Grocery, Shop, Bus Fare,
-Tailor, Rent and Help have a set each, asked for as `debtWords.<name>` and so on. The other
-account types still have theirs in the code and get sets of their own in part d of Phase 40.
+share. Every other account type has a set of its own, asked for as `debtWords.<name>`,
+`feesWords.<name>` and so on, and so has Help. Bills and the things to do share one.
 
 To add or change a text, edit the `.arb` file and run:
 

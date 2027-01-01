@@ -1,0 +1,1589 @@
+{
+  "@@locale": "en",
+  "amountMissing": "Enter the amount",
+  "askDues": "{count, plural, =1{Hello {name}, a reminder from {clinic}: {amount} is still to pay for your visit of {date}. Thank you.} other{Hello {name}, a reminder from {clinic}: {amount} is still to pay for {count} visits since {date}. Thank you.}}",
+  "@askDues": {
+    "description": "A message to a patient who owes. The number is that of the visits.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      },
+      "clinic": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "askNext": "Hello {name}, a reminder from {clinic}: your next visit is on {date}. Thank you.",
+  "@askNext": {
+    "description": "A message to a patient.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "clinic": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "cashBookNone": "Add an Expense Tracker or a Shop to keep this money in a cash book too.",
+  "@cashBookNone": {
+    "description": "In place of a choice of cash books."
+  },
+  "charged": "Charged",
+  "@charged": {
+    "description": "Beside an amount, above an amount, and the head of a column: the fees less the discount."
+  },
+  "close": "Close the day",
+  "@close": {
+    "description": "A title, and a line of a menu: the cash is counted."
+  },
+  "closeAll": "All collected",
+  "@closeAll": {
+    "description": "Beside an amount."
+  },
+  "closeCash": "Cash collected",
+  "@closeCash": {
+    "description": "Beside an amount."
+  },
+  "closeCosts": "Less costs paid from the cash",
+  "@closeCosts": {
+    "description": "Beside an amount."
+  },
+  "closeCounted": "Counted in the drawer (optional)",
+  "@closeCounted": {
+    "description": "The label of an amount."
+  },
+  "closeCountedHelp": "Count the cash to check it.",
+  "@closeCountedHelp": {
+    "description": "Under the amount counted in the drawer."
+  },
+  "closeDoctors": "Less paid to doctors from the cash",
+  "@closeDoctors": {
+    "description": "Beside an amount."
+  },
+  "closeDrawer": "Cash in the drawer",
+  "@closeDrawer": {
+    "description": "Beside an amount."
+  },
+  "closeMatches": "It matches.",
+  "@closeMatches": {
+    "description": "Under the amount counted in the drawer."
+  },
+  "closeMore": "{amount} more than it should be.",
+  "@closeMore": {
+    "description": "Under the amount counted in the drawer.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "closeNothing": "Nothing collected",
+  "@closeNothing": {
+    "description": "Beside an amount."
+  },
+  "closeOwed": "Owed for this day's visits: {owed}. Discounts given: {discounts}.",
+  "@closeOwed": {
+    "description": "Under the cash of a day. Both are amounts.",
+    "placeholders": {
+      "owed": {
+        "type": "String"
+      },
+      "discounts": {
+        "type": "String"
+      }
+    }
+  },
+  "closeShort": "{amount} short.",
+  "@closeShort": {
+    "description": "Under the amount counted in the drawer: that much is missing.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "closeWith": "Close the day: {amount} in cash",
+  "@closeWith": {
+    "description": "A button.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "consultation": "Consultation",
+  "@consultation": {
+    "description": "A service a new clinic starts with, and a choice: the service filled in on every new visit."
+  },
+  "cost": "Cost",
+  "@cost": {
+    "description": "In place of a name that was left empty: what money was spent on."
+  },
+  "costAdd": "Add a cost",
+  "@costAdd": {
+    "description": "A button, and a title."
+  },
+  "costDeleteText": "{what}, {amount} on {date}.",
+  "@costDeleteText": {
+    "description": "Under the question \"Delete this cost?\".",
+    "placeholders": {
+      "what": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "costDeleteTitle": "Delete this cost?",
+  "@costDeleteTitle": {
+    "description": "A question."
+  },
+  "costEdit": "Edit cost",
+  "@costEdit": {
+    "description": "A title."
+  },
+  "costPower": "Power",
+  "@costPower": {
+    "description": "A cost of the clinic: electricity."
+  },
+  "costRent": "Rent",
+  "@costRent": {
+    "description": "A cost of the clinic, and an example in an empty field."
+  },
+  "costs": "Costs",
+  "@costs": {
+    "description": "A title, a line of a menu, and beside an amount."
+  },
+  "costsCollected": "Collected from patients",
+  "@costsCollected": {
+    "description": "Beside an amount."
+  },
+  "costsCount": "Costs  {count}",
+  "@costsCount": {
+    "description": "A heading above a list, and how many they are.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "costsDoctors": "Paid to doctors",
+  "@costsDoctors": {
+    "description": "Beside an amount."
+  },
+  "costsLeft": "Left for the clinic",
+  "@costsLeft": {
+    "description": "Beside an amount."
+  },
+  "costsNone": "No costs in {period}",
+  "@costsNone": {
+    "description": "A heading. The period is written like \"December 2026\".",
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "costsShort": "Short by",
+  "@costsShort": {
+    "description": "Beside an amount: more went out than came in."
+  },
+  "costStaff": "Staff",
+  "@costStaff": {
+    "description": "A cost of the clinic: wages."
+  },
+  "costSupplies": "Supplies",
+  "@costSupplies": {
+    "description": "A cost of the clinic: bandages, medicine and the like."
+  },
+  "costWhat": "What for",
+  "@costWhat": {
+    "description": "The label of a field: what money was spent on."
+  },
+  "costWhatMissing": "Say what it was for",
+  "day": "Day",
+  "@day": {
+    "description": "The head of a column, and the label of the day of a visit."
+  },
+  "dayAfter": "Day after",
+  "@dayAfter": {
+    "description": "Shown when the mouse rests on an arrow."
+  },
+  "dayBefore": "Day before",
+  "@dayBefore": {
+    "description": "Shown when the mouse rests on an arrow."
+  },
+  "dayChoose": "Tap to choose a day",
+  "@dayChoose": {
+    "description": "Under the day."
+  },
+  "details": "Clinic details",
+  "@details": {
+    "description": "A title, and a line of a menu."
+  },
+  "detailsDays": "Follow up days",
+  "@detailsDays": {
+    "description": "The label of a number: for how many days a patient who comes again pays the follow up fee."
+  },
+  "detailsDaysHelp": "A patient seen again within these days is offered the follow up fee. 0 for never.",
+  "detailsName": "Clinic name",
+  "@detailsName": {
+    "description": "The label of a field."
+  },
+  "discount": "Discount",
+  "@discount": {
+    "description": "Beside an amount."
+  },
+  "discounts": "Discounts",
+  "@discounts": {
+    "description": "The head of a column."
+  },
+  "doctor": "Doctor",
+  "@doctor": {
+    "description": "The head of a column, and in place of a name that is not known."
+  },
+  "doctorAdd": "Add a doctor",
+  "@doctorAdd": {
+    "description": "A button, and a title."
+  },
+  "doctorAhead": "Paid ahead by {amount}",
+  "@doctorAhead": {
+    "description": "About a doctor who was paid more than they earned.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "doctorCharged": "charged",
+  "@doctorCharged": {
+    "description": "Under an amount: what the patients of a doctor were charged."
+  },
+  "doctorGone": "No longer here",
+  "@doctorGone": {
+    "description": "A switch: the doctor has left the clinic."
+  },
+  "doctorGoneText": "Not offered for new visits. Their visits and share stay.",
+  "@doctorGoneText": {
+    "description": "Under the switch \"No longer here\"."
+  },
+  "doctorInside": "the doctor",
+  "@doctorInside": {
+    "description": "In place of a name in \"500 paid to the doctor on 5 Jan\"."
+  },
+  "doctorLeft": "{name} (left)",
+  "@doctorLeft": {
+    "description": "A doctor who no longer works here.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "doctorNameHint": "Dr Ayesha Khan",
+  "@doctorNameHint": {
+    "description": "An example, shown in an empty field."
+  },
+  "doctorNameMissing": "Enter the doctor's name",
+  "doctorOwed": "Owed to them now: {amount}",
+  "@doctorOwed": {
+    "description": "About a doctor.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "doctorOwedNothing": "Nothing owed to them",
+  "@doctorOwedNothing": {
+    "description": "About a doctor."
+  },
+  "doctorPaid": "paid to them",
+  "@doctorPaid": {
+    "description": "Under an amount: what a doctor was paid."
+  },
+  "doctorPatients": "{count, plural, other{patients}}",
+  "@doctorPatients": {
+    "description": "Under the number of patients of a doctor.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "doctorPay": "Pay doctor",
+  "@doctorPay": {
+    "description": "A button."
+  },
+  "doctorRemoveText": "They are no longer offered for a visit.",
+  "@doctorRemoveText": {
+    "description": "Under the question whether to remove a doctor."
+  },
+  "doctors": "Doctors",
+  "@doctors": {
+    "description": "A heading."
+  },
+  "doctorsAndShares": "Doctors and shares",
+  "@doctorsAndShares": {
+    "description": "A title, and a line of a menu."
+  },
+  "doctorShare": "their share",
+  "@doctorShare": {
+    "description": "Under an amount: what a doctor earned."
+  },
+  "doctorShareNew": "A new share counts for visits from now on. Visits already taken keep the share they were taken with.",
+  "doctorsNone": "No doctors yet",
+  "@doctorsNone": {
+    "description": "A title."
+  },
+  "doctorsNoneText": "Add each doctor who sees patients, with their share.",
+  "doctorsPaidIn": "Paid to doctors in {period}",
+  "@doctorsPaidIn": {
+    "description": "A heading. The period is written like \"December 2026\".",
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "doctorTheirShare": "Their share",
+  "@doctorTheirShare": {
+    "description": "A heading above the share of a doctor."
+  },
+  "dueBack": "Due back this day  {count}",
+  "@dueBack": {
+    "description": "A heading: patients who were told to come again on this day, and how many they are.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dueBackLine": "{patient}, to see {doctor}",
+  "@dueBackLine": {
+    "description": "A patient who was told to come again.",
+    "placeholders": {
+      "patient": {
+        "type": "String"
+      },
+      "doctor": {
+        "type": "String"
+      }
+    }
+  },
+  "dueBackToday": "Due back today  {count}",
+  "@dueBackToday": {
+    "description": "A heading: patients who were told to come again today, and how many they are.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dueNotice": "Due back today: {patient}, to see {doctor}",
+  "@dueNotice": {
+    "description": "A notice on the phone.",
+    "placeholders": {
+      "patient": {
+        "type": "String"
+      },
+      "doctor": {
+        "type": "String"
+      }
+    }
+  },
+  "editNamed": "Edit {name}",
+  "@editNamed": {
+    "description": "A title. The name of a doctor or of a service.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "fee": "Fee",
+  "@fee": {
+    "description": "The label of an amount: what one service costs."
+  },
+  "fees": "Fees",
+  "@fees": {
+    "description": "Beside an amount and above an amount: what the services cost before a discount."
+  },
+  "followUp": "Follow up",
+  "@followUp": {
+    "description": "A service a new clinic starts with, and a choice: the service filled in for a patient who comes again within a few days."
+  },
+  "fromCash": "from the cash",
+  "@fromCash": {
+    "description": "In a line about money that was paid: it came out of the cash drawer."
+  },
+  "guideConsultation": "Type the fee of a consultation. The other fees can wait.",
+  "guideDay": "The day at a glance: the patients, the fees taken and what is still owed.",
+  "guideDoctor": "Type the name of the doctor who sees the patients.",
+  "guideSave": "Press to start your clinic.",
+  "guideSetup": "Press here to set up your clinic.",
+  "guideVisit": "When a patient comes, press here. They get the next token.",
+  "homeAll": "All  {count}",
+  "@homeAll": {
+    "description": "A choice: the patients of every doctor, and how many they are.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeAllDues": "All dues",
+  "@homeAllDues": {
+    "description": "Above an amount: what every patient still owes, from any day."
+  },
+  "homeChargedToday": "Charged today",
+  "@homeChargedToday": {
+    "description": "Above an amount."
+  },
+  "homeCollected": "collected",
+  "@homeCollected": {
+    "description": "Under an amount."
+  },
+  "homeDiscounts": "discounts",
+  "@homeDiscounts": {
+    "description": "Under an amount."
+  },
+  "homeEmpty": "Run your clinic",
+  "@homeEmpty": {
+    "description": "A title, before the clinic is set up."
+  },
+  "homeEmptyText": "Add your doctors and their share, and your services with their fees. Then take each patient with a token, collect fees, and see what each doctor is owed.",
+  "homeNobody": "No patient on this day.",
+  "homeNobodyToday": "No patient yet today.",
+  "homeNoPatients": "No patients",
+  "@homeNoPatients": {
+    "description": "A heading above an empty list."
+  },
+  "homeNoVisit": "No visit chosen",
+  "@homeNoVisit": {
+    "description": "A title."
+  },
+  "homeNoVisitText": "Choose a token to see the visit and the patient's earlier visits.",
+  "homePatients": "{count, plural, =1{patient} other{patients}}",
+  "@homePatients": {
+    "description": "Under the number of patients of the day.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeReceiveHelp": "Record money received (Ctrl+I)",
+  "@homeReceiveHelp": {
+    "description": "Shown when the mouse rests on a button. Ctrl+I are keys and stay."
+  },
+  "homeTokens": "Tokens  {count}",
+  "@homeTokens": {
+    "description": "A heading above the patients of a day.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeTokensWaiting": "Tokens  {count}, {waiting} waiting",
+  "@homeTokensWaiting": {
+    "description": "A heading above the patients of a day. The second number is those the doctor has not seen yet.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "waiting": {
+        "type": "int"
+      }
+    }
+  },
+  "homeVisitHelp": "Take a patient (Ctrl+N)",
+  "@homeVisitHelp": {
+    "description": "Shown when the mouse rests on a button. Ctrl+N are keys and stay."
+  },
+  "next": "Next visit",
+  "@next": {
+    "description": "A heading, a button, and the title of a calendar."
+  },
+  "nextMonth": "1 month",
+  "@nextMonth": {
+    "description": "A choice: the patient comes again after this time."
+  },
+  "nextOn": "Next visit {date}",
+  "@nextOn": {
+    "description": "When the patient is to come again.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "nextPick": "Pick a day",
+  "@nextPick": {
+    "description": "A button: opens a calendar."
+  },
+  "nextRemind": "Remind about the next visit",
+  "@nextRemind": {
+    "description": "A title."
+  },
+  "nextReminded": "You are reminded that morning: {date}.",
+  "@nextReminded": {
+    "description": "Under the day of the next visit.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "nextSubject": "Your next visit",
+  "@nextSubject": {
+    "description": "The subject of an email to a patient."
+  },
+  "nextThreeDays": "3 days",
+  "@nextThreeDays": {
+    "description": "A choice: the patient comes again after this time."
+  },
+  "nextTwoWeeks": "2 weeks",
+  "@nextTwoWeeks": {
+    "description": "A choice: the patient comes again after this time."
+  },
+  "nextWeek": "1 week",
+  "@nextWeek": {
+    "description": "A choice: the patient comes again after this time."
+  },
+  "none": "None",
+  "@none": {
+    "description": "A choice: the patient is not told to come again. In a report: no service was given."
+  },
+  "noteOptional": "Note (optional)",
+  "notePayment": "Clinic: {patient}",
+  "@notePayment": {
+    "description": "A note written in a cash book when a patient pays.",
+    "placeholders": {
+      "patient": {
+        "type": "String"
+      }
+    }
+  },
+  "notePaymentWith": "Clinic: {patient}, {note}",
+  "@notePaymentWith": {
+    "description": "A note written in a cash book when a patient pays, with what was typed about the payment.",
+    "placeholders": {
+      "patient": {
+        "type": "String"
+      },
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "noteVisit": "Clinic: {patient}, {doctor}",
+  "@noteVisit": {
+    "description": "A note written in a cash book when a patient pays at a visit.",
+    "placeholders": {
+      "patient": {
+        "type": "String"
+      },
+      "doctor": {
+        "type": "String"
+      }
+    }
+  },
+  "notHere": "Not here",
+  "@notHere": {
+    "description": "A title."
+  },
+  "owed": "Owed",
+  "@owed": {
+    "description": "Beside an amount, above an amount, and the head of a column: what patients still have to pay."
+  },
+  "owedAmount": "{amount} owed",
+  "@owedAmount": {
+    "description": "Under what a visit charged.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "owedInside": "owed",
+  "@owedInside": {
+    "description": "Under an amount: what patients still have to pay."
+  },
+  "owedNobody": "Nobody owes anything.",
+  "@owedNobody": {
+    "description": "In place of a list, and a short notice."
+  },
+  "owing": "Patients who owe",
+  "@owing": {
+    "description": "A title, and a line of a menu."
+  },
+  "owingInAll": "Owes {amount} in all, since {date}.",
+  "@owingInAll": {
+    "description": "About a patient.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "owingNone": "Nobody owes",
+  "@owingNone": {
+    "description": "A title."
+  },
+  "owingNoneText": "Every visit is paid for.",
+  "owingSince": "since {date}",
+  "@owingSince": {
+    "description": "In a line about a patient who owes.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "owingSum": "{count, plural, =1{1 patient owes {amount}. The longest owing first.} other{{count} patients owe {amount}. The longest owing first.}}",
+  "@owingSum": {
+    "description": "Above a list of patients.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "paid": "Paid",
+  "@paid": {
+    "description": "Beside an amount: what the patient has paid."
+  },
+  "paidBy": "Paid by",
+  "@paidBy": {
+    "description": "Above the ways to pay, such as Cash."
+  },
+  "paidFromCash": "Paid from the cash drawer",
+  "@paidFromCash": {
+    "description": "A switch."
+  },
+  "paidFromCashText": "Taken off the cash when the day is closed.",
+  "@paidFromCashText": {
+    "description": "Under the switch \"Paid from the cash drawer\"."
+  },
+  "paidOn": "Paid on",
+  "@paidOn": {
+    "description": "The label of a day."
+  },
+  "patient": "Patient",
+  "@patient": {
+    "description": "A heading, the head of a column, a button that opens the name and the phone, and in place of a name that is not known."
+  },
+  "patients": "Patients",
+  "@patients": {
+    "description": "The head of a column, and above a number."
+  },
+  "patientsCount": "{count, plural, =1{1 patient} other{{count} patients}}",
+  "@patientsCount": {
+    "description": "After the day, when it is closed.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pay": "Pay",
+  "@pay": {
+    "description": "A button: money given to a doctor."
+  },
+  "payAhead": "{amount} more than owed: it counts ahead.",
+  "@payAhead": {
+    "description": "Under the amount paid to a doctor.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "payAmount": "Amount paid",
+  "@payAmount": {
+    "description": "The label of an amount."
+  },
+  "payAmountMissing": "Enter the amount paid",
+  "payFree": "Free",
+  "@payFree": {
+    "description": "About a visit: nothing is charged."
+  },
+  "payFreeInside": "free",
+  "@payFreeInside": {
+    "description": "Under an amount: nothing is charged for this visit."
+  },
+  "payments": "Payments",
+  "@payments": {
+    "description": "A heading."
+  },
+  "payNoteHint": "For the first half of the month",
+  "@payNoteHint": {
+    "description": "An example, shown in an empty field for a note."
+  },
+  "payNothing": "Nothing charged",
+  "@payNothing": {
+    "description": "About a visit whose fees come to nothing."
+  },
+  "payNothingInside": "nothing charged",
+  "@payNothingInside": {
+    "description": "Under an amount."
+  },
+  "payOwedNothing": "Nothing is owed to them now.",
+  "@payOwedNothing": {
+    "description": "About a doctor."
+  },
+  "payPaidInside": "paid",
+  "@payPaidInside": {
+    "description": "Under an amount."
+  },
+  "payPartInside": "part paid",
+  "@payPartInside": {
+    "description": "Under an amount."
+  },
+  "payTakeText": "{amount} paid to {name} on {date}. What is owed to them goes up again.",
+  "@payTakeText": {
+    "description": "Under the question \"Take back this payment?\". The name of a doctor.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "payTitle": "Pay {name}",
+  "@payTitle": {
+    "description": "A title: money given to a doctor.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "receipt": "Receipt",
+  "@receipt": {
+    "description": "A button."
+  },
+  "receiptAge": "{name}, age {age}",
+  "@receiptAge": {
+    "description": "On a receipt: the patient.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "age": {
+        "type": "String"
+      }
+    }
+  },
+  "receiptEarlier": "earlier visits",
+  "@receiptEarlier": {
+    "description": "On a receipt, in \"500 for earlier visits\": what is still owed for."
+  },
+  "receiptInBook": "Also a Cash In line in {book}.",
+  "@receiptInBook": {
+    "description": "Under a receipt. \"Cash In\" is the button cashIn of the shared texts; the book is a cash book.",
+    "placeholders": {
+      "book": {
+        "type": "String"
+      }
+    }
+  },
+  "receiptInBookGone": "Its Cash In line was deleted in {book}.",
+  "@receiptInBookGone": {
+    "description": "Under a receipt. \"Cash In\" is the button cashIn of the shared texts; the book is a cash book.",
+    "placeholders": {
+      "book": {
+        "type": "String"
+      }
+    }
+  },
+  "receiptLine": "Visit of {date}, {services}",
+  "@receiptLine": {
+    "description": "A line of a receipt, such as \"Visit of 5 Jan, Consultation, Injection\".",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "services": {
+        "type": "String"
+      }
+    }
+  },
+  "receiptMethodsNext": "{methods}. Next visit {date}",
+  "@receiptMethodsNext": {
+    "description": "On a receipt: how it was paid, such as \"Cash\", and when the patient is to come again.",
+    "placeholders": {
+      "methods": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "receiptOfVisit": "Visit of {date}",
+  "@receiptOfVisit": {
+    "description": "On a receipt, after \"For\": what was paid for.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "receiptPayment": "Payment receipt",
+  "@receiptPayment": {
+    "description": "The title of a receipt."
+  },
+  "receiptReceived": "Received: {amount}",
+  "@receiptReceived": {
+    "description": "At the top of a payment.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "receiptSeen": "{doctor}, {date} at {time}",
+  "@receiptSeen": {
+    "description": "On a receipt, after \"For\": the doctor, and when the visit was.",
+    "placeholders": {
+      "doctor": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "receiptTakeBack": "Take back this payment",
+  "@receiptTakeBack": {
+    "description": "A button."
+  },
+  "receiptTaken": "Payment taken back",
+  "@receiptTaken": {
+    "description": "A title."
+  },
+  "receiptTakenText": "This payment no longer counts.",
+  "receiptTakeText": "{amount} on {date} no longer counts, and {name} owes it again.",
+  "@receiptTakeText": {
+    "description": "Under the question \"Take back this payment?\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "receiptTakeTextLine": "{amount} on {date} no longer counts, and {name} owes it again. Its Cash In line in {book} goes too.",
+  "@receiptTakeTextLine": {
+    "description": "Under the question \"Take back this payment?\". \"Cash In\" is the button cashIn of the shared texts; the book is a cash book.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "book": {
+        "type": "String"
+      }
+    }
+  },
+  "receiptVisit": "Visit receipt",
+  "@receiptVisit": {
+    "description": "The title of a receipt."
+  },
+  "receive": "Receive payment",
+  "@receive": {
+    "description": "A button, and a title."
+  },
+  "receiveAmount": "Amount received",
+  "@receiveAmount": {
+    "description": "The label of an amount."
+  },
+  "receiveAmountMissing": "Enter the amount received",
+  "@receiveAmountMissing": {
+    "description": "Under an empty amount."
+  },
+  "receiveFrom": "From",
+  "@receiveFrom": {
+    "description": "Above the patients who owe: who pays."
+  },
+  "receiveNobody": "No patient owes anything.",
+  "receiveNoteHint": "A reference",
+  "@receiveNoteHint": {
+    "description": "An example, shown in an empty field for a note."
+  },
+  "receiveOldest": "Oldest visit first",
+  "@receiveOldest": {
+    "description": "Above the visits that a payment pays."
+  },
+  "receiveOn": "Received on",
+  "@receiveOn": {
+    "description": "The label of a day."
+  },
+  "receiveOver": "More than {name} owes: at most {amount}",
+  "@receiveOver": {
+    "description": "Under an amount.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "receiveOwes": "{count, plural, =1{Owes {amount} for 1 visit since {date}} other{Owes {amount} for {count} visits since {date}}}",
+  "@receiveOwes": {
+    "description": "Under an amount.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "receivePart": "{date}, {doctor} (part)",
+  "@receivePart": {
+    "description": "A visit that a payment pays only a part of.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "doctor": {
+        "type": "String"
+      }
+    }
+  },
+  "receiveSearch": "Find by name or phone",
+  "@receiveSearch": {
+    "description": "In an empty field for a search."
+  },
+  "receiveStill": "Still owed after this",
+  "@receiveStill": {
+    "description": "Beside an amount."
+  },
+  "refuseDoctorGone": "This doctor is no longer here.",
+  "@refuseDoctorGone": {
+    "description": "A short notice."
+  },
+  "refuseDoctorName": "A doctor needs a name.",
+  "@refuseDoctorName": {
+    "description": "A short notice."
+  },
+  "refuseDoctorUsed": "This doctor has visits or payments, so they stay. Mark them as no longer here instead.",
+  "@refuseDoctorUsed": {
+    "description": "A short notice."
+  },
+  "refuseNoPatient": "A visit needs a patient.",
+  "@refuseNoPatient": {
+    "description": "A short notice."
+  },
+  "refuseNoService": "A visit needs at least one service.",
+  "@refuseNoService": {
+    "description": "A short notice."
+  },
+  "refuseOver": "More than the visit charges.",
+  "@refuseOver": {
+    "description": "A short notice: too much was typed as paid."
+  },
+  "refusePaid": "Money was paid on this visit. Take the payment back first.",
+  "@refusePaid": {
+    "description": "A short notice."
+  },
+  "refusePaidMore": "{paid} is paid on this visit, more than the {charged} it would charge. Take a payment back first.",
+  "@refusePaidMore": {
+    "description": "A short notice. Both are amounts.",
+    "placeholders": {
+      "paid": {
+        "type": "String"
+      },
+      "charged": {
+        "type": "String"
+      }
+    }
+  },
+  "refuseReceiveNothing": "Nothing to receive. Check the amount and try again.",
+  "@refuseReceiveNothing": {
+    "description": "A short notice."
+  },
+  "refuseReceiveOver": "More than the patient owes. Check the amount and try again.",
+  "@refuseReceiveOver": {
+    "description": "A short notice."
+  },
+  "refuseShare": "A share is at most 100%.",
+  "@refuseShare": {
+    "description": "A short notice."
+  },
+  "removeTitle": "Remove {name}?",
+  "@removeTitle": {
+    "description": "A question. The name of a doctor or of a service.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "reportDoctorsOwed": "Owed to doctors now",
+  "@reportDoctorsOwed": {
+    "description": "Above an amount."
+  },
+  "reportDoctorsShare": "Doctors' share",
+  "@reportDoctorsShare": {
+    "description": "Above an amount: what all doctors earned."
+  },
+  "reportGiven": "Services given",
+  "@reportGiven": {
+    "description": "Above a number."
+  },
+  "reportMostGiven": "Most given",
+  "@reportMostGiven": {
+    "description": "Above the name of a service."
+  },
+  "reportNoDoctors": "No doctors yet.",
+  "@reportNoDoctors": {
+    "description": "In place of a table."
+  },
+  "reportNoServices": "No services given in {period}.",
+  "@reportNoServices": {
+    "description": "In place of a table. The period is written like \"December 2026\".",
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "reportNoVisits": "No visits in {period}.",
+  "@reportNoVisits": {
+    "description": "In place of a table. The period is written like \"December 2026\".",
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "reportOwedThem": "Owed to them now",
+  "@reportOwedThem": {
+    "description": "The head of a column: what a doctor is still to be paid."
+  },
+  "reportOwing": "Patients owing",
+  "@reportOwing": {
+    "description": "Above a number."
+  },
+  "reportOwingLong": "Owing over 30 days",
+  "@reportOwingLong": {
+    "description": "Above an amount."
+  },
+  "reportPaidThem": "Paid to them",
+  "@reportPaidThem": {
+    "description": "The head of a column: what a doctor was paid."
+  },
+  "reportShare": "Share",
+  "@reportShare": {
+    "description": "The head of a column: what a doctor earned."
+  },
+  "reportShareRule": "Share rule",
+  "@reportShareRule": {
+    "description": "The head of a column: how the share of a doctor is worked out."
+  },
+  "reportSince": "Since",
+  "@reportSince": {
+    "description": "The head of a column: the day of the oldest visit that is not paid."
+  },
+  "reportTimes": "Times",
+  "@reportTimes": {
+    "description": "The head of a column: how often a service was given."
+  },
+  "seen": "Seen",
+  "@seen": {
+    "description": "A mark on a visit: the doctor has seen the patient."
+  },
+  "seenMark": "Mark seen",
+  "@seenMark": {
+    "description": "A button."
+  },
+  "seenTap": "Seen. Tap to mark waiting",
+  "@seenTap": {
+    "description": "Shown when the mouse rests on a tick."
+  },
+  "seenUndo": "Back to waiting",
+  "@seenUndo": {
+    "description": "A button: the patient was marked as seen by mistake."
+  },
+  "service": "Service",
+  "@service": {
+    "description": "The label of a field, the head of a column, and in place of a name that is not known: what a patient is charged for."
+  },
+  "serviceAdd": "Add a service",
+  "@serviceAdd": {
+    "description": "A button, and a title."
+  },
+  "serviceFeeHelp": "It can be changed on each visit",
+  "@serviceFeeHelp": {
+    "description": "Under the fee of a service."
+  },
+  "serviceNameHint": "Consultation, dressing, ECG",
+  "@serviceNameHint": {
+    "description": "Examples, shown in an empty field."
+  },
+  "serviceNameMissing": "Enter its name",
+  "@serviceNameMissing": {
+    "description": "Under an empty name of a service."
+  },
+  "serviceNone": "No service",
+  "@serviceNone": {
+    "description": "In place of the services of a visit that has none."
+  },
+  "serviceNoShare": "{service} (no share)",
+  "@serviceNoShare": {
+    "description": "A service of a visit: the doctor gets no part of its fee.",
+    "placeholders": {
+      "service": {
+        "type": "String"
+      }
+    }
+  },
+  "serviceNotShared": "no doctor's share",
+  "@serviceNotShared": {
+    "description": "In a line about a service."
+  },
+  "serviceOffered": "Offered",
+  "@serviceOffered": {
+    "description": "Above a choice: when a service is filled in on a visit."
+  },
+  "serviceOfferedText": "The consultation is filled in on every new visit, and the follow up in its place for a patient seen within the follow up days.",
+  "serviceRemoved": "removed",
+  "@serviceRemoved": {
+    "description": "In a line about a service that is no longer offered."
+  },
+  "serviceRemoveText": "It is no longer offered. Earlier visits keep it with its fee.",
+  "@serviceRemoveText": {
+    "description": "Under the question whether to remove a service."
+  },
+  "services": "Services",
+  "@services": {
+    "description": "A heading."
+  },
+  "servicesAndFees": "Services and fees",
+  "@servicesAndFees": {
+    "description": "A title, a heading, and a line of a menu."
+  },
+  "serviceShare": "The doctor's share applies",
+  "@serviceShare": {
+    "description": "A switch: the doctor gets a part of the fee of this service."
+  },
+  "serviceShared": "doctor's share applies",
+  "@serviceShared": {
+    "description": "In a line about a service."
+  },
+  "serviceShareText": "Off for a test or supplies the clinic keeps whole",
+  "@serviceShareText": {
+    "description": "Under the switch \"The doctor's share applies\"."
+  },
+  "servicesNone": "No services",
+  "@servicesNone": {
+    "description": "A title."
+  },
+  "servicesNoneText": "Add each service you charge for, with its fee.",
+  "serviceWhenChosen": "When chosen",
+  "@serviceWhenChosen": {
+    "description": "A choice: the service is not filled in by itself."
+  },
+  "setUp": "Set up the clinic",
+  "@setUp": {
+    "description": "A button, and a title."
+  },
+  "setUpClinic": "The clinic",
+  "@setUpClinic": {
+    "description": "A heading."
+  },
+  "setUpClinicText": "Printed at the top of every receipt.",
+  "@setUpClinicText": {
+    "description": "Under the heading \"The clinic\"."
+  },
+  "setUpDoctorMissing": "Add at least one doctor",
+  "setUpDoctorName": "Doctor's name",
+  "@setUpDoctorName": {
+    "description": "The label of a field."
+  },
+  "setUpDoctorsText": "How each doctor's share is worked out. The owner usually takes no share.",
+  "@setUpDoctorsText": {
+    "description": "Under the heading \"Doctors\"."
+  },
+  "setUpKeeps": "This account keeps money only: patients' names, phone numbers, ages and visits. It has no place for a diagnosis, a prescription or a test result.",
+  "setUpServicesText": "Change the names and fees, or clear a name to leave it out. More can be added later.",
+  "@setUpServicesText": {
+    "description": "Under the heading \"Services and fees\"."
+  },
+  "setUpStart": "Start",
+  "@setUpStart": {
+    "description": "A button: the clinic is set up."
+  },
+  "shareFixed": "Per patient",
+  "@shareFixed": {
+    "description": "A choice: the doctor gets a fixed amount for each patient."
+  },
+  "shareFixedHelp": "For each patient charged anything, never more than was charged.",
+  "@shareFixedHelp": {
+    "description": "Under the label \"Amount per patient\"."
+  },
+  "shareFixedLabel": "Amount per patient",
+  "@shareFixedLabel": {
+    "description": "The label of an amount."
+  },
+  "shareIsFixed": "{amount} a patient",
+  "@shareIsFixed": {
+    "description": "Under the name of a doctor: what they get.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "shareIsPercent": "{percent}% of what is charged",
+  "@shareIsPercent": {
+    "description": "Under the name of a doctor: what they get.",
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "shareMissing": "Enter the share",
+  "shareNone": "No share",
+  "@shareNone": {
+    "description": "A choice, and under the name of a doctor: the clinic keeps all of the fees."
+  },
+  "shareOfDoctor": "{doctor}'s share, {rule}",
+  "@shareOfDoctor": {
+    "description": "Beside an amount. The rule is written like \"40% of what is charged\".",
+    "placeholders": {
+      "doctor": {
+        "type": "String"
+      },
+      "rule": {
+        "type": "String"
+      }
+    }
+  },
+  "sharePercent": "Percent",
+  "@sharePercent": {
+    "description": "A choice: the doctor gets a percent of the fees."
+  },
+  "sharePercentHelp": "Of what each patient is charged after the discount, on the services the share applies to.",
+  "@sharePercentHelp": {
+    "description": "Under the label \"Percent of the fees\"."
+  },
+  "sharePercentLabel": "Percent of the fees",
+  "@sharePercentLabel": {
+    "description": "The label of a number."
+  },
+  "shareTooMuch": "At most 100%",
+  "@shareTooMuch": {
+    "description": "Under a percent that is too high."
+  },
+  "starterDressing": "Dressing",
+  "@starterDressing": {
+    "description": "A service a new clinic starts with: a wound is dressed."
+  },
+  "starterInjection": "Injection",
+  "@starterInjection": {
+    "description": "A service a new clinic starts with."
+  },
+  "starterMe": "Me",
+  "@starterMe": {
+    "description": "The name of the first doctor of a new clinic, until the person types another."
+  },
+  "starterTest": "Test",
+  "@starterTest": {
+    "description": "A service a new clinic starts with: a blood test and the like."
+  },
+  "takeBack": "Take back",
+  "@takeBack": {
+    "description": "A button: the payment did not happen."
+  },
+  "takeBackTitle": "Take back this payment?",
+  "@takeBackTitle": {
+    "description": "A question."
+  },
+  "token": "Token {number}",
+  "@token": {
+    "description": "The number a patient gets for the day, from 1.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "tokenBadge": "TOKEN",
+  "@tokenBadge": {
+    "description": "Very small, above the number."
+  },
+  "visit": "Visit",
+  "@visit": {
+    "description": "A title."
+  },
+  "visitAge": "Age {age}",
+  "@visitAge": {
+    "description": "In a line about a patient.",
+    "placeholders": {
+      "age": {
+        "type": "String"
+      }
+    }
+  },
+  "visitAgeOptional": "Age (optional)",
+  "@visitAgeOptional": {
+    "description": "The label of a number."
+  },
+  "visitAt": "{date} at {time}",
+  "@visitAt": {
+    "description": "When a visit was.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "visitDelete": "Delete visit",
+  "@visitDelete": {
+    "description": "A button."
+  },
+  "visitDeleteText": "{name}, Token {number} on {date}. The tokens after it move up by one.",
+  "@visitDeleteText": {
+    "description": "Under the question \"Delete this visit?\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "number": {
+        "type": "int"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "visitDeleteTitle": "Delete this visit?",
+  "@visitDeleteTitle": {
+    "description": "A question."
+  },
+  "visitDiscountOptional": "Discount (optional)",
+  "@visitDiscountOptional": {
+    "description": "The label of an amount."
+  },
+  "visitDoctorAndTime": "Doctor and time",
+  "@visitDoctorAndTime": {
+    "description": "A heading."
+  },
+  "visitDoctorFirst": "Add a doctor first",
+  "visitDoctorMissing": "Choose the doctor",
+  "visitEarlier": "Earlier visits  {count}",
+  "@visitEarlier": {
+    "description": "A heading above a list, and how many they are.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "visitEdit": "Edit visit",
+  "@visitEdit": {
+    "description": "A title."
+  },
+  "visitFirst": "First visit",
+  "@visitFirst": {
+    "description": "A heading: the patient has not been here before."
+  },
+  "visitFollowUp": "{days, plural, other{Within {days} days, so the follow up fee is offered.}}",
+  "@visitFollowUp": {
+    "description": "After \"Last seen 5 Jan by Dr Ayesha.\".",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "visitFollowUpFee": "Follow up fee",
+  "@visitFollowUpFee": {
+    "description": "A button: takes the lower fee in place of the full one."
+  },
+  "visitFree": "Free visit",
+  "@visitFree": {
+    "description": "A switch, beside an amount, and in place of the services of a visit."
+  },
+  "visitFreeText": "Counts as a patient, charges nothing and gives no share",
+  "@visitFreeText": {
+    "description": "Under the switch \"Free visit\"."
+  },
+  "visitFullFee": "Full fee",
+  "@visitFullFee": {
+    "description": "A button: takes the fee of a consultation in place of the follow up fee."
+  },
+  "visitGone": "This visit is no longer here.",
+  "visitKeeps": "A visit keeps money only: no diagnosis, prescription or test result is written here.",
+  "visitLast": "Last seen {date} by {doctor}.",
+  "@visitLast": {
+    "description": "A notice about a patient who has been here before.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "doctor": {
+        "type": "String"
+      }
+    }
+  },
+  "visitLastOwes": "Last seen {date} by {doctor}, still owes {amount}.",
+  "@visitLastOwes": {
+    "description": "A notice about a patient who has been here before.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "doctor": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "visitNew": "New visit",
+  "@visitNew": {
+    "description": "A button, and a title."
+  },
+  "visitOverpaid": "Paid {amount} more than charged. It was probably changed after a payment; check it, or take a payment back.",
+  "@visitOverpaid": {
+    "description": "A notice.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "visitPaidAll": "All of it",
+  "@visitPaidAll": {
+    "description": "A button: the patient pays the whole amount now."
+  },
+  "visitPaidBefore": "Paid before",
+  "@visitPaidBefore": {
+    "description": "Beside an amount."
+  },
+  "visitPaidLater": "Pays later",
+  "@visitPaidLater": {
+    "description": "A button: the patient pays nothing now."
+  },
+  "visitPaidNow": "Paid now",
+  "@visitPaidNow": {
+    "description": "A heading, the label of an amount, and beside an amount."
+  },
+  "visitPaidNowHelp": "Leave it empty if the patient pays later: it is kept as owed.",
+  "@visitPaidNowHelp": {
+    "description": "Under the amount paid now."
+  },
+  "visitPaidOver": "More than the visit charges: at most {amount}",
+  "@visitPaidOver": {
+    "description": "Under the amount paid now.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "visitPaidWith": "{count, plural, other{with {count} more visits}}",
+  "@visitPaidWith": {
+    "description": "About a payment that paid for other visits too.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "visitPatientMissing": "Enter the patient's name",
+  "visits": "Visits",
+  "@visits": {
+    "description": "The head of a column."
+  },
+  "visitSave": "Save visit",
+  "@visitSave": {
+    "description": "A button."
+  },
+  "visitsCount": "{count, plural, =1{1 visit} other{{count} visits}}",
+  "@visitsCount": {
+    "description": "In a line about a patient who owes, and on a receipt.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "visitServicesMissing": "Choose at least one service",
+  "visitTokenHelp": "The token comes from the order of the day's patients for this doctor.",
+  "visitWhyDiscount": "Reason for the discount",
+  "@visitWhyDiscount": {
+    "description": "The label of a field."
+  },
+  "visitWhyFree": "Why it is free",
+  "@visitWhyFree": {
+    "description": "The label of a field."
+  },
+  "visitWhyHint": "Staff, family, poor patient",
+  "@visitWhyHint": {
+    "description": "Examples, shown in an empty field."
+  },
+  "waiting": "Waiting",
+  "@waiting": {
+    "description": "A mark on a visit: the doctor has not seen the patient yet."
+  }
+}

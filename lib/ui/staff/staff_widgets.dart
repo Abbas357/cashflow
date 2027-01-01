@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../data/models/models.dart';
+import '../../l10n/staff_texts.dart';
 import '../../state/staff_controller.dart';
 import '../../state/settings_controller.dart';
 import '../dues/due_widgets.dart';
@@ -25,10 +26,7 @@ const addStaffIcon = Icons.person_add_alt_1_rounded;
   return (pay: context.cash.outButton, advance: dark ? const Color(0xFF0E8A50) : AppTheme.brandColor);
 }
 
-String payText(bool daily, double amount) => '${Fmt.money(amount)} ${daily ? 'a day' : 'a month'}';
-
-String payDayText(int payDay) =>
-    payDay == StaffSettings.lastDay ? 'the last day of the month' : '${dueDayText(payDay)} of the next month';
+String payText(bool daily, double amount) => staffWords.payOf(daily ? StaffMember.perDay : StaffMember.monthly, Fmt.money(amount));
 
 class StaffStatusPill extends StatelessWidget {
   final StaffState staff;
@@ -76,13 +74,13 @@ class MonthBar extends StatelessWidget {
     return Row(
       children: [
         IconButton(
-          tooltip: 'Month before',
+          tooltip: staffWords.monthBefore,
           onPressed: i > 0 ? () => onChanged(months[i - 1]) : null,
           icon: const Icon(Icons.chevron_left_rounded),
         ),
         Expanded(
           child: PopupMenuButton<DateTime>(
-            tooltip: 'Choose a month',
+            tooltip: staffWords.monthChoose,
             initialValue: month,
             onSelected: onChanged,
             itemBuilder: (_) => [
@@ -101,7 +99,7 @@ class MonthBar extends StatelessWidget {
           ),
         ),
         IconButton(
-          tooltip: 'Month after',
+          tooltip: staffWords.monthAfter,
           onPressed: i >= 0 && i < months.length - 1 ? () => onChanged(months[i + 1]) : null,
           icon: const Icon(Icons.chevron_right_rounded),
         ),
@@ -138,7 +136,7 @@ class PayLine extends StatelessWidget {
               width: 32,
               height: 32,
               child: IconButton(
-                tooltip: removeTip ?? 'Take back',
+                tooltip: removeTip ?? staffWords.takeBack,
                 padding: EdgeInsets.zero,
                 iconSize: 16,
                 onPressed: onRemove,
@@ -174,7 +172,7 @@ class CashOutChoice extends StatelessWidget {
     books: books,
     onRecord: onRecord,
     onBook: onBook,
-    none: 'Add an Expense Tracker or a Shop to keep salaries in a cash book too.',
+    none: staffWords.cashBookNone,
   );
 }
 
@@ -308,11 +306,11 @@ class _ReasonFieldState extends State<ReasonField> {
 
   @override
   Widget build(BuildContext context) =>
-      NoteField(controller: widget.controller, focusNode: _focus, notes: _used, label: 'Reason (optional)', hint: widget.hint);
+      NoteField(controller: widget.controller, focusNode: _focus, notes: _used, label: staffWords.reasonOptional, hint: widget.hint);
 }
 
 ({String issuer, List<String> lines}) slipIssuer(BuildContext context) {
   final staff = context.read<StaffController>();
   final settings = context.read<SettingsController>();
-  return (issuer: staff.ledger.current?.name ?? 'Salary slip', lines: [settings.name, settings.address, settings.phone]);
+  return (issuer: staff.ledger.current?.name ?? staffWords.salarySlip, lines: [settings.name, settings.address, settings.phone]);
 }

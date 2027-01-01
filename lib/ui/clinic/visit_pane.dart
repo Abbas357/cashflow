@@ -3,6 +3,8 @@ import 'package:provider/provider.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
+import '../../l10n/clinic_texts.dart';
+import '../../l10n/shared_texts.dart';
 import '../../state/clinic_controller.dart';
 import '../people/person_fields.dart';
 import '../people/send_reminder.dart';
@@ -27,7 +29,7 @@ class VisitPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final v = context.watch<ClinicController>().visit(visitId);
     return Scaffold(
-      appBar: AppBar(title: Text(v == null ? 'Visit' : '${v.tokenText}, ${v.doctorName}')),
+      appBar: AppBar(title: Text(v == null ? clinicWords.visit : [v.tokenText, v.doctorName].join(texts.comma))),
       body: VisitPane(visitId: visitId, onGone: () => Navigator.of(context).maybePop()),
     );
   }
@@ -46,8 +48,8 @@ class VisitPane extends StatelessWidget {
     final c = context.read<ClinicController>();
     final ok = await confirm(
       context,
-      title: 'Delete this visit?',
-      message: '${v.name}, ${v.tokenText} on ${Fmt.dayShort(v.at)}. The tokens after it move up by one.',
+      title: clinicWords.visitDeleteTitle,
+      message: clinicWords.visitDeleteText(v.name, v.token, Fmt.dayShort(v.at)),
     );
     if (!ok || !context.mounted) return;
     try {
@@ -72,7 +74,7 @@ class VisitPane extends StatelessWidget {
       initialDate: v.visit.nextOn != null && !v.visit.nextOn!.isBefore(first) ? v.visit.nextOn! : dayAfter(first, 6),
       firstDate: first,
       lastDate: DateTime(DateTime.now().year + 3),
-      helpText: 'Next visit',
+      helpText: clinicWords.next,
     );
     if (d != null && context.mounted) await context.read<ClinicController>().setNext(v, d);
   }
@@ -80,8 +82,8 @@ class VisitPane extends StatelessWidget {
   void _remindNext(BuildContext context, VisitState v) => showSendReminder(
     context,
     person: v.person,
-    title: 'Remind about the next visit',
-    subject: 'Your next visit',
+    title: clinicWords.nextRemind,
+    subject: clinicWords.nextSubject,
     message: nextVisitText(v, context.read<ClinicController>().issuer),
   );
 
@@ -98,7 +100,7 @@ class VisitPane extends StatelessWidget {
     final t = Theme.of(context).textTheme;
     final cash = context.cash;
     if (v == null) {
-      return const EmptyState(icon: Icons.person_off_outlined, title: 'Not here', message: 'This visit is no longer here.');
+      return EmptyState(icon: Icons.person_off_outlined, title: clinicWords.notHere, message: clinicWords.visitGone);
     }
     final edit = c.canEdit;
     final colors = clinicColors(context);
@@ -137,7 +139,11 @@ class VisitPane extends StatelessWidget {
                 children: [
                   Text(v.name, style: t.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
                   Text(
-                    [if (v.visit.age != null) 'Age ${v.visit.age}', v.doctorName, '${Fmt.dayShort(v.at)} at ${Fmt.time(v.at)}'].join('  ·  '),
+                    [
+                      if (v.visit.age != null) clinicWords.visitAge('${v.visit.age}'),
+                      v.doctorName,
+                      clinicWords.visitAt(Fmt.dayShort(v.at), Fmt.time(v.at)),
+                    ].join('  ·  '),
                     style: t.bodySmall?.copyWith(color: cash.muted),
                   ),
                   const SizedBox(height: 6),
@@ -150,7 +156,7 @@ class VisitPane extends StatelessWidget {
               children: [
                 Text(Fmt.money(v.charged), style: moneyStyle(t.titleLarge, weight: FontWeight.w800)),
                 Text(
-                  v.owing ? '${Fmt.money(v.owed)} owed' : v.payText,
+                  v.owing ? clinicWords.owedAmount(Fmt.money(v.owed)) : v.payText,
                   style: t.bodySmall?.copyWith(color: v.owing ? cash.outText : cash.inText, fontWeight: FontWeight.w600),
                 ),
               ],
@@ -161,13 +167,13 @@ class VisitPane extends StatelessWidget {
         if (next != null)
           fact(
             Icons.event_repeat_rounded,
-            'Next visit ${Fmt.day(next)}',
-            trailing: TextButton(onPressed: () => _remindNext(context, v), child: const Text('Send a reminder')),
+            clinicWords.nextOn(Fmt.day(next)),
+            trailing: TextButton(onPressed: () => _remindNext(context, v), child: Text(texts.reminderSend)),
           ),
         if (v.overpaid >= 0.005) ...[
           const SizedBox(height: 12),
           ClinicNotice(
-            'Paid ${Fmt.money(v.overpaid)} more than charged. It was probably changed after a payment; check it, or take a payment back.',
+            clinicWords.visitOverpaid(Fmt.money(v.overpaid)),
             icon: Icons.warning_amber_rounded,
             color: warnColor(context),
           ),
@@ -180,17 +186,17 @@ class VisitPane extends StatelessWidget {
             if (edit)
               action(
                 v.seen ? Icons.undo_rounded : Icons.check_circle_outline_rounded,
-                v.seen ? 'Back to waiting' : 'Mark seen',
+                v.seen ? clinicWords.seenUndo : clinicWords.seenMark,
                 () => c.setSeen(v, seen: !v.seen),
                 filled: !v.seen,
                 color: colors.add,
               ),
             if (edit && due != null)
-              action(collectIcon, 'Receive payment', () => openReceiveForm(context, personId: v.visit.personId), filled: true, color: colors.collect),
-            if (edit) action(Icons.edit_outlined, 'Edit', () => openVisitForm(context, visitId: v.id)),
-            action(Icons.receipt_long_outlined, 'Receipt', () => showVisitReceipt(context, v.id)),
-            if (edit && next == null) action(Icons.event_repeat_rounded, 'Next visit', () => _next(context, v)),
-            if (due != null) action(Icons.notifications_active_outlined, 'Send a reminder', () => _remindDues(context, due)),
+              action(collectIcon, clinicWords.receive, () => openReceiveForm(context, personId: v.visit.personId), filled: true, color: colors.collect),
+            if (edit) action(Icons.edit_outlined, texts.edit, () => openVisitForm(context, visitId: v.id)),
+            action(Icons.receipt_long_outlined, clinicWords.receipt, () => showVisitReceipt(context, v.id)),
+            if (edit && next == null) action(Icons.event_repeat_rounded, clinicWords.next, () => _next(context, v)),
+            if (due != null) action(Icons.notifications_active_outlined, texts.reminderSend, () => _remindDues(context, due)),
           ],
         ),
         const SizedBox(height: 16),
@@ -202,22 +208,19 @@ class VisitPane extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 for (final l in v.lines)
-                  ClinicSum(l.shareApplies ? l.name : '${l.name} (no share)', Fmt.money(l.fee)),
-                if (v.lines.isEmpty) ClinicSum('No service', Fmt.money(0)),
+                  ClinicSum(l.shareApplies ? l.name : clinicWords.serviceNoShare(l.name), Fmt.money(l.fee)),
+                if (v.lines.isEmpty) ClinicSum(clinicWords.serviceNone, Fmt.money(0)),
                 if (v.sums.discount > 0) ...[
                   Divider(height: 18, color: cash.hairline),
-                  ClinicSum(
-                    [v.visit.free ? 'Free visit' : 'Discount', if (v.visit.reason.trim().isNotEmpty) v.visit.reason.trim()].join(': '),
-                    '-${Fmt.money(v.discount)}',
-                  ),
+                  ClinicSum(discountText(v), '-${Fmt.money(v.discount)}'),
                 ],
                 Divider(height: 18, color: cash.hairline),
-                ClinicSum('Charged', Fmt.money(v.charged), strong: true),
-                ClinicSum('Paid', '-${Fmt.money(v.paid)}', color: cash.inText),
-                ClinicSum('Owed', Fmt.money(v.owed), strong: true, color: v.owing ? cash.outText : null),
+                ClinicSum(clinicWords.charged, Fmt.money(v.charged), strong: true),
+                ClinicSum(clinicWords.paid, '-${Fmt.money(v.paid)}', color: cash.inText),
+                ClinicSum(clinicWords.owed, Fmt.money(v.owed), strong: true, color: v.owing ? cash.outText : null),
                 if (v.share >= 0.005) ...[
                   Divider(height: 18, color: cash.hairline),
-                  ClinicSum('${v.doctorName}\'s share, ${shareText(v.visit.rule)}', Fmt.money(v.share), color: cash.muted),
+                  ClinicSum(clinicWords.shareOfDoctor(v.doctorName, shareText(v.visit.rule)), Fmt.money(v.share), color: cash.muted),
                 ],
               ],
             ),
@@ -225,7 +228,7 @@ class VisitPane extends StatelessWidget {
         ),
         if (receipts.isNotEmpty) ...[
           const SizedBox(height: 20),
-          Text('Payments', style: t.titleSmall?.copyWith(color: cash.muted)),
+          Text(clinicWords.payments, style: t.titleSmall?.copyWith(color: cash.muted)),
           const SizedBox(height: 6),
           Card(
             margin: EdgeInsets.zero,
@@ -235,7 +238,13 @@ class VisitPane extends StatelessWidget {
                   ListTile(
                     leading: Icon(collectIcon, color: cash.inText),
                     title: Text(Fmt.dayShort(r.at)),
-                    subtitle: Text([r.method.label, if (r.rows.length > 1) 'with ${r.rows.length - 1} more visits', if (r.note.isNotEmpty) r.note].join(', ')),
+                    subtitle: Text(
+                      [
+                        r.method.label,
+                        if (r.rows.length > 1) clinicWords.visitPaidWith(r.rows.length - 1),
+                        if (r.note.isNotEmpty) r.note,
+                      ].join(texts.comma),
+                    ),
                     trailing: Text(
                       Fmt.money(r.rows.firstWhere((row) => row.$1.id == v.id).$2.amount),
                       style: moneyStyle(t.titleSmall, color: cash.inText),
@@ -249,15 +258,20 @@ class VisitPane extends StatelessWidget {
         const SizedBox(height: 20),
         Row(
           children: [
-            Expanded(child: Text(earlier.isEmpty ? 'First visit' : 'Earlier visits  ${earlier.length}', style: t.titleSmall?.copyWith(color: cash.muted))),
+            Expanded(
+              child: Text(
+                earlier.isEmpty ? clinicWords.visitFirst : clinicWords.visitEarlier(earlier.length),
+                style: t.titleSmall?.copyWith(color: cash.muted),
+              ),
+            ),
             if (edit && v.person != null)
-              TextButton.icon(onPressed: () => _editPerson(context, v), icon: const Icon(Icons.edit_outlined, size: 18), label: const Text('Patient')),
+              TextButton.icon(onPressed: () => _editPerson(context, v), icon: const Icon(Icons.edit_outlined, size: 18), label: Text(clinicWords.patient)),
           ],
         ),
         if (due != null && due.visits.any((d) => d.id != v.id))
           Padding(
             padding: const EdgeInsets.only(top: 4, bottom: 8),
-            child: Text('Owes ${Fmt.money(due.owed)} in all, since ${Fmt.dayShort(due.since)}.', style: t.bodySmall?.copyWith(color: cash.outText)),
+            child: Text(clinicWords.owingInAll(Fmt.money(due.owed), Fmt.dayShort(due.since)), style: t.bodySmall?.copyWith(color: cash.outText)),
           ),
         if (earlier.isNotEmpty)
           Card(
@@ -267,14 +281,14 @@ class VisitPane extends StatelessWidget {
                 for (final h in earlier.take(30))
                   ListTile(
                     dense: true,
-                    title: Text('${Fmt.dayShort(h.at)}, ${h.doctorName}'),
+                    title: Text([Fmt.dayShort(h.at), h.doctorName].join(texts.comma)),
                     subtitle: Text(h.services, maxLines: 1, overflow: TextOverflow.ellipsis),
                     trailing: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
                         Text(Fmt.money(h.charged), style: moneyStyle(t.bodyMedium)),
-                        if (h.owing) Text('${Fmt.money(h.owed)} owed', style: t.labelSmall?.copyWith(color: cash.outText)),
+                        if (h.owing) Text(clinicWords.owedAmount(Fmt.money(h.owed)), style: t.labelSmall?.copyWith(color: cash.outText)),
                       ],
                     ),
                     onTap: () => onOpen == null ? openVisitPage(context, h.id) : onOpen!(h.id),
@@ -290,7 +304,7 @@ class VisitPane extends StatelessWidget {
               style: TextButton.styleFrom(foregroundColor: AppTheme.errorColor),
               onPressed: () => _delete(context, v),
               icon: const Icon(Icons.delete_outline_rounded, size: 18),
-              label: const Text('Delete visit'),
+              label: Text(clinicWords.visitDelete),
             ),
           ),
         ],

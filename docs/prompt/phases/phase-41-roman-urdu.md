@@ -3,6 +3,9 @@
 Goal: a person in Pakistan can use the app in Urdu written in Latin letters, the way most
 people there type, and choose it in Settings or in the welcome popup with no connection.
 
+Held: on 2027-01-01 the user chose to keep the app in English only for now, so this phase and the
+languages after it (42 and 43) are built only when the user names their file.
+
 Proposed on 2026-12-28 and asked for by the user the same day. It is the first language and the
 cheapest: no font, no right to left, and the papers and PDF reports can write it as they are. It
 also proves the routine that Phases 42 and 43 repeat. Decisions 69 to 73 in `decisions.md` are
@@ -45,6 +48,7 @@ text is then written from it, and the same English word always becomes the same 
 | Savings, Committee | Bachat, Committee | |
 | Customer, Supplier | Gahak, Supplier | Customer |
 | Today, Yesterday | Aaj, Kal | |
+| Tomorrow | Kal inside a sentence, Aane wala kal where it stands alone | |
 | Save, Delete, Cancel | Save karein, Delete karein, Cancel | Mehfooz karein, Mita dein |
 
 The list also fixes how words are spelt and how people are spoken to, because Roman Urdu has

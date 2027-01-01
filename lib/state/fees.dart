@@ -1,11 +1,11 @@
 import 'dart:math' as math;
 
-import 'package:intl/intl.dart';
-
 import '../core/utils/formatters.dart';
 import '../data/models/models.dart';
 import '../data/repositories/fee_repository.dart';
 import '../data/repositories/ledger_repository.dart';
+import '../l10n/fees_texts.dart';
+import '../l10n/shared_texts.dart';
 import '../services/receipt.dart';
 import '../services/reminders.dart';
 import 'dues.dart';
@@ -167,7 +167,7 @@ class MemberState {
   }
 
   String get id => member.id;
-  String get name => person?.name ?? 'Member';
+  String get name => person?.name ?? feesWords.member;
   DateTime get today => dues.today;
   DuePlan get plan => dues.plan;
 
@@ -455,32 +455,39 @@ bool feeShows(MemberState m, FeeShow show) => switch (show) {
 }
 
 String _and(List<String> items) =>
-    items.length <= 1 ? items.join() : '${items.sublist(0, items.length - 1).join(', ')} and ${items.last}';
+    items.length <= 1 ? items.join() : texts.listAnd(items.sublist(0, items.length - 1).join(texts.comma), items.last);
 
 String owedFor(List<DueMonth> months, List<ChargeState> charges) => _and([
-  if (months.isNotEmpty) 'the fee for ${monthsText([for (final m in months) m.month])}',
+  if (months.isNotEmpty) feesWords.owedFee(monthsText([for (final m in months) m.month])),
   for (final c in charges) c.charge.what,
 ]);
 
 String feeAskText(MemberState s, {String from = ''}) {
-  final hello = from.trim().isEmpty ? 'Hello' : 'Hello, this is ${from.trim()}';
+  final hello = from.trim().isEmpty ? feesWords.askHello : feesWords.askHelloFrom(from.trim());
+  return '$hello ${_ask(s)}';
+}
+
+String _ask(MemberState s) {
   final unpaid = s.dues.unpaid;
   if (s.owing) {
     final what = owedFor(unpaid, s.chargesOwing);
-    if (s.dues.lateDays > 0) {
-      return '$hello. A reminder that ${Fmt.money(s.owed)} is overdue for ${s.name}: $what. '
-          'Please pay it at your earliest. Thank you.';
-    }
-    final due = unpaid.isEmpty ? 'is due now' : 'is due on ${Fmt.yearDay(unpaid.last.dueOn)}';
-    return '$hello. A reminder that ${Fmt.money(s.owed)} for ${s.name}, $what, $due. Thank you.';
+    final owed = Fmt.money(s.owed);
+    if (s.dues.lateDays > 0) return feesWords.askLate(owed, s.name, what);
+    return unpaid.isEmpty ? feesWords.askDueNow(owed, s.name, what) : feesWords.askDue(owed, s.name, what, Fmt.yearDay(unpaid.last.dueOn));
   }
   final next = s.dues.next;
-  if (next == null) return '$hello. Thank you: the fees for ${s.name} are paid in full.';
-  return '$hello. A reminder that ${Fmt.money(next.left)} for ${s.name}, the fee for ${Fmt.month(next.month)}, '
-      'is due on ${Fmt.yearDay(next.dueOn)}. Thank you.';
+  if (next == null) return feesWords.askPaid(s.name);
+  return feesWords.askNext(Fmt.money(next.left), s.name, Fmt.month(next.month), Fmt.yearDay(next.dueOn));
 }
 
-MoneyReceipt? feeReceipt(MemberState s, String receiptId, {required String issuer, List<String> issuerLines = const []}) {
+MoneyReceipt? feeReceipt(
+  MemberState s,
+  String receiptId, {
+  required String issuer,
+  List<String> issuerLines = const [],
+  FeesTexts? texts,
+}) {
+  final words = texts ?? feesWords;
   final rows = s.rowsOf(receiptId);
   final after = s.after(receiptId);
   if (rows.isEmpty || after == null) return null;
@@ -492,14 +499,16 @@ MoneyReceipt? feeReceipt(MemberState s, String receiptId, {required String issue
       for (final (month, amount) in after.dues.covers[p.id] ?? const <(DateTime, double)>[]) {
         final m = after.dues.month(month);
         final whole = m == null || (amount - m.amount).abs() < 0.005;
-        lines.add(('Fee for ${Fmt.month(month)}${whole ? '' : (m.settled ? ' (rest)' : ' (part)')}', amount));
+        final name = Fmt.month(month);
+        lines.add((whole ? words.receiptMonth(name) : (m.settled ? words.receiptMonthRest(name) : words.receiptMonthPart(name)), amount));
         counted += amount;
       }
-      if (p.amount - counted >= 0.005) lines.add(('More than the fees owed', p.amount - counted));
+      if (p.amount - counted >= 0.005) lines.add((words.receiptMore, p.amount - counted));
     } else {
       final c = after.charges.where((x) => x.id == chargeId).firstOrNull;
       final whole = c == null || (p.amount - c.charge.amount).abs() < 0.005;
-      lines.add(('${c?.charge.what ?? 'A charge'}${whole ? '' : (c.settled ? ' (rest)' : ' (part)')}', p.amount));
+      final what = c?.charge.what ?? words.aCharge;
+      lines.add((whole ? what : (c.settled ? words.receiptChargeRest(what) : words.receiptChargePart(what)), p.amount));
     }
   }
   final day = rows.first.occurredAt;
@@ -511,7 +520,7 @@ MoneyReceipt? feeReceipt(MemberState s, String receiptId, {required String issue
   final outstanding = (_cents(after.dues.owed) + chargesOwed.fold(0, (sum, c) => sum + _cents(c.left))) / 100;
   final upTo = after.dues.paidUpTo;
   return MoneyReceipt(
-    title: 'Fee receipt',
+    title: words.receipt,
     number: receiptNumber(receiptId),
     date: day,
     issuer: issuer,
@@ -533,12 +542,13 @@ MoneyReceipt? feeReceipt(MemberState s, String receiptId, {required String issue
 
 String feeDayText(List<(String, double)> unpaid, DateTime month) {
   final total = unpaid.fold(0, (s, x) => s + _cents(x.$2)) / 100;
-  final fee = '${DateFormat('MMMM').format(month)} fee';
-  if (unpaid.length == 1) return '${unpaid.single.$1} has not paid the $fee, ${Fmt.money(total)}';
-  return '${unpaid.length} members have not paid the $fee, ${Fmt.money(total)} in all';
+  final name = Fmt.monthName(month);
+  if (unpaid.length == 1) return feesWords.remindOne(unpaid.single.$1, name, Fmt.money(total));
+  return feesWords.remindMany(unpaid.length, name, Fmt.money(total));
 }
 
 Future<List<DueItem>> feesDue(LedgerRepository repo) async {
+  await feesTexts.follow();
   final accounts = {
     for (final a in await repo.accounts())
       if (a.type == AccountType.fees && a.canEdit) a.id: a.name,

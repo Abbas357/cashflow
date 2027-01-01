@@ -4,6 +4,8 @@ import 'package:provider/provider.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../data/models/models.dart';
+import '../../l10n/instalments_texts.dart';
+import '../../l10n/shared_texts.dart';
 import '../../state/instalment_controller.dart';
 import '../debt/debt_widgets.dart' show DebtButton;
 import '../people/person_fields.dart' show PersonAvatar;
@@ -27,7 +29,7 @@ class _PersonPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(context.watch<InstalmentController>().book.person(personId)?.person.name ?? 'Person')),
+    appBar: AppBar(title: Text(context.watch<InstalmentController>().book.person(personId)?.person.name ?? texts.person)),
     body: Align(
       alignment: Alignment.topCenter,
       child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 780), child: PersonPane(personId: personId)),
@@ -51,7 +53,7 @@ class PersonPane extends StatelessWidget {
     final cash = context.cash;
     final x = c.book.person(personId);
     if (x == null) {
-      return const EmptyState(icon: Icons.person_off_outlined, title: 'Not here', message: 'This person is on no plan any more.');
+      return EmptyState(icon: Icons.person_off_outlined, title: instalmentsWords.notHere, message: instalmentsWords.personGone);
     }
     final p = x.person;
     final details = c.book.lastDetails(personId);
@@ -97,16 +99,16 @@ class PersonPane extends StatelessWidget {
                   Text(p.name, style: t.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
                   Text(
                     [
-                      if (x.plans.isNotEmpty) '${x.plans.length} ${x.plans.length == 1 ? 'plan' : 'plans'}',
-                      if (x.guaranteed.isNotEmpty) 'guarantor of ${x.guaranteed.length}',
-                    ].join(', '),
+                      if (x.plans.isNotEmpty) instalmentsWords.personPlans(x.plans.length),
+                      if (x.guaranteed.isNotEmpty) instalmentsWords.personGuarantorOf(x.guaranteed.length),
+                    ].join(texts.comma),
                     style: t.bodySmall?.copyWith(color: cash.muted),
                   ),
                 ],
               ),
             ),
-            if (x.left(PlanSide.collect) >= 0.005) owed(PlanSide.collect, 'left to receive'),
-            if (x.left(PlanSide.pay) >= 0.005) ...[const SizedBox(width: 16), owed(PlanSide.pay, 'left to pay')],
+            if (x.left(PlanSide.collect) >= 0.005) owed(PlanSide.collect, instalmentsWords.leftToReceive),
+            if (x.left(PlanSide.pay) >= 0.005) ...[const SizedBox(width: 16), owed(PlanSide.pay, instalmentsWords.leftToPayInside)],
           ],
         ),
         const SizedBox(height: 6),
@@ -117,7 +119,7 @@ class PersonPane extends StatelessWidget {
         if (c.canEdit && p.person != null) ...[
           const SizedBox(height: 14),
           DebtButton(
-            label: x.plans.isEmpty ? 'New plan' : 'Another plan',
+            label: x.plans.isEmpty ? instalmentsWords.newPlan : instalmentsWords.personAnotherPlan,
             icon: newPlanIcon,
             color: planColors(context).add,
             height: 46,
@@ -127,8 +129,8 @@ class PersonPane extends StatelessWidget {
             },
           ),
         ],
-        if (x.plans.isNotEmpty) ...[const PlanHeading('Their plans'), ...tiles(x.plans, named: false)],
-        if (x.guaranteed.isNotEmpty) ...[const PlanHeading('Guarantor of'), ...tiles(x.guaranteed, named: true)],
+        if (x.plans.isNotEmpty) ...[PlanHeading(instalmentsWords.personTheirPlans), ...tiles(x.plans, named: false)],
+        if (x.guaranteed.isNotEmpty) ...[PlanHeading(instalmentsWords.personGuarantees), ...tiles(x.guaranteed, named: true)],
       ],
     );
   }

@@ -1,4 +1,6 @@
 import '../core/utils/formatters.dart';
+import '../l10n/bookings_texts.dart';
+import '../l10n/shared_texts.dart';
 
 /// Everything a booking slip or a final bill prints, worked out once for the screen, the text and the PDF.
 class BookingPaper {
@@ -34,7 +36,11 @@ class BookingPaper {
   final String note;
   final String status;
 
-  const BookingPaper({
+  /// The language it is written in. It goes along, since a PDF is drawn apart from the app.
+  final BookingsTexts texts;
+  final SharedTexts say;
+
+  BookingPaper({
     required this.issuer,
     required this.issuerLines,
     required this.finalBill,
@@ -57,37 +63,40 @@ class BookingPaper {
     required this.depositDue,
     required this.note,
     required this.status,
-  });
+    BookingsTexts? texts,
+    SharedTexts? say,
+  }) : texts = texts ?? bookingsWords,
+       say = say ?? sharedTexts.now;
 
-  String get title => finalBill ? 'Final bill' : 'Booking slip';
+  String get title => finalBill ? texts.finalBill : texts.paperSlip;
 
   String get text {
     final b = StringBuffer()
       ..writeln(issuer)
       ..writeln('$title $number')
-      ..writeln('For: $customer')
-      ..writeln('When: $when ($length)');
-    if (place.trim().isNotEmpty) b.writeln('Place: ${place.trim()}');
+      ..writeln(say.labelled(texts.paperFor, customer))
+      ..writeln(say.labelled(texts.when, texts.paperWhen(when, length)));
+    if (place.trim().isNotEmpty) b.writeln(say.labelled(texts.paperPlace, place.trim()));
     b.writeln();
     for (final (what, how, amount) in lines) {
-      b.writeln('$what, $how: ${Fmt.money(amount)}');
+      b.writeln(say.labelled('$what${say.comma}$how', Fmt.money(amount)));
     }
     for (final (what, amount) in charges) {
-      b.writeln('$what: ${Fmt.money(amount)}');
+      b.writeln(say.labelled(what, Fmt.money(amount)));
     }
-    if (discount >= 0.005) b.writeln('Discount: -${Fmt.money(discount)}');
+    if (discount >= 0.005) b.writeln(say.labelled(texts.discount, '-${Fmt.money(discount)}'));
     b
-      ..writeln('Total: ${Fmt.money(total)}')
-      ..writeln('Paid: ${Fmt.money(paid)}')
-      ..writeln('Balance: ${Fmt.money(balance)}');
+      ..writeln(say.labelled(say.total, Fmt.money(total)))
+      ..writeln(say.labelled(texts.paid, Fmt.money(paid)))
+      ..writeln(say.labelled(texts.balance, Fmt.money(balance)));
     if (depositTaken >= 0.005) {
-      b.writeln('Security deposit: ${Fmt.money(depositTaken)}');
+      b.writeln(say.labelled(texts.deposit, Fmt.money(depositTaken)));
       if (finalBill) {
-        b.writeln('Deposit given back: ${Fmt.money(depositBack)}');
-        if (depositKept >= 0.005) b.writeln('Deposit kept towards the bill: ${Fmt.money(depositKept)}');
+        b.writeln(say.labelled(texts.depositBack, Fmt.money(depositBack)));
+        if (depositKept >= 0.005) b.writeln(say.labelled(texts.paperDepositKept, Fmt.money(depositKept)));
       }
     } else if (depositDue >= 0.005) {
-      b.writeln('Security deposit to pay: ${Fmt.money(depositDue)}');
+      b.writeln(say.labelled(texts.depositToPay, Fmt.money(depositDue)));
     }
     if (note.trim().isNotEmpty) {
       b
@@ -96,7 +105,7 @@ class BookingPaper {
     }
     b
       ..writeln()
-      ..write('Thank you');
+      ..write(say.thankYou);
     return b.toString();
   }
 }

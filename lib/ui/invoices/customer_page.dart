@@ -3,6 +3,8 @@ import 'package:provider/provider.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
+import '../../l10n/invoices_texts.dart';
+import '../../l10n/shared_texts.dart';
 import '../../state/invoice_controller.dart';
 import '../people/person_fields.dart';
 import '../people/send_reminder.dart';
@@ -39,12 +41,12 @@ class CustomersPage extends StatelessWidget {
     final cash = context.cash;
     final all = c.book.customers;
     return Scaffold(
-      appBar: AppBar(title: const Text('Customers')),
+      appBar: AppBar(title: Text(invoicesWords.customers)),
       body: all.isEmpty
-          ? const EmptyState(
+          ? EmptyState(
               icon: Icons.people_alt_outlined,
-              title: 'No customers yet',
-              message: 'A customer is added with their first invoice.',
+              title: invoicesWords.customersEmpty,
+              message: invoicesWords.customersEmptyText,
             )
           : ListView(
               padding: const EdgeInsets.fromLTRB(12, 12, 12, 24),
@@ -59,7 +61,7 @@ class CustomersPage extends StatelessWidget {
                           leading: PersonAvatar(cu.person),
                           title: Text(cu.person.name),
                           subtitle: Text(
-                            '${cu.invoices.where((x) => x.counts).length} invoices, ${Fmt.money(cu.invoiced)} billed',
+                            invoicesWords.customerBilled(cu.invoices.where((x) => x.counts).length, Fmt.money(cu.invoiced)),
                             style: t.bodySmall,
                           ),
                           trailing: Column(
@@ -67,7 +69,7 @@ class CustomersPage extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.end,
                             children: [
                               Text(
-                                cu.owing ? Fmt.money(cu.owed) : 'Paid up',
+                                cu.owing ? Fmt.money(cu.owed) : invoicesWords.paidUp,
                                 style: moneyStyle(t.titleSmall, color: cu.owing ? (cu.lateDays > 0 ? cash.outText : null) : cash.inText),
                               ),
                               if (cu.lateDays > 0) Text(dueIn(-cu.lateDays), style: t.labelSmall?.copyWith(color: cash.outText)),
@@ -99,8 +101,13 @@ class CustomerPage extends StatelessWidget {
     final first = cu.person.name.trim().split(RegExp(r'\s+')).first;
     final message = oldest.length == 1
         ? invoiceAskText(oldest.single, c.business)
-        : 'Hello $first, a reminder that ${Fmt.money(cu.owed)} is still owed to ${c.business} on '
-              '${oldest.length} invoices (${[for (final i in oldest) i.number].join(', ')}). Thank you.';
+        : invoicesWords.askMany(
+            oldest.length,
+            first,
+            Fmt.money(cu.owed),
+            c.business,
+            [for (final i in oldest) i.number].join(texts.comma),
+          );
     showSendReminder(context, person: cu.person, message: message);
   }
 
@@ -118,7 +125,7 @@ class CustomerPage extends StatelessWidget {
     if (cu == null) {
       return Scaffold(
         appBar: AppBar(),
-        body: const EmptyState(icon: Icons.person_off_outlined, title: 'Not here', message: 'This customer is no longer here.'),
+        body: EmptyState(icon: Icons.person_off_outlined, title: invoicesWords.notHere, message: invoicesWords.customerGone),
       );
     }
     final receipts = c.book.receipts.where((r) => r.personId == personId).toList();
@@ -126,7 +133,7 @@ class CustomerPage extends StatelessWidget {
       appBar: AppBar(
         title: Text(cu.person.name),
         actions: [
-          if (c.canEdit) IconButton(tooltip: 'Edit name, phone and email', icon: const Icon(Icons.edit_outlined), onPressed: () => _edit(context, cu)),
+          if (c.canEdit) IconButton(tooltip: invoicesWords.customerEdit, icon: const Icon(Icons.edit_outlined), onPressed: () => _edit(context, cu)),
           const SizedBox(width: 4),
         ],
       ),
@@ -141,7 +148,7 @@ class CustomerPage extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(cu.owing ? 'Owes ${Fmt.money(cu.owed)}' : 'Paid up', style: t.headlineSmall?.copyWith(
+                    Text(cu.owing ? invoicesWords.customerOwes(Fmt.money(cu.owed)) : invoicesWords.paidUp, style: t.headlineSmall?.copyWith(
                       fontWeight: FontWeight.w800,
                       color: cu.owing ? (cu.lateDays > 0 ? cash.outText : null) : cash.inText,
                     )),
@@ -160,11 +167,11 @@ class CustomerPage extends StatelessWidget {
           const SizedBox(height: 14),
           Row(
             children: [
-              Expanded(child: _Tile('Billed', Fmt.money(cu.invoiced))),
+              Expanded(child: _Tile(invoicesWords.billed, Fmt.money(cu.invoiced))),
               const SizedBox(width: 8),
-              Expanded(child: _Tile('Paid', Fmt.money(cu.paid), color: cash.inText)),
+              Expanded(child: _Tile(invoicesWords.paid, Fmt.money(cu.paid), color: cash.inText)),
               const SizedBox(width: 8),
-              Expanded(child: _Tile('Owed', Fmt.money(cu.owed), color: cu.owing ? cash.outText : null)),
+              Expanded(child: _Tile(invoicesWords.owed, Fmt.money(cu.owed), color: cu.owing ? cash.outText : null)),
             ],
           ),
           const SizedBox(height: 14),
@@ -177,29 +184,29 @@ class CustomerPage extends StatelessWidget {
                   style: FilledButton.styleFrom(backgroundColor: invoiceColors(context).collect),
                   onPressed: () => openReceiveForm(context, personId: personId),
                   icon: const Icon(collectIcon, size: 18),
-                  label: const Text('Receive payment'),
+                  label: Text(invoicesWords.receivePayment),
                 ),
               if (c.canEdit)
                 OutlinedButton.icon(
                   onPressed: () => openInvoiceForm(context, personId: personId),
                   icon: const Icon(newInvoiceIcon, size: 18),
-                  label: const Text('New invoice'),
+                  label: Text(invoicesWords.newInvoice),
                 ),
               OutlinedButton.icon(
-                onPressed: () => Pdf.preview(context, 'Statement for ${cu.person.name}', Pdf.invoiceStatement(_statement(c, cu))),
+                onPressed: () => Pdf.preview(context, invoicesWords.statementFor(cu.person.name), Pdf.invoiceStatement(_statement(c, cu))),
                 icon: const Icon(Icons.picture_as_pdf_outlined, size: 18),
-                label: const Text('Statement'),
+                label: Text(invoicesWords.statement),
               ),
               if (cu.owing)
                 OutlinedButton.icon(
                   onPressed: () => _remind(context, cu),
                   icon: const Icon(Icons.notifications_active_outlined, size: 18),
-                  label: const Text('Send a reminder'),
+                  label: Text(texts.reminderSend),
                 ),
             ],
           ),
           const SizedBox(height: 20),
-          Text('Invoices', style: t.titleSmall?.copyWith(color: cash.muted)),
+          Text(invoicesWords.invoices, style: t.titleSmall?.copyWith(color: cash.muted)),
           const SizedBox(height: 6),
           Card(
             margin: EdgeInsets.zero,
@@ -209,7 +216,7 @@ class CustomerPage extends StatelessWidget {
                   if (k > 0) Divider(height: 1, indent: 68, color: cash.hairline),
                   ListTile(
                     leading: InvoiceBadge(i, size: 38),
-                    title: Text(i.invoice.estimate ? 'Estimate' : 'Invoice ${i.number}'),
+                    title: Text(i.invoice.estimate ? invoicesWords.estimate : invoicesWords.invoiceNumbered(i.number)),
                     subtitle: Align(alignment: Alignment.centerLeft, child: InvoiceStatusPill(i)),
                     trailing: Text(Fmt.money(i.owing ? i.balance : i.total), style: moneyStyle(t.titleSmall)),
                     onTap: () => openInvoicePage(context, i.id),
@@ -220,7 +227,7 @@ class CustomerPage extends StatelessWidget {
           ),
           if (receipts.isNotEmpty) ...[
             const SizedBox(height: 20),
-            Text('Payments', style: t.titleSmall?.copyWith(color: cash.muted)),
+            Text(invoicesWords.payments, style: t.titleSmall?.copyWith(color: cash.muted)),
             const SizedBox(height: 6),
             Card(
               margin: EdgeInsets.zero,
@@ -230,7 +237,7 @@ class CustomerPage extends StatelessWidget {
                     ListTile(
                       leading: Icon(collectIcon, color: cash.inText),
                       title: Text(Fmt.dayShort(r.at)),
-                      subtitle: Text([r.method.label, for (final (i, _) in r.rows) i.number].join(', ')),
+                      subtitle: Text([r.method.label, for (final (i, _) in r.rows) i.number].join(texts.comma)),
                       trailing: Text(Fmt.money(r.amount), style: moneyStyle(t.titleSmall, color: cash.inText)),
                       onTap: () => showInvoiceReceipt(context, r.id),
                     ),
