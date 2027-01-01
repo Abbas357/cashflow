@@ -16,6 +16,7 @@ import '../guide/spot.dart';
 import '../home/widgets/account_actions.dart';
 import '../home/widgets/account_switcher.dart';
 import '../navigation/app_menu.dart';
+import '../pay/pay_menu.dart';
 import '../people/send_reminder.dart';
 import '../sharing/invite_widgets.dart';
 import '../widgets/common.dart';
@@ -161,6 +162,7 @@ class _CommitteeViewState extends State<_CommitteeView> {
                     height: menuRowHeight,
                     child: MoreRow(leading: const Icon(Icons.send_rounded), title: Text(committeeWords.orderSend)),
                   ),
+                  payMenuItem(context),
                 ],
               ),
           ],

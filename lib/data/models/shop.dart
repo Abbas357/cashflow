@@ -296,6 +296,9 @@ class ShopSale {
   double get change => received > paid ? received - paid : 0;
   double get cost => lines.fold(0, (s, l) => s + l.cost * l.quantity);
   double get refunded => returns.fold(0, (s, m) => s + m.refund);
+
+  /// A refund first comes off what was on credit.
+  bool get stillOwed => owed - refunded >= 0.005;
   double get returnedCost => returns.fold(0, (s, m) => s + m.cost * m.quantity);
   double returnedOf(String lineId) => returns.where((m) => m.lineId == lineId).fold(0, (s, m) => s + m.quantity);
 

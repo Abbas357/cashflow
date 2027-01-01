@@ -15,6 +15,7 @@ import '../guide/spot.dart';
 import '../home/widgets/account_actions.dart';
 import '../home/widgets/account_switcher.dart';
 import '../navigation/app_menu.dart';
+import '../pay/pay_menu.dart';
 import '../sharing/invite_widgets.dart';
 import '../widgets/common.dart';
 import 'debt_form.dart';
@@ -152,6 +153,7 @@ class _DebtHomeState extends State<DebtHome> {
           AccountActions(
             children: [
               IconButton(tooltip: texts.search, icon: const Icon(Icons.search_rounded), onPressed: _openSearch),
+              const PayMenu(),
             ],
           ),
       ],

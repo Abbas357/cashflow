@@ -31,9 +31,11 @@ class LedgerRepository {
   Future<List<Account>> accounts() async {
     // A type row is read even when marked deleted: an account must never fall back to a cash book.
     final rows = await db.rawQuery('''
-      SELECT a.*, t.type AS account_type, c.code AS currency_code, c.symbol AS currency_symbol FROM accounts a
+      SELECT a.*, t.type AS account_type, c.code AS currency_code, c.symbol AS currency_symbol,
+             p.details AS pay_lines, p.qr_text AS pay_code FROM accounts a
       LEFT JOIN account_types t ON t.account_id = a.id
       LEFT JOIN account_currencies c ON c.account_id = a.id AND c.deleted_at IS NULL
+      LEFT JOIN pay_details p ON p.account_id = a.id AND p.deleted_at IS NULL
       WHERE a.deleted_at IS NULL
       ORDER BY a.sort_order, a.name COLLATE NOCASE''');
     return rows.map(Account.fromRow).toList();
@@ -126,6 +128,13 @@ class LedgerRepository {
     if (had == 0) {
       await txn.insert('account_currencies', {...row, 'id': currencyId(accountId), 'account_id': accountId, 'created_at': now});
     }
+  });
+
+  Future<void> setPay(String accountId, PayDetails pay) => db.transaction((txn) async {
+    final now = isoNow();
+    final row = {'details': pay.details, 'qr_text': pay.code, 'updated_at': now, 'deleted_at': null};
+    final had = await txn.update('pay_details', row, where: 'id = ?', whereArgs: [accountId]);
+    if (had == 0) await txn.insert('pay_details', {...row, 'id': accountId, 'account_id': accountId, 'created_at': now});
   });
 
   /// A soft delete, so sync can pass the deletion on to other devices.
@@ -764,11 +773,11 @@ class LedgerRepository {
     return rows.map((r) => r['note'] as String).toList();
   }
 
-  /// Nothing has been written in the account yet; its members, type, currency, settings, categories and limit do not count.
+  /// Nothing has been written in the account yet; its members, type, currency, settings, categories, limit and how to pay do not count.
   Future<bool> isEmpty(String accountId) async {
     final tables = AppDatabase.syncedTables.where(
       (t) =>
-          !const {'accounts', 'account_members', 'account_types', 'account_currencies', ...AppDatabase.cashTables}.contains(t) &&
+          !const {'accounts', 'account_members', 'account_types', 'account_currencies', 'pay_details', ...AppDatabase.cashTables}.contains(t) &&
           !t.endsWith('_settings'),
     );
     final rows = await db.rawQuery(

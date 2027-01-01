@@ -8,6 +8,7 @@ import '../../data/models/models.dart';
 import '../../l10n/debt_texts.dart';
 import '../../l10n/shared_texts.dart';
 import '../../state/debts.dart';
+import '../../state/how_to_pay.dart';
 import '../../state/ledger_controller.dart';
 import '../../state/settings_controller.dart';
 import '../people/person_fields.dart';
@@ -32,7 +33,8 @@ class PersonPage extends StatelessWidget {
   }
 }
 
-String debtReminderMessage(PersonDebt debt, String from) {
+/// With [pay] while they are the one who owes.
+String debtReminderMessage(PersonDebt debt, String from, {PayDetails? pay}) {
   final due = debt.nextDue;
   // Kept on one line where the message wraps.
   final sum = Fmt.money(debt.balance.abs()).replaceAll(' ', '\u00a0');
@@ -46,7 +48,7 @@ String debtReminderMessage(PersonDebt debt, String from) {
     text = debtWords.reminderIsDue(name, sum, Fmt.dayShort(due));
   }
   final sign = from.trim().isEmpty || from == namelessYou ? '' : '\n${from.trim()}';
-  return '$text$sign';
+  return withHowToPay('$text$sign', debt.theyOwe ? pay : null);
 }
 
 class PersonPane extends StatelessWidget {
@@ -190,7 +192,11 @@ class PersonPane extends StatelessWidget {
                       showSendReminder(
                         context,
                         person: person,
-                        message: debtReminderMessage(debt, settings.displayName),
+                        message: debtReminderMessage(
+                          debt,
+                          settings.displayName,
+                          pay: context.read<LedgerController>().payOf(person.accountId),
+                        ),
                       );
                     },
                     icon: const Icon(Icons.send_outlined, size: 18),

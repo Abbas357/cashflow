@@ -261,7 +261,7 @@ class TenancyCard extends StatelessWidget {
       showSendReminder(
         context,
         person: tenancy.person,
-        message: rentAskText(tenancy, unit?.unit.name ?? rentWords.yourUnit),
+        message: rentAskText(tenancy, unit?.unit.name ?? rentWords.yourUnit, pay: rent.ledger.payOf(rent.accountId)),
         subject: rentWords.remindSubject,
       ),
     );

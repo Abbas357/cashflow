@@ -15,6 +15,7 @@ import '../guide/spot.dart';
 import '../home/widgets/account_actions.dart';
 import '../home/widgets/account_switcher.dart';
 import '../navigation/app_menu.dart';
+import '../pay/pay_menu.dart';
 import '../sharing/invite_widgets.dart';
 import '../widgets/common.dart';
 import '../widgets/lazy_rows.dart';
@@ -145,6 +146,7 @@ class _InvoicesViewState extends State<_InvoicesView> {
                   height: menuRowHeight,
                   child: MoreRow(leading: const Icon(Icons.sell_outlined), title: Text(invoicesWords.items)),
                 ),
+                payMenuItem(context),
               ],
             ),
           ],

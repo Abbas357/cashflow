@@ -92,8 +92,16 @@ Future<void> openCameraScanner(
   required Future<String?> Function(String code) onCode,
   String? title,
   String? hint,
+  bool exactQr = false,
+  String? noCamera,
 }) async {
   if (!await loadPart(context, cameraScanPart) || !context.mounted) return;
-  final page = cameraScanner(onCode, title: title ?? texts.cameraTitle, hint: hint ?? texts.cameraHint);
+  final page = cameraScanner(
+    onCode,
+    title: title ?? texts.cameraTitle,
+    hint: hint ?? texts.cameraHint,
+    exactQr: exactQr,
+    noCamera: noCamera,
+  );
   await openAdaptive<void>(context, page, width: 520, height: 600);
 }

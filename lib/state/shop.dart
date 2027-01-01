@@ -9,6 +9,7 @@ import '../l10n/shared_texts.dart';
 import '../l10n/shop_texts.dart';
 import '../services/reminders.dart';
 import 'debts.dart';
+import 'how_to_pay.dart';
 
 /// Amounts closer than this are the same amount.
 const _cent = 0.005;
@@ -489,10 +490,12 @@ String receiptText({
   required ShopDetails details,
   required ShopSale sale,
   String? customer,
+  PayDetails? pay,
   ShopTexts? texts,
   SharedTexts? say,
 }) {
   final words = texts ?? shopWords;
+  final shared = say ?? sharedTexts.now;
   final b = StringBuffer()
     ..writeln(shopName)
     ..writeln(words.receiptHead(sale.number, Fmt.stamp(sale.occurredAt)));
@@ -512,6 +515,6 @@ String receiptText({
   if (sale.refunded > 0) b.writeln(words.receiptReturned('-${Fmt.money(sale.refunded)}'));
   b
     ..writeln()
-    ..write(details.footer.isEmpty ? (say ?? sharedTexts.now).thankYou : details.footer);
-  return b.toString();
+    ..write(details.footer.isEmpty ? shared.thankYou : details.footer);
+  return withHowToPay(b.toString(), sale.stillOwed ? pay : null, say: shared);
 }

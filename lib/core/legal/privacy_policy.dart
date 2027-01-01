@@ -16,7 +16,7 @@ class PolicySection {
   });
 }
 
-const privacyUpdated = '30 December 2026';
+const privacyUpdated = '1 January 2027';
 const privacyEmails = ['abbaskhan357@gmail.com', 'azaz.hussain619@gmail.com'];
 const privacyUrl = 'https://abbas357.github.io/cashflow/privacy/';
 const deleteAccountUrl = 'https://abbas357.github.io/cashflow/delete-account/';
@@ -124,6 +124,15 @@ const privacySections = <PolicySection>[
       'When you invite someone by email, their address is stored so the invitation can reach them. An invitation can also be a QR code that you show them.',
       'Your name and email can be shown to the other members of a shared account.',
     ],
+  ),
+  PolicySection(
+    'Your payment details',
+    intro:
+        'The payment details you enter for an account (a text such as a bank account or wallet number, and the text of '
+        'your own payment code) are stored on your device and, once you sign in, in the cloud with that account. '
+        'Everyone the account is shared with can see them. They are printed on the papers and put into the messages you '
+        'choose to send. Cash Flow does not check them, does not pass them to any bank or payment service, and never '
+        'moves money.',
   ),
   PolicySection(
     'Other people you record',

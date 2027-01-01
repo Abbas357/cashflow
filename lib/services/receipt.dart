@@ -1,5 +1,6 @@
 import '../core/utils/formatters.dart';
 import '../l10n/shared_texts.dart';
+import '../state/how_to_pay.dart';
 
 /// The same on every device, as it comes from the id.
 String receiptNumber(String id) => 'R-${id.replaceAll('-', '').substring(0, 8).toUpperCase()}';
@@ -37,6 +38,7 @@ class MoneyReceipt {
 
   final String? paidUpTo;
   final String note;
+  final PayDetails? pay;
 
   MoneyReceipt({
     SharedTexts? texts,
@@ -59,10 +61,14 @@ class MoneyReceipt {
     this.outstandingFor = '',
     this.paidUpTo,
     this.note = '',
+    this.pay,
   }) : texts = texts ??= sharedTexts.now,
        payerLabel = payerLabel ?? texts.receivedFrom,
        amountLabel = amountLabel ?? texts.totalReceived,
        outstandingLabel = outstandingLabel ?? texts.stillOutstanding;
+
+  /// Only while something is owed.
+  PayDetails? get howToPay => outstanding >= 0.005 ? pay : null;
 
   String get outstandingText {
     if (outstanding < 0.005) return paidUpTo == null ? texts.receiptNothing : texts.receiptNothingUpTo(paidUpTo!);
@@ -90,6 +96,6 @@ class MoneyReceipt {
     b
       ..writeln()
       ..write(texts.thankYou);
-    return b.toString();
+    return withHowToPay(b.toString(), howToPay, say: texts);
   }
 }

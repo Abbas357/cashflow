@@ -20,6 +20,7 @@ import '../guide/spot.dart';
 import '../home/widgets/account_actions.dart';
 import '../home/widgets/account_switcher.dart';
 import '../navigation/app_menu.dart';
+import '../pay/pay_menu.dart';
 import '../sharing/invite_widgets.dart';
 import '../todo/afford.dart';
 import '../todo/finish_form.dart';
@@ -256,19 +257,19 @@ class _BillsViewState extends State<_BillsView> {
           children: [
             if (!_monthBeside && !book.isEmpty)
               IconButton(tooltip: billsWords.monthView, icon: const Icon(Icons.calendar_month_outlined), onPressed: _openMonth),
-            if (canEdit || todo.balances.isNotEmpty)
-              PopupMenuButton<_More>(
-                tooltip: texts.more,
-                onSelected: _more,
-                itemBuilder: (_) => [
-                  if (canEdit) ...[
-                    _moreRow(_More.bill, AddKind.bill.icon, billsWords.homeAddBill),
-                    _moreRow(_More.thing, AddKind.thing.icon, billsWords.homeAddThing),
-                  ],
-                  if (todo.balances.isNotEmpty)
-                    _moreRow(_More.afford, Icons.account_balance_wallet_outlined, billsWords.afford),
+            PopupMenuButton<_More>(
+              tooltip: texts.more,
+              onSelected: _more,
+              itemBuilder: (_) => [
+                if (canEdit) ...[
+                  _moreRow(_More.bill, AddKind.bill.icon, billsWords.homeAddBill),
+                  _moreRow(_More.thing, AddKind.thing.icon, billsWords.homeAddThing),
                 ],
-              ),
+                if (todo.balances.isNotEmpty)
+                  _moreRow(_More.afford, Icons.account_balance_wallet_outlined, billsWords.afford),
+                payMenuItem(context),
+              ],
+            ),
           ],
         ),
       ],

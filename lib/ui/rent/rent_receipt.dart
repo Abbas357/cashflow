@@ -23,6 +23,7 @@ MoneyReceipt? receiptOf(BuildContext context, String tenancyId, String paymentId
     unit: rent.book.unitOf(t.id),
     issuer: rent.ledger.current?.name ?? rentWords.receipt,
     issuerLines: [settings.name, settings.address, settings.phone],
+    pay: rent.ledger.payOf(rent.accountId),
   );
 }
 

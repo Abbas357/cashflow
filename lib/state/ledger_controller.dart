@@ -132,6 +132,9 @@ class LedgerController extends ChangeNotifier {
   /// Whether amounts of the two may stand in one sum, or move from one to the other as they are.
   bool sameCurrency(Account a, Account b) => settings.currencyOf(a).code == settings.currencyOf(b).code;
 
+  /// By the account, never the open one: a paper must not carry the details of another.
+  PayDetails? payOf(String account) => _account(account)?.pay;
+
   /// What the open account's amounts are in.
   BookCurrency get openCurrency => settings.currencyOf(current);
 
@@ -283,14 +286,24 @@ class LedgerController extends ChangeNotifier {
 
   /// Null is the currency of the device. No amount is converted.
   Future<void> setCurrency(Account a, Currency? c) async {
-    final saved = (await repo.accounts()).where((s) => s.id == a.id).firstOrNull;
-    if (saved == null || !saved.role.canManage) {
-      final why = ViewOnly(gone: saved == null);
-      onRefused?.call(why);
-      throw why;
-    }
+    await _mustOwn(a);
     await repo.setCurrency(a.id, c == null ? null : (code: c.code, symbol: c.symbol));
     await _refresh();
+  }
+
+  /// Only the owner: who could change an account number could turn the customers' payments to another account.
+  Future<void> setPay(Account a, PayDetails pay) async {
+    await _mustOwn(a);
+    await repo.setPay(a.id, pay);
+    await _refresh();
+  }
+
+  Future<void> _mustOwn(Account a) async {
+    final saved = (await repo.accounts()).where((s) => s.id == a.id).firstOrNull;
+    if (saved != null && saved.role.canManage) return;
+    final why = ViewOnly(gone: saved == null);
+    onRefused?.call(why);
+    throw why;
   }
 
   Future<void> deleteAccount(Account a) async {

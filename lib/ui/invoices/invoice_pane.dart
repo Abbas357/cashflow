@@ -41,7 +41,7 @@ class InvoicePage extends StatelessWidget {
 
 String _title(InvoiceState i) => i.invoice.estimate ? invoicesWords.estimate : invoicesWords.invoiceNumbered(i.number);
 
-InvoicePaper paperOf(InvoiceController c, InvoiceState i) => invoicePaper(i, c.book.settings, business: c.business);
+InvoicePaper paperOf(InvoiceController c, InvoiceState i) => invoicePaper(i, c.book.settings, business: c.business, pay: c.ledger.payOf(c.accountId));
 
 Future<void> previewInvoice(BuildContext context, InvoiceState i) {
   final p = paperOf(context.read<InvoiceController>(), i);
@@ -110,7 +110,7 @@ class InvoicePane extends StatelessWidget {
       person: i.person,
       title: i.invoice.estimate ? invoicesWords.sendEstimateTitle : invoicesWords.sendTitle(i.number),
       subject: i.invoice.estimate ? invoicesWords.sendEstimateSubject(c.business) : invoicesWords.sendSubject(i.number, c.business),
-      message: invoiceText(i, c.book.settings, c.name),
+      message: invoiceText(i, c.book.settings, c.name, pay: c.ledger.payOf(c.accountId)),
     );
   }
 
@@ -120,7 +120,7 @@ class InvoicePane extends StatelessWidget {
       context,
       person: i.person,
       subject: invoicesWords.invoiceNumbered(i.number),
-      message: invoiceAskText(i, c.business),
+      message: invoiceAskText(i, c.business, pay: c.ledger.payOf(c.accountId)),
     );
   }
 

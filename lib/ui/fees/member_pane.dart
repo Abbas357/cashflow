@@ -109,7 +109,7 @@ class _MemberCard extends StatelessWidget {
       showSendReminder(
         context,
         person: member.person,
-        message: feeAskText(member, from: fees.ledger.current?.name ?? ''),
+        message: feeAskText(member, from: fees.ledger.current?.name ?? '', pay: fees.ledger.payOf(fees.accountId)),
         subject: feesWords.remindSubject,
       ),
     );

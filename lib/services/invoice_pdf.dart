@@ -5,7 +5,10 @@ import 'package:pdf/widgets.dart' as pw;
 import '../core/utils/formatters.dart';
 import '../data/models/models.dart' show qtyText;
 import '../l10n/invoices_texts.dart';
+import '../l10n/shared_texts.dart';
+import '../state/how_to_pay.dart';
 import '../state/invoice_paper.dart';
+import 'pay_block.dart';
 
 class InvoicePdf {
   InvoicePdf._();
@@ -89,6 +92,13 @@ class InvoicePdf {
     ),
   );
 
+  static List<pw.Widget> _pay(PayDetails pay, SharedTexts t) => [
+    pw.SizedBox(height: 14),
+    pw.Divider(height: 1, thickness: 0.5, color: _rule),
+    pw.SizedBox(height: 10),
+    payBlock(pay, t),
+  ];
+
   static pw.Widget _party(String label, String name, List<String> lines) => pw.Column(
     crossAxisAlignment: pw.CrossAxisAlignment.start,
     children: [
@@ -171,6 +181,7 @@ class InvoicePdf {
               ),
             ],
           ),
+          if (p.howToPay case final pay?) ..._pay(pay, p.say),
           if (p.footer.trim().isNotEmpty) ...[
             pw.SizedBox(height: 28),
             pw.Divider(height: 1, thickness: 0.5, color: _rule),
@@ -242,6 +253,7 @@ class InvoicePdf {
               child: _sum(words.statementOwed, Fmt.money(s.owed), strong: true, color: s.owed >= 0.005 ? _red : null),
             ),
           ),
+          if (s.howToPay case final pay?) ..._pay(pay, s.say),
           pw.SizedBox(height: 28),
           pw.Text(s.say.thankYou, style: _small),
         ],

@@ -159,16 +159,16 @@ The rule: the details go where money is asked for or still owed, and nowhere els
 
 ### Acceptance criteria
 
-- [ ] The owner types two lines and scans a code once; an invoice with a balance of 8,000 then
+- [x] The owner types two lines and scans a code once; an invoice with a balance of 8,000 then
       prints both, and its reminder message ends with the two lines.
-- [ ] The code on the paper, read back by a scanner, gives the saved text letter for letter.
-- [ ] A receipt for an invoice paid in full, an estimate, a salary slip, a bus ticket and every
+- [x] The code on the paper, read back by a scanner, gives the saved text letter for letter.
+- [x] A receipt for an invoice paid in full, an estimate, a salary slip, a bus ticket and every
       report print no payment details.
-- [ ] By the default of decision 83 an editor and a viewer see the details and cannot change
+- [x] By the default of decision 83 an editor and a viewer see the details and cannot change
       them, on the device and in the cloud.
-- [ ] No amount is put into a code, and nothing is sent by the app: every message still leaves
+- [x] No amount is put into a code, and nothing is sent by the app: every message still leaves
       through the person's own apps.
-- [ ] An account without details prints and sends what it did before. A database from before
+- [x] An account without details prints and sends what it did before. A database from before
       the phase upgrades, and a backup from before it restores.
-- [ ] Both privacy texts carry the new paragraph, and the hand-over lists the store form.
-- [ ] The Expense Tracker and every paper of an account without details are unchanged (rule 1).
+- [x] Both privacy texts carry the new paragraph, and the hand-over lists the store form.
+- [x] The Expense Tracker and every paper of an account without details are unchanged (rule 1).

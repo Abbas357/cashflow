@@ -5,6 +5,7 @@ import '../../core/theme/app_theme.dart';
 import '../../data/models/models.dart';
 import '../../state/sheet.dart';
 import '../navigation/app_menu.dart' show BrandMark;
+import '../widgets/pay_block.dart';
 import 'paper_page.dart';
 import 'pdf_door.dart';
 
@@ -195,6 +196,15 @@ class DrawnSheet extends StatelessWidget {
             ],
           ),
       ],
+    ),
+    // On a roll these 380 are 72 mm, so the 168 with the white around them leave a code of 28 mm.
+    SheetPay(:final pay) => PayBlock(
+      pay,
+      texts: sheet.texts,
+      size: 168 * pay.codeSize / 28,
+      beside: sheet.wide || pay.codeSize <= 28,
+      title: _bold.copyWith(fontSize: 16),
+      body: _body,
     ),
     SheetRule() => const Padding(
       padding: EdgeInsets.symmetric(vertical: 11),

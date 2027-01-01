@@ -3,6 +3,43 @@
 One short section per finished phase: what later phases can rely on, and what was left open. It
 records only what still stands; the full story is in `git log`. Phase status is in `Prompt.md`.
 
+## Phase 45: Payment details on papers and reminders (2027-01-01)
+
+Built before Phase 44, as the user asked. A business writes once how it wants to be paid, and its reminders, invoices, receipts
+and statements carry it while something is owed. One table (`pay_details`), local version 24, migration
+`0032_pay_details.sql`, no package. Decisions 83 to 86 with their defaults. What later phases can rely on:
+
+- **`PayDetails`** (`lib/data/models/pay_details.dart`) is the lines and the text of the payment code. It is read with the
+  account (`Account.pay`). `LedgerController.payOf(accountId)` gives it, always by the id of the account, never the open one.
+  `setPay` is refused for anyone but the owner, on the device and by the table's policies.
+- **`withHowToPay(message, pay)`** (`lib/state/how_to_pay.dart`) is the one place that adds "How to pay:" to a message. Each type
+  passes null when its message asks for no money: a trial at the tailor's, a book to get back, a month that is paid.
+- **On papers**: `howToPay` of `MoneyReceipt`, `InvoicePaper`, `CustomerStatement` and `BookingPaper` is null unless something
+  is owed, and the sheets have a `SheetPay` part. `payBlock` draws it in a PDF and `PayBlock` on the screen.
+- **The code is its text, to the letter.** `CameraScanner` has `exactQr`: only QR codes, and nothing trimmed. A code is drawn 28 mm
+  wide, and 38 or 48 when its text is long, since its squares would be too small to read.
+- **A receipt with the block may take a second page**; one without it is drawn by the same code as before.
+- **The page** is a part of its own (`payPart`) with its own set (`payWords`). `payMenuItem` is its row in a three dot
+  menu, and `PayMenu` the whole menu of a type that had none. Bills and Instalment Plans now show theirs to viewers too.
+- **The box of a reminder** shows 10 lines in place of 6.
+- **Privacy**: a section "Your payment details" in both texts.
+- **The data safety form**: Google calls "Information about a user's financial accounts" User payment info, under Financial
+  info. Its page does not name a bank account number, so this line is a reading of it.
+- **Android download**: 22.15 MB (22,146,632 bytes) after 22.12 MB (22,123,798 bytes), 23 KB more; 45.48 MB on the phone
+  after 45.42 MB.
+- **Web**: `main.dart.js` 5,026,945 bytes after 5,024,583 (1,460,011 packed after 1,459,559), `main.dart.wasm` 5,030,346
+  after 5,032,552.
+- **Tests**: the code letter for letter through the table and a backup, the refusal of an editor and a viewer, the upgrade
+  from version 23, and the block on a message and a receipt; a thing to collect without money gets none.
+- **Checked**: 56 PDFs (receipt, invoice, statement, booking, shop, sheets on A5 and a roll) with four codes, one with a space at each
+  end, one in Urdu and Japanese, one of 1,000 characters: a scanner read back every one letter for letter. 14 papers without
+  details are the same to the pixel as before. The migration run twice on a local Postgres after 0001 to 0031: an editor,
+  a viewer and a stranger cannot write, members read, a stranger reads nothing. Pictures of the page, its menu and a
+  reminder at phone and desktop width, light and dark. The release web build in Chromium, as JavaScript (390 and
+  1440 wide) and as WebAssembly (390): an invoice made by the build before reads the same after the update, and the details
+  are saved, are there after a reload, and are on the reminder and on the PDF.
+- **Not tried**: a bank's app on a printed code or on a picture from WhatsApp, a phone's camera, and the live cloud.
+
 ## Phase 40, part d: The words of Fees, Staff, Invoices, Bookings, Clinic and Instalments out of the code (2027-01-01)
 
 40.3 to 40.6 for the last six types: 1,671 texts in 6 sets (Fees 245, Staff 259, Invoices 214, Bookings 288, Clinic 305,

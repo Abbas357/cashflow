@@ -7,6 +7,7 @@ import '../data/models/models.dart';
 import '../l10n/bus_texts.dart';
 import '../l10n/shared_texts.dart';
 import 'bus.dart';
+import 'how_to_pay.dart';
 
 typedef PaperSeat = ({String seat, String from, String to, double fare, String name});
 
@@ -165,7 +166,7 @@ class BusTicketPaper {
 }
 
 /// What a passenger with a balance or a reservation is reminded of.
-String busReminder(TicketState t, {required String company, required BusSettings settings}) {
+String busReminder(TicketState t, {required String company, required BusSettings settings, PayDetails? pay}) {
   final at = t.trip.leavesAt;
   final from = t.seats.firstOrNull?.seat.from ?? t.trip.road.from;
   final to = t.seats.firstOrNull?.seat.to ?? t.trip.road.to;
@@ -173,7 +174,7 @@ String busReminder(TicketState t, {required String company, required BusSettings
   // Apart from where the bus leaves: a return trip starts somewhere else.
   final office = [settings.address, settings.phone].where((s) => s.isNotEmpty).join(texts.comma);
   final hello = t.booked ? busWords.remindBooked : busWords.remindReserved;
-  return [
+  final text = [
     hello(t.seats.length, t.name.split(' ').first, company, t.seatNames, from, to, Fmt.day(at)),
     busWords.remindLeaves(t.trip.road.from, Fmt.time(at)),
     if (due >= 0.005)
@@ -182,6 +183,7 @@ String busReminder(TicketState t, {required String company, required BusSettings
           : busWords.remindPayBefore(t.seats.length, Fmt.money(due), Fmt.stamp(t.heldUntil)),
     if (office.isNotEmpty) texts.labelled(company, office),
   ].join('\n');
+  return withHowToPay(text, due >= 0.005 ? pay : null);
 }
 
 typedef ListedSeat = ({String seat, String name, String card, String phone, String from, String to, bool boarded});

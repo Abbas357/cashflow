@@ -23,18 +23,20 @@ Future<void> _show(BuildContext context, String title, List<Sheet> sheets, {Stri
 
 Future<void> showReceiptPaper(BuildContext context, PlanReceipt r) {
   final c = context.read<InstalmentController>();
+  final pay = c.ledger.payOf(c.accountId);
   return _show(
     context,
     [receiptKind(r), r.plan.name].join(texts.comma),
-    [planReceipt(r, c.book.settings, shop: c.shop)],
-    message: receiptText(r, c.book.settings, shop: c.shop),
+    [planReceipt(r, c.book.settings, shop: c.shop, pay: pay)],
+    message: receiptText(r, c.book.settings, shop: c.shop, pay: pay),
     to: r.plan.other.person,
   );
 }
 
 Future<void> showStatement(BuildContext context, PlanState p) {
   final c = context.read<InstalmentController>();
-  return _show(context, instalmentsWords.statementOf(p.name), statementPapers(p, c.book.settings, shop: c.shop), to: p.other.person);
+  final sheets = statementPapers(p, c.book.settings, shop: c.shop, pay: c.ledger.payOf(c.accountId));
+  return _show(context, instalmentsWords.statementOf(p.name), sheets, to: p.other.person);
 }
 
 /// Both people are named on it, so mine are asked for the first time.
@@ -48,29 +50,34 @@ Future<void> showAgreement(BuildContext context, PlanState p) async {
   await _show(context, instalmentsWords.agreementOf(p.name), agreementPapers(p, c.book.settings, shop: c.shop, country: country), to: p.other.person);
 }
 
+PayDetails? _pay(BuildContext context) {
+  final c = context.read<InstalmentController>();
+  return c.ledger.payOf(c.accountId);
+}
+
 void remindPlan(BuildContext context, PlanState p) => showSendReminder(
   context,
   person: p.other.person,
-  message: instalmentAskText(p, context.read<InstalmentController>().shop),
+  message: instalmentAskText(p, context.read<InstalmentController>().shop, pay: _pay(context)),
   subject: p.title,
 );
 
 /// One after another, as in Fee Collection.
 void remindAll(BuildContext context, List<PlanState> plans) {
-  final shop = context.read<InstalmentController>().shop;
+  final shop = context.read<InstalmentController>().shop, pay = _pay(context);
   if (plans.isEmpty) return;
   showSendReminders(
     context,
-    to: [for (final p in plans) (person: p.other.person, name: p.name, message: instalmentAskText(p, shop))],
+    to: [for (final p in plans) (person: p.other.person, name: p.name, message: instalmentAskText(p, shop, pay: pay))],
     subject: instalmentsWords.remindSubject,
   );
 }
 
 void remindGuarantors(BuildContext context, PlanState p) {
-  final shop = context.read<InstalmentController>().shop;
+  final shop = context.read<InstalmentController>().shop, pay = _pay(context);
   showSendReminders(
     context,
-    to: [for (final g in p.guarantors) (person: g.person, name: g.name, message: guarantorAskText(p, g, shop))],
+    to: [for (final g in p.guarantors) (person: g.person, name: g.name, message: guarantorAskText(p, g, shop, pay: pay))],
     subject: instalmentsWords.remindSubject,
   );
 }

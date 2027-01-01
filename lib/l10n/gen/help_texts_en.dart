@@ -608,6 +608,30 @@ class HelpTextsEn extends HelpTexts {
   String get numbersYear => 'Year starts in is for a year that does not start in January. With July, Yearly shows Jul 2026 to Jun 2027, and so do the yearly reports.';
 
   @override
+  String get payCheck => 'Scan the drawn code once with your own bank\'s app and see your own name, before you give it to anyone.';
+
+  @override
+  String get payCode => 'Scan my code reads the payment code your bank or wallet gives you, from another phone or a printed card. Its text is kept to the letter and drawn again. Without a camera, paste its text.';
+
+  @override
+  String get payLines => 'Write up to six lines, such as your bank, the name on the account and its number, or a wallet and its number. Nobody checks them, so read each number twice.';
+
+  @override
+  String get payMessage => 'A reminder ends with How to pay and your lines. You can change it before you send it. A code cannot go into a message.';
+
+  @override
+  String get payOpen => 'How to pay me, in the three dot menu of the account, keeps how you want to be paid. Each account has its own. In a Shop the menu is on the Sell tab.';
+
+  @override
+  String get payOwner => 'Everyone who shares the account sees these details. Only its owner can change them.';
+
+  @override
+  String get payWarning => 'Show your code only to be paid. Scanning someone else\'s code pays money out. It never brings money in. Cash Flow prints your details and never moves money.';
+
+  @override
+  String get payWhere => 'They are printed on an invoice, a receipt or a statement only while something is left to pay, and never on an estimate, a ticket or a report.';
+
+  @override
   String get questions => 'Questions';
 
   @override

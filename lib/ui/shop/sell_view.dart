@@ -14,6 +14,7 @@ import '../../services/scan_feedback.dart';
 import '../../state/settings_controller.dart';
 import '../../state/shop_controller.dart';
 import '../guide/spot.dart';
+import '../pay/pay_menu.dart';
 import '../widgets/common.dart';
 import 'charge_dialog.dart';
 import 'customers_view.dart';
@@ -1383,6 +1384,7 @@ class _SellMenu extends StatelessWidget {
         if (shop.canEdit)
           _item('till', Icons.point_of_sale_outlined, shop.till == null ? shopWords.tillOpen : shopWords.tillClose),
         if (shop.canEdit) _item('details', Icons.storefront_outlined, shopWords.details),
+        payMenuItem(context),
       ],
     );
   }

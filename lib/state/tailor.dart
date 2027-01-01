@@ -10,6 +10,7 @@ import '../l10n/tailor_texts.dart';
 import '../services/receipt.dart';
 import '../services/reminders.dart';
 import 'dues.dart';
+import 'how_to_pay.dart';
 
 export '../data/models/tailor_start.dart';
 export '../services/receipt.dart' show receiptNumber;
@@ -444,17 +445,19 @@ bool _finds(String search, String name, String phone, List<String> numbers) {
 /// 0300 1234567 and +92 300 1234567 are one number.
 String _first(String name) => name.trim().split(RegExp(r'\s+')).first;
 
-/// "Your clothes are ready" with the balance, or that the trial is near, or what is owed on delivered ones.
-String tailorAskText(OrderState o, String shop) {
+/// "Your clothes are ready" with the balance, or that the trial is near, or what is owed on delivered ones. [pay] goes where a balance is named.
+String tailorAskText(OrderState o, String shop, {PayDetails? pay}) {
   final t = tailorWords;
   final name = _first(o.name), at = shop.trim(), from = at.isEmpty ? 'none' : 'shop', day = Fmt.day(o.order.deliveryOn);
   final owes = o.owing ? t.askOwes(Fmt.money(o.balance)) : null;
   final List<String?> said;
+  var asks = owes != null;
   if (o.delivered) {
     said = [t.askOwed(from, name, Fmt.money(o.balance), o.number, at), t.askThanks];
   } else if (o.ready) {
     said = [t.askReady(from, name, at, o.number), owes, t.askThanks];
   } else if (o.order.trialOn case final trial? when !trial.isBefore(o.today)) {
+    asks = false;
     said = [
       switch (daysBetween(o.today, trial)) {
         0 => t.askTrialToday(from, name, at, o.number),
@@ -468,15 +471,15 @@ String tailorAskText(OrderState o, String shop) {
   } else {
     said = [t.askWillBeReady(from, name, at, day, o.number), owes, t.askThanks];
   }
-  return said.nonNulls.join(' ');
+  return withHowToPay(said.nonNulls.join(' '), asks ? pay : null);
 }
 
 /// For everything a customer owes, over all their orders.
-String tailorDuesText(ClientState c, String shop) {
+String tailorDuesText(ClientState c, String shop, {PayDetails? pay}) {
   final t = tailorWords;
   final at = shop.trim();
   final orders = [for (final o in c.orders.reversed) if (o.owing) t.orderInside(o.number)].join(texts.comma);
-  return '${t.askDues(at.isEmpty ? 'none' : 'shop', _first(c.name), Fmt.money(c.owed), at, orders)} ${t.askThanks}';
+  return withHowToPay('${t.askDues(at.isEmpty ? 'none' : 'shop', _first(c.name), Fmt.money(c.owed), at, orders)} ${t.askThanks}', pay);
 }
 
 String deliverySay(OrderState o, int days) {
@@ -490,7 +493,7 @@ String deliverySay(OrderState o, int days) {
   return say(when, o.number, o.name, piecesText(o.piecesLeft));
 }
 
-MoneyReceipt tailorPayment(TailorReceipt r, TailorBook book, {required String shop, TailorTexts? texts, SharedTexts? say}) {
+MoneyReceipt tailorPayment(TailorReceipt r, TailorBook book, {required String shop, PayDetails? pay, TailorTexts? texts, SharedTexts? say}) {
   final t = texts ?? tailorWords;
   final shared = say ?? sharedTexts.now;
   final owed = book.customer(r.personId)?.owed ?? 0;
@@ -509,6 +512,7 @@ MoneyReceipt tailorPayment(TailorReceipt r, TailorBook book, {required String sh
     amount: r.amount,
     outstanding: owed,
     outstandingFor: owed >= 0.005 ? t.receiptAllOrders : '',
+    pay: pay,
     note: [r.method.label, if (r.note.trim().isNotEmpty) r.note.trim()].join(shared.comma),
   );
 }

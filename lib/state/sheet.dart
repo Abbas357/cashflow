@@ -1,4 +1,5 @@
 import '../l10n/shared_texts.dart';
+import 'how_to_pay.dart';
 
 /// A paper written once and drawn twice: on the screen (and as a picture) by `DrawnSheet`, and as a PDF by `SheetPdf`.
 class Sheet {
@@ -120,6 +121,17 @@ class SheetSign extends SheetPart {
 
   @override
   String get words => [for (final p in people) '${p.role} ${p.name}'].join('\n');
+}
+
+/// How to pay the one who gives the paper: their lines and their payment code.
+class SheetPay extends SheetPart {
+  final PayDetails pay;
+
+  const SheetPay(this.pay);
+
+  /// Without the code: it is drawn, so its letters need no font.
+  @override
+  String get words => pay.details;
 }
 
 class SheetRule extends SheetPart {

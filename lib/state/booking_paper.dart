@@ -1,6 +1,7 @@
 import '../core/utils/formatters.dart';
 import '../l10n/bookings_texts.dart';
 import '../l10n/shared_texts.dart';
+import 'how_to_pay.dart';
 
 /// Everything a booking slip or a final bill prints, worked out once for the screen, the text and the PDF.
 class BookingPaper {
@@ -35,6 +36,7 @@ class BookingPaper {
 
   final String note;
   final String status;
+  final PayDetails? pay;
 
   /// The language it is written in. It goes along, since a PDF is drawn apart from the app.
   final BookingsTexts texts;
@@ -63,10 +65,14 @@ class BookingPaper {
     required this.depositDue,
     required this.note,
     required this.status,
+    this.pay,
     BookingsTexts? texts,
     SharedTexts? say,
   }) : texts = texts ?? bookingsWords,
        say = say ?? sharedTexts.now;
+
+  /// Only while a balance is left.
+  PayDetails? get howToPay => balance >= 0.005 ? pay : null;
 
   String get title => finalBill ? texts.finalBill : texts.paperSlip;
 
@@ -106,6 +112,6 @@ class BookingPaper {
     b
       ..writeln()
       ..write(say.thankYou);
-    return b.toString();
+    return withHowToPay(b.toString(), howToPay, say: say);
   }
 }

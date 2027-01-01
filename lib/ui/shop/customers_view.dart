@@ -441,7 +441,11 @@ class _PersonPaneState extends State<_PersonPane> {
               showSendReminder(
                 context,
                 person: person,
-                message: debtReminderMessage(d, shop.ledger.current?.name ?? settings.displayName),
+                message: debtReminderMessage(
+                  d,
+                  shop.ledger.current?.name ?? settings.displayName,
+                  pay: shop.ledger.payOf(shop.accountId),
+                ),
               );
             },
             style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(46)),

@@ -20,6 +20,7 @@ import 'invoices/invoices_home.dart' deferred as invoices;
 import 'help/how_to_use_page.dart' deferred as how_to;
 import 'help/video_page.dart' deferred as video;
 import 'legal/privacy_policy_page.dart' deferred as privacy;
+import 'pay/how_to_pay_page.dart' deferred as pay;
 import 'rent/rent_home.dart' deferred as rent;
 import 'reports/charts.dart' deferred as charts;
 import 'reports/pdf_door.dart';
@@ -153,8 +154,16 @@ final inviteScanPart = Part(invite_scan.loadLibrary);
 Widget inviteScanPage() => invite_scan.InviteScanPage();
 
 final cameraScanPart = Part(camera.loadLibrary);
-Widget cameraScanner(Future<String?> Function(String code) onCode, {required String title, required String hint}) =>
-    camera.CameraScanner(onCode: onCode, title: title, hint: hint);
+Widget cameraScanner(
+  Future<String?> Function(String code) onCode, {
+  required String title,
+  required String hint,
+  bool exactQr = false,
+  String? noCamera,
+}) => camera.CameraScanner(onCode: onCode, title: title, hint: hint, exactQr: exactQr, noCamera: noCamera);
+
+final payPart = Part(pay.loadLibrary, () => pay.payTexts);
+Widget howToPayPage(Account account) => pay.HowToPayPage(account: account);
 
 /// Phones and desktops have every part inside the app, so this takes no time there and nothing ever waits on a loader.
 Future<void> warmParts() => Future.wait([
@@ -171,6 +180,7 @@ Future<void> warmParts() => Future.wait([
     inviteQrPart,
     inviteScanPart,
     cameraScanPart,
+    payPart,
     Pdf.part,
   ])
     part.load(),

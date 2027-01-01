@@ -242,7 +242,7 @@ class OrderPane extends StatelessWidget {
                 () => showSendReminder(
                   context,
                   person: o.person,
-                  message: tailorAskText(o, c.shop),
+                  message: tailorAskText(o, c.shop, pay: c.ledger.payOf(c.accountId)),
                   subject: tailorWords.orderNumbered(o.number),
                 ),
               ),

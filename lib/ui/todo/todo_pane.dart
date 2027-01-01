@@ -6,6 +6,7 @@ import '../../core/utils/formatters.dart';
 import '../../data/models/models.dart';
 import '../../l10n/bills_texts.dart';
 import '../../l10n/shared_texts.dart';
+import '../../state/ledger_controller.dart';
 import '../../state/todo_controller.dart';
 import '../debt/debt_widgets.dart' show DebtButton;
 import '../people/send_reminder.dart';
@@ -316,7 +317,7 @@ class TodoPane extends StatelessWidget {
                     () => showSendReminder(
                       context,
                       person: s.person,
-                      message: todoAskText(s),
+                      message: todoAskText(s, pay: context.read<LedgerController>().payOf(s.item.accountId)),
                       subject: i.title,
                     ),
                   ),

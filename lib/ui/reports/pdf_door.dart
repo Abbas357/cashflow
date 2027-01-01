@@ -74,7 +74,8 @@ class Pdf {
     required ShopDetails details,
     required ShopSale sale,
     String? customer,
-  }) => () => room.ShopPdf.receipt(shopName: shopName, details: details, sale: sale, customer: customer);
+    PayDetails? pay,
+  }) => () => room.ShopPdf.receipt(shopName: shopName, details: details, sale: sale, customer: customer, pay: pay);
 
   static PdfMaker shopLabels(List<({ShopProduct product, int copies})> items) => () => room.ShopPdf.labels(items);
 

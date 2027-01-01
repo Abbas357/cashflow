@@ -13,7 +13,7 @@ by the user the same day, with its default. Decisions 33 to 35 were made by the 
 35 with its default. Decisions 36 to 99 belong to phases 31 to 52, which were written on
 2026-12-28. The user asked for 36 that day, answered 37, 38, 39 and 41 with their defaults on
 2026-12-29, and 40 with its other choice, 42 to 46 with their defaults the same day, 47 to 64 with
-theirs on 2026-12-30, 65 to 68 with theirs on 2026-12-31, and 69 to 71 with theirs on 2027-01-01; the others wait for an answer. Each has a default,
+theirs on 2026-12-30, 65 to 68 with theirs on 2026-12-31, and 69 to 71 and 83 to 86 with theirs on 2027-01-01; the others wait for an answer. Each has a default,
 and it is enough to tick the decisions of one phase before that phase starts. A phase follows
 them as written, and one that needs a decision is not started until it is ticked. To change one, edit it here before starting the phase it belongs to.
 
@@ -698,14 +698,15 @@ them as written, and one that needs a decision is not started until it is ticked
   Other choices: left out, which keeps the phase smaller; or on for everyone from the start,
   which sends a notification every evening to people who did not ask for one.
 
-- [ ] **83. Who sees and who changes an account's payment details (Phase 45).**
+- [x] **83. Who sees and who changes an account's payment details (Phase 45).**
   Default: everyone the account is shared with sees them, because they are printed on its
   papers, and only the owner changes them. An editor who could change an account number could
   turn customers' payments to another bank account.
   Other choices: editors may change them too, which is less work for a business with a
   trusted helper; or viewers do not see them, and the papers a viewer prints carry none.
+  Answered on 2027-01-01: the default.
 
-- [ ] **84. A line "Made with Cash Flow" on papers (Phase 45).**
+- [x] **84. A line "Made with Cash Flow" on papers (Phase 45).**
   Bus tickets and the papers of Tailor and Instalment Plans already carry the Cash Flow mark
   and name at the top. Receipts, invoices, statements, booking papers and the shop receipt
   carry neither.
@@ -713,20 +714,23 @@ them as written, and one that needs a decision is not started until it is ticked
   Other choices: one small grey line at the foot of those papers, with a switch for each
   account to turn it off; it makes the app known to the customers of every business, and it
   changes papers that businesses already hand out.
+  Answered on 2027-01-01: the default.
 
-- [ ] **85. A pay link and a code with the amount in it, for India (Phase 45).**
+- [x] **85. A pay link and a code with the amount in it, for India (Phase 45).**
   Default: left out. The app prints only the business's own words and its own code, as they
   were given, and builds in no bank, wallet or country.
   Other choices: for a business in India, a UPI id on the page, from which the app makes a link
   and a code that carry the amount of the invoice. The app then makes something a bank app acts
   on, so a wrong id or amount is the app's mistake. The format is to check when the phase
   starts: https://developers.google.com/pay/india/api/android/in-app-payments
+  Answered on 2027-01-01: the default.
 
-- [ ] **86. "Tell the customer" after a sale on credit or a loan given (Phase 45).**
+- [x] **86. "Tell the customer" after a sale on credit or a loan given (Phase 45).**
   Default: left out. Send a reminder stays where it is today.
   Other choices: after saving, a button opens Send a reminder with a text such as "Hello
   Ahmed, 2,500 was added to your account at Ali Traders today. You now owe 7,300." The
   person still sends it by hand. It is a second conversation of the phase.
+  Answered on 2027-01-01: the default.
 
 - [ ] **87. An Excel file (.xlsx) as well as CSV (Phase 46).**
   Default: no. A CSV file opens in Excel, Google Sheets and LibreOffice.
@@ -868,8 +872,8 @@ The agent cannot do these; each phase's hand-over says which apply.
 - Deploy the new Edge Function that Phase 4 adds for push notifications to the other person.
   It uses the Firebase secret that is already set.
 - Update the Play Store data safety form before the release, for other people's names, phone
-  numbers and email addresses, their identity card numbers (Phases 23, 24 and 26) and their
-  addresses (Phase 26).
+  numbers and email addresses, their identity card numbers (Phases 23, 24 and 26), their
+  addresses (Phase 26), and the bank or wallet details of the person who uses the app (Phase 45).
 - At the end, merge the `account-types` branch into `main` and push `main`. That push publishes
   the web app. The agent only ever pushes `account-types`.
 - Build and upload the Android release from `main` after the merge.

@@ -19,11 +19,12 @@ Future<void> _show(BuildContext context, String title, List<Sheet> sheets, {Stri
 /// For the customer: never a measurement or an identity card number.
 Future<void> showOrderReceipt(BuildContext context, OrderState o) {
   final c = context.read<TailorController>();
+  final pay = c.ledger.payOf(c.accountId);
   return _show(
     context,
     tailorWords.paperReceiptTitle(o.number),
-    [orderReceipt(o, c.book, shop: c.shop)],
-    message: orderText(o, c.shop, footer: c.book.settings.footer),
+    [orderReceipt(o, c.book, shop: c.shop, pay: pay)],
+    message: orderText(o, c.shop, footer: c.book.settings.footer, pay: pay),
     to: o.person,
   );
 }

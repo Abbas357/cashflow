@@ -450,7 +450,7 @@ class _ReceiptSheet extends StatelessWidget {
         child: EmptyState(icon: Icons.receipt_outlined, title: tailorWords.receiptTaken, message: tailorWords.receiptTakenText),
       );
     }
-    final receipt = tailorPayment(r, c.book, shop: c.shop);
+    final receipt = tailorPayment(r, c.book, shop: c.shop, pay: c.ledger.payOf(c.accountId));
     final line = r.entryId == null ? null : c.lines[r.entryId];
     return SafeArea(
       child: SingleChildScrollView(

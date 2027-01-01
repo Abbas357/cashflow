@@ -4,6 +4,7 @@ import '../core/utils/formatters.dart';
 import '../data/models/models.dart';
 import '../l10n/invoices_texts.dart';
 import '../l10n/shared_texts.dart';
+import 'how_to_pay.dart';
 
 int _cents(num v) => (v * 100).round();
 
@@ -58,6 +59,9 @@ class InvoicePaper {
   final String footer;
   final String status;
 
+  /// Null unless something is owed on it.
+  final PayDetails? howToPay;
+
   /// The language it is written in. It goes along, since a PDF is drawn apart from the app.
   final InvoicesTexts texts;
   final SharedTexts say;
@@ -80,6 +84,7 @@ class InvoicePaper {
     required this.note,
     required this.footer,
     required this.status,
+    this.howToPay,
     InvoicesTexts? texts,
     SharedTexts? say,
   }) : texts = texts ?? invoicesWords,
@@ -103,6 +108,7 @@ class CustomerStatement {
   final List<(DateTime, String, double, double, double)> rows;
 
   final double owed;
+  final PayDetails? pay;
 
   final InvoicesTexts texts;
   final SharedTexts say;
@@ -115,10 +121,14 @@ class CustomerStatement {
     required this.date,
     required this.rows,
     required this.owed,
+    this.pay,
     InvoicesTexts? texts,
     SharedTexts? say,
   }) : texts = texts ?? invoicesWords,
        say = say ?? sharedTexts.now;
+
+  /// Only while something is owed.
+  PayDetails? get howToPay => owed >= 0.005 ? pay : null;
 
   String get text {
     final b = StringBuffer()
@@ -131,7 +141,7 @@ class CustomerStatement {
     b
       ..writeln()
       ..write(say.labelled(texts.statementOwed, Fmt.money(owed)));
-    return b.toString();
+    return withHowToPay(b.toString(), howToPay, say: say);
   }
 }
 

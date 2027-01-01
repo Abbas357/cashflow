@@ -10,6 +10,7 @@ import '../services/receipt.dart';
 import '../services/reminders.dart';
 import 'booking_paper.dart';
 import 'dues.dart';
+import 'how_to_pay.dart';
 
 export 'booking_paper.dart';
 export 'dues.dart';
@@ -583,10 +584,10 @@ String bookingNumber(String id) {
 
 String _first(String name) => name.trim().split(RegExp(r'\s+')).first;
 
-String bookingAskText(BookingState b, String business) {
+String bookingAskText(BookingState b, String business, {PayDetails? pay}) {
   final shop = business.trim();
   final ask = b.booking.returned ? bookingsWords.askAfter : bookingsWords.askBefore;
-  return ask(shop.isEmpty ? 'none' : 'shop', _first(b.name), shop, b.when, Fmt.money(b.balance));
+  return withHowToPay(ask(shop.isEmpty ? 'none' : 'shop', _first(b.name), shop, b.when, Fmt.money(b.balance)), b.owing ? pay : null);
 }
 
 String bookingStartText(BookingState b) {
@@ -605,6 +606,7 @@ BookingPaper bookingPaper(
   List<String> issuerLines = const [],
   List<String> customerLines = const [],
   DateTime? date,
+  PayDetails? pay,
   BookingsTexts? texts,
   SharedTexts? say,
 }) {
@@ -637,6 +639,7 @@ BookingPaper bookingPaper(
     depositDue: b.depositDue,
     note: b.booking.note,
     status: b.statusIn(words),
+    pay: pay,
   );
 }
 
@@ -644,6 +647,7 @@ MoneyReceipt bookingReceipt(
   BookingReceipt r, {
   required String issuer,
   List<String> issuerLines = const [],
+  PayDetails? pay,
   BookingsTexts? texts,
   SharedTexts? say,
 }) {
@@ -667,6 +671,7 @@ MoneyReceipt bookingReceipt(
     amount: r.amount,
     outstanding: b.balance,
     outstandingFor: b.balance >= 0.005 ? words.receiptOutstanding : '',
+    pay: pay,
     note: [r.method.label, if (r.note.trim().isNotEmpty) r.note.trim()].join(shared.comma),
   );
 }

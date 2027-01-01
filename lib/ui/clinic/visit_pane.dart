@@ -6,6 +6,7 @@ import '../../core/utils/formatters.dart';
 import '../../l10n/clinic_texts.dart';
 import '../../l10n/shared_texts.dart';
 import '../../state/clinic_controller.dart';
+import '../../state/ledger_controller.dart';
 import '../people/person_fields.dart';
 import '../people/send_reminder.dart';
 import '../widgets/common.dart';
@@ -90,7 +91,7 @@ class VisitPane extends StatelessWidget {
   void _remindDues(BuildContext context, PatientDue d) => showSendReminder(
     context,
     person: d.person,
-    message: duesAskText(d, context.read<ClinicController>().issuer),
+    message: duesAskText(d, context.read<ClinicController>().issuer, pay: context.read<LedgerController>().payOf(d.person.accountId)),
   );
 
   @override

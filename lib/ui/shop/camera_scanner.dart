@@ -11,7 +11,20 @@ class CameraScanner extends StatefulWidget {
   final String title;
   final String hint;
 
-  const CameraScanner({super.key, required this.onCode, required this.title, required this.hint});
+  /// Only QR codes, each given exactly as it was read: a payment code is no longer valid with a letter less.
+  final bool exactQr;
+
+  /// What to do where no camera opens.
+  final String? noCamera;
+
+  const CameraScanner({
+    super.key,
+    required this.onCode,
+    required this.title,
+    required this.hint,
+    this.exactQr = false,
+    this.noCamera,
+  });
 
   @override
   State<CameraScanner> createState() => _CameraScannerState();
@@ -20,7 +33,7 @@ class CameraScanner extends StatefulWidget {
 class _CameraScannerState extends State<CameraScanner> {
   static const _again = Duration(milliseconds: 1500);
 
-  final _scanner = MobileScannerController();
+  late final _scanner = MobileScannerController(formats: widget.exactQr ? const [BarcodeFormat.qrCode] : const []);
   String? _lastCode;
   DateTime _lastAt = DateTime(2000);
   late String _said = widget.hint;
@@ -35,8 +48,8 @@ class _CameraScannerState extends State<CameraScanner> {
   Future<void> _found(BarcodeCapture capture) async {
     if (_busy) return;
     for (final b in capture.barcodes) {
-      final code = b.rawValue?.trim();
-      if (code == null || code.isEmpty) continue;
+      final code = widget.exactQr ? b.rawValue : b.rawValue?.trim();
+      if (code == null || code.trim().isEmpty) continue;
       final now = DateTime.now();
       if (code == _lastCode && now.difference(_lastAt) < _again) return;
       _lastCode = code;
@@ -80,7 +93,7 @@ class _CameraScannerState extends State<CameraScanner> {
               child: Padding(
                 padding: const EdgeInsets.all(32),
                 child: Text(
-                  texts.cameraNone,
+                  widget.noCamera ?? texts.cameraNone,
                   style: t.bodyMedium?.copyWith(color: Colors.white),
                   textAlign: TextAlign.center,
                 ),
@@ -90,7 +103,7 @@ class _CameraScannerState extends State<CameraScanner> {
           Center(
             child: Container(
               width: 260,
-              height: 150,
+              height: widget.exactQr ? 260 : 150,
               decoration: BoxDecoration(
                 border: Border.all(color: Colors.white.withValues(alpha: 0.85), width: 2),
                 borderRadius: BorderRadius.circular(16),

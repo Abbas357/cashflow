@@ -61,7 +61,7 @@ class RoundPage extends StatelessWidget {
     return showSendReminder(
       context,
       person: m.person,
-      message: memberReminderText(c.book, m, round, c.title),
+      message: memberReminderText(c.book, m, round, c.title, pay: c.ledger.payOf(c.accountId)),
       subject: committeeWords.mailRound(c.title, round),
     );
   }

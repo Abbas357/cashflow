@@ -49,6 +49,7 @@ import 'package:cash_flow/l10n/help_texts.dart';
 import 'package:cash_flow/l10n/instalments_texts.dart';
 import 'package:cash_flow/l10n/invoices_texts.dart';
 import 'package:cash_flow/l10n/language.dart';
+import 'package:cash_flow/l10n/pay_texts.dart';
 import 'package:cash_flow/l10n/rent_texts.dart';
 import 'package:cash_flow/l10n/savings_texts.dart';
 import 'package:cash_flow/l10n/shared_texts.dart';
@@ -4926,6 +4927,83 @@ void main() {
           await File('$_out/currency.pdf').writeAsBytes(bytes);
         });
       }
+    }, skip: _out.isEmpty);
+  }
+
+  // Phase 45: How to pay me, for the owner and for who only reads it, and where its lines and code go.
+  for (final (size, area, dark) in [
+    ('phone', const Size(412, 900), false),
+    ('phone', const Size(412, 900), true),
+    ('narrow', const Size(320, 640), false),
+    ('desktop', const Size(1500, 920), false),
+    ('desktop', const Size(1500, 920), true),
+  ]) {
+    final tag = '${size}_${dark ? 'dark' : 'light'}';
+    const pay = PayDetails(
+      details: 'Meezan Bank, Ali Traders\nPK36 MEZN 0001 2345 6789 0123\nJazzCash 0300 1234567',
+      code: '00020101021126420009pk.raast0122PK36MEZN00012345678901235204000053035865802PK5911ALI TRADERS6006LAHORE6304A1B2 ',
+    );
+    testWidgets('pay $tag', (tester) async {
+      await _loadFonts();
+      debugDisableShadows = false;
+      tester.view.physicalSize = area;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final (s, l) = (await tester.runAsync(() => _seed(dark: dark, invoices: true)))!;
+      await tester.pumpWidget(_app(s, l));
+      Future<void> shot(String name) => _shot(tester, 'pay_${tag}_$name');
+      await shot('home');
+      Future<void> tap(Finder what) async {
+        for (var i = 0; i < 20 && what.evaluate().isEmpty; i++) {
+          await tester.dragFrom(Offset(area.width / 2, area.height / 2), const Offset(0, -150));
+          await tester.pumpAndSettle();
+        }
+        await tester.ensureVisible(what.first);
+        await tester.pumpAndSettle();
+        await tester.tap(what.first);
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200)));
+        await tester.pumpAndSettle();
+      }
+
+      Future<void> open() async {
+        await tap(find.byTooltip(texts.more));
+        await tap(find.text(texts.howToPayMe));
+      }
+
+      await tap(find.byTooltip(texts.more));
+      await shot('menu');
+      await tap(find.text(texts.howToPayMe));
+      await shot('new');
+      await tester.enterText(find.byType(TextField).last, [for (var i = 0; i < 7; i++) 'ادائیگی $i'].join('\n'));
+      await shot('wrong');
+      await tester.enterText(find.byType(TextField).last, pay.details);
+      await tap(find.text(payWords.codePaste));
+      await tester.enterText(find.byType(TextField).last, pay.code);
+      await shot('paste');
+      await tap(find.text(payWords.codeUse));
+      await shot('code');
+      await tester.drag(find.byType(Scrollable).last, const Offset(0, -2000));
+      await shot('code_below');
+      await tap(find.text(texts.save));
+      expect(l.payOf(l.current!.id), pay);
+
+      await tap(find.textContaining('INV-1003'));
+      await tap(find.text(texts.reminderSend));
+      await shot('remind');
+      Navigator.of(tester.element(find.text(texts.message).first)).pop();
+      await tester.pumpAndSettle();
+      if (size != 'desktop') {
+        await _pageBack(tester);
+        await tester.pumpAndSettle();
+      }
+
+      await tester.runAsync(() async {
+        await l.repo.db.update('accounts', {'role': 'viewer', 'is_shared': 1}, where: 'id = ?', whereArgs: [l.current!.id]);
+        await l.load();
+      });
+      await open();
+      await shot('viewer');
+      debugDisableShadows = true;
     }, skip: _out.isEmpty);
   }
 

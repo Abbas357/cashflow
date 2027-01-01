@@ -375,6 +375,7 @@ class _ReceiptSheet extends StatelessWidget {
       c.book.customer(r.personId),
       issuer: c.business,
       issuerLines: [c.book.settings.address, c.book.settings.phone],
+      pay: c.ledger.payOf(c.accountId),
     );
     final line = r.entryId == null ? null : c.lines[r.entryId];
     return SafeArea(

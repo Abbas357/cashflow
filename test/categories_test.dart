@@ -63,7 +63,7 @@ void main() {
     await add(120, 'Milk');
     final before = await repo.dump()
       ..removeWhere((t, _) => AppDatabase.cashTables.contains(t));
-    for (final t in AppDatabase.cashTables) {
+    for (final t in [...AppDatabase.cashTables, 'pay_details']) {
       await repo.db.execute('DROP TABLE $t');
     }
     await repo.db.delete('sync_outbox');

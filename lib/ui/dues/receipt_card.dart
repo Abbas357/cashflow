@@ -8,6 +8,7 @@ import '../../services/receipt.dart';
 import '../people/send_reminder.dart';
 import '../reports/pdf_door.dart';
 import '../widgets/common.dart' show mark, marked;
+import '../widgets/pay_block.dart';
 import 'due_widgets.dart';
 
 class ReceiptButtons extends StatelessWidget {
@@ -146,6 +147,17 @@ class ReceiptCard extends StatelessWidget {
           if (r.note.isNotEmpty) ...[
             const SizedBox(height: 8),
             Text(r.texts.receiptNote(r.note), style: t.bodySmall),
+          ],
+          if (r.howToPay case final pay?) ...[
+            Divider(height: 24, color: c.hairline),
+            PayBlock(
+              pay,
+              texts: r.texts,
+              size: 132 * pay.codeSize / 28,
+              beside: pay.codeSize <= 28,
+              title: t.bodyLarge?.copyWith(fontWeight: FontWeight.w700),
+              body: t.bodyMedium,
+            ),
           ],
         ],
       ),

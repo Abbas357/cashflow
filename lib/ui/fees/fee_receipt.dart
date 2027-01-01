@@ -21,6 +21,7 @@ MoneyReceipt? feeReceiptOf(BuildContext context, String memberId, String receipt
     receiptId,
     issuer: fees.ledger.current?.name ?? feesWords.receipt,
     issuerLines: [settings.name, settings.address, settings.phone],
+    pay: fees.ledger.payOf(fees.accountId),
   );
 }
 

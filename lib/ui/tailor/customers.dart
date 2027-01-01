@@ -358,7 +358,7 @@ class CustomerPane extends StatelessWidget {
               PaneAction(
                 Icons.notifications_active_outlined,
                 texts.reminderSend,
-                () => showSendReminder(context, person: client.person, message: tailorDuesText(client, c.shop)),
+                () => showSendReminder(context, person: client.person, message: tailorDuesText(client, c.shop, pay: c.ledger.payOf(c.accountId))),
               ),
             if (edit) PaneAction(Icons.edit_outlined, texts.edit, () => openCustomerForm(context, personId: client.id)),
           ],

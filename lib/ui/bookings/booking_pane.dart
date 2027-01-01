@@ -7,6 +7,7 @@ import '../../data/models/models.dart';
 import '../../l10n/bookings_texts.dart';
 import '../../l10n/shared_texts.dart';
 import '../../state/booking_controller.dart';
+import '../../state/ledger_controller.dart';
 import '../people/send_reminder.dart';
 import '../reports/pdf_door.dart';
 import '../widgets/common.dart';
@@ -38,7 +39,12 @@ class BookingPage extends StatelessWidget {
 }
 
 BookingPaper paperOf(BuildContext context, BookingState b) =>
-    bookingPaper(b, issuer: context.read<BookingController>().name, issuerLines: issuerLines(context));
+    bookingPaper(
+      b,
+      issuer: context.read<BookingController>().name,
+      issuerLines: issuerLines(context),
+      pay: context.read<LedgerController>().payOf(b.booking.accountId),
+    );
 
 class BookingPane extends StatelessWidget {
   final String bookingId;
@@ -82,7 +88,11 @@ class BookingPane extends StatelessWidget {
     context,
     person: b.person,
     subject: bookingsWords.bookingNumbered(bookingNumber(b.id)),
-    message: bookingAskText(b, context.read<BookingController>().name),
+    message: bookingAskText(
+      b,
+      context.read<BookingController>().name,
+      pay: context.read<LedgerController>().payOf(b.booking.accountId),
+    ),
   );
 
   @override

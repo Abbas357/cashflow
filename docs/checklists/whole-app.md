@@ -90,6 +90,20 @@ Run `0030_account_currencies.sql` in Supabase first.
 - [ ] Transfer money from a rupee account does not list the dirham account, and neither does Also record in a cash book of a rupee account.
 - [ ] A reminder of an account in dirhams says AED while a rupee account is open.
 
+## How to pay me
+
+Run `0032_pay_details.sql` in Supabase first. Your own bank's or wallet's app is needed once.
+
+- [ ] In an Invoices account: the three dots, How to pay me. Write two lines, scan your own payment code from another phone or a printed card, Save. Open the page again: the lines and the code are there.
+- [ ] Scan the drawn code with your own bank's app: it shows your own name.
+- [ ] An invoice of 12,000 with 4,000 received: its PDF has "How to pay", your lines and the code. Print it and scan the code from the paper, then pay yourself a small amount.
+- [ ] Send the same invoice on WhatsApp, and a Tailor or Instalment Plans paper as a picture: scan each code from the other phone's screen.
+- [ ] Send a reminder for it: the message ends with "How to pay:" and your lines.
+- [ ] Receive the other 8,000: the receipt has no "How to pay". An estimate has none either.
+- [ ] Share the account as Can edit: the guest sees the page and has no Save.
+- [ ] Every other account prints and sends what it did before.
+- [ ] No camera, or the camera refused: Paste its text takes the code.
+
 ## Usage statistics and feedback
 
 - [ ] Settings, Usage statistics, shows every count. Turn the switch off and on: it stays as you left it after the app is closed.

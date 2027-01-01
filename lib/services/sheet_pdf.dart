@@ -4,6 +4,7 @@ import 'package:pdf/widgets.dart' as pw;
 
 import '../l10n/shared_texts.dart';
 import '../state/sheet.dart';
+import 'pay_block.dart';
 
 /// The PDF of papers written as [Sheet]s; `DrawnSheet` draws the same on the screen.
 class SheetPdf {
@@ -265,6 +266,7 @@ class SheetPdf {
             ),
         ],
       ),
+      SheetPay(:final pay) => payBlock(pay, t, size: body, roll: roll),
       SheetRule() => pw.Padding(
         padding: pw.EdgeInsets.symmetric(vertical: roll ? 4 : 7),
         child: pw.Divider(height: 1, thickness: roll ? 0.6 : 0.8, color: roll ? PdfColors.black : _rule, borderStyle: pw.BorderStyle.dashed),

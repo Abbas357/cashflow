@@ -15,6 +15,7 @@ import '../guide/spot.dart';
 import '../home/widgets/account_actions.dart';
 import '../home/widgets/account_switcher.dart';
 import '../navigation/app_menu.dart';
+import '../pay/pay_menu.dart';
 import '../people/send_reminder.dart';
 import '../sharing/invite_widgets.dart';
 import '../widgets/common.dart';
@@ -109,12 +110,12 @@ class _FeesViewState extends State<_FeesView> {
 
   void _remindAll() {
     final fees = _fees;
-    final from = fees.ledger.current?.name ?? '';
+    final from = fees.ledger.current?.name ?? '', pay = fees.ledger.payOf(fees.accountId);
     final list = fees.book.toRemind(_groupId);
     if (list.isEmpty) return;
     showSendReminders(
       context,
-      to: [for (final m in list) (person: m.person, name: m.name, message: feeAskText(m, from: from))],
+      to: [for (final m in list) (person: m.person, name: m.name, message: feeAskText(m, from: from, pay: pay))],
       subject: feesWords.remindSubject,
     );
   }
@@ -137,6 +138,7 @@ class _FeesViewState extends State<_FeesView> {
           children: [
             if (!_threePane && book.groups.isNotEmpty)
               IconButton(tooltip: feesWords.groups, icon: const Icon(groupIcon), onPressed: () => openGroups(context)),
+            const PayMenu(),
           ],
         ),
       ],

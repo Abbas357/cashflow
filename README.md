@@ -435,6 +435,12 @@ Run these from this folder, in any terminal.
   account sees it, and only its owner sets it; an account without one shows the currency of the
   device. Nothing is converted and no exchange rate is used: books in two currencies have a
   total each, never one sum, and money is transferred only between books in one currency.
+* **How to pay me**: in the three dot menu of the types that ask customers for money (in a Shop,
+  on the Sell tab). The owner writes up to six lines, such as a bank account or a wallet number,
+  and scans or pastes their own payment code once; its text is kept to the letter and drawn again.
+  A reminder ends with the lines, and an invoice, a receipt or a statement prints both, only
+  while something is left to pay. Everyone who shares the account sees them, only its owner
+  changes them. The app checks nothing in them and never moves money.
 * **Responsive**: phone layout with a drawer and menu search. On desktop and
   web, a sidebar that stays beside every page: drag its edge to resize,
   fold it to icons (`Ctrl+B`), search everything (`Ctrl+K`). Folded, the

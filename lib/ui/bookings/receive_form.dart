@@ -366,7 +366,7 @@ class _ReceiptSheet extends StatelessWidget {
         child: EmptyState(icon: Icons.receipt_outlined, title: bookingsWords.receiptGone, message: bookingsWords.receiptGoneText),
       );
     }
-    final receipt = bookingReceipt(r, issuer: c.name, issuerLines: issuerLines(context));
+    final receipt = bookingReceipt(r, issuer: c.name, issuerLines: issuerLines(context), pay: c.ledger.payOf(c.accountId));
     final line = r.entryId == null ? null : c.lines[r.entryId];
     return SafeArea(
       child: SingleChildScrollView(

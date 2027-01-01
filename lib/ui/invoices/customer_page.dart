@@ -5,6 +5,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../l10n/invoices_texts.dart';
 import '../../l10n/shared_texts.dart';
+import '../../state/how_to_pay.dart';
 import '../../state/invoice_controller.dart';
 import '../people/person_fields.dart';
 import '../people/send_reminder.dart';
@@ -93,20 +94,29 @@ class CustomerPage extends StatelessWidget {
   const CustomerPage({super.key, required this.personId});
 
   CustomerStatement _statement(InvoiceController c, CustomerState cu) =>
-      customerStatement(cu, issuer: c.business, issuerLines: [c.book.settings.address, c.book.settings.phone]);
+      customerStatement(
+        cu,
+        issuer: c.business,
+        issuerLines: [c.book.settings.address, c.book.settings.phone],
+        pay: c.ledger.payOf(c.accountId),
+      );
 
   void _remind(BuildContext context, CustomerState cu) {
     final c = context.read<InvoiceController>();
     final oldest = cu.invoices.where((i) => i.owing).toList()..sort((a, b) => a.invoice.dueOn.compareTo(b.invoice.dueOn));
     final first = cu.person.name.trim().split(RegExp(r'\s+')).first;
+    final pay = c.ledger.payOf(c.accountId);
     final message = oldest.length == 1
-        ? invoiceAskText(oldest.single, c.business)
-        : invoicesWords.askMany(
-            oldest.length,
-            first,
-            Fmt.money(cu.owed),
-            c.business,
-            [for (final i in oldest) i.number].join(texts.comma),
+        ? invoiceAskText(oldest.single, c.business, pay: pay)
+        : withHowToPay(
+            invoicesWords.askMany(
+              oldest.length,
+              first,
+              Fmt.money(cu.owed),
+              c.business,
+              [for (final i in oldest) i.number].join(texts.comma),
+            ),
+            cu.owing ? pay : null,
           );
     showSendReminder(context, person: cu.person, message: message);
   }

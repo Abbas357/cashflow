@@ -342,7 +342,7 @@ class _VisitReceiptSheet extends StatelessWidget {
         child: EmptyState(icon: Icons.receipt_outlined, title: clinicWords.notHere, message: clinicWords.visitGone),
       );
     }
-    final receipt = visitReceipt(v, issuer: c.issuer, issuerLines: c.issuerLines);
+    final receipt = visitReceipt(v, issuer: c.issuer, issuerLines: c.issuerLines, pay: c.ledger.payOf(c.accountId));
     return SafeArea(
       child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
@@ -400,7 +400,7 @@ class _ReceiptSheet extends StatelessWidget {
         child: EmptyState(icon: Icons.receipt_outlined, title: clinicWords.receiptTaken, message: clinicWords.receiptTakenText),
       );
     }
-    final receipt = paymentReceipt(r, c.book, issuer: c.issuer, issuerLines: c.issuerLines);
+    final receipt = paymentReceipt(r, c.book, issuer: c.issuer, issuerLines: c.issuerLines, pay: c.ledger.payOf(c.accountId));
     final line = r.entryId == null ? null : c.lines[r.entryId];
     return SafeArea(
       child: SingleChildScrollView(

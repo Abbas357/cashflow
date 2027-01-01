@@ -7,6 +7,7 @@ import '../l10n/instalments_texts.dart';
 import '../l10n/shared_texts.dart';
 import '../services/reminders.dart' show DueItem;
 import 'dues.dart';
+import 'how_to_pay.dart';
 import 'instalment_lines.dart';
 
 export 'dues.dart' show MonthMark, dayAfter, dayOf, daysBetween, dueIn, monthAfter, monthOf;
@@ -445,7 +446,10 @@ String _hello(String name, String shop) =>
     shop.trim().isEmpty ? instalmentsWords.askHelloOnly(name) : instalmentsWords.askHello(name, shop.trim());
 
 /// To the customer: the amount, the day and what is left. Never an identity card number.
-String instalmentAskText(PlanState p, String shop) {
+String instalmentAskText(PlanState p, String shop, {PayDetails? pay}) =>
+    withHowToPay(_ask(p, shop), p.collecting && (p.lateDays > 0 || p.next != null) ? pay : null);
+
+String _ask(PlanState p, String shop) {
   final w = instalmentsWords;
   final hello = _hello(p.other.first, shop), item = _item(p);
   if (p.lateDays > 0) {
@@ -477,10 +481,10 @@ String instalmentAskText(PlanState p, String shop) {
 }
 
 /// To a guarantor, only while the customer is late.
-String guarantorAskText(PlanState p, PartyState guarantor, String shop) {
+String guarantorAskText(PlanState p, PartyState guarantor, String shop, {PayDetails? pay}) {
   final w = instalmentsWords;
   final item = _item(p), late = Fmt.money(p.lateAmount), since = Fmt.day(p.lateSince!);
-  return [
+  final text = [
     _hello(guarantor.first, shop),
     if (p.lateCount > 0)
       item == null ? w.guarantorLate(p.lateCount, p.name, late, since) : w.guarantorLateFor(p.lateCount, p.name, item, late, since)
@@ -489,6 +493,7 @@ String guarantorAskText(PlanState p, PartyState guarantor, String shop) {
     w.guarantorAsk,
     w.askLeft(Fmt.money(p.left)),
   ].join(' ');
+  return withHowToPay(text, pay);
 }
 
 /// How far ahead each day's own reminder is planned; the set is made again whenever the app is opened.

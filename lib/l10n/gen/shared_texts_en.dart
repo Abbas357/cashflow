@@ -1436,6 +1436,17 @@ class SharedTextsEn extends SharedTexts {
   String get homeGuideSave => 'Press to save it and go back to your cash book.';
 
   @override
+  String get howToPay => 'How to pay';
+
+  @override
+  String howToPayLines(String details) {
+    return 'How to pay:\n$details';
+  }
+
+  @override
+  String get howToPayMe => 'How to pay me';
+
+  @override
   String get howToUseIt => 'How to use it';
 
   @override

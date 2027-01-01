@@ -6,6 +6,7 @@ import '../l10n/rent_texts.dart';
 import '../services/receipt.dart';
 import '../services/reminders.dart';
 import 'dues.dart';
+import 'how_to_pay.dart';
 
 export 'dues.dart';
 
@@ -259,7 +260,13 @@ String rentReminderText(TenancyState t, String unit, int days) {
   return unit.isEmpty ? rentWords.remindDue(when, amount, t.name) : rentWords.remindDueUnit(when, amount, t.name, unit);
 }
 
-String rentAskText(TenancyState t, String unit) {
+/// With [pay] while there is something to pay.
+String rentAskText(TenancyState t, String unit, {PayDetails? pay}) {
+  final asks = t.dues.unpaid.isNotEmpty || t.dues.next != null;
+  return withHowToPay(_ask(t, unit), asks ? pay : null);
+}
+
+String _ask(TenancyState t, String unit) {
   final first = t.name.trim().split(RegExp(r'\s+')).first;
   final unpaid = t.dues.unpaid;
   if (unpaid.isNotEmpty) {
@@ -283,6 +290,7 @@ MoneyReceipt rentReceipt(
   required UnitState? unit,
   required String issuer,
   List<String> issuerLines = const [],
+  PayDetails? pay,
   RentTexts? texts,
 }) {
   final words = texts ?? rentWords;
@@ -315,6 +323,7 @@ MoneyReceipt rentReceipt(
     outstandingFor: monthsText(owedMonths),
     paidUpTo: after.owed < 0.005 && upTo != null ? Fmt.month(upTo) : null,
     note: p.shownNote(words),
+    pay: pay,
   );
 }
 

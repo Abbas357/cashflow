@@ -7,6 +7,7 @@ import '../data/models/models.dart';
 import '../l10n/shared_texts.dart';
 import '../l10n/shop_texts.dart';
 import '../state/shop.dart';
+import 'pay_block.dart';
 
 class ShopPdf {
   ShopPdf._();
@@ -18,6 +19,7 @@ class ShopPdf {
     required ShopDetails details,
     required ShopSale sale,
     String? customer,
+    PayDetails? pay,
     ShopTexts? texts,
     SharedTexts? say,
   }) async {
@@ -90,6 +92,7 @@ class ShopPdf {
                   '-${Fmt.money(m.refund)}',
                 ),
             ],
+            if (pay != null && sale.stillOwed) ...[rule(), payBlock(pay, shared, size: 9, roll: true)],
             rule(),
             pw.Center(
               child: pw.Text(

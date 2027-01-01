@@ -2268,6 +2268,24 @@ abstract class SharedTexts {
   /// **'Press to save it and go back to your cash book.'**
   String get homeGuideSave;
 
+  /// Above the bank or wallet details of a business on its papers, for its customer
+  ///
+  /// In en, this message translates to:
+  /// **'How to pay'**
+  String get howToPay;
+
+  /// At the end of a message to a customer. The value is the lines the business wrote, such as its bank account
+  ///
+  /// In en, this message translates to:
+  /// **'How to pay:\n{details}'**
+  String howToPayLines(String details);
+
+  /// A row in the three dot menu: the page where a business writes how it wants to be paid
+  ///
+  /// In en, this message translates to:
+  /// **'How to pay me'**
+  String get howToPayMe;
+
   /// A button under an empty page: opens the help of this type of account.
   ///
   /// In en, this message translates to:

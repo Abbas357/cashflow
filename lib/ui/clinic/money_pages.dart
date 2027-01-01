@@ -693,7 +693,7 @@ class DuesPage extends StatelessWidget {
                                 onPressed: () => showSendReminder(
                                   context,
                                   person: d.person,
-                                  message: duesAskText(d, c.issuer),
+                                  message: duesAskText(d, c.issuer, pay: c.ledger.payOf(c.accountId)),
                                 ),
                                 icon: const Icon(Icons.notifications_active_outlined, size: 18),
                                 label: Text(texts.reminderSend),

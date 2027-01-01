@@ -15,6 +15,7 @@ import '../guide/spot.dart';
 import '../home/widgets/account_actions.dart';
 import '../home/widgets/account_switcher.dart';
 import '../navigation/app_menu.dart';
+import '../pay/pay_menu.dart';
 import '../people/send_reminder.dart';
 import '../sharing/invite_widgets.dart';
 import '../widgets/common.dart';
@@ -151,6 +152,7 @@ class _ClinicViewState extends State<_ClinicView> {
                   item('costs', Icons.receipt_outlined, clinicWords.costs),
                   item('services', Icons.list_alt_rounded, clinicWords.servicesAndFees),
                   item('details', Icons.storefront_outlined, clinicWords.details),
+                  payMenuItem(context),
                 ],
               ),
           ],

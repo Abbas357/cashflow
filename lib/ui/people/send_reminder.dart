@@ -161,7 +161,7 @@ class _SendReminderState extends State<_SendReminder> {
               TextField(
                 controller: _text,
                 minLines: 3,
-                maxLines: 6,
+                maxLines: 10,
                 textCapitalization: TextCapitalization.sentences,
                 decoration: InputDecoration(labelText: texts.message),
               ),

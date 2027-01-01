@@ -386,6 +386,7 @@ class _ReceiptViewState extends State<ReceiptView> {
     details: shop.details,
     sale: s,
     customer: shop.person(s.customerId)?.name,
+    pay: shop.ledger.payOf(shop.accountId),
   );
 
   Future<void> _send(ShopController shop, ShopSale s) async {
@@ -395,6 +396,7 @@ class _ReceiptViewState extends State<ReceiptView> {
       details: shop.details,
       sale: s,
       customer: customer?.name,
+      pay: shop.ledger.payOf(shop.accountId),
     );
     if (customer != null) {
       await showSendReminder(

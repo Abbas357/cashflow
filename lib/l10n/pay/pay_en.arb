@@ -1,0 +1,44 @@
+{
+  "@@locale": "en",
+  "changeOwner": "Only the owner of this account can change this.",
+  "code": "Your payment code",
+  "codeCheck": "Scan this code once with your own bank's app, and see that it shows your own name. Do not rely on it before that.",
+  "codeFrom": "Your bank or wallet gives you a code to be paid with. Show it on another phone, or take the printed card, and scan it here. Cash Flow keeps the text of the code and draws it again. It never keeps the picture.",
+  "codeNoCamera": "No camera could be opened. Close this, and paste the text of the code instead.",
+  "codeOnPapers": "It is printed beside your details. A message cannot hold a code.",
+  "codeOnScreen": "This account has no papers to print it on, so show it from this page.",
+  "codePaste": "Paste its text",
+  "codePasteText": "Paste the whole text of the code. Not one letter or space may be missing.",
+  "codeRemove": "Remove the code",
+  "codeScan": "Scan my code",
+  "codeScanAgain": "Scan another",
+  "codeScanHint": "Point the camera at your own payment code.",
+  "codeTooLong": "This code is too long to be kept here.",
+  "codeUse": "Use this code",
+  "codeWarning": "Show this code only to be paid. Scanning someone else's code pays money out. It never brings money in.",
+  "details": "Your details",
+  "detailsHint": "Bank, name on the account, account number or IBAN\nWallet and its number",
+  "detailsLatin": "Receipts and invoices can only print Latin letters, such as A to Z. Write these details in Latin letters, or customers cannot read them there.",
+  "detailsLines": "At most {count} lines. Nobody checks them, so read each number twice.",
+  "@detailsLines": {
+    "description": "Under the box for the bank or wallet details. The value is 6",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "detailsTooMany": "Use at most {count} lines.",
+  "@detailsTooMany": {
+    "description": "Under the box for the bank or wallet details, when there are more. The value is 6",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "goesMessages": "These lines go at the end of your reminders.",
+  "goesPapers": "These lines go at the end of your reminders, and on papers that still have something to pay.",
+  "never": "Cash Flow only prints these details. It never moves money.",
+  "nothingYet": "The owner of this account has not written here how to pay."
+}

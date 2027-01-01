@@ -771,7 +771,7 @@ class CloudSync extends ChangeNotifier with WidgetsBindingObserver {
 
         if (upserts.isNotEmpty) {
           final rows = await _db.query(table, where: 'id IN (${_marks(upserts.length)})', whereArgs: upserts);
-          final owned = const {'accounts', 'account_members', 'account_types', 'account_currencies'}.contains(table)
+          final owned = const {'accounts', 'account_members', 'account_types', 'account_currencies', 'pay_details'}.contains(table)
               ? await _ownedAccounts()
               : const <String>{};
           final payload = [
@@ -877,8 +877,8 @@ class CloudSync extends ChangeNotifier with WidgetsBindingObserver {
         // An invite has no user until the person accepts it.
         final user = r['user_id'] as String;
         if (user.startsWith('phone:') || user.startsWith('email:')) r['user_id'] = null;
-      case 'account_types' || 'account_currencies':
-        // The type and the currency are the owner's, like the account.
+      case 'account_types' || 'account_currencies' || 'pay_details':
+        // The type, the currency and how to pay are the owner's, like the account.
         if (!owned.contains(r['account_id'])) return null;
       case 'entry_changes':
         for (final k in ['old_data', 'new_data']) {

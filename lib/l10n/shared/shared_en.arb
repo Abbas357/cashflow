@@ -1503,6 +1503,23 @@
   "homeGuideNote": "Write what it was for, so you still know next month. It can stay empty.",
   "homeGuideOut": "Press here when you spend. The balance goes down by itself.",
   "homeGuideSave": "Press to save it and go back to your cash book.",
+  "howToPay": "How to pay",
+  "@howToPay": {
+    "description": "Above the bank or wallet details of a business on its papers, for its customer"
+  },
+  "howToPayLines": "How to pay:\n{details}",
+  "@howToPayLines": {
+    "description": "At the end of a message to a customer. The value is the lines the business wrote, such as its bank account",
+    "placeholders": {
+      "details": {
+        "type": "String"
+      }
+    }
+  },
+  "howToPayMe": "How to pay me",
+  "@howToPayMe": {
+    "description": "A row in the three dot menu: the page where a business writes how it wants to be paid"
+  },
   "howToUseIt": "How to use it",
   "@howToUseIt": {
     "description": "A button under an empty page: opens the help of this type of account."

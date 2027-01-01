@@ -9,6 +9,7 @@ import '../l10n/shared_texts.dart';
 import '../services/receipt.dart';
 import '../services/reminders.dart';
 import 'dues.dart';
+import 'how_to_pay.dart';
 
 export 'dues.dart';
 
@@ -462,9 +463,10 @@ String owedFor(List<DueMonth> months, List<ChargeState> charges) => _and([
   for (final c in charges) c.charge.what,
 ]);
 
-String feeAskText(MemberState s, {String from = ''}) {
+/// With [pay] while there is something to pay.
+String feeAskText(MemberState s, {String from = '', PayDetails? pay}) {
   final hello = from.trim().isEmpty ? feesWords.askHello : feesWords.askHelloFrom(from.trim());
-  return '$hello ${_ask(s)}';
+  return withHowToPay('$hello ${_ask(s)}', s.owing || s.dues.next != null ? pay : null);
 }
 
 String _ask(MemberState s) {
@@ -485,6 +487,7 @@ MoneyReceipt? feeReceipt(
   String receiptId, {
   required String issuer,
   List<String> issuerLines = const [],
+  PayDetails? pay,
   FeesTexts? texts,
 }) {
   final words = texts ?? feesWords;
@@ -537,6 +540,7 @@ MoneyReceipt? feeReceipt(
     ]),
     paidUpTo: outstanding < 0.005 && upTo != null ? Fmt.month(upTo) : null,
     note: rows.first.note,
+    pay: pay,
   );
 }
 

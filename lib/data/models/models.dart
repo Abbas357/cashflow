@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import '../../l10n/shared_texts.dart';
 import 'account_type.dart';
+import 'pay_details.dart';
 
 export 'account_type.dart';
 export 'bill.dart';
@@ -16,6 +17,7 @@ export 'grocery.dart';
 export 'group.dart';
 export 'instalments.dart';
 export 'invoice.dart';
+export 'pay_details.dart';
 export 'person.dart';
 export 'rent.dart';
 export 'savings.dart';
@@ -105,6 +107,9 @@ class Account {
   /// Kept in its own table too; null shows the currency of the device.
   final BookCurrency? currency;
 
+  /// Kept in its own table too; null when nothing is saved.
+  final PayDetails? pay;
+
   const Account({
     required this.id,
     required this.name,
@@ -117,6 +122,7 @@ class Account {
     required this.updatedAt,
     this.typeCode,
     this.currency,
+    this.pay,
   });
 
   bool get canEdit => role.canEdit;
@@ -141,6 +147,7 @@ class Account {
         updatedAt: DateTime.now(),
         typeCode: typeCode,
         currency: currency,
+        pay: pay,
       );
 
   factory Account.fromRow(Map<String, Object?> r) => Account(
@@ -157,6 +164,10 @@ class Account {
     currency: switch (r['currency_code']) {
       final String code => (code: code, symbol: r['currency_symbol'] as String),
       _ => null,
+    },
+    pay: switch (PayDetails(details: r['pay_lines'] as String? ?? '', code: r['pay_code'] as String? ?? '')) {
+      PayDetails(isEmpty: true) => null,
+      final pay => pay,
     },
   );
 

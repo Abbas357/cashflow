@@ -8,6 +8,7 @@ import '../data/repositories/ledger_repository.dart';
 import '../l10n/committee_texts.dart';
 import '../l10n/shared_texts.dart';
 import '../services/reminders.dart';
+import 'how_to_pay.dart';
 
 export '../core/utils/days.dart';
 
@@ -350,7 +351,10 @@ String roundReminderText(CommitteeBook book, CommitteeRound r, int days) {
   return committeeWords.remindLate(-days, '${r.number}', who, missing);
 }
 
-String memberReminderText(CommitteeBook book, CommitteeMember m, int round, String committee) {
+String memberReminderText(CommitteeBook book, CommitteeMember m, int round, String committee, {PayDetails? pay}) =>
+    withHowToPay(_memberReminder(book, m, round, committee), book.missingIn(m, round) >= _cent ? pay : null);
+
+String _memberReminder(CommitteeBook book, CommitteeMember m, int round, String committee) {
   final r = book.round(round);
   final missing = book.missingIn(m, round);
   final part = book.paidIn(m, round) >= _cent;

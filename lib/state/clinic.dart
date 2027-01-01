@@ -9,6 +9,7 @@ import '../l10n/shared_texts.dart';
 import '../services/receipt.dart';
 import '../services/reminders.dart';
 import 'dues.dart';
+import 'how_to_pay.dart';
 
 export 'dues.dart';
 
@@ -544,12 +545,19 @@ List<String> clinicLines(ClinicDetails d) => [d.address, d.phone];
 String nextVisitText(VisitState v, String clinic) =>
     clinicWords.askNext(_first(v.name), clinic, Fmt.day(v.visit.nextOn!));
 
-String duesAskText(PatientDue d, String clinic) =>
-    clinicWords.askDues(d.visits.length, _first(d.person.name), clinic, Fmt.money(d.owed), Fmt.dayShort(d.since));
+String duesAskText(PatientDue d, String clinic, {PayDetails? pay}) =>
+    withHowToPay(clinicWords.askDues(d.visits.length, _first(d.person.name), clinic, Fmt.money(d.owed), Fmt.dayShort(d.since)), pay);
 
 String nextDueText(VisitState v) => clinicWords.dueNotice(v.name, v.doctorName);
 
-MoneyReceipt visitReceipt(VisitState v, {required String issuer, List<String> issuerLines = const [], ClinicTexts? texts, SharedTexts? say}) {
+MoneyReceipt visitReceipt(
+  VisitState v, {
+  required String issuer,
+  List<String> issuerLines = const [],
+  PayDetails? pay,
+  ClinicTexts? texts,
+  SharedTexts? say,
+}) {
   final words = texts ?? clinicWords;
   final shared = say ?? sharedTexts.now;
   final methods = {for (final p in v.payments) p.method.label}.join(shared.comma);
@@ -574,6 +582,7 @@ MoneyReceipt visitReceipt(VisitState v, {required String issuer, List<String> is
     amount: v.paid,
     outstandingLabel: words.owed,
     outstanding: v.owed,
+    pay: pay,
     note: next == null
         ? methods
         : methods.isEmpty
@@ -595,6 +604,7 @@ MoneyReceipt paymentReceipt(
   ClinicBook book, {
   required String issuer,
   List<String> issuerLines = const [],
+  PayDetails? pay,
   ClinicTexts? texts,
   SharedTexts? say,
 }) {
@@ -615,6 +625,7 @@ MoneyReceipt paymentReceipt(
     amount: r.amount,
     outstanding: book.dueOf(left)?.owed ?? 0,
     outstandingFor: words.receiptEarlier,
+    pay: pay,
     note: [r.method.label, if (r.note.trim().isNotEmpty) r.note.trim()].join(shared.comma),
   );
 }

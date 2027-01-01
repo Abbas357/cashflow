@@ -208,6 +208,11 @@ void main() {
       expect((of(id).left, c.book.totals.collect, of(id).isOpen), (8000.0, 8000.0, true));
       expect((await lines()).single.note, 'The rest of the plot: Ali Raza');
       expect(todoAskText(of(id)), 'Hello Ali, a reminder: 8,000 for "The rest of the plot" is to be collected today. Thank you.');
+      const pay = PayDetails(details: 'Meezan Bank 0123');
+      expect(todoAskText(of(id), pay: pay), endsWith('\n\nHow to pay:\nMeezan Bank 0123'));
+      final drill = await c.save(null, draft(TodoKind.collect, 'Drill', on: today), name: 'Ali Raza');
+      expect(todoAskText(of(drill), pay: pay), todoAskText(of(drill)), reason: 'a thing to get back asks for no money');
+      await c.delete(drill);
       expect((await c.payPart(id, amount: 8000, day: today, cashBook: home.id)).finished, isTrue);
       expect((of(id).finished, of(id).over, of(id).paid), (true, 0.0, 20000.0));
       expect([for (final e in await lines()) e.type], [EntryType.cashIn, EntryType.cashIn]);
@@ -362,7 +367,7 @@ void main() {
       await repo.addEntry(accountId: home.id, type: EntryType.cashOut, amount: 120, note: 'Milk', occurredAt: today);
       final before = await repo.dump();
       // Back to version 19: without this phase's tables and those after it.
-      for (final t in [...AppDatabase.todoTables, ...AppDatabase.instalmentTables, 'account_currencies', ...AppDatabase.cashTables]) {
+      for (final t in [...AppDatabase.todoTables, ...AppDatabase.instalmentTables, 'account_currencies', ...AppDatabase.cashTables, 'pay_details']) {
         before.remove(t);
         await repo.db.execute('DROP TABLE $t');
       }

@@ -3,6 +3,7 @@ import '../core/utils/id_card.dart';
 import '../l10n/instalments_texts.dart';
 import '../l10n/shared_texts.dart';
 import '../services/receipt.dart' show receiptNumber;
+import 'how_to_pay.dart';
 import 'instalments.dart';
 import 'sheet.dart';
 import '../data/models/models.dart';
@@ -40,8 +41,11 @@ String receiptWho(PlanReceipt r, {InstalmentsTexts? texts}) {
   return r.plan.collecting == (r.kind != PlanMoneyKind.back) ? words.receivedFromName(r.plan.name) : words.paidToName(r.plan.name);
 }
 
+/// How to pay goes only on what I collect, while something is left to pay after this receipt.
+bool _asks(PlanReceipt r) => r.plan.collecting && r.kind != PlanMoneyKind.back && r.leftAfter >= 0.005;
+
 /// For the other person: never an identity card number.
-Sheet planReceipt(PlanReceipt r, InstalmentSettings s, {required String shop, InstalmentsTexts? texts, SharedTexts? say}) {
+Sheet planReceipt(PlanReceipt r, InstalmentSettings s, {required String shop, PayDetails? pay, InstalmentsTexts? texts, SharedTexts? say}) {
   final words = texts ?? instalmentsWords;
   final shared = say ?? sharedTexts.now;
   final p = r.plan;
@@ -70,17 +74,18 @@ Sheet planReceipt(PlanReceipt r, InstalmentSettings s, {required String shop, In
         ]),
         if (r.nextAfter case final next?) SheetFacts([(words.nextDue, _nextText(next, shared))]),
       ],
+      if (_asks(r) && pay != null) ...[const SheetRule(), SheetPay(pay)],
       ..._footer(s),
     ],
   );
 }
 
 /// The same as a message.
-String receiptText(PlanReceipt r, InstalmentSettings s, {required String shop, InstalmentsTexts? texts, SharedTexts? say}) {
+String receiptText(PlanReceipt r, InstalmentSettings s, {required String shop, PayDetails? pay, InstalmentsTexts? texts, SharedTexts? say}) {
   final words = texts ?? instalmentsWords;
   final shared = say ?? sharedTexts.now;
   final line = shared.labelled;
-  return [
+  final text = [
     shop,
     shared.receiptHead(receiptKind(r, texts: words), receiptNumber(r.id), Fmt.dayShort(r.at)),
     '',
@@ -94,6 +99,7 @@ String receiptText(PlanReceipt r, InstalmentSettings s, {required String shop, I
     ],
     if (s.footer.trim().isNotEmpty) ...['', s.footer.trim()],
   ].join('\n');
+  return withHowToPay(text, _asks(r) ? pay : null, say: shared);
 }
 
 /// A long table goes on over as many pages as it needs, so that a drawn page stays readable.
@@ -191,10 +197,11 @@ List<Sheet> agreementPapers(PlanState p, InstalmentSettings s, {required String 
 }
 
 /// Every due day and every payment: never an identity card number.
-List<Sheet> statementPapers(PlanState p, InstalmentSettings s, {required String shop, InstalmentsTexts? texts, SharedTexts? say}) {
+List<Sheet> statementPapers(PlanState p, InstalmentSettings s, {required String shop, PayDetails? pay, InstalmentsTexts? texts, SharedTexts? say}) {
   final words = texts ?? instalmentsWords;
   final shared = say ?? sharedTexts.now;
   final plan = p.plan;
+  final asks = pay != null && p.collecting && p.left >= 0.005;
   final lines = <SheetColumn>[
     (label: words.instalment, flex: 6, end: false),
     (label: words.dueDay, flex: 7, end: false),
@@ -259,8 +266,11 @@ List<Sheet> statementPapers(PlanState p, InstalmentSettings s, {required String 
       ],
     ]),
     const SheetRule(),
+    if (asks) ...[SheetPay(pay), const SheetRule()],
   ];
-  const first = 24, page = 34;
+  // How to pay takes the room of some rows.
+  final first = asks ? 24 - pay.rows : 24;
+  const page = 34;
   final pages = <List<SheetPart>>[
     for (final (i, rows) in _split(dues, first, page).indexed) [if (i == 0) ...head, SheetTable(lines, rows)],
   ];

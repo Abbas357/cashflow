@@ -4,6 +4,7 @@ import 'package:pdf/widgets.dart' as pw;
 
 import '../core/utils/formatters.dart';
 import '../state/booking_paper.dart';
+import 'pay_block.dart';
 
 class BookingPdf {
   BookingPdf._();
@@ -168,6 +169,12 @@ class BookingPdf {
               ),
             ],
           ),
+          if (p.howToPay case final pay?) ...[
+            pw.SizedBox(height: 14),
+            pw.Divider(height: 1, thickness: 0.5, color: _rule),
+            pw.SizedBox(height: 10),
+            payBlock(pay, p.say),
+          ],
           pw.SizedBox(height: 28),
           pw.Text(
             p.finalBill

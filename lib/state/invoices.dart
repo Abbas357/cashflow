@@ -9,6 +9,7 @@ import '../l10n/shared_texts.dart';
 import '../services/receipt.dart';
 import '../services/reminders.dart';
 import 'dues.dart';
+import 'how_to_pay.dart';
 import 'invoice_paper.dart';
 
 export 'dues.dart';
@@ -357,20 +358,23 @@ class InvoiceBook {
   }
 }
 
-String invoiceAskText(InvoiceState i, String business) {
+String invoiceAskText(InvoiceState i, String business, {PayDetails? pay}) {
   final first = i.name.trim().split(RegExp(r'\s+')).first;
   final from = business.trim(), owed = Fmt.money(i.balance), due = Fmt.yearDay(i.invoice.dueOn);
-  if (i.lateDays > 0) {
-    return from.isEmpty ? invoicesWords.askLate(first, i.number, owed, due) : invoicesWords.askLateFrom(first, i.number, from, owed, due);
-  }
-  return from.isEmpty ? invoicesWords.askDue(first, i.number, owed, due) : invoicesWords.askDueFrom(first, i.number, from, owed, due);
+  final text = switch ((i.lateDays > 0, from.isEmpty)) {
+    (true, true) => invoicesWords.askLate(first, i.number, owed, due),
+    (true, false) => invoicesWords.askLateFrom(first, i.number, from, owed, due),
+    (false, true) => invoicesWords.askDue(first, i.number, owed, due),
+    (false, false) => invoicesWords.askDueFrom(first, i.number, from, owed, due),
+  };
+  return withHowToPay(text, pay);
 }
 
 String invoiceReminderText(InvoiceState i, int days) =>
     invoicesWords.remind(dueIn(days), i.number, i.name, Fmt.money(i.balance));
 
 /// A short text of the invoice, for WhatsApp or a text message.
-String invoiceText(InvoiceState i, InvoiceSettings s, String account, {InvoicesTexts? texts, SharedTexts? say}) {
+String invoiceText(InvoiceState i, InvoiceSettings s, String account, {PayDetails? pay, InvoicesTexts? texts, SharedTexts? say}) {
   final words = texts ?? invoicesWords;
   final shared = say ?? sharedTexts.now;
   final line = shared.labelled;
@@ -399,10 +403,10 @@ String invoiceText(InvoiceState i, InvoiceSettings s, String account, {InvoicesT
       ..writeln()
       ..write(s.footer.trim());
   }
-  return b.toString().trimRight();
+  return withHowToPay(b.toString().trimRight(), i.owing ? pay : null, say: shared);
 }
 
-InvoicePaper invoicePaper(InvoiceState i, InvoiceSettings s, {required String business, InvoicesTexts? texts, SharedTexts? say}) {
+InvoicePaper invoicePaper(InvoiceState i, InvoiceSettings s, {required String business, PayDetails? pay, InvoicesTexts? texts, SharedTexts? say}) {
   final words = texts ?? invoicesWords;
   final inv = i.invoice;
   final pct = inv.discountKind == DiscountKind.percent;
@@ -426,6 +430,7 @@ InvoicePaper invoicePaper(InvoiceState i, InvoiceSettings s, {required String bu
     note: inv.note,
     footer: s.footer,
     status: i.statusLabel,
+    howToPay: i.owing ? pay : null,
   );
 }
 
@@ -434,6 +439,7 @@ CustomerStatement customerStatement(
   required String issuer,
   List<String> issuerLines = const [],
   DateTime? date,
+  PayDetails? pay,
   InvoicesTexts? texts,
   SharedTexts? say,
 }) {
@@ -468,6 +474,7 @@ CustomerStatement customerStatement(
     date: date ?? DateTime.now(),
     rows: rows,
     owed: c.owed,
+    pay: pay,
   );
 }
 
@@ -476,6 +483,7 @@ MoneyReceipt invoiceReceipt(
   CustomerState? customer, {
   required String issuer,
   List<String> issuerLines = const [],
+  PayDetails? pay,
   InvoicesTexts? texts,
   SharedTexts? say,
 }) {
@@ -497,6 +505,7 @@ MoneyReceipt invoiceReceipt(
     amount: r.amount,
     outstanding: owed,
     outstandingFor: owed >= 0.005 ? words.receiptAll : '',
+    pay: pay,
     note: [r.method.label, if (r.note.trim().isNotEmpty) r.note.trim()].join(shared.comma),
   );
 }

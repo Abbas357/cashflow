@@ -16,6 +16,7 @@ import '../guide/spot.dart';
 import '../home/widgets/account_actions.dart';
 import '../home/widgets/account_switcher.dart';
 import '../navigation/app_menu.dart';
+import '../pay/pay_menu.dart';
 import '../sharing/invite_widgets.dart';
 import '../widgets/common.dart';
 import 'bus_form.dart';
@@ -154,6 +155,7 @@ class _BusViewState extends State<_BusView> {
                   item('timetable', Icons.schedule_rounded, busWords.timetable),
                   item('company', Icons.storefront_outlined, busWords.companyAndTicket),
                   item('owing', Icons.pending_actions_outlined, busWords.owing),
+                  payMenuItem(context),
                 ],
               ),
           ],

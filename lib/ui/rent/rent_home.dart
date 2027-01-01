@@ -15,6 +15,7 @@ import '../guide/spot.dart';
 import '../home/widgets/account_actions.dart';
 import '../home/widgets/account_switcher.dart';
 import '../navigation/app_menu.dart';
+import '../pay/pay_menu.dart';
 import '../sharing/invite_widgets.dart';
 import '../widgets/common.dart';
 import '../widgets/lazy_rows.dart';
@@ -129,6 +130,7 @@ class _RentViewState extends State<_RentView> {
                 icon: const Icon(Icons.add_home_outlined),
                 onPressed: () => openUnitForm(context),
               ),
+            const PayMenu(),
           ],
         ),
       ],

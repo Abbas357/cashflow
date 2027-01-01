@@ -5,7 +5,7 @@ import 'db_factory_io.dart' if (dart.library.js_interop) 'db_factory_web.dart';
 /// The tables mirror `supabase/migrations` column for column, and a later version only ever adds tables.
 class AppDatabase {
   static const fileName = 'cash_flow.db';
-  static const version = 23;
+  static const version = 24;
 
   static const baseTables = ['accounts', 'account_members', 'entries', 'entry_changes'];
 
@@ -33,6 +33,7 @@ class AppDatabase {
     ...todoTables,
     ...instalmentTables,
     ...cashTables,
+    'pay_details',
   ];
 
   static const shopTables = [
@@ -170,6 +171,7 @@ class AppDatabase {
           await _createInstalments(db);
           await _createCurrencies(db);
           await _createCash(db);
+          await _createPay(db);
         },
         onUpgrade: (db, from, _) async {
           await beforeUpgrade?.call(db);
@@ -203,6 +205,7 @@ class AppDatabase {
           if (from < 21) await _createInstalments(db);
           if (from < 22) await _createCurrencies(db);
           if (from < 23) await _createCash(db);
+          if (from < 24) await _createPay(db);
         },
       ),
     );
@@ -984,6 +987,23 @@ class AppDatabase {
       batch.execute('CREATE INDEX idx_${t}_account ON $t(account_id)');
       _outboxTriggers(batch, t);
     }
+    await batch.commit(noResult: true);
+  }
+
+  /// One row for an account, with the account's id, so every device writes the same row.
+  static Future<void> _createPay(Database db) async {
+    final batch = db.batch();
+    batch.execute('''
+      CREATE TABLE pay_details (
+        id TEXT PRIMARY KEY,
+        account_id TEXT NOT NULL UNIQUE REFERENCES accounts(id) ON DELETE CASCADE,
+        details TEXT NOT NULL DEFAULT '',
+        qr_text TEXT NOT NULL DEFAULT '',
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL,
+        deleted_at TEXT
+      )''');
+    _outboxTriggers(batch, 'pay_details');
     await batch.commit(noResult: true);
   }
 }

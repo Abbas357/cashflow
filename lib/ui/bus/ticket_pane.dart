@@ -271,7 +271,7 @@ class _TicketPaneState extends State<TicketPane> {
   void _remind(TicketState t) => showSendReminder(
     context,
     person: _c.passenger(t),
-    message: busReminder(t, company: _c.company, settings: _c.setup.settings),
+    message: busReminder(t, company: _c.company, settings: _c.setup.settings, pay: _c.ledger.payOf(_c.accountId)),
     subject: busWords.remindSubject(Fmt.dayShort(t.trip.day)),
   );
 

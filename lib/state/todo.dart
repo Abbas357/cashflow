@@ -9,6 +9,7 @@ import '../l10n/bills_texts.dart';
 import '../l10n/shared_texts.dart';
 import '../services/notifier.dart' show thingAddress;
 import '../services/reminders.dart';
+import 'how_to_pay.dart';
 
 int _cents(num v) => (v * 100).round();
 
@@ -281,8 +282,8 @@ String todoSay(TodoState s, int days) {
   return texts.labelled(when, todoLine(s));
 }
 
-/// To the person of a Collect.
-String todoAskText(TodoState s) {
+/// To the person of a Collect. With [pay] only where it is money.
+String todoAskText(TodoState s, {PayDetails? pay}) {
   final first = (s.person?.name ?? '').trim().split(RegExp(r'\s+')).first;
   final what = s.left > 0 ? billsWords.askWhat(Fmt.money(s.left), s.item.title) : billsWords.askThing(s.item.title);
   final line = switch (s.days) {
@@ -292,7 +293,7 @@ String todoAskText(TodoState s) {
     1 => billsWords.askTomorrow(what),
     _ => billsWords.askOn(what, Fmt.day(s.item.dueOn!)),
   };
-  return first.isEmpty ? billsWords.askHello(line) : billsWords.askHelloName(first, line);
+  return withHowToPay(first.isEmpty ? billsWords.askHello(line) : billsWords.askHelloName(first, line), s.left > 0 ? pay : null);
 }
 
 /// Those with no time ring at nine.

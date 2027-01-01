@@ -2,6 +2,7 @@ import '../core/utils/formatters.dart';
 import '../data/models/models.dart';
 import '../l10n/shared_texts.dart';
 import '../l10n/tailor_texts.dart';
+import 'how_to_pay.dart';
 import 'sheet.dart';
 import 'tailor.dart';
 
@@ -18,7 +19,7 @@ String clothText(TailorItem i) => [
 ].join(texts.comma);
 
 /// For the customer: never a measurement or an identity card number.
-Sheet orderReceipt(OrderState o, TailorBook book, {required String shop, TailorTexts? texts, SharedTexts? say}) {
+Sheet orderReceipt(OrderState o, TailorBook book, {required String shop, PayDetails? pay, TailorTexts? texts, SharedTexts? say}) {
   final t = texts ?? tailorWords;
   final shared = say ?? sharedTexts.now;
   return Sheet(
@@ -50,6 +51,7 @@ Sheet orderReceipt(OrderState o, TailorBook book, {required String shop, TailorT
         _row(t.paid, Fmt.money(o.paid)),
         _row(t.balance, o.owing ? Fmt.money(o.balance) : t.paperNothing, strong: true),
       ]),
+      if (o.owing && pay != null) ...[const SheetRule(), SheetPay(pay)],
       const SheetRule(),
       if (o.order.cancelled)
         SheetTitle(t.cancelled)
@@ -65,11 +67,11 @@ Sheet orderReceipt(OrderState o, TailorBook book, {required String shop, TailorT
 }
 
 /// The same as a message.
-String orderText(OrderState o, String shop, {String footer = '', TailorTexts? texts, SharedTexts? say}) {
+String orderText(OrderState o, String shop, {String footer = '', PayDetails? pay, TailorTexts? texts, SharedTexts? say}) {
   final t = texts ?? tailorWords;
   final shared = say ?? sharedTexts.now;
   final line = shared.labelled;
-  return [
+  final text = [
     shop,
     t.orderAndDay(o.number, Fmt.dayShort(o.order.takenOn)),
     '',
@@ -84,6 +86,7 @@ String orderText(OrderState o, String shop, {String footer = '', TailorTexts? te
     if (o.deliveredAt case final day?) line(t.delivered, Fmt.day(day)),
     if (footer.trim().isNotEmpty) ...['', footer.trim()],
   ].join('\n').trimRight();
+  return withHowToPay(text, o.owing ? pay : null, say: shared);
 }
 
 /// [country] is where the phone is: the local words go beside the English in Pakistan.

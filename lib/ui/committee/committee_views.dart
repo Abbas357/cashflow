@@ -473,7 +473,7 @@ Future<void> showMemberSheet(BuildContext context, CommitteeMember member) {
                         showSendReminder(
                           context,
                           person: m.person,
-                          message: memberReminderText(book, m, r.number, c.title),
+                          message: memberReminderText(book, m, r.number, c.title, pay: c.ledger.payOf(c.accountId)),
                           subject: committeeWords.mailRound(c.title, r.number),
                         );
                       },

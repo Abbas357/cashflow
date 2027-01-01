@@ -16,6 +16,7 @@ import '../guide/spot.dart';
 import '../home/widgets/account_actions.dart';
 import '../home/widgets/account_switcher.dart';
 import '../navigation/app_menu.dart';
+import '../pay/pay_menu.dart';
 import '../sharing/invite_widgets.dart';
 import '../widgets/common.dart';
 import '../widgets/lazy_rows.dart';
@@ -117,18 +118,19 @@ class _HomeViewState extends State<_HomeView> {
       actions: [
         AccountActions(
           children: [
-            if (c.canEdit)
-              PopupMenuButton<int>(
-                tooltip: texts.more,
-                onSelected: (_) => openPaperDetails(context),
-                itemBuilder: (_) => [
+            PopupMenuButton<int>(
+              tooltip: texts.more,
+              onSelected: (_) => openPaperDetails(context),
+              itemBuilder: (_) => [
+                if (c.canEdit)
                   PopupMenuItem(
                     value: 0,
                     height: menuRowHeight,
                     child: MoreRow(leading: const Icon(Icons.storefront_outlined), title: Text(instalmentsWords.myDetails)),
                   ),
-                ],
-              ),
+                payMenuItem(context),
+              ],
+            ),
           ],
         ),
       ],
