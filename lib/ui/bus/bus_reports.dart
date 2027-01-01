@@ -4,6 +4,9 @@ import 'package:provider/provider.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/responsive.dart';
+import '../../data/models/models.dart';
+import '../../l10n/bus_texts.dart';
+import '../../l10n/shared_texts.dart';
 import '../../state/bus_controller.dart';
 import '../../state/ledger_controller.dart';
 import '../../state/settings_controller.dart';
@@ -163,7 +166,7 @@ class _DayState extends State<_Day> {
   @override
   Widget build(BuildContext context) {
     final c = context.read<BusController>();
-    const title = 'Day';
+    final title = texts.reportDay;
     return _Read(
       of: _day,
       read: (c) => c.repo.book(c.accountId, _day, _day),
@@ -190,28 +193,28 @@ class _DayState extends State<_Day> {
                   account: _account(context),
                   period: Fmt.day(_day),
                   totals: [
-                    ReportTotal('Seats booked', '${s.booked} of ${s.seats}'),
-                    ReportTotal('Collected', Fmt.money(s.collected), ReportTone.good),
-                    ReportTotal('Costs', Fmt.money(s.costs), s.costs >= 0.005 ? ReportTone.bad : ReportTone.plain),
-                    ReportTotal('Left', Fmt.money(s.left), _left(s.left)),
+                    ReportTotal(busWords.seatsBooked, busWords.seatsOf(s.booked, s.seats)),
+                    ReportTotal(busWords.collected, Fmt.money(s.collected), ReportTone.good),
+                    ReportTotal(busWords.costs, Fmt.money(s.costs), s.costs >= 0.005 ? ReportTone.bad : ReportTone.plain),
+                    ReportTotal(busWords.left, Fmt.money(s.left), _left(s.left)),
                   ],
                   tables: [
                     ReportTable(
-                      title: 'Trips',
-                      columns: const [
-                        ReportColumn('Trip'),
-                        ReportColumn('Seats', number: true),
-                        ReportColumn('Booked', number: true),
-                        ReportColumn('Fares', number: true),
-                        ReportColumn('Collected', number: true),
-                        ReportColumn('Given back', number: true),
-                        ReportColumn('Costs', number: true),
-                        ReportColumn('Left', number: true),
+                      title: busWords.trips,
+                      columns: [
+                        ReportColumn(busWords.trip),
+                        ReportColumn(busWords.seats, number: true),
+                        ReportColumn(busWords.booked, number: true),
+                        ReportColumn(busWords.fares, number: true),
+                        ReportColumn(busWords.collected, number: true),
+                        ReportColumn(busWords.givenBack, number: true),
+                        ReportColumn(busWords.costs, number: true),
+                        ReportColumn(busWords.left, number: true),
                       ],
                       rows: [
                         for (final t in day.trips)
                           [
-                            ReportCell('${clock(t.trip.leaves)}  ${t.title}${t.trip.cancelled ? ' (cancelled)' : ''}'),
+                            ReportCell(t.trip.cancelled ? busWords.reportCancelled('${clock(t.trip.leaves)}  ${t.title}') : '${clock(t.trip.leaves)}  ${t.title}'),
                             ReportCell('${t.total}'),
                             ReportCell('${t.booked}'),
                             ReportCell(_money(t.fares)),
@@ -231,7 +234,7 @@ class _DayState extends State<_Day> {
                         );
                       },
                       total: [
-                        const ReportCell('Total'),
+                        ReportCell(texts.total),
                         ReportCell('${s.seats}'),
                         ReportCell('${s.booked}'),
                         ReportCell(Fmt.money(s.fares)),
@@ -240,12 +243,17 @@ class _DayState extends State<_Day> {
                         ReportCell(_money(s.costs), ReportTone.bad),
                         ReportCell(Fmt.money(s.left), _left(s.left)),
                       ],
-                      empty: 'No trips on ${Fmt.dayShort(_day)}.',
+                      empty: busWords.reportNoTripsOn(Fmt.dayShort(_day)),
                     ),
                     if (day.later.isNotEmpty)
                       ReportTable(
-                        title: 'Money on this day for a trip of another day, counted above',
-                        columns: const [ReportColumn('Passenger'), ReportColumn('Trip'), ReportColumn('Received', number: true), ReportColumn('Given back', number: true)],
+                        title: busWords.reportLater,
+                        columns: [
+                          ReportColumn(busWords.passenger),
+                          ReportColumn(busWords.trip),
+                          ReportColumn(busWords.received, number: true),
+                          ReportColumn(busWords.givenBack, number: true),
+                        ],
                         rows: [
                           for (final l in day.later)
                             [
@@ -280,9 +288,9 @@ class _TripSeats extends StatelessWidget {
       return BusBook([?t], c.now);
     },
     builder: (context, book) {
-      const title = 'Seats of a trip';
+      final title = busWords.reportTripSeats;
       final trip = book?.trip(tripId);
-      if (trip == null) return const ReportView(title: title, doc: null);
+      if (trip == null) return ReportView(title: title, doc: null);
       final list = [for (final s in trip.passengers) if (s.ticket.booked) s];
       double sum(double Function(SeatOf s) of) => list.fold(0.0, (a, s) => a + of(s));
       return ReportView(
@@ -292,21 +300,21 @@ class _TripSeats extends StatelessWidget {
           account: account,
           period: '${trip.title}, ${Fmt.day(trip.trip.day)}, ${clock(trip.trip.leaves)}, ${trip.trip.bus.title}',
           totals: [
-            ReportTotal('Booked', '${trip.booked} of ${trip.total}'),
-            ReportTotal('Fares', Fmt.money(trip.fares)),
-            ReportTotal('Collected', Fmt.money(trip.collected), ReportTone.good),
-            ReportTotal('To collect', Fmt.money(trip.toCollect), _owed(trip.toCollect)),
+            ReportTotal(busWords.booked, busWords.seatsOf(trip.booked, trip.total)),
+            ReportTotal(busWords.fares, Fmt.money(trip.fares)),
+            ReportTotal(busWords.collected, Fmt.money(trip.collected), ReportTone.good),
+            ReportTotal(busWords.toCollect, Fmt.money(trip.toCollect), _owed(trip.toCollect)),
           ],
           tables: [
             ReportTable(
-              title: 'Fares after any discount',
-              columns: const [
-                ReportColumn('Seat'),
-                ReportColumn('Passenger'),
-                ReportColumn('From'),
-                ReportColumn('To'),
-                ReportColumn('Fare', number: true),
-                ReportColumn('Paid', number: true),
+              title: busWords.reportAfterDiscount,
+              columns: [
+                ReportColumn(busWords.seat),
+                ReportColumn(busWords.passenger),
+                ReportColumn(busWords.placeFrom),
+                ReportColumn(busWords.placeTo),
+                ReportColumn(busWords.fare, number: true),
+                ReportColumn(busWords.paid, number: true),
               ],
               rows: [
                 for (final s in list)
@@ -321,14 +329,14 @@ class _TripSeats extends StatelessWidget {
               ],
               onTap: (i) => openTicketPage(context, list[i].ticket.id),
               total: [
-                const ReportCell('Total'),
+                ReportCell(texts.total),
                 ReportCell('${list.length}'),
                 ReportCell.blank,
                 ReportCell.blank,
                 ReportCell(Fmt.money(sum((s) => s.charged))),
                 ReportCell(Fmt.money(sum((s) => s.paid)), ReportTone.good),
               ],
-              empty: 'No seat is booked on this trip.',
+              empty: busWords.reportNoSeat,
             ),
           ],
         ),
@@ -350,7 +358,7 @@ class _DestinationsState extends State<_Destinations> {
 
   @override
   Widget build(BuildContext context) {
-    const title = 'Destinations';
+    final title = texts.reportDestinations;
     final (from, to) = _daysOf(_period);
     return _Read(
       of: (from, to),
@@ -369,33 +377,33 @@ class _DestinationsState extends State<_Destinations> {
                   account: _account(context),
                   period: _period.label,
                   totals: [
-                    ReportTotal('Places', '${rows.length}'),
-                    ReportTotal('Seats booked', '$seats'),
-                    ReportTotal('Fares', Fmt.money(fares)),
-                    ReportTotal('Most fares', rows.isEmpty ? 'None' : rows.first.to),
+                    ReportTotal(busWords.reportPlaces, '${rows.length}'),
+                    ReportTotal(busWords.seatsBooked, '$seats'),
+                    ReportTotal(busWords.fares, Fmt.money(fares)),
+                    ReportTotal(busWords.reportMostFares, rows.isEmpty ? texts.none : rows.first.to),
                   ],
                   tables: [
                     ReportTable(
-                      title: 'Fares after any discount',
-                      columns: const [
-                        ReportColumn('From and to'),
-                        ReportColumn('Seats', number: true),
-                        ReportColumn('Fares', number: true),
-                        ReportColumn('Usual fare', number: true),
-                        ReportColumn('Share', number: true),
+                      title: busWords.reportAfterDiscount,
+                      columns: [
+                        ReportColumn(busWords.reportFromAndTo),
+                        ReportColumn(busWords.seats, number: true),
+                        ReportColumn(busWords.fares, number: true),
+                        ReportColumn(busWords.usualFare, number: true),
+                        ReportColumn(busWords.reportShare, number: true),
                       ],
                       rows: [
                         for (final r in rows)
                           [
-                            ReportCell('${r.from} to ${r.to}'),
+                            ReportCell(busWords.fromTo(r.from, r.to)),
                             ReportCell('${r.seats}'),
                             ReportCell(Fmt.money(r.fares)),
                             ReportCell(Fmt.money(r.usual)),
                             ReportCell(fares < 0.005 ? '' : '${(r.fares / fares * 100).round()}%'),
                           ],
                       ],
-                      total: [const ReportCell('Total'), ReportCell('$seats'), ReportCell(Fmt.money(fares)), ReportCell.blank, ReportCell.blank],
-                      empty: 'No seats booked in ${_period.label}.',
+                      total: [ReportCell(texts.total), ReportCell('$seats'), ReportCell(Fmt.money(fares)), ReportCell.blank, ReportCell.blank],
+                      empty: busWords.reportNoSeatsIn(_period.label),
                     ),
                   ],
                 ),
@@ -420,7 +428,7 @@ class _ByMonthState extends State<_ByMonth> {
 
   @override
   Widget build(BuildContext context) {
-    const title = 'By month';
+    final title = texts.reportByMonth;
     final (from, to) = _daysOf(_period);
     return _Read(
       of: (from, to),
@@ -439,24 +447,24 @@ class _ByMonthState extends State<_ByMonth> {
                   account: _account(context),
                   period: _period.label,
                   totals: [
-                    ReportTotal('Trips', '${s.trips}'),
-                    ReportTotal('Seats booked', '${s.booked} of ${s.seats}'),
-                    ReportTotal('Collected', Fmt.money(s.collected), ReportTone.good),
-                    ReportTotal('Left', Fmt.money(s.left), _left(s.left)),
+                    ReportTotal(busWords.trips, '${s.trips}'),
+                    ReportTotal(busWords.seatsBooked, busWords.seatsOf(s.booked, s.seats)),
+                    ReportTotal(busWords.collected, Fmt.money(s.collected), ReportTone.good),
+                    ReportTotal(busWords.left, Fmt.money(s.left), _left(s.left)),
                   ],
                   tables: [
                     ReportTable(
-                      columns: const [
-                        ReportColumn('Day'),
-                        ReportColumn('Trips', number: true),
-                        ReportColumn('Seats booked', number: true),
-                        ReportColumn('Collected', number: true),
-                        ReportColumn('Costs', number: true),
-                        ReportColumn('Left', number: true),
+                      columns: [
+                        ReportColumn(texts.reportDay),
+                        ReportColumn(busWords.trips, number: true),
+                        ReportColumn(busWords.seatsBooked, number: true),
+                        ReportColumn(busWords.collected, number: true),
+                        ReportColumn(busWords.costs, number: true),
+                        ReportColumn(busWords.left, number: true),
                       ],
                       rows: [for (final d in days) _line(Fmt.dayShort(d.day), d.sums)],
-                      total: _line('Total', s),
-                      empty: 'No trips in ${_period.label}.',
+                      total: _line(texts.total, s),
+                      empty: busWords.reportNoTripsIn(_period.label),
                     ),
                   ],
                 ),
@@ -488,7 +496,7 @@ class _RoutesAndBusesState extends State<_RoutesAndBuses> {
 
   @override
   Widget build(BuildContext context) {
-    const title = 'Routes and buses';
+    final title = texts.reportRoutesAndBuses;
     final (from, to) = _daysOf(_period);
     return _Read(
       of: (from, to),
@@ -498,19 +506,19 @@ class _RoutesAndBusesState extends State<_RoutesAndBuses> {
         final routes = BusBook.grouped(trips, (t) => t.title);
         final buses = BusBook.grouped(trips, (t) => t.trip.bus.title);
         final s = TripSums.of(trips);
-        ReportTable table(String name, List<TripGroup> rows) => ReportTable(
-          title: name == 'Route' ? 'By route' : 'By bus',
+        ReportTable table(List<TripGroup> rows, {required String title, required String head}) => ReportTable(
+          title: title,
           columns: [
-            ReportColumn(name),
-            const ReportColumn('Trips', number: true),
-            const ReportColumn('Full', number: true),
-            const ReportColumn('Collected', number: true),
-            const ReportColumn('Costs', number: true),
-            const ReportColumn('Left', number: true),
+            ReportColumn(head),
+            ReportColumn(busWords.trips, number: true),
+            ReportColumn(busWords.reportFull, number: true),
+            ReportColumn(busWords.collected, number: true),
+            ReportColumn(busWords.costs, number: true),
+            ReportColumn(busWords.left, number: true),
           ],
           rows: [for (final r in rows) _line(r.name, r.sums)],
-          total: _line('Total', s),
-          empty: 'No trips in ${_period.label}.',
+          total: _line(texts.total, s),
+          empty: busWords.reportNoTripsIn(_period.label),
         );
         return ReportView(
           title: title,
@@ -523,12 +531,15 @@ class _RoutesAndBusesState extends State<_RoutesAndBuses> {
                   account: _account(context),
                   period: _period.label,
                   totals: [
-                    ReportTotal('Trips', '${s.trips}'),
-                    ReportTotal('Seats booked', s.fullText),
-                    ReportTotal('Collected', Fmt.money(s.collected), ReportTone.good),
-                    ReportTotal('Left', Fmt.money(s.left), _left(s.left)),
+                    ReportTotal(busWords.trips, '${s.trips}'),
+                    ReportTotal(busWords.seatsBooked, s.fullText),
+                    ReportTotal(busWords.collected, Fmt.money(s.collected), ReportTone.good),
+                    ReportTotal(busWords.left, Fmt.money(s.left), _left(s.left)),
                   ],
-                  tables: [table('Route', routes), table('Bus', buses)],
+                  tables: [
+                    table(routes, title: busWords.reportByRoute, head: busWords.route),
+                    table(buses, title: busWords.reportByBus, head: busWords.bus),
+                  ],
                 ),
         );
       },
@@ -551,7 +562,7 @@ class _Coming extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const title = 'Coming days';
+    final title = texts.reportComingDays;
     final from = dayAfter(context.watch<BusController>().today, 1), to = dayAfter(from, 400);
     return _Read(
       of: from,
@@ -562,7 +573,7 @@ class _Coming extends StatelessWidget {
         List<ReportCell> line(String name, TripSums s) => [
           ReportCell(name),
           ReportCell(_count(s.trips)),
-          ReportCell('${s.booked} of ${s.seats}'),
+          ReportCell(busWords.seatsOf(s.booked, s.seats)),
           ReportCell(_count(s.reserved)),
           ReportCell(s.fullText),
           ReportCell(_money(s.collected), ReportTone.good),
@@ -576,27 +587,27 @@ class _Coming extends StatelessWidget {
               : ReportDoc(
                   title: title,
                   account: _account(context),
-                  period: 'From ${Fmt.dayShort(from)}',
+                  period: busWords.reportFrom(Fmt.dayShort(from)),
                   totals: [
-                    ReportTotal('Days with trips', '${days.length}'),
-                    ReportTotal('Seats booked', '${s.booked} of ${s.seats}'),
-                    ReportTotal('Collected ahead', Fmt.money(s.collected), ReportTone.good),
-                    ReportTotal('Still to collect', Fmt.money(s.toCollect), _owed(s.toCollect)),
+                    ReportTotal(busWords.reportDays, '${days.length}'),
+                    ReportTotal(busWords.seatsBooked, busWords.seatsOf(s.booked, s.seats)),
+                    ReportTotal(busWords.reportAhead, Fmt.money(s.collected), ReportTone.good),
+                    ReportTotal(busWords.stillToCollect, Fmt.money(s.toCollect), _owed(s.toCollect)),
                   ],
                   tables: [
                     ReportTable(
-                      columns: const [
-                        ReportColumn('Day'),
-                        ReportColumn('Trips', number: true),
-                        ReportColumn('Booked', number: true),
-                        ReportColumn('Reserved', number: true),
-                        ReportColumn('Full', number: true),
-                        ReportColumn('Collected ahead', number: true),
-                        ReportColumn('To collect', number: true),
+                      columns: [
+                        ReportColumn(texts.reportDay),
+                        ReportColumn(busWords.trips, number: true),
+                        ReportColumn(busWords.booked, number: true),
+                        ReportColumn(busWords.reserved, number: true),
+                        ReportColumn(busWords.reportFull, number: true),
+                        ReportColumn(busWords.reportAhead, number: true),
+                        ReportColumn(busWords.toCollect, number: true),
                       ],
                       rows: [for (final d in days) line(Fmt.dayShort(d.day), d.sums)],
-                      total: line('Total', s),
-                      empty: 'No trips are planned after today.',
+                      total: line(texts.total, s),
+                      empty: busWords.reportNonePlanned,
                     ),
                   ],
                 ),
@@ -615,7 +626,7 @@ class _Dues extends StatelessWidget {
     of: 'dues',
     read: (c) => c.repo.owing(c.accountId),
     builder: (context, book) {
-      const title = 'Dues';
+      final title = texts.reportDues;
       final trips = [
         for (final t in book?.trips ?? const <TripState>[])
           if ([for (final k in t.tickets) if (k.owing) k] case final list when list.isNotEmpty) (t, list),
@@ -630,24 +641,24 @@ class _Dues extends StatelessWidget {
             : ReportDoc(
                 title: title,
                 account: _account(context),
-                period: 'Until ${Fmt.dayShort(book.today)}',
+                period: busWords.reportUntil(Fmt.dayShort(book.today)),
                 totals: [
-                  ReportTotal('Still to pay', Fmt.money(owed), _owed(owed)),
-                  ReportTotal('Tickets', '${tickets.length}'),
-                  ReportTotal('Of days that are over', Fmt.money(past), past >= 0.005 ? ReportTone.bad : ReportTone.plain),
+                  ReportTotal(busWords.stillToPay, Fmt.money(owed), _owed(owed)),
+                  ReportTotal(busWords.reportTickets, '${tickets.length}'),
+                  ReportTotal(busWords.reportOver, Fmt.money(past), past >= 0.005 ? ReportTone.bad : ReportTone.plain),
                 ],
                 tables: [
-                  if (trips.isEmpty) const ReportTable(columns: [ReportColumn('Passenger')], rows: [], empty: 'Every ticket is paid in full.'),
+                  if (trips.isEmpty) ReportTable(columns: [ReportColumn(busWords.passenger)], rows: [], empty: busWords.allPaid),
                   for (final (t, list) in trips)
                     ReportTable(
                       title: '${t.title}, ${Fmt.dayShort(t.trip.day)}, ${clock(t.trip.leaves)}',
-                      columns: const [
-                        ReportColumn('Passenger'),
-                        ReportColumn('Mobile'),
-                        ReportColumn('Seats'),
-                        ReportColumn('Total', number: true),
-                        ReportColumn('Paid', number: true),
-                        ReportColumn('To pay', number: true),
+                      columns: [
+                        ReportColumn(busWords.passenger),
+                        ReportColumn(busWords.mobile),
+                        ReportColumn(busWords.seats),
+                        ReportColumn(texts.total, number: true),
+                        ReportColumn(busWords.paid, number: true),
+                        ReportColumn(busWords.reportToPay, number: true),
                       ],
                       rows: [
                         for (final k in list)

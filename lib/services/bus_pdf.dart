@@ -3,6 +3,7 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
 import '../core/utils/formatters.dart';
+
 import '../state/bus_paper.dart';
 
 class BusPdf {
@@ -74,7 +75,7 @@ class BusPdf {
                 pw.Column(
                   crossAxisAlignment: pw.CrossAxisAlignment.end,
                   children: [
-                    pw.Text(p.kind.label, style: _bold(10, PdfColors.white)),
+                    pw.Text(p.kindText, style: _bold(10, PdfColors.white)),
                     pw.Text(p.number, style: const pw.TextStyle(fontSize: 9, color: PdfColors.white)),
                   ],
                 ),
@@ -93,10 +94,10 @@ class BusPdf {
                 child: pw.Column(
                   crossAxisAlignment: pw.CrossAxisAlignment.start,
                   children: [
-                    pw.Text('${p.from} to ${p.to}', style: _bold(14)),
+                    pw.Text(p.texts.fromTo(p.from, p.to), style: _bold(14)),
                     pw.SizedBox(height: 3),
                     pw.Text('${Fmt.day(p.leavesAt)}, ${Fmt.time(p.leavesAt)}', style: _bold(11, _head(p.kind))),
-                    if (p.arrivesAt != null) pw.Text('Arrives about ${Fmt.time(p.arrivesAt!)}', style: _muted(9)),
+                    if (p.arrivesAt != null) pw.Text(p.texts.paperArrives(Fmt.time(p.arrivesAt!)), style: _muted(9)),
                     pw.SizedBox(height: 7),
                     for (final (i, l) in p.busLines.indexed) pw.Text(l, style: i == 0 ? _bold(10.5) : _muted(9.5)),
                   ],
@@ -126,7 +127,7 @@ class BusPdf {
                     child: pw.Column(
                       crossAxisAlignment: pw.CrossAxisAlignment.start,
                       children: [
-                        pw.Text('${s.from} to ${s.to}', style: body),
+                        pw.Text(p.texts.fromTo(s.from, s.to), style: body),
                         if (s.name.isNotEmpty) pw.Text(s.name, style: _muted(9)),
                       ],
                     ),
@@ -156,8 +157,7 @@ class BusPdf {
                 width: 165,
                 child: pw.Column(
                   children: [
-                    for (final (label, value) in p.sumLines)
-                      _row(label, Fmt.money(value), left: label == 'Total' || label == 'Balance' ? _bold(11) : body),
+                    for (final l in p.sumLines) _row(l.label, Fmt.money(l.value), left: l.bold ? _bold(11) : body),
                   ],
                 ),
               ),
@@ -217,13 +217,13 @@ class BusPdf {
             center(p.company, _bold(13)),
             for (final l in p.companyLines) center(l, small),
             rule(),
-            center(p.kind.label, _bold(10)),
+            center(p.kindText, _bold(10)),
             center(p.number, body),
             if (p.heldText.isNotEmpty) center(p.heldText, _bold(8.5)),
             rule(),
-            center('${p.from} to ${p.to}', _bold(12)),
+            center(p.texts.fromTo(p.from, p.to), _bold(12)),
             center('${Fmt.day(p.leavesAt)}, ${Fmt.time(p.leavesAt)}', _bold(10)),
-            if (p.arrivesAt != null) center('Arrives about ${Fmt.time(p.arrivesAt!)}', small),
+            if (p.arrivesAt != null) center(p.texts.paperArrives(Fmt.time(p.arrivesAt!)), small),
             pw.SizedBox(height: 4),
             for (final (i, l) in p.busLines.indexed) center(l, i == 0 ? _bold(9) : small),
             if (photo != null)
@@ -241,7 +241,7 @@ class BusPdf {
                     pw.Expanded(
                       child: pw.Column(
                         crossAxisAlignment: pw.CrossAxisAlignment.start,
-                        children: [pw.Text('${s.from} to ${s.to}', style: body), if (s.name.isNotEmpty) pw.Text(s.name, style: small)],
+                        children: [pw.Text(p.texts.fromTo(s.from, s.to), style: body), if (s.name.isNotEmpty) pw.Text(s.name, style: small)],
                       ),
                     ),
                     pw.SizedBox(width: 5),
@@ -262,8 +262,7 @@ class BusPdf {
                 ),
               ),
             rule(),
-            for (final (label, value) in p.sumLines)
-              _row(label, Fmt.money(value), left: label == 'Total' || label == 'Balance' ? _bold(10.5) : body, gap: 1.5),
+            for (final l in p.sumLines) _row(l.label, Fmt.money(l.value), left: l.bold ? _bold(10.5) : body, gap: 1.5),
             rule(),
             pw.Center(child: _qr(p.number, 84)),
             if (p.footer.isNotEmpty) ...[pw.SizedBox(height: 5), center(p.footer, small)],
@@ -275,7 +274,7 @@ class BusPdf {
   }
 
   static Future<Uint8List> passengers(PassengerListPaper p, {required Uint8List logo}) {
-    final doc = pw.Document(title: '${p.title}, ${p.from} to ${p.to}', author: p.company);
+    final doc = pw.Document(title: p.heading, author: p.company);
     const body = pw.TextStyle(fontSize: 9.5);
     pw.Widget cell(String text, pw.TextStyle style) =>
         pw.Padding(padding: const pw.EdgeInsets.symmetric(horizontal: 5, vertical: 6), child: pw.Text(text, style: style));
@@ -288,7 +287,7 @@ class BusPdf {
             ? pw.SizedBox()
             : pw.Padding(
                 padding: const pw.EdgeInsets.only(bottom: 8),
-                child: pw.Text('${p.title}, ${p.from} to ${p.to}, ${p.when}', style: _muted(9)),
+                child: pw.Text(p.pageHeading, style: _muted(9)),
               ),
         footer: (c) => pw.Align(
           alignment: pw.Alignment.centerRight,
@@ -333,7 +332,7 @@ class BusPdf {
               pw.TableRow(
                 repeat: true,
                 decoration: const pw.BoxDecoration(color: PdfColor.fromInt(0xFFEAF4EF)),
-                children: [for (final h in PassengerListPaper.columns) cell(h, _bold(9))],
+                children: [for (final h in p.columns) cell(h, _bold(9))],
               ),
               for (final s in p.seats)
                 pw.TableRow(
@@ -348,7 +347,7 @@ class BusPdf {
                 ),
             ],
           ),
-          if (p.seats.isEmpty) pw.Padding(padding: const pw.EdgeInsets.only(top: 14), child: pw.Text('No seat is booked yet.', style: body)),
+          if (p.seats.isEmpty) pw.Padding(padding: const pw.EdgeInsets.only(top: 14), child: pw.Text(p.texts.seatNoneBooked, style: body)),
         ],
       ),
     );

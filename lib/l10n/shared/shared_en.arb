@@ -387,6 +387,19 @@
     }
   },
   "calculator": "Calculator",
+  "cameraHint": "Point the camera at a barcode.",
+  "@cameraHint": {
+    "description": "On the picture of the camera."
+  },
+  "cameraNone": "No camera could be opened. Type the code in the search box instead, or use a barcode scanner plugged into this computer.",
+  "cameraTitle": "Scan barcodes",
+  "@cameraTitle": {
+    "description": "A title above the picture of the camera."
+  },
+  "cameraTorch": "Torch",
+  "@cameraTorch": {
+    "description": "Shown when the mouse rests on a button: the light of the phone."
+  },
   "cancel": "Cancel",
   "cashBookAlsoIn": "Also record as Cash In",
   "cashBookAlsoOut": "Also record as Cash Out",
@@ -1283,12 +1296,15 @@
       }
     }
   },
-  "entryMadeBy": "Written by {what}. Change it in the Shop, in Sales, Customers or Products, so stock and credit stay right.",
+  "entryMadeBy": "{what, select, sale{Written by sale {number}. Change it in the Shop, in Sales, Customers or Products, so stock and credit stay right.} giveBack{Written by a return on sale {number}. Change it in the Shop, in Sales, Customers or Products, so stock and credit stay right.} payment{Written by a payment. Change it in the Shop, in Sales, Customers or Products, so stock and credit stay right.} other{Written by a purchase of stock. Change it in the Shop, in Sales, Customers or Products, so stock and credit stay right.}}",
   "@entryMadeBy": {
-    "description": "The value names what wrote the entry, such as \"sale 12\".",
+    "description": "Under an entry in the cash book of a shop: what wrote it. \"giveBack\" is a return, the last one a purchase of stock.",
     "placeholders": {
       "what": {
         "type": "String"
+      },
+      "number": {
+        "type": "int"
       }
     }
   },
@@ -2276,6 +2292,22 @@
   "message": "Message",
   "@message": {
     "description": "The label of a field: what will be sent."
+  },
+  "methodBank": "Bank transfer",
+  "@methodBank": {
+    "description": "A way to pay."
+  },
+  "methodCard": "Card",
+  "@methodCard": {
+    "description": "A way to pay."
+  },
+  "methodCash": "Cash",
+  "@methodCash": {
+    "description": "A way to pay."
+  },
+  "methodWallet": "Mobile wallet",
+  "@methodWallet": {
+    "description": "A way to pay."
   },
   "month": "Month",
   "months12": "12 months",
@@ -4108,6 +4140,38 @@
   "undo": "Undo",
   "@undo": {
     "description": "A button: takes back what was just deleted."
+  },
+  "unitKg": "Kilogram",
+  "@unitKg": {
+    "description": "A unit."
+  },
+  "unitKgShort": "kg",
+  "@unitKgShort": {
+    "description": "Short for a kilogram, after a number."
+  },
+  "unitLitre": "Litre",
+  "@unitLitre": {
+    "description": "A unit."
+  },
+  "unitLitreShort": "L",
+  "@unitLitreShort": {
+    "description": "Short for a litre, after a number."
+  },
+  "unitPack": "Pack",
+  "@unitPack": {
+    "description": "A unit."
+  },
+  "unitPackShort": "pack",
+  "@unitPackShort": {
+    "description": "Short for a pack, after a number."
+  },
+  "unitPiece": "Piece",
+  "@unitPiece": {
+    "description": "A unit."
+  },
+  "unitPieceShort": "pc",
+  "@unitPieceShort": {
+    "description": "Short for a piece, after a number."
   },
   "unlockReason": "Open Cash Flow",
   "@unlockReason": {

@@ -5,7 +5,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/responsive.dart';
 import '../../data/models/models.dart';
-import '../../data/repositories/shop_repository.dart';
+import '../../data/repositories/shop_made_by.dart';
 import '../../l10n/shared_texts.dart';
 import '../../state/ledger_controller.dart';
 import '../widgets/category_icons.dart';
@@ -206,14 +206,14 @@ class _Actions extends StatefulWidget {
 }
 
 class _ActionsState extends State<_Actions> {
-  late final Future<String?> _madeBy;
+  late final Future<(ShopMadeBy, int)?> _madeBy;
 
   @override
   void initState() {
     super.initState();
     final ledger = context.read<LedgerController>();
     _madeBy = ledger.current?.type == AccountType.shop
-        ? ShopRepository(ledger.repo).madeBy(widget.entry.id)
+        ? shopMadeBy(ledger.repo, widget.entry.id)
         : Future.value(null);
   }
 
@@ -224,7 +224,7 @@ class _ActionsState extends State<_Actions> {
     final tight = widget.onRepeat == null ? null : const EdgeInsets.symmetric(horizontal: 8);
     final gap = widget.onRepeat == null ? 12.0 : 8.0;
     Widget label(String text) => FittedBox(fit: BoxFit.scaleDown, child: Text(text, maxLines: 1, softWrap: false));
-    return FutureBuilder<String?>(
+    return FutureBuilder<(ShopMadeBy, int)?>(
       future: _madeBy,
       builder: (context, snap) {
         if (snap.connectionState != ConnectionState.done) return const SizedBox.shrink();
@@ -241,7 +241,7 @@ class _ActionsState extends State<_Actions> {
                       const SizedBox(width: 12),
                       Expanded(
                         child: Text(
-                          texts.entryMadeBy(made),
+                          texts.entryMadeBy(made.$1.name, made.$2),
                           style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: c.muted),
                         ),
                       ),

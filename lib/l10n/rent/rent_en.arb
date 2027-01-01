@@ -1,0 +1,1084 @@
+{
+  "@@locale": "en",
+  "addressOptional": "Address (optional)",
+  "advanceHeld": "Advance {amount} held",
+  "@advanceHeld": {
+    "description": "About a tenant: the owner has the advance.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "advanceKept": "Advance {amount}, kept",
+  "@advanceKept": {
+    "description": "About a tenant: the advance was not given back.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "advanceReturned": "Advance {amount}, returned",
+  "@advanceReturned": {
+    "description": "About a tenant: the advance was given back.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "aMonthAmount": "{amount} a month",
+  "@aMonthAmount": {
+    "description": "The rent of a tenant.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "askDue": "Hello {name}, a reminder that the rent for {unit}, {amount} for {months}, is due on {date}. Thank you.",
+  "@askDue": {
+    "description": "A message to a tenant.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "months": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "askDueRest": "Hello {name}, a reminder that the rest of the rent for {unit}, {amount} for {months}, is due on {date}. Thank you.",
+  "@askDueRest": {
+    "description": "A message to a tenant who has paid a part.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "months": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "askLate": "Hello {name}, this is a reminder that the rent for {unit} is overdue: {amount} for {months}. Please pay it at your earliest. Thank you.",
+  "@askLate": {
+    "description": "A message to a tenant.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "months": {
+        "type": "String"
+      }
+    }
+  },
+  "askLateRest": "Hello {name}, this is a reminder that the rest of the rent for {unit} is overdue: {amount} for {months}. Please pay it at your earliest. Thank you.",
+  "@askLateRest": {
+    "description": "A message to a tenant who has paid a part.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "months": {
+        "type": "String"
+      }
+    }
+  },
+  "askNext": "Hello {name}, a reminder that the rent for {unit}, {amount} for {month}, is due on {date}. Thank you.",
+  "@askNext": {
+    "description": "A message to a tenant before the rent is due.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "askPaid": "Hello {name}, thank you: the rent for {unit} is paid in full.",
+  "@askPaid": {
+    "description": "A message to a tenant who owes nothing.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "changeEarlier": "{month} and earlier stay at {amount}.",
+  "@changeEarlier": {
+    "description": "Under the month the new rent starts from.",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "changeFrom": "From",
+  "@changeFrom": {
+    "description": "The label of a month: the first one with the new rent."
+  },
+  "changeFromFirst": "From the first month.",
+  "@changeFromFirst": {
+    "description": "Under the month the new rent starts from: no month keeps the old rent."
+  },
+  "changeMissing": "Enter the new monthly rent",
+  "changeNew": "New monthly rent",
+  "@changeNew": {
+    "description": "The label of an amount."
+  },
+  "changeNow": "{name} pays {amount} a month now.",
+  "@changeNow": {
+    "description": "What a tenant pays today.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "changePaidAhead": "Money already paid for those months counts towards the new rent.",
+  "changeRent": "Change the rent",
+  "@changeRent": {
+    "description": "A title, and a choice in a menu."
+  },
+  "changes": "Rent changes",
+  "@changes": {
+    "description": "A heading."
+  },
+  "changeSave": "Change rent",
+  "@changeSave": {
+    "description": "A button."
+  },
+  "changeSince": "From {month}",
+  "@changeSince": {
+    "description": "Under a rent: the first month it is for.",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "changeStarted": "Started at {amount} in {month}.",
+  "@changeStarted": {
+    "description": "Under the changes of the rent: what it was at the start.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "changeTakeBack": "Take back this change",
+  "@changeTakeBack": {
+    "description": "Shown when the mouse rests on a cross."
+  },
+  "changeTakeBackDo": "Take back",
+  "@changeTakeBackDo": {
+    "description": "A button: the change was a mistake."
+  },
+  "changeTakeBackText": "From {month} the rent goes back to what it was before.",
+  "@changeTakeBackText": {
+    "description": "Before a change of the rent is taken back.",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "changeTakeBackTitle": "Take back this rent change?",
+  "collect": "Collect rent",
+  "collectAmount": "Amount received",
+  "@collectAmount": {
+    "description": "The label of an amount."
+  },
+  "collectAmountMissing": "Enter the rent received",
+  "collectNoTenant": "Add a tenant first.",
+  "collectNothingAfter": "Nothing owed after this.",
+  "@collectNothingAfter": {
+    "description": "Under the months that a payment pays."
+  },
+  "collectNothingOwed": "Nothing is owed.",
+  "collectOn": "Received on",
+  "@collectOn": {
+    "description": "The label of a date."
+  },
+  "collectOwedFor": "{amount} owed for {months}.",
+  "@collectOwedFor": {
+    "description": "About a tenant, before money is taken. The months are written like \"November 2026\" or \"October to December 2026\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "months": {
+        "type": "String"
+      }
+    }
+  },
+  "collectPaidUp": "Paid up. {month} is due on {date}.",
+  "@collectPaidUp": {
+    "description": "About a tenant who owes nothing: the next month to pay, and its day.",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "collectPaidUpTo": "Paid up to {month} after this.",
+  "@collectPaidUpTo": {
+    "description": "Under the months that a payment pays.",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "collectPart": "{month}, part",
+  "@collectPart": {
+    "description": "In a list of months that a payment pays: only a part of this one.",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "collectPays": "This pays",
+  "@collectPays": {
+    "description": "A heading above the months that the amount pays."
+  },
+  "collectRest": "{month}, the rest",
+  "@collectRest": {
+    "description": "In a list of months that a payment pays: what was still owed for this one.",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "collectStillOwed": "Still owed after this: {amount}",
+  "@collectStillOwed": {
+    "description": "Under the months that a payment pays.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "collectTooMuch": "{amount} is more than the rent owed.",
+  "@collectTooMuch": {
+    "description": "Under the months that a payment pays.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "collectWhoMissing": "Choose a tenant",
+  "costAdd": "Add cost",
+  "@costAdd": {
+    "description": "A button."
+  },
+  "costAddFirst": "Add a cost, such as a repair or tax",
+  "@costAddFirst": {
+    "description": "A button."
+  },
+  "costAgent": "Agent fee",
+  "@costAgent": {
+    "description": "What money was spent on for a house or flat."
+  },
+  "costAmountMissing": "Enter the amount",
+  "costCleaning": "Cleaning",
+  "@costCleaning": {
+    "description": "What money was spent on for a house or flat."
+  },
+  "costDelete": "Delete this cost",
+  "@costDelete": {
+    "description": "Shown when the mouse rests on a cross."
+  },
+  "costDeleteText": "{what}, {amount} on {date}.",
+  "@costDeleteText": {
+    "description": "Before a cost is deleted. The first value is such as \"Paint\".",
+    "placeholders": {
+      "what": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "costDeleteTitle": "Delete this cost?",
+  "costElectrician": "Electrician",
+  "@costElectrician": {
+    "description": "What money was spent on for a house or flat."
+  },
+  "costOn": "Paid on",
+  "@costOn": {
+    "description": "The label of a date."
+  },
+  "costPaint": "Paint",
+  "@costPaint": {
+    "description": "What money was spent on for a house or flat."
+  },
+  "costPlumbing": "Plumbing",
+  "@costPlumbing": {
+    "description": "What money was spent on for a house or flat."
+  },
+  "costRepair": "Repair",
+  "@costRepair": {
+    "description": "What money was spent on for a house or flat."
+  },
+  "costs": "Costs",
+  "@costs": {
+    "description": "Above an amount."
+  },
+  "costTank": "Water tank",
+  "@costTank": {
+    "description": "What money was spent on for a house or flat."
+  },
+  "costTax": "Property tax",
+  "@costTax": {
+    "description": "What money was spent on for a house or flat."
+  },
+  "costTitle": "A cost on {unit}",
+  "@costTitle": {
+    "description": "A title. The value is the name of a house, flat or shop.",
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "costWhat": "What for",
+  "@costWhat": {
+    "description": "The label of a field: what money was spent on."
+  },
+  "costWhatHint": "Repair, property tax",
+  "costWhatMissing": "Say what it was for",
+  "dayToDay": "{from} to {to}",
+  "@dayToDay": {
+    "description": "Between two dates.",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "dueOnDay": "{day, select, 1{The 1st} 2{The 2nd} 3{The 3rd} 21{The 21st} 22{The 22nd} 23{The 23rd} 31{The last day} other{The {day}th}}",
+  "@dueOnDay": {
+    "description": "A choice in a list of the days of a month.",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "earlierHeld": "advance held",
+  "@earlierHeld": {
+    "description": "About a tenant who has left: the owner still has the advance."
+  },
+  "earlierKept": "advance kept",
+  "@earlierKept": {
+    "description": "About a tenant who has left: the advance was not given back."
+  },
+  "earlierOwes": "owes",
+  "@earlierOwes": {
+    "description": "Under an amount: a tenant who has left still owes it."
+  },
+  "earlierReturned": "advance returned",
+  "@earlierReturned": {
+    "description": "About a tenant who has left: the advance was given back."
+  },
+  "earned": "Earned",
+  "@earned": {
+    "description": "Above an amount: the rent less the costs."
+  },
+  "earns": "What it earns",
+  "@earns": {
+    "description": "A heading above what a house or flat brings in, and costs, in a year."
+  },
+  "earnsCollected": "Rent collected",
+  "@earnsCollected": {
+    "description": "Above an amount."
+  },
+  "empty": "Empty",
+  "@empty": {
+    "description": "On a house or flat, and above their number: nobody lives there."
+  },
+  "factNextRent": "{amount} from {month}",
+  "@factNextRent": {
+    "description": "About a tenant: the rent changes.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "factRent": "{rent} a month, due on {day}",
+  "@factRent": {
+    "description": "About a tenant. The second value is such as \"the 1st\" or \"the last day\".",
+    "placeholders": {
+      "rent": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "fromAdvance": "From the advance",
+  "@fromAdvance": {
+    "description": "The note of a payment that the advance has paid."
+  },
+  "guideAdd": "Press here to add your first tenant, with the house, flat or shop they rent.",
+  "guideCollect": "When a tenant pays, press here. You can give them a receipt.",
+  "guideMonth": "This month at a glance: what is due, what came in and what is late.",
+  "guideName": "Type the name of the tenant.",
+  "guideRent": "Type the rent for one month.",
+  "guideSave": "Press to save the tenant.",
+  "guideUnit": "Type what you call the place, such as Flat 2 or Shop 5.",
+  "homeAddFirst": "Add a tenant",
+  "@homeAddFirst": {
+    "description": "A button."
+  },
+  "homeAddHint": "Put a tenant in a unit (Ctrl+T)",
+  "@homeAddHint": {
+    "description": "Shown when the mouse rests on Add tenant. Ctrl+T is a key and stays."
+  },
+  "homeAll": "All {count}",
+  "@homeAll": {
+    "description": "A choice above the list of houses and flats, with their number.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeCollectHint": "Record rent received (Ctrl+I)",
+  "@homeCollectHint": {
+    "description": "Shown when the mouse rests on Collect rent. Ctrl+I is a key and stays."
+  },
+  "homeEarlierOwes": "Earlier tenant owes {amount}",
+  "@homeEarlierOwes": {
+    "description": "On a house or flat: a tenant who has left still owes this.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "homeEmpty": "Every rent, month by month",
+  "homeEmptyText": "Add your houses, flats and shops with the tenant in each. See at a glance whose rent is in and whose is late, collect part or all of it, and give a receipt on the spot.",
+  "homeEmptyUnits": "Empty {count}",
+  "@homeEmptyUnits": {
+    "description": "A choice above the list of houses and flats, with their number: nobody lives there.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeNoTenantPays": "No tenant pays this month yet.",
+  "homeNotPaid": "Not paid {count}",
+  "@homeNotPaid": {
+    "description": "A choice above the list of houses and flats, with their number: the rent is not paid yet.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeNoUnits": "No units here.",
+  "homeOfIn": "of {amount} in",
+  "@homeOfIn": {
+    "description": "After an amount: how much of the rent of this month has come in, out of the value.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "homeOverdue": "Overdue {count}",
+  "@homeOverdue": {
+    "description": "A choice above the list of houses and flats, with their number: the rent is late.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homePaid": "Paid {count}",
+  "@homePaid": {
+    "description": "A choice above the list of houses and flats, with their number: the rent is paid.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeTenantsPaid": "{tenants, plural, =1{{paid} of 1 tenant has paid this month.} other{{paid} of {tenants} tenants have paid this month.}}",
+  "@homeTenantsPaid": {
+    "description": "Under the rent of this month.",
+    "placeholders": {
+      "tenants": {
+        "type": "int"
+      },
+      "paid": {
+        "type": "int"
+      }
+    }
+  },
+  "leaveAdvance": "The advance of {amount}",
+  "@leaveAdvance": {
+    "description": "A heading above two choices: Returned and Kept.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "leaveKept": "Kept",
+  "@leaveKept": {
+    "description": "A choice: the advance is not given back."
+  },
+  "leaveLastDay": "Last day",
+  "@leaveLastDay": {
+    "description": "The title of a calendar, and the label of a date: the last day a tenant stays."
+  },
+  "leaveNothingOwed": "Nothing will be owed.",
+  "@leaveNothingOwed": {
+    "description": "About a tenant who leaves."
+  },
+  "leaveOwed": "Still owed then: {amount} for {months}.",
+  "@leaveOwed": {
+    "description": "What a tenant who leaves still has to pay. The months are written like \"November 2026\" or \"October to December 2026\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "months": {
+        "type": "String"
+      }
+    }
+  },
+  "leaveOwedUpTo": "Rent is owed up to the end of {month} and not after. Their history stays.",
+  "@leaveOwedUpTo": {
+    "description": "Under the last day of a tenant.",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "leaveReturned": "Returned",
+  "@leaveReturned": {
+    "description": "A choice: the advance is given back to the tenant."
+  },
+  "leaveSave": "Close tenancy",
+  "@leaveSave": {
+    "description": "A button: the tenant has left."
+  },
+  "leaveTitle": "{name} is leaving",
+  "@leaveTitle": {
+    "description": "A title.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "leaveUseAdvance": "Use {amount} of it for the rent owed",
+  "@leaveUseAdvance": {
+    "description": "A choice: a part of the advance pays the rent that is owed.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "leaveUseAdvanceText": "Recorded as rent paid from the advance",
+  "leavingOn": "Leaving {date}",
+  "@leavingOn": {
+    "description": "About a tenant: the last day they stay.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "monthByMonth": "Month by month",
+  "@monthByMonth": {
+    "description": "A heading."
+  },
+  "monthsLate": "{count, plural, =1{1 month late} other{{count} months late}}",
+  "@monthsLate": {
+    "description": "Beside a heading.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "movedInOn": "Moved in on",
+  "@movedInOn": {
+    "description": "The title of a calendar, and the label of a date."
+  },
+  "movesIn": "Moves in {date}",
+  "@movesIn": {
+    "description": "About a tenant who has not come yet.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "noTenant": "No tenant",
+  "@noTenant": {
+    "description": "On a house or flat."
+  },
+  "nothingOwedYet": "nothing owed yet",
+  "@nothingOwedYet": {
+    "description": "Under an amount of zero."
+  },
+  "owedFor": "owed for {months}",
+  "@owedFor": {
+    "description": "Under an amount. The months are written like \"November 2026\" or \"October to December 2026\".",
+    "placeholders": {
+      "months": {
+        "type": "String"
+      }
+    }
+  },
+  "paidToEndOf": "to the end of {month}",
+  "@paidToEndOf": {
+    "description": "Under \"Paid up\".",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "paidUp": "Paid up",
+  "@paidUp": {
+    "description": "In place of an amount: the tenant owes nothing."
+  },
+  "paymentDelete": "Delete payment",
+  "@paymentDelete": {
+    "description": "A button."
+  },
+  "paymentDeleted": "Payment deleted",
+  "paymentDeletedText": "This payment no longer counts.",
+  "paymentDeleteText": "{amount} on {date} no longer counts, and the months it paid are owed again.",
+  "@paymentDeleteText": {
+    "description": "Before a payment is deleted.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentDeleteTitle": "Delete this payment?",
+  "payments": "Payments",
+  "@payments": {
+    "description": "A heading."
+  },
+  "paymentsNone": "No rent collected yet.",
+  "receipt": "Rent receipt",
+  "@receipt": {
+    "description": "The title of a receipt."
+  },
+  "receiptCollected": "Rent collected: {amount}",
+  "@receiptCollected": {
+    "description": "A title, after money was taken.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "receiptMonth": "Rent for {month}",
+  "@receiptMonth": {
+    "description": "A line of a receipt.",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "receiptMonthPart": "Rent for {month} (part)",
+  "@receiptMonthPart": {
+    "description": "A line of a receipt: only a part of this month.",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "receiptMonthRest": "Rent for {month} (rest)",
+  "@receiptMonthRest": {
+    "description": "A line of a receipt: what was still owed for this month.",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "receiptMore": "More than the rent owed",
+  "@receiptMore": {
+    "description": "A line of a receipt: the part that pays no month."
+  },
+  "remindDue": "{when}: rent of {amount} from {name}",
+  "@remindDue": {
+    "description": "A reminder on the phone. The first value is a text such as \"Due in 3 days\".",
+    "placeholders": {
+      "when": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "remindDueUnit": "{when}: rent of {amount} from {name}, {unit}",
+  "@remindDueUnit": {
+    "description": "A reminder on the phone. The first value is a text such as \"Due in 3 days\", the last the name of a house or flat.",
+    "placeholders": {
+      "when": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "remindLate": "{late}: {name} owes {amount} rent",
+  "@remindLate": {
+    "description": "A reminder on the phone. The first value is a text such as \"Overdue by 3 days\".",
+    "placeholders": {
+      "late": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "remindLateUnit": "{late}: {name} owes {amount} rent, {unit}",
+  "@remindLateUnit": {
+    "description": "A reminder on the phone. The first value is a text such as \"Overdue by 3 days\", the last the name of a house or flat.",
+    "placeholders": {
+      "late": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "remindSubject": "Rent reminder",
+  "@remindSubject": {
+    "description": "The subject of an email."
+  },
+  "rent": "Rent",
+  "@rent": {
+    "description": "A heading, and the head of a column: an amount."
+  },
+  "reportFor": "For",
+  "@reportFor": {
+    "description": "The head of a column: the months that are owed."
+  },
+  "reportFromBefore": "From before this month",
+  "@reportFromBefore": {
+    "description": "Above an amount: the part that is owed from earlier months."
+  },
+  "reportLeft": "left",
+  "@reportLeft": {
+    "description": "After a name: this tenant has moved out."
+  },
+  "reportLet": "Let",
+  "@reportLet": {
+    "description": "Above a number: houses and flats with a tenant."
+  },
+  "reportLetCount": "{count} let",
+  "@reportLetCount": {
+    "description": "In the last line of a table: houses and flats with a tenant.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reportNobodyOwes": "No tenant owes rent.",
+  "reportNotLate": "Not late",
+  "@reportNotLate": {
+    "description": "In the column Late."
+  },
+  "reportNoUnits": "No units yet. Add a unit to start.",
+  "reportOwed": "Owed",
+  "@reportOwed": {
+    "description": "The head of a column: an amount."
+  },
+  "reportOwedInAll": "Owed in all",
+  "@reportOwedInAll": {
+    "description": "Above an amount."
+  },
+  "reportRent": "Rent a month",
+  "@reportRent": {
+    "description": "Above an amount: the rent of all tenants for a month."
+  },
+  "reportSince": "Since",
+  "@reportSince": {
+    "description": "The head of a column: the day a tenant moved in."
+  },
+  "reportStatus": "Status",
+  "@reportStatus": {
+    "description": "The head of a column: Paid, Not paid and the like."
+  },
+  "reportTenantsOwing": "Tenants owing",
+  "@reportTenantsOwing": {
+    "description": "Above a number."
+  },
+  "since": "Since {date}",
+  "@since": {
+    "description": "About a tenant: the day they moved in.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "tenant": "Tenant",
+  "tenantAdd": "Add tenant",
+  "@tenantAdd": {
+    "description": "A title and a button."
+  },
+  "tenantAdvance": "Advance or security held (optional)",
+  "@tenantAdvance": {
+    "description": "The label of an amount: money the tenant leaves with the owner."
+  },
+  "tenantDelete": "Delete tenant",
+  "@tenantDelete": {
+    "description": "A choice in a menu."
+  },
+  "tenantDeletePayments": "{count, plural, =1{The tenant and 1 payment will be removed, as if never entered. When a tenant moves out, use Tenant leaving instead to keep the history.} other{The tenant and {count} payments will be removed, as if never entered. When a tenant moves out, use Tenant leaving instead to keep the history.}}",
+  "@tenantDeletePayments": {
+    "description": "\"Tenant leaving\" is the choice tenantLeaving.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tenantDeleteText": "The tenant will be removed, as if never entered. When a tenant moves out, use Tenant leaving instead to keep the history.",
+  "@tenantDeleteText": {
+    "description": "\"Tenant leaving\" is the choice tenantLeaving."
+  },
+  "tenantDueOn": "Due every month on",
+  "@tenantDueOn": {
+    "description": "The label of a day of the month. Choices: \"The 1st\", \"The last day\"."
+  },
+  "tenantEdit": "Edit tenant",
+  "@tenantEdit": {
+    "description": "A title, and a choice in a menu."
+  },
+  "tenantGoneText": "This tenant was deleted.",
+  "tenantLeaving": "Tenant leaving",
+  "@tenantLeaving": {
+    "description": "A choice in a menu: the tenant moves out."
+  },
+  "tenantNameMissing": "Enter the tenant's name",
+  "tenantNotLeaving": "Not leaving after all",
+  "@tenantNotLeaving": {
+    "description": "A choice in a menu: the tenant stays, and the last day is taken back."
+  },
+  "tenantOptions": "Tenant options",
+  "@tenantOptions": {
+    "description": "Shown when the mouse rests on a menu."
+  },
+  "tenantOwedFrom": "Rent is owed for every month from {month}, the first one in full.",
+  "@tenantOwedFrom": {
+    "description": "Under the day a tenant moved in.",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "tenantPhoneHelp": "For sending reminders and receipts on WhatsApp or by text message",
+  "@tenantPhoneHelp": {
+    "description": "Under a phone number."
+  },
+  "tenantRent": "Monthly rent",
+  "@tenantRent": {
+    "description": "The label of an amount."
+  },
+  "tenantRentAtStart": "Monthly rent at the start",
+  "@tenantRentAtStart": {
+    "description": "The label of an amount."
+  },
+  "tenantRentLater": "Later changes to the rent stay as they are.",
+  "@tenantRentLater": {
+    "description": "Under the rent at the start."
+  },
+  "tenantRentMissing": "Enter the monthly rent",
+  "tenantsBefore": "Tenants before",
+  "@tenantsBefore": {
+    "description": "A heading."
+  },
+  "tileAMonth": "a month",
+  "@tileAMonth": {
+    "description": "Under an amount: the rent for a month."
+  },
+  "tileDue": "due {date}",
+  "@tileDue": {
+    "description": "Under an amount: the day the rent is to be paid.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "tileLeft": "left",
+  "@tileLeft": {
+    "description": "Under an amount: what is still to be paid of the rent."
+  },
+  "tileOwed": "owed",
+  "@tileOwed": {
+    "description": "Under an amount: the rent that is late."
+  },
+  "unit": "Unit",
+  "@unit": {
+    "description": "A heading, and the label of a name: a house, flat or shop that is rented out."
+  },
+  "unitAdd": "Add unit",
+  "@unitAdd": {
+    "description": "A button."
+  },
+  "unitAddCost": "Add a cost",
+  "@unitAddCost": {
+    "description": "A choice in a menu."
+  },
+  "unitDelete": "Delete unit",
+  "@unitDelete": {
+    "description": "A choice in a menu."
+  },
+  "unitDeleteAll": "{count, plural, =1{The unit, its costs and 1 tenant with every payment will be removed. To keep the history when a tenant leaves, close the tenancy instead.} other{The unit, its costs and {count} tenants with every payment will be removed. To keep the history when a tenant leaves, close the tenancy instead.}}",
+  "@unitDeleteAll": {
+    "description": "Before a house or flat is deleted.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "unitDeleteText": "The unit and its costs will be removed from this account.",
+  "unitEdit": "Edit unit",
+  "unitGoneText": "This unit was deleted from the account.",
+  "unitHint": "Flat 2, House 14, Shop 3",
+  "unitNameMissing": "Name the unit, such as Flat 2",
+  "unitNew": "New unit",
+  "@unitNew": {
+    "description": "A title and a button."
+  },
+  "unitNoTenant": "No tenant yet.",
+  "unitOptions": "Unit options",
+  "@unitOptions": {
+    "description": "Shown when the mouse rests on a menu."
+  },
+  "unitTenantLeft": "The last tenant left. It can take a new one.",
+  "yearAfter": "Year after",
+  "@yearAfter": {
+    "description": "Shown when the mouse rests on an arrow."
+  },
+  "yearBefore": "Year before",
+  "@yearBefore": {
+    "description": "Shown when the mouse rests on an arrow."
+  },
+  "yourUnit": "your unit",
+  "@yourUnit": {
+    "description": "In place of the name of a house or flat, inside a sentence."
+  }
+}

@@ -13,6 +13,8 @@ import '../../core/utils/formatters.dart';
 import '../../core/utils/responsive.dart';
 import '../../data/models/models.dart';
 import '../../data/repositories/shop_repository.dart';
+import '../../l10n/shared_texts.dart';
+import '../../l10n/shop_texts.dart';
 import '../../state/app_lock.dart';
 import '../../state/ledger_controller.dart';
 import '../../state/settings_controller.dart';
@@ -23,14 +25,19 @@ import '../widgets/common.dart';
 import 'shop_widgets.dart';
 
 enum _Range {
-  today('Today'),
-  yesterday('Yesterday'),
-  week('7 days'),
-  month('This month'),
-  all('All');
+  today,
+  yesterday,
+  week,
+  month,
+  all;
 
-  final String label;
-  const _Range(this.label);
+  String get label => switch (this) {
+    today => texts.today,
+    yesterday => texts.yesterday,
+    week => shopWords.periodSevenDays,
+    month => texts.thisMonth,
+    all => texts.all,
+  };
 
   (DateTime?, DateTime?) get bounds {
     final now = DateTime.now();
@@ -132,7 +139,7 @@ class _SalesViewState extends State<SalesView> {
             ),
           ActionChip(
             avatar: const Icon(Icons.date_range_outlined, size: 18),
-            label: Text(_picked == null ? 'Dates' : '${Fmt.dayShort(_picked!.start)} to ${Fmt.dayShort(_picked!.end)}'),
+            label: Text(_picked == null ? texts.dates : shopWords.salesFromTo(Fmt.dayShort(_picked!.start), Fmt.dayShort(_picked!.end))),
             onPressed: _pickDates,
           ),
         ],
@@ -159,9 +166,9 @@ class _SalesViewState extends State<SalesView> {
                   child: TextField(
                     controller: _search,
                     onChanged: (_) => setState(() {}),
-                    decoration: const InputDecoration(
-                      hintText: 'Search by product, customer or sale number',
-                      prefixIcon: Icon(Icons.search_rounded),
+                    decoration: InputDecoration(
+                      hintText: shopWords.salesSearchHint,
+                      prefixIcon: const Icon(Icons.search_rounded),
                       isDense: true,
                     ),
                   ),
@@ -171,7 +178,7 @@ class _SalesViewState extends State<SalesView> {
                   padding: const EdgeInsets.fromLTRB(18, 0, 18, 8),
                   child: Row(
                     children: [
-                      Text('${sales.length} ${sales.length == 1 ? 'sale' : 'sales'}', style: t.labelLarge),
+                      Text(shopWords.salesCount(sales.length), style: t.labelLarge),
                       const Spacer(),
                       Text(veiled(context, Fmt.money(total)), style: moneyStyle(t.titleSmall, color: c.inText)),
                     ],
@@ -182,8 +189,8 @@ class _SalesViewState extends State<SalesView> {
                   child: sales.isEmpty
                       ? EmptyState(
                           icon: Icons.receipt_long_outlined,
-                          title: 'No sales',
-                          message: q.isEmpty ? 'Sales in this period show here.' : 'No sale matches "$q".',
+                          title: shopWords.salesEmpty,
+                          message: q.isEmpty ? shopWords.salesEmptyText : shopWords.salesNoMatch(q),
                         )
                       : _SaleList(
                           sales: sales,
@@ -200,10 +207,10 @@ class _SalesViewState extends State<SalesView> {
                 VerticalDivider(width: 1, color: c.hairline),
                 Expanded(
                   child: chosen == null
-                      ? const EmptyState(
+                      ? EmptyState(
                           icon: Icons.receipt_outlined,
-                          title: 'Pick a sale',
-                          message: 'Its receipt shows here, with print, return and undo.',
+                          title: shopWords.salesPick,
+                          message: shopWords.salesPickText,
                         )
                       : BesideList(
                           id: chosen.id,
@@ -224,7 +231,7 @@ class _SalesViewState extends State<SalesView> {
       actions: [
         if (canMove)
           IconButton(
-            tooltip: 'Transfer money',
+            tooltip: texts.transferMoney,
             icon: const Icon(Icons.swap_horiz_rounded),
             onPressed: () => context.go(Routes.transfer),
           ),
@@ -297,8 +304,8 @@ class _SaleList extends StatelessWidget {
                       children: [
                         Text(
                           names.isEmpty
-                              ? 'Sale ${s.number}'
-                              : '${names.take(2).join(', ')}${names.length > 2 ? ' +${names.length - 2} more' : ''}',
+                              ? shopWords.saleNumber(s.number)
+                              : names.length > 2 ? shopWords.salesMore(names.take(2).join(texts.comma), names.length - 2) : names.join(texts.comma),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
@@ -318,7 +325,7 @@ class _SaleList extends StatelessWidget {
                       Text(veiled(context, Fmt.money(s.total)), style: moneyStyle(t.bodyLarge)),
                       const SizedBox(height: 3),
                       if (s.returns.isNotEmpty)
-                        Tag('Returned', color: warnColor(context))
+                        Tag(shopWords.returned, color: warnColor(context))
                       else
                         Tag(
                           s.payLabel,
@@ -353,7 +360,7 @@ Future<void> openReceipt(BuildContext context, ShopSale sale, {ShopController? s
 void openLastSale(BuildContext context) {
   final last = shopOf(context).today.firstOrNull;
   if (last == null) {
-    toast(context, 'No sale yet today.');
+    toast(context, shopWords.salesNoneToday);
   } else {
     unawaited(openReceipt(context, last));
   }
@@ -375,7 +382,7 @@ class _ReceiptViewState extends State<ReceiptView> {
   int _loadedAt = -1;
 
   PdfMaker _pdf(ShopController shop, ShopSale s) => Pdf.shopReceipt(
-    shopName: shop.ledger.current?.name ?? 'Shop',
+    shopName: shop.ledger.current?.name ?? shopWords.shop,
     details: shop.details,
     sale: s,
     customer: shop.person(s.customerId)?.name,
@@ -384,7 +391,7 @@ class _ReceiptViewState extends State<ReceiptView> {
   Future<void> _send(ShopController shop, ShopSale s) async {
     final customer = shop.person(s.customerId);
     final text = receiptText(
-      shopName: shop.ledger.current?.name ?? 'Shop',
+      shopName: shop.ledger.current?.name ?? shopWords.shop,
       details: shop.details,
       sale: s,
       customer: customer?.name,
@@ -394,7 +401,7 @@ class _ReceiptViewState extends State<ReceiptView> {
         context,
         person: customer,
         message: text,
-        subject: 'Receipt ${s.number}',
+        subject: shopWords.receiptNumber(s.number),
       );
       return;
     }
@@ -406,24 +413,23 @@ class _ReceiptViewState extends State<ReceiptView> {
     ).catchError((_) => false);
     if (!opened) {
       await Clipboard.setData(ClipboardData(text: text));
-      messenger.showSnackBar(const SnackBar(content: Text('Receipt copied')));
+      messenger.showSnackBar(SnackBar(content: Text(shopWords.receiptCopied)));
     }
   }
 
   Future<void> _undo(ShopController shop, ShopSale s) async {
     final ok = await confirm(
       context,
-      title: 'Undo sale ${s.number}?',
+      title: shopWords.saleUndoTitle(s.number),
       message:
-          'Its items go back into stock and its line in the cash book is removed'
-          '${s.onCredit ? ', and the customer no longer owes it' : ''}.',
-      confirmLabel: 'Undo sale',
+          s.onCredit ? shopWords.saleUndoTextCredit : shopWords.saleUndoText,
+      confirmLabel: shopWords.saleUndo,
     );
     if (!ok || !mounted) return;
     final nav = Navigator.of(context);
     await shop.undoSale(s);
     if (!widget.embedded && mounted) nav.pop();
-    if (mounted) toast(context, 'Sale ${s.number} undone');
+    if (mounted) toast(context, shopWords.saleUndone(s.number));
   }
 
   @override
@@ -442,41 +448,41 @@ class _ReceiptViewState extends State<ReceiptView> {
             ? <Widget>[]
             : [
                 IconButton(
-                  tooltip: 'Print',
+                  tooltip: texts.print,
                   icon: const Icon(Icons.print_outlined),
-                  onPressed: () => Pdf.print(context, 'Receipt ${s.number}', _pdf(shop, s)),
+                  onPressed: () => Pdf.print(context, shopWords.receiptNumber(s.number), _pdf(shop, s)),
                 ),
                 IconButton(
-                  tooltip: 'PDF',
+                  tooltip: texts.pdf,
                   icon: const Icon(Icons.picture_as_pdf_outlined),
-                  onPressed: () => Pdf.preview(context, 'Receipt ${s.number}', _pdf(shop, s)),
+                  onPressed: () => Pdf.preview(context, shopWords.receiptNumber(s.number), _pdf(shop, s)),
                 ),
                 IconButton(
-                  tooltip: 'Send the receipt',
+                  tooltip: texts.receiptSend,
                   icon: const Icon(Icons.send_outlined),
                   onPressed: () => _send(shop, s),
                 ),
                 if (shop.canEdit)
                   PopupMenuButton<String>(
-                    tooltip: 'More',
+                    tooltip: texts.more,
                     onSelected: (v) {
                       if (v == 'return') unawaited(openReturn(context, s));
                       if (v == 'undo') unawaited(_undo(shop, s));
                     },
                     itemBuilder: (_) => [
                       if (s.lines.any((l) => l.productId != null && s.returnedOf(l.id) < l.quantity - 0.0005))
-                        const PopupMenuItem(value: 'return', child: Text('Return items')),
-                      const PopupMenuItem(value: 'undo', child: Text('Undo sale')),
+                        PopupMenuItem(value: 'return', child: Text(shopWords.saleReturn)),
+                      PopupMenuItem(value: 'undo', child: Text(shopWords.saleUndo)),
                     ],
                   ),
               ];
         final body = snap.connectionState != ConnectionState.done
             ? const Center(child: CircularProgressIndicator())
             : s == null
-            ? const EmptyState(
+            ? EmptyState(
                 icon: Icons.receipt_outlined,
-                title: 'Sale undone',
-                message: 'This sale no longer counts.',
+                title: shopWords.saleGone,
+                message: shopWords.saleGoneText,
               )
             : _Receipt(sale: s);
         if (widget.embedded) {
@@ -486,7 +492,7 @@ class _ReceiptViewState extends State<ReceiptView> {
                 padding: const EdgeInsets.fromLTRB(20, 8, 8, 0),
                 child: Row(
                   children: [
-                    Text(s == null ? '' : 'Sale ${s.number}', style: Theme.of(context).textTheme.titleMedium),
+                    Text(s == null ? '' : shopWords.saleNumber(s.number), style: Theme.of(context).textTheme.titleMedium),
                     const Spacer(),
                     ...actions,
                   ],
@@ -498,7 +504,7 @@ class _ReceiptViewState extends State<ReceiptView> {
         }
         return Scaffold(
           appBar: AppBar(
-            title: Text(s == null ? 'Receipt' : 'Sale ${s.number}'),
+            title: Text(s == null ? shopWords.receipt : shopWords.saleNumber(s.number)),
             actions: [...actions, const SizedBox(width: 4)],
           ),
           body: body,
@@ -562,7 +568,7 @@ class _Receipt extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                shop.ledger.current?.name ?? 'Shop',
+                shop.ledger.current?.name ?? shopWords.shop,
                 textAlign: TextAlign.center,
                 style: t.titleLarge?.copyWith(fontWeight: FontWeight.w800),
               ),
@@ -579,8 +585,8 @@ class _Receipt extends StatelessWidget {
                   style: t.bodySmall?.copyWith(color: c.muted),
                 ),
               const SizedBox(height: 12),
-              row('Sale ${sale.number}', Fmt.stamp(sale.occurredAt), style: t.bodySmall, color: c.muted),
-              if (customer != null) row('Customer', customer.name, style: t.bodySmall, color: c.muted),
+              row(shopWords.saleNumber(sale.number), Fmt.stamp(sale.occurredAt), style: t.bodySmall, color: c.muted),
+              if (customer != null) row(shopWords.customer, customer.name, style: t.bodySmall, color: c.muted),
               rule(),
               for (final l in sale.lines)
                 Padding(
@@ -594,8 +600,7 @@ class _Receipt extends StatelessWidget {
                           children: [
                             Text(l.name, style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w600)),
                             Text(
-                              '${qtyText(l.quantity)} ${l.unit == ShopUnit.piece ? 'x' : l.unit.short} ${Fmt.money(l.price)}'
-                              '${sale.returnedOf(l.id) > 0 ? '   (${qtyText(sale.returnedOf(l.id))} returned)' : ''}',
+                              sale.returnedOf(l.id) > 0 ? shopWords.receiptLineReturned(saleLineText(l), qtyText(sale.returnedOf(l.id))) : saleLineText(l),
                               style: moneyStyle(t.bodySmall, color: c.muted, weight: FontWeight.w400),
                             ),
                           ],
@@ -607,37 +612,40 @@ class _Receipt extends StatelessWidget {
                 ),
               rule(),
               if (sale.discount > 0) ...[
-                row('Subtotal', Fmt.money(sale.subtotal)),
-                row('Discount', '-${Fmt.money(sale.discount)}', color: c.outText),
+                row(shopWords.subtotal, Fmt.money(sale.subtotal)),
+                row(shopWords.discount, '-${Fmt.money(sale.discount)}', color: c.outText),
               ],
-              row('Total', Fmt.money(sale.total), style: t.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
-              if (sale.paid > 0) row('Paid by ${sale.method.label.toLowerCase()}', Fmt.money(sale.paid)),
+              row(texts.total, Fmt.money(sale.total), style: t.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+              if (sale.paid > 0) row(shopWords.paidBy(sale.method.name), Fmt.money(sale.paid)),
               if (sale.method == PayMethod.cash && sale.received > sale.paid + 0.005) ...[
-                row('Cash received', Fmt.money(sale.received)),
-                row('Change', Fmt.money(sale.change), color: c.inText),
+                row(shopWords.cashReceived, Fmt.money(sale.received)),
+                row(shopWords.change, Fmt.money(sale.change), color: c.inText),
               ],
               if (sale.onCredit) ...[
-                row('On credit', Fmt.money(sale.owed), color: warnColor(context)),
-                if (sale.dueOn != null) row('Due', Fmt.dayShort(sale.dueOn!)),
+                row(shopWords.onCredit, Fmt.money(sale.owed), color: warnColor(context)),
+                if (sale.dueOn != null) row(shopWords.due, Fmt.dayShort(sale.dueOn!)),
               ],
               if (sale.returns.isNotEmpty) ...[
                 rule(),
-                Text('Returned', style: t.labelLarge),
+                Text(shopWords.returned, style: t.labelLarge),
                 for (final m in sale.returns)
                   row(
-                    '${qtyText(m.quantity)} x ${sale.lines.where((l) => l.id == m.lineId).firstOrNull?.name ?? ''}  ·  ${Fmt.dayShort(m.occurredAt)}',
+                    [
+                      shopWords.receiptTimes(qtyText(m.quantity), sale.lines.where((l) => l.id == m.lineId).firstOrNull?.name ?? ''),
+                      Fmt.dayShort(m.occurredAt),
+                    ].join('  ·  '),
                     '-${Fmt.money(m.refund)}',
                     color: c.outText,
                   ),
                 if (sale.returns.any((m) => m.credited > 0))
                   Text(
-                    '${Fmt.money(sale.returns.fold(0.0, (s, m) => s + m.credited))} of it taken off what the customer owes.',
+                    shopWords.receiptCredited(Fmt.money(sale.returns.fold(0.0, (s, m) => s + m.credited))),
                     style: t.bodySmall?.copyWith(color: c.muted),
                   ),
               ],
               rule(),
               Text(
-                details.footer.isEmpty ? 'Thank you' : details.footer,
+                details.footer.isEmpty ? texts.thankYou : details.footer,
                 textAlign: TextAlign.center,
                 style: t.bodySmall?.copyWith(color: c.muted),
               ),
@@ -676,7 +684,7 @@ Future<void> openReturn(BuildContext context, ShopSale sale) async {
         final credited = amount.clamp(0.0, canCredit);
         final cash = amount - credited;
         return AlertDialog(
-          title: Text('Return from sale ${sale.number}'),
+          title: Text(shopWords.returnTitle(sale.number)),
           content: SizedBox(
             width: 420,
             child: SingleChildScrollView(
@@ -695,7 +703,9 @@ Future<void> openReturn(BuildContext context, ShopSale sale) async {
                               children: [
                                 Text(l.name, style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w600)),
                                 Text(
-                                  'Sold ${qtyText(l.quantity)}${sale.returnedOf(l.id) > 0 ? ', ${qtyText(sale.returnedOf(l.id))} back already' : ''}',
+                                  sale.returnedOf(l.id) > 0
+                                      ? shopWords.returnSoldBack(qtyText(l.quantity), qtyText(sale.returnedOf(l.id)))
+                                      : shopWords.returnSold(qtyText(l.quantity)),
                                   style: t.bodySmall?.copyWith(color: ctx.cash.muted),
                                 ),
                               ],
@@ -727,14 +737,14 @@ Future<void> openReturn(BuildContext context, ShopSale sale) async {
                   const SizedBox(height: 12),
                   AmountField(
                     controller: refund,
-                    label: 'Refund',
+                    label: shopWords.returnRefund,
                     onChanged: (_) => setState(() => touched = true),
                   ),
                   const SizedBox(height: 8),
                   Text(
                     [
-                      if (credited >= 0.005) '${Fmt.money(credited)} comes off what the customer owes.',
-                      if (cash >= 0.005) '${Fmt.money(cash)} is given back in cash, a Cash Out line in the cash book.',
+                      if (credited >= 0.005) shopWords.returnCredited(Fmt.money(credited)),
+                      if (cash >= 0.005) shopWords.returnCash(Fmt.money(cash)),
                     ].join(' '),
                     style: t.bodySmall?.copyWith(color: ctx.cash.muted),
                   ),
@@ -743,7 +753,7 @@ Future<void> openReturn(BuildContext context, ShopSale sale) async {
             ),
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+            TextButton(onPressed: () => Navigator.pop(ctx), child: Text(texts.cancel)),
             FilledButton(
               onPressed: !any || busy
                   ? null
@@ -757,7 +767,7 @@ Future<void> openReturn(BuildContext context, ShopSale sale) async {
                         if (ctx.mounted) setState(() => busy = false);
                       }
                     },
-              child: const Text('Return'),
+              child: Text(shopWords.returnSave),
             ),
           ],
         );
@@ -776,7 +786,7 @@ Future<void> editShopDetails(BuildContext context) async {
   await showDialog<void>(
     context: context,
     builder: (ctx) => AlertDialog(
-      title: const Text('Shop details for receipts'),
+      title: Text(shopWords.details),
       content: SizedBox(
         width: 420,
         child: Column(
@@ -784,7 +794,7 @@ Future<void> editShopDetails(BuildContext context) async {
           children: [
             TextField(
               controller: address,
-              decoration: const InputDecoration(labelText: 'Address'),
+              decoration: InputDecoration(labelText: texts.address),
               maxLines: 2,
               minLines: 1,
             ),
@@ -792,18 +802,18 @@ Future<void> editShopDetails(BuildContext context) async {
             TextField(
               controller: phone,
               keyboardType: TextInputType.phone,
-              decoration: const InputDecoration(labelText: 'Phone'),
+              decoration: InputDecoration(labelText: texts.phone),
             ),
             const SizedBox(height: 14),
             TextField(
               controller: footer,
-              decoration: const InputDecoration(labelText: 'Last line', hintText: 'Thank you for shopping with us'),
+              decoration: InputDecoration(labelText: shopWords.detailsLast, hintText: shopWords.detailsLastHint),
             ),
           ],
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+        TextButton(onPressed: () => Navigator.pop(ctx), child: Text(texts.cancel)),
         FilledButton(
           onPressed: () async {
             final nav = Navigator.of(ctx);
@@ -812,7 +822,7 @@ Future<void> editShopDetails(BuildContext context) async {
             );
             nav.pop();
           },
-          child: const Text('Save'),
+          child: Text(texts.save),
         ),
       ],
     ),

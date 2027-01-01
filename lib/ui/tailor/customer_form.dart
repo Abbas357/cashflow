@@ -5,6 +5,8 @@ import 'package:provider/provider.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/responsive.dart';
 import '../../data/models/models.dart';
+import '../../l10n/shared_texts.dart';
+import '../../l10n/tailor_texts.dart';
 import '../../services/contact_picker.dart';
 import '../../state/tailor_controller.dart';
 import '../people/id_card_field.dart';
@@ -91,8 +93,8 @@ class _CustomerFormState extends State<CustomerForm> {
     if (_saving) return;
     final email = _email.text.trim().toLowerCase();
     setState(() {
-      _nameError = _name.text.trim().isEmpty ? 'Enter a name' : null;
-      _emailError = email.isNotEmpty && !looksLikeEmail(email) ? 'That does not look like an email address' : null;
+      _nameError = _name.text.trim().isEmpty ? texts.nameMissing : null;
+      _emailError = email.isNotEmpty && !looksLikeEmail(email) ? texts.emailWrong : null;
     });
     if (_nameError != null || _emailError != null) return;
     setState(() => _saving = true);
@@ -117,6 +119,12 @@ class _CustomerFormState extends State<CustomerForm> {
     if (ok) Navigator.pop(context, id);
   }
 
+  static String _known(ClientState c) => [
+    c.name,
+    if (c.number.isNotEmpty) tailorWords.customerNumberedInside(c.number),
+    if (c.person.phone.isNotEmpty) c.person.phone,
+  ].join(texts.comma);
+
   @override
   Widget build(BuildContext context) {
     final c = context.watch<TailorController>();
@@ -126,7 +134,7 @@ class _CustomerFormState extends State<CustomerForm> {
     final typed = _name.text.trim().toLowerCase();
     final same = c.book.customers.where((x) => x.id != widget.personId && typed.isNotEmpty && x.name.trim().toLowerCase() == typed).firstOrNull;
     return Scaffold(
-      appBar: AppBar(title: Text(widget.personId == null ? 'New customer' : 'Edit customer')),
+      appBar: AppBar(title: Text(widget.personId == null ? tailorWords.customerNew : tailorWords.customerEdit)),
       body: ListView(
         padding: EdgeInsets.fromLTRB(side, 12, side, 24),
         children: [
@@ -138,26 +146,26 @@ class _CustomerFormState extends State<CustomerForm> {
             textInputAction: TextInputAction.next,
             onChanged: (_) => setState(() => _nameError = null),
             decoration: InputDecoration(
-              labelText: 'Name',
+              labelText: texts.name,
               counterText: '',
               errorText: _nameError,
               prefixIcon: const Icon(Icons.person_outline_rounded),
               suffixIcon: ContactPicker.supported
-                  ? IconButton(tooltip: 'Pick from contacts', icon: const Icon(Icons.contacts_outlined), onPressed: _contacts)
+                  ? IconButton(tooltip: texts.contactPick, icon: const Icon(Icons.contacts_outlined), onPressed: _contacts)
                   : null,
             ),
           ),
           if (same != null) ...[
             const SizedBox(height: 10),
             TailorNotice(
-              'There is already a ${same.name}${same.number.isEmpty ? '' : ', customer ${same.number}'}${same.person.phone.isEmpty ? '' : ', ${same.person.phone}'}.',
+              tailorWords.customerExists(_known(same)),
               action: widget.personId == null
-                  ? TextButton(onPressed: () => Navigator.pop(context, same.id), child: const Text('It is them'))
+                  ? TextButton(onPressed: () => Navigator.pop(context, same.id), child: Text(tailorWords.customerSame))
                   : null,
             ),
           ],
           const SizedBox(height: 14),
-          Text('The figure in the pictures', style: t.labelLarge),
+          Text(tailorWords.customerFigure, style: t.labelLarge),
           const SizedBox(height: 8),
           Row(
             children: [
@@ -173,7 +181,7 @@ class _CustomerFormState extends State<CustomerForm> {
             keyboardType: TextInputType.phone,
             maxLength: 30,
             textInputAction: TextInputAction.next,
-            decoration: const InputDecoration(labelText: 'Phone (optional)', counterText: '', prefixIcon: Icon(Icons.phone_outlined)),
+            decoration: InputDecoration(labelText: texts.phoneOptional, counterText: '', prefixIcon: const Icon(Icons.phone_outlined)),
           ),
           const SizedBox(height: 14),
           TextField(
@@ -181,14 +189,14 @@ class _CustomerFormState extends State<CustomerForm> {
             keyboardType: TextInputType.number,
             inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(7)],
             textInputAction: TextInputAction.next,
-            decoration: const InputDecoration(
-              labelText: 'Customer number',
-              helperText: 'Write it on the cloth and in your book.',
-              prefixIcon: Icon(Icons.tag_rounded),
+            decoration: InputDecoration(
+              labelText: tailorWords.customerNumber,
+              helperText: tailorWords.customerNumberHelp,
+              prefixIcon: const Icon(Icons.tag_rounded),
             ),
           ),
           const SizedBox(height: 14),
-          IdCardField(controller: _card, helper: 'Kept for you only: it is on no receipt or slip.'),
+          IdCardField(controller: _card, helper: tailorWords.customerCardHelp),
           const SizedBox(height: 14),
           TextField(
             controller: _email,
@@ -196,7 +204,7 @@ class _CustomerFormState extends State<CustomerForm> {
             autocorrect: false,
             maxLength: 200,
             onChanged: (_) => _emailError == null ? null : setState(() => _emailError = null),
-            decoration: InputDecoration(labelText: 'Email (optional)', counterText: '', errorText: _emailError, prefixIcon: const Icon(Icons.mail_outline_rounded)),
+            decoration: InputDecoration(labelText: texts.emailOptional, counterText: '', errorText: _emailError, prefixIcon: const Icon(Icons.mail_outline_rounded)),
           ),
           const SizedBox(height: 14),
           TextField(
@@ -205,10 +213,10 @@ class _CustomerFormState extends State<CustomerForm> {
             maxLines: 4,
             maxLength: 1000,
             textCapitalization: TextCapitalization.sentences,
-            decoration: const InputDecoration(labelText: 'Note (optional)', counterText: '', prefixIcon: Icon(Icons.notes_rounded)),
+            decoration: InputDecoration(labelText: tailorWords.noteOptional, counterText: '', prefixIcon: const Icon(Icons.notes_rounded)),
           ),
           const SizedBox(height: 10),
-          Text('Only the name is needed.', style: t.bodySmall?.copyWith(color: cash.muted)),
+          Text(tailorWords.customerOnlyName, style: t.bodySmall?.copyWith(color: cash.muted)),
         ],
       ),
       bottomNavigationBar: SafeArea(
@@ -217,7 +225,7 @@ class _CustomerFormState extends State<CustomerForm> {
           child: FilledButton(
             style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(50), backgroundColor: tailorColors(context).add, foregroundColor: Colors.white),
             onPressed: _saving || !c.canEdit ? null : _save,
-            child: const Text('Save customer'),
+            child: Text(tailorWords.customerSave),
           ),
         ),
       ),

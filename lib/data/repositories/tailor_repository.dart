@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import '../../core/utils/days.dart';
+import '../../l10n/shared_texts.dart';
+import '../../l10n/tailor_texts.dart';
 import '../models/models.dart';
 import '../models/tailor_start.dart';
 import 'ledger_repository.dart';
@@ -113,7 +115,7 @@ class TailorRepository {
 
   /// The shop with the whole starting list; what is not in [prices] is not made here and starts hidden.
   Future<void> start(TailorSettings s, Map<String, double> prices) => db.transaction((txn) async {
-    if (prices.isEmpty) throw const TailorRefused('Choose at least one garment you make.');
+    if (prices.isEmpty) throw TailorRefused(tailorWords.refuseNoGarment);
     final now = DateTime.now();
     await _upsert(txn, 'tailor_settings', {...s.toRow(now), 'deleted_at': null});
     final had = {
@@ -166,7 +168,7 @@ class TailorRepository {
     required List<String> styles,
     bool hidden = false,
   }) => db.transaction((txn) async {
-    if (name.trim().isEmpty) throw const TailorRefused('A garment needs a name.');
+    if (name.trim().isEmpty) throw TailorRefused(tailorWords.refuseGarmentName);
     final now = DateTime.now();
     if (id != null) {
       await _patch(txn, 'tailor_garments', id, {
@@ -199,7 +201,7 @@ class TailorRepository {
     String picture = '',
     bool hidden = false,
   }) => db.transaction((txn) async {
-    if (name.trim().isEmpty) throw const TailorRefused('A measurement needs a name.');
+    if (name.trim().isEmpty) throw TailorRefused(tailorWords.refuseFieldName);
     if (id != null) {
       await _patch(txn, 'tailor_fields', id, {'name': name.trim(), 'picture': picture, 'hidden': hidden ? 1 : 0});
       return id;
@@ -251,8 +253,8 @@ class TailorRepository {
     String note = '',
     int? number,
   }) => db.transaction((txn) async {
-    if (name.trim().isEmpty) throw const TailorRefused('A customer needs a name.');
-    if (number != null && number < 1) throw const TailorRefused('A customer number starts from 1.');
+    if (name.trim().isEmpty) throw TailorRefused(tailorWords.refuseCustomerName);
+    if (number != null && number < 1) throw TailorRefused(tailorWords.refuseNumberLow);
     final now = DateTime.now();
     final old = personId == null
         ? null
@@ -264,7 +266,10 @@ class TailorRepository {
         'WHERE c.account_id = ? AND c.number = ? AND c.deleted_at IS NULL AND c.id != ? LIMIT 1',
         [accountId, number, personId ?? ''],
       );
-      if (taken.isNotEmpty) throw TailorRefused('Number $number belongs to ${taken.first['name'] ?? 'another customer'}.');
+      if (taken.isNotEmpty) {
+        final name = taken.first['name'] as String?;
+        throw TailorRefused(name == null ? tailorWords.refuseNumberTaken('$number') : tailorWords.refuseNumberOf('$number', name));
+      }
     }
     final person = Person(
       id: personId ?? LedgerRepository.newId(),
@@ -300,12 +305,12 @@ class TailorRepository {
   /// With an order, or measurements an order was made to, the customer stays.
   Future<void> deleteCustomer(String accountId, String personId) => db.transaction((txn) async {
     final orders = await txn.query('tailor_orders', columns: ['id'], where: 'person_id = ? AND deleted_at IS NULL', whereArgs: [personId], limit: 1);
-    if (orders.isNotEmpty) throw const TailorRefused('This customer has orders, so they stay in the book.');
+    if (orders.isNotEmpty) throw TailorRefused(tailorWords.refuseCustomerOrders);
     final used = await txn.rawQuery(
       'SELECT i.id FROM tailor_items i JOIN tailor_sets s ON s.id = i.set_id WHERE s.person_id = ? AND i.deleted_at IS NULL LIMIT 1',
       [personId],
     );
-    if (used.isNotEmpty) throw const TailorRefused('An order for someone else was made to these measurements, so they stay in the book.');
+    if (used.isNotEmpty) throw TailorRefused(tailorWords.refuseCustomerSets);
     await txn.update(
       'tailor_values',
       _gone,
@@ -332,7 +337,7 @@ class TailorRepository {
     String note = '',
   }) => db.transaction((txn) async {
     final kept = {for (final MapEntry(:key, :value) in values.entries) if (value > 0) key: (value * 1000).roundToDouble() / 1000};
-    if (kept.isEmpty) throw const TailorRefused('Write at least one measurement.');
+    if (kept.isEmpty) throw TailorRefused(tailorWords.refuseSetEmpty);
     final now = DateTime.now();
     final set = TailorSet(
       id: LedgerRepository.newId(),
@@ -366,7 +371,7 @@ class TailorRepository {
 
   Future<void> deleteSet(String setId) => db.transaction((txn) async {
     final used = await txn.query('tailor_items', columns: ['id'], where: 'set_id = ? AND deleted_at IS NULL', whereArgs: [setId], limit: 1);
-    if (used.isNotEmpty) throw const TailorRefused('An order was made to these measurements, so they stay.');
+    if (used.isNotEmpty) throw TailorRefused(tailorWords.refuseSetUsed);
     await txn.update('tailor_values', _gone, where: 'set_id = ? AND deleted_at IS NULL', whereArgs: [setId]);
     await txn.update('tailor_sets', _gone, where: 'id = ?', whereArgs: [setId]);
   });
@@ -375,7 +380,7 @@ class TailorRepository {
 
   static Future<TailorOrder> _order1(DatabaseExecutor txn, String id) async {
     final rows = await txn.query('tailor_orders', where: 'id = ? AND deleted_at IS NULL', whereArgs: [id]);
-    if (rows.isEmpty) throw const TailorRefused('This order is no longer here.');
+    if (rows.isEmpty) throw TailorRefused(tailorWords.orderGone);
     return TailorOrder.fromRow(rows.first);
   }
 
@@ -405,17 +410,17 @@ class TailorRepository {
     double advance = 0,
     TailorMoney? money,
   }) => db.transaction((txn) async {
-    if (items.isEmpty) throw const TailorRefused('An order needs at least one garment.');
-    if (dayOf(deliveryOn).isBefore(dayOf(takenOn))) throw const TailorRefused('The delivery day is before the day it was taken.');
+    if (items.isEmpty) throw TailorRefused(tailorWords.refuseOrderEmpty);
+    if (dayOf(deliveryOn).isBefore(dayOf(takenOn))) throw TailorRefused(tailorWords.refuseDeliveryEarly);
     final old = id == null ? null : await _order1(txn, id);
-    if (old != null && old.cancelled) throw const TailorRefused('A cancelled order cannot be changed.');
+    if (old != null && old.cancelled) throw TailorRefused(tailorWords.refuseOrderCancelled);
     final off = cents(discount < 0 ? 0 : discount);
     final total = items.fold<int>(0, (s, i) => s + _cents(i.price < 0 ? 0 : i.price) * i.quantity) - _cents(off);
-    if (total < 0) throw const TailorRefused('The discount is more than the garments come to.');
+    if (total < 0) throw TailorRefused(tailorWords.refuseDiscount);
     if (old != null && total < await _paid(txn, old.id)) {
-      throw const TailorRefused('More than that has been paid on this order. Take a payment back first.');
+      throw TailorRefused(tailorWords.refusePaidMore);
     }
-    if (_cents(advance) > total) throw const TailorRefused('The advance is more than the order comes to.');
+    if (_cents(advance) > total) throw TailorRefused(tailorWords.refuseAdvance);
     final now = DateTime.now();
     final order = TailorOrder(
       id: old?.id ?? LedgerRepository.newId(),
@@ -448,7 +453,7 @@ class TailorRepository {
           accountId: accountId,
           orderId: order.id,
           garmentId: d.garmentId,
-          name: was != null && was.garmentId == d.garmentId ? was.name : names[d.garmentId] ?? 'Garment',
+          name: was != null && was.garmentId == d.garmentId ? was.name : names[d.garmentId] ?? tailorWords.garment,
           quantity: d.quantity < 1 ? 1 : d.quantity,
           price: cents(d.price < 0 ? 0 : d.price),
           setId: d.setId,
@@ -467,7 +472,7 @@ class TailorRepository {
       );
     }
     for (final gone in had.values) {
-      if (gone.stage == TailorStage.delivered) throw TailorRefused('${gone.name} has been delivered, so it stays on the order.');
+      if (gone.stage == TailorStage.delivered) throw TailorRefused(tailorWords.refuseDelivered(gone.name));
       await txn.update('tailor_items', _gone, where: 'id = ?', whereArgs: [gone.id]);
     }
     if (_cents(advance) > 0) await _receive(txn, accountId, [(order, advance)], money!);
@@ -484,9 +489,9 @@ class TailorRepository {
   Future<void> cancelOrder(String orderId) => db.transaction((txn) async {
     final o = await _order1(txn, orderId);
     if (o.cancelled) return;
-    if (await _paid(txn, o.id) > 0) throw const TailorRefused('Money has been received on this order. Take the payment back before cancelling it.');
+    if (await _paid(txn, o.id) > 0) throw TailorRefused(tailorWords.refuseCancelPaid);
     final delivered = await txn.query('tailor_items', columns: ['id'], where: "order_id = ? AND deleted_at IS NULL AND state = 'delivered'", whereArgs: [o.id], limit: 1);
-    if (delivered.isNotEmpty) throw const TailorRefused('Some of this order has been delivered, so it cannot be cancelled.');
+    if (delivered.isNotEmpty) throw TailorRefused(tailorWords.refuseCancelDelivered);
     await _patch(txn, 'tailor_orders', o.id, {'cancelled_at': isoNow()});
   });
 
@@ -498,7 +503,7 @@ class TailorRepository {
         'SELECT o.cancelled_at FROM tailor_items i JOIN tailor_orders o ON o.id = i.order_id WHERE i.id = ? AND i.deleted_at IS NULL AND o.deleted_at IS NULL',
         [id],
       );
-      if (live.isEmpty || live.first['cancelled_at'] != null) throw const TailorRefused('This order is no longer being made.');
+      if (live.isEmpty || live.first['cancelled_at'] != null) throw TailorRefused(tailorWords.refuseNotMade);
       await _patch(txn, 'tailor_items', id, {'state': stage.name, 'delivered_at': stage == TailorStage.delivered ? toIso(at) : null});
     }
   }
@@ -506,7 +511,7 @@ class TailorRepository {
   /// The clothes and, if [amount] is more than nothing, the money in one step. Returns the receipt id of the money.
   Future<String?> deliver(String accountId, String orderId, List<String> itemIds, {double amount = 0, required TailorMoney money}) =>
       db.transaction((txn) async {
-        if (itemIds.isEmpty) throw const TailorRefused('Choose what is delivered.');
+        if (itemIds.isEmpty) throw TailorRefused(tailorWords.refuseNothingChosen);
         final o = await _order1(txn, orderId);
         await _setStage(txn, itemIds, TailorStage.delivered, money.at);
         return _cents(amount) > 0 ? await _receive(txn, accountId, [(o, amount)], money) : null;
@@ -520,22 +525,25 @@ class TailorRepository {
 
   Future<String> _receive(Transaction txn, String accountId, List<(TailorOrder, double)> parts, TailorMoney m) async {
     final paying = [for (final (o, a) in parts) if (_cents(a) > 0) (await _order1(txn, o.id), cents(a))];
-    if (paying.isEmpty) throw const TailorRefused('Write how much was received.');
+    if (paying.isEmpty) throw TailorRefused(tailorWords.refuseNoAmount);
     for (final (o, amount) in paying) {
-      if (o.cancelled) throw TailorRefused('Order ${o.number} is cancelled.');
-      if (_cents(amount) > await _owed(txn, o)) throw TailorRefused('That is more than order ${o.number} still owes.');
+      if (o.cancelled) throw TailorRefused(tailorWords.refuseCancelled('${o.number}'));
+      if (_cents(amount) > await _owed(txn, o)) throw TailorRefused(tailorWords.refuseOverOrder('${o.number}'));
     }
     final now = DateTime.now();
     final receiptId = LedgerRepository.newId();
     final names = await txn.query('people', columns: ['name'], where: 'id = ?', whereArgs: [paying.first.$1.personId]);
+    final name = names.firstOrNull?['name'] as String? ?? tailorWords.customer;
+    final numbers = [for (final (o, _) in paying) o.number].join(texts.comma);
     final entry = m.cashBook == null
         ? null
         : await ledger.addEntry(
             accountId: m.cashBook!,
             type: EntryType.cashIn,
             amount: paying.fold(0, (s, p) => s + _cents(p.$2)) / 100,
-            note: '${paying.length == 1 ? 'Order' : 'Orders'} ${[for (final (o, _) in paying) o.number].join(', ')}: '
-                '${names.firstOrNull?['name'] ?? 'Customer'}${m.note.trim().isEmpty ? '' : ', ${m.note.trim()}'}',
+            note: m.note.trim().isEmpty
+                ? tailorWords.noteOrders(paying.length, numbers, name)
+                : tailorWords.noteOrdersWith(paying.length, numbers, name, m.note.trim()),
             occurredAt: m.at,
             txn: txn,
           );

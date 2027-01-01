@@ -738,6 +738,30 @@ abstract class SharedTexts {
   /// **'Calculator'**
   String get calculator;
 
+  /// On the picture of the camera.
+  ///
+  /// In en, this message translates to:
+  /// **'Point the camera at a barcode.'**
+  String get cameraHint;
+
+  /// No description provided for @cameraNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No camera could be opened. Type the code in the search box instead, or use a barcode scanner plugged into this computer.'**
+  String get cameraNone;
+
+  /// A title above the picture of the camera.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan barcodes'**
+  String get cameraTitle;
+
+  /// Shown when the mouse rests on a button: the light of the phone.
+  ///
+  /// In en, this message translates to:
+  /// **'Torch'**
+  String get cameraTorch;
+
   /// No description provided for @cancel.
   ///
   /// In en, this message translates to:
@@ -2028,11 +2052,11 @@ abstract class SharedTexts {
   /// **'{amount} for {note}?'**
   String entryFarTitle(String amount, String note);
 
-  /// The value names what wrote the entry, such as "sale 12".
+  /// Under an entry in the cash book of a shop: what wrote it. "giveBack" is a return, the last one a purchase of stock.
   ///
   /// In en, this message translates to:
-  /// **'Written by {what}. Change it in the Shop, in Sales, Customers or Products, so stock and credit stay right.'**
-  String entryMadeBy(String what);
+  /// **'{what, select, sale{Written by sale {number}. Change it in the Shop, in Sales, Customers or Products, so stock and credit stay right.} giveBack{Written by a return on sale {number}. Change it in the Shop, in Sales, Customers or Products, so stock and credit stay right.} payment{Written by a payment. Change it in the Shop, in Sales, Customers or Products, so stock and credit stay right.} other{Written by a purchase of stock. Change it in the Shop, in Sales, Customers or Products, so stock and credit stay right.}}'**
+  String entryMadeBy(String what, int number);
 
   /// No description provided for @entryPutBack.
   ///
@@ -3527,6 +3551,30 @@ abstract class SharedTexts {
   /// In en, this message translates to:
   /// **'Message'**
   String get message;
+
+  /// A way to pay.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank transfer'**
+  String get methodBank;
+
+  /// A way to pay.
+  ///
+  /// In en, this message translates to:
+  /// **'Card'**
+  String get methodCard;
+
+  /// A way to pay.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash'**
+  String get methodCash;
+
+  /// A way to pay.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobile wallet'**
+  String get methodWallet;
 
   /// No description provided for @month.
   ///
@@ -6269,6 +6317,54 @@ abstract class SharedTexts {
   /// In en, this message translates to:
   /// **'Undo'**
   String get undo;
+
+  /// A unit.
+  ///
+  /// In en, this message translates to:
+  /// **'Kilogram'**
+  String get unitKg;
+
+  /// Short for a kilogram, after a number.
+  ///
+  /// In en, this message translates to:
+  /// **'kg'**
+  String get unitKgShort;
+
+  /// A unit.
+  ///
+  /// In en, this message translates to:
+  /// **'Litre'**
+  String get unitLitre;
+
+  /// Short for a litre, after a number.
+  ///
+  /// In en, this message translates to:
+  /// **'L'**
+  String get unitLitreShort;
+
+  /// A unit.
+  ///
+  /// In en, this message translates to:
+  /// **'Pack'**
+  String get unitPack;
+
+  /// Short for a pack, after a number.
+  ///
+  /// In en, this message translates to:
+  /// **'pack'**
+  String get unitPackShort;
+
+  /// A unit.
+  ///
+  /// In en, this message translates to:
+  /// **'Piece'**
+  String get unitPiece;
+
+  /// Short for a piece, after a number.
+  ///
+  /// In en, this message translates to:
+  /// **'pc'**
+  String get unitPieceShort;
 
   /// In the phone's own question for a fingerprint or its lock.
   ///

@@ -3,6 +3,48 @@
 One short section per finished phase: what later phases can rely on, and what was left open. It
 records only what still stands; the full story is in `git log`. Phase status is in `Prompt.md`.
 
+## Phase 40, part c: The words of Shop, Bus Fare, Tailor and Rent out of the code (2027-01-01)
+
+40.3 to 40.5 for the four types: 1,583 texts in 4 sets (Shop 406, Bus Fare 507, Tailor 476, Rent 194) and 16 more in the
+shared one. No table, no migration, no package, no new local version. All that parts a and b wrote still stands; what is new:
+
+- **The sets are `shopWords`, `busWords`, `tailorWords` and `rentWords`.** `Part` takes a second set, which Shop uses for
+  the texts of the Debt Tracker.
+- **Units and ways to pay are shared texts** (`ShopUnit.label`, `PayMethod.label`), since several types show them. A sentence
+  with one inside selects on its name (`paidBy(method.name)`) and never lower-cases a label.
+- **What wrote a cash book line of a shop** is asked of `shopMadeBy` in a file of its own, `shop_made_by.dart`, so the entry
+  page does not bring the whole Shop into the first download.
+- **A paper carries its language** (`texts` and `say`): a PDF is drawn apart from the app, and Phase 41 can print one in
+  the language of the customer. So do `receiptText`, `rentReceipt`, `tailorPayment`, `orderReceipt`, `workSlips`.
+- **Real flags in place of words that were compared**: `bold` and `owed` in `PaperSum`, `late` for a heading of the Tailor's
+  list, and the payment itself in place of the note "Returned" on a shop customer's page.
+- **Saved in one language and shown in another**: `RentPayment.fromAdvance` stays "From the advance" in the database, where
+  the app looks for it, and `shownNote()` translates it. Notes of cash book lines, reasons of a stock count and the
+  garments of a new tailor shop (`tailorStart`) are written in the language of the moment and are the user's from then on.
+- **For Phase 41**: the small Pakistani words beside a measurement (`localWord`) are found by the English name of the field.
+  With garments started in another language none is found.
+- **Mended by the way**, in Bus Fare, where whole lines were made lower case: seat 1A was shown as "1a" on the page that
+  moves a ticket and when a ticket is scanned, and an amount as "rs 500 left" on a seat booked twice. They read 1A and Rs.
+- **Kept as it was in English**: "Seats 1, 2 was just taken.", "1 products" and "1 measurements".
+- **How the words were checked** (worth doing again in part d): every reminder, receipt, ticket, slip and report of the
+  seeded accounts was written over 25 days by the old code and the new and compared, and so was every row the seeds save.
+  That found a slip the pictures could not show ("In 1 days"). Then the English was put back into the new code
+  by a script and the result compared with the old code, file by file, read by eye.
+- **A test that stood on the calendar**: "with the lock on a notification names nothing" set a reminder for 1 January 2027
+  and failed from that day on, which would have stopped every deploy. It now takes the next day.
+- **To try an update in Chromium** with two builds on one port: the files of the newer build must have the later time, or
+  Python's server answers "not changed" and the page stays on the old one. See that `?v=` names the new build.
+- **Android download**: 22.06 MB (22,064,077 bytes) after 21.99 MB (21,989,798 bytes), 74 KB more; 45.22 MB on the phone
+  after 44.96 MB.
+- **Web**: `main.dart.js` 5,024,641 bytes after 5,057,969 (1,460,223 packed after 1,468,617), `main.dart.wasm` 5,029,762
+  after 5,024,457.
+- **Checked**: all 2,644 pictures and 55 PDFs at the commit before and after: the same to the pixel, but for the random ID
+  in Settings, which is new in every run, and the same pages. The 4 `videos` scenes fail in both, as before. The scenes,
+  guides and reports of the four types in the try-out language: what is left in English is names, dates, what the seeds
+  save and Flutter's own words. The release web build in Chromium, JavaScript and WebAssembly, 390 and 1440 wide, light and
+  dark: a new install, an account of each of the four types, then the server gone, and there a cash book and all four.
+  Then accounts of the four types made by the build before, which read word for word the same after the update.
+
 ## Phase 40, part b: The words of the personal types and Help out of the code (2026-12-31)
 
 40.3 to 40.5 for Debt Tracker, Savings Goal, Committee, Bills with the things to do, Group Expenses, Grocery and Help: 1,521

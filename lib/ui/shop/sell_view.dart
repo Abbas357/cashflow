@@ -8,6 +8,8 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/responsive.dart';
 import '../../data/models/models.dart';
+import '../../l10n/shared_texts.dart';
+import '../../l10n/shop_texts.dart';
 import '../../services/scan_feedback.dart';
 import '../../state/settings_controller.dart';
 import '../../state/shop_controller.dart';
@@ -51,7 +53,7 @@ class _SellViewState extends State<SellView> {
   Future<String?> _scanned(String code) async {
     final shop = shopOf(context);
     if (!shop.canEdit) {
-      toast(context, 'You can only view this shop.');
+      toast(context, shopWords.sellViewOnly);
       return null;
     }
     final result = await shop.scan(code);
@@ -60,9 +62,9 @@ class _SellViewState extends State<SellView> {
       ScanFeedback.unknown();
       final create = await confirm(
         context,
-        title: 'New barcode',
-        message: 'No product has the code ${result.code}. Add it as a new product?',
-        confirmLabel: 'Add product',
+        title: shopWords.sellNewBarcode,
+        message: shopWords.sellNewBarcodeText(result.code),
+        confirmLabel: shopWords.productAdd,
         destructive: false,
       );
       if (create && mounted) {
@@ -82,12 +84,12 @@ class _SellViewState extends State<SellView> {
     if (result.sale != null) {
       if (mounted) {
         final hidden = context.read<SettingsController>().hideAmounts;
-        toast(context, 'Sold ${p.name} for ${hidden ? hiddenAmount : Fmt.money(result.sale!.total)}');
+        toast(context, shopWords.sellSoldFor(p.name, hidden ? hiddenAmount : Fmt.money(result.sale!.total)));
       }
-      return 'Sold ${p.name}: ${Fmt.money(result.sale!.total)}';
+      return shopWords.sellSold(p.name, Fmt.money(result.sale!.total));
     }
     final q = shop.ticket.line(p.id)?.quantity ?? 1;
-    return '${p.name}  x${qtyText(q)}   ${Fmt.money(shop.ticket.total)} in all';
+    return shopWords.sellAdded(p.name, qtyText(q), Fmt.money(shop.ticket.total));
   }
 
   void _camera() => openCameraScanner(context, onCode: _scanned);
@@ -95,7 +97,7 @@ class _SellViewState extends State<SellView> {
   Future<void> _tapProduct(ShopProduct p) async {
     final shop = shopOf(context);
     if (!shop.canEdit) {
-      toast(context, 'You can only view this shop.');
+      toast(context, shopWords.sellViewOnly);
       return;
     }
     if (p.unit.loose) {
@@ -109,7 +111,7 @@ class _SellViewState extends State<SellView> {
   Future<void> _quick(ShopCategory? c) async {
     final shop = shopOf(context);
     if (!shop.canEdit) return;
-    final amount = await askAmount(context, title: c == null ? 'Quick sale' : 'Quick sale: ${c.name}');
+    final amount = await askAmount(context, title: c == null ? shopWords.sellQuick : shopWords.sellQuickOf(c.name));
     if (amount != null && amount > 0) shop.addQuick(c, amount);
   }
 
@@ -122,7 +124,7 @@ class _SellViewState extends State<SellView> {
     } else {
       final hits = shop.search(q, categoryId: _category);
       if (hits.isEmpty) {
-        toast(context, 'No product matches "$q".');
+        toast(context, shopWords.sellNoMatch(q));
         return;
       }
       unawaited(_tapProduct(hits.first));
@@ -293,13 +295,13 @@ class _SearchRow extends StatelessWidget {
             onSubmitted: onSubmitted,
             textInputAction: TextInputAction.search,
             decoration: InputDecoration(
-              hintText: phone ? 'Name or barcode' : 'Search by name or barcode   ( / )',
+              hintText: phone ? shopWords.nameOrBarcode : shopWords.sellSearchHint,
               prefixIcon: const Icon(Icons.search_rounded),
               isDense: true,
               suffixIcon: controller.text.isEmpty
                   ? null
                   : IconButton(
-                      tooltip: 'Clear',
+                      tooltip: texts.clear,
                       icon: const Icon(Icons.close_rounded, size: 20),
                       onPressed: () {
                         controller.clear();
@@ -311,7 +313,7 @@ class _SearchRow extends StatelessWidget {
         ),
         const SizedBox(width: 8),
         IconButton.filledTonal(
-          tooltip: 'Scan with the camera',
+          tooltip: shopWords.sellScan,
           onPressed: onCamera,
           style: IconButton.styleFrom(
             minimumSize: const Size(48, 48),
@@ -321,11 +323,11 @@ class _SearchRow extends StatelessWidget {
         ),
         const SizedBox(width: 8),
         Tooltip(
-          message: 'Instant sale: each scan is a sale at once, with no Charge step',
+          message: shopWords.sellInstantText,
           waitDuration: const Duration(milliseconds: 500),
           child: FilterChip(
             avatar: Icon(Icons.bolt_rounded, size: 18, color: shop.instantSale ? Colors.white : null),
-            label: Text(phone ? 'Instant' : 'Instant sale'),
+            label: Text(phone ? shopWords.sellInstantShort : shopWords.sellInstant),
             selected: shop.instantSale,
             showCheckmark: false,
             selectedColor: context.cash.inButton,
@@ -398,9 +400,9 @@ class _CategoryRail extends StatelessWidget {
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(22, 4, 16, 8),
-          child: Text('CATEGORIES', style: t.labelSmall?.copyWith(letterSpacing: 1.1, color: context.cash.muted)),
+          child: Text(shopWords.sellCategories, style: t.labelSmall?.copyWith(letterSpacing: 1.1, color: context.cash.muted)),
         ),
-        row(null, 'All products', shop.products.length),
+        row(null, shopWords.sellAllProducts, shop.products.length),
         for (final c in shop.categories)
           row(c.id, c.name, shop.products.where((p) => p.categoryId == c.id).length, color: c.color),
         Padding(
@@ -410,7 +412,7 @@ class _CategoryRail extends StatelessWidget {
             child: TextButton.icon(
               onPressed: shop.canEdit ? () => manageCategories(context) : null,
               icon: const Icon(Icons.tune_rounded, size: 18),
-              label: const Text('Categories'),
+              label: Text(texts.categories),
             ),
           ),
         ),
@@ -438,7 +440,7 @@ class _CategoryChips extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(right: 8),
             child: ChoiceChip(
-              label: const Text('All'),
+              label: Text(texts.all),
               selected: selected == null,
               showCheckmark: false,
               visualDensity: VisualDensity.compact,
@@ -486,11 +488,10 @@ class _ProductGrid extends StatelessWidget {
     if (shop.products.isEmpty && !searching) {
       return EmptyState(
         icon: Icons.storefront_outlined,
-        title: shop.categories.isEmpty ? 'Set up your shop' : 'Sell by category',
+        title: shop.categories.isEmpty ? shopWords.sellEmpty : shopWords.sellByCategory,
         message: shop.categories.isEmpty
-            ? 'Add products with their price and barcode, or sell without a list: '
-                  'use Quick sale and type the amount.'
-            : 'Tap a category and type the amount, or add products to sell them by name or barcode.',
+            ? shopWords.sellEmptyText
+            : shopWords.sellByCategoryText,
         help: true,
         action: shop.canEdit
             ? Wrap(
@@ -503,14 +504,14 @@ class _ProductGrid extends StatelessWidget {
                     child: FilledButton.icon(
                       onPressed: () => openProductForm(context),
                       icon: const Icon(Icons.add_rounded),
-                      label: const Text('Add a product'),
+                      label: Text(shopWords.productAddFirst),
                     ),
                   ),
                   if (shop.categories.isEmpty)
                     OutlinedButton.icon(
                       onPressed: () => onQuick(null),
                       icon: const Icon(Icons.bolt_rounded),
-                      label: const Text('Quick sale'),
+                      label: Text(shopWords.sellQuick),
                     )
                   else
                     for (final c in shop.categories.take(6)) _QuickChip(category: c, onTap: () => onQuick(c)),
@@ -523,8 +524,8 @@ class _ProductGrid extends StatelessWidget {
     if (products.isEmpty && !quick) {
       return EmptyState(
         icon: Icons.search_off_rounded,
-        title: 'Nothing here',
-        message: searching ? 'No product has that name or barcode.' : 'No products in this category yet.',
+        title: shopWords.nothingHere,
+        message: searching ? shopWords.sellNoneFound : shopWords.sellNoneInCategory,
       );
     }
     final count = products.length + (quick ? 1 : 0);
@@ -592,11 +593,11 @@ class _QuickTile extends StatelessWidget {
               ),
               const Spacer(),
               Text(
-                'Quick sale',
+                shopWords.sellQuick,
                 style: t.titleSmall?.copyWith(fontWeight: FontWeight.w700, color: c),
               ),
               const SizedBox(height: 2),
-              Text('Type an amount', style: t.bodySmall?.copyWith(color: context.cash.muted)),
+              Text(shopWords.sellQuickText, style: t.bodySmall?.copyWith(color: context.cash.muted)),
             ],
           ),
         ),
@@ -744,15 +745,15 @@ class _KeyHints extends StatelessWidget {
         scrollDirection: Axis.horizontal,
         child: Row(
           children: [
-            hint('/', 'Search'),
-            hint('Enter', 'Add'),
-            hint('+ -', 'Quantity'),
-            hint('Del', 'Remove'),
-            hint('F4', 'Hold'),
-            hint('F9', 'Charge'),
+            hint('/', texts.search),
+            hint(shopWords.sellKeyEnter, texts.add),
+            hint('+ -', shopWords.sellQuantity),
+            hint(shopWords.sellKeyDelete, texts.remove),
+            hint('F4', shopWords.sellHold),
+            hint('F9', shopWords.charge),
             Icon(Icons.barcode_reader, size: 15, color: muted),
             const SizedBox(width: 6),
-            Text('A barcode scanner works anywhere on this screen', style: style),
+            Text(shopWords.sellScannerHint, style: style),
           ],
         ),
       ),
@@ -783,29 +784,29 @@ class TodayStrip extends StatelessWidget {
           children: [
             _StripTile(
               icon: Icons.trending_up_rounded,
-              label: "Today's sales",
+              label: shopWords.sellToday,
               value: veiled(context, Fmt.money(s.sales)),
               color: c.inText,
             ),
             VerticalDivider(width: 1, color: c.hairline),
-            _StripTile(icon: Icons.receipt_outlined, label: 'Sales', value: '${s.count}'),
+            _StripTile(icon: Icons.receipt_outlined, label: shopWords.sales, value: '${s.count}'),
             VerticalDivider(width: 1, color: c.hairline),
-            _StripTile(icon: Icons.savings_outlined, label: 'Profit', value: veiled(context, Fmt.money(s.profit))),
+            _StripTile(icon: Icons.savings_outlined, label: shopWords.profit, value: veiled(context, Fmt.money(s.profit))),
             VerticalDivider(width: 1, color: c.hairline),
-            _StripTile(icon: Icons.shopping_basket_outlined, label: 'Average sale', value: veiled(context, Fmt.money(s.average))),
+            _StripTile(icon: Icons.shopping_basket_outlined, label: shopWords.sellAverage, value: veiled(context, Fmt.money(s.average))),
             VerticalDivider(width: 1, color: c.hairline),
             _StripTile(
               icon: Icons.inventory_outlined,
-              label: 'Low stock',
-              value: low == 0 ? 'All good' : '$low to reorder',
+              label: shopWords.lowStock,
+              value: low == 0 ? shopWords.sellAllGood : shopWords.sellToReorder(low),
               color: low == 0 ? null : warnColor(context),
               onTap: onLowStock,
             ),
             VerticalDivider(width: 1, color: c.hairline),
             _StripTile(
               icon: Icons.point_of_sale_outlined,
-              label: 'Till',
-              value: till == null ? 'Closed' : 'Open since ${Fmt.time(till.openedAt)}',
+              label: shopWords.sellTill,
+              value: till == null ? shopWords.sellTillClosed : shopWords.sellTillSince(Fmt.time(till.openedAt)),
               color: till == null ? c.muted : null,
               onTap: shop.canEdit ? () => openTillDialog(context) : null,
             ),
@@ -901,11 +902,11 @@ class TicketPanel extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(18, 12, 8, 6),
             child: Row(
               children: [
-                Text('Ticket', style: t.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+                Text(shopWords.sellTicket, style: t.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
                 const SizedBox(width: 8),
                 if (!ticket.isEmpty)
                   Tag(
-                    '${qtyText(ticket.itemCount)} ${ticket.itemCount == 1 ? 'item' : 'items'}',
+                    ticket.itemCount == 1 ? shopWords.itemOne : shopWords.items(qtyText(ticket.itemCount)),
                     color: scheme.primary,
                   ),
                 const Spacer(),
@@ -914,27 +915,27 @@ class TicketPanel extends StatelessWidget {
                     label: Text('${shop.held.length}'),
                     offset: const Offset(-4, 4),
                     child: IconButton(
-                      tooltip: 'Tickets on hold',
+                      tooltip: shopWords.heldTitle,
                       icon: const Icon(Icons.inventory_rounded),
                       onPressed: () => showHeldTickets(context),
                     ),
                   ),
                 IconButton(
-                  tooltip: 'Hold this ticket (F4)',
+                  tooltip: shopWords.heldHold,
                   icon: const Icon(Icons.pause_circle_outline_rounded),
                   onPressed: ticket.isEmpty ? null : shop.hold,
                 ),
                 IconButton(
-                  tooltip: 'Clear the ticket',
+                  tooltip: shopWords.sellClear,
                   icon: const Icon(Icons.delete_sweep_outlined),
                   onPressed: ticket.isEmpty
                       ? null
                       : () async {
                           if (await confirm(
                             context,
-                            title: 'Clear the ticket?',
-                            message: 'Everything on it is taken off. Nothing is sold.',
-                            confirmLabel: 'Clear',
+                            title: shopWords.sellClearTitle,
+                            message: shopWords.sellClearText,
+                            confirmLabel: texts.clear,
                           )) {
                             shop.clearTicket();
                           }
@@ -953,14 +954,14 @@ class TicketPanel extends StatelessWidget {
                   avatar: Icon(customer == null ? Icons.person_add_alt_1_outlined : Icons.person_rounded, size: 18),
                   label: Text(
                     customer == null
-                        ? 'Customer'
+                        ? shopWords.customer
                         : (owes != null && owes.theyOwe
-                              ? '${customer.name}  owes ${veiled(context, Fmt.money(owes.balance))}'
+                              ? shopWords.sellCustomerOwes(customer.name, veiled(context, Fmt.money(owes.balance)))
                               : customer.name),
                   ),
                   onPressed: shop.canEdit
                       ? () async {
-                          final p = await pickPerson(context, title: 'Customer');
+                          final p = await pickPerson(context, title: shopWords.customer);
                           if (p != null) shop.setCustomer(p.id);
                         }
                       : null,
@@ -968,7 +969,7 @@ class TicketPanel extends StatelessWidget {
                 ),
                 if (hasWholesale)
                   FilterChip(
-                    label: const Text('Wholesale'),
+                    label: Text(shopWords.wholesale),
                     selected: ticket.wholesale,
                     onSelected: shop.canEdit ? shop.setWholesale : null,
                   ),
@@ -987,7 +988,7 @@ class TicketPanel extends StatelessWidget {
                           Icon(Icons.shopping_cart_outlined, size: 40, color: c.muted.withValues(alpha: 0.6)),
                           const SizedBox(height: 10),
                           Text(
-                            'Tap a product or scan a barcode',
+                            shopWords.sellTicketEmpty,
                             style: t.bodyMedium?.copyWith(color: c.muted),
                             textAlign: TextAlign.center,
                           ),
@@ -1007,13 +1008,13 @@ class TicketPanel extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(18, 10, 18, 0),
             child: Column(
               children: [
-                _SumRow('Subtotal', veiled(context, Fmt.money(ticket.subtotal))),
+                _SumRow(shopWords.subtotal, veiled(context, Fmt.money(ticket.subtotal))),
                 InkWell(
                   onTap: ticket.isEmpty || !shop.canEdit ? null : () => askDiscount(context),
                   borderRadius: BorderRadius.circular(6),
                   child: ticket.discountAmount > 0
                       ? _SumRow(
-                          ticket.percent ? 'Discount (${qtyText(ticket.discount)}%)' : 'Discount',
+                          ticket.percent ? shopWords.discountPercent(qtyText(ticket.discount)) : shopWords.discount,
                           veiled(context, '-${Fmt.money(ticket.discountAmount)}'),
                           color: c.outText,
                         )
@@ -1024,7 +1025,7 @@ class TicketPanel extends StatelessWidget {
                               Icon(Icons.sell_outlined, size: 16, color: ticket.isEmpty ? c.muted : scheme.primary),
                               const SizedBox(width: 6),
                               Text(
-                                'Add a discount',
+                                shopWords.discountAdd,
                                 style: t.bodyMedium?.copyWith(
                                   color: ticket.isEmpty ? c.muted : scheme.primary,
                                   fontWeight: FontWeight.w600,
@@ -1038,7 +1039,7 @@ class TicketPanel extends StatelessWidget {
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    Text('Total', style: t.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+                    Text(texts.total, style: t.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
                     const Spacer(),
                     Flexible(
                       child: FittedBox(
@@ -1143,8 +1144,8 @@ class _TicketLineRow extends StatelessWidget {
                   const SizedBox(height: 2),
                   Text(
                     loose
-                        ? '${qtyText(line.quantity)} ${line.unit.short} at ${veiled(context, Fmt.money(line.price))}'
-                        : '${veiled(context, Fmt.money(line.price))} each',
+                        ? shopWords.sellAt(qtyText(line.quantity), line.unit.short, veiled(context, Fmt.money(line.price)))
+                        : shopWords.sellEach(veiled(context, Fmt.money(line.price))),
                     style: moneyStyle(t.bodySmall, color: c.muted, weight: FontWeight.w400),
                   ),
                 ],
@@ -1196,7 +1197,7 @@ class ChargeButton extends StatelessWidget {
   final bool enabled;
   final VoidCallback onTap;
   final double height;
-  final String label;
+  final String? label;
 
   final bool showTotal;
 
@@ -1206,7 +1207,7 @@ class ChargeButton extends StatelessWidget {
     required this.enabled,
     required this.onTap,
     this.height = 56,
-    this.label = 'Charge',
+    this.label,
     this.showTotal = true,
   });
 
@@ -1227,7 +1228,7 @@ class ChargeButton extends StatelessWidget {
         children: [
           const Icon(Icons.point_of_sale_rounded, size: 22),
           const SizedBox(width: 10),
-          Flexible(child: FittedBox(fit: BoxFit.scaleDown, child: Text(label))),
+          Flexible(child: FittedBox(fit: BoxFit.scaleDown, child: Text(label ?? shopWords.charge))),
           if (showTotal) ...[
             const Spacer(),
             Flexible(
@@ -1288,7 +1289,7 @@ class _TicketBar extends StatelessWidget {
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 Text(
-                                  ticket.isEmpty ? 'No items yet' : '${qtyText(n)} ${n == 1 ? 'item' : 'items'}',
+                                  ticket.isEmpty ? shopWords.sellNoItems : n == 1 ? shopWords.itemOne : shopWords.items(qtyText(n)),
                                   style: t.labelMedium?.copyWith(color: c.muted),
                                 ),
                                 FittedBox(
@@ -1356,13 +1357,13 @@ class _SellMenu extends StatelessWidget {
   Widget build(BuildContext context) {
     final shop = context.watch<ShopController>();
     return PopupMenuButton<String>(
-      tooltip: 'More',
+      tooltip: texts.more,
       icon: const Icon(Icons.more_vert_rounded),
       position: PopupMenuPosition.under,
       onSelected: (v) {
         switch (v) {
           case 'quick':
-            askAmount(context, title: 'Quick sale').then((a) {
+            askAmount(context, title: shopWords.sellQuick).then((a) {
               if (a != null && a > 0) shop.addQuick(null, a);
             });
           case 'held':
@@ -1376,12 +1377,12 @@ class _SellMenu extends StatelessWidget {
         }
       },
       itemBuilder: (_) => [
-        if (shop.canEdit) _item('quick', Icons.bolt_rounded, 'Quick sale (no product)'),
-        _item('held', Icons.inventory_rounded, 'Tickets on hold (${shop.held.length})'),
-        _item('last', Icons.receipt_rounded, 'Last receipt'),
+        if (shop.canEdit) _item('quick', Icons.bolt_rounded, shopWords.menuQuick),
+        _item('held', Icons.inventory_rounded, shopWords.menuHeld(shop.held.length)),
+        _item('last', Icons.receipt_rounded, shopWords.menuLast),
         if (shop.canEdit)
-          _item('till', Icons.point_of_sale_outlined, shop.till == null ? 'Open the till' : 'Close the till'),
-        if (shop.canEdit) _item('details', Icons.storefront_outlined, 'Shop details for receipts'),
+          _item('till', Icons.point_of_sale_outlined, shop.till == null ? shopWords.tillOpen : shopWords.tillClose),
+        if (shop.canEdit) _item('details', Icons.storefront_outlined, shopWords.details),
       ],
     );
   }
@@ -1392,8 +1393,8 @@ class _SellMenu extends StatelessWidget {
   );
 }
 
-Future<double?> askAmount(BuildContext context, {required String title, String label = 'Amount', double? initial}) {
-  final ctrl = TextEditingController(text: initial == null ? '' : qtyText(initial));
+Future<double?> askAmount(BuildContext context, {required String title}) {
+  final ctrl = TextEditingController();
   return showDialog<double>(
     context: context,
     builder: (ctx) {
@@ -1406,11 +1407,11 @@ Future<double?> askAmount(BuildContext context, {required String title, String l
         title: Text(title),
         content: SizedBox(
           width: 340,
-          child: AmountField(controller: ctrl, label: label, autofocus: true, onSubmitted: (_) => done()),
+          child: AmountField(controller: ctrl, label: texts.amount, autofocus: true, onSubmitted: (_) => done()),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
-          FilledButton(onPressed: done, child: const Text('Add')),
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(texts.cancel)),
+          FilledButton(onPressed: done, child: Text(texts.add)),
         ],
       );
     },
@@ -1438,14 +1439,14 @@ Future<double?> askLooseQuantity(BuildContext context, ShopProduct p, bool whole
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text('${Fmt.money(price)} a ${p.unit.label.toLowerCase()}', style: TextStyle(color: ctx.cash.muted)),
+                Text(shopWords.sellPriceOf(Fmt.money(price), p.unit.name), style: TextStyle(color: ctx.cash.muted)),
                 const SizedBox(height: 14),
                 TextField(
                   controller: qty,
                   autofocus: true,
                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
                   inputFormatters: [qtyFormatter],
-                  decoration: InputDecoration(labelText: 'Quantity', suffixText: p.unit.short),
+                  decoration: InputDecoration(labelText: shopWords.sellQuantity, suffixText: p.unit.short),
                   onChanged: (v) {
                     final q = double.tryParse(v.trim());
                     amount.text = q == null ? '' : qtyText((q * price * 100).roundToDouble() / 100);
@@ -1455,8 +1456,8 @@ Future<double?> askLooseQuantity(BuildContext context, ShopProduct p, bool whole
                 const SizedBox(height: 14),
                 AmountField(
                   controller: amount,
-                  label: 'Or the amount',
-                  helper: 'Type what the customer wants to spend',
+                  label: shopWords.sellOrAmount,
+                  helper: shopWords.sellOrAmountHelp,
                   onChanged: (v) {
                     final a = readAmount(v);
                     qty.text = a == null ? '' : qtyText(quantityFor(a, price));
@@ -1467,8 +1468,8 @@ Future<double?> askLooseQuantity(BuildContext context, ShopProduct p, bool whole
             ),
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
-            FilledButton(onPressed: done, child: const Text('Add')),
+            TextButton(onPressed: () => Navigator.pop(ctx), child: Text(texts.cancel)),
+            FilledButton(onPressed: done, child: Text(texts.add)),
           ],
         );
       },
@@ -1504,11 +1505,11 @@ Future<void> editTicketLine(BuildContext context, TicketLine line) async {
                 autofocus: true,
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                 inputFormatters: [qtyFormatter],
-                decoration: InputDecoration(labelText: 'Quantity', suffixText: line.unit.short),
+                decoration: InputDecoration(labelText: shopWords.sellQuantity, suffixText: line.unit.short),
                 onSubmitted: (_) => save(),
               ),
               const SizedBox(height: 14),
-              AmountField(controller: price, label: 'Price each', onSubmitted: (_) => save()),
+              AmountField(controller: price, label: shopWords.sellPriceEach, onSubmitted: (_) => save()),
             ],
           ),
         ),
@@ -1520,9 +1521,9 @@ Future<void> editTicketLine(BuildContext context, TicketLine line) async {
             },
             style: TextButton.styleFrom(foregroundColor: AppTheme.errorColor),
             icon: const Icon(Icons.delete_outline_rounded),
-            label: const Text('Remove'),
+            label: Text(texts.remove),
           ),
-          FilledButton(onPressed: save, child: const Text('Save')),
+          FilledButton(onPressed: save, child: Text(texts.save)),
         ],
       );
     },
@@ -1545,7 +1546,7 @@ Future<void> askDiscount(BuildContext context) async {
         }
 
         return AlertDialog(
-          title: const Text('Discount'),
+          title: Text(shopWords.discount),
           content: SizedBox(
             width: 340,
             child: Column(
@@ -1553,9 +1554,9 @@ Future<void> askDiscount(BuildContext context) async {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 SegmentedButton<bool>(
-                  segments: const [
-                    ButtonSegment(value: false, label: Text('Amount')),
-                    ButtonSegment(value: true, label: Text('Percent')),
+                  segments: [
+                    ButtonSegment(value: false, label: Text(texts.amount)),
+                    ButtonSegment(value: true, label: Text(shopWords.discountPercentChoice)),
                   ],
                   selected: {percent},
                   onSelectionChanged: (s) => setState(() => percent = s.first),
@@ -1567,14 +1568,14 @@ Future<void> askDiscount(BuildContext context) async {
                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
                   inputFormatters: [amountFormatter],
                   decoration: InputDecoration(
-                    labelText: percent ? 'Percent off' : 'Amount off',
+                    labelText: percent ? shopWords.discountPercentOff : shopWords.discountAmountOff,
                     suffixText: percent ? '%' : null,
                     prefixText: percent || Fmt.currency.isEmpty ? null : '${Fmt.currency} ',
                   ),
                   onSubmitted: (_) => save(),
                 ),
                 const SizedBox(height: 8),
-                Text('On a total of ${Fmt.money(t.subtotal)}', style: TextStyle(color: ctx.cash.muted)),
+                Text(shopWords.discountTotal(Fmt.money(t.subtotal)), style: TextStyle(color: ctx.cash.muted)),
               ],
             ),
           ),
@@ -1585,9 +1586,9 @@ Future<void> askDiscount(BuildContext context) async {
                   shop.setDiscount(0);
                   Navigator.pop(ctx);
                 },
-                child: const Text('No discount'),
+                child: Text(shopWords.discountNone),
               ),
-            FilledButton(onPressed: save, child: const Text('Apply')),
+            FilledButton(onPressed: save, child: Text(shopWords.discountApply)),
           ],
         );
       },
@@ -1607,35 +1608,36 @@ Future<void> showHeldTickets(BuildContext context) {
         builder: (ctx, shop, _) {
           final t = Theme.of(ctx).textTheme;
           if (shop.held.isEmpty) {
-            return const SizedBox(
+            return SizedBox(
               height: 220,
               child: EmptyState(
                 icon: Icons.inventory_rounded,
-                title: 'No tickets on hold',
-                message: 'Hold a ticket to serve someone else, then pick it up here.',
+                title: shopWords.heldNone,
+                message: shopWords.heldNoneText,
               ),
             );
           }
+          String names(Ticket h) =>
+              '${h.lines.take(3).map((l) => l.name).join(texts.comma)}${h.lines.length > 3 ? '...' : ''}';
           return ListView(
             shrinkWrap: true,
             padding: const EdgeInsets.only(bottom: 16),
             children: [
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
-                child: Text('Tickets on hold', style: t.titleMedium),
+                child: Text(shopWords.heldTitle, style: t.titleMedium),
               ),
               for (final h in shop.held)
                 ListTile(
                   leading: const Icon(Icons.receipt_outlined),
                   title: Text(
                     [
-                      '${qtyText(h.itemCount)} items',
+                      shopWords.heldItems(qtyText(h.itemCount)),
                       if (shop.person(h.customerId) != null) shop.person(h.customerId)!.name,
                     ].join('  ·  '),
                   ),
                   subtitle: Text(
-                    '${h.heldAt == null ? '' : 'Held at ${Fmt.time(h.heldAt!)}:  '}'
-                    '${h.lines.take(3).map((l) => l.name).join(', ')}${h.lines.length > 3 ? '...' : ''}',
+                    h.heldAt == null ? names(h) : shopWords.heldAt(Fmt.time(h.heldAt!), names(h)),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -1644,7 +1646,7 @@ Future<void> showHeldTickets(BuildContext context) {
                     children: [
                       Text(Fmt.money(h.total), style: moneyStyle(t.titleSmall)),
                       IconButton(
-                        tooltip: 'Throw away',
+                        tooltip: shopWords.heldThrowAway,
                         icon: const Icon(Icons.close_rounded),
                         onPressed: () => shop.dropHeld(h),
                       ),

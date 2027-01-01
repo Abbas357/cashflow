@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 
 import '../data/models/models.dart';
 import '../data/repositories/tailor_repository.dart';
+import '../l10n/shared_texts.dart';
 import 'ledger_controller.dart';
 import 'tailor.dart';
 
@@ -33,7 +34,7 @@ class TailorController extends ChangeNotifier {
 
   bool get canEdit => ledger.current?.id == accountId && (ledger.current?.canEdit ?? false);
 
-  String get name => ledger.accounts.where((a) => a.id == accountId).firstOrNull?.name ?? 'Tailor';
+  String get name => ledger.accounts.where((a) => a.id == accountId).firstOrNull?.name ?? texts.typeTailor;
 
   /// The name at the top of a receipt: the shop set here, else the account's name.
   String get shop => book.settings.name.trim().isEmpty ? name : book.settings.name.trim();

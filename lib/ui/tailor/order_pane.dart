@@ -4,6 +4,8 @@ import 'package:provider/provider.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../data/models/models.dart';
+import '../../l10n/shared_texts.dart';
+import '../../l10n/tailor_texts.dart';
 import '../../state/tailor_controller.dart';
 import '../../state/tailor_paper.dart' show clothText;
 import '../debt/debt_widgets.dart' show DebtButton;
@@ -33,7 +35,7 @@ class _OrderPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final o = context.watch<TailorController>().book.order(orderId);
     return Scaffold(
-      appBar: AppBar(title: Text(o == null ? 'Order' : 'Order ${o.number}')),
+      appBar: AppBar(title: Text(o == null ? tailorWords.order : tailorWords.orderNumbered(o.number))),
       body: Align(
         alignment: Alignment.topCenter,
         child: ConstrainedBox(
@@ -56,9 +58,9 @@ class OrderPane extends StatelessWidget {
   Future<void> _cancel(BuildContext context, OrderState o) async {
     final ok = await confirm(
       context,
-      title: 'Cancel order ${o.number}?',
-      message: 'It stays in the book marked as cancelled, and nothing is owed on it.',
-      confirmLabel: 'Cancel the order',
+      title: tailorWords.orderCancelTitle(o.number),
+      message: tailorWords.orderCancelText,
+      confirmLabel: tailorWords.orderCancelButton,
     );
     if (ok && context.mounted) await tailorTry(context, () => context.read<TailorController>().cancelOrder(o.id));
   }
@@ -78,7 +80,7 @@ class OrderPane extends StatelessWidget {
     final cash = context.cash;
     final o = c.book.order(orderId);
     if (o == null) {
-      return const EmptyState(icon: Icons.checkroom_rounded, title: 'Not here', message: 'This order is no longer here.');
+      return EmptyState(icon: Icons.checkroom_rounded, title: tailorWords.notHere, message: tailorWords.orderGone);
     }
     final edit = c.canEdit;
     final colors = tailorColors(context);
@@ -103,7 +105,7 @@ class OrderPane extends StatelessWidget {
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            NumberBadge('Order', o.number, o.open ? tailorTone(context) : cash.muted, size: 54),
+            NumberBadge(tailorWords.order, o.number, o.open ? tailorTone(context) : cash.muted, size: 54),
             const SizedBox(width: 14),
             Expanded(
               child: Column(
@@ -116,13 +118,13 @@ class OrderPane extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Flexible(child: Text(o.name, style: t.titleLarge?.copyWith(fontWeight: FontWeight.w700))),
-                        Icon(Icons.chevron_right_rounded, color: cash.muted, semanticLabel: 'Open the customer'),
+                        Icon(Icons.chevron_right_rounded, color: cash.muted, semanticLabel: tailorWords.customerOpen),
                       ],
                     ),
                   ),
                   if (o.customer != null)
                     Text(
-                      ['Customer ${o.customer!.number}', if (o.person?.phone.isNotEmpty ?? false) o.person!.phone].join('  ·  '),
+                      [tailorWords.customerNumbered('${o.customer!.number}'), if (o.person?.phone.isNotEmpty ?? false) o.person!.phone].join('  ·  '),
                       style: t.bodySmall?.copyWith(color: cash.muted),
                     ),
                   const SizedBox(height: 6),
@@ -137,7 +139,7 @@ class OrderPane extends StatelessWidget {
                 Text(Fmt.money(o.total), style: moneyStyle(t.titleLarge, weight: FontWeight.w800)),
                 if (o.counts)
                   Text(
-                    o.owing ? '${Fmt.money(o.balance)} to pay' : 'Paid',
+                    o.owing ? tailorWords.orderToPay(Fmt.money(o.balance)) : tailorWords.paid,
                     style: t.bodySmall?.copyWith(color: o.owing ? cash.outText : cash.inText, fontWeight: FontWeight.w600),
                   ),
               ],
@@ -151,12 +153,12 @@ class OrderPane extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
             child: Row(
               children: [
-                day('Taken', o.order.takenOn),
-                if (o.order.trialOn case final trial?) day('Trial', trial),
+                day(tailorWords.taken, o.order.takenOn),
+                if (o.order.trialOn case final trial?) day(tailorWords.trial, trial),
                 if (o.deliveredAt case final given?)
-                  day('Delivered', dayOf(given), color: cash.inText)
+                  day(tailorWords.delivered, dayOf(given), color: cash.inText)
                 else
-                  day('Delivery', o.order.deliveryOn, color: o.lateDays > 0 ? cash.outText : tailorTone(context)),
+                  day(tailorWords.delivery, o.order.deliveryOn, color: o.lateDays > 0 ? cash.outText : tailorTone(context)),
               ],
             ),
           ),
@@ -169,16 +171,16 @@ class OrderPane extends StatelessWidget {
         if (o.clash) ...[
           const SizedBox(height: 12),
           TailorNotice(
-            'Order number ${o.number} was also given on another device. This one was made later.',
+            tailorWords.orderClash(o.number),
             icon: Icons.warning_amber_rounded,
             color: warnColor(context),
             action: edit
                 ? TextButton(
                     onPressed: () async {
                       final n = await c.renumberOrder(o.id);
-                      if (context.mounted) toast(context, 'Now order $n. Give the customer the new receipt.');
+                      if (context.mounted) toast(context, tailorWords.orderNumberNow('$n'));
                     },
-                    child: const Text('Next number'),
+                    child: Text(tailorWords.orderNumberNext),
                   )
                 : null,
           ),
@@ -186,14 +188,14 @@ class OrderPane extends StatelessWidget {
         if (!o.counts && o.paid >= 0.005) ...[
           const SizedBox(height: 12),
           TailorNotice(
-            '${Fmt.money(o.paid)} was received on this order, and it was cancelled on another device. If the money was given back, open the payment below and take it back.',
+            tailorWords.orderCancelledPaid(Fmt.money(o.paid)),
             icon: Icons.warning_amber_rounded,
             color: warnColor(context),
           ),
         ] else if (o.overpaid >= 0.005) ...[
           const SizedBox(height: 12),
           TailorNotice(
-            'Paid ${Fmt.money(o.overpaid)} more than the order comes to. It was probably changed after a payment; check it, or take a payment back.',
+            tailorWords.orderOverpaid(Fmt.money(o.overpaid)),
             icon: Icons.warning_amber_rounded,
             color: warnColor(context),
           ),
@@ -205,7 +207,7 @@ class OrderPane extends StatelessWidget {
               if (o.owing)
                 Expanded(
                   child: DebtButton(
-                    label: 'Receive payment',
+                    label: tailorWords.receive,
                     icon: collectIcon,
                     color: colors.collect,
                     height: 46,
@@ -216,7 +218,7 @@ class OrderPane extends StatelessWidget {
               if (o.open)
                 Expanded(
                   child: DebtButton(
-                    label: 'Deliver',
+                    label: tailorWords.deliver,
                     icon: Icons.done_all_rounded,
                     color: colors.add,
                     height: 46,
@@ -231,25 +233,25 @@ class OrderPane extends StatelessWidget {
           spacing: 8,
           runSpacing: 8,
           children: [
-            action(Icons.receipt_long_outlined, 'Receipt', () => showOrderReceipt(context, o)),
-            if (o.counts && o.items.isNotEmpty) action(Icons.content_cut_rounded, 'Work slip', () => showWorkSlips(context, o)),
+            action(Icons.receipt_long_outlined, tailorWords.receipt, () => showOrderReceipt(context, o)),
+            if (o.counts && o.items.isNotEmpty) action(Icons.content_cut_rounded, tailorWords.workSlip, () => showWorkSlips(context, o)),
             if (o.open || o.owing)
               action(
                 Icons.notifications_active_outlined,
-                'Send a reminder',
+                texts.reminderSend,
                 () => showSendReminder(
                   context,
                   person: o.person,
                   message: tailorAskText(o, c.shop),
-                  subject: 'Order ${o.number}',
+                  subject: tailorWords.orderNumbered(o.number),
                 ),
               ),
-            if (edit && o.counts) action(Icons.edit_outlined, 'Edit', () => openOrderForm(context, orderId: o.id)),
+            if (edit && o.counts) action(Icons.edit_outlined, texts.edit, () => openOrderForm(context, orderId: o.id)),
           ],
         ),
         Padding(
           padding: const EdgeInsets.fromLTRB(2, 22, 0, 8),
-          child: Text('Garments  ${o.pieces}', style: t.titleSmall?.copyWith(color: cash.muted)),
+          child: Text(tailorWords.orderGarments(o.pieces), style: t.titleSmall?.copyWith(color: cash.muted)),
         ),
         for (final i in o.items) _ItemCard(o, i, onNext: edit && o.counts ? () => _on(context, o, i) : null),
         const SizedBox(height: 6),
@@ -260,12 +262,12 @@ class OrderPane extends StatelessWidget {
             child: Column(
               children: [
                 if (o.order.discount >= 0.005) ...[
-                  TailorSum('Garments', Fmt.money(o.subtotal)),
-                  TailorSum('Discount', '-${Fmt.money(o.order.discount)}'),
+                  TailorSum(texts.reportGarments, Fmt.money(o.subtotal)),
+                  TailorSum(tailorWords.discount, '-${Fmt.money(o.order.discount)}'),
                 ],
-                TailorSum('Total', Fmt.money(o.total), strong: true),
-                TailorSum('Paid', '-${Fmt.money(o.paid)}', color: cash.inText),
-                TailorSum('Balance', Fmt.money(o.balance), strong: true, color: o.owing ? cash.outText : null),
+                TailorSum(texts.total, Fmt.money(o.total), strong: true),
+                TailorSum(tailorWords.paid, '-${Fmt.money(o.paid)}', color: cash.inText),
+                TailorSum(tailorWords.balance, Fmt.money(o.balance), strong: true, color: o.owing ? cash.outText : null),
               ],
             ),
           ),
@@ -273,7 +275,7 @@ class OrderPane extends StatelessWidget {
         if (receipts.isNotEmpty) ...[
           Padding(
             padding: const EdgeInsets.fromLTRB(2, 22, 0, 8),
-            child: Text('Payments', style: t.titleSmall?.copyWith(color: cash.muted)),
+            child: Text(tailorWords.payments, style: t.titleSmall?.copyWith(color: cash.muted)),
           ),
           ReceiptRows(receipts, orderId: o.id),
         ],
@@ -286,7 +288,7 @@ class OrderPane extends StatelessWidget {
                 onPressed: () => _cancel(context, o),
                 style: TextButton.styleFrom(foregroundColor: AppTheme.errorColor),
                 icon: const Icon(Icons.block_rounded, size: 18),
-                label: const Text('Cancel the order'),
+                label: Text(tailorWords.orderCancelButton),
               ),
             ),
           ),
@@ -304,10 +306,10 @@ class _ItemCard extends StatelessWidget {
   const _ItemCard(this.order, this.item, {required this.onNext});
 
   static String _nextWord(TailorStage s) => switch (s) {
-    TailorStage.cutting => 'Start cutting',
-    TailorStage.stitching => 'Start stitching',
-    TailorStage.ready => 'It is ready',
-    _ => 'Deliver',
+    TailorStage.cutting => tailorWords.stageStartCutting,
+    TailorStage.stitching => tailorWords.stageStartStitching,
+    TailorStage.ready => tailorWords.stageIsReady,
+    _ => tailorWords.deliver,
   };
 
   void _measurements(BuildContext context, TailorSet s) {
@@ -327,13 +329,19 @@ class _ItemCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text('${item.name}, ${c.book.customer(s.personId)?.name ?? 'customer'}', style: t.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
-              Text('Measured ${Fmt.day(s.day)}', style: t.bodySmall?.copyWith(color: ctx.cash.muted)),
+              Text(
+                switch (c.book.customer(s.personId)?.name) {
+                  final name? => '${item.name}${texts.comma}$name',
+                  null => tailorWords.setOfCustomer(item.name),
+                },
+                style: t.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+              ),
+              Text(tailorWords.measuredOn(Fmt.day(s.day)), style: t.bodySmall?.copyWith(color: ctx.cash.muted)),
               const SizedBox(height: 12),
               SetValues(s, g),
               if (now != null && now.id != s.id) ...[
                 const SizedBox(height: 12),
-                TailorNotice('Newer ones were taken ${Fmt.day(now.day)}. This order keeps the ones it was made with.'),
+                TailorNotice(tailorWords.orderNewerSet(Fmt.day(now.day))),
               ],
             ],
           ),
@@ -385,7 +393,7 @@ class _ItemCard extends StatelessWidget {
                 Text(Fmt.money(i.total), style: moneyStyle(t.titleSmall)),
                 if (onNext != null)
                   PopupMenuButton<TailorStage>(
-                    tooltip: 'Set how far it is',
+                    tooltip: tailorWords.stageSet,
                     onSelected: (s) => s == TailorStage.delivered
                         ? openDeliver(context, order.id, itemId: i.id)
                         : tailorTry(context, () => c.setStage([i.id], s)),
@@ -423,7 +431,7 @@ class _ItemCard extends StatelessWidget {
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(
-                    i.deliveredAt != null ? 'Delivered ${Fmt.dayShort(i.deliveredAt!)}' : i.stage.label,
+                    i.deliveredAt != null ? tailorWords.deliveredOn(Fmt.dayShort(i.deliveredAt!)) : i.stage.label,
                     style: t.titleSmall?.copyWith(color: tone, fontWeight: FontWeight.w700),
                   ),
                 ),
@@ -437,11 +445,15 @@ class _ItemCard extends StatelessWidget {
             ),
             const SizedBox(height: 6),
             if (set == null)
-              line(measureIcon, 'No measurements', color: warnColor(context))
+              line(measureIcon, tailorWords.setNone, color: warnColor(context))
             else
               line(
                 measureIcon,
-                other ? "${c.book.customer(set.personId)?.name ?? 'Another customer'}'s measurements of ${Fmt.dayShort(set.day)}" : 'Measured ${Fmt.dayShort(set.day)}',
+                switch ((other, c.book.customer(set.personId)?.name)) {
+                  (false, _) => tailorWords.measuredOn(Fmt.dayShort(set.day)),
+                  (true, final name?) => tailorWords.setOf(name, Fmt.dayShort(set.day)),
+                  (true, null) => tailorWords.setOfAnother(Fmt.dayShort(set.day)),
+                },
                 onTap: () => _measurements(context, set),
               ),
             line(Icons.texture_rounded, clothText(i)),
@@ -485,7 +497,7 @@ class ClothPhoto extends StatelessWidget {
         Positioned(
           top: 6,
           right: 6,
-          child: IconButton.filledTonal(tooltip: 'Remove photo', icon: const Icon(Icons.close_rounded), onPressed: onRemove),
+          child: IconButton.filledTonal(tooltip: texts.photoRemove, icon: const Icon(Icons.close_rounded), onPressed: onRemove),
         ),
     ],
   );
@@ -506,7 +518,7 @@ Future<void> openDeliver(BuildContext context, String orderId, {String? itemId})
     await showTailorReceipt(context, receipt, fresh: true);
   } else {
     final left = c.book.order(orderId)?.balance ?? 0;
-    toast(context, left >= 0.005 ? 'Delivered. ${Fmt.money(left)} is still to pay.' : 'Delivered');
+    toast(context, left >= 0.005 ? tailorWords.deliveredOwing(Fmt.money(left)) : tailorWords.delivered);
   }
 }
 
@@ -557,7 +569,7 @@ class _DeliverSheetState extends State<_DeliverSheet> {
   Future<void> _save(OrderState o) async {
     if (_saving) return;
     final amount = typedMoney(_amount);
-    setState(() => _error = (amount * 100).round() > (o.balance * 100).round() ? 'More than is owed: at most ${Fmt.money(o.balance)}' : null);
+    setState(() => _error = (amount * 100).round() > (o.balance * 100).round() ? tailorWords.payOver(Fmt.money(o.balance)) : null);
     if (_error != null) return;
     setState(() => _saving = true);
     String? receipt;
@@ -592,8 +604,8 @@ class _DeliverSheetState extends State<_DeliverSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('Deliver to ${o.name}', style: t.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
-            Text('Order ${o.number}', style: t.bodySmall?.copyWith(color: cash.muted)),
+            Text(tailorWords.deliverTo(o.name), style: t.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
+            Text(tailorWords.orderNumbered(o.number), style: t.bodySmall?.copyWith(color: cash.muted)),
             const SizedBox(height: 8),
             for (final i in left)
               CheckboxListTile(
@@ -603,30 +615,30 @@ class _DeliverSheetState extends State<_DeliverSheet> {
                 value: _given.contains(i.id),
                 onChanged: (on) => setState(() => on! ? _given.add(i.id) : _given.remove(i.id)),
                 title: Text(i.quantity == 1 ? i.name : '${i.quantity} ${i.name}', style: t.bodyLarge),
-                subtitle: i.stage == TailorStage.ready ? null : Text('Still marked ${i.stage.label}', style: t.bodySmall?.copyWith(color: warnColor(context))),
+                subtitle: i.stage == TailorStage.ready ? null : Text(tailorWords.deliverStillAt(i.stage.name), style: t.bodySmall?.copyWith(color: warnColor(context))),
               ),
             const SizedBox(height: 10),
             if (!o.owing)
-              TailorNotice('Everything is paid.', icon: Icons.check_circle_outline_rounded, color: cash.inText)
+              TailorNotice(tailorWords.deliverPaid, icon: Icons.check_circle_outline_rounded, color: cash.inText)
             else ...[
               Container(
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
                 decoration: BoxDecoration(color: cash.outSoft, borderRadius: BorderRadius.circular(AppTheme.radius)),
                 child: Row(
                   children: [
-                    Expanded(child: Text('Still to pay', style: t.titleSmall)),
+                    Expanded(child: Text(tailorWords.deliverToPay, style: t.titleSmall)),
                     Text(Fmt.money(o.balance), style: moneyStyle(t.titleLarge, weight: FontWeight.w800, color: cash.outText)),
                   ],
                 ),
               ),
               const SizedBox(height: 14),
-              TailorMoneyField(_amount, 'Received now', error: _error, onChanged: (_) => setState(() => _error = null)),
+              TailorMoneyField(_amount, tailorWords.receivedNow, error: _error, onChanged: (_) => setState(() => _error = null)),
               const SizedBox(height: 8),
               Wrap(
                 spacing: 8,
                 children: [
-                  ActionChip(label: const Text('All of it'), onPressed: () => setState(() => _amount.text = plainMoney(o.balance))),
-                  ActionChip(label: const Text('Pays later'), onPressed: () => setState(_amount.clear)),
+                  ActionChip(label: Text(tailorWords.payAll), onPressed: () => setState(() => _amount.text = plainMoney(o.balance))),
+                  ActionChip(label: Text(tailorWords.payLater), onPressed: () => setState(_amount.clear)),
                 ],
               ),
               if (amount >= 0.005) ...[
@@ -638,7 +650,7 @@ class _DeliverSheetState extends State<_DeliverSheet> {
                   book: _book,
                   books: c.cashBooks,
                   cashIn: true,
-                  none: 'Add an Expense Tracker or a Shop to keep this money in a cash book too.',
+                  none: tailorWords.cashBookNone,
                   onRecord: (v) => setState(() => _record = v),
                   onBook: (a) => setState(() => _book = a),
                 ),
@@ -646,12 +658,12 @@ class _DeliverSheetState extends State<_DeliverSheet> {
               if (stays >= 0.005)
                 Padding(
                   padding: const EdgeInsets.only(top: 10),
-                  child: Text('${Fmt.money(stays)} stays owed.', style: t.bodyMedium?.copyWith(color: cash.outText, fontWeight: FontWeight.w600)),
+                  child: Text(tailorWords.staysOwed(Fmt.money(stays)), style: t.bodyMedium?.copyWith(color: cash.outText, fontWeight: FontWeight.w600)),
                 ),
             ],
             const SizedBox(height: 16),
             DebtButton(
-              label: amount >= 0.005 && o.owing ? 'Deliver and receive ${Fmt.money(amount)}' : 'Deliver',
+              label: amount >= 0.005 && o.owing ? tailorWords.deliverReceive(Fmt.money(amount)) : tailorWords.deliver,
               icon: Icons.done_all_rounded,
               color: tailorColors(context).add,
               onTap: _saving || _given.isEmpty || !c.canEdit ? null : () => _save(o),

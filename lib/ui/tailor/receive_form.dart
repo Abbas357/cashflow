@@ -6,6 +6,8 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/responsive.dart';
 import '../../data/models/models.dart';
+import '../../l10n/shared_texts.dart';
+import '../../l10n/tailor_texts.dart';
 import '../../state/settings_controller.dart';
 import '../../state/tailor_controller.dart';
 import '../debt/debt_widgets.dart' show DebtButton;
@@ -122,9 +124,9 @@ class _ReceiveFormState extends State<_ReceiveForm> {
     final amount = typedMoney(_amount);
     setState(() {
       _error = amount <= 0
-          ? 'Enter the amount received'
+          ? tailorWords.amountReceivedMissing
           : (amount * 100).round() > (_owed * 100).round()
-          ? 'More than is owed: at most ${Fmt.money(_owed)}'
+          ? tailorWords.payOver(Fmt.money(_owed))
           : null;
     });
     if (_error != null) return;
@@ -167,7 +169,7 @@ class _ReceiveFormState extends State<_ReceiveForm> {
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Receive payment'),
+            Text(tailorWords.receive),
             Text(d?.name ?? order?.name ?? c.shop, style: t.labelSmall),
           ],
         ),
@@ -178,16 +180,16 @@ class _ReceiveFormState extends State<_ReceiveForm> {
           if (dues.isEmpty && !payable)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 24),
-              child: Text('Nobody owes anything.', style: t.bodyMedium, textAlign: TextAlign.center),
+              child: Text(tailorWords.owedNobody, style: t.bodyMedium, textAlign: TextAlign.center),
             ),
           if (dues.isNotEmpty && (!payable || (widget.personId == null && widget.orderId == null))) ...[
-            Text('From', style: t.labelLarge),
+            Text(tailorWords.receiveFrom, style: t.labelLarge),
             const SizedBox(height: 8),
             if (dues.length > 6) ...[
               TextField(
                 controller: _search,
                 onChanged: (_) => setState(() {}),
-                decoration: const InputDecoration(hintText: 'Name, phone or number', prefixIcon: Icon(Icons.search_rounded), isDense: true),
+                decoration: InputDecoration(hintText: tailorWords.searchHint, prefixIcon: const Icon(Icons.search_rounded), isDense: true),
               ),
               const SizedBox(height: 8),
             ],
@@ -212,15 +214,15 @@ class _ReceiveFormState extends State<_ReceiveForm> {
           ],
           if (payable) ...[
             if (d != null && owing.length > 1) ...[
-              Text('For', style: t.labelLarge),
+              Text(tailorWords.receiveFor, style: t.labelLarge),
               const SizedBox(height: 8),
               Wrap(
                 spacing: 8,
                 runSpacing: 8,
                 children: [
                   for (final (id, label) in [
-                    (null, 'All orders, oldest first  ${Fmt.money(d.owed)}'),
-                    for (final o in owing) (o.id, 'Order ${o.number}  ${Fmt.money(o.balance)}'),
+                    (null, tailorWords.receiveAllOrders(Fmt.money(d.owed))),
+                    for (final o in owing) (o.id, tailorWords.receiveOrder(o.number, Fmt.money(o.balance))),
                   ])
                     ChoiceChip(
                       label: Text(label),
@@ -243,21 +245,23 @@ class _ReceiveFormState extends State<_ReceiveForm> {
               onChanged: (_) => setState(() => _error = null),
               onSubmitted: (_) => _save(),
               decoration: InputDecoration(
-                labelText: 'Amount received',
+                labelText: tailorWords.amountReceived,
                 labelStyle: TextStyle(color: cash.inText, fontWeight: FontWeight.w600),
                 floatingLabelStyle: TextStyle(color: cash.inText, fontWeight: FontWeight.w600),
                 prefixText: Fmt.currency.isEmpty ? null : '${Fmt.currency}  ',
                 errorText: _error,
                 errorMaxLines: 2,
                 helperText: _order != null
-                    ? 'Order ${_order!.number} still owes ${Fmt.money(_owed)}'
-                    : 'Owes ${Fmt.money(_owed)} for ${owing.length == 1 ? 'order ${owing.first.number}' : '${owing.length} orders'}, since ${Fmt.dayShort(d!.owingSince!)}',
+                    ? tailorWords.receiveOwesOrder(_order!.number, Fmt.money(_owed))
+                    : owing.length == 1
+                    ? tailorWords.receiveOwesOne(Fmt.money(_owed), owing.first.number, Fmt.dayShort(d!.owingSince!))
+                    : tailorWords.receiveOwesMany(owing.length, Fmt.money(_owed), Fmt.dayShort(d!.owingSince!)),
                 helperMaxLines: 2,
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(AppTheme.radius),
                   borderSide: BorderSide(color: cash.inText, width: 1.5),
                 ),
-                suffixIcon: IconButton(tooltip: 'Calculator', icon: const Icon(Icons.calculate_outlined), onPressed: _calculator),
+                suffixIcon: IconButton(tooltip: texts.calculator, icon: const Icon(Icons.calculate_outlined), onPressed: _calculator),
               ),
             ),
             if (split.isNotEmpty) ...[
@@ -270,15 +274,18 @@ class _ReceiveFormState extends State<_ReceiveForm> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       if (_order == null && owing.length > 1) ...[
-                        Text('Oldest order first', style: t.labelMedium?.copyWith(color: cash.muted)),
+                        Text(tailorWords.receiveOldest, style: t.labelMedium?.copyWith(color: cash.muted)),
                         const SizedBox(height: 4),
                       ],
                       for (final (o, part) in split)
                         TailorSum(
-                          'Order ${o.number}, ${Fmt.dayShort(o.order.takenOn)}${(part * 100).round() < (o.balance * 100).round() ? ' (part)' : ''}',
+                          ((part * 100).round() < (o.balance * 100).round() ? tailorWords.receivePart : tailorWords.orderAndDay)(
+                            o.number,
+                            Fmt.dayShort(o.order.takenOn),
+                          ),
                           Fmt.money(part),
                         ),
-                      if (owed - amount >= 0.005) TailorSum('Still owed after this', Fmt.money(owed - amount), color: cash.outText),
+                      if (owed - amount >= 0.005) TailorSum(tailorWords.receiveStill, Fmt.money(owed - amount), color: cash.outText),
                     ],
                   ),
                 ),
@@ -291,19 +298,19 @@ class _ReceiveFormState extends State<_ReceiveForm> {
               onTap: _pickDate,
               borderRadius: BorderRadius.circular(AppTheme.radius),
               child: InputDecorator(
-                decoration: const InputDecoration(labelText: 'Received on', prefixIcon: Icon(Icons.calendar_today_outlined)),
+                decoration: InputDecoration(labelText: tailorWords.receivedOn, prefixIcon: const Icon(Icons.calendar_today_outlined)),
                 child: Text(Fmt.day(_date)),
               ),
             ),
             const SizedBox(height: 14),
-            NoteField(controller: _note, focusNode: _noteFocus, notes: _notes, label: 'Note (optional)', hint: 'A reference'),
+            NoteField(controller: _note, focusNode: _noteFocus, notes: _notes, label: tailorWords.noteOptional, hint: tailorWords.receiveNoteHint),
             const SizedBox(height: 14),
             CashBookChoice(
               record: _record,
               book: _book,
               books: c.cashBooks,
               cashIn: true,
-              none: 'Add an Expense Tracker or a Shop to keep this money in a cash book too.',
+              none: tailorWords.cashBookNone,
               onRecord: (v) => setState(() => _record = v),
               onBook: (a) => setState(() => _book = a),
             ),
@@ -314,7 +321,7 @@ class _ReceiveFormState extends State<_ReceiveForm> {
         child: Padding(
           padding: EdgeInsets.fromLTRB(side, 8, side, 12 + MediaQuery.viewInsetsOf(context).bottom),
           child: DebtButton(
-            label: 'Receive payment',
+            label: tailorWords.receive,
             icon: collectIcon,
             color: tailorColors(context).collect,
             onTap: _saving || !payable || !c.canEdit ? null : _save,
@@ -335,7 +342,7 @@ class MethodChips extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      Text('Paid by', style: Theme.of(context).textTheme.labelLarge),
+      Text(tailorWords.paidBy, style: Theme.of(context).textTheme.labelLarge),
       const SizedBox(height: 8),
       Wrap(
         spacing: 8,
@@ -371,9 +378,12 @@ class ReceiptRows extends StatelessWidget {
               subtitle: Text(
                 [
                   r.method.label,
-                  if (orderId == null) 'order ${[for (final (o, _) in r.rows) o.number].join(', ')}' else if (r.rows.length > 1) 'part of ${Fmt.money(r.amount)}',
+                  if (orderId == null)
+                    tailorWords.receiptOrdersInside([for (final (o, _) in r.rows) o.number].join(texts.comma))
+                  else if (r.rows.length > 1)
+                    tailorWords.receiptPartOf(Fmt.money(r.amount)),
                   if (r.note.trim().isNotEmpty) r.note.trim(),
-                ].join(', '),
+                ].join(texts.comma),
               ),
               trailing: Text(
                 Fmt.money(orderId == null ? r.amount : r.rows.firstWhere((x) => x.$1.id == orderId).$2.amount),
@@ -413,12 +423,15 @@ class _ReceiptSheet extends StatelessWidget {
 
   Future<void> _delete(BuildContext context, TailorReceipt r) async {
     final c = context.read<TailorController>();
-    final line = c.canTakeLine(r.entryId) ? ' Its Cash In line in ${c.lines[r.entryId]!.$1} goes too.' : '';
+
     final ok = await confirm(
       context,
-      title: 'Take back this payment?',
-      message: '${Fmt.money(r.amount)} on ${Fmt.dayShort(r.at)} no longer counts, and ${r.rows.first.$1.name} owes it again.$line',
-      confirmLabel: 'Take back',
+      title: tailorWords.receiptTakeTitle,
+      message: [
+        tailorWords.receiptTakeText(Fmt.money(r.amount), Fmt.dayShort(r.at), r.rows.first.$1.name),
+        if (c.canTakeLine(r.entryId)) tailorWords.receiptTakeLine(c.lines[r.entryId]!.$1),
+      ].join(' '),
+      confirmLabel: tailorWords.receiptTake,
     );
     if (!ok || !context.mounted) return;
     await c.deleteReceipt(receiptId);
@@ -432,9 +445,9 @@ class _ReceiptSheet extends StatelessWidget {
     final cash = context.cash;
     final r = c.book.receipt(receiptId);
     if (r == null) {
-      return const Padding(
-        padding: EdgeInsets.all(24),
-        child: EmptyState(icon: Icons.receipt_outlined, title: 'Payment taken back', message: 'This payment no longer counts.'),
+      return Padding(
+        padding: const EdgeInsets.all(24),
+        child: EmptyState(icon: Icons.receipt_outlined, title: tailorWords.receiptTaken, message: tailorWords.receiptTakenText),
       );
     }
     final receipt = tailorPayment(r, c.book, shop: c.shop);
@@ -453,7 +466,7 @@ class _ReceiptSheet extends StatelessWidget {
                   children: [
                     Icon(Icons.check_circle_rounded, color: cash.inText),
                     const SizedBox(width: 8),
-                    Expanded(child: Text('Received: ${Fmt.money(r.amount)}', style: t.titleMedium)),
+                    Expanded(child: Text(tailorWords.receiptReceived(Fmt.money(r.amount)), style: t.titleMedium)),
                   ],
                 ),
               ),
@@ -462,7 +475,7 @@ class _ReceiptSheet extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.only(top: 8),
                 child: Text(
-                  line.$2 ? 'Its Cash In line was deleted in ${line.$1}.' : 'Also a Cash In line in ${line.$1}.',
+                  line.$2 ? tailorWords.receiptLineGone(line.$1) : tailorWords.receiptLineIn(line.$1),
                   style: t.bodySmall?.copyWith(color: cash.muted),
                 ),
               ),
@@ -479,7 +492,7 @@ class _ReceiptSheet extends StatelessWidget {
                   onPressed: () => _delete(context, r),
                   style: TextButton.styleFrom(foregroundColor: AppTheme.errorColor),
                   icon: const Icon(Icons.undo_rounded, size: 18),
-                  label: const Text('Take back this payment'),
+                  label: Text(tailorWords.receiptTakeBack),
                 ),
               ),
           ],

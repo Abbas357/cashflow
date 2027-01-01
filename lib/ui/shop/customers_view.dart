@@ -6,6 +6,8 @@ import 'package:provider/provider.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../data/models/models.dart';
+import '../../l10n/shared_texts.dart';
+import '../../l10n/shop_texts.dart';
 import '../../services/contact_picker.dart';
 import '../../state/debts.dart';
 import '../../state/ledger_controller.dart';
@@ -21,13 +23,17 @@ import 'sales_view.dart';
 import 'shop_widgets.dart';
 
 enum _Show {
-  all('All'),
-  owe('Owe you'),
-  owed('You owe'),
-  due('Due');
+  all,
+  owe,
+  owed,
+  due;
 
-  final String label;
-  const _Show(this.label);
+  String get label => switch (this) {
+    all => texts.all,
+    owe => shopWords.customersOwe,
+    owed => shopWords.youOwe,
+    due => shopWords.due,
+  };
 }
 
 class CustomersView extends StatefulWidget {
@@ -79,7 +85,7 @@ class _CustomersViewState extends State<CustomersView> {
         children: [
           Expanded(
             child: Kpi(
-              label: 'Customers owe you',
+              label: shopWords.customersOweYou,
               value: veiled(context, Fmt.money(shop.credit.toGet)),
               color: c.inText,
               icon: takeIcon,
@@ -88,7 +94,7 @@ class _CustomersViewState extends State<CustomersView> {
           const SizedBox(width: 10),
           Expanded(
             child: Kpi(
-              label: 'You owe suppliers',
+              label: shopWords.youOweSuppliers,
               value: veiled(context, Fmt.money(shop.credit.toGive)),
               color: c.outText,
               icon: giveIcon,
@@ -107,7 +113,7 @@ class _CustomersViewState extends State<CustomersView> {
                 if (p != null && context.mounted) _open(context, p.id);
               },
               icon: const Icon(Icons.person_add_alt_1_outlined),
-              label: const Text('Add'),
+              label: Text(texts.add),
             )
           : null,
       body: LayoutBuilder(
@@ -122,9 +128,9 @@ class _CustomersViewState extends State<CustomersView> {
                 child: TextField(
                   controller: _search,
                   onChanged: (_) => setState(() {}),
-                  decoration: const InputDecoration(
-                    hintText: 'Search by name or phone',
-                    prefixIcon: Icon(Icons.search_rounded),
+                  decoration: InputDecoration(
+                    hintText: shopWords.customersSearchHint,
+                    prefixIcon: const Icon(Icons.search_rounded),
                     isDense: true,
                   ),
                 ),
@@ -157,11 +163,10 @@ class _CustomersViewState extends State<CustomersView> {
                 child: list.isEmpty
                     ? EmptyState(
                         icon: Icons.people_alt_outlined,
-                        title: shop.people.isEmpty ? 'No customers yet' : 'Nobody here',
+                        title: shop.people.isEmpty ? shopWords.customersEmpty : shopWords.customersNobody,
                         message: shop.people.isEmpty
-                            ? 'Add customers who buy on credit, and suppliers you buy stock from. '
-                                  'Choose a customer on the ticket to sell on credit.'
-                            : 'Nobody matches.',
+                            ? shopWords.customersEmptyText
+                            : shopWords.customersNoMatch,
                       )
                     : ListView.separated(
                         padding: const EdgeInsets.only(bottom: 88).clearOfSystemBars(context),
@@ -198,10 +203,10 @@ class _CustomersViewState extends State<CustomersView> {
               VerticalDivider(width: 1, color: c.hairline),
               Expanded(
                 child: chosen == null
-                    ? const EmptyState(
+                    ? EmptyState(
                         icon: Icons.person_outline_rounded,
-                        title: 'Pick someone',
-                        message: 'What they owe, or what you owe them, shows here.',
+                        title: shopWords.customersPick,
+                        message: shopWords.customersPickText,
                       )
                     : BesideList(
                         id: chosen.person.id,
@@ -228,7 +233,7 @@ class _CustomersViewState extends State<CustomersView> {
           builder: (_) => ChangeNotifierProvider.value(
             value: shop,
             child: Scaffold(
-              appBar: AppBar(title: Text(shop.person(personId)?.name ?? 'Customer')),
+              appBar: AppBar(title: Text(shop.person(personId)?.name ?? shopWords.customer)),
               body: _PersonPane(personId: personId, onGone: () => Navigator.maybePop(context)),
             ),
           ),
@@ -260,14 +265,14 @@ class _PersonPaneState extends State<_PersonPane> {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setState) => AlertDialog(
-          title: Text(theyPay ? '${person.name} paid you' : 'You paid ${person.name}'),
+          title: Text(theyPay ? shopWords.customerPaidYou(person.name) : shopWords.customerYouPaid(person.name)),
           content: SizedBox(
             width: 400,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                AmountField(controller: amount, label: 'Amount', autofocus: true),
+                AmountField(controller: amount, label: texts.amount, autofocus: true),
                 const SizedBox(height: 14),
                 Wrap(
                   spacing: 8,
@@ -285,14 +290,14 @@ class _PersonPaneState extends State<_PersonPane> {
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  theyPay ? 'A Cash In line is added to the cash book.' : 'A Cash Out line is added to the cash book.',
+                  theyPay ? shopWords.customerLineIn : shopWords.customerLineOut,
                   style: Theme.of(ctx).textTheme.bodySmall?.copyWith(color: ctx.cash.muted),
                 ),
               ],
             ),
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+            TextButton(onPressed: () => Navigator.pop(ctx), child: Text(texts.cancel)),
             FilledButton(
               onPressed: () async {
                 final v = readAmount(amount.text);
@@ -300,7 +305,7 @@ class _PersonPaneState extends State<_PersonPane> {
                 Navigator.pop(ctx);
                 await shop.pay(person, type, v, method: method);
               },
-              child: const Text('Save'),
+              child: Text(texts.save),
             ),
           ],
         ),
@@ -310,14 +315,14 @@ class _PersonPaneState extends State<_PersonPane> {
 
   Future<void> _remove(ShopController shop, PersonDebt d) async {
     if (!d.isSettled) {
-      toast(context, 'Settle what is owed first');
+      toast(context, shopWords.customerSettleFirst);
       return;
     }
     final ok = await confirm(
       context,
-      title: 'Remove ${d.person.name}?',
-      message: 'Old sales keep their receipts, with no name on them.',
-      confirmLabel: 'Remove',
+      title: shopWords.removeTitle(d.person.name),
+      message: shopWords.customerRemoveText,
+      confirmLabel: texts.remove,
     );
     if (!ok) return;
     await shop.deletePerson(d.person);
@@ -329,10 +334,10 @@ class _PersonPaneState extends State<_PersonPane> {
     final shop = context.watch<ShopController>();
     final d = shop.credit.person(widget.personId);
     if (d == null) {
-      return const EmptyState(
+      return EmptyState(
         icon: Icons.person_off_outlined,
-        title: 'Not here any more',
-        message: 'This person was removed.',
+        title: texts.notHereNow,
+        message: shopWords.customerGoneText,
       );
     }
     final revision = context.select<LedgerController, int>((l) => l.revision);
@@ -365,7 +370,7 @@ class _PersonPaneState extends State<_PersonPane> {
             ),
             if (shop.canEdit)
               PopupMenuButton<String>(
-                tooltip: 'More',
+                tooltip: texts.more,
                 onSelected: (v) async {
                   if (v == 'edit') {
                     final changed = await editPerson(context, person);
@@ -373,9 +378,9 @@ class _PersonPaneState extends State<_PersonPane> {
                   }
                   if (v == 'remove') await _remove(shop, d);
                 },
-                itemBuilder: (_) => const [
-                  PopupMenuItem(value: 'edit', child: Text('Edit')),
-                  PopupMenuItem(value: 'remove', child: Text('Remove')),
+                itemBuilder: (_) => [
+                  PopupMenuItem(value: 'edit', child: Text(texts.edit)),
+                  PopupMenuItem(value: 'remove', child: Text(texts.remove)),
                 ],
               ),
           ],
@@ -389,7 +394,7 @@ class _PersonPaneState extends State<_PersonPane> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      d.theyOwe ? 'Owes you' : (d.iOwe ? 'You owe' : 'All settled'),
+                      d.theyOwe ? shopWords.owesYou : (d.iOwe ? shopWords.youOwe : shopWords.customerSettled),
                       style: t.labelLarge?.copyWith(color: c.muted),
                     ),
                     const SizedBox(height: 4),
@@ -410,7 +415,7 @@ class _PersonPaneState extends State<_PersonPane> {
             children: [
               Expanded(
                 child: DebtButton(
-                  label: 'Got paid',
+                  label: shopWords.customerGotPaid,
                   icon: takeIcon,
                   color: colors.take,
                   onTap: () => _pay(shop, person, EntryType.cashIn, d.theyOwe ? d.balance : 0),
@@ -419,7 +424,7 @@ class _PersonPaneState extends State<_PersonPane> {
               const SizedBox(width: 10),
               Expanded(
                 child: DebtButton(
-                  label: 'Paid them',
+                  label: shopWords.customerPaidThem,
                   icon: giveIcon,
                   color: colors.give,
                   onTap: () => _pay(shop, person, EntryType.cashOut, d.iOwe ? -d.balance : 0),
@@ -441,12 +446,12 @@ class _PersonPaneState extends State<_PersonPane> {
             },
             style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(46)),
             icon: const Icon(Icons.send_outlined),
-            label: const Text('Send a reminder'),
+            label: Text(texts.reminderSend),
           ),
         ],
         const SizedBox(height: 22),
         if (entries.isNotEmpty) ...[
-          Text('Credit', style: t.titleSmall),
+          Text(shopWords.credit, style: t.titleSmall),
           const SizedBox(height: 4),
         ],
       ],
@@ -470,16 +475,16 @@ class _PersonPaneState extends State<_PersonPane> {
             ),
           ),
           title: Text(switch (e.kind) {
-            DebtKind.give => '${e.note} on credit',
-            DebtKind.take => 'Stock bought on credit',
-            DebtKind.settle when e.note == 'Returned' => 'Items returned',
+            DebtKind.give => shopWords.customerOnCredit(e.note),
+            DebtKind.take => shopWords.customerStockOnCredit,
+            DebtKind.settle when !payments.containsKey(e.id) => shopWords.customerReturned,
             DebtKind.settle =>
               e.type == EntryType.cashIn
-                  ? 'Paid you (${e.note.toLowerCase()})'
-                  : 'You paid (${e.note.toLowerCase()})',
+                  ? shopWords.customerPaidYouBy(payments[e.id]!.method.name)
+                  : shopWords.customerYouPaidBy(payments[e.id]!.method.name),
           }),
           subtitle: Text(
-            [Fmt.stamp(e.occurredAt), if (e.dueOn != null) 'due ${Fmt.dayShort(e.dueOn!)}'].join('  ·  '),
+            [Fmt.stamp(e.occurredAt), if (e.dueOn != null) shopWords.dueOn(Fmt.dayShort(e.dueOn!))].join('  ·  '),
           ),
           trailing: Text(Fmt.money(e.amount), style: moneyStyle(t.bodyLarge)),
           onTap: e.kind == DebtKind.give
@@ -491,9 +496,9 @@ class _PersonPaneState extends State<_PersonPane> {
               ? () async {
                   final ok = await confirm(
                     context,
-                    title: 'Remove this payment?',
-                    message: 'Its line in the cash book is removed too.',
-                    confirmLabel: 'Remove',
+                    title: shopWords.customerPaymentRemove,
+                    message: shopWords.customerPaymentRemoveText,
+                    confirmLabel: texts.remove,
                   );
                   if (ok) await shop.deletePayment(payments[e.id]!);
                 }
@@ -513,9 +518,9 @@ class _PersonPaneState extends State<_PersonPane> {
               children: [
                 Row(
                   children: [
-                    Text('Sales', style: t.titleSmall),
+                    Text(shopWords.sales, style: t.titleSmall),
                     const Spacer(),
-                    Text('${sales.length} for ${Fmt.money(spent)}', style: t.bodySmall?.copyWith(color: c.muted)),
+                    Text(shopWords.customerSales(sales.length, Fmt.money(spent)), style: t.bodySmall?.copyWith(color: c.muted)),
                   ],
                 ),
                 const SizedBox(height: 4),
@@ -524,7 +529,7 @@ class _PersonPaneState extends State<_PersonPane> {
                     contentPadding: EdgeInsets.zero,
                     dense: true,
                     leading: Icon(payIcon(s.onCredit && s.paid < 0.005 ? null : s.method), color: c.muted),
-                    title: Text('Sale ${s.number}'),
+                    title: Text(shopWords.saleNumber(s.number)),
                     subtitle: Text('${Fmt.stamp(s.occurredAt)}  ·  ${s.payLabel}'),
                     trailing: Text(Fmt.money(s.total), style: moneyStyle(t.bodyLarge)),
                     onTap: () => openReceipt(context, s),
@@ -538,7 +543,7 @@ class _PersonPaneState extends State<_PersonPane> {
   }
 }
 
-Future<Person?> pickPerson(BuildContext context, {String title = 'Customer'}) {
+Future<Person?> pickPerson(BuildContext context, {required String title}) {
   final shop = shopOf(context);
   final query = TextEditingController();
   return showDialog<Person>(
@@ -562,9 +567,9 @@ Future<Person?> pickPerson(BuildContext context, {String title = 'Customer'}) {
                   controller: query,
                   autofocus: true,
                   onChanged: (_) => setState(() {}),
-                  decoration: const InputDecoration(
-                    prefixIcon: Icon(Icons.search_rounded),
-                    hintText: 'Name or phone',
+                  decoration: InputDecoration(
+                    prefixIcon: const Icon(Icons.search_rounded),
+                    hintText: texts.nameOrPhone,
                     isDense: true,
                   ),
                 ),
@@ -572,7 +577,7 @@ Future<Person?> pickPerson(BuildContext context, {String title = 'Customer'}) {
                 if (shop.canEdit)
                   ListTile(
                     leading: const CircleAvatar(child: Icon(Icons.person_add_alt_1_outlined)),
-                    title: Text(q.isEmpty ? 'Add someone new' : 'Add "${query.text.trim()}"'),
+                    title: Text(q.isEmpty ? shopWords.customerAdd : shopWords.customerAddNamed(query.text.trim())),
                     onTap: () async {
                       final nav = Navigator.of(ctx);
                       final p = await addShopPerson(ctx, name: query.text.trim(), shop: shop);
@@ -597,7 +602,7 @@ Future<Person?> pickPerson(BuildContext context, {String title = 'Customer'}) {
               ],
             ),
           ),
-          actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel'))],
+          actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: Text(texts.cancel))],
         );
       },
     ),
@@ -613,7 +618,7 @@ Future<Person?> addShopPerson(BuildContext context, {String name = '', ShopContr
     context: context,
     builder: (ctx) => StatefulBuilder(
       builder: (ctx, setState) => AlertDialog(
-        title: const Text('New customer or supplier'),
+        title: Text(shopWords.customerNew),
         content: SizedBox(
           width: 400,
           child: Column(
@@ -624,11 +629,11 @@ Future<Person?> addShopPerson(BuildContext context, {String name = '', ShopContr
                 autofocus: true,
                 textCapitalization: TextCapitalization.words,
                 decoration: InputDecoration(
-                  labelText: 'Name',
+                  labelText: texts.name,
                   errorText: error,
                   suffixIcon: ContactPicker.supported
                       ? IconButton(
-                          tooltip: 'From contacts',
+                          tooltip: shopWords.customerFromContacts,
                           icon: const Icon(Icons.contacts_outlined),
                           onPressed: () async {
                             final picked = await ContactPicker.pick();
@@ -646,25 +651,25 @@ Future<Person?> addShopPerson(BuildContext context, {String name = '', ShopContr
               TextField(
                 controller: phone,
                 keyboardType: TextInputType.phone,
-                decoration: const InputDecoration(
-                  labelText: 'Phone (optional)',
-                  helperText: 'For reminders and receipts',
+                decoration: InputDecoration(
+                  labelText: texts.phoneOptional,
+                  helperText: shopWords.customerPhoneHelp,
                 ),
               ),
             ],
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(texts.cancel)),
           FilledButton(
             onPressed: () {
               if (nameField.text.trim().isEmpty) {
-                setState(() => error = 'Type a name');
+                setState(() => error = shopWords.customerNameMissing);
                 return;
               }
               Navigator.pop(ctx, true);
             },
-            child: const Text('Add'),
+            child: Text(texts.add),
           ),
         ],
       ),

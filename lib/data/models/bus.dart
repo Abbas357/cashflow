@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import '../../core/utils/days.dart';
+import '../../l10n/bus_texts.dart';
 import 'models.dart';
 
 export 'bus_seats.dart';
@@ -144,8 +145,6 @@ class BusRoad {
 
   const BusRoad({required this.from, required this.to, this.stops = const [], this.takes = 0, this.fare = 0, this.parts = const []});
 
-  String get title => '$from to $to';
-
   /// In the order the bus reaches them.
   List<String> get places => [from, ...stops, to];
 
@@ -162,6 +161,11 @@ class BusRoad {
 
   BusRoad copyWith({int? takes, double? fare, List<PartFare>? parts}) =>
       BusRoad(from: from, to: to, stops: stops, takes: takes ?? this.takes, fare: fare ?? this.fare, parts: parts ?? this.parts);
+}
+
+/// Apart from the class, so that on the web the texts stay out of the first download.
+extension BusRoadText on BusRoad {
+  String get title => busWords.fromTo(from, to);
 }
 
 Map<String, Object?> _roadRow(BusRoad r) => {
@@ -496,13 +500,14 @@ class BusTicket {
 }
 
 enum SeatSex {
-  man('Man'),
-  woman('Woman');
-
-  final String label;
-  const SeatSex(this.label);
+  man,
+  woman;
 
   static SeatSex? parse(Object? v) => values.where((s) => s.name == v).firstOrNull;
+}
+
+extension SeatSexText on SeatSex {
+  String get label => this == SeatSex.man ? busWords.sexMan : busWords.sexWoman;
 }
 
 class TicketSeat {
@@ -642,18 +647,27 @@ class BusPayment {
 }
 
 enum BusCostKind {
-  diesel('Diesel'),
-  toll('Toll'),
-  crew('Driver and conductor'),
-  food('Food'),
-  commission("Stand's commission"),
-  repairs('Repairs'),
-  other('Other');
-
-  final String label;
-  const BusCostKind(this.label);
+  diesel,
+  toll,
+  crew,
+  food,
+  commission,
+  repairs,
+  other;
 
   static BusCostKind parse(Object? v) => values.where((k) => k.name == v).firstOrNull ?? other;
+}
+
+extension BusCostKindText on BusCostKind {
+  String get label => switch (this) {
+    BusCostKind.diesel => busWords.costDiesel,
+    BusCostKind.toll => busWords.costToll,
+    BusCostKind.crew => busWords.crew,
+    BusCostKind.food => busWords.costFood,
+    BusCostKind.commission => busWords.costCommission,
+    BusCostKind.repairs => busWords.costRepairs,
+    BusCostKind.other => busWords.costOther,
+  };
 }
 
 class BusCost {

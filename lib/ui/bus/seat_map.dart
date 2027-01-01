@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../data/models/bus_seats.dart';
+import '../../l10n/bus_texts.dart';
 import '../../state/bus.dart';
 
 /// The flat shades that raise a seat off the floor: a light top, its back and arms, and the darker edge below.
@@ -46,7 +47,7 @@ class SeatFace {
   final String tip;
 
   /// After "Seat 12, window, ".
-  final String said;
+  final String? said;
 
   const SeatFace({
     this.look = SeatLook.free,
@@ -55,7 +56,7 @@ class SeatFace {
     this.mark,
     this.twice = false,
     this.tip = '',
-    this.said = 'available',
+    this.said,
   });
 }
 
@@ -230,7 +231,7 @@ class _EmptyPlace extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Semantics(
     button: true,
-    label: 'Empty place, put a seat in',
+    label: busWords.seatPutIn,
     excludeSemantics: true,
     onTap: onTap,
     child: Material(
@@ -314,11 +315,11 @@ class _SeatState extends State<_Seat> {
     return Semantics(
       button: widget.onTap != null,
       selected: f.chosen,
-      label: 'Seat ${widget.seat.name}, ${widget.place}, ${f.said}',
+      label: busWords.seatSaid(widget.seat.name, widget.place, f.said ?? busWords.look(SeatLook.free.name)),
       onTap: widget.onTap,
       excludeSemantics: true,
       child: Tooltip(
-        message: f.tip.isEmpty ? 'Seat ${widget.seat.name}, ${widget.place}' : f.tip,
+        message: f.tip.isEmpty ? busWords.seatAndPlace(widget.seat.name, widget.place) : f.tip,
         waitDuration: const Duration(milliseconds: 350),
         excludeFromSemantics: true,
         child: MouseRegion(

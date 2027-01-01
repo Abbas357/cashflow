@@ -6,6 +6,7 @@ import 'package:vector_graphics/vector_graphics_compat.dart';
 
 import '../../data/models/tailor.dart';
 import '../../data/models/tailor_start.dart';
+import '../../l10n/tailor_texts.dart';
 
 /// Keeps what it has read, so the tape moves from one measurement to the next without a blink.
 class _Kept extends BytesLoader {
@@ -95,7 +96,7 @@ class FigurePicture extends StatelessWidget {
     final back = p?.back ?? false;
     return Semantics(
       image: true,
-      label: p == null ? 'A figure' : '${p.label}, seen from the ${back ? 'back' : 'front'}',
+      label: p == null ? tailorWords.figure : back ? tailorWords.figureBack(p.label) : tailorWords.figureFront(p.label),
       child: FittedBox(
         child: SizedBox.fromSize(
           size: size,

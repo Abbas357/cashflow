@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:uuid/uuid.dart';
 
+import '../../l10n/tailor_texts.dart';
 import 'models.dart';
 
 double _num(Object? v) => (v as num? ?? 0).toDouble();
@@ -22,22 +23,20 @@ List<String> _words(Object? v) {
 String tailorPartId(String id, String part) => const Uuid().v5(Namespace.url.value, 'cashflow:tailor:$id:$part');
 
 /// Which figure the pictures show.
-enum TailorFigure {
-  man('Man'),
-  woman('Woman'),
-  child('Child');
+enum TailorFigure { man, woman, child }
 
-  final String label;
-  const TailorFigure(this.label);
+/// Extensions, here and below, so that on the web the texts stay out of the first download.
+extension TailorFigureText on TailorFigure {
+  String get label => switch (this) {
+    TailorFigure.man => tailorWords.figureMan,
+    TailorFigure.woman => tailorWords.figureWoman,
+    TailorFigure.child => tailorWords.figureChild,
+  };
 }
 
 enum TailorUnit {
-  inch('Inches', 'in'),
-  cm('Centimetres', 'cm');
-
-  final String label;
-  final String short;
-  const TailorUnit(this.label, this.short);
+  inch,
+  cm;
 
   TailorUnit get other => this == inch ? cm : inch;
 
@@ -61,7 +60,11 @@ enum TailorUnit {
     }
     return v.toStringAsFixed(3).replaceFirst(RegExp(r'\.?0+$'), '');
   }
+}
 
+extension TailorUnitText on TailorUnit {
+  String get label => this == TailorUnit.inch ? tailorWords.unitInch : tailorWords.unitCm;
+  String get short => this == TailorUnit.inch ? tailorWords.unitInchShort : tailorWords.unitCmShort;
   String textWithUnit(double v) => '${text(v)} $short';
 }
 
@@ -93,32 +96,35 @@ double? readMeasure(String typed) {
 
 /// How far a garment of an order is.
 enum TailorStage {
-  taken('Taken'),
-  cutting('Cutting'),
-  stitching('Stitching'),
-  ready('Ready'),
-  delivered('Delivered');
-
-  final String label;
-  const TailorStage(this.label);
+  taken,
+  cutting,
+  stitching,
+  ready,
+  delivered;
 
   TailorStage? get next => this == delivered ? null : values[index + 1];
 }
 
-enum MeasuredFrom {
-  body('On the body'),
-  garment('From a garment');
-
-  final String label;
-  const MeasuredFrom(this.label);
+extension TailorStageText on TailorStage {
+  String get label => switch (this) {
+    TailorStage.taken => tailorWords.taken,
+    TailorStage.cutting => tailorWords.stageCutting,
+    TailorStage.stitching => tailorWords.stageStitching,
+    TailorStage.ready => tailorWords.ready,
+    TailorStage.delivered => tailorWords.delivered,
+  };
 }
 
-enum ClothFrom {
-  customer("Customer's cloth"),
-  shop("Shop's cloth");
+enum MeasuredFrom { body, garment }
 
-  final String label;
-  const ClothFrom(this.label);
+extension MeasuredFromText on MeasuredFrom {
+  String get label => this == MeasuredFrom.body ? tailorWords.takenBody : tailorWords.takenGarment;
+}
+
+enum ClothFrom { customer, shop }
+
+extension ClothFromText on ClothFrom {
+  String get label => this == ClothFrom.customer ? tailorWords.clothCustomer : tailorWords.clothShop;
 }
 
 /// The shop printed at the top of a receipt, and the unit it measures in. One per account: its id is the account's.

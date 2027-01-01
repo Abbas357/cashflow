@@ -3,6 +3,8 @@ import 'package:provider/provider.dart';
 
 import '../../core/utils/formatters.dart';
 import '../../data/models/shop.dart';
+import '../../l10n/shared_texts.dart';
+import '../../l10n/shop_texts.dart';
 import '../../state/debts.dart' show PersonDebt;
 import '../../state/dues.dart';
 import '../../state/ledger_controller.dart';
@@ -78,7 +80,7 @@ class _SalesState extends State<_Sales> {
   Widget build(BuildContext context) {
     final shop = context.watch<ShopController>();
     final revision = context.select<LedgerController, int>((l) => l.revision);
-    const title = 'Sales';
+    final title = texts.reportSales;
     if (!shop.loading) _load(shop, revision);
     final sales = _sales;
     final bar = ReportPeriodBar(
@@ -92,17 +94,17 @@ class _SalesState extends State<_Sales> {
     );
     if (_failed) {
       return Scaffold(
-        appBar: AppBar(title: const Text(title)),
+        appBar: AppBar(title: Text(title)),
         body: EmptyState(
           icon: Icons.error_outline_rounded,
-          title: 'The sales could not be read',
-          message: 'Something went wrong reading this period from the device.',
+          title: shopWords.reportFailed,
+          message: shopWords.reportFailedText,
           action: FilledButton(
             onPressed: () => setState(() {
               _failed = false;
               _asked = null;
             }),
-            child: const Text('Try again'),
+            child: Text(texts.tryAgain),
           ),
         ),
       );
@@ -115,28 +117,28 @@ class _SalesState extends State<_Sales> {
     return ReportView(
       title: title,
       period: bar,
-      links: [_tab(context, ShopTab.overview, 'Overview'), _tab(context, ShopTab.sales, 'Every receipt')],
+      links: [_tab(context, ShopTab.overview, texts.overview), _tab(context, ShopTab.sales, shopWords.reportEvery)],
       doc: ReportDoc(
         title: title,
         account: _account(context),
         period: _period.label,
         totals: [
-          ReportTotal('Sales', Fmt.money(all.sales), ReportTone.good),
-          ReportTotal('Profit', Fmt.money(all.profit), all.profit < 0 ? ReportTone.bad : ReportTone.plain),
-          ReportTotal('Discounts', Fmt.money(all.discounts)),
+          ReportTotal(shopWords.sales, Fmt.money(all.sales), ReportTone.good),
+          ReportTotal(shopWords.profit, Fmt.money(all.profit), all.profit < 0 ? ReportTone.bad : ReportTone.plain),
+          ReportTotal(shopWords.discounts, Fmt.money(all.discounts)),
           costed
-              ? ReportTotal('Receipts', '${all.count}')
-              : ReportTotal('Sold with no cost price', Fmt.money(all.uncosted), ReportTone.warn),
+              ? ReportTotal(shopWords.reportReceipts, '${all.count}')
+              : ReportTotal(shopWords.reportNoCost, Fmt.money(all.uncosted), ReportTone.warn),
         ],
         tables: [
           ReportTable(
             columns: [
-              ReportColumn(months ? 'Month' : 'Day'),
-              const ReportColumn('Receipts', number: true),
-              const ReportColumn('Discounts', number: true),
-              const ReportColumn('Returned', number: true),
-              const ReportColumn('Profit', number: true),
-              const ReportColumn('Sales', number: true),
+              ReportColumn(months ? texts.month : texts.reportDay),
+              ReportColumn(shopWords.reportReceipts, number: true),
+              ReportColumn(shopWords.discounts, number: true),
+              ReportColumn(shopWords.returned, number: true),
+              ReportColumn(shopWords.profit, number: true),
+              ReportColumn(shopWords.sales, number: true),
             ],
             rows: [
               for (final MapEntry(key: at, value: s) in rows.entries.toList().reversed)
@@ -153,23 +155,22 @@ class _SalesState extends State<_Sales> {
                 ],
             ],
             total: [
-              const ReportCell('Total'),
+              ReportCell(texts.total),
               ReportCell('${all.count}'),
               ReportCell(Fmt.money(all.discounts)),
               ReportCell(_money(all.refunds), ReportTone.bad),
               ReportCell(Fmt.money(all.profit), costed ? ReportTone.plain : ReportTone.warn),
               ReportCell(Fmt.money(all.sales), ReportTone.good),
             ],
-            empty: 'No sales in ${_period.label}.',
+            empty: shopWords.reportNoSales(_period.label),
           ),
           if (!costed)
-            const ReportTable(
-              columns: [ReportColumn('Note')],
+            ReportTable(
+              columns: [ReportColumn(shopWords.reportNote)],
               rows: [
                 [
                   ReportCell(
-                    'Some items sold have no cost price, so all of their price counts as profit. '
-                    'Profit marked in amber includes them. Add a cost price to a product to count it.',
+                    shopWords.reportNoCostText,
                     ReportTone.muted,
                   ),
                 ],
@@ -187,8 +188,8 @@ class _Stock extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final shop = context.watch<ShopController>();
-    const title = 'Stock';
-    if (shop.loading) return const ReportView(title: title, doc: null);
+    final title = texts.reportStock;
+    if (shop.loading) return ReportView(title: title, doc: null);
     final value = shop.stockValue;
     final reorder = shop.reorder;
     final out = reorder.where((p) => shop.levelOf(p) == StockLevel.out).length;
@@ -196,24 +197,24 @@ class _Stock extends StatelessWidget {
     String qty(ShopProduct p, double q) => '${qtyText(q)} ${p.unit.short}'.trim();
     return ReportView(
       title: title,
-      links: [_tab(context, ShopTab.products, 'Products')],
+      links: [_tab(context, ShopTab.products, shopWords.products)],
       doc: ReportDoc(
         title: title,
         account: _account(context),
-        period: 'As of ${Fmt.dayShort(DateTime.now())}',
+        period: texts.asOf(Fmt.dayShort(DateTime.now())),
         totals: [
-          ReportTotal('Stock at cost', Fmt.money(value.cost)),
-          ReportTotal('At sale price', Fmt.money(value.value), ReportTone.good),
-          ReportTotal('Low', '${reorder.length - out}', reorder.length > out ? ReportTone.warn : ReportTone.plain),
-          ReportTotal('Out', '$out', out > 0 ? ReportTone.bad : ReportTone.plain),
+          ReportTotal(shopWords.reportAtCost, Fmt.money(value.cost)),
+          ReportTotal(shopWords.reportAtPrice, Fmt.money(value.value), ReportTone.good),
+          ReportTotal(shopWords.reportLow, '${reorder.length - out}', reorder.length > out ? ReportTone.warn : ReportTone.plain),
+          ReportTotal(shopWords.reportOut, '$out', out > 0 ? ReportTone.bad : ReportTone.plain),
         ],
         tables: [
           ReportTable(
-            title: 'Low or out',
-            columns: const [
-              ReportColumn('Product'),
-              ReportColumn('Minimum', number: true),
-              ReportColumn('In stock', number: true),
+            title: shopWords.reportLowOrOut,
+            columns: [
+              ReportColumn(shopWords.product),
+              ReportColumn(shopWords.reportMinimum, number: true),
+              ReportColumn(shopWords.inStock, number: true),
             ],
             rows: [
               for (final p in reorder)
@@ -221,20 +222,20 @@ class _Stock extends StatelessWidget {
                   ReportCell(p.name),
                   ReportCell(qty(p, p.minStock)),
                   ReportCell(
-                    shop.levelOf(p) == StockLevel.out ? 'Out' : qty(p, shop.stockOf(p.id)),
+                    shop.levelOf(p) == StockLevel.out ? shopWords.reportOut : qty(p, shop.stockOf(p.id)),
                     shop.levelOf(p) == StockLevel.out ? ReportTone.bad : ReportTone.warn,
                   ),
                 ],
             ],
-            empty: 'Nothing is low or out.',
+            empty: shopWords.reportNoneLow,
           ),
           ReportTable(
-            title: 'Value of the stock',
-            columns: const [
-              ReportColumn('Product'),
-              ReportColumn('In stock', number: true),
-              ReportColumn('At cost', number: true),
-              ReportColumn('At sale price', number: true),
+            title: shopWords.reportValue,
+            columns: [
+              ReportColumn(shopWords.product),
+              ReportColumn(shopWords.inStock, number: true),
+              ReportColumn(shopWords.reportCostColumn, number: true),
+              ReportColumn(shopWords.reportAtPrice, number: true),
             ],
             rows: [
               for (final p in products)
@@ -242,17 +243,17 @@ class _Stock extends StatelessWidget {
                   [
                     ReportCell(p.name),
                     ReportCell(qty(p, shop.stockOf(p.id))),
-                    ReportCell(p.cost < 0.005 ? 'No cost' : Fmt.money(shop.stockOf(p.id) * p.cost), p.cost < 0.005 ? ReportTone.muted : ReportTone.plain),
+                    ReportCell(p.cost < 0.005 ? shopWords.reportNoCostPrice : Fmt.money(shop.stockOf(p.id) * p.cost), p.cost < 0.005 ? ReportTone.muted : ReportTone.plain),
                     ReportCell(Fmt.money(shop.stockOf(p.id) * p.price), ReportTone.good),
                   ],
             ],
             total: [
-              const ReportCell('Total'),
+              ReportCell(texts.total),
               ReportCell.blank,
               ReportCell(Fmt.money(value.cost)),
               ReportCell(Fmt.money(value.value), ReportTone.good),
             ],
-            empty: 'No stock. Add products and buy stock to start.',
+            empty: shopWords.reportNoStock,
           ),
         ],
       ),
@@ -266,38 +267,38 @@ class _Dues extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final shop = context.watch<ShopController>();
-    const title = 'Customer dues';
-    if (shop.loading) return const ReportView(title: title, doc: null);
+    final title = texts.reportCustomerDues;
+    if (shop.loading) return ReportView(title: title, doc: null);
     final book = shop.credit;
     final now = DateTime.now();
     DateTime since(PersonDebt p) => p.open.firstOrNull?.entry.occurredAt ?? p.entries.last.occurredAt;
     final customers = [for (final p in book.people) if (p.theyOwe) p]..sort((a, b) => since(a).compareTo(since(b)));
     final suppliers = [for (final p in book.people) if (p.iOwe) p];
     ReportCell due(DateTime? d) {
-      if (d == null) return const ReportCell('No date', ReportTone.muted);
+      if (d == null) return ReportCell(shopWords.noDate, ReportTone.muted);
       return ReportCell(Fmt.dayShort(d), d.isBefore(dayOf(now)) ? ReportTone.bad : ReportTone.plain);
     }
 
     return ReportView(
       title: title,
-      links: [_tab(context, ShopTab.customers, 'Customers')],
+      links: [_tab(context, ShopTab.customers, shopWords.customers)],
       doc: ReportDoc(
         title: title,
         account: _account(context),
-        period: 'As of ${Fmt.dayShort(now)}',
+        period: texts.asOf(Fmt.dayShort(now)),
         totals: [
-          ReportTotal('Customers owe you', Fmt.money(book.toGet), ReportTone.good),
-          ReportTotal('Customers owing', '${customers.length}'),
-          ReportTotal('You owe suppliers', Fmt.money(book.toGive), book.toGive >= 0.005 ? ReportTone.bad : ReportTone.plain),
+          ReportTotal(shopWords.customersOweYou, Fmt.money(book.toGet), ReportTone.good),
+          ReportTotal(shopWords.reportCustomersOwing, '${customers.length}'),
+          ReportTotal(shopWords.youOweSuppliers, Fmt.money(book.toGive), book.toGive >= 0.005 ? ReportTone.bad : ReportTone.plain),
         ],
         tables: [
           ReportTable(
-            title: 'Customers',
-            columns: const [
-              ReportColumn('Customer'),
-              ReportColumn('Since'),
-              ReportColumn('Next due'),
-              ReportColumn('Owes', number: true),
+            title: shopWords.customers,
+            columns: [
+              ReportColumn(shopWords.customer),
+              ReportColumn(shopWords.reportSince),
+              ReportColumn(shopWords.reportNextDue),
+              ReportColumn(shopWords.reportOwes, number: true),
             ],
             rows: [
               for (final p in customers)
@@ -309,17 +310,17 @@ class _Dues extends StatelessWidget {
                 ],
             ],
             total: [
-              const ReportCell('Total'),
+              ReportCell(texts.total),
               ReportCell.blank,
               ReportCell.blank,
               ReportCell(Fmt.money(book.toGet), ReportTone.good),
             ],
-            empty: 'No customer owes the shop.',
+            empty: shopWords.reportNobodyOwes,
           ),
           if (suppliers.isNotEmpty)
             ReportTable(
-              title: 'Suppliers you owe',
-              columns: const [ReportColumn('Supplier'), ReportColumn('Since'), ReportColumn('You owe', number: true)],
+              title: shopWords.reportSuppliers,
+              columns: [ReportColumn(shopWords.supplier), ReportColumn(shopWords.reportSince), ReportColumn(shopWords.youOwe, number: true)],
               rows: [
                 for (final p in suppliers)
                   [
@@ -328,7 +329,7 @@ class _Dues extends StatelessWidget {
                     ReportCell(Fmt.money(-p.balance), ReportTone.bad),
                   ],
               ],
-              total: [const ReportCell('Total'), ReportCell.blank, ReportCell(Fmt.money(book.toGive), ReportTone.bad)],
+              total: [ReportCell(texts.total), ReportCell.blank, ReportCell(Fmt.money(book.toGive), ReportTone.bad)],
             ),
         ],
       ),

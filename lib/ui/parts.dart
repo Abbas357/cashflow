@@ -42,16 +42,16 @@ final typeParts = <AccountType, Part>{
   AccountType.bills: Part(bills.loadLibrary, () => bills.billsTexts),
   AccountType.group: Part(group.loadLibrary, () => group.groupTexts),
   // Its customers are shown with the screens of the Debt Tracker.
-  AccountType.shop: Part(shop.loadLibrary, () => shop.debtTexts),
-  AccountType.rent: Part(rent.loadLibrary),
+  AccountType.shop: Part(shop.loadLibrary, () => shop.shopTexts, () => shop.debtTexts),
+  AccountType.rent: Part(rent.loadLibrary, () => rent.rentTexts),
   AccountType.fees: Part(fees.loadLibrary),
   AccountType.staff: Part(staff.loadLibrary),
   AccountType.invoices: Part(invoices.loadLibrary),
   AccountType.grocery: Part(grocery.loadLibrary, () => grocery.groceryTexts),
   AccountType.bookings: Part(bookings.loadLibrary),
   AccountType.clinic: Part(clinic.loadLibrary),
-  AccountType.bus: Part(bus.loadLibrary),
-  AccountType.tailor: Part(tailor.loadLibrary),
+  AccountType.bus: Part(bus.loadLibrary, () => bus.busTexts),
+  AccountType.tailor: Part(tailor.loadLibrary, () => tailor.tailorTexts),
   AccountType.instalments: Part(instalments.loadLibrary),
 };
 

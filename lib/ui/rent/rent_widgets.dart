@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../data/models/models.dart';
+import '../../l10n/rent_texts.dart';
 import '../../state/rent.dart';
 import '../dues/due_widgets.dart';
 
@@ -12,8 +13,8 @@ const addTenantIcon = Icons.person_add_alt_1_rounded;
 ({Color collect, Color add}) rentColors(BuildContext context) => dueColors(context);
 
 String rentStatusLabel(TenancyState? t) {
-  if (t == null) return 'Empty';
-  if (t.dues.status == DueStatus.notStarted) return 'Moves in ${dayMonth(t.tenancy.startOn)}';
+  if (t == null) return rentWords.empty;
+  if (t.dues.status == DueStatus.notStarted) return rentWords.movesIn(dayMonth(t.tenancy.startOn));
   return t.dues.statusLabel;
 }
 

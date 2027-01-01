@@ -2,6 +2,7 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../core/utils/formatters.dart';
+import '../../l10n/bus_texts.dart';
 import '../../state/bus.dart';
 import '../models/models.dart';
 import 'ledger_repository.dart';
@@ -82,8 +83,8 @@ class BusRepository {
 
   /// [photo] is the small picture as base64: null leaves it as it is, empty takes it away.
   Future<BusVehicle> saveVehicle({required String accountId, String? id, required BusLook look, String? photo}) => db.transaction((txn) async {
-    if (look.name.trim().isEmpty) throw ArgumentError('A bus needs a name or a number');
-    if (look.seats.count == 0) throw ArgumentError('A bus needs seats');
+    if (look.name.trim().isEmpty) throw ArgumentError(busWords.refuseBusName);
+    if (look.seats.count == 0) throw ArgumentError(busWords.refuseBusSeats);
     final now = DateTime.now();
     final v = BusVehicle(id: id ?? LedgerRepository.newId(), accountId: accountId, look: look, createdAt: now, updatedAt: now);
     await _upsert(txn, 'bus_vehicles', v.toRow());
@@ -149,8 +150,8 @@ class BusRepository {
 
   static BusRoad _road(BusRoad r) {
     final from = r.from.trim(), to = r.to.trim();
-    if (from.isEmpty || to.isEmpty) throw ArgumentError('A route needs a from and a to');
-    if (r.takes < 0 || r.takes > longest) throw ArgumentError('A trip takes at most two days');
+    if (from.isEmpty || to.isEmpty) throw ArgumentError(busWords.refuseRoutePlaces);
+    if (r.takes < 0 || r.takes > longest) throw ArgumentError(busWords.refuseTripLong);
     final stops = [for (final s in r.stops) if (s.trim().isNotEmpty) s.trim()];
     final clean = BusRoad(from: from, to: to, stops: stops, takes: r.takes, fare: cents(r.fare < 0 ? 0 : r.fare));
     return clean.copyWith(
@@ -169,7 +170,7 @@ class BusRepository {
 
   Future<void> saveTiming({required String accountId, String? id, required String routeId, required String vehicleId, required int leaves, required int weekdays}) =>
       db.transaction((txn) async {
-        if (weekdays & 127 == 0) throw ArgumentError('Choose at least one day');
+        if (weekdays & 127 == 0) throw ArgumentError(busWords.refuseDays);
         final now = DateTime.now();
         await _upsert(
           txn,
@@ -264,7 +265,7 @@ class BusRepository {
 
   Future<TripState> _trip(DatabaseExecutor ex, String id) async {
     final t = (await _book(ex, [id])).trip(id);
-    if (t == null) throw const BusLocked('This trip is no longer here.');
+    if (t == null) throw BusLocked(busWords.tripGone);
     return t;
   }
 
@@ -273,7 +274,7 @@ class BusRepository {
   Future<TicketState> _ticket(DatabaseExecutor ex, String id) async {
     final rows = await ex.query('bus_tickets', columns: ['trip_id'], where: 'id = ? AND deleted_at IS NULL', whereArgs: [id]);
     final t = rows.isEmpty ? null : (await _trip(ex, rows.first['trip_id'] as String)).ticket(id);
-    if (t == null) throw const BusLocked('This ticket is no longer here.');
+    if (t == null) throw BusLocked(busWords.ticketGone);
     return t;
   }
 
@@ -299,31 +300,31 @@ class BusRepository {
   // The rules
 
   static void _change(TripState t) {
-    if (t.isFinal) throw BusLocked('${Fmt.dayShort(t.trip.day)} is over, so it is final. Nothing in it can be changed.');
-    if (t.trip.closed) throw const BusLocked('This trip is closed. Reopen it first.');
+    if (t.isFinal) throw BusLocked(busWords.refuseFinal(Fmt.dayShort(t.trip.day)));
+    if (t.trip.closed) throw BusLocked(busWords.tripClosedNotice);
   }
 
   static void _sell(TripState t) {
     _change(t);
-    if (t.trip.cancelled) throw const BusLocked('This trip is cancelled.');
+    if (t.trip.cancelled) throw BusLocked(busWords.tripCancelledNotice);
   }
 
   void _toCome(DateTime day) {
-    if (dayOf(day).isBefore(dayOf(clock()))) throw const BusLocked('A trip can only be added for today or a day to come.');
+    if (dayOf(day).isBefore(dayOf(clock()))) throw BusLocked(busWords.refuseDayOver);
   }
 
   /// Refused with the name of who has a seat. A reservation that ran out on one of them is cancelled in the same step.
   static Future<void> _take(Transaction txn, TripState t, Iterable<String> seats, String? ticketId, DateTime now) async {
     final list = seats.toList();
-    if (list.isEmpty) throw const BusLocked('Choose a seat first.');
-    if (list.toSet().length != list.length) throw const BusLocked('The same seat is chosen twice.');
+    if (list.isEmpty) throw BusLocked(busWords.refuseNoSeat);
+    if (list.toSet().length != list.length) throw BusLocked(busWords.refuseSeatTwice);
     final late = <String>{};
     for (final name in list) {
       final s = t.seat(name);
-      if (s == null) throw BusLocked('This bus has no seat $name.');
+      if (s == null) throw BusLocked(busWords.refuseNoSuchSeat(name));
       final other = s.holders.where((h) => h.ticket.id != ticketId).firstOrNull;
       if (other != null) {
-        throw BusLocked('Seat $name is already ${other.ticket.booked ? 'booked' : 'reserved'} for ${other.name}.');
+        throw BusLocked(other.ticket.booked ? busWords.refuseBooked(name, other.name) : busWords.refuseReserved(name, other.name));
       }
       if (s.ranOut case final r? when r.ticket.id != ticketId) late.add(r.ticket.id);
     }
@@ -335,7 +336,7 @@ class BusRepository {
   // Trips
 
   BusTrip _newTrip(String id, String accountId, DateTime day, int leaves, BusRoad road, BusLook bus, {String? timetableId, String? routeId, String? vehicleId, BusCrew crew = noCrew}) {
-    if (bus.seats.count == 0) throw ArgumentError('Choose a bus');
+    if (bus.seats.count == 0) throw ArgumentError(busWords.refuseNoBus);
     final now = DateTime.now();
     return BusTrip(
       id: id,
@@ -403,7 +404,7 @@ class BusRepository {
           vehicleId: bus == null ? t.vehicleId : vehicleId,
           crew: crew,
         );
-        if (changed.isFinal(clock())) throw const BusLocked('With this time the trip would already be over.');
+        if (changed.isFinal(clock())) throw BusLocked(busWords.refuseTimeOver);
         await _patch(txn, 'bus_trips', id, changed.planRow());
       });
 
@@ -421,7 +422,7 @@ class BusRepository {
   Future<void> deleteTrip(String id) => db.transaction((txn) async {
     final t = await _trip(txn, id);
     _change(t);
-    if (t.tickets.isNotEmpty || t.costs.isNotEmpty) throw const BusLocked('This trip has tickets or costs. Cancel it instead.');
+    if (t.tickets.isNotEmpty || t.costs.isNotEmpty) throw BusLocked(busWords.refuseTripUsed);
     await txn.update('bus_trips', _gone, where: 'id = ?', whereArgs: [id]);
   });
 
@@ -429,7 +430,7 @@ class BusRepository {
 
   Future<String> _person(Transaction txn, String accountId, Passenger who) async {
     if (who.personId case final id?) return id;
-    if (who.name.trim().isEmpty) throw ArgumentError('Type the name of the passenger');
+    if (who.name.trim().isEmpty) throw ArgumentError(busWords.refuseNoName);
     final now = DateTime.now();
     final p = Person(
       id: LedgerRepository.newId(),
@@ -478,20 +479,20 @@ class BusRepository {
     final trip = await _trip(txn, tripId);
     _sell(trip);
     final old = id == null ? null : trip.ticket(id);
-    if (id != null && (old == null || old.cancelled)) throw const BusLocked('This ticket is no longer here.');
+    if (id != null && (old == null || old.cancelled)) throw BusLocked(busWords.ticketGone);
     final now = clock();
     await _take(txn, trip, [for (final s in seats) s.seat], id, now);
     for (final s in seats) {
-      if (!trip.trip.road.has(s.from, s.to)) throw BusLocked('The bus does not go from ${s.from} to ${s.to}.');
+      if (!trip.trip.road.has(s.from, s.to)) throw BusLocked(busWords.refuseWay(s.from, s.to));
     }
     final sums = TicketSums.of([for (final s in seats) s.fare < 0 ? 0 : s.fare], discount: discount);
     final paying = cents(paidNow);
-    if (reserve && paying >= 0.01) throw const BusLocked('A reservation takes no money. Issue the ticket instead.');
+    if (reserve && paying >= 0.01) throw BusLocked(busWords.refuseHoldMoney);
     final hold = old?.ticket.holdMinutes ?? (await _holdMinutes(txn, trip.trip.accountId));
     if (reserve && old == null && !trip.canReserve(hold)) {
-      throw BusLocked('Seats are held until $hold minutes before the trip leaves, and that time has come. Issue the ticket instead.');
+      throw BusLocked(busWords.refuseHoldLate(hold));
     }
-    if (paying >= 0.01 && paying > cents(sums.chargedAmount - (old?.paid ?? 0)) + 0.004) throw const BusLocked('That is more than the ticket costs.');
+    if (paying >= 0.01 && paying > cents(sums.chargedAmount - (old?.paid ?? 0)) + 0.004) throw BusLocked(busWords.refuseTooMuch);
 
     final made = DateTime.now();
     final ticket = BusTicket(
@@ -555,9 +556,9 @@ class BusRepository {
     final t = await _ticket(txn, ticketId);
     final trip = await _trip(txn, t.trip.id);
     _sell(trip);
-    if (t.cancelled) throw const BusLocked('This reservation is cancelled.');
+    if (t.cancelled) throw BusLocked(busWords.refuseReservationOff);
     await _take(txn, trip, [for (final s in t.seats) s.seat.seat], ticketId, clock());
-    if (cents(paidNow) > cents(t.charged - t.paid) + 0.004) throw const BusLocked('That is more than the ticket costs.');
+    if (cents(paidNow) > cents(t.charged - t.paid) + 0.004) throw BusLocked(busWords.refuseTooMuch);
     await _patch(txn, 'bus_tickets', ticketId, {'confirmed_at': toIso(t.ticket.confirmedAt ?? clock())});
     if (cents(paidNow) >= 0.01) await _pay(txn, t.ticket, paidNow, method);
   });
@@ -567,8 +568,8 @@ class BusRepository {
     final t = await _ticket(txn, ticketId);
     final trip = await _trip(txn, t.trip.id);
     if (!trip.isFinal) _sell(trip);
-    if (cents(amount) < 0.01) throw const BusLocked('Enter the amount.');
-    if (!t.owing || cents(amount) > t.owed + 0.004) throw BusLocked('Only ${Fmt.money(t.owed)} is still to pay on this ticket.');
+    if (cents(amount) < 0.01) throw BusLocked(busWords.refuseNoAmount);
+    if (!t.owing || cents(amount) > t.owed + 0.004) throw BusLocked(busWords.refuseOwed(Fmt.money(t.owed)));
     await _pay(txn, t.ticket, amount, method);
   });
 
@@ -577,8 +578,8 @@ class BusRepository {
     final t = await _ticket(txn, ticketId);
     final trip = await _trip(txn, t.trip.id);
     if (!trip.isFinal) _change(trip);
-    if (cents(amount) < 0.01) throw const BusLocked('Enter the amount.');
-    if (cents(amount) > t.toGiveBack + 0.004) throw BusLocked('Only ${Fmt.money(t.toGiveBack)} is due back on this ticket.');
+    if (cents(amount) < 0.01) throw BusLocked(busWords.refuseNoAmount);
+    if (cents(amount) > t.toGiveBack + 0.004) throw BusLocked(busWords.refuseBack(Fmt.money(t.toGiveBack)));
     await _pay(txn, t.ticket, amount, method, refund: true);
   });
 
@@ -587,8 +588,8 @@ class BusRepository {
     final t = await _ticket(txn, ticketId);
     final trip = await _trip(txn, t.trip.id);
     if (!(trip.isFinal && trip.trip.cancelled && t.toGiveBack >= 0.005)) _change(trip);
-    if (t.cancelled) throw const BusLocked('This ticket is already cancelled.');
-    if (cents(refund) > t.paid + 0.004) throw BusLocked('Only ${Fmt.money(t.paid)} was paid on this ticket.');
+    if (t.cancelled) throw BusLocked(busWords.refuseTicketOff);
+    if (cents(refund) > t.paid + 0.004) throw BusLocked(busWords.refusePaid(Fmt.money(t.paid)));
     if (cents(refund) >= 0.01) await _pay(txn, t.ticket, refund, method, refund: true);
     await _patch(txn, 'bus_tickets', ticketId, {'cancelled_at': toIso(clock())});
   });
@@ -597,8 +598,8 @@ class BusRepository {
     final trip = await _trip(txn, tripId);
     _sell(trip);
     final own = [for (final t in trip.tickets) for (final s in t.seats) if (s.id == ticketSeatId) s].firstOrNull;
-    if (own == null || own.ticket.cancelled) throw const BusLocked('This ticket is no longer here.');
-    if (own.ticket.seats.any((s) => s.seat.seat == to)) throw BusLocked('Seat $to is on this ticket already.');
+    if (own == null || own.ticket.cancelled) throw BusLocked(busWords.ticketGone);
+    if (own.ticket.seats.any((s) => s.seat.seat == to)) throw BusLocked(busWords.refuseSeatHere(to));
     await _take(txn, trip, [to], own.ticket.id, clock());
     await _patch(txn, 'bus_ticket_seats', ticketSeatId, {'seat': to});
   });
@@ -607,12 +608,12 @@ class BusRepository {
   Future<void> moveTicket(String ticketId, String toTripId, Map<String, String> seats) => db.transaction((txn) async {
     final t = await _ticket(txn, ticketId);
     _change(await _trip(txn, t.trip.id));
-    if (t.cancelled) throw const BusLocked('This ticket is cancelled.');
+    if (t.cancelled) throw BusLocked(busWords.refuseTicketCancelled);
     final to = await _trip(txn, toTripId);
     _sell(to);
-    if (to.id == t.trip.id) throw const BusLocked('The ticket is on this trip already.');
-    if (!t.booked && !to.canReserve(t.ticket.holdMinutes)) throw const BusLocked('That trip leaves too soon to hold a seat on it. Confirm the reservation first.');
-    if (t.seats.any((s) => seats[s.id] == null)) throw const BusLocked('Choose a seat for each passenger.');
+    if (to.id == t.trip.id) throw BusLocked(busWords.refuseSameTrip);
+    if (!t.booked && !to.canReserve(t.ticket.holdMinutes)) throw BusLocked(busWords.refuseMoveLate);
+    if (t.seats.any((s) => seats[s.id] == null)) throw BusLocked(busWords.refuseSeatEach);
     await _take(txn, to, [for (final s in t.seats) seats[s.id]!], ticketId, clock());
     await _patch(txn, 'bus_tickets', ticketId, {'trip_id': toTripId});
     for (final s in t.seats) {
@@ -631,7 +632,7 @@ class BusRepository {
     _sell(trip);
     final here = {for (final t in trip.tickets) if (t.booked) for (final s in t.seats) s.id};
     for (final id in ticketSeatIds) {
-      if (!here.contains(id)) throw const BusLocked('Only a passenger with a ticket can be marked as boarded.');
+      if (!here.contains(id)) throw BusLocked(busWords.refuseBoard);
       await _patch(txn, 'bus_ticket_seats', id, {'boarded_at': boarded ? toIso(clock()) : null});
     }
   });
@@ -643,10 +644,10 @@ class BusRepository {
     if (t.inTime(p)) {
       _change(trip);
     } else if (p.day != dayOf(clock())) {
-      throw BusLocked('${Fmt.dayShort(p.day)} is over, so it is final. Nothing in it can be changed.');
+      throw BusLocked(busWords.refuseFinal(Fmt.dayShort(p.day)));
     }
     if (!p.refund && cents(t.received - p.amount) < t.givenBack - 0.004) {
-      throw const BusLocked('Money was given back from this payment. Delete the money given back first.');
+      throw BusLocked(busWords.refusePaymentUsed);
     }
     await txn.update('bus_payments', _gone, where: 'id = ?', whereArgs: [p.id]);
   });
@@ -657,9 +658,9 @@ class BusRepository {
       db.transaction((txn) async {
         final trip = await _trip(txn, tripId);
         _change(trip);
-        if (cents(amount) < 0.01) throw const BusLocked('Enter the amount.');
+        if (cents(amount) < 0.01) throw BusLocked(busWords.refuseNoAmount);
         final old = trip.costs.where((c) => c.id == id).firstOrNull;
-        if (id != null && old == null) throw const BusLocked('This cost is no longer here.');
+        if (id != null && old == null) throw BusLocked(busWords.refuseCostGone);
         final now = DateTime.now();
         await _upsert(
           txn,
@@ -688,10 +689,10 @@ class BusRepository {
   /// Also a trip that is past, as closing changes no number in it.
   Future<void> close(String tripId, {String? cashBook}) => db.transaction((txn) async {
     final t = await _trip(txn, tripId);
-    if (t.trip.cancelled) throw const BusLocked('This trip is cancelled.');
-    if (t.trip.closed) throw const BusLocked('This trip is already closed.');
+    if (t.trip.cancelled) throw BusLocked(busWords.tripCancelledNotice);
+    if (t.trip.closed) throw BusLocked(busWords.refuseClosed);
     final now = clock();
-    if (dayOf(now).isBefore(t.trip.day)) throw const BusLocked('A trip can be closed from the day it leaves.');
+    if (dayOf(now).isBefore(t.trip.day)) throw BusLocked(busWords.refuseCloseEarly);
     final what = '${t.title}, ${Fmt.stamp(t.leavesAt)}${t.trip.bus.name.isEmpty ? '' : ', ${t.trip.bus.name}'}';
     Future<String?> line(EntryType type, double amount, String note) async {
       if (cashBook == null || amount < 0.01) return null;
@@ -703,20 +704,20 @@ class BusRepository {
       'closed_at': toIso(now),
       'closed_in': t.collected,
       'closed_out': t.cost,
-      'cash_in_id': await line(EntryType.cashIn, t.collected, '$busStand: $what'),
-      'cash_out_id': await line(EntryType.cashOut, t.cost, '$busStand costs: $what'),
+      'cash_in_id': await line(EntryType.cashIn, t.collected, busWords.noteCollected(what)),
+      'cash_out_id': await line(EntryType.cashOut, t.cost, busWords.noteCosts(what)),
     });
   });
 
   /// Takes its cash book lines away. Refused when one of them is in a cash book this person cannot change, or closing again would count it twice.
   Future<void> reopen(String tripId, {required Set<String> cashBooks}) => db.transaction((txn) async {
     final t = await _trip(txn, tripId);
-    if (t.isFinal) throw BusLocked('${Fmt.dayShort(t.trip.day)} is over, so it is final. The trip stays closed.');
+    if (t.isFinal) throw BusLocked(busWords.refuseStaysClosed(Fmt.dayShort(t.trip.day)));
     if (!t.trip.closed) return;
     for (final id in [t.trip.cashInId, t.trip.cashOutId].nonNulls) {
       final rows = await txn.query('entries', where: 'id = ?', whereArgs: [id]);
       if (rows.isEmpty || !cashBooks.contains(rows.first['account_id'])) {
-        throw const BusLocked('Its lines are in a cash book you cannot change. The person who closed the trip can reopen it.');
+        throw BusLocked(busWords.refuseNotYours);
       }
       if (rows.first['deleted_at'] == null) await ledger.deleteEntry(Entry.fromRow(rows.first), txn: txn);
     }

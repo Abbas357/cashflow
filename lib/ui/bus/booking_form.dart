@@ -5,6 +5,8 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/responsive.dart';
 import '../../data/models/models.dart';
+import '../../l10n/bus_texts.dart';
+import '../../l10n/shared_texts.dart';
 import '../../services/contact_picker.dart';
 import '../../state/bus_controller.dart';
 import '../debt/debt_widgets.dart' show DebtButton;
@@ -85,13 +87,13 @@ class _BookingPageState extends State<_BookingPage> {
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(change ? 'Change the ticket' : (widget.reserve ? 'Reserve' : 'Issue ticket')),
+            Text(change ? busWords.ticketChange : (widget.reserve ? busWords.reserve : busWords.ticketIssue)),
             if (trip != null) Text('${trip.title}, ${Fmt.dayShort(trip.trip.day)}, ${clock(trip.trip.leaves)}', style: t.labelSmall),
           ],
         ),
       ),
       body: trip == null
-          ? Center(child: _loading ? const CircularProgressIndicator() : const Text('This trip is no longer here.'))
+          ? Center(child: _loading ? const CircularProgressIndicator() : Text(busWords.tripGone))
           : ListView(
               padding: EdgeInsets.fromLTRB(side, 4, side, 24),
               children: [
@@ -104,7 +106,7 @@ class _BookingPageState extends State<_BookingPage> {
           child: Spot(
             'issue',
             child: DebtButton(
-              label: change ? 'Save the ticket' : (widget.reserve ? 'Reserve' : 'Issue ticket'),
+              label: change ? busWords.ticketSave : (widget.reserve ? busWords.reserve : busWords.ticketIssue),
               icon: change ? Icons.check_rounded : (widget.reserve ? reserveIcon : issueIcon),
               color: change || widget.reserve ? colors.add : colors.collect,
               onTap: _busy || trip == null ? null : _save,
@@ -283,8 +285,8 @@ class BookingFormState extends State<BookingForm> {
     final paid = widget.takesMoney && !(reserve && !_paidTyped) ? typedMoney(_paid) : 0.0;
     final due = _sums.chargedAmount;
     setState(() {
-      _nameError = name.isEmpty ? 'Enter the name of the passenger' : null;
-      _paidError = paid > due + 0.004 ? 'More than the ticket: at most ${Fmt.money(due)}' : null;
+      _nameError = name.isEmpty ? busWords.passengerMissing : null;
+      _paidError = paid > due + 0.004 ? busWords.bookTooMuch(Fmt.money(due)) : null;
     });
     if (_nameError != null) _nameFocus.requestFocus();
     if (_nameError != null || _paidError != null) return null;
@@ -369,7 +371,7 @@ class BookingFormState extends State<BookingForm> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Seat ${l.seat}', style: t.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+                      Text(busWords.seatNamed(l.seat), style: t.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
                       Text(
                         road.stops.isEmpty ? road.title : (seat == null ? '' : widget.trip.plan.placeOf(seat)),
                         maxLines: 1,
@@ -382,19 +384,19 @@ class BookingFormState extends State<BookingForm> {
                 const SizedBox(width: 8),
                 SizedBox(
                   width: 128,
-                  child: BusMoney(l.fare, 'Fare', dense: true, onChanged: (_) => setState(_fillPaid)),
+                  child: BusMoney(l.fare, busWords.fare, dense: true, onChanged: (_) => setState(_fillPaid)),
                 ),
                 if (widget.onLetGo != null)
-                  IconButton(tooltip: 'Let seat ${l.seat} go', onPressed: () => widget.onLetGo!(l.seat), icon: const Icon(Icons.close_rounded, size: 20)),
+                  IconButton(tooltip: busWords.bookLetGo(l.seat), onPressed: () => widget.onLetGo!(l.seat), icon: const Icon(Icons.close_rounded, size: 20)),
               ],
             ),
             if (road.stops.isNotEmpty) ...[
               const SizedBox(height: 10),
               Row(
                 children: [
-                  Expanded(child: _place('From', l.from, places.sublist(0, places.length - 1), (v) => _setPlace(l, from: v))),
+                  Expanded(child: _place(busWords.placeFrom, l.from, places.sublist(0, places.length - 1), (v) => _setPlace(l, from: v))),
                   const SizedBox(width: 8),
-                  Expanded(child: _place('To', l.to, places.sublist(at < 0 ? 1 : at + 1), (v) => _setPlace(l, to: v))),
+                  Expanded(child: _place(busWords.placeTo, l.to, places.sublist(at < 0 ? 1 : at + 1), (v) => _setPlace(l, to: v))),
                 ],
               ),
             ],
@@ -415,14 +417,14 @@ class BookingFormState extends State<BookingForm> {
                   TextButton.icon(
                     onPressed: () => setState(() => l.own = !l.own),
                     icon: Icon(l.own ? Icons.remove_rounded : Icons.person_add_alt_rounded, size: 18),
-                    label: Text(l.own ? 'Under the ticket\'s name' : 'Own name'),
+                    label: Text(l.own ? busWords.bookSameName : busWords.bookOwnName),
                   ),
               ],
             ),
             if (beside.isNotEmpty) ...[
               const SizedBox(height: 6),
               BusNotice(
-                'Seat ${beside.map((s) => s.seat.seat).join(' and ')} beside it is a woman\'s: ${beside.map((s) => s.name).join(', ')}. Sell it as you see fit.',
+                busWords.bookBeside(beside.map((s) => s.seat.seat).reduce(texts.listAnd), beside.map((s) => s.name).join(texts.comma)),
                 color: warnColor(context),
               ),
             ],
@@ -432,7 +434,7 @@ class BookingFormState extends State<BookingForm> {
                 controller: l.name,
                 maxLength: 100,
                 textCapitalization: TextCapitalization.words,
-                decoration: InputDecoration(labelText: 'Passenger in seat ${l.seat}', counterText: '', isDense: true),
+                decoration: InputDecoration(labelText: busWords.bookPassengerIn(l.seat), counterText: '', isDense: true),
               ),
               const SizedBox(height: 8),
               IdCardField(controller: l.card, dense: true),
@@ -456,7 +458,7 @@ class BookingFormState extends State<BookingForm> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const BusSection('Passenger'),
+        BusSection(busWords.passenger),
         Spot(
           'passenger',
           child: PersonNameField(
@@ -480,10 +482,10 @@ class BookingFormState extends State<BookingForm> {
           keyboardType: TextInputType.phone,
           maxLength: 30,
           textInputAction: TextInputAction.next,
-          decoration: const InputDecoration(labelText: 'Mobile (optional)', counterText: '', prefixIcon: Icon(Icons.phone_outlined)),
+          decoration: InputDecoration(labelText: busWords.mobileOptional, counterText: '', prefixIcon: const Icon(Icons.phone_outlined)),
         ),
         const SizedBox(height: 12),
-        IdCardField(controller: _card, helper: 'From any country. Kept on this ticket only.'),
+        IdCardField(controller: _card, helper: busWords.bookCardHelp),
         if (_more) ...[
           const SizedBox(height: 12),
           TextField(
@@ -491,14 +493,14 @@ class BookingFormState extends State<BookingForm> {
             keyboardType: TextInputType.emailAddress,
             autocorrect: false,
             maxLength: 200,
-            decoration: const InputDecoration(labelText: 'Email (optional)', counterText: '', prefixIcon: Icon(Icons.mail_outline_rounded)),
+            decoration: InputDecoration(labelText: texts.emailOptional, counterText: '', prefixIcon: const Icon(Icons.mail_outline_rounded)),
           ),
           const SizedBox(height: 12),
           TextField(
             controller: _note,
             maxLength: 200,
             textCapitalization: TextCapitalization.sentences,
-            decoration: const InputDecoration(labelText: 'Note on the ticket (optional)', counterText: '', prefixIcon: Icon(Icons.notes_rounded)),
+            decoration: InputDecoration(labelText: busWords.bookNoteOptional, counterText: '', prefixIcon: const Icon(Icons.notes_rounded)),
           ),
         ] else
           Align(
@@ -506,38 +508,38 @@ class BookingFormState extends State<BookingForm> {
             child: TextButton.icon(
               onPressed: () => setState(() => _more = true),
               icon: const Icon(Icons.add_rounded, size: 18),
-              label: const Text('Email and note'),
+              label: Text(busWords.bookEmailNote),
             ),
           ),
         BusSection(
-          n == 1 ? '1 seat' : '$n seats',
-          action: n > 1 ? TextButton(onPressed: _sameForAll, child: Text('All like seat ${_lines.first.seat}')) : null,
+          busWords.seatsCount(n),
+          action: n > 1 ? TextButton(onPressed: _sameForAll, child: Text(busWords.bookAllLike(_lines.first.seat))) : null,
         ),
         for (final l in _lines) KeyedSubtree(key: ValueKey(l.seat), child: _seat(l)),
         const SizedBox(height: 4),
-        BusMoney(_discount, 'Discount on the ticket (optional)', onChanged: (_) => setState(_fillPaid)),
+        BusMoney(_discount, busWords.bookDiscount, onChanged: (_) => setState(_fillPaid)),
         const SizedBox(height: 10),
         if (sums.discount > 0) ...[
-          BusSum(n == 1 ? 'Fare' : 'Fares', Fmt.money(sums.totalAmount)),
-          BusSum('Discount', '-${Fmt.money(sums.discountAmount)}'),
+          BusSum(n == 1 ? busWords.fare : busWords.fares, Fmt.money(sums.totalAmount)),
+          BusSum(busWords.discount, '-${Fmt.money(sums.discountAmount)}'),
         ],
-        BusSum('Total', Fmt.money(sums.chargedAmount), strong: true),
+        BusSum(texts.total, Fmt.money(sums.chargedAmount), strong: true),
         if (old != null && old.paid >= 0.005) ...[
-          BusSum('Paid', Fmt.money(old.paid), color: c.inText),
+          BusSum(busWords.paid, Fmt.money(old.paid), color: c.inText),
           if ((sums.chargedAmount - old.paid).abs() >= 0.005)
             BusSum(
-              sums.chargedAmount > old.paid ? 'Balance' : 'To give back',
+              sums.chargedAmount > old.paid ? busWords.balance : busWords.toGiveBack,
               Fmt.money((sums.chargedAmount - old.paid).abs()),
               color: c.outText,
             ),
         ],
         if (widget.takesMoney) ...[
-          const BusSection('Paid now'),
+          BusSection(busWords.paidNow),
           BusMoney(
             _paid,
-            'Paid now',
+            busWords.paidNow,
             error: _paidError,
-            helper: left >= 0.005 && _paidError == null ? '${Fmt.money(left)} stays to pay' : null,
+            helper: left >= 0.005 && _paidError == null ? busWords.staysToPay(Fmt.money(left)) : null,
             onChanged: (_) => setState(() {
               _paidTyped = true;
               _paidError = null;
@@ -549,7 +551,7 @@ class BookingFormState extends State<BookingForm> {
             runSpacing: 8,
             children: [
               ActionChip(
-                label: const Text('All of it'),
+                label: Text(busWords.bookPayAll),
                 onPressed: () => setState(() {
                   _paidTyped = false;
                   _paidError = null;
@@ -557,7 +559,7 @@ class BookingFormState extends State<BookingForm> {
                 }),
               ),
               ActionChip(
-                label: const Text('Pays later'),
+                label: Text(busWords.bookPayLater),
                 onPressed: () => setState(() {
                   _paidTyped = true;
                   _paidError = null;
@@ -568,7 +570,7 @@ class BookingFormState extends State<BookingForm> {
           ),
           if (paid >= 0.005) ...[
             const SizedBox(height: 12),
-            Text('Paid by', style: t.labelLarge),
+            Text(busWords.bookPaidBy, style: t.labelLarge),
             const SizedBox(height: 8),
             PayMethodChips(method: _method, onMethod: (m) => setState(() => _method = m)),
           ],

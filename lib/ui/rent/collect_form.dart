@@ -7,6 +7,8 @@ import '../../core/utils/calculator.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/responsive.dart';
 import '../../data/models/models.dart';
+import '../../l10n/rent_texts.dart';
+import '../../l10n/shared_texts.dart';
 import '../../state/rent_controller.dart';
 import '../debt/debt_widgets.dart' show DebtButton;
 import '../entry/calculator_sheet.dart';
@@ -104,8 +106,8 @@ class _CollectFormPageState extends State<CollectFormPage> {
     final t = _tenancy;
     final amount = _value ?? 0;
     setState(() {
-      _whoError = t == null ? 'Choose a tenant' : null;
-      _amountError = amount <= 0 ? 'Enter the rent received' : null;
+      _whoError = t == null ? rentWords.collectWhoMissing : null;
+      _amountError = amount <= 0 ? rentWords.collectAmountMissing : null;
     });
     if (t == null || _amountError != null) return;
     setState(() => _saving = true);
@@ -132,7 +134,7 @@ class _CollectFormPageState extends State<CollectFormPage> {
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Collect rent'),
+            Text(rentWords.collect),
             Text(rent.ledger.current?.name ?? '', style: t.labelSmall),
           ],
         ),
@@ -141,7 +143,7 @@ class _CollectFormPageState extends State<CollectFormPage> {
         padding: EdgeInsets.fromLTRB(side, 12, side, 16),
         children: [
           if (widget.tenancyId == null && payers.length > 1) ...[
-            Text('Tenant', style: t.labelLarge),
+            Text(rentWords.tenant, style: t.labelLarge),
             const SizedBox(height: 8),
             Builder(
               builder: (context) {
@@ -181,7 +183,7 @@ class _CollectFormPageState extends State<CollectFormPage> {
           if (tenancy == null)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 24),
-              child: Text('Add a tenant first.', style: t.bodyMedium, textAlign: TextAlign.center),
+              child: Text(rentWords.collectNoTenant, style: t.bodyMedium, textAlign: TextAlign.center),
             )
           else ...[
             _OwedLine(tenancy: tenancy),
@@ -194,7 +196,7 @@ class _CollectFormPageState extends State<CollectFormPage> {
               onChanged: (_) => setState(() => _amountError = null),
               onSubmitted: (_) => _save(),
               decoration: InputDecoration(
-                labelText: 'Amount received',
+                labelText: rentWords.collectAmount,
                 labelStyle: TextStyle(color: c.inText, fontWeight: FontWeight.w600),
                 floatingLabelStyle: TextStyle(color: c.inText, fontWeight: FontWeight.w600),
                 prefixText: Fmt.currency.isEmpty ? null : '${Fmt.currency}  ',
@@ -207,7 +209,7 @@ class _CollectFormPageState extends State<CollectFormPage> {
                   borderSide: BorderSide(color: c.inText, width: 1.5),
                 ),
                 suffixIcon: IconButton(
-                  tooltip: 'Calculator',
+                  tooltip: texts.calculator,
                   icon: const Icon(Icons.calculate_outlined),
                   onPressed: _calculator,
                 ),
@@ -220,15 +222,15 @@ class _CollectFormPageState extends State<CollectFormPage> {
               onTap: _pickDate,
               borderRadius: BorderRadius.circular(AppTheme.radius),
               child: InputDecorator(
-                decoration: const InputDecoration(
-                  labelText: 'Received on',
-                  prefixIcon: Icon(Icons.calendar_today_outlined),
+                decoration: InputDecoration(
+                  labelText: rentWords.collectOn,
+                  prefixIcon: const Icon(Icons.calendar_today_outlined),
                 ),
                 child: Text(Fmt.day(_date)),
               ),
             ),
             const SizedBox(height: 14),
-            NoteField(controller: _note, focusNode: _noteFocus, notes: _notes, label: 'Notes (optional)'),
+            NoteField(controller: _note, focusNode: _noteFocus, notes: _notes, label: texts.notesOptional),
           ],
         ],
       ),
@@ -236,7 +238,7 @@ class _CollectFormPageState extends State<CollectFormPage> {
         child: Padding(
           padding: EdgeInsets.fromLTRB(side, 8, side, 12 + MediaQuery.viewInsetsOf(context).bottom),
           child: DebtButton(
-            label: 'Collect rent',
+            label: rentWords.collect,
             icon: collectIcon,
             color: rentColors(context).collect,
             onTap: _saving || tenancy == null || !rent.canEdit ? null : _save,
@@ -262,10 +264,10 @@ class _OwedLine extends StatelessWidget {
     final unpaid = s.dues.unpaid;
     final next = s.dues.next;
     final say = unpaid.isNotEmpty
-        ? '${Fmt.money(s.dues.owed)} owed for ${monthsText([for (final m in unpaid) m.month])}.'
+        ? rentWords.collectOwedFor(Fmt.money(s.dues.owed), monthsText([for (final m in unpaid) m.month]))
         : next == null
-        ? 'Nothing is owed.'
-        : 'Paid up. ${Fmt.month(next.month)} is due on ${Fmt.dayShort(next.dueOn)}.';
+        ? rentWords.collectNothingOwed
+        : rentWords.collectPaidUp(Fmt.month(next.month), Fmt.dayShort(next.dueOn));
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
@@ -284,7 +286,7 @@ class _OwedLine extends StatelessWidget {
                   children: [
                     Text(s.name, style: t.titleMedium, overflow: TextOverflow.ellipsis),
                     Text(
-                      [?unit?.unit.name, '${Fmt.money(s.rentNow)} a month'].join('  ·  '),
+                      [?unit?.unit.name, rentWords.aMonthAmount(Fmt.money(s.rentNow))].join('  ·  '),
                       style: t.bodySmall,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -335,7 +337,7 @@ class _Pays extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('This pays', style: t.labelMedium?.copyWith(color: c.muted)),
+          Text(rentWords.collectPays, style: t.labelMedium?.copyWith(color: c.muted)),
           const SizedBox(height: 4),
           for (final (month, part) in covers)
             Padding(
@@ -346,8 +348,11 @@ class _Pays extends StatelessWidget {
                   const SizedBox(width: 6),
                   Expanded(
                     child: Text(
-                      '${Fmt.month(month)}'
-                      '${(part - (after.month(month)?.amount ?? part)).abs() < 0.005 ? '' : (after.month(month)?.settled ?? false) ? ', the rest' : ', part'}',
+                      (part - (after.month(month)?.amount ?? part)).abs() < 0.005
+                          ? Fmt.month(month)
+                          : (after.month(month)?.settled ?? false)
+                          ? rentWords.collectRest(Fmt.month(month))
+                          : rentWords.collectPart(Fmt.month(month)),
                       style: t.bodyMedium,
                     ),
                   ),
@@ -356,14 +361,14 @@ class _Pays extends StatelessWidget {
               ),
             ),
           if (beyond >= 0.005)
-            Text('${Fmt.money(beyond)} is more than the rent owed.', style: t.bodySmall?.copyWith(color: warnColor(context))),
+            Text(rentWords.collectTooMuch(Fmt.money(beyond)), style: t.bodySmall?.copyWith(color: warnColor(context))),
           const SizedBox(height: 4),
           Text(
             after.owed >= 0.005
-                ? 'Still owed after this: ${Fmt.money(after.owed)}'
+                ? rentWords.collectStillOwed(Fmt.money(after.owed))
                 : after.paidUpTo == null
-                ? 'Nothing owed after this.'
-                : 'Paid up to ${Fmt.month(after.paidUpTo!)} after this.',
+                ? rentWords.collectNothingAfter
+                : rentWords.collectPaidUpTo(Fmt.month(after.paidUpTo!)),
             style: t.bodySmall?.copyWith(
               color: after.owed >= 0.005 ? c.outText : c.inText,
               fontWeight: FontWeight.w600,

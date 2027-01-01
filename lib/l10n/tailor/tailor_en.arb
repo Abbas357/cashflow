@@ -1,0 +1,2618 @@
+{
+  "@@locale": "en",
+  "advance": "Advance",
+  "@advance": {
+    "description": "Beside an amount, and the note of a payment: money paid when the order is taken."
+  },
+  "advanceNow": "Advance paid now",
+  "@advanceNow": {
+    "description": "The label of an amount."
+  },
+  "amountReceived": "Amount received",
+  "@amountReceived": {
+    "description": "The label of an amount."
+  },
+  "amountReceivedMissing": "Enter the amount received",
+  "@amountReceivedMissing": {
+    "description": "Under an empty amount."
+  },
+  "another": "One more",
+  "@another": {
+    "description": "Shown when the mouse rests on a plus."
+  },
+  "askDues": "{from, select, shop{Hello {name}, {amount} is still to pay at {shop} for {orders}.} other{Hello {name}, {amount} is still to pay for {orders}.}}",
+  "@askDues": {
+    "description": "A message to a customer. The choice says whether the name of the shop is known. The last value is such as \"order 5, order 7\".",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "shop": {
+        "type": "String"
+      },
+      "orders": {
+        "type": "String"
+      }
+    }
+  },
+  "askLate": "{from, select, shop{Hello {name}, your clothes at {shop} (order {number}) were promised for {date} and need a little longer. Sorry for the delay; you will hear as soon as they are ready.} other{Hello {name}, your clothes (order {number}) were promised for {date} and need a little longer. Sorry for the delay; you will hear as soon as they are ready.}}",
+  "@askLate": {
+    "description": "A message to a customer. The choice says whether the name of the shop is known.",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "shop": {
+        "type": "String"
+      },
+      "number": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "askOwed": "{from, select, shop{Hello {name}, {amount} is still to pay for order {number} at {shop}. Please pay it at your earliest.} other{Hello {name}, {amount} is still to pay for order {number}. Please pay it at your earliest.}}",
+  "@askOwed": {
+    "description": "A message to a customer. The choice says whether the name of the shop is known.",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "number": {
+        "type": "String"
+      },
+      "shop": {
+        "type": "String"
+      }
+    }
+  },
+  "askOwes": "{amount} is still to pay.",
+  "@askOwes": {
+    "description": "A sentence in a message to a customer.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "askReady": "{from, select, shop{Hello {name}, your clothes are ready at {shop} (order {number}).} other{Hello {name}, your clothes are ready (order {number}).}}",
+  "@askReady": {
+    "description": "A message to a customer. The choice says whether the name of the shop is known.",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "shop": {
+        "type": "String"
+      },
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "askThanks": "Thank you.",
+  "@askThanks": {
+    "description": "The end of a message to a customer."
+  },
+  "askTrialOn": "{from, select, shop{Hello {name}, the trial of your clothes at {shop} is on {date} (order {number}).} other{Hello {name}, the trial of your clothes is on {date} (order {number}).}}",
+  "@askTrialOn": {
+    "description": "A message to a customer. The choice says whether the name of the shop is known.",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "shop": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "askTrialToday": "{from, select, shop{Hello {name}, the trial of your clothes at {shop} is today (order {number}).} other{Hello {name}, the trial of your clothes is today (order {number}).}}",
+  "@askTrialToday": {
+    "description": "A message to a customer. The choice says whether the name of the shop is known.",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "shop": {
+        "type": "String"
+      },
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "askTrialTomorrow": "{from, select, shop{Hello {name}, the trial of your clothes at {shop} is tomorrow (order {number}).} other{Hello {name}, the trial of your clothes is tomorrow (order {number}).}}",
+  "@askTrialTomorrow": {
+    "description": "A message to a customer. The choice says whether the name of the shop is known.",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "shop": {
+        "type": "String"
+      },
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "askWillBeReady": "{from, select, shop{Hello {name}, your clothes at {shop} will be ready on {date} (order {number}).} other{Hello {name}, your clothes will be ready on {date} (order {number}).}}",
+  "@askWillBeReady": {
+    "description": "A message to a customer. The choice says whether the name of the shop is known.",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "shop": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "balance": "Balance",
+  "@balance": {
+    "description": "Beside an amount, and on a receipt: what is still to be paid."
+  },
+  "cancelled": "Cancelled",
+  "@cancelled": {
+    "description": "A heading, a mark on an order, and on a receipt."
+  },
+  "cashBookNone": "Add an Expense Tracker or a Shop to keep this money in a cash book too.",
+  "@cashBookNone": {
+    "description": "In place of a choice of cash books."
+  },
+  "clash": "Number used twice",
+  "@clash": {
+    "description": "A mark on an order: two orders have the same number."
+  },
+  "clashInside": "number used twice",
+  "@clashInside": {
+    "description": "At the end of a line: two customers have the same number."
+  },
+  "cloth": "Cloth",
+  "@cloth": {
+    "description": "A heading, and on a work slip."
+  },
+  "clothAmount": "How much",
+  "@clothAmount": {
+    "description": "The label of a field: how much cloth there is."
+  },
+  "clothAmountHint": "4.5 metres",
+  "@clothAmountHint": {
+    "description": "An example, shown in an empty field."
+  },
+  "clothColour": "Colour",
+  "@clothColour": {
+    "description": "The label of a field."
+  },
+  "clothCustomer": "Customer's cloth",
+  "@clothCustomer": {
+    "description": "A choice: who brings the cloth."
+  },
+  "clothPhoto": "Photo of the cloth",
+  "@clothPhoto": {
+    "description": "A button."
+  },
+  "clothPhotoWeb": "A photo of the cloth can be added from the Android app.",
+  "clothShop": "Shop's cloth",
+  "@clothShop": {
+    "description": "A choice: who brings the cloth."
+  },
+  "customer": "Customer",
+  "@customer": {
+    "description": "A title, the head of a column, on a paper, and in place of a name that is not here."
+  },
+  "customerAdd": "Add {name}",
+  "@customerAdd": {
+    "description": "A button: a new customer with the name that was typed.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "customerAddHelp": "A name is enough",
+  "@customerAddHelp": {
+    "description": "Under the button \"New customer\"."
+  },
+  "customerAddNew": "As a new customer",
+  "@customerAddNew": {
+    "description": "Under the button \"Add Ali\"."
+  },
+  "customerAnother": "another customer",
+  "@customerAnother": {
+    "description": "In place of a name that is not here, after a comma."
+  },
+  "customerCardHelp": "Kept for you only: it is on no receipt or slip.",
+  "@customerCardHelp": {
+    "description": "Under the number of an identity card."
+  },
+  "customerClash": "Customer number {number} was also given on another device. This one was made later.",
+  "@customerClash": {
+    "description": "A notice.",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "customerDelete": "Delete customer",
+  "@customerDelete": {
+    "description": "A button."
+  },
+  "customerDeleteText": "Their measurements go too.",
+  "customerEdit": "Edit customer",
+  "@customerEdit": {
+    "description": "A title."
+  },
+  "customerExists": "There is already a {who}.",
+  "@customerExists": {
+    "description": "A notice under the name of a new customer. The value is a name, often with a number and a phone, such as \"Ali, customer 5\".",
+    "placeholders": {
+      "who": {
+        "type": "String"
+      }
+    }
+  },
+  "customerFigure": "The figure in the pictures",
+  "@customerFigure": {
+    "description": "Above the choices Man, Woman and Child."
+  },
+  "customerGone": "This customer is no longer here.",
+  "customerNew": "New customer",
+  "@customerNew": {
+    "description": "A title and a button."
+  },
+  "customerNumber": "Customer number",
+  "@customerNumber": {
+    "description": "The label of a field, and on a receipt."
+  },
+  "customerNumbered": "Customer {number}",
+  "@customerNumbered": {
+    "description": "A title, and on a paper.",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "customerNumberedInside": "customer {number}",
+  "@customerNumberedInside": {
+    "description": "After the name of a customer.",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "customerNumberHelp": "Write it on the cloth and in your book.",
+  "@customerNumberHelp": {
+    "description": "Under the number of a customer."
+  },
+  "customerNumberInside": "number {number}",
+  "@customerNumberInside": {
+    "description": "After the name of a customer.",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "customerNumberNext": "Make it {number}",
+  "@customerNumberNext": {
+    "description": "A button: gives this customer the next free number.",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "customerNumberNow": "Now customer {number}. Write it on the cloth too.",
+  "@customerNumberNow": {
+    "description": "A short notice.",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "customerOnlyName": "Only the name is needed.",
+  "@customerOnlyName": {
+    "description": "Under a form."
+  },
+  "customerOpen": "Open the customer",
+  "@customerOpen": {
+    "description": "Read aloud for an arrow."
+  },
+  "customerOrders": "{count, plural, =1{1 order} other{{count} orders}}",
+  "@customerOrders": {
+    "description": "On a customer: how many orders they gave.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "customerOwes": "owes {amount}",
+  "@customerOwes": {
+    "description": "At the end of a line about a customer.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "customers": "Customers",
+  "@customers": {
+    "description": "A title, a heading, and a choice in a menu."
+  },
+  "customerSame": "It is them",
+  "@customerSame": {
+    "description": "A button, under a notice that there is already a customer with this name: it is that one."
+  },
+  "customerSave": "Save customer",
+  "@customerSave": {
+    "description": "A button."
+  },
+  "customersEmpty": "No customers yet.",
+  "@customersEmpty": {
+    "description": "In place of a list."
+  },
+  "customersNotFound": "Nobody by that name, phone or number.",
+  "@customersNotFound": {
+    "description": "In place of a list."
+  },
+  "customerToMake": "{count, plural, =1{1 order to make} other{{count} orders to make}}",
+  "@customerToMake": {
+    "description": "At the end of a line about a customer.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "customerToPay": "to pay",
+  "@customerToPay": {
+    "description": "After an amount."
+  },
+  "dayFree": "free",
+  "@dayFree": {
+    "description": "Under a day: nothing is promised for it."
+  },
+  "dayOther": "Other day",
+  "@dayOther": {
+    "description": "A button: opens a calendar."
+  },
+  "deleteTitle": "Delete {name}?",
+  "@deleteTitle": {
+    "description": "A question.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deliver": "Deliver",
+  "@deliver": {
+    "description": "A button: gives clothes to the customer."
+  },
+  "delivered": "Delivered",
+  "@delivered": {
+    "description": "A mark on a garment or an order, a choice, and the head of a column."
+  },
+  "deliveredOn": "Delivered {date}",
+  "@deliveredOn": {
+    "description": "On a garment or an order.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "deliveredOwing": "Delivered. {amount} is still to pay.",
+  "@deliveredOwing": {
+    "description": "A short notice.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "deliverPaid": "Everything is paid.",
+  "deliverReceive": "Deliver and receive {amount}",
+  "@deliverReceive": {
+    "description": "A button.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "deliverStillAt": "{stage, select, taken{Still marked Taken} cutting{Still marked Cutting} stitching{Still marked Stitching} ready{Still marked Ready} other{Still marked Delivered}}",
+  "@deliverStillAt": {
+    "description": "Under a garment that is being delivered and was not marked ready.",
+    "placeholders": {
+      "stage": {
+        "type": "String"
+      }
+    }
+  },
+  "deliverTo": "Deliver to {name}",
+  "@deliverTo": {
+    "description": "A title.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deliverToPay": "Still to pay",
+  "@deliverToPay": {
+    "description": "Beside an amount."
+  },
+  "delivery": "Delivery",
+  "@delivery": {
+    "description": "Above or beside a day."
+  },
+  "deliveryDay": "Delivery day",
+  "@deliveryDay": {
+    "description": "A heading, the title of a calendar, the head of a column, and on a receipt."
+  },
+  "discount": "Discount",
+  "@discount": {
+    "description": "Beside an amount."
+  },
+  "discountOptional": "Discount (optional)",
+  "@discountOptional": {
+    "description": "The label of an amount."
+  },
+  "dragHandle": "Drag to another place",
+  "@dragHandle": {
+    "description": "Read aloud for a handle."
+  },
+  "dueDeliver": "{when}: order {number}, {name}, {pieces}",
+  "@dueDeliver": {
+    "description": "A reminder on the phone. The first value is such as \"Deliver today\", the last such as \"3 pieces\".",
+    "placeholders": {
+      "when": {
+        "type": "String"
+      },
+      "number": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "pieces": {
+        "type": "String"
+      }
+    }
+  },
+  "dueDeliverReady": "{when}: order {number}, {name}, {pieces}, ready",
+  "@dueDeliverReady": {
+    "description": "A reminder on the phone: the clothes are ready. The first value is such as \"Deliver today\", the last such as \"3 pieces\".",
+    "placeholders": {
+      "when": {
+        "type": "String"
+      },
+      "number": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "pieces": {
+        "type": "String"
+      }
+    }
+  },
+  "dueInDays": "{count, plural, other{Deliver in {count} days}}",
+  "@dueInDays": {
+    "description": "At the start of a reminder on the phone.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dueToday": "Deliver today",
+  "@dueToday": {
+    "description": "At the start of a reminder on the phone."
+  },
+  "dueTomorrow": "Deliver tomorrow",
+  "@dueTomorrow": {
+    "description": "At the start of a reminder on the phone."
+  },
+  "dueTrialToday": "Trial today: order {number}, {name}",
+  "@dueTrialToday": {
+    "description": "A reminder on the phone.",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "dueTrialTomorrow": "Trial tomorrow: order {number}, {name}",
+  "@dueTrialTomorrow": {
+    "description": "A reminder on the phone.",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "fewer": "One fewer",
+  "@fewer": {
+    "description": "Shown when the mouse rests on a minus."
+  },
+  "field": "Measurement",
+  "@field": {
+    "description": "The label of a name: one measurement, such as Chest."
+  },
+  "fieldAdd": "Add a measurement",
+  "@fieldAdd": {
+    "description": "A title and a button."
+  },
+  "fieldChange": "Change the measurement",
+  "@fieldChange": {
+    "description": "A title."
+  },
+  "fieldPicture": "Picture: {picture}",
+  "@fieldPicture": {
+    "description": "Above a choice of pictures. The value is such as \"Shoulder\".",
+    "placeholders": {
+      "picture": {
+        "type": "String"
+      }
+    }
+  },
+  "fieldPictureNone": "Picture: none",
+  "@fieldPictureNone": {
+    "description": "Above a choice of pictures."
+  },
+  "fieldsAdd": "Add measurements",
+  "@fieldsAdd": {
+    "description": "A button."
+  },
+  "fieldsText": "In the order they are taken. One that is switched off keeps what was written before.",
+  "@fieldsText": {
+    "description": "Under the heading \"Measurements\"."
+  },
+  "figure": "A figure",
+  "@figure": {
+    "description": "Read aloud for a drawing of a person."
+  },
+  "figureBack": "{picture}, seen from the back",
+  "@figureBack": {
+    "description": "Read aloud for a drawing of a person. The value is such as \"Shoulder\".",
+    "placeholders": {
+      "picture": {
+        "type": "String"
+      }
+    }
+  },
+  "figureChild": "Child",
+  "@figureChild": {
+    "description": "A choice: the figure in the pictures."
+  },
+  "figureDeliver": "to deliver today",
+  "@figureDeliver": {
+    "description": "Under a number: orders."
+  },
+  "figureFront": "{picture}, seen from the front",
+  "@figureFront": {
+    "description": "Read aloud for a drawing of a person. The value is such as \"Shoulder\".",
+    "placeholders": {
+      "picture": {
+        "type": "String"
+      }
+    }
+  },
+  "figureLate": "late",
+  "@figureLate": {
+    "description": "Under a number: orders."
+  },
+  "figureMan": "Man",
+  "@figureMan": {
+    "description": "A choice: the figure in the pictures."
+  },
+  "figureReady": "ready, not collected",
+  "@figureReady": {
+    "description": "Under a number: orders."
+  },
+  "figureSideBack": "Back",
+  "@figureSideBack": {
+    "description": "On a drawing of a person: seen from the back."
+  },
+  "figureSideFront": "Front",
+  "@figureSideFront": {
+    "description": "On a drawing of a person: seen from the front."
+  },
+  "figureTrials": "{count, plural, =1{trial today} other{trials today}}",
+  "@figureTrials": {
+    "description": "Under a number: customers who try the clothes on today.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "figureWoman": "Woman",
+  "@figureWoman": {
+    "description": "A choice: the figure in the pictures."
+  },
+  "filterAll": "All",
+  "@filterAll": {
+    "description": "A choice: every order."
+  },
+  "filterWeek": "This week",
+  "@filterWeek": {
+    "description": "A choice: orders to be delivered this week."
+  },
+  "garment": "Garment",
+  "@garment": {
+    "description": "The label of a name, the head of a column, and in place of a name that is not here."
+  },
+  "garmentAdd": "Add a garment",
+  "@garmentAdd": {
+    "description": "A title and a button."
+  },
+  "garmentChange": "Change the garment",
+  "@garmentChange": {
+    "description": "A title."
+  },
+  "garmentGone": "This garment is no longer here.",
+  "garmentMeasurements": "{count, plural, other{{count} measurements}}",
+  "@garmentMeasurements": {
+    "description": "Under a garment.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "garmentNoPrice": "No price yet",
+  "@garmentNoPrice": {
+    "description": "Under a garment."
+  },
+  "garmentPrice": "Usual price (optional)",
+  "@garmentPrice": {
+    "description": "The label of an amount."
+  },
+  "garmentsText": "Open a garment to change its price, its measurements and its styles. Switch off what you do not make.",
+  "garmentsTitle": "Garments and measurements",
+  "@garmentsTitle": {
+    "description": "A title, and a choice in a menu."
+  },
+  "garmentUsual": "Usual price {amount}",
+  "@garmentUsual": {
+    "description": "Under a garment.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "guideMeasure": "Measurements alone start here. A picture shows where the tape goes for each one.",
+  "guideOrder": "When a customer brings cloth, press here: who it is for, what to make and the delivery day.",
+  "guidePrice": "Tick what you make, and type your usual price for one. The rest can wait.",
+  "guideSave": "Press to start.",
+  "guideSetup": "Press here to set up your shop.",
+  "guideShop": "Type the name of your shop. It is printed on every receipt.",
+  "guideToday": "What is due today, what is late, and what is ready and waiting. Press one to see its orders.",
+  "homeEmpty": "Run your tailoring shop",
+  "@homeEmpty": {
+    "description": "A title."
+  },
+  "homeEmptyText": "Keep every customer's measurements, taken with a picture that shows where the tape goes. Take orders with a delivery day, and see what is due, what is ready and who still owes.",
+  "homeLate": "Late {count}",
+  "@homeLate": {
+    "description": "A choice: how many orders are late.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeNoneHere": "No orders here.",
+  "@homeNoneHere": {
+    "description": "In place of a list of orders."
+  },
+  "homeNoOrder": "No order chosen",
+  "@homeNoOrder": {
+    "description": "A title."
+  },
+  "homeNoOrders": "No orders yet. Press New order when a customer brings cloth.",
+  "homeNoOrderText": "Choose an order or a customer to see it here.",
+  "homeNothingOwed": "Nothing is owed to you.",
+  "@homeNothingOwed": {
+    "description": "Under the numbers of the day."
+  },
+  "homeOnDelivered": "On delivered",
+  "@homeOnDelivered": {
+    "description": "Beside an amount: what is owed on clothes that were delivered."
+  },
+  "homeOrderHelp": "Take an order (Ctrl+N)",
+  "@homeOrderHelp": {
+    "description": "Shown when the mouse rests on a button. Ctrl+N are keys and stay."
+  },
+  "homeReceiveHelp": "Record money received (Ctrl+I)",
+  "@homeReceiveHelp": {
+    "description": "Shown when the mouse rests on a button. Ctrl+I are keys and stay."
+  },
+  "homeToCollect": "{amount} still to collect",
+  "@homeToCollect": {
+    "description": "Under the numbers of the day.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "howAbayaHem": "Straight across the bottom of the abaya or frock, from one side to the other.",
+  "@howAbayaHem": {
+    "description": "How a measurement is taken: \"Abaya hem width\"."
+  },
+  "howAbayaLength": "From the top of the shoulder beside the neck, down the front to the ankle, standing straight.",
+  "@howAbayaLength": {
+    "description": "How a measurement is taken: \"Abaya length\"."
+  },
+  "howAcrossBack": "Across the shoulder blades, from one arm crease to the other, arms hanging loose.",
+  "@howAcrossBack": {
+    "description": "How a measurement is taken: \"Across the back\"."
+  },
+  "howArmhole": "Around the shoulder joint, over the top and under the arm, two fingers loose.",
+  "@howArmhole": {
+    "description": "How a measurement is taken: \"Armhole\"."
+  },
+  "howBottom": "Around the bottom of the leg opening, at the ankle.",
+  "@howBottom": {
+    "description": "How a measurement is taken: \"Bottom\"."
+  },
+  "howChest": "Around the fullest part of the chest, under the arms, one finger loose.",
+  "@howChest": {
+    "description": "How a measurement is taken: \"Chest or bust\"."
+  },
+  "howCoatLength": "From the bone at the base of the neck, straight down the middle of the back to where the coat will end.",
+  "@howCoatLength": {
+    "description": "How a measurement is taken: \"Coat length\"."
+  },
+  "howCuff": "Around the wrist, with room for the hand to pass if there is no button.",
+  "@howCuff": {
+    "description": "How a measurement is taken: \"Cuff\"."
+  },
+  "howHem": "Straight across the bottom of the kameez, from one side seam to the other.",
+  "@howHem": {
+    "description": "How a measurement is taken: \"Hem width\"."
+  },
+  "howHip": "Around the fullest part of the hips, feet together, one finger loose.",
+  "@howHip": {
+    "description": "How a measurement is taken: \"Hip\"."
+  },
+  "howInsideLeg": "From the top of the inside of the leg, straight down to the ankle.",
+  "@howInsideLeg": {
+    "description": "How a measurement is taken: \"Inside leg\"."
+  },
+  "howKameezLength": "From the top of the shoulder beside the neck, straight down the front to where the hem will end.",
+  "@howKameezLength": {
+    "description": "How a measurement is taken: \"Kameez length\"."
+  },
+  "howKnee": "Around the knee, standing straight.",
+  "@howKnee": {
+    "description": "How a measurement is taken: \"Knee\"."
+  },
+  "howLegLength": "From where the waistband sits, down the outside of the leg to the ankle.",
+  "@howLegLength": {
+    "description": "How a measurement is taken: \"Trouser length\"."
+  },
+  "howNeck": "Around the neck where the collar sits, with one finger inside the tape.",
+  "@howNeck": {
+    "description": "How a measurement is taken: \"Neck\"."
+  },
+  "howNeckBack": "From the bone at the base of the neck, down the back to the lowest point of the neckline.",
+  "@howNeckBack": {
+    "description": "How a measurement is taken: \"Back neck depth\"."
+  },
+  "howNeckFront": "From the top of the shoulder beside the neck, down the front to the lowest point of the neckline.",
+  "@howNeckFront": {
+    "description": "How a measurement is taken: \"Front neck depth\"."
+  },
+  "howRise": "From the middle of the waistband at the front, down to the seam between the legs.",
+  "@howRise": {
+    "description": "How a measurement is taken: \"Rise\"."
+  },
+  "howShalwarWidth": "Straight across the shalwar at its widest, from one side to the other.",
+  "@howShalwarWidth": {
+    "description": "How a measurement is taken: \"Shalwar width\"."
+  },
+  "howShirtLength": "From the top of the shoulder beside the neck, down the front to the bottom of the shirt.",
+  "@howShirtLength": {
+    "description": "How a measurement is taken: \"Shirt length\"."
+  },
+  "howShoulder": "Across the back, from the bone at the end of one shoulder to the other.",
+  "@howShoulder": {
+    "description": "How a measurement is taken: \"Shoulder\"."
+  },
+  "howSleeve": "From the bone at the end of the shoulder, along the outside of the arm to the wrist.",
+  "@howSleeve": {
+    "description": "How a measurement is taken: \"Sleeve\"."
+  },
+  "howThigh": "Around the fullest part of the thigh, one finger loose.",
+  "@howThigh": {
+    "description": "How a measurement is taken: \"Thigh\"."
+  },
+  "howTrouserWaist": "Around the body where the trousers or shalwar will be worn, one finger loose.",
+  "@howTrouserWaist": {
+    "description": "How a measurement is taken: \"Trouser waist\"."
+  },
+  "howWaist": "Around the narrowest part of the body, one finger loose. Do not hold the breath in.",
+  "@howWaist": {
+    "description": "How a measurement is taken: \"Waist\"."
+  },
+  "howWaistcoatLength": "From the top of the shoulder beside the neck, down the front to just below the waist.",
+  "@howWaistcoatLength": {
+    "description": "How a measurement is taken: \"Waistcoat length\"."
+  },
+  "lateBy": "{count, plural, =1{Late by 1 day} other{Late by {count} days}}",
+  "@lateBy": {
+    "description": "On an order, and at the start of a reminder on the phone.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "leave": "Leave",
+  "@leave": {
+    "description": "A button: closes the page without saving."
+  },
+  "leaveText": "The new measurements are not kept.",
+  "@leaveText": {
+    "description": "Under the question \"Leave without saving?\"."
+  },
+  "leaveTitle": "Leave without saving?",
+  "@leaveTitle": {
+    "description": "A question."
+  },
+  "measureCard": "Measurement card",
+  "@measureCard": {
+    "description": "A button: shows a paper with the measurements."
+  },
+  "measureChangedSince": "Changed since {date}",
+  "@measureChangedSince": {
+    "description": "A heading above the measurements that are different.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "measureClear": "Leave it empty",
+  "@measureClear": {
+    "description": "Shown when the mouse rests on a button."
+  },
+  "measuredInside": "measured {date}",
+  "@measuredInside": {
+    "description": "At the end of a line about a customer.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "measuredOn": "Measured {date}",
+  "@measuredOn": {
+    "description": "Under a garment or a customer.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "measuredOnOf": "Measured {date}, {name}",
+  "@measuredOnOf": {
+    "description": "Under a garment of an order: the measurements of somebody else.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "measureEmpty": "Empty is allowed",
+  "@measureEmpty": {
+    "description": "Under an empty measurement."
+  },
+  "measureFar": "That is far from the last time, {date}.",
+  "@measureFar": {
+    "description": "Under a list of measurements that changed a lot. The day is that of the last time.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "measureFor": "Measure for",
+  "@measureFor": {
+    "description": "A title, above a list of garments."
+  },
+  "measureGone": "This customer or garment is no longer here.",
+  "measureIn": "Measure in",
+  "@measureIn": {
+    "description": "Above the choices Inches and Centimetres."
+  },
+  "measureInHelp": "Changing the unit changes no measurement already written: each is shown in both.",
+  "@measureInHelp": {
+    "description": "Under the choices Inches and Centimetres."
+  },
+  "measureIsNew": "{field} {now}, new",
+  "@measureIsNew": {
+    "description": "A measurement that was not taken before.",
+    "placeholders": {
+      "field": {
+        "type": "String"
+      },
+      "now": {
+        "type": "String"
+      }
+    }
+  },
+  "measureKeep": "Yes, keep it",
+  "@measureKeep": {
+    "description": "A button."
+  },
+  "measureLast": "Last time {value}",
+  "@measureLast": {
+    "description": "Under a measurement.",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "measureLeftEmpty": "{field} left empty, was {was}",
+  "@measureLeftEmpty": {
+    "description": "A measurement that was taken before and is not now.",
+    "placeholders": {
+      "field": {
+        "type": "String"
+      },
+      "was": {
+        "type": "String"
+      }
+    }
+  },
+  "measurements": "Measurements",
+  "@measurements": {
+    "description": "A heading, and the title of a paper."
+  },
+  "measureNew": "Take new",
+  "@measureNew": {
+    "description": "A button: measures again."
+  },
+  "measureNext": "Next: {field}",
+  "@measureNext": {
+    "description": "A button: goes to the next measurement.",
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "measureNextStyle": "Next: style and note",
+  "@measureNextStyle": {
+    "description": "A button: goes to the last page."
+  },
+  "measureNoFields": "{garment} has no measurements yet. Add them first.",
+  "@measureNoFields": {
+    "description": "Under the title \"Nothing to measure\".",
+    "placeholders": {
+      "garment": {
+        "type": "String"
+      }
+    }
+  },
+  "measureNone": "Not measured yet.",
+  "@measureNone": {
+    "description": "Under the heading \"Measurements\"."
+  },
+  "measureNoteHint": "Left shoulder a little lower",
+  "@measureNoteHint": {
+    "description": "An example, shown in an empty field for a note."
+  },
+  "measureNothing": "Nothing to measure",
+  "@measureNothing": {
+    "description": "A title."
+  },
+  "measureNotYet": "Not measured yet",
+  "@measureNotYet": {
+    "description": "Under a garment."
+  },
+  "measureNow": "Take now",
+  "@measureNow": {
+    "description": "A button."
+  },
+  "measureOldStay": "The old measurements stay as they were.",
+  "@measureOldStay": {
+    "description": "Under measurements that changed."
+  },
+  "measureSame": "Same as last time",
+  "@measureSame": {
+    "description": "Under a measurement."
+  },
+  "measureSameSince": "Nothing changed since {date}",
+  "@measureSameSince": {
+    "description": "A heading.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "measureSave": "Save measurements",
+  "@measureSave": {
+    "description": "A button."
+  },
+  "measureSaved": "Measurements saved",
+  "@measureSaved": {
+    "description": "A short notice."
+  },
+  "measureSure": "Is this right?",
+  "@measureSure": {
+    "description": "A question."
+  },
+  "measureTake": "Take measurements",
+  "@measureTake": {
+    "description": "A button."
+  },
+  "measureTakeNew": "Take new measurements",
+  "@measureTakeNew": {
+    "description": "A choice: measures the customer again."
+  },
+  "measureUnread": "{field} is not a measurement. Write it as 40.5 or 40½.",
+  "@measureUnread": {
+    "description": "A short notice.",
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "measureWas": "{field} {now}, was {was}",
+  "@measureWas": {
+    "description": "A measurement that changed, such as \"Chest 42, was 40\".",
+    "placeholders": {
+      "field": {
+        "type": "String"
+      },
+      "now": {
+        "type": "String"
+      },
+      "was": {
+        "type": "String"
+      }
+    }
+  },
+  "measureWasOnly": "Was {value}",
+  "@measureWasOnly": {
+    "description": "Under a measurement: what it was the last time.",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "measureWho": "Who is measured?",
+  "@measureWho": {
+    "description": "A title, above a list of customers."
+  },
+  "measureYourWay": "Measure it the way you always do.",
+  "@measureYourWay": {
+    "description": "In place of how a measurement is taken."
+  },
+  "money": "Money",
+  "@money": {
+    "description": "A heading."
+  },
+  "none": "None",
+  "@none": {
+    "description": "Under a picture frame that is empty."
+  },
+  "noteOptional": "Note (optional)",
+  "@noteOptional": {
+    "description": "The label of a field."
+  },
+  "noteOrders": "{count, plural, =1{Order {numbers}: {name}} other{Orders {numbers}: {name}}}",
+  "@noteOrders": {
+    "description": "The note of a line in a cash book: the numbers of the orders that were paid, and who paid.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "numbers": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "noteOrdersWith": "{count, plural, =1{Order {numbers}: {name}, {note}} other{Orders {numbers}: {name}, {note}}}",
+  "@noteOrdersWith": {
+    "description": "The note of a line in a cash book: the numbers of the orders that were paid, who paid, and what was written.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "numbers": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "notHere": "Not here",
+  "@notHere": {
+    "description": "A title."
+  },
+  "numberShort": "No.",
+  "@numberShort": {
+    "description": "Small, above the number of a customer: short for \"number\"."
+  },
+  "order": "Order",
+  "@order": {
+    "description": "A title, and small, above the number of an order."
+  },
+  "orderAdvanceOver": "More than the order comes to: at most {amount}",
+  "@orderAdvanceOver": {
+    "description": "Under an amount.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "orderAndDay": "Order {number}, {date}",
+  "@orderAndDay": {
+    "description": "Beside an amount, and on a message: an order and the day it was taken.",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "orderCancelButton": "Cancel the order",
+  "@orderCancelButton": {
+    "description": "A button."
+  },
+  "orderCancelledPaid": "{amount} was received on this order, and it was cancelled on another device. If the money was given back, open the payment below and take it back.",
+  "@orderCancelledPaid": {
+    "description": "A notice.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "orderCancelText": "It stays in the book marked as cancelled, and nothing is owed on it.",
+  "orderCancelTitle": "Cancel order {number}?",
+  "@orderCancelTitle": {
+    "description": "A question.",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "orderClash": "Order number {number} was also given on another device. This one was made later.",
+  "@orderClash": {
+    "description": "A notice.",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "orderDetails": "Style, cloth and note",
+  "@orderDetails": {
+    "description": "Read aloud for an arrow that opens more fields."
+  },
+  "orderDiscountOver": "More than the garments come to",
+  "@orderDiscountOver": {
+    "description": "Under an amount."
+  },
+  "orderEdit": "Edit order {number}",
+  "@orderEdit": {
+    "description": "A title.",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "orderGarmentMissing": "Choose at least one garment",
+  "@orderGarmentMissing": {
+    "description": "Under a form."
+  },
+  "orderGarmentNote": "Note for this garment (optional)",
+  "@orderGarmentNote": {
+    "description": "The label of a field."
+  },
+  "orderGarments": "Garments  {count}",
+  "@orderGarments": {
+    "description": "A heading. Two blanks before the number.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "orderGone": "This order is no longer here.",
+  "orderInside": "order {number}",
+  "@orderInside": {
+    "description": "In a list of orders, such as \"order 5, order 7\".",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "orderMeasurementsFor": "Measurements for {garment}",
+  "@orderMeasurementsFor": {
+    "description": "A title.",
+    "placeholders": {
+      "garment": {
+        "type": "String"
+      }
+    }
+  },
+  "orderNew": "New order",
+  "@orderNew": {
+    "description": "A title and a button."
+  },
+  "orderNewerSet": "Newer ones were taken {date}. This order keeps the ones it was made with.",
+  "@orderNewerSet": {
+    "description": "A notice under measurements.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "orderNoteHelp": "It is on the work slip.",
+  "@orderNoteHelp": {
+    "description": "Under a note."
+  },
+  "orderNumbered": "Order {number}",
+  "@orderNumbered": {
+    "description": "A title, a choice, and on a paper.",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "orderNumberNext": "Next number",
+  "@orderNumberNext": {
+    "description": "A button: gives this order the next free number."
+  },
+  "orderNumberNow": "Now order {number}. Give the customer the new receipt.",
+  "@orderNumberNow": {
+    "description": "A short notice.",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "orderOverpaid": "Paid {amount} more than the order comes to. It was probably changed after a payment; check it, or take a payment back.",
+  "@orderOverpaid": {
+    "description": "A notice.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "orderPaidBefore": "Paid before",
+  "@orderPaidBefore": {
+    "description": "Beside an amount."
+  },
+  "orderPaidOver": "{amount} has been paid already",
+  "@orderPaidOver": {
+    "description": "Under an amount.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "orderSave": "Save order",
+  "@orderSave": {
+    "description": "A button."
+  },
+  "orderSaved": "Order {number} saved",
+  "@orderSaved": {
+    "description": "A short notice.",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "ordersNoneYet": "No orders yet.",
+  "@ordersNoneYet": {
+    "description": "Under a heading."
+  },
+  "orderToPay": "{amount} to pay",
+  "@orderToPay": {
+    "description": "On an order: what is still owed.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "orderTrialLate": "The trial is after the delivery day",
+  "@orderTrialLate": {
+    "description": "Under a day."
+  },
+  "orderWho": "New order: who is it for?",
+  "@orderWho": {
+    "description": "A title, above a list of customers."
+  },
+  "orderWhoFor": "Who is it for?",
+  "@orderWhoFor": {
+    "description": "A title, above a list of customers."
+  },
+  "owedNobody": "Nobody owes anything.",
+  "@owedNobody": {
+    "description": "In place of a list, and a short notice."
+  },
+  "paid": "Paid",
+  "@paid": {
+    "description": "On an order, beside an amount, and on a receipt: nothing is owed, or what was paid."
+  },
+  "paidBy": "Paid by",
+  "@paidBy": {
+    "description": "Above the ways to pay, such as Cash."
+  },
+  "paperCardTitle": "Measurements, {name}",
+  "@paperCardTitle": {
+    "description": "A title, and the name of a file.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "paperDeliveryOn": "Delivery",
+  "@paperDeliveryOn": {
+    "description": "On a work slip and in a message, beside a day."
+  },
+  "paperNoSet": "No measurements are written for this garment.",
+  "@paperNoSet": {
+    "description": "On a work slip."
+  },
+  "paperNothing": "Nothing",
+  "@paperNothing": {
+    "description": "On a receipt, beside \"Balance\"."
+  },
+  "paperNothingInside": "nothing",
+  "@paperNothingInside": {
+    "description": "In a message, after \"Balance: \"."
+  },
+  "paperQuantity": "{count} at {price}",
+  "@paperQuantity": {
+    "description": "On a receipt, under a garment: how many, and the price of one.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "paperReceiptTitle": "Receipt, order {number}",
+  "@paperReceiptTitle": {
+    "description": "A title, and the name of a file.",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "paperSetOf": "measurements of {name}",
+  "@paperSetOf": {
+    "description": "On a work slip, after the day: the measurements are of somebody else.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "paperSetOfAnother": "measurements of another customer",
+  "@paperSetOfAnother": {
+    "description": "On a work slip, after the day."
+  },
+  "paperSlipTitle": "Work slip, order {number}",
+  "@paperSlipTitle": {
+    "description": "A title, and the name of a file.",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "paperSubtotal": "Subtotal",
+  "@paperSubtotal": {
+    "description": "On a receipt: before the discount."
+  },
+  "partAbayaHemWidth": "Abaya hem width",
+  "@partAbayaHemWidth": {
+    "description": "A measurement."
+  },
+  "partAbayaLength": "Abaya length",
+  "@partAbayaLength": {
+    "description": "A measurement."
+  },
+  "partAcrossTheBack": "Across the back",
+  "@partAcrossTheBack": {
+    "description": "A measurement."
+  },
+  "partArmhole": "Armhole",
+  "@partArmhole": {
+    "description": "A measurement."
+  },
+  "partBackNeckDepth": "Back neck depth",
+  "@partBackNeckDepth": {
+    "description": "A measurement."
+  },
+  "partBottom": "Bottom",
+  "@partBottom": {
+    "description": "A measurement."
+  },
+  "partBust": "Bust",
+  "@partBust": {
+    "description": "A measurement."
+  },
+  "partChest": "Chest",
+  "@partChest": {
+    "description": "A measurement."
+  },
+  "partChestOrBust": "Chest or bust",
+  "@partChestOrBust": {
+    "description": "A measurement."
+  },
+  "partCoatLength": "Coat length",
+  "@partCoatLength": {
+    "description": "A measurement."
+  },
+  "partCuff": "Cuff",
+  "@partCuff": {
+    "description": "A measurement."
+  },
+  "partFrontNeckDepth": "Front neck depth",
+  "@partFrontNeckDepth": {
+    "description": "A measurement."
+  },
+  "partHemWidth": "Hem width",
+  "@partHemWidth": {
+    "description": "A measurement."
+  },
+  "partHip": "Hip",
+  "@partHip": {
+    "description": "A measurement."
+  },
+  "partInsideLeg": "Inside leg",
+  "@partInsideLeg": {
+    "description": "A measurement."
+  },
+  "partKameezLength": "Kameez length",
+  "@partKameezLength": {
+    "description": "A measurement."
+  },
+  "partKnee": "Knee",
+  "@partKnee": {
+    "description": "A measurement."
+  },
+  "partLength": "Length",
+  "@partLength": {
+    "description": "A measurement."
+  },
+  "partNeck": "Neck",
+  "@partNeck": {
+    "description": "A measurement."
+  },
+  "partRise": "Rise",
+  "@partRise": {
+    "description": "A measurement."
+  },
+  "partShalwarWidth": "Shalwar width",
+  "@partShalwarWidth": {
+    "description": "A measurement."
+  },
+  "partShirtLength": "Shirt length",
+  "@partShirtLength": {
+    "description": "A measurement."
+  },
+  "partShoulder": "Shoulder",
+  "@partShoulder": {
+    "description": "A measurement."
+  },
+  "partSleeve": "Sleeve",
+  "@partSleeve": {
+    "description": "A measurement."
+  },
+  "partThigh": "Thigh",
+  "@partThigh": {
+    "description": "A measurement."
+  },
+  "partTrouserLength": "Trouser length",
+  "@partTrouserLength": {
+    "description": "A measurement."
+  },
+  "partTrouserWaist": "Trouser waist",
+  "@partTrouserWaist": {
+    "description": "A measurement."
+  },
+  "partWaist": "Waist",
+  "@partWaist": {
+    "description": "A measurement."
+  },
+  "partWaistcoatLength": "Waistcoat length",
+  "@partWaistcoatLength": {
+    "description": "A measurement."
+  },
+  "partWidth": "Width",
+  "@partWidth": {
+    "description": "A measurement."
+  },
+  "payAll": "All of it",
+  "@payAll": {
+    "description": "A button: the whole amount."
+  },
+  "payLater": "Pays later",
+  "@payLater": {
+    "description": "A button: nothing is paid now."
+  },
+  "payments": "Payments",
+  "@payments": {
+    "description": "A heading."
+  },
+  "payOver": "More than is owed: at most {amount}",
+  "@payOver": {
+    "description": "Under an amount.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "photoInside": "photo",
+  "@photoInside": {
+    "description": "At the end of a line: there is a photo of the cloth."
+  },
+  "pictureNone": "No picture",
+  "@pictureNone": {
+    "description": "A choice."
+  },
+  "pieces": "Pieces",
+  "@pieces": {
+    "description": "Beside a number, and the head of a column: how many garments."
+  },
+  "piecesCount": "{count, plural, =1{1 piece} other{{count} pieces}}",
+  "@piecesCount": {
+    "description": "How many garments.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "price": "Price",
+  "@price": {
+    "description": "The label of an amount."
+  },
+  "priceOne": "Price of one",
+  "@priceOne": {
+    "description": "The label of an amount: one of several pieces."
+  },
+  "promised": "{count, plural, =1{{date}: 1 piece is already promised for that day.} other{{date}: {count} pieces are already promised for that day.}}",
+  "@promised": {
+    "description": "Under the delivery day.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "promisedNone": "{date}: nothing else is promised for that day.",
+  "@promisedNone": {
+    "description": "Under the delivery day.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "promisedWith": "{count, plural, =1{{date}: 1 piece is already promised for that day, {total} with this order.} other{{date}: {count} pieces are already promised for that day, {total} with this order.}}",
+  "@promisedWith": {
+    "description": "Under the delivery day.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "date": {
+        "type": "String"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "ready": "Ready",
+  "@ready": {
+    "description": "A mark on a garment or an order, a choice, beside a number, and the head of a column."
+  },
+  "receipt": "Receipt",
+  "@receipt": {
+    "description": "A button, and the title of a paper."
+  },
+  "receiptAllOrders": "all their orders",
+  "@receiptAllOrders": {
+    "description": "On a receipt, after \"Still outstanding\": what is owed is for all orders of the customer."
+  },
+  "receiptLineGone": "Its Cash In line was deleted in {book}.",
+  "@receiptLineGone": {
+    "description": "Under a payment. The value is the name of a cash book.",
+    "placeholders": {
+      "book": {
+        "type": "String"
+      }
+    }
+  },
+  "receiptLineIn": "Also a Cash In line in {book}.",
+  "@receiptLineIn": {
+    "description": "Under a payment. The value is the name of a cash book.",
+    "placeholders": {
+      "book": {
+        "type": "String"
+      }
+    }
+  },
+  "receiptOrders": "{count, plural, =1{Order {numbers}} other{Orders {numbers}}}",
+  "@receiptOrders": {
+    "description": "On a receipt: the numbers of the orders that were paid, such as \"Orders 5, 7\".",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "numbers": {
+        "type": "String"
+      }
+    }
+  },
+  "receiptOrdersInside": "order {numbers}",
+  "@receiptOrdersInside": {
+    "description": "In a line about a payment: the numbers of its orders.",
+    "placeholders": {
+      "numbers": {
+        "type": "String"
+      }
+    }
+  },
+  "receiptPartOf": "part of {amount}",
+  "@receiptPartOf": {
+    "description": "In a line about a payment that was for more than one order.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "receiptPayment": "Payment receipt",
+  "@receiptPayment": {
+    "description": "The title of a receipt."
+  },
+  "receiptReceived": "Received: {amount}",
+  "@receiptReceived": {
+    "description": "At the top of a payment.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "receiptTake": "Take back",
+  "@receiptTake": {
+    "description": "A button: the payment did not happen."
+  },
+  "receiptTakeBack": "Take back this payment",
+  "@receiptTakeBack": {
+    "description": "A button."
+  },
+  "receiptTakeLine": "Its Cash In line in {book} goes too.",
+  "@receiptTakeLine": {
+    "description": "After the text that a payment no longer counts. The value is the name of a cash book.",
+    "placeholders": {
+      "book": {
+        "type": "String"
+      }
+    }
+  },
+  "receiptTaken": "Payment taken back",
+  "@receiptTaken": {
+    "description": "A title."
+  },
+  "receiptTakenText": "This payment no longer counts.",
+  "receiptTakeText": "{amount} on {date} no longer counts, and {name} owes it again.",
+  "@receiptTakeText": {
+    "description": "Under the question \"Take back this payment?\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "receiptTakeTitle": "Take back this payment?",
+  "@receiptTakeTitle": {
+    "description": "A question."
+  },
+  "receive": "Receive payment",
+  "@receive": {
+    "description": "A title and a button: money from a customer."
+  },
+  "receiveAllOrders": "All orders, oldest first  {amount}",
+  "@receiveAllOrders": {
+    "description": "A choice. Two blanks before the amount.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "received": "Received",
+  "@received": {
+    "description": "Beside an amount, and the head of a column."
+  },
+  "receivedNow": "Received now",
+  "@receivedNow": {
+    "description": "The label of an amount."
+  },
+  "receivedOn": "Received on",
+  "@receivedOn": {
+    "description": "The label of a day."
+  },
+  "receiveFor": "For",
+  "@receiveFor": {
+    "description": "Above a list of orders: what is paid for."
+  },
+  "receiveFrom": "From",
+  "@receiveFrom": {
+    "description": "Above a list of customers: who pays."
+  },
+  "receiveNoteHint": "A reference",
+  "@receiveNoteHint": {
+    "description": "An example, shown in an empty field for a note."
+  },
+  "receiveOldest": "Oldest order first",
+  "@receiveOldest": {
+    "description": "Above a list of orders: how the money is spread over them."
+  },
+  "receiveOrder": "Order {number}  {amount}",
+  "@receiveOrder": {
+    "description": "A choice: one order, and what is owed on it. Two blanks before the amount.",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "receiveOwesMany": "{count, plural, other{Owes {amount} for {count} orders, since {date}}}",
+  "@receiveOwesMany": {
+    "description": "Under an amount.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "receiveOwesOne": "Owes {amount} for order {number}, since {date}",
+  "@receiveOwesOne": {
+    "description": "Under an amount.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "number": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "receiveOwesOrder": "Order {number} still owes {amount}",
+  "@receiveOwesOrder": {
+    "description": "Under an amount.",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "receivePart": "Order {number}, {date} (part)",
+  "@receivePart": {
+    "description": "Beside an amount: only a part of this order is paid.",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "receiveStill": "Still owed after this",
+  "@receiveStill": {
+    "description": "Beside an amount."
+  },
+  "refuseAdvance": "The advance is more than the order comes to.",
+  "@refuseAdvance": {
+    "description": "A short notice."
+  },
+  "refuseCancelDelivered": "Some of this order has been delivered, so it cannot be cancelled.",
+  "@refuseCancelDelivered": {
+    "description": "A short notice."
+  },
+  "refuseCancelled": "Order {number} is cancelled.",
+  "@refuseCancelled": {
+    "description": "A short notice.",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "refuseCancelPaid": "Money has been received on this order. Take the payment back before cancelling it.",
+  "@refuseCancelPaid": {
+    "description": "A short notice."
+  },
+  "refuseCustomerName": "A customer needs a name.",
+  "@refuseCustomerName": {
+    "description": "A short notice."
+  },
+  "refuseCustomerOrders": "This customer has orders, so they stay in the book.",
+  "@refuseCustomerOrders": {
+    "description": "A short notice."
+  },
+  "refuseCustomerSets": "An order for someone else was made to these measurements, so they stay in the book.",
+  "@refuseCustomerSets": {
+    "description": "A short notice."
+  },
+  "refuseDelivered": "{garment} has been delivered, so it stays on the order.",
+  "@refuseDelivered": {
+    "description": "A short notice.",
+    "placeholders": {
+      "garment": {
+        "type": "String"
+      }
+    }
+  },
+  "refuseDeliveryEarly": "The delivery day is before the day it was taken.",
+  "@refuseDeliveryEarly": {
+    "description": "A short notice."
+  },
+  "refuseDiscount": "The discount is more than the garments come to.",
+  "@refuseDiscount": {
+    "description": "A short notice."
+  },
+  "refuseFieldName": "A measurement needs a name.",
+  "@refuseFieldName": {
+    "description": "A short notice."
+  },
+  "refuseGarmentName": "A garment needs a name.",
+  "@refuseGarmentName": {
+    "description": "A short notice."
+  },
+  "refuseMoreThanOwed": "That is more than the customer owes.",
+  "@refuseMoreThanOwed": {
+    "description": "A short notice."
+  },
+  "refuseNoAmount": "Write how much was received.",
+  "@refuseNoAmount": {
+    "description": "A short notice."
+  },
+  "refuseNoGarment": "Choose at least one garment you make.",
+  "@refuseNoGarment": {
+    "description": "A short notice."
+  },
+  "refuseNothingChosen": "Choose what is delivered.",
+  "@refuseNothingChosen": {
+    "description": "A short notice."
+  },
+  "refuseNotMade": "This order is no longer being made.",
+  "@refuseNotMade": {
+    "description": "A short notice."
+  },
+  "refuseNumberLow": "A customer number starts from 1.",
+  "@refuseNumberLow": {
+    "description": "A short notice."
+  },
+  "refuseNumberOf": "Number {number} belongs to {name}.",
+  "@refuseNumberOf": {
+    "description": "A short notice: the number of a customer.",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "refuseNumberTaken": "Number {number} belongs to another customer.",
+  "@refuseNumberTaken": {
+    "description": "A short notice: the number of a customer.",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "refuseOrderCancelled": "A cancelled order cannot be changed.",
+  "@refuseOrderCancelled": {
+    "description": "A short notice."
+  },
+  "refuseOrderEmpty": "An order needs at least one garment.",
+  "@refuseOrderEmpty": {
+    "description": "A short notice."
+  },
+  "refuseOverOrder": "That is more than order {number} still owes.",
+  "@refuseOverOrder": {
+    "description": "A short notice.",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "refusePaidMore": "More than that has been paid on this order. Take a payment back first.",
+  "@refusePaidMore": {
+    "description": "A short notice."
+  },
+  "refuseSetEmpty": "Write at least one measurement.",
+  "@refuseSetEmpty": {
+    "description": "A short notice."
+  },
+  "refuseSetUsed": "An order was made to these measurements, so they stay.",
+  "@refuseSetUsed": {
+    "description": "A short notice."
+  },
+  "reportMostMade": "Most made",
+  "@reportMostMade": {
+    "description": "Beside the name of a garment."
+  },
+  "reportNonePromised": "Nothing is promised.",
+  "@reportNonePromised": {
+    "description": "In place of a table."
+  },
+  "reportNoneTaken": "No orders were taken in this period.",
+  "@reportNoneTaken": {
+    "description": "In place of a table."
+  },
+  "reportNoOrders": "No orders in {period}.",
+  "@reportNoOrders": {
+    "description": "In place of a table. The value is a period, such as \"December 2026\".",
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "reportOnDelivered": "On clothes delivered",
+  "@reportOnDelivered": {
+    "description": "Beside an amount."
+  },
+  "reportOwed": "Owed",
+  "@reportOwed": {
+    "description": "The head of a column: an amount."
+  },
+  "reportOwing": "Customers owing",
+  "@reportOwing": {
+    "description": "Beside a number."
+  },
+  "reportPiecesTaken": "Pieces taken",
+  "@reportPiecesTaken": {
+    "description": "Beside a number."
+  },
+  "reportSince": "Since",
+  "@reportSince": {
+    "description": "The head of a column: the day from which something is owed."
+  },
+  "reportStillToCollect": "Still to collect",
+  "@reportStillToCollect": {
+    "description": "Beside an amount."
+  },
+  "reportTaken": "Orders taken",
+  "@reportTaken": {
+    "description": "Beside a number."
+  },
+  "reportToCome": "To come",
+  "@reportToCome": {
+    "description": "Above a table: orders that are not late."
+  },
+  "reportToGive": "Pieces to give",
+  "@reportToGive": {
+    "description": "Beside a number."
+  },
+  "reportToMake": "Still to make",
+  "@reportToMake": {
+    "description": "Beside a number."
+  },
+  "reportValue": "Value",
+  "@reportValue": {
+    "description": "Beside an amount, and the head of a column: what the orders come to."
+  },
+  "reportValueBefore": "Value before discounts",
+  "@reportValueBefore": {
+    "description": "Beside an amount."
+  },
+  "searchClear": "Clear",
+  "@searchClear": {
+    "description": "Shown when the mouse rests on a cross."
+  },
+  "searchHint": "Name, phone or number",
+  "@searchHint": {
+    "description": "In an empty field for a search."
+  },
+  "setCard": "Card of these measurements",
+  "@setCard": {
+    "description": "Shown when the mouse rests on a button: shows a paper with these measurements."
+  },
+  "setDelete": "Delete these measurements",
+  "@setDelete": {
+    "description": "Shown when the mouse rests on a button."
+  },
+  "setDeleteText": "{garment}, taken {date}.",
+  "@setDeleteText": {
+    "description": "Under the question \"Delete these measurements?\".",
+    "placeholders": {
+      "garment": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "setDeleteTitle": "Delete these measurements?",
+  "@setDeleteTitle": {
+    "description": "A question."
+  },
+  "setEarlier": "Earlier ones  {count}",
+  "@setEarlier": {
+    "description": "A button: shows measurements that were taken before. Two blanks before the number.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "setEarlierHide": "Hide the earlier ones",
+  "@setEarlierHide": {
+    "description": "A button."
+  },
+  "setEarlierOne": "Earlier",
+  "@setEarlierOne": {
+    "description": "Under measurements: not the newest ones."
+  },
+  "setLatest": "The latest",
+  "@setLatest": {
+    "description": "Under measurements: the newest ones."
+  },
+  "setNobodyFor": "{name} has not been measured for {garment}.",
+  "@setNobodyFor": {
+    "description": "A short notice.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "garment": {
+        "type": "String"
+      }
+    }
+  },
+  "setNone": "No measurements",
+  "@setNone": {
+    "description": "Under a garment of an order."
+  },
+  "setNoneFor": "This customer has not been measured for {garment}.",
+  "@setNoneFor": {
+    "description": "A short notice.",
+    "placeholders": {
+      "garment": {
+        "type": "String"
+      }
+    }
+  },
+  "setOf": "{name}'s measurements of {date}",
+  "@setOf": {
+    "description": "On a garment of an order: the measurements of somebody else.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "setOfAnother": "Another customer's measurements of {date}",
+  "@setOfAnother": {
+    "description": "On a garment of an order: the measurements of somebody whose name is not here.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "setOfCustomer": "{garment}, customer",
+  "@setOfCustomer": {
+    "description": "A title above measurements. The name of the customer is not here.",
+    "placeholders": {
+      "garment": {
+        "type": "String"
+      }
+    }
+  },
+  "setOther": "Another customer's",
+  "@setOther": {
+    "description": "A choice: the measurements of somebody else."
+  },
+  "setOtherHelp": "Such as a brother of the same size",
+  "@setOtherHelp": {
+    "description": "Under the choice \"Another customer's\"."
+  },
+  "setTakenIn": "{unit, select, inch{{from, select, body{Inches, taken on the body} other{Inches, taken from a garment}}} other{{from, select, body{Centimetres, taken on the body} other{Centimetres, taken from a garment}}}}",
+  "@setTakenIn": {
+    "description": "Under measurements: their unit, and whether they were taken on the body or from a garment.",
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      },
+      "from": {
+        "type": "String"
+      }
+    }
+  },
+  "setupMake": "What you make",
+  "@setupMake": {
+    "description": "A heading."
+  },
+  "setupMakeText": "Tick them and write your usual price. Every garment, price and measurement can be changed later.",
+  "@setupMakeText": {
+    "description": "Under the heading \"What you make\"."
+  },
+  "setupShop": "Your shop",
+  "@setupShop": {
+    "description": "A heading."
+  },
+  "setupShopText": "Printed at the top of every receipt.",
+  "@setupShopText": {
+    "description": "Under the heading \"Your shop\"."
+  },
+  "setupStart": "Start",
+  "@setupStart": {
+    "description": "A button: the shop is set up."
+  },
+  "setupTitle": "Set up the shop",
+  "@setupTitle": {
+    "description": "A title and a button."
+  },
+  "setWhose": "Whose measurements?",
+  "@setWhose": {
+    "description": "A title, above a list of customers."
+  },
+  "shopAddress": "Address (optional)",
+  "@shopAddress": {
+    "description": "The label of a field."
+  },
+  "shopDetails": "Shop details",
+  "@shopDetails": {
+    "description": "A title, and a choice in a menu."
+  },
+  "shopFooter": "Words at the foot of a receipt (optional)",
+  "@shopFooter": {
+    "description": "The label of a field."
+  },
+  "shopFooterHint": "Bring this receipt when you collect",
+  "@shopFooterHint": {
+    "description": "An example, shown in an empty field."
+  },
+  "shopName": "Shop name",
+  "@shopName": {
+    "description": "The label of a field."
+  },
+  "stageCutting": "Cutting",
+  "@stageCutting": {
+    "description": "How far a garment is, and the head of a column."
+  },
+  "stageIsReady": "It is ready",
+  "@stageIsReady": {
+    "description": "A button: how far a garment is."
+  },
+  "stageSet": "Set how far it is",
+  "@stageSet": {
+    "description": "Shown when the mouse rests on a button."
+  },
+  "stageStartCutting": "Start cutting",
+  "@stageStartCutting": {
+    "description": "A button: how far a garment is."
+  },
+  "stageStartStitching": "Start stitching",
+  "@stageStartStitching": {
+    "description": "A button: how far a garment is."
+  },
+  "stageStitching": "Stitching",
+  "@stageStitching": {
+    "description": "How far a garment is, and the head of a column."
+  },
+  "startAbaya": "Abaya or frock",
+  "@startAbaya": {
+    "description": "A garment a new shop starts with."
+  },
+  "startCoat": "Coat or sherwani",
+  "@startCoat": {
+    "description": "A garment a new shop starts with."
+  },
+  "startKameez": "Kameez or kurta",
+  "@startKameez": {
+    "description": "A garment a new shop starts with."
+  },
+  "startShalwar": "Shalwar",
+  "@startShalwar": {
+    "description": "A garment a new shop starts with."
+  },
+  "startShirt": "Shirt",
+  "@startShirt": {
+    "description": "A garment a new shop starts with."
+  },
+  "startTrousers": "Trousers",
+  "@startTrousers": {
+    "description": "A garment a new shop starts with."
+  },
+  "startWaistcoat": "Waistcoat",
+  "@startWaistcoat": {
+    "description": "A garment a new shop starts with."
+  },
+  "startWomensSuit": "Women's suit",
+  "@startWomensSuit": {
+    "description": "A garment a new shop starts with."
+  },
+  "staysOwed": "{amount} stays owed.",
+  "@staysOwed": {
+    "description": "Under an amount.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "style": "Style",
+  "@style": {
+    "description": "A heading: how a garment is made, such as with a collar."
+  },
+  "styleAdd": "Add a style",
+  "@styleAdd": {
+    "description": "A title and a button."
+  },
+  "styleBackPocket": "Back pocket",
+  "@styleBackPocket": {
+    "description": "How a garment is made."
+  },
+  "styleBackStrap": "Back strap",
+  "@styleBackStrap": {
+    "description": "How a garment is made."
+  },
+  "styleBanLapel": "Ban/Lapel",
+  "@styleBanLapel": {
+    "description": "How a garment is made: a choice of one. The slash between the names stays."
+  },
+  "styleBanVNeck": "Ban/V neck",
+  "@styleBanVNeck": {
+    "description": "How a garment is made: a choice of one. The slash between the names stays."
+  },
+  "styleChange": "Change the style",
+  "@styleChange": {
+    "description": "A title."
+  },
+  "styleCollarBan": "Collar/Ban",
+  "@styleCollarBan": {
+    "description": "How a garment is made: a choice of one. The slash between the names stays."
+  },
+  "styleCuffOpenSleeve": "Cuff/Open sleeve",
+  "@styleCuffOpenSleeve": {
+    "description": "How a garment is made: a choice of one. The slash between the names stays."
+  },
+  "styleElasticDrawstring": "Elastic/Drawstring",
+  "@styleElasticDrawstring": {
+    "description": "How a garment is made: a choice of one. The slash between the names stays."
+  },
+  "styleFrontPocket": "Front pocket",
+  "@styleFrontPocket": {
+    "description": "How a garment is made."
+  },
+  "styleFrontPockets": "Front pockets",
+  "@styleFrontPockets": {
+    "description": "How a garment is made."
+  },
+  "styleFullSleeveHalfSleeve": "Full sleeve/Half sleeve",
+  "@styleFullSleeveHalfSleeve": {
+    "description": "How a garment is made: a choice of one. The slash between the names stays."
+  },
+  "styleLabel": "Style, or a choice such as Collar/Ban",
+  "@styleLabel": {
+    "description": "The label of a field. The slash between the two names stays."
+  },
+  "styleLining": "Lining",
+  "@styleLining": {
+    "description": "How a garment is made."
+  },
+  "styleList": "Change the list",
+  "@styleList": {
+    "description": "A button."
+  },
+  "styleLooseFitted": "Loose/Fitted",
+  "@styleLooseFitted": {
+    "description": "How a garment is made: a choice of one. The slash between the names stays."
+  },
+  "styleNone": "No styles are written for {garment}.",
+  "@styleNone": {
+    "description": "In place of a list of choices.",
+    "placeholders": {
+      "garment": {
+        "type": "String"
+      }
+    }
+  },
+  "styleOpenFrontClosedFront": "Open front/Closed front",
+  "@styleOpenFrontClosedFront": {
+    "description": "How a garment is made: a choice of one. The slash between the names stays."
+  },
+  "stylePleatsFlatFront": "Pleats/Flat front",
+  "@stylePleatsFlatFront": {
+    "description": "How a garment is made: a choice of one. The slash between the names stays."
+  },
+  "stylePockets": "Pockets",
+  "@stylePockets": {
+    "description": "How a garment is made."
+  },
+  "styleRoundHemStraightHem": "Round hem/Straight hem",
+  "@styleRoundHemStraightHem": {
+    "description": "How a garment is made: a choice of one. The slash between the names stays."
+  },
+  "styleRoundNeckVNeckBan": "Round neck/V neck/Ban",
+  "@styleRoundNeckVNeckBan": {
+    "description": "How a garment is made: a choice of one. The slash between the names stays."
+  },
+  "styles": "Styles",
+  "@styles": {
+    "description": "A heading."
+  },
+  "styleSidePocket": "Side pocket",
+  "@styleSidePocket": {
+    "description": "How a garment is made."
+  },
+  "styleSidePockets": "Side pockets",
+  "@styleSidePockets": {
+    "description": "How a garment is made."
+  },
+  "styleSideSlits": "Side slits",
+  "@styleSideSlits": {
+    "description": "How a garment is made."
+  },
+  "styleSideVentsBackVent": "Side vents/Back vent",
+  "@styleSideVentsBackVent": {
+    "description": "How a garment is made: a choice of one. The slash between the names stays."
+  },
+  "styleSingleBreastedDoubleBreasted": "Single breasted/Double breasted",
+  "@styleSingleBreastedDoubleBreasted": {
+    "description": "How a garment is made: a choice of one. The slash between the names stays."
+  },
+  "stylesText": "Chosen with the measurements. Collar/Ban is a choice of one.",
+  "@stylesText": {
+    "description": "Under the heading \"Styles\". The slash between the two names stays."
+  },
+  "styleTrousersShalwar": "Trousers/Shalwar",
+  "@styleTrousersShalwar": {
+    "description": "How a garment is made: a choice of one. The slash between the names stays."
+  },
+  "styleTurnUp": "Turn up",
+  "@styleTurnUp": {
+    "description": "How a garment is made."
+  },
+  "taken": "Taken",
+  "@taken": {
+    "description": "Above or beside a day: when the order was taken."
+  },
+  "takenBody": "On the body",
+  "@takenBody": {
+    "description": "A choice: how a customer was measured."
+  },
+  "takenDay": "Day it was taken",
+  "@takenDay": {
+    "description": "The title of a calendar."
+  },
+  "takenFrom": "{from, select, body{taken on the body} other{taken from a garment}}",
+  "@takenFrom": {
+    "description": "On a paper, after the unit. The last one is a garment the customer brought.",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      }
+    }
+  },
+  "takenGarment": "From a garment",
+  "@takenGarment": {
+    "description": "A choice: how a customer was measured."
+  },
+  "takenHow": "Taken",
+  "@takenHow": {
+    "description": "Above the choices \"On the body\" and \"From a garment they brought\"."
+  },
+  "takenOn": "Taken on",
+  "@takenOn": {
+    "description": "The label of a day: when the order was taken."
+  },
+  "takenTheirGarment": "From a garment they brought",
+  "@takenTheirGarment": {
+    "description": "A choice: how a customer was measured."
+  },
+  "toCollect": "To collect",
+  "@toCollect": {
+    "description": "Beside an amount."
+  },
+  "trial": "Trial",
+  "@trial": {
+    "description": "Above or beside a day: when the customer tries the clothes on."
+  },
+  "trialDay": "Trial day",
+  "@trialDay": {
+    "description": "The title of a calendar."
+  },
+  "trialNone": "No trial",
+  "@trialNone": {
+    "description": "Shown when the mouse rests on a cross: takes the day of the trial away."
+  },
+  "trialOn": "Trial {date}",
+  "@trialOn": {
+    "description": "On an order: the customer tries the clothes on that day.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "trialOptional": "Trial (optional)",
+  "@trialOptional": {
+    "description": "The label of a day: when the customer tries the clothes on."
+  },
+  "trialToday": "Trial today",
+  "@trialToday": {
+    "description": "On an order: the customer tries the clothes on today."
+  },
+  "trialTomorrow": "Trial tomorrow",
+  "@trialTomorrow": {
+    "description": "On an order: the customer tries the clothes on tomorrow."
+  },
+  "unitCm": "Centimetres",
+  "@unitCm": {
+    "description": "A unit."
+  },
+  "unitCmShort": "cm",
+  "@unitCmShort": {
+    "description": "Short for centimetres, after a number."
+  },
+  "unitInch": "Inches",
+  "@unitInch": {
+    "description": "A unit."
+  },
+  "unitInchShort": "in",
+  "@unitInchShort": {
+    "description": "Short for inches, after a number."
+  },
+  "urgent": "Urgent",
+  "@urgent": {
+    "description": "A switch, and a mark on an order."
+  },
+  "urgentHelp": "Comes first on its day, and is marked on the work slip",
+  "@urgentHelp": {
+    "description": "Under the switch \"Urgent\"."
+  },
+  "workSlip": "Work slip",
+  "@workSlip": {
+    "description": "A button, and the title of a paper: for the one who cuts and sews."
+  }
+}

@@ -4,6 +4,8 @@ import '../core/utils/formatters.dart';
 import '../data/models/models.dart';
 import '../data/repositories/bus_repository.dart';
 import '../data/repositories/ledger_repository.dart';
+import '../l10n/bus_texts.dart';
+import '../l10n/shared_texts.dart';
 import '../services/receipt.dart';
 import '../services/reminders.dart';
 import 'dues.dart';
@@ -12,7 +14,6 @@ import 'group.dart' show apportion, fromCents, toCents;
 export '../services/receipt.dart' show receiptNumber;
 export 'dues.dart';
 
-const busStand = 'Bus Fare';
 
 /// [total] over [weights]; nothing to spread it by gives nothing to each.
 List<int> _spread(int total, List<int> weights) =>
@@ -22,7 +23,8 @@ String clock(int minutes) => Fmt.time(DateTime(2000, 1, 1, 0, minutes));
 
 String takesText(int minutes) {
   final h = minutes ~/ 60, m = minutes % 60;
-  return [if (h > 0) '$h h', if (m > 0) '$m min'].join(' ');
+  if (m == 0) return h == 0 ? '' : busWords.takesHours(h);
+  return h == 0 ? busWords.takesMinutes(m) : busWords.takesBoth(h, m);
 }
 
 /// A ticket's money in whole cents: a discount is spread over the seats by their fares, so the destinations add up to what was charged.
@@ -49,15 +51,7 @@ class TicketSums {
   double get chargedAmount => fromCents(charged);
 }
 
-enum TicketStatus {
-  booked('Booked'),
-  reserved('Reserved'),
-  ranOut('Reservation ran out'),
-  cancelled('Cancelled');
-
-  final String label;
-  const TicketStatus(this.label);
-}
+enum TicketStatus { booked, reserved, ranOut, cancelled }
 
 /// One seat of a ticket, with its part of the discount and of what was paid.
 class SeatOf {
@@ -101,9 +95,9 @@ class TicketState {
 
   String get id => ticket.id;
   String get number => receiptNumber(ticket.id);
-  String get name => ticket.name.isEmpty ? 'Passenger' : ticket.name;
-  String get seatNames => seats.map((s) => s.seat.seat).join(', ');
-  String get seatsText => seats.length == 1 ? 'Seat $seatNames' : 'Seats $seatNames';
+  String get name => ticket.name.isEmpty ? busWords.passenger : ticket.name;
+  String get seatNames => seats.map((s) => s.seat.seat).join(texts.comma);
+  String get seatsText => busWords.seatsNamed(seats.length, seatNames);
 
   static int _sum(Iterable<BusPayment> list) => list.fold(0, (s, p) => s + (p.refund ? -1 : 1) * toCents(p.amount));
 
@@ -157,23 +151,21 @@ class TicketState {
 
   bool get allBoarded => seats.isNotEmpty && seats.every((s) => s.seat.boarded);
 
-  String get payText {
-    if (cancelled) return kept >= 0.005 ? '${Fmt.money(kept)} kept' : 'Cancelled';
-    if (status != TicketStatus.booked) return status.label;
-    if (toGiveBack >= 0.005) return '${Fmt.money(toGiveBack)} to give back';
-    if (!owing) return 'Paid';
-    return paid >= 0.005 ? '${Fmt.money(owed)} left' : 'Not paid';
+  String get payText => _pay(busWords.payWord);
+
+  /// At the end of a line.
+  String get payTextInside => _pay(busWords.payWordInside);
+
+  String _pay(String Function(String pay) word) {
+    if (cancelled) return kept >= 0.005 ? busWords.statusKept(Fmt.money(kept)) : word('cancelled');
+    if (status != TicketStatus.booked) return word(status.name);
+    if (toGiveBack >= 0.005) return busWords.cancelledToGiveBack(Fmt.money(toGiveBack));
+    if (!owing) return word('paid');
+    return paid >= 0.005 ? busWords.statusLeft(Fmt.money(owed)) : word('notPaid');
   }
 }
 
-enum SeatLook {
-  free('Available'),
-  reserved('Reserved'),
-  booked('Booked');
-
-  final String label;
-  const SeatLook(this.label);
-}
+enum SeatLook { free, reserved, booked }
 
 class SeatState {
   final BusSeat seat;
@@ -198,13 +190,17 @@ class SeatState {
 }
 
 enum TripStatus {
-  open('Open'),
-  left('Left'),
-  closed('Closed'),
-  cancelled('Cancelled');
+  open,
+  left,
+  closed,
+  cancelled;
 
-  final String label;
-  const TripStatus(this.label);
+  String get label => switch (this) {
+    open => busWords.tripOpen,
+    left => busWords.tripLeft,
+    closed => busWords.tripClosed,
+    cancelled => busWords.tripCancelled,
+  };
 }
 
 class TripState {
@@ -567,6 +563,7 @@ class BusSetup {
 
 /// On the morning of a trip with seats reserved and not paid; the day before for one whose reservations are over by then.
 Future<List<DueItem>> busDue(LedgerRepository ledger) async {
+  await busTexts.follow();
   final repo = BusRepository(ledger);
   final out = <DueItem>[];
   for (final a in await ledger.accounts()) {
@@ -586,7 +583,7 @@ Future<List<DueItem>> busDue(LedgerRepository ledger) async {
           title: a.name,
           account: a.id,
           say: (_) =>
-              '${t.title}, ${early ? 'tomorrow' : 'today'} at ${clock(t.trip.leaves)}: $seats ${seats == 1 ? 'seat is' : 'seats are'} reserved and not paid',
+              early ? busWords.dueTomorrow(t.title, clock(t.trip.leaves), seats) : busWords.dueToday(t.title, clock(t.trip.leaves), seats),
           nudge: true,
         ),
       );

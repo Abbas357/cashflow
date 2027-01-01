@@ -37,14 +37,18 @@ import 'package:cash_flow/data/repositories/shop_repository.dart';
 import 'package:cash_flow/data/repositories/staff_repository.dart';
 import 'package:cash_flow/data/backup/backup_saver_io.dart' show FolderSaver;
 import 'package:cash_flow/l10n/bills_texts.dart';
+import 'package:cash_flow/l10n/bus_texts.dart';
 import 'package:cash_flow/l10n/committee_texts.dart';
 import 'package:cash_flow/l10n/debt_texts.dart';
 import 'package:cash_flow/l10n/grocery_texts.dart';
 import 'package:cash_flow/l10n/group_texts.dart';
 import 'package:cash_flow/l10n/help_texts.dart';
 import 'package:cash_flow/l10n/language.dart';
+import 'package:cash_flow/l10n/rent_texts.dart';
 import 'package:cash_flow/l10n/savings_texts.dart';
 import 'package:cash_flow/l10n/shared_texts.dart';
+import 'package:cash_flow/l10n/shop_texts.dart';
+import 'package:cash_flow/l10n/tailor_texts.dart';
 import 'package:cash_flow/services/backups.dart';
 import 'package:cash_flow/services/cloud_sync.dart';
 import 'package:cash_flow/services/google_check.dart' show GoogleAnswer;
@@ -2332,7 +2336,7 @@ void main() {
       final (s, l) = (await tester.runAsync(() => _seed(dark: dark, shop: true, viewer: true)))!;
       await tester.pumpWidget(_app(s, l));
       await _shot(tester, 'shop_viewer_$tag');
-      await tester.tap(find.text('No items yet'));
+      await tester.tap(find.text(shopWords.sellNoItems));
       await _shot(tester, 'shop_viewer_${tag}_ticket');
     }, skip: _out.isEmpty);
   }
@@ -2369,7 +2373,7 @@ void main() {
         await scan('8964000400013');
         await scan('8964000400013');
         if (phone) {
-          await tester.tap(find.textContaining('items').last);
+          await tester.tap(_saying(shopWords.items(_v)).last);
           await tester.pumpAndSettle();
         }
         final ticket = find.byType(TicketPanel);
@@ -2379,7 +2383,7 @@ void main() {
 
         await tester.tap(find.byType(ChargeButton).last);
         await _shot(tester, 'shop_${tag}_charge');
-        await tester.tap(find.text('Exact'));
+        await tester.tap(find.text(shopWords.chargeExact));
         await tester.pump();
         await tester.tap(find.text(texts.done));
         await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
@@ -2390,11 +2394,12 @@ void main() {
         FocusManager.instance.primaryFocus?.unfocus();
         await scan('5012345678900');
         await _shot(tester, 'shop_${tag}_unknown');
-        await tester.tap(find.text('Add product'));
+        await tester.tap(find.text(shopWords.productAdd));
         await tester.pumpAndSettle();
         expect(find.widgetWithText(TextField, '5012345678900'), findsOneWidget);
         await _shot(tester, 'shop_${tag}_new_product');
-        await tester.tap(find.byTooltip(texts.back).evaluate().isEmpty ? find.byTooltip(texts.close) : find.byTooltip(texts.back));
+        final words = _flutter(tester);
+        await tester.tap(find.byTooltip(RegExp('^(${words.backButtonTooltip}|${words.closeButtonTooltip})\$')));
         await tester.pumpAndSettle();
 
         final tabs = tester.widget<ShopTabBar>(find.byType(ShopTabBar)).controller;
@@ -2761,7 +2766,7 @@ void main() {
         await tester.drag(pane, const Offset(0, 3000));
         await tester.pumpAndSettle();
 
-        await tester.tap(find.descendant(of: find.byType(TenancyCard), matching: find.widgetWithText(DebtButton, 'Collect rent')));
+        await tester.tap(find.descendant(of: find.byType(TenancyCard), matching: find.widgetWithText(DebtButton, rentWords.collect)));
         await _shot(tester, 'rent_${tag}_collect');
         await tester.enterText(find.descendant(of: find.byType(CollectFormPage), matching: find.byType(TextField)).first, '30000');
         await _shot(tester, 'rent_${tag}_collect_more');
@@ -2784,10 +2789,10 @@ void main() {
           await tester.pumpAndSettle();
         }
 
-        await tester.tap(find.widgetWithText(DebtButton, 'Add tenant').last);
+        await tester.tap(find.widgetWithText(DebtButton, rentWords.tenantAdd).last);
         await tester.pumpAndSettle();
         await tester.enterText(find.widgetWithText(TextField, texts.name), 'Kamran Shah');
-        await tester.enterText(find.widgetWithText(TextField, 'Monthly rent'), '15000');
+        await tester.enterText(find.widgetWithText(TextField, rentWords.tenantRent), '15000');
         await tester.pumpAndSettle();
         await _shot(tester, 'rent_${tag}_add_tenant');
         Navigator.of(tester.element(find.byType(TenantFormPage))).pop();
@@ -3671,7 +3676,7 @@ void main() {
         await tester.pumpWidget(_app(s, l));
         await _shot(tester, 'bus_${tag}_home');
 
-        Finder seat(String n) => find.bySemanticsLabel(RegExp('^Seat $n,'));
+        Finder seat(String n) => find.bySemanticsLabel(RegExp('^${RegExp.escape(busWords.seatAndPlace(n, _v).split(_v).first)}'));
         Future<void> tapSeat(String n) async {
           await tester.runAsync(() => Scrollable.ensureVisible(tester.element(seat(n).first), alignment: 0.5));
           await tester.pumpAndSettle();
@@ -3693,15 +3698,15 @@ void main() {
         await tapSeat('8');
         await _shot(tester, 'bus_${tag}_chosen');
         if (phone) {
-          await tester.tap(find.widgetWithText(DebtButton, 'Issue ticket').last);
+          await tester.tap(find.widgetWithText(DebtButton, busWords.ticketIssue).last);
           await tester.pumpAndSettle();
         }
         await tester.enterText(find.byType(TextField).first, 'Farah Naz');
         await tester.pumpAndSettle();
         await _shot(tester, 'bus_${tag}_form');
-        await tester.drag(find.text('Passenger').last, const Offset(0, -620));
+        await tester.drag(find.text(busWords.passenger).last, const Offset(0, -620));
         await _shot(tester, 'bus_${tag}_form_seats');
-        await tester.tap(find.widgetWithText(DebtButton, 'Issue ticket').last);
+        await tester.tap(find.widgetWithText(DebtButton, busWords.ticketIssue).last);
         await _shot(tester, 'bus_${tag}_ticket');
         await back();
         await tapSeat('14');
@@ -3710,34 +3715,34 @@ void main() {
         await tapSeat('7');
         await _shot(tester, 'bus_${tag}_ticket_pane');
         if (phone) await back();
-        await tester.tap(find.byTooltip('This trip').last);
+        await tester.tap(find.byTooltip(busWords.tripMenu).last);
         await tester.pumpAndSettle();
         await _shot(tester, 'bus_${tag}_trip_menu');
-        await tester.tap(find.text('Costs and close').last);
+        await tester.tap(find.text(busWords.costsAndClose).last);
         await _shot(tester, 'bus_${tag}_money');
-        await tester.tap(find.text('Close the trip').last);
+        await tester.tap(find.text(busWords.tripClose).last);
         await _shot(tester, 'bus_${tag}_close');
-        Navigator.of(tester.element(find.text('Also record in a cash book'))).pop();
+        Navigator.of(tester.element(find.text(busWords.closeBook))).pop();
         await tester.pumpAndSettle();
         await back();
-        await tester.tap(find.byTooltip('This trip').last);
+        await tester.tap(find.byTooltip(busWords.tripMenu).last);
         await tester.pumpAndSettle();
-        await tester.tap(find.text('Passenger list').last);
+        await tester.tap(find.text(busWords.passengerList).last);
         await _shot(tester, 'bus_${tag}_list');
         await back();
-        await tester.tap(find.byTooltip('This trip').last);
+        await tester.tap(find.byTooltip(busWords.tripMenu).last);
         await tester.pumpAndSettle();
-        await tester.tap(find.text('Change the trip').last);
+        await tester.tap(find.text(busWords.tripChange).last);
         await _shot(tester, 'bus_${tag}_trip_form');
         await back();
         if (phone) await back();
 
-        await tester.tap(find.byTooltip('Calendar'));
+        await tester.tap(find.byTooltip(busWords.calendar));
         await _shot(tester, 'bus_${tag}_calendar');
-        Navigator.of(tester.element(find.byTooltip('Month before'))).pop();
+        Navigator.of(tester.element(find.byTooltip(busWords.monthBefore))).pop();
         await tester.pumpAndSettle();
         final top = tester.state<ScrollableState>(find.byType(Scrollable).first).position;
-        for (final (shot, step, times) in [('tomorrow_full', 'Day after', 1), ('after_half', 'Day after', 1), ('final', 'Day before', 4)]) {
+        for (final (shot, step, times) in [('tomorrow_full', busWords.dayAfterTip, 1), ('after_half', busWords.dayAfterTip, 1), ('final', busWords.dayBefore, 4)]) {
           for (var i = 0; i < times; i++) {
             top.jumpTo(0);
             await tester.pumpAndSettle();
@@ -3755,9 +3760,9 @@ void main() {
               await tapSeat('1');
               if (phone) await tester.drag(find.byType(TicketPane), const Offset(0, -500));
               await tester.pumpAndSettle();
-              await tester.tap(find.text('Move to another trip').last);
+              await tester.tap(find.text(busWords.ticketMove).last);
               await _shot(tester, 'bus_${tag}_move');
-              await tester.tap(find.textContaining('Peshawar to Swat').last);
+              await tester.tap(find.textContaining(busWords.fromTo('Peshawar', 'Swat')).last);
               await tester.pumpAndSettle();
               await _shot(tester, 'bus_${tag}_move_seats');
               await back();
@@ -3788,17 +3793,17 @@ void main() {
           await back();
         }
 
-        await menu('Buses and seats', 'buses', then: 'Daewoo');
-        await menu('Routes and fares', 'routes', then: 'Lahore');
-        await menu('Timetable', 'timetable', then: 'Swat');
-        await menu('Company and ticket', 'company');
-        await menu('Passengers who owe', 'owing');
+        await menu(busWords.menuBuses, 'buses', then: 'Daewoo');
+        await menu(busWords.routesAndFares, 'routes', then: 'Lahore');
+        await menu(busWords.timetable, 'timetable', then: 'Swat');
+        await menu(busWords.companyAndTicket, 'company');
+        await menu(busWords.owing, 'owing');
 
         await tester.runAsync(() async {
           await l.selectAccount(await l.createAccount('Night buses', type: AccountType.bus));
         });
         await _shot(tester, 'bus_${tag}_empty');
-        await tester.tap(find.text('Set up the buses'));
+        await tester.tap(find.text(busWords.setupTitle));
         await _shot(tester, 'bus_${tag}_setup');
         debugDisableShadows = true;
       }, skip: _out.isEmpty);
@@ -3851,24 +3856,24 @@ void main() {
         await down(find.byType(OrderPane), 600);
         await _shot(tester, 'tailor_${tag}_order_below');
         await down(find.byType(OrderPane), -900);
-        await tap(find.text('Receipt').last);
+        await tap(find.text(tailorWords.receipt).last);
         await _shot(tester, 'tailor_${tag}_receipt');
         await back();
-        await tap(find.text('Work slip').last);
+        await tap(find.text(tailorWords.workSlip).last);
         await _shot(tester, 'tailor_${tag}_slip');
         await back();
         await down(find.byType(OrderPane), -900);
-        await tap(find.widgetWithText(DebtButton, 'Deliver').last);
+        await tap(find.widgetWithText(DebtButton, tailorWords.deliver).last);
         await _shot(tester, 'tailor_${tag}_deliver');
         await tester.tapAt(Offset(entry.value.width - 10, 70));
         await settle();
         await down(find.byType(OrderPane), -900);
-        await tap(find.byWidgetPredicate((w) => w is Icon && w.semanticLabel == 'Open the customer').last);
+        await tap(find.byWidgetPredicate((w) => w is Icon && w.semanticLabel == tailorWords.customerOpen).last);
         await _shot(tester, 'tailor_${tag}_customer');
         await down(find.byType(CustomerPane), 520);
         await _shot(tester, 'tailor_${tag}_customer_below');
         await down(find.byType(CustomerPane), -900);
-        await tap(find.text('Measurement card').last);
+        await tap(find.text(tailorWords.measureCard).last);
         await _shot(tester, 'tailor_${tag}_card');
         await back();
         if (phone) {
@@ -3876,28 +3881,28 @@ void main() {
           await back();
         }
 
-        await tap(find.text('New order').last);
+        await tap(find.text(tailorWords.orderNew).last);
         await _shot(tester, 'tailor_${tag}_who');
         await tester.enterText(find.byType(TextField).last, 'Faisal');
         await _shot(tester, 'tailor_${tag}_who_new');
-        await tap(find.text('Add Faisal').last);
+        await tap(find.text(tailorWords.customerAdd('Faisal')).last);
         await _shot(tester, 'tailor_${tag}_customer_form');
-        await tap(find.text('Save customer').last);
-        await tap(find.widgetWithText(ActionChip, 'Kameez or kurta').last);
-        await tap(find.widgetWithText(ActionChip, 'Waistcoat').last);
+        await tap(find.text(tailorWords.customerSave).last);
+        await tap(find.widgetWithText(ActionChip, tailorWords.startKameez).last);
+        await tap(find.widgetWithText(ActionChip, tailorWords.startWaistcoat).last);
         await _shot(tester, 'tailor_${tag}_order_form');
-        await tap(find.byTooltip('One more').first);
-        await tap(find.byWidgetPredicate((w) => w is Icon && w.semanticLabel == 'Style, cloth and note').first);
+        await tap(find.byTooltip(tailorWords.another).first);
+        await tap(find.byWidgetPredicate((w) => w is Icon && w.semanticLabel == tailorWords.orderDetails).first);
         await _shot(tester, 'tailor_${tag}_order_form_open');
         await down(find.byType(OrderForm), 700);
         await _shot(tester, 'tailor_${tag}_order_form_days');
         await down(find.byType(OrderForm), 900);
         await _shot(tester, 'tailor_${tag}_order_form_money');
         await down(find.byType(OrderForm), -1900);
-        await tap(find.text('Take now').first);
+        await tap(find.text(tailorWords.measureNow).first);
         await _shot(tester, 'tailor_${tag}_measure_new');
         await back();
-        await tap(find.text('Save order').last);
+        await tap(find.text(tailorWords.orderSave).last);
         await _shot(tester, 'tailor_${tag}_saved');
         if (phone) await back();
 
@@ -3909,10 +3914,10 @@ void main() {
         }
 
         await top();
-        await tap(find.text('Take measurements').first);
+        await tap(find.text(tailorWords.measureTake).first);
         await tap(find.text('Asad Khan').last);
         await _shot(tester, 'tailor_${tag}_which');
-        await tap(find.text('Kameez or kurta').last);
+        await tap(find.text(tailorWords.startKameez).last);
         await _shot(tester, 'tailor_${tag}_measure');
         if (phone) {
           for (final k in ['4', '2']) {
@@ -3920,20 +3925,21 @@ void main() {
           }
           await tap(find.text('½').last);
           await _shot(tester, 'tailor_${tag}_measure_typed');
-          await tap(find.textContaining('Next: Shoulder'));
+          await tap(find.text(tailorWords.measureNext(tailorWords.partShoulder)));
           await _shot(tester, 'tailor_${tag}_measure_back');
-          await tap(find.text('cm'));
+          await tap(find.text(tailorWords.unitCmShort));
           await _shot(tester, 'tailor_${tag}_measure_cm');
-          await tap(find.text('in'));
-          await tap(find.textContaining('Next: Chest'));
+          await tap(find.text(tailorWords.unitInchShort));
+          await tap(find.text(tailorWords.measureNext(tailorWords.partChest)));
           for (final k in ['6', '1']) {
             await tap(find.text(k).last);
           }
-          await tap(find.textContaining('Next: Waist'));
+          await tap(find.text(tailorWords.measureNext(tailorWords.partWaist)));
           await _shot(tester, 'tailor_${tag}_measure_far');
-          await tap(find.text('Yes, keep it'));
-          while (find.textContaining('Next:').evaluate().isNotEmpty) {
-            await tap(find.textContaining('Next:'));
+          await tap(find.text(tailorWords.measureKeep));
+          final next = find.textContaining(RegExp([_piece(tailorWords.measureNext(_v)), tailorWords.measureNextStyle].map(RegExp.escape).join('|')));
+          while (next.evaluate().isNotEmpty) {
+            await tap(next);
           }
         } else {
           final fields = find.descendant(of: find.byType(MeasurePage), matching: find.byType(TextField));
@@ -3947,19 +3953,19 @@ void main() {
           await settle();
         }
         await _shot(tester, 'tailor_${tag}_measure_finish');
-        await tap(find.text('Save measurements').last);
+        await tap(find.text(tailorWords.measureSave).last);
         await _shot(tester, 'tailor_${tag}_measured');
         if (phone) await back();
 
-        await tap(find.text('Receive payment').last);
+        await tap(find.text(tailorWords.receive).last);
         await tap(find.textContaining('Asad Khan').last);
         if (phone) {
           await tester.dragFrom(const Offset(200, 600), const Offset(0, -400));
           await settle();
         }
-        await tester.enterText(find.byWidgetPredicate((w) => w is TextField && w.decoration?.labelText == 'Amount received'), '5000');
+        await tester.enterText(find.byWidgetPredicate((w) => w is TextField && w.decoration?.labelText == tailorWords.amountReceived), '5000');
         await _shot(tester, 'tailor_${tag}_receive');
-        await tap(find.widgetWithText(DebtButton, 'Receive payment').last);
+        await tap(find.widgetWithText(DebtButton, tailorWords.receive).last);
         await _shot(tester, 'tailor_${tag}_received');
         await tester.tapAt(Offset(entry.value.width - 10, 70));
         await settle();
@@ -3981,9 +3987,9 @@ void main() {
           if (then != null) {
             await tester.tap(find.text(then).last);
             await _shot(tester, 'tailor_${tag}_${shot}_form');
-            await tester.fling(find.text('Styles').last, const Offset(0, -900), 4000);
+            await tester.fling(find.text(tailorWords.styles).last, const Offset(0, -900), 4000);
             await settle();
-            await tap(find.text('Add a measurement').last);
+            await tap(find.text(tailorWords.fieldAdd).last);
             await _shot(tester, 'tailor_${tag}_${shot}_add');
             await tap(find.text(texts.cancel).last);
             await back();
@@ -3991,15 +3997,15 @@ void main() {
           await back();
         }
 
-        await menu('Customers', 'customers');
-        await menu('Garments and measurements', 'garments', then: 'Kameez or kurta');
-        await menu('Shop details', 'details');
+        await menu(tailorWords.customers, 'customers');
+        await menu(tailorWords.garmentsTitle, 'garments', then: tailorWords.startKameez);
+        await menu(tailorWords.shopDetails, 'details');
 
         await tester.runAsync(() async {
           await l.selectAccount(await l.createAccount('Star Tailors', type: AccountType.tailor));
         });
         await _shot(tester, 'tailor_${tag}_empty');
-        await tester.tap(find.text('Set up the shop'));
+        await tester.tap(find.text(tailorWords.setupTitle));
         await _shot(tester, 'tailor_${tag}_setup');
         debugDisableShadows = true;
       }, skip: _out.isEmpty);
@@ -4652,9 +4658,9 @@ void main() {
 
         await look('');
         if (type == 'shop') {
-          for (final tab in ['Products', 'Sales', 'Customers', 'Overview']) {
-            await tester.tap(find.text(tab).last);
-            await look('_$tab');
+          for (final tab in [ShopTab.products, ShopTab.sales, ShopTab.customers, ShopTab.overview]) {
+            await tester.tap(find.text(tab.label).last);
+            await look('_${tab.name}');
           }
         }
       }, skip: _out.isEmpty);
@@ -5303,9 +5309,9 @@ void main() {
     await tester.runAsync(() => l.setMonthlyLimit(l.current!.id, 50000));
     await tester.pumpWidget(_app(s, l));
     await _shot(tester, 'limit_shop_sell');
-    await tester.ensureVisible(find.text('Cash book').last);
+    await tester.ensureVisible(find.text(shopWords.cashBook).last);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Cash book').last);
+    await tester.tap(find.text(shopWords.cashBook).last);
     await _shot(tester, 'limit_shop_cash_book');
     expect(_saying(texts.limitLeft(_v, _v)), findsOneWidget);
   }, skip: _out.isEmpty);

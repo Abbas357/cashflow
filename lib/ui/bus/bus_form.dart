@@ -9,6 +9,8 @@ import 'package:provider/provider.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/responsive.dart';
 import '../../data/models/models.dart';
+import '../../l10n/bus_texts.dart';
+import '../../l10n/shared_texts.dart';
 import '../../state/app_lock.dart';
 import '../../state/bus_controller.dart';
 import '../entry/attachments.dart';
@@ -113,19 +115,19 @@ class _SeatChooserState extends State<SeatChooser> {
             inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(3)],
             onChanged: (_) => _make(),
             decoration: InputDecoration(
-              labelText: 'Number of seats',
+              labelText: busWords.planCount,
               errorText: widget.error,
-              helperText: 'At most ${SeatPlan.most}. Typing a number lays the seats out afresh.',
+              helperText: busWords.planCountHelp(SeatPlan.most),
               helperMaxLines: 2,
               prefixIcon: const Icon(Icons.event_seat_outlined),
             ),
           ),
         ),
-        _choice('How they stand', SeatStand.values, _plan.stand, (s) => s.label, (s) => _make(stand: s)),
+        _choice(busWords.planStand, SeatStand.values, _plan.stand, (s) => s.label, (s) => _make(stand: s)),
         if (!widget.short) ...[
-          _choice('Style', SeatStyle.values, _plan.style, (s) => s.label, _style),
+          _choice(busWords.planStyle, SeatStyle.values, _plan.style, (s) => s.label, _style),
           _choice(
-            'Numbered',
+            busWords.planNaming,
             SeatNaming.values,
             _plan.naming,
             (n) => n.label,
@@ -135,25 +137,25 @@ class _SeatChooserState extends State<SeatChooser> {
             spacing: 28,
             children: [
               _choice(
-                'Driver\'s side',
+                busWords.planDriverSide,
                 BusSide.values,
                 _plan.driver,
                 (s) => s.label,
                 (s) => _plan.stand == SeatStand.van ? _make(driver: s) : widget.onPlan(_plan.copyWith(driver: s)),
               ),
-              _choice('Door\'s side', BusSide.values, _plan.door, (s) => s.label, (s) => widget.onPlan(_plan.copyWith(door: s))),
+              _choice(busWords.planDoorSide, BusSide.values, _plan.door, (s) => s.label, (s) => widget.onPlan(_plan.copyWith(door: s))),
             ],
           ),
         ],
         const SizedBox(height: 18),
         Text(
-          _plan.count == 0 ? 'No seats yet' : '${_plan.count} seats: ${_plan.rowsText}',
+          _plan.count == 0 ? busWords.planNone : busWords.planSeats(_plan.count, _plan.rowsText),
           textAlign: TextAlign.center,
           style: t.titleSmall?.copyWith(fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 4),
         Text(
-          widget.short ? 'Seats can be renamed, taken out or put in later.' : 'Tap a seat to rename it or take it out, or an empty place to put one in.',
+          widget.short ? busWords.planLater : busWords.planTapSeat,
           textAlign: TextAlign.center,
           style: t.bodySmall?.copyWith(color: c.muted),
         ),
@@ -172,7 +174,7 @@ class _SeatChooserState extends State<SeatChooser> {
             onPlace: widget.short
                 ? null
                 : (row, col) => _plan.count >= SeatPlan.most
-                      ? toast(context, 'A bus has at most ${SeatPlan.most} seats here.')
+                      ? toast(context, busWords.planTooMany(SeatPlan.most))
                       : widget.onPlan(_plan.withSeat(level, row, col)),
           ),
       ],
@@ -202,7 +204,7 @@ class _SeatSheetState extends State<_SeatSheet> {
 
   void _save() {
     final v = _name.text.trim();
-    setState(() => _error = v.isEmpty ? 'Enter a number or a name' : (widget.taken.contains(v) ? 'Another seat is called $v' : null));
+    setState(() => _error = v.isEmpty ? busWords.nameOrNumberMissing : (widget.taken.contains(v) ? busWords.seatNameTaken(v) : null));
     if (_error == null) Navigator.pop(context, (false, v));
   }
 
@@ -214,7 +216,7 @@ class _SeatSheetState extends State<_SeatSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('Seat ${widget.name}', style: Theme.of(context).textTheme.titleLarge),
+          Text(busWords.seatNamed(widget.name), style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: 14),
           TextField(
             controller: _name,
@@ -222,7 +224,7 @@ class _SeatSheetState extends State<_SeatSheet> {
             textCapitalization: TextCapitalization.characters,
             inputFormatters: [LengthLimitingTextInputFormatter(5)],
             onSubmitted: (_) => _save(),
-            decoration: InputDecoration(labelText: 'Number or name of the seat', errorText: _error),
+            decoration: InputDecoration(labelText: busWords.seatNameLabel, errorText: _error),
           ),
           const SizedBox(height: 16),
           Row(
@@ -232,7 +234,7 @@ class _SeatSheetState extends State<_SeatSheet> {
                   style: OutlinedButton.styleFrom(minimumSize: const Size(0, 48), foregroundColor: context.cash.outText),
                   onPressed: () => Navigator.pop(context, (true, '')),
                   icon: const Icon(Icons.remove_circle_outline_rounded, size: 20),
-                  label: const Text('Take it out'),
+                  label: Text(busWords.seatTakeOut),
                 ),
               ),
               const SizedBox(width: 10),
@@ -240,7 +242,7 @@ class _SeatSheetState extends State<_SeatSheet> {
                 child: FilledButton(
                   style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
                   onPressed: _save,
-                  child: const Text('Rename'),
+                  child: Text(texts.rename),
                 ),
               ),
             ],
@@ -257,9 +259,9 @@ Future<bool> seatsAgree(BuildContext context, SeatPlan plan, String typed) async
   if (n == plan.count) return true;
   return confirm(
     context,
-    title: 'Save with ${plan.count} seats?',
-    message: 'You typed $n, and the drawing has ${plan.count}.',
-    confirmLabel: 'Save with ${plan.count}',
+    title: busWords.busSaveWithTitle(plan.count),
+    message: busWords.busSaveWithText('$n', plan.count),
+    confirmLabel: busWords.busSaveWith(plan.count),
     destructive: false,
   );
 }
@@ -333,11 +335,11 @@ class _BusFormState extends State<_BusForm> {
       if (file == null) return;
       small = await smallPhoto(await file.readAsBytes());
     } on PlatformException catch (e) {
-      if (mounted) toast(context, 'The photo could not be opened. ${e.message ?? ''}'.trim());
+      if (mounted) toast(context, busWords.photoFailed(e.message ?? '').trim().trim());
       return;
     }
     if (!mounted) return;
-    if (small == null) return toast(context, 'This picture cannot be read. Try a JPG or a PNG.');
+    if (small == null) return toast(context, busWords.photoUnreadable);
     setState(() {
       _photo = small;
       _newPhoto = true;
@@ -347,8 +349,8 @@ class _BusFormState extends State<_BusForm> {
   Future<void> _save() async {
     if (_busy) return;
     setState(() {
-      _nameError = _name.text.trim().isEmpty ? 'Enter a name or number' : null;
-      _countError = _plan.count == 0 ? 'Enter the number of seats' : null;
+      _nameError = _name.text.trim().isEmpty ? busWords.busNameMissing : null;
+      _countError = _plan.count == 0 ? busWords.planCountMissing : null;
     });
     if (_nameError != null || _countError != null) return;
     if (!await seatsAgree(context, _plan, _count.text) || !mounted) return;
@@ -375,8 +377,8 @@ class _BusFormState extends State<_BusForm> {
   Future<void> _delete() async {
     final yes = await confirm(
       context,
-      title: 'Delete ${widget.bus!.name}?',
-      message: 'Its times are taken out of the timetable. Trips already made keep their bus and seats.',
+      title: busWords.deleteTitle(widget.bus!.name),
+      message: busWords.busDeleteText,
     );
     if (yes && mounted && await busTry(context, () => _c.deleteVehicle(widget.bus!)) && mounted) Navigator.pop(context);
   }
@@ -400,8 +402,8 @@ class _BusFormState extends State<_BusForm> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.bus == null ? 'Add a bus' : 'Change the bus'),
-        actions: [if (widget.bus != null) IconButton(tooltip: 'Delete', onPressed: _delete, icon: const Icon(Icons.delete_outline_rounded))],
+        title: Text(widget.bus == null ? busWords.busAdd : busWords.busChange),
+        actions: [if (widget.bus != null) IconButton(tooltip: texts.delete, onPressed: _delete, icon: const Icon(Icons.delete_outline_rounded))],
       ),
       body: ListView(
         padding: EdgeInsets.fromLTRB(side, 8, side, 24),
@@ -413,7 +415,7 @@ class _BusFormState extends State<_BusForm> {
             textCapitalization: TextCapitalization.words,
             onChanged: (_) => _nameError == null ? null : setState(() => _nameError = null),
             decoration: InputDecoration(
-              labelText: 'Name or number of the bus',
+              labelText: busWords.busName,
               counterText: '',
               errorText: _nameError,
               prefixIcon: const Icon(Icons.directions_bus_outlined),
@@ -427,7 +429,7 @@ class _BusFormState extends State<_BusForm> {
                   controller: _plate,
                   maxLength: 30,
                   textCapitalization: TextCapitalization.characters,
-                  decoration: const InputDecoration(labelText: 'Number plate', counterText: ''),
+                  decoration: InputDecoration(labelText: busWords.busPlate, counterText: ''),
                 ),
               ),
               const SizedBox(width: 10),
@@ -436,7 +438,7 @@ class _BusFormState extends State<_BusForm> {
                   controller: _class,
                   maxLength: 40,
                   textCapitalization: TextCapitalization.words,
-                  decoration: const InputDecoration(labelText: 'Class, such as AC', counterText: ''),
+                  decoration: InputDecoration(labelText: busWords.busClass, counterText: ''),
                 ),
               ),
             ],
@@ -446,15 +448,15 @@ class _BusFormState extends State<_BusForm> {
             controller: _onBoard,
             maxLength: 120,
             textCapitalization: TextCapitalization.sentences,
-            decoration: const InputDecoration(
-              labelText: 'On board',
-              hintText: 'Wi-Fi, charging, meals',
+            decoration: InputDecoration(
+              labelText: busWords.busOnBoard,
+              hintText: busWords.busOnBoardHint,
               counterText: '',
-              helperText: 'All but the name can be left out. What is typed prints on the ticket.',
+              helperText: busWords.busOnBoardHelp,
               helperMaxLines: 2,
             ),
           ),
-          const BusSection('Photo', under: 'Optional. A small copy is kept in the account and shown on the tickets.'),
+          BusSection(busWords.photo, under: busWords.busPhotoText),
           photoBox(),
           const SizedBox(height: 4),
           Wrap(
@@ -463,13 +465,13 @@ class _BusFormState extends State<_BusForm> {
               TextButton.icon(
                 onPressed: () => _pick(ImageSource.gallery),
                 icon: const Icon(Icons.photo_library_outlined, size: 18),
-                label: Text(_photo == null ? 'Choose a photo' : 'Change the photo'),
+                label: Text(_photo == null ? busWords.busPhotoChoose : busWords.busPhotoChange),
               ),
               if (Attachments.hasCamera)
                 TextButton.icon(
                   onPressed: () => _pick(ImageSource.camera),
                   icon: const Icon(Icons.photo_camera_outlined, size: 18),
-                  label: const Text('Take one'),
+                  label: Text(busWords.busPhotoTake),
                 ),
               if (_photo != null)
                 TextButton.icon(
@@ -478,15 +480,15 @@ class _BusFormState extends State<_BusForm> {
                     _newPhoto = true;
                   }),
                   icon: const Icon(Icons.close_rounded, size: 18),
-                  label: const Text('Take it away'),
+                  label: Text(busWords.busPhotoRemove),
                 ),
             ],
           ),
-          const BusSection('Seats'),
+          BusSection(busWords.seats),
           if (widget.bus != null)
             Padding(
               padding: const EdgeInsets.only(bottom: 12),
-              child: Text('Trips already made keep the seats they have.', style: t.bodySmall?.copyWith(color: c.muted)),
+              child: Text(busWords.busSeatsText, style: t.bodySmall?.copyWith(color: c.muted)),
             ),
           SeatChooser(
             plan: _plan,
@@ -499,7 +501,7 @@ class _BusFormState extends State<_BusForm> {
           ),
         ],
       ),
-      bottomNavigationBar: busSaveBar(context, label: 'Save the bus, ${_plan.count} seats', onTap: _busy ? null : _save),
+      bottomNavigationBar: busSaveBar(context, label: busWords.busSave(_plan.count), onTap: _busy ? null : _save),
     );
   }
 }
@@ -522,16 +524,16 @@ class _BusesPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.watch<BusController>();
     return BusListPage(
-      title: 'Buses',
-      empty: 'No bus yet. Add one with its seats.',
-      add: 'Add a bus',
+      title: busWords.buses,
+      empty: busWords.busesEmpty,
+      add: busWords.busAdd,
       onAdd: c.canEdit ? () => openBusForm(context) : null,
       children: [
         for (final v in c.setup.vehicles)
           BusListRow(
             icon: Icons.directions_bus_outlined,
             title: v.look.title,
-            under: ['${v.look.seats.count} seats, ${v.look.seats.stand.label.toLowerCase()}', if (v.look.extras.isNotEmpty) v.look.extras].join('  ·  '),
+            under: [busWords.busSeats(v.look.seats.stand.name, v.look.seats.count), if (v.look.extras.isNotEmpty) v.look.extras].join('  ·  '),
             onTap: c.canEdit ? () => openBusForm(context, bus: v) : null,
           ),
       ],

@@ -1,5 +1,6 @@
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
+import '../../l10n/shop_texts.dart';
 import '../models/models.dart';
 import 'ledger_repository.dart';
 
@@ -190,16 +191,17 @@ class ShopRepository {
         () {
           final m = StockMove.fromRow(r);
           final label = switch (m.kind) {
-            StockKind.returned => 'Returned from sale ${r['sale_number']}',
-            StockKind.correction => m.reason.isEmpty ? 'Corrected' : 'Corrected: ${m.reason}',
-            _ => m.kind.label,
+            StockKind.returned => shopWords.historyReturned((r['sale_number'] as num? ?? 0).toInt()),
+            StockKind.correction => m.reason.isEmpty ? shopWords.historyCorrected : shopWords.historyCorrectedWhy(m.reason),
+            StockKind.opening => shopWords.stockOpening,
+            StockKind.restock => shopWords.restock,
           };
           return (at: m.occurredAt, label: label, quantity: m.quantity, move: m);
         }(),
       for (final r in sold)
         (
           at: fromIso(r['occurred_at'] as String),
-          label: 'Sold, sale ${r['number']}',
+          label: shopWords.historySold((r['number'] as num).toInt()),
           quantity: -(r['quantity'] as num).toDouble(),
           move: null,
         ),
@@ -235,7 +237,7 @@ class ShopRepository {
               accountId: accountId,
               type: EntryType.cashIn,
               amount: pay,
-              note: method == PayMethod.cash ? 'Sale $number' : 'Sale $number (${method.label})',
+              note: method == PayMethod.cash ? shopWords.saleNumber(number) : shopWords.noteSaleBy(number, method.label),
               occurredAt: when,
               txn: txn,
             );
@@ -340,7 +342,7 @@ class ShopRepository {
               accountId: sale.accountId,
               type: EntryType.cashOut,
               amount: cash,
-              note: 'Return on sale ${sale.number}',
+              note: shopWords.noteReturn(sale.number),
               occurredAt: when,
               txn: txn,
             );
@@ -449,7 +451,7 @@ class ShopRepository {
               accountId: accountId,
               type: EntryType.cashOut,
               amount: pay,
-              note: supplier == null ? 'Stock bought' : 'Stock from ${supplier.name}',
+              note: supplier == null ? shopWords.stockBought : shopWords.noteStockFrom(supplier.name),
               occurredAt: when,
               txn: txn,
             );
@@ -530,7 +532,7 @@ class ShopRepository {
         accountId: person.accountId,
         type: type,
         amount: amount,
-        note: type.isIn ? 'Payment from ${person.name}' : 'Paid ${person.name}',
+        note: type.isIn ? shopWords.notePaymentFrom(person.name) : shopWords.notePaid(person.name),
         occurredAt: when,
         txn: txn,
       );
@@ -649,22 +651,5 @@ class ShopRepository {
     );
     await db.update('shop_shifts', {...closed.toRow(), 'updated_at': isoNow()}, where: 'id = ?', whereArgs: [shift.id]);
     return closed;
-  }
-
-  Future<String?> madeBy(String entryId) async {
-    final sale = await db.query('shop_sales', columns: ['number'], where: 'entry_id = ?', whereArgs: [entryId]);
-    if (sale.isNotEmpty) return 'sale ${sale.first['number']}';
-    final back = await db.rawQuery(
-      'SELECT s.number FROM shop_stock_moves m JOIN shop_sales s ON s.id = m.sale_id WHERE m.entry_id = ? LIMIT 1',
-      [entryId],
-    );
-    if (back.isNotEmpty) return 'a return on sale ${back.first['number']}';
-    if ((await db.query('shop_payments', columns: ['id'], where: 'entry_id = ?', whereArgs: [entryId])).isNotEmpty) {
-      return 'a payment';
-    }
-    if ((await db.query('shop_purchases', columns: ['id'], where: 'entry_id = ?', whereArgs: [entryId])).isNotEmpty) {
-      return 'a purchase of stock';
-    }
-    return null;
   }
 }

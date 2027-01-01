@@ -4,6 +4,8 @@ import 'package:provider/provider.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/responsive.dart';
 import '../../data/models/models.dart';
+import '../../l10n/bus_texts.dart';
+import '../../l10n/shared_texts.dart';
 import '../../state/bus_controller.dart';
 import '../widgets/common.dart';
 import 'bus_widgets.dart';
@@ -152,7 +154,7 @@ class _TripFormState extends State<_TripForm> {
         child: TextField(
           controller: phone,
           keyboardType: TextInputType.phone,
-          decoration: const InputDecoration(labelText: 'Phone', isDense: true),
+          decoration: InputDecoration(labelText: texts.phone, isDense: true),
         ),
       ),
     ],
@@ -168,11 +170,11 @@ class _TripFormState extends State<_TripForm> {
     final arrives = _road.takes == 0 ? null : clock((_leaves + _road.takes) % (24 * 60));
 
     return Scaffold(
-      appBar: AppBar(title: Text(old == null ? 'Add a trip' : 'Change the trip')),
+      appBar: AppBar(title: Text(old == null ? busWords.tripAdd : busWords.tripChange)),
       body: ListView(
         padding: EdgeInsets.fromLTRB(side, 4, side, 24),
         children: [
-          const BusSection('Route'),
+          BusSection(busWords.route),
           if (old != null)
             Text(old.title, style: t.titleMedium)
           else
@@ -192,7 +194,7 @@ class _TripFormState extends State<_TripForm> {
                   ),
               ],
             ),
-          const BusSection('Bus'),
+          BusSection(busWords.bus),
           Wrap(
             spacing: 8,
             runSpacing: 8,
@@ -206,7 +208,7 @@ class _TripFormState extends State<_TripForm> {
                 ),
               for (final v in setup.vehicles)
                 ChoiceChip(
-                  label: Text('${v.look.title}, ${v.look.seats.count} seats'),
+                  label: Text(busWords.tripBusSeats(v.look.title, v.look.seats.count)),
                   selected: v.id == _busId,
                   showCheckmark: false,
                   onSelected: (_) => setState(() => _busId = v.id),
@@ -215,38 +217,38 @@ class _TripFormState extends State<_TripForm> {
           ),
           if (old != null && _busId != old.trip.vehicleId) ...[
             const SizedBox(height: 10),
-            const BusNotice('Passengers keep the seats that this bus has too. The others are listed on the trip, to be placed by hand.'),
+            BusNotice(busWords.tripBusChanged),
           ],
-          const BusSection('When'),
+          BusSection(busWords.tripWhen),
           Row(
             children: [
               if (old == null) ...[
-                Expanded(child: _box('Day', busDayTitle(_day, _c.today), Icons.event_outlined, _pickDay)),
+                Expanded(child: _box(texts.reportDay, busDayTitle(_day, _c.today), Icons.event_outlined, _pickDay)),
                 const SizedBox(width: 8),
               ],
-              Expanded(child: _box('Leaves at', clock(_leaves), Icons.schedule_rounded, _pickTime)),
+              Expanded(child: _box(busWords.leavesAt, clock(_leaves), Icons.schedule_rounded, _pickTime)),
             ],
           ),
           if (arrives != null)
             Padding(
               padding: const EdgeInsets.only(top: 6, left: 4),
-              child: Text('Takes ${takesText(_road.takes)}, arrives about $arrives.', style: t.bodySmall?.copyWith(color: c.muted)),
+              child: Text(busWords.tripTakes(takesText(_road.takes), arrives), style: t.bodySmall?.copyWith(color: c.muted)),
             ),
-          BusSection('Fares of this trip', under: old == null ? null : 'A new fare never changes a seat already booked.'),
+          BusSection(busWords.tripFares, under: old == null ? null : busWords.tripFaresText),
           BusMoney(_fare, _road.title),
           for (final MapEntry(:key, :value) in _parts.entries) ...[
             const SizedBox(height: 10),
-            BusMoney(value, '${key.$1} to ${key.$2}', dense: true),
+            BusMoney(value, busWords.fromTo(key.$1, key.$2), dense: true),
           ],
-          const BusSection('Driver and conductor', under: 'Optional. They print on the passenger list.'),
-          _person(_driver, 'Driver', _driverPhone),
+          BusSection(busWords.crew, under: busWords.crewText),
+          _person(_driver, busWords.driver, _driverPhone),
           const SizedBox(height: 10),
-          _person(_conductor, 'Conductor', _conductorPhone),
+          _person(_conductor, busWords.conductor, _conductorPhone),
         ],
       ),
       bottomNavigationBar: busSaveBar(
         context,
-        label: old == null ? 'Add the trip' : 'Save the trip',
+        label: old == null ? busWords.tripAddSave : busWords.tripSave,
         onTap: _busy || _busId == null ? null : _save,
       ),
     );

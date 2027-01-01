@@ -9,6 +9,8 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../data/models/models.dart';
 import '../../data/repositories/shop_repository.dart';
+import '../../l10n/shared_texts.dart';
+import '../../l10n/shop_texts.dart';
 import '../../state/app_lock.dart';
 import '../../state/ledger_controller.dart';
 import '../../state/shop_controller.dart';
@@ -22,13 +24,17 @@ import 'scanner.dart';
 import 'shop_widgets.dart';
 
 enum _Filter {
-  all('All'),
-  low('Low stock'),
-  out('Out of stock'),
-  expiring('Expiring');
+  all,
+  low,
+  out,
+  expiring;
 
-  final String label;
-  const _Filter(this.label);
+  String get label => switch (this) {
+    all => texts.all,
+    low => shopWords.lowStock,
+    out => shopWords.outOfStock,
+    expiring => shopWords.expiring,
+  };
 }
 
 class ProductsView extends StatefulWidget {
@@ -87,7 +93,7 @@ class _ProductsViewState extends State<ProductsView> {
       case 'bought':
         await openPurchases(context);
       case 'export':
-        await ReportActions.saveCsv(context, productsCsv(shop), '${shop.ledger.current?.name ?? 'Shop'} products');
+        await ReportActions.saveCsv(context, productsCsv(shop), shopWords.productsFile(shop.ledger.current?.name ?? shopWords.shop));
       case 'import':
         await _import();
     }
@@ -100,11 +106,11 @@ class _ProductsViewState extends State<ProductsView> {
     if (file == null || !mounted) return;
     try {
       final (added, updated) = await importProducts(shop, await file.xFile.readAsString());
-      if (mounted) toast(context, '$added added, $updated updated');
+      if (mounted) toast(context, shopWords.productsImported(added, updated));
     } on ViewOnly {
       // The app has said it.
     } catch (e) {
-      if (mounted) toast(context, 'Could not read the file: $e');
+      if (mounted) toast(context, shopWords.productsFileFailed('$e'));
     }
   }
 
@@ -181,11 +187,11 @@ class _ProductsViewState extends State<ProductsView> {
                       controller: _search,
                       onChanged: (_) => setState(() {}),
                       decoration: InputDecoration(
-                        hintText: 'Search by name or barcode',
+                        hintText: shopWords.searchHint,
                         prefixIcon: const Icon(Icons.search_rounded),
                         isDense: true,
                         suffixIcon: IconButton(
-                          tooltip: 'Scan a barcode',
+                          tooltip: shopWords.scanBarcode,
                           icon: const Icon(Icons.qr_code_scanner_rounded),
                           onPressed: _scan,
                         ),
@@ -197,13 +203,13 @@ class _ProductsViewState extends State<ProductsView> {
                     OutlinedButton.icon(
                       onPressed: () => openRestock(context),
                       icon: const Icon(Icons.local_shipping_outlined),
-                      label: const Text('Restock'),
+                      label: Text(shopWords.restock),
                     ),
                     const SizedBox(width: 8),
                     FilledButton.icon(
                       onPressed: () => openProductForm(context),
                       icon: const Icon(Icons.add_rounded),
-                      label: const Text('Add product'),
+                      label: Text(shopWords.productAdd),
                     ),
                   ],
                 ],
@@ -217,16 +223,16 @@ class _ProductsViewState extends State<ProductsView> {
                 runSpacing: 4,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  Text('${list.length} ${list.length == 1 ? 'product' : 'products'}', style: t.labelLarge),
+                  Text(shopWords.productsCount(list.length), style: t.labelLarge),
                   Text(
-                    'Stock worth ${veiled(context, Fmt.money(value.cost))} at cost, ${veiled(context, Fmt.money(value.value))} to sell',
+                    shopWords.productsWorth(veiled(context, Fmt.money(value.cost)), veiled(context, Fmt.money(value.value))),
                     style: t.bodySmall?.copyWith(color: c.muted),
                   ),
                   if ((_filter == _Filter.low || _filter == _Filter.out) && list.isNotEmpty && shop.canEdit)
                     TextButton.icon(
                       onPressed: () => openRestock(context, products: list),
                       icon: const Icon(Icons.local_shipping_outlined, size: 18),
-                      label: Text('Restock these ${list.length}'),
+                      label: Text(shopWords.productsRestock(list.length)),
                     ),
                 ],
               ),
@@ -236,13 +242,13 @@ class _ProductsViewState extends State<ProductsView> {
                 padding: const EdgeInsets.fromLTRB(72, 0, 16, 6),
                 child: DefaultTextStyle.merge(
                   style: t.labelMedium?.copyWith(color: c.muted),
-                  child: const Row(
+                  child: Row(
                     children: [
-                      Expanded(child: Text('Product')),
-                      SizedBox(width: 110, child: Text('Cost', textAlign: TextAlign.right)),
-                      SizedBox(width: 120, child: Text('Price', textAlign: TextAlign.right)),
-                      SizedBox(width: 18),
-                      SizedBox(width: 120, child: Text('Stock')),
+                      Expanded(child: Text(shopWords.product)),
+                      SizedBox(width: 110, child: Text(shopWords.cost, textAlign: TextAlign.right)),
+                      SizedBox(width: 120, child: Text(shopWords.price, textAlign: TextAlign.right)),
+                      const SizedBox(width: 18),
+                      SizedBox(width: 120, child: Text(texts.reportStock)),
                     ],
                   ),
                 ),
@@ -252,25 +258,25 @@ class _ProductsViewState extends State<ProductsView> {
               child: shop.products.isEmpty
                   ? EmptyState(
                       icon: Icons.inventory_2_outlined,
-                      title: 'No products yet',
-                      message: 'Add what you sell, with its price and stock. Scan its barcode to fill it in.',
+                      title: shopWords.productsEmpty,
+                      message: shopWords.productsEmptyText,
                       action: shop.canEdit
                           ? FilledButton.icon(
                               onPressed: () => openProductForm(context),
                               icon: const Icon(Icons.add_rounded),
-                              label: const Text('Add a product'),
+                              label: Text(shopWords.productAddFirst),
                             )
                           : null,
                     )
                   : list.isEmpty
                   ? EmptyState(
                       icon: Icons.search_off_rounded,
-                      title: 'Nothing here',
+                      title: shopWords.nothingHere,
                       message: switch (_filter) {
-                        _Filter.low => 'No product is low on stock.',
-                        _Filter.out => 'Nothing is out of stock.',
-                        _Filter.expiring => 'Nothing expires in the next 30 days.',
-                        _Filter.all => 'No product matches.',
+                        _Filter.low => shopWords.productsNoneLow,
+                        _Filter.out => shopWords.productsNoneOut,
+                        _Filter.expiring => shopWords.productsNoneExpiring,
+                        _Filter.all => shopWords.productsNoMatch,
                       },
                     )
                   : ListView.separated(
@@ -296,19 +302,19 @@ class _ProductsViewState extends State<ProductsView> {
       actions: [
         if (phone && shop.canEdit)
           IconButton(
-            tooltip: 'Restock',
+            tooltip: shopWords.restock,
             icon: const Icon(Icons.local_shipping_outlined),
             onPressed: () => openRestock(context),
           ),
         PopupMenuButton<String>(
-          tooltip: 'More',
+          tooltip: texts.more,
           onSelected: _menu,
           itemBuilder: (_) => [
-            if (shop.canEdit) const PopupMenuItem(value: 'categories', child: Text('Categories')),
-            const PopupMenuItem(value: 'labels', child: Text('Print barcode labels')),
-            const PopupMenuItem(value: 'bought', child: Text('Stock bought')),
-            const PopupMenuItem(value: 'export', child: Text('Export products (CSV)')),
-            if (shop.canEdit) const PopupMenuItem(value: 'import', child: Text('Import products (CSV)')),
+            if (shop.canEdit) PopupMenuItem(value: 'categories', child: Text(texts.categories)),
+            PopupMenuItem(value: 'labels', child: Text(shopWords.labelsPrint)),
+            PopupMenuItem(value: 'bought', child: Text(shopWords.stockBought)),
+            PopupMenuItem(value: 'export', child: Text(shopWords.productsExport)),
+            if (shop.canEdit) PopupMenuItem(value: 'import', child: Text(shopWords.productsImport)),
           ],
         ),
       ],
@@ -316,7 +322,7 @@ class _ProductsViewState extends State<ProductsView> {
           ? FloatingActionButton.extended(
               onPressed: () => openProductForm(context),
               icon: const Icon(Icons.add_rounded),
-              label: const Text('Product'),
+              label: Text(shopWords.product),
             )
           : null,
       body: body,
@@ -343,7 +349,7 @@ class _ProductRow extends StatelessWidget {
       level: shop.levelOf(product),
       dense: !wide,
     );
-    final sub = [cat?.name ?? 'No category', if (product.barcode.isNotEmpty) product.barcode].join('  ·  ');
+    final sub = [cat?.name ?? shopWords.noCategory, if (product.barcode.isNotEmpty) product.barcode].join('  ·  ');
     return InkWell(
       onTap: () => openProductDetail(context, product),
       child: Padding(
@@ -368,7 +374,7 @@ class _ProductRow extends StatelessWidget {
                       ),
                       if (expiring) ...[
                         const SizedBox(width: 8),
-                        Tag('Expiring', color: warnColor(context), icon: Icons.event_busy_outlined),
+                        Tag(shopWords.expiring, color: warnColor(context), icon: Icons.event_busy_outlined),
                       ],
                     ],
                   ),
@@ -464,7 +470,7 @@ class _ProductFormState extends State<_ProductForm> {
   }
 
   Future<void> _newCategory(ShopController shop) async {
-    final name = await promptText(context, title: 'New category', label: 'Name');
+    final name = await promptText(context, title: texts.categoryNew, label: texts.name);
     if (name == null || name.trim().isEmpty) return;
     final cat = await shop.addCategory(name.trim(), categoryColors[shop.categories.length % categoryColors.length]);
     setState(() => _category = cat.id);
@@ -481,12 +487,12 @@ class _ProductFormState extends State<_ProductForm> {
                 children: [
                   ListTile(
                     leading: const Icon(Icons.photo_camera_outlined),
-                    title: const Text('Take a photo'),
+                    title: Text(texts.photoTake),
                     onTap: () => Navigator.pop(ctx, ImageSource.camera),
                   ),
                   ListTile(
                     leading: const Icon(Icons.photo_library_outlined),
-                    title: const Text('Choose from gallery'),
+                    title: Text(texts.photoChoose),
                     onTap: () => Navigator.pop(ctx, ImageSource.gallery),
                   ),
                 ],
@@ -507,11 +513,11 @@ class _ProductFormState extends State<_ProductForm> {
     final cost = readAmount(_cost.text) ?? 0;
     final wholesale = readAmount(_wholesale.text) ?? 0;
     setState(() {
-      _nameError = name.isEmpty ? 'Give the product a name' : null;
-      _priceError = price == null || price < 0 ? 'Type the selling price' : null;
-      _costError = cost < 0 ? 'Cannot be below zero' : null;
-      _wholesaleError = wholesale < 0 ? 'Cannot be below zero' : null;
-      _barcodeError = twin != null && twin.id != _p?.id ? 'Already on ${twin.name}' : null;
+      _nameError = name.isEmpty ? shopWords.productNameMissing : null;
+      _priceError = price == null || price < 0 ? shopWords.productPriceMissing : null;
+      _costError = cost < 0 ? shopWords.belowZero : null;
+      _wholesaleError = wholesale < 0 ? shopWords.belowZero : null;
+      _barcodeError = twin != null && twin.id != _p?.id ? shopWords.productTwin(twin.name) : null;
     });
     if ([_nameError, _priceError, _costError, _wholesaleError, _barcodeError].any((e) => e != null)) return;
     final draft = ShopProduct(
@@ -546,9 +552,9 @@ class _ProductFormState extends State<_ProductForm> {
   Future<void> _delete(ShopController shop) async {
     final ok = await confirm(
       context,
-      title: 'Remove ${_p!.name}?',
-      message: 'It leaves the catalogue. Old sales and receipts keep its name and price.',
-      confirmLabel: 'Remove',
+      title: shopWords.removeTitle(_p!.name),
+      message: shopWords.productRemoveText,
+      confirmLabel: texts.remove,
     );
     if (!ok || !mounted) return;
     final nav = Navigator.of(context);
@@ -568,11 +574,11 @@ class _ProductFormState extends State<_ProductForm> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(_p == null ? 'New product' : 'Edit product'),
+        title: Text(_p == null ? shopWords.productNew : shopWords.productEdit),
         actions: [
           if (_p != null)
             IconButton(
-              tooltip: 'Remove',
+              tooltip: texts.remove,
               icon: const Icon(Icons.delete_outline_rounded),
               onPressed: () => _delete(shop),
             ),
@@ -624,7 +630,7 @@ class _ProductFormState extends State<_ProductForm> {
                     autofocus: _p == null,
                     textCapitalization: TextCapitalization.sentences,
                     onChanged: (_) => setState(() {}),
-                    decoration: InputDecoration(labelText: 'Name', errorText: _nameError),
+                    decoration: InputDecoration(labelText: texts.name, errorText: _nameError),
                   ),
                 ),
               ),
@@ -633,7 +639,7 @@ class _ProductFormState extends State<_ProductForm> {
           if (_photo != null)
             Align(
               alignment: Alignment.centerLeft,
-              child: TextButton(onPressed: () => setState(() => _photo = null), child: const Text('Remove photo')),
+              child: TextButton(onPressed: () => setState(() => _photo = null), child: Text(texts.photoRemove)),
             ),
           gap,
           Row(
@@ -641,9 +647,9 @@ class _ProductFormState extends State<_ProductForm> {
               Expanded(
                 child: DropdownButtonFormField<String?>(
                   initialValue: shop.category(_category)?.id,
-                  decoration: const InputDecoration(labelText: 'Category'),
+                  decoration: InputDecoration(labelText: texts.category),
                   items: [
-                    const DropdownMenuItem(value: null, child: Text('No category')),
+                    DropdownMenuItem(value: null, child: Text(shopWords.noCategory)),
                     for (final cat in shop.categories)
                       DropdownMenuItem(
                         value: cat.id,
@@ -661,14 +667,14 @@ class _ProductFormState extends State<_ProductForm> {
               ),
               const SizedBox(width: 8),
               IconButton.outlined(
-                tooltip: 'New category',
+                tooltip: texts.categoryNew,
                 onPressed: () => _newCategory(shop),
                 icon: const Icon(Icons.add_rounded),
               ),
             ],
           ),
           gap,
-          Text('Sold by', style: t.labelLarge),
+          Text(shopWords.productSoldBy, style: t.labelLarge),
           const SizedBox(height: 8),
           SegmentedButton<ShopUnit>(
             segments: [for (final u in ShopUnit.values) ButtonSegment(value: u, label: Text(u.label))],
@@ -685,7 +691,7 @@ class _ProductFormState extends State<_ProductForm> {
                   'price',
                   child: AmountField(
                     controller: _price,
-                    label: _unit == ShopUnit.piece ? 'Selling price' : 'Price per ${_unit.short}',
+                    label: _unit == ShopUnit.piece ? shopWords.productPrice : shopWords.productPricePer(_unit.short),
                     error: _priceError,
                     onChanged: (_) => setState(() {}),
                   ),
@@ -695,8 +701,8 @@ class _ProductFormState extends State<_ProductForm> {
               Expanded(
                 child: AmountField(
                   controller: _cost,
-                  label: 'Cost price',
-                  helper: margin == null ? 'What you pay for it' : 'Margin ${margin.toStringAsFixed(0)}%',
+                  label: shopWords.productCost,
+                  helper: margin == null ? shopWords.productCostHelp : shopWords.margin(margin.toStringAsFixed(0)),
                   error: _costError,
                   onChanged: (_) => setState(() {}),
                 ),
@@ -706,8 +712,8 @@ class _ProductFormState extends State<_ProductForm> {
           gap,
           AmountField(
             controller: _wholesale,
-            label: 'Wholesale price (optional)',
-            helper: 'Used when Wholesale is on for a ticket',
+            label: shopWords.productWholesale,
+            helper: shopWords.productWholesaleHelp,
             error: _wholesaleError,
           ),
           gap,
@@ -715,14 +721,14 @@ class _ProductFormState extends State<_ProductForm> {
             controller: _barcode,
             keyboardType: TextInputType.visiblePassword,
             decoration: InputDecoration(
-              labelText: 'Barcode',
+              labelText: shopWords.barcode,
               errorText: _barcodeError,
-              helperText: 'Scan it, type it, or make one for loose goods',
+              helperText: shopWords.productBarcodeHelp,
               suffixIcon: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   IconButton(
-                    tooltip: 'Scan',
+                    tooltip: shopWords.scan,
                     icon: const Icon(Icons.qr_code_scanner_rounded),
                     onPressed: () => openCameraScanner(
                       context,
@@ -733,7 +739,7 @@ class _ProductFormState extends State<_ProductForm> {
                     ),
                   ),
                   IconButton(
-                    tooltip: 'Make a barcode',
+                    tooltip: shopWords.productBarcodeMake,
                     icon: const Icon(Icons.auto_awesome_outlined),
                     onPressed: () {
                       var code = inStoreBarcode(DateTime.now().microsecondsSinceEpoch ~/ 1000);
@@ -757,8 +763,8 @@ class _ProductFormState extends State<_ProductForm> {
                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
                   inputFormatters: [qtyFormatter],
                   decoration: InputDecoration(
-                    labelText: 'Minimum stock',
-                    helperText: 'Low stock at or under this',
+                    labelText: shopWords.productMinimum,
+                    helperText: shopWords.productMinimumHelp,
                     suffixText: _unit.short,
                   ),
                 ),
@@ -770,12 +776,12 @@ class _ProductFormState extends State<_ProductForm> {
                         controller: _opening,
                         keyboardType: const TextInputType.numberWithOptions(decimal: true),
                         inputFormatters: [qtyFormatter],
-                        decoration: InputDecoration(labelText: 'In stock now', suffixText: _unit.short),
+                        decoration: InputDecoration(labelText: shopWords.productStockNow, suffixText: _unit.short),
                       )
                     : InputDecorator(
-                        decoration: const InputDecoration(
-                          labelText: 'In stock now',
-                          helperText: 'Change it with Count stock',
+                        decoration: InputDecoration(
+                          labelText: shopWords.productStockNow,
+                          helperText: shopWords.productStockHelp,
                         ),
                         child: Text(stockText(shop.stockOf(_p.id), _p.unit), style: moneyStyle(t.bodyLarge)),
                       ),
@@ -791,12 +797,12 @@ class _ProductFormState extends State<_ProductForm> {
                   firstDate: DateTime.now().subtract(const Duration(days: 30)),
                   lastDate: DateTime.now().add(const Duration(days: 3650)),
                   initialDate: _expiry ?? DateTime.now().add(const Duration(days: 90)),
-                  helpText: 'Expires on',
+                  helpText: shopWords.expiresOnTitle,
                 );
                 if (d != null) setState(() => _expiry = d);
               },
               icon: const Icon(Icons.event_outlined),
-              label: Text(_expiry == null ? 'Expiry date (optional)' : 'Expires ${Fmt.dayShort(_expiry!)}'),
+              label: Text(_expiry == null ? shopWords.productExpiryOptional : shopWords.expires(Fmt.dayShort(_expiry!))),
             ),
           ],
           const SizedBox(height: 28),
@@ -805,13 +811,13 @@ class _ProductFormState extends State<_ProductForm> {
             child: FilledButton(
               onPressed: _saving ? null : () => _save(shop),
               style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
-              child: Text(_p == null ? 'Add product' : 'Save'),
+              child: Text(_p == null ? shopWords.productAdd : texts.save),
             ),
           ),
           if (_p == null) ...[
             const SizedBox(height: 10),
             Text(
-              'Stock can be added later with Restock.',
+              shopWords.productStockLater,
               textAlign: TextAlign.center,
               style: t.bodySmall?.copyWith(color: c.muted),
             ),
@@ -855,10 +861,10 @@ class _ProductDetailState extends State<_ProductDetail> {
     if (p == null) {
       return Scaffold(
         appBar: AppBar(),
-        body: const EmptyState(
+        body: EmptyState(
           icon: Icons.inventory_2_outlined,
-          title: 'Removed',
-          message: 'This product is no longer in the catalogue.',
+          title: shopWords.productGone,
+          message: shopWords.productGoneText,
         ),
       );
     }
@@ -894,7 +900,7 @@ class _ProductDetailState extends State<_ProductDetail> {
         actions: [
           if (shop.canEdit)
             IconButton(
-              tooltip: 'Edit',
+              tooltip: texts.edit,
               icon: const Icon(Icons.edit_outlined),
               onPressed: () => openProductForm(context, product: p),
             ),
@@ -918,9 +924,9 @@ class _ProductDetailState extends State<_ProductDetail> {
                     ),
                     const SizedBox(height: 4),
                     Text(switch (level) {
-                      StockLevel.out => 'Out of stock',
-                      StockLevel.low => 'Low stock, minimum ${qtyText(p.minStock)}',
-                      StockLevel.ok => p.minStock > 0 ? 'In stock, minimum ${qtyText(p.minStock)}' : 'In stock',
+                      StockLevel.out => shopWords.outOfStock,
+                      StockLevel.low => shopWords.lowStockMinimum(qtyText(p.minStock)),
+                      StockLevel.ok => p.minStock > 0 ? shopWords.inStockMinimum(qtyText(p.minStock)) : shopWords.inStock,
                     }, style: t.bodySmall?.copyWith(color: c.muted)),
                   ],
                 ),
@@ -933,17 +939,17 @@ class _ProductDetailState extends State<_ProductDetail> {
               children: [
                 Row(
                   children: [
-                    stat('Price', Fmt.money(p.price)),
-                    stat('Cost', Fmt.money(p.cost), color: c.muted),
-                    stat('Profit each', Fmt.money(p.price - p.cost), color: p.price >= p.cost ? c.inText : c.outText),
+                    stat(shopWords.price, Fmt.money(p.price)),
+                    stat(shopWords.cost, Fmt.money(p.cost), color: c.muted),
+                    stat(shopWords.productProfitEach, Fmt.money(p.price - p.cost), color: p.price >= p.cost ? c.inText : c.outText),
                   ],
                 ),
                 const SizedBox(height: 14),
                 Row(
                   children: [
-                    stat('Category', cat?.name ?? 'None'),
-                    stat('Barcode', p.barcode.isEmpty ? 'None' : p.barcode),
-                    stat('Wholesale', p.wholesale > 0 ? Fmt.money(p.wholesale) : 'None'),
+                    stat(texts.category, cat?.name ?? texts.none),
+                    stat(shopWords.barcode, p.barcode.isEmpty ? texts.none : p.barcode),
+                    stat(shopWords.wholesale, p.wholesale > 0 ? Fmt.money(p.wholesale) : texts.none),
                   ],
                 ),
               ],
@@ -958,36 +964,36 @@ class _ProductDetailState extends State<_ProductDetail> {
                 FilledButton.tonalIcon(
                   onPressed: () => openRestock(context, products: [p]),
                   icon: const Icon(Icons.local_shipping_outlined),
-                  label: const Text('Restock'),
+                  label: Text(shopWords.restock),
                 ),
                 OutlinedButton.icon(
                   onPressed: () => countStock(context, p),
                   icon: const Icon(Icons.fact_check_outlined),
-                  label: const Text('Count stock'),
+                  label: Text(shopWords.countStock),
                 ),
                 OutlinedButton.icon(
                   onPressed: () => printLabels(context, [p]),
                   icon: const Icon(Icons.qr_code_2_rounded),
-                  label: const Text('Print labels'),
+                  label: Text(shopWords.labelsPrintButton),
                 ),
               ],
             ),
           ],
           if (lots.isNotEmpty) ...[
             const SizedBox(height: 20),
-            Text('Expiry dates', style: t.titleSmall),
+            Text(shopWords.productExpiryDates, style: t.titleSmall),
             const SizedBox(height: 6),
             for (final l in lots)
               ListTile(
                 contentPadding: EdgeInsets.zero,
                 dense: true,
                 leading: Icon(Icons.event_outlined, color: expiryColor(context, l.expiry)),
-                title: Text('${stockText(l.quantity, p.unit)} expire ${Fmt.dayShort(l.expiry)}'),
+                title: Text(shopWords.productExpiryLine(stockText(l.quantity, p.unit), Fmt.dayShort(l.expiry))),
                 subtitle: Text(expiryText(l.expiry)),
               ),
           ],
           const SizedBox(height: 20),
-          Text('Stock history', style: t.titleSmall),
+          Text(shopWords.productHistory, style: t.titleSmall),
           const SizedBox(height: 6),
           FutureBuilder<List<StockEvent>>(
             future: _history,
@@ -1002,7 +1008,7 @@ class _ProductDetailState extends State<_ProductDetail> {
               if (events.isEmpty) {
                 return Padding(
                   padding: const EdgeInsets.symmetric(vertical: 12),
-                  child: Text('No change yet.', style: t.bodyMedium?.copyWith(color: c.muted)),
+                  child: Text(shopWords.productHistoryNone, style: t.bodyMedium?.copyWith(color: c.muted)),
                 );
               }
               return Column(
@@ -1041,15 +1047,15 @@ String expiryText(DateTime expiry) {
     expiry.month,
     expiry.day,
   ).difference(DateTime(now.year, now.month, now.day)).inDays;
-  if (days < 0) return 'Expired ${-days} ${days == -1 ? 'day' : 'days'} ago';
-  if (days == 0) return 'Expires today';
-  return 'In $days ${days == 1 ? 'day' : 'days'}';
+  if (days < 0) return shopWords.expiredAgo(-days);
+  if (days == 0) return shopWords.expiresToday;
+  return shopWords.expiresIn(days);
 }
 
 Future<void> countStock(BuildContext context, ShopProduct p) async {
   final shop = shopOf(context);
   final counted = TextEditingController(text: qtyText(shop.stockOf(p.id)));
-  const reasons = ['Counted', 'Damaged', 'Expired', 'Lost or stolen', 'Used in the shop'];
+  final reasons = [shopWords.reasonCounted, shopWords.reasonDamaged, shopWords.reasonExpired, shopWords.reasonLost, shopWords.reasonUsed];
   var reason = reasons.first;
   await showDialog<void>(
     context: context,
@@ -1058,7 +1064,7 @@ Future<void> countStock(BuildContext context, ShopProduct p) async {
         final now = readAmount(counted.text);
         final change = now == null ? 0.0 : now - shop.stockOf(p.id);
         return AlertDialog(
-          title: Text('Count ${p.name}'),
+          title: Text(shopWords.countTitle(p.name)),
           content: SizedBox(
             width: 400,
             child: Column(
@@ -1072,15 +1078,15 @@ Future<void> countStock(BuildContext context, ShopProduct p) async {
                   inputFormatters: [qtyFormatter],
                   onChanged: (_) => setState(() {}),
                   decoration: InputDecoration(
-                    labelText: 'On the shelf now',
+                    labelText: shopWords.countNow,
                     suffixText: p.unit.short,
                     helperText: change == 0
-                        ? 'No change'
+                        ? shopWords.countNoChange
                         : '${change > 0 ? '+' : ''}${qtyText(change)} ${p.unit.short}',
                   ),
                 ),
                 const SizedBox(height: 16),
-                Text('Why', style: Theme.of(ctx).textTheme.labelLarge),
+                Text(shopWords.countWhy, style: Theme.of(ctx).textTheme.labelLarge),
                 const SizedBox(height: 8),
                 Wrap(
                   spacing: 8,
@@ -1099,7 +1105,7 @@ Future<void> countStock(BuildContext context, ShopProduct p) async {
             ),
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+            TextButton(onPressed: () => Navigator.pop(ctx), child: Text(texts.cancel)),
             FilledButton(
               onPressed: now == null || now < 0 || change == 0
                   ? null
@@ -1107,7 +1113,7 @@ Future<void> countStock(BuildContext context, ShopProduct p) async {
                       Navigator.pop(ctx);
                       await shop.correctStock(p, now, reason);
                     },
-              child: const Text('Save'),
+              child: Text(texts.save),
             ),
           ],
         );
@@ -1134,7 +1140,7 @@ class _Categories extends StatelessWidget {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setState) => AlertDialog(
-          title: Text(cat == null ? 'New category' : 'Edit category'),
+          title: Text(cat == null ? texts.categoryNew : texts.categoryEdit),
           content: SizedBox(
             width: 360,
             child: Column(
@@ -1145,7 +1151,7 @@ class _Categories extends StatelessWidget {
                   controller: name,
                   autofocus: true,
                   textCapitalization: TextCapitalization.sentences,
-                  decoration: const InputDecoration(labelText: 'Name'),
+                  decoration: InputDecoration(labelText: texts.name),
                   onSubmitted: (_) => Navigator.pop(ctx, true),
                 ),
                 const SizedBox(height: 18),
@@ -1169,8 +1175,8 @@ class _Categories extends StatelessWidget {
             ),
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
-            FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Save')),
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(texts.cancel)),
+            FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(texts.save)),
           ],
         ),
       ),
@@ -1188,14 +1194,14 @@ class _Categories extends StatelessWidget {
     final shop = context.watch<ShopController>();
     final c = context.cash;
     return AlertDialog(
-      title: const Text('Categories'),
+      title: Text(texts.categories),
       contentPadding: const EdgeInsets.fromLTRB(8, 16, 8, 0),
       content: SizedBox(
         width: 400,
         child: shop.categories.isEmpty
-            ? const Padding(
-                padding: EdgeInsets.all(16),
-                child: Text('Group products into categories, like Drinks or Bakery, to find them faster.'),
+            ? Padding(
+                padding: const EdgeInsets.all(16),
+                child: Text(shopWords.categoriesText),
               )
             : ListView(
                 shrinkWrap: true,
@@ -1205,19 +1211,19 @@ class _Categories extends StatelessWidget {
                       leading: CircleAvatar(radius: 8, backgroundColor: tint(context, cat.color)),
                       title: Text(cat.name),
                       subtitle: Text(
-                        '${shop.products.where((p) => p.categoryId == cat.id).length} products',
+                        shopWords.categoryProducts(shop.products.where((p) => p.categoryId == cat.id).length),
                         style: TextStyle(color: c.muted),
                       ),
                       onTap: () => _edit(context, shop, cat),
                       trailing: IconButton(
-                        tooltip: 'Remove',
+                        tooltip: texts.remove,
                         icon: const Icon(Icons.delete_outline_rounded),
                         onPressed: () async {
                           final ok = await confirm(
                             context,
-                            title: 'Remove ${cat.name}?',
-                            message: 'Its products stay, with no category.',
-                            confirmLabel: 'Remove',
+                            title: shopWords.removeTitle(cat.name),
+                            message: shopWords.categoryRemoveText,
+                            confirmLabel: texts.remove,
                           );
                           if (ok) await shop.deleteCategory(cat);
                         },
@@ -1230,9 +1236,9 @@ class _Categories extends StatelessWidget {
         TextButton.icon(
           onPressed: () => _edit(context, shop, null),
           icon: const Icon(Icons.add_rounded),
-          label: const Text('Add'),
+          label: Text(texts.add),
         ),
-        FilledButton(onPressed: () => Navigator.pop(context), child: const Text('Done')),
+        FilledButton(onPressed: () => Navigator.pop(context), child: Text(texts.done)),
       ],
     );
   }
@@ -1320,9 +1326,9 @@ class _RestockState extends State<_Restock> {
     context,
     onCode: (code) async {
       final p = shop.byBarcode(code);
-      if (p == null) return 'No product with $code';
+      if (p == null) return shopWords.restockNoProduct(code);
       _add(p);
-      return '${p.name} added';
+      return shopWords.restockAdded(p.name);
     },
   );
 
@@ -1338,16 +1344,16 @@ class _RestockState extends State<_Restock> {
           ),
     ];
     if (items.isEmpty) {
-      setState(() => _error = 'Type how many came in');
+      setState(() => _error = shopWords.restockCountMissing);
       return;
     }
     if (items.any((i) => i.cost < 0)) {
-      setState(() => _error = 'A cost cannot be below zero');
+      setState(() => _error = shopWords.restockCostWrong);
       return;
     }
     final paid = _paidTouched ? (readAmount(_paid.text) ?? 0) : _total;
     if (paid < _total - 0.005 && _supplier == null) {
-      setState(() => _error = 'Choose the supplier, to remember what you owe them');
+      setState(() => _error = shopWords.restockSupplierMissing);
       return;
     }
     setState(() => _saving = true);
@@ -1377,20 +1383,20 @@ class _RestockState extends State<_Restock> {
     final owed = total - paid;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Restock')),
+      appBar: AppBar(title: Text(shopWords.restock)),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 24).clearOfSystemBars(context),
         children: [
           ListTile(
             contentPadding: EdgeInsets.zero,
             leading: const Icon(Icons.storefront_outlined),
-            title: Text(_supplier?.name ?? 'Supplier (optional)'),
-            subtitle: _supplier == null ? const Text('Who the stock came from') : null,
+            title: Text(_supplier?.name ?? shopWords.restockSupplier),
+            subtitle: _supplier == null ? Text(shopWords.restockSupplierText) : null,
             trailing: _supplier == null
                 ? const Icon(Icons.chevron_right_rounded)
                 : IconButton(icon: const Icon(Icons.close_rounded), onPressed: () => setState(() => _supplier = null)),
             onTap: () async {
-              final p = await pickPerson(context, title: 'Supplier');
+              final p = await pickPerson(context, title: shopWords.supplier);
               if (p != null) setState(() => _supplier = p);
             },
           ),
@@ -1416,14 +1422,14 @@ class _RestockState extends State<_Restock> {
                           children: [
                             Text(i.product.name, style: t.bodyLarge?.copyWith(fontWeight: FontWeight.w600)),
                             Text(
-                              'In stock ${stockText(shop.stockOf(i.product.id), i.product.unit)}',
+                              shopWords.restockInStock(stockText(shop.stockOf(i.product.id), i.product.unit)),
                               style: t.bodySmall?.copyWith(color: c.muted),
                             ),
                           ],
                         ),
                       ),
                       IconButton(
-                        tooltip: 'Take out',
+                        tooltip: shopWords.restockTakeOut,
                         icon: const Icon(Icons.close_rounded),
                         onPressed: () => setState(() => _items.remove(i)),
                       ),
@@ -1439,7 +1445,7 @@ class _RestockState extends State<_Restock> {
                           inputFormatters: [qtyFormatter],
                           onChanged: (_) => setState(() {}),
                           decoration: InputDecoration(
-                            labelText: 'Came in',
+                            labelText: shopWords.restockCameIn,
                             suffixText: i.product.unit.short,
                             isDense: true,
                           ),
@@ -1452,12 +1458,12 @@ class _RestockState extends State<_Restock> {
                           keyboardType: const TextInputType.numberWithOptions(decimal: true),
                           inputFormatters: [amountFormatter],
                           onChanged: (_) => setState(() {}),
-                          decoration: const InputDecoration(labelText: 'Cost each', isDense: true),
+                          decoration: InputDecoration(labelText: shopWords.restockCostEach, isDense: true),
                         ),
                       ),
                       const SizedBox(width: 6),
                       IconButton(
-                        tooltip: i.expiry == null ? 'Expiry date' : 'Expires ${Fmt.dayShort(i.expiry!)}',
+                        tooltip: i.expiry == null ? shopWords.restockExpiry : shopWords.expires(Fmt.dayShort(i.expiry!)),
                         color: i.expiry == null ? null : Theme.of(context).colorScheme.primary,
                         icon: Icon(i.expiry == null ? Icons.event_outlined : Icons.event_available_outlined),
                         onPressed: () async {
@@ -1466,7 +1472,7 @@ class _RestockState extends State<_Restock> {
                             firstDate: DateTime.now().subtract(const Duration(days: 30)),
                             lastDate: DateTime.now().add(const Duration(days: 3650)),
                             initialDate: i.expiry ?? DateTime.now().add(const Duration(days: 90)),
-                            helpText: 'Expires on',
+                            helpText: shopWords.expiresOnTitle,
                           );
                           setState(() => i.expiry = d);
                         },
@@ -1476,7 +1482,7 @@ class _RestockState extends State<_Restock> {
                   if (i.expiry != null)
                     Padding(
                       padding: const EdgeInsets.only(top: 4),
-                      child: Text('Expires ${Fmt.dayShort(i.expiry!)}', style: t.bodySmall?.copyWith(color: c.muted)),
+                      child: Text(shopWords.expires(Fmt.dayShort(i.expiry!)), style: t.bodySmall?.copyWith(color: c.muted)),
                     ),
                 ],
               ),
@@ -1487,19 +1493,19 @@ class _RestockState extends State<_Restock> {
               TextButton.icon(
                 onPressed: () => _pickProduct(shop),
                 icon: const Icon(Icons.add_rounded),
-                label: const Text('Add a product'),
+                label: Text(shopWords.productAddFirst),
               ),
               TextButton.icon(
                 onPressed: () => _scan(shop),
                 icon: const Icon(Icons.qr_code_scanner_rounded),
-                label: const Text('Scan'),
+                label: Text(shopWords.scan),
               ),
             ],
           ),
           const Divider(height: 28),
           Row(
             children: [
-              Text('Total cost', style: t.titleMedium),
+              Text(shopWords.restockTotal, style: t.titleMedium),
               const Spacer(),
               Text(Fmt.money(total), style: moneyStyle(t.titleLarge)),
             ],
@@ -1507,8 +1513,8 @@ class _RestockState extends State<_Restock> {
           const SizedBox(height: 16),
           AmountField(
             controller: _paid,
-            label: 'Paid now',
-            helper: owed > 0.005 ? '${Fmt.money(owed)} owed to the supplier' : 'Adds a Cash Out line to the cash book',
+            label: shopWords.restockPaidNow,
+            helper: owed > 0.005 ? shopWords.restockOwed(Fmt.money(owed)) : shopWords.restockLineOut,
             onChanged: (_) => setState(() => _paidTouched = true),
           ),
           const SizedBox(height: 12),
@@ -1529,7 +1535,7 @@ class _RestockState extends State<_Restock> {
           const SizedBox(height: 12),
           TextField(
             controller: _note,
-            decoration: const InputDecoration(labelText: 'Note (optional)', hintText: 'Bill number'),
+            decoration: InputDecoration(labelText: shopWords.noteOptional, hintText: shopWords.restockNoteHint),
           ),
           if (_error != null) ...[
             const SizedBox(height: 12),
@@ -1539,7 +1545,7 @@ class _RestockState extends State<_Restock> {
           FilledButton(
             onPressed: _saving || _items.isEmpty ? null : () => _save(shop),
             style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
-            child: const Text('Add to stock'),
+            child: Text(shopWords.restockSave),
           ),
         ],
       ),
@@ -1556,7 +1562,7 @@ Future<ShopProduct?> pickProduct(BuildContext context) {
       builder: (ctx, setState) {
         final list = shop.search(query.text).take(60).toList();
         return AlertDialog(
-          title: const Text('Choose a product'),
+          title: Text(shopWords.restockChoose),
           contentPadding: const EdgeInsets.fromLTRB(12, 16, 12, 0),
           content: SizedBox(
             width: 420,
@@ -1567,9 +1573,9 @@ Future<ShopProduct?> pickProduct(BuildContext context) {
                   controller: query,
                   autofocus: true,
                   onChanged: (_) => setState(() {}),
-                  decoration: const InputDecoration(
-                    prefixIcon: Icon(Icons.search_rounded),
-                    hintText: 'Name or barcode',
+                  decoration: InputDecoration(
+                    prefixIcon: const Icon(Icons.search_rounded),
+                    hintText: shopWords.nameOrBarcode,
                     isDense: true,
                   ),
                 ),
@@ -1595,7 +1601,7 @@ Future<ShopProduct?> pickProduct(BuildContext context) {
               ],
             ),
           ),
-          actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel'))],
+          actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: Text(texts.cancel))],
         );
       },
     ),
@@ -1608,7 +1614,7 @@ Future<void> printLabels(BuildContext context, List<ShopProduct> products) async
       if (p.barcode.isNotEmpty) p,
   ];
   if (withCode.isEmpty) {
-    toast(context, products.length == 1 ? 'Give it a barcode first' : 'No product has a barcode yet');
+    toast(context, products.length == 1 ? shopWords.labelsNoBarcode : shopWords.labelsNoneHas);
     return;
   }
   final copies = {for (final p in withCode) p.id: 1};
@@ -1616,7 +1622,7 @@ Future<void> printLabels(BuildContext context, List<ShopProduct> products) async
     context: context,
     builder: (ctx) => StatefulBuilder(
       builder: (ctx, setState) => AlertDialog(
-        title: const Text('Print labels'),
+        title: Text(shopWords.labelsPrintButton),
         content: SizedBox(
           width: 400,
           height: withCode.length > 5 ? 380 : null,
@@ -1648,8 +1654,8 @@ Future<void> printLabels(BuildContext context, List<ShopProduct> products) async
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Make PDF')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(texts.cancel)),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(shopWords.labelsMake)),
         ],
       ),
     ),
@@ -1661,9 +1667,9 @@ Future<void> printLabels(BuildContext context, List<ShopProduct> products) async
   ];
   if (items.isEmpty) return;
   try {
-    await Pdf.preview(context, 'Price labels', Pdf.shopLabels(items));
+    await Pdf.preview(context, shopWords.labelsTitle, Pdf.shopLabels(items));
   } catch (_) {
-    if (context.mounted) toast(context, 'The labels could not be made. Check the barcodes.');
+    if (context.mounted) toast(context, shopWords.labelsFailed);
   }
 }
 
@@ -1694,17 +1700,17 @@ class _PurchasesState extends State<_Purchases> {
     final t = Theme.of(context).textTheme;
     final c = context.cash;
     return Scaffold(
-      appBar: AppBar(title: const Text('Stock bought')),
+      appBar: AppBar(title: Text(shopWords.stockBought)),
       body: FutureBuilder<List<ShopPurchase>>(
         future: _list,
         builder: (context, snap) {
           final list = snap.data;
           if (list == null) return const Center(child: CircularProgressIndicator());
           if (list.isEmpty) {
-            return const EmptyState(
+            return EmptyState(
               icon: Icons.local_shipping_outlined,
-              title: 'Nothing bought yet',
-              message: 'Restocks show here, with what was paid and what is owed.',
+              title: shopWords.boughtEmpty,
+              message: shopWords.boughtEmptyText,
             );
           }
           return ListView.separated(
@@ -1719,12 +1725,12 @@ class _PurchasesState extends State<_Purchases> {
                   backgroundColor: c.outSoft,
                   child: Icon(Icons.local_shipping_outlined, color: c.outText),
                 ),
-                title: Text(supplier?.name ?? 'Stock bought'),
+                title: Text(supplier?.name ?? shopWords.stockBought),
                 subtitle: Text(
                   [
                     Fmt.stamp(p.occurredAt),
                     if (p.note.isNotEmpty) p.note,
-                    if (p.owed > 0.005) '${Fmt.money(p.owed)} owed',
+                    if (p.owed > 0.005) shopWords.owedAmount(Fmt.money(p.owed)),
                   ].join('  ·  '),
                 ),
                 trailing: Row(
@@ -1733,14 +1739,14 @@ class _PurchasesState extends State<_Purchases> {
                     Text(Fmt.money(p.total), style: moneyStyle(t.bodyLarge, color: c.outText)),
                     if (shop.canEdit)
                       IconButton(
-                        tooltip: 'Undo',
+                        tooltip: texts.undo,
                         icon: const Icon(Icons.undo_rounded),
                         onPressed: () async {
                           final ok = await confirm(
                             context,
-                            title: 'Undo this restock?',
-                            message: 'Its stock comes off again and its Cash Out line is removed.',
-                            confirmLabel: 'Undo',
+                            title: shopWords.boughtUndoTitle,
+                            message: shopWords.boughtUndoText,
+                            confirmLabel: texts.undo,
                           );
                           if (ok) await shop.undoPurchase(p.id);
                         },
@@ -1821,10 +1827,10 @@ List<List<String>> parseCsv(String text) {
 /// Updates the product with the same barcode (or name). Stock in the file is set by a count.
 Future<(int, int)> importProducts(ShopController shop, String text) async {
   final rows = parseCsv(text.replaceFirst('\uFEFF', ''));
-  if (rows.isEmpty) throw const FormatException('The file is empty');
+  if (rows.isEmpty) throw FormatException(shopWords.importEmpty);
   final head = [for (final h in rows.first) h.trim().toLowerCase().replaceAll(' ', '_')];
   final at = {for (final h in _csvHeader) h: head.indexOf(h)};
-  if (at['name']! < 0 || at['price']! < 0) throw const FormatException('It needs a name and a price column');
+  if (at['name']! < 0 || at['price']! < 0) throw FormatException(shopWords.importColumns);
   String cell(List<String> r, String h) => at[h]! >= 0 && at[h]! < r.length ? r[at[h]!].trim() : '';
   double? number(List<String> r, String h) => double.tryParse(cell(r, h).replaceAll(RegExp(r'[^0-9.\-]'), ''));
 
@@ -1876,7 +1882,7 @@ Future<(int, int)> importProducts(ShopController shop, String text) async {
       );
       await shop.updateProduct(p);
       if (stock != null && (stock - shop.stockOf(p.id)).abs() > 0.0005) {
-        await shop.correctStock(p, stock, 'Imported');
+        await shop.correctStock(p, stock, shopWords.reasonImported);
       }
       updated++;
     }

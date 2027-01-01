@@ -6,6 +6,8 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/responsive.dart';
 import '../../data/models/models.dart';
+import '../../l10n/bus_texts.dart';
+import '../../l10n/shared_texts.dart';
 import '../../state/bus_controller.dart';
 import '../debt/debt_widgets.dart' show DebtButton;
 import '../guide/spot.dart';
@@ -52,7 +54,7 @@ class _TripPageState extends State<_TripPage> {
         child: Scaffold(
           appBar: AppBar(
             title: trip == null
-                ? const Text('Trip')
+                ? Text(busWords.trip)
                 : Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -93,19 +95,19 @@ class TripActions extends StatelessWidget {
       case 'left':
         await busTry(context, () => c.setLeft(trip.id, left: !trip.trip.left));
       case 'back':
-        await busTry(context, () => c.setCancelled(trip.id, cancelled: false), done: 'The trip runs again');
+        await busTry(context, () => c.setCancelled(trip.id, cancelled: false), done: busWords.tripRunsAgain);
       case 'delete':
-        final yes = await confirm(context, title: 'Delete this trip?', message: 'Nothing was written on it, so nothing else is lost.');
-        if (yes && context.mounted) await busTry(context, () => c.deleteTrip(trip.id), done: 'Trip deleted');
+        final yes = await confirm(context, title: busWords.tripDeleteTitle, message: busWords.tripDeleteText);
+        if (yes && context.mounted) await busTry(context, () => c.deleteTrip(trip.id), done: busWords.tripDeleted);
       case 'cancel':
         final n = trip.tickets.where((t) => t.holds).length;
         final yes = await confirm(
           context,
-          title: 'Cancel this trip?',
+          title: busWords.tripCancelTitle,
           message: n == 0
-              ? 'No seat on it can be booked then.'
-              : 'Its ${n == 1 ? 'ticket is' : '$n tickets are'} listed then, each to be moved to another trip or given the money back.',
-          confirmLabel: 'Cancel the trip',
+              ? busWords.tripCancelNobody
+              : busWords.tripCancelText(n),
+          confirmLabel: busWords.tripCancel,
         );
         if (yes && context.mounted) await busTry(context, () => c.setCancelled(trip.id, cancelled: true));
     }
@@ -121,19 +123,19 @@ class TripActions extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (edit && trip.canBook) IconButton(tooltip: 'Scan tickets', onPressed: onScan, icon: const Icon(Icons.qr_code_scanner_rounded)),
+        if (edit && trip.canBook) IconButton(tooltip: busWords.scanTickets, onPressed: onScan, icon: const Icon(Icons.qr_code_scanner_rounded)),
         PopupMenuButton<String>(
-          tooltip: 'This trip',
+          tooltip: busWords.tripMenu,
           onSelected: (v) => _pick(context, v),
           itemBuilder: (_) => [
-            item('list', Icons.format_list_numbered_rounded, 'Passenger list'),
-            item('money', Icons.payments_outlined, trip.trip.closed ? 'Money of the trip' : 'Costs and close'),
+            item('list', Icons.format_list_numbered_rounded, busWords.passengerList),
+            item('money', Icons.payments_outlined, trip.trip.closed ? busWords.tripMoney : busWords.costsAndClose),
             if (edit && trip.canBook) ...[
-              item('change', Icons.edit_outlined, 'Change the trip'),
-              item('left', Icons.near_me_outlined, trip.trip.left ? 'Mark as not left' : 'Mark as left'),
-              if (empty) item('delete', Icons.delete_outline_rounded, 'Delete the trip') else item('cancel', Icons.block_rounded, 'Cancel the trip'),
+              item('change', Icons.edit_outlined, busWords.tripChange),
+              item('left', Icons.near_me_outlined, trip.trip.left ? busWords.tripMarkNotLeft : busWords.tripMarkLeft),
+              if (empty) item('delete', Icons.delete_outline_rounded, busWords.tripDelete) else item('cancel', Icons.block_rounded, busWords.tripCancel),
             ],
-            if (edit && trip.trip.cancelled && trip.canChange) item('back', Icons.undo_rounded, 'Run it after all'),
+            if (edit && trip.trip.cancelled && trip.canChange) item('back', Icons.undo_rounded, busWords.tripRunAgain),
           ],
         ),
       ],
@@ -170,11 +172,11 @@ class TripBoardState extends State<TripBoard> {
   Future<void> book({required bool reserve}) async {
     final trip = _trip;
     if (trip == null || _busy) return;
-    if (!_c.canEdit) return toast(context, 'You can only view this account.');
+    if (!_c.canEdit) return toast(context, texts.viewOnlyAccount);
     if (!trip.canBook) return toast(context, _why(trip));
-    if (_chosen.isEmpty) return toast(context, 'Tap a green seat first.');
+    if (_chosen.isEmpty) return toast(context, busWords.bookNoSeat);
     if (reserve && !trip.canReserve(_c.setup.settings.holdMinutes)) {
-      return toast(context, 'It is too late to reserve: seats are held until ${_c.setup.settings.holdMinutes} minutes before the trip leaves.');
+      return toast(context, busWords.bookTooLate(_c.setup.settings.holdMinutes));
     }
     setState(() => _busy = true);
     final id = widget.panel
@@ -190,18 +192,18 @@ class TripBoardState extends State<TripBoard> {
     });
     if (id == null) return;
     if (!reserve) return showBusTicket(context, id);
-    if (_c.book.ticket(id) case final t?) toast(context, '${t.seatsText} held until ${Fmt.stamp(t.heldUntil)}');
+    if (_c.book.ticket(id) case final t?) toast(context, busWords.bookHeld(t.seats.length, t.seatNames, Fmt.stamp(t.heldUntil)));
   }
 
   static String _why(TripState trip) => trip.isFinal
-      ? 'This day is over, so it is final.'
-      : (trip.trip.cancelled ? 'This trip is cancelled.' : 'This trip is closed. Reopen it first.');
+      ? busWords.dayFinalOver
+      : (trip.trip.cancelled ? busWords.tripCancelledNotice : busWords.tripClosedNotice);
 
   Future<void> _tap(TripState trip, BusSeat seat) async {
     final s = trip.seat(seat.name)!;
     if (_placing case final who?) {
-      if (!s.free) return toast(context, 'Seat ${seat.name} is taken.');
-      final done = await busTry(context, () => _c.changeSeat(trip.id, who.id, seat.name), done: '${who.name} now has seat ${seat.name}');
+      if (!s.free) return toast(context, busWords.seatTaken(seat.name));
+      final done = await busTry(context, () => _c.changeSeat(trip.id, who.id, seat.name), done: busWords.seatNowWith(who.name, seat.name));
       if (done && mounted) setState(() => _placing = null);
       return;
     }
@@ -215,7 +217,7 @@ class TripBoardState extends State<TripBoard> {
       }
       return;
     }
-    if (!_c.canEdit) return toast(context, 'You can only view this account.');
+    if (!_c.canEdit) return toast(context, texts.viewOnlyAccount);
     if (!trip.canBook) return toast(context, _why(trip));
     setState(() {
       _ticket = null;
@@ -232,12 +234,12 @@ class TripBoardState extends State<TripBoard> {
   Future<SeatOf?> _which(SeatState s) => showDialog<SeatOf>(
     context: context,
     builder: (ctx) => SimpleDialog(
-      title: Text('Seat ${s.name} is booked twice'),
+      title: Text(busWords.seatTwiceTitle(s.name)),
       children: [
         for (final h in s.holders)
           SimpleDialogOption(
             onPressed: () => Navigator.pop(ctx, h),
-            child: Text('${h.name}, ${h.ticket.number}, ${h.ticket.payText.toLowerCase()}'),
+            child: Text('${h.name}, ${h.ticket.number}, ${h.ticket.payTextInside}'),
           ),
       ],
     ),
@@ -245,9 +247,9 @@ class TripBoardState extends State<TripBoard> {
 
   Future<void> scan() => openCameraScanner(
     context,
-    title: 'Scan tickets',
-    hint: 'Point the camera at the QR code of a ticket.',
-    onCode: (code) async => (await _board(code)) ?? 'This trip is no longer here.',
+    title: busWords.scanTickets,
+    hint: busWords.scanHint,
+    onCode: (code) async => (await _board(code)) ?? busWords.tripGone,
   );
 
   /// Marks the passengers of a scanned ticket boarded and says so, or says why not.
@@ -255,19 +257,19 @@ class TripBoardState extends State<TripBoard> {
     final t = await _c.repo.byNumber(_c.accountId, code);
     final trip = _trip;
     if (trip == null) return null;
-    if (t == null) return 'No ticket of this account has the code $code.';
+    if (t == null) return busWords.scanUnknown(code);
     if (t.trip.id != trip.id) {
-      return 'Not for this trip. ${t.number} of ${t.name} is for ${t.trip.road.title}, ${Fmt.dayShort(t.trip.day)} at ${clock(t.trip.leaves)}.';
+      return busWords.scanOther(t.number, t.name, t.trip.road.title, Fmt.dayShort(t.trip.day), clock(t.trip.leaves));
     }
-    if (t.cancelled) return '${t.number} of ${t.name} is cancelled.';
-    if (!t.booked) return '${t.name} only has a reservation. Confirm it first.';
-    if (t.allBoarded) return '${t.name} is already on the bus: ${t.seatsText.toLowerCase()}.';
+    if (t.cancelled) return busWords.scanCancelled(t.number, t.name);
+    if (!t.booked) return busWords.scanReserved(t.name);
+    if (t.allBoarded) return busWords.scanAlready(t.seats.length, t.name, t.seatNames);
     try {
       await _c.setBoarded(trip.id, [for (final s in t.seats) s.id], boarded: true);
     } on BusLocked catch (e) {
       return e.message;
     }
-    return 'Boarded: ${t.name}, ${t.seatsText.toLowerCase()}${t.owing ? '. ${Fmt.money(t.owed)} is still to pay' : ''}.';
+    return t.owing ? busWords.scanBoardedOwing(t.seats.length, t.name, t.seatNames, Fmt.money(t.owed)) : busWords.scanBoarded(t.seats.length, t.name, t.seatNames);
   }
 
   Future<void> _typed(String code) async {
@@ -282,7 +284,7 @@ class TripBoardState extends State<TripBoard> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       setState(() => _chosen.removeWhere(gone.contains));
-      toast(context, '${gone.length == 1 ? 'Seat' : 'Seats'} ${gone.join(', ')} was just taken.');
+      toast(context, busWords.seatsJustTaken(gone.length, gone.join(texts.comma)));
     });
   }
 
@@ -292,17 +294,17 @@ class TripBoardState extends State<TripBoard> {
       children: [
         Expanded(
           child: Tooltip(
-            message: 'Book the chosen seats (Ctrl+I)',
+            message: busWords.bookIssueHelp,
             waitDuration: const Duration(milliseconds: 600),
-            child: Spot('issue', child: DebtButton(label: 'Issue ticket', icon: issueIcon, color: colors.collect, onTap: _busy ? null : () => book(reserve: false))),
+            child: Spot('issue', child: DebtButton(label: busWords.ticketIssue, icon: issueIcon, color: colors.collect, onTap: _busy ? null : () => book(reserve: false))),
           ),
         ),
         const SizedBox(width: 10),
         Expanded(
           child: Tooltip(
-            message: 'Hold the chosen seats (Ctrl+O)',
+            message: busWords.bookReserveHelp,
             waitDuration: const Duration(milliseconds: 600),
-            child: Spot('reserve', child: DebtButton(label: 'Reserve', icon: reserveIcon, color: colors.add, onTap: _busy ? null : () => book(reserve: true))),
+            child: Spot('reserve', child: DebtButton(label: busWords.reserve, icon: reserveIcon, color: colors.add, onTap: _busy ? null : () => book(reserve: true))),
           ),
         ),
       ],
@@ -315,28 +317,30 @@ class TripBoardState extends State<TripBoard> {
     final list = <Widget>[
       if (_placing case final who?)
         BusNotice(
-          'Tap the new seat for ${who.name}, now in seat ${who.seat.seat}.',
+          busWords.placeTapSeat(who.name, who.seat.seat),
           icon: Icons.touch_app_outlined,
           color: warnColor(context),
-          action: TextButton(onPressed: () => setState(() => _placing = null), child: const Text('Stop')),
+          action: TextButton(onPressed: () => setState(() => _placing = null), child: Text(busWords.placeStop)),
         ),
       for (final s in trip.twice)
         BusNotice(
-          'Seat ${s.name} is booked twice: ${s.holders.map((h) => h.name).join(' and ')}. Give one of them another seat, or cancel one.',
+          busWords.seatTwiceText(s.name, s.holders.map((h) => h.name).reduce(texts.listAnd)),
           icon: Icons.warning_amber_rounded,
           color: c.outText,
-          action: edit && trip.canBook ? TextButton(onPressed: () => _place(s.holders.last), child: Text('Move ${s.holders.last.name.split(' ').first}')) : null,
+          action: edit && trip.canBook
+              ? TextButton(onPressed: () => _place(s.holders.last), child: Text(busWords.placeMove(s.holders.last.name.split(' ').first)))
+              : null,
         ),
       for (final s in trip.toPlace)
         BusNotice(
-          '${s.name} had seat ${s.seat.seat}, which this bus does not have.',
+          busWords.placeNoSeat(s.name, s.seat.seat),
           icon: Icons.event_seat_outlined,
           color: warnColor(context),
-          action: edit && trip.canBook ? TextButton(onPressed: () => _place(s), child: const Text('Choose a seat')) : null,
+          action: edit && trip.canBook ? TextButton(onPressed: () => _place(s), child: Text(busWords.placeChoose)) : null,
         ),
       if (trip.trip.cancelled)
         if (trip.toSettle.isEmpty)
-          const BusNotice('This trip is cancelled. Nothing is left to settle.', icon: Icons.block_rounded)
+          BusNotice(busWords.cancelledSettled, icon: Icons.block_rounded)
         else
           Card(
             child: Column(
@@ -344,7 +348,7 @@ class TripBoardState extends State<TripBoard> {
               children: [
                 Padding(
                   padding: const EdgeInsets.fromLTRB(14, 12, 14, 6),
-                  child: Text('Cancelled. Move each passenger, or cancel the ticket and give the money back.', style: Theme.of(context).textTheme.titleSmall),
+                  child: Text(busWords.cancelledToSettle, style: Theme.of(context).textTheme.titleSmall),
                 ),
                 for (final t in trip.toSettle)
                   ListTile(
@@ -352,7 +356,7 @@ class TripBoardState extends State<TripBoard> {
                     title: Text(t.name),
                     subtitle: Text(t.seatsText),
                     trailing: Text(
-                      t.toGiveBack >= 0.005 ? '${veiled(context, Fmt.money(t.toGiveBack))} to give back' : 'nothing paid',
+                      t.toGiveBack >= 0.005 ? busWords.cancelledToGiveBack(veiled(context, Fmt.money(t.toGiveBack))) : busWords.cancelledUnpaid,
                       style: TextStyle(color: t.toGiveBack >= 0.005 ? c.outText : c.muted, fontWeight: FontWeight.w600),
                     ),
                     onTap: () => widget.panel ? setState(() => _ticket = t.id) : openTicketPage(context, t.id),
@@ -371,10 +375,10 @@ class TripBoardState extends State<TripBoard> {
     final t = Theme.of(context).textTheme;
     final c = context.cash;
     final side = context.isPhone ? 10.0 : 16.0;
-    final crew = [
-      if (trip.trip.crew.driver.isNotEmpty) 'Driver ${trip.trip.crew.driver}',
-      if (trip.trip.crew.conductor.isNotEmpty) 'conductor ${trip.trip.crew.conductor}',
-    ].join(', ');
+    final driver = trip.trip.crew.driver, conductor = trip.trip.crew.conductor;
+    final crew = driver.isEmpty
+        ? (conductor.isEmpty ? '' : busWords.crewConductor(conductor))
+        : (conductor.isEmpty ? busWords.crewDriver(driver) : busWords.crewBoth(driver, conductor));
 
     return ListView(
       padding: EdgeInsets.fromLTRB(side, 8, side, 20),
@@ -445,7 +449,7 @@ class TripBoardState extends State<TripBoard> {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            n == 0 ? 'Tap a green seat to book it' : '${n == 1 ? '1 seat' : '$n seats'}, ${veiled(context, Fmt.money(_fares(trip)))}',
+            n == 0 ? busWords.bookTapSeat : busWords.bookChosen(n, veiled(context, Fmt.money(_fares(trip)))),
             style: n == 0 ? t.bodyMedium?.copyWith(color: c.muted) : t.titleMedium?.copyWith(fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 8),
@@ -457,11 +461,11 @@ class TripBoardState extends State<TripBoard> {
         children: [
           Expanded(
             child: Text(
-              '${veiled(context, Fmt.money(trip.collected))} collected, ${veiled(context, Fmt.money(trip.leftOver))} left',
+              busWords.tripSums(veiled(context, Fmt.money(trip.collected)), veiled(context, Fmt.money(trip.leftOver))),
               style: t.bodyMedium?.copyWith(color: c.muted),
             ),
           ),
-          TextButton(onPressed: () => openTripMoney(context, trip.id), child: const Text('Money of the trip')),
+          TextButton(onPressed: () => openTripMoney(context, trip.id), child: Text(busWords.tripMoney)),
         ],
       );
     }
@@ -485,8 +489,8 @@ class TripBoardState extends State<TripBoard> {
             padding: const EdgeInsets.fromLTRB(18, 6, 6, 0),
             child: Row(
               children: [
-                Expanded(child: Text('Ticket', style: t.titleSmall?.copyWith(color: c.muted))),
-                IconButton(tooltip: 'Close', onPressed: () => setState(() => _ticket = null), icon: const Icon(Icons.close_rounded)),
+                Expanded(child: Text(busWords.ticket, style: t.titleSmall?.copyWith(color: c.muted))),
+                IconButton(tooltip: texts.close, onPressed: () => setState(() => _ticket = null), icon: const Icon(Icons.close_rounded)),
               ],
             ),
           ),
@@ -527,7 +531,7 @@ class TripBoardState extends State<TripBoard> {
                 if (_chosen.isEmpty)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 8),
-                    child: Text('Tap a green seat to book it', style: t.bodyMedium?.copyWith(color: c.muted)),
+                    child: Text(busWords.bookTapSeat, style: t.bodyMedium?.copyWith(color: c.muted)),
                   ),
                 _buttons(trip),
               ],
@@ -544,9 +548,9 @@ class TripBoardState extends State<TripBoard> {
     if (trip == null) {
       return EmptyState(
         icon: Icons.directions_bus_outlined,
-        title: 'This trip is no longer here',
-        message: 'It was deleted.',
-        action: widget.onGone == null ? null : OutlinedButton(onPressed: widget.onGone, child: const Text('Back')),
+        title: busWords.tripGoneTitle,
+        message: busWords.tripGoneText,
+        action: widget.onGone == null ? null : OutlinedButton(onPressed: widget.onGone, child: Text(texts.back)),
       );
     }
     _letGoTaken(trip);

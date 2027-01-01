@@ -7,6 +7,8 @@ import 'package:provider/provider.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../data/models/models.dart';
+import '../../l10n/shared_texts.dart';
+import '../../l10n/tailor_texts.dart';
 import '../../state/settings_controller.dart';
 import '../../state/tailor_controller.dart';
 import '../widgets/common.dart';
@@ -25,7 +27,7 @@ Future<TailorSet?> openMeasure(BuildContext context, {required String personId, 
 }
 
 /// Which garment to measure for, with the day each was last measured. Null when nothing was chosen.
-Future<String?> chooseGarment(BuildContext context, {String? personId, String title = 'Measure for'}) {
+Future<String?> chooseGarment(BuildContext context, {String? personId}) {
   final c = context.read<TailorController>();
   final client = personId == null ? null : c.book.customer(personId);
   return showModalBottomSheet<String>(
@@ -40,7 +42,7 @@ Future<String?> chooseGarment(BuildContext context, {String? personId, String ti
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
-            child: Text(client == null ? title : '$title: ${client.name}', style: Theme.of(ctx).textTheme.titleMedium),
+            child: Text(client == null ? tailorWords.measureFor : texts.labelled(tailorWords.measureFor, client.name), style: Theme.of(ctx).textTheme.titleMedium),
           ),
           for (final g in c.book.made)
             ListTile(
@@ -49,8 +51,8 @@ Future<String?> chooseGarment(BuildContext context, {String? personId, String ti
               subtitle: client == null
                   ? null
                   : Text(switch (client.latest(g.id)) {
-                      null => 'Not measured yet',
-                      final s => 'Measured ${Fmt.dayShort(s.day)}',
+                      null => tailorWords.measureNotYet,
+                      final s => tailorWords.measuredOn(Fmt.dayShort(s.day)),
                     }),
               trailing: const Icon(Icons.chevron_right_rounded),
               onTap: () => Navigator.pop(ctx, g.id),
@@ -196,14 +198,14 @@ class _MeasurePageState extends State<MeasurePage> {
   Future<bool> _sure(List<TailorField> fields) async {
     if (fields.isEmpty) return true;
     final lines = [
-      for (final f in fields) '${f.name} ${_unit.textWithUnit(_value(f.id)!)}, was ${_unit.textWithUnit(_last!.valueIn(_unit, f.id)!)}',
+      for (final f in fields) tailorWords.measureWas(f.name, _unit.textWithUnit(_value(f.id)!), _unit.textWithUnit(_last!.valueIn(_unit, f.id)!)),
     ];
     _asked.addAll(fields.map((f) => f.id));
     return confirm(
       context,
-      title: 'Is this right?',
-      message: '${lines.join('\n')}\n\nThat is far from the last time, ${Fmt.day(_last!.day)}.',
-      confirmLabel: 'Yes, keep it',
+      title: tailorWords.measureSure,
+      message: '${lines.join('\n')}\n\n${tailorWords.measureFar(Fmt.day(_last!.day))}',
+      confirmLabel: tailorWords.measureKeep,
       destructive: false,
     );
   }
@@ -256,7 +258,7 @@ class _MeasurePageState extends State<MeasurePage> {
     if (_saving) return;
     for (final f in g.shown) {
       if ((_text[f.id]?.text.trim() ?? '').isNotEmpty && _value(f.id) == null) {
-        toast(context, '${f.name} is not a measurement. Write it as 40.5 or 40½.');
+        toast(context, tailorWords.measureUnread(f.name));
         setState(() => _on = f.id);
         _focus[f.id]?.requestFocus();
         return;
@@ -285,7 +287,7 @@ class _MeasurePageState extends State<MeasurePage> {
 
   Future<void> _leave() async {
     if (!_touched) return Navigator.pop(context);
-    final ok = await confirm(context, title: 'Leave without saving?', message: 'The new measurements are not kept.', confirmLabel: 'Leave');
+    final ok = await confirm(context, title: tailorWords.leaveTitle, message: tailorWords.leaveText, confirmLabel: tailorWords.leave);
     if (ok && mounted) Navigator.pop(context);
   }
 
@@ -299,7 +301,7 @@ class _MeasurePageState extends State<MeasurePage> {
     if (client == null || g == null) {
       return Scaffold(
         appBar: AppBar(),
-        body: const EmptyState(icon: Icons.person_off_outlined, title: 'Not here', message: 'This customer or garment is no longer here.'),
+        body: EmptyState(icon: Icons.person_off_outlined, title: tailorWords.notHere, message: tailorWords.measureGone),
       );
     }
 
@@ -315,7 +317,7 @@ class _MeasurePageState extends State<MeasurePage> {
             children: [
               Text(g.name, maxLines: 1, overflow: TextOverflow.ellipsis),
               Text(
-                [client.name, if (client.number.isNotEmpty) 'number ${client.number}'].join(', '),
+                [client.name, if (client.number.isNotEmpty) tailorWords.customerNumberInside(client.number)].join(texts.comma),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: t.labelSmall,
@@ -338,9 +340,9 @@ class _MeasurePageState extends State<MeasurePage> {
         body: g.shown.isEmpty
             ? EmptyState(
                 icon: measureIcon,
-                title: 'Nothing to measure',
-                message: '${g.name} has no measurements yet. Add them first.',
-                action: FilledButton(onPressed: () => openGarment(context, g.id), child: const Text('Add measurements')),
+                title: tailorWords.measureNothing,
+                message: tailorWords.measureNoFields(g.name),
+                action: FilledButton(onPressed: () => openGarment(context, g.id), child: Text(tailorWords.fieldsAdd)),
               )
             : LayoutBuilder(
                 builder: (context, box) => box.maxWidth >= 720 ? _wide(client, g, country) : _narrow(client, g, country),
@@ -377,7 +379,7 @@ class _MeasurePageState extends State<MeasurePage> {
                     OutlinedButton(
                       style: OutlinedButton.styleFrom(minimumSize: const Size(96, 50)),
                       onPressed: () => _go(g, at - 1),
-                      child: const Text('Back'),
+                      child: Text(texts.back),
                     ),
                     const SizedBox(width: 8),
                   ],
@@ -386,7 +388,9 @@ class _MeasurePageState extends State<MeasurePage> {
                       style: FilledButton.styleFrom(minimumSize: const Size(0, 50), backgroundColor: tailorColors(context).add, foregroundColor: Colors.white),
                       onPressed: _saving ? null : () => at < fields.length ? _go(g, at + 1) : _save(g),
                       child: Text(
-                        at < fields.length ? 'Next: ${at + 1 < fields.length ? fields[at + 1].name : 'style and note'}' : 'Save measurements',
+                        at + 1 < fields.length
+                            ? tailorWords.measureNext(fields[at + 1].name)
+                            : (at < fields.length ? tailorWords.measureNextStyle : tailorWords.measureSave),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -411,7 +415,7 @@ class _MeasurePageState extends State<MeasurePage> {
         children: [
           for (final (i, (label, value)) in [
             for (final f in g.shown) (f.name, _value(f.id) == null ? '' : _unit.text(_value(f.id)!)),
-            ('Style', _style.isEmpty ? '' : '${_style.length}'),
+            (tailorWords.style, _style.isEmpty ? '' : '${_style.length}'),
           ].indexed)
             Padding(
               key: _chips['$i'] ??= GlobalKey(),
@@ -473,10 +477,10 @@ class _MeasurePageState extends State<MeasurePage> {
                         Text(f.name, style: t.titleLarge?.copyWith(fontWeight: FontWeight.w800, height: 1.15)),
                         if (local.isNotEmpty) Text(local, style: t.bodyMedium?.copyWith(color: cash.muted)),
                         const SizedBox(height: 8),
-                        Text(p?.how ?? 'Measure it the way you always do.', style: t.bodyMedium?.copyWith(height: 1.35)),
+                        Text(p?.how ?? tailorWords.measureYourWay, style: t.bodyMedium?.copyWith(height: 1.35)),
                         if (was != null) ...[
                           const SizedBox(height: 10),
-                          Text('Last time ${_unit.textWithUnit(was)}', style: t.bodySmall?.copyWith(color: cash.muted)),
+                          Text(tailorWords.measureLast(_unit.textWithUnit(was)), style: t.bodySmall?.copyWith(color: cash.muted)),
                           Text(Fmt.dayShort(_last!.day), style: t.bodySmall?.copyWith(color: cash.muted)),
                         ],
                       ],
@@ -513,14 +517,14 @@ class _MeasurePageState extends State<MeasurePage> {
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
                       child: Text(
-                        v == null ? 'Empty is allowed' : _unit.other.textWithUnit(_unit.other.from(v, _unit)),
+                        v == null ? tailorWords.measureEmpty : _unit.other.textWithUnit(_unit.other.from(v, _unit)),
                         style: v == null ? t.bodySmall?.copyWith(color: cash.muted) : t.titleMedium?.copyWith(color: cash.muted),
                       ),
                     ),
                   ),
                 ),
                 IconButton(
-                  tooltip: 'Leave it empty',
+                  tooltip: tailorWords.measureClear,
                   onPressed: text.isEmpty
                       ? null
                       : () => setState(() {
@@ -546,7 +550,10 @@ class _MeasurePageState extends State<MeasurePage> {
           Positioned(
             left: 0,
             top: 0,
-            child: Text(p.back ? 'Back' : 'Front', style: Theme.of(context).textTheme.labelMedium?.copyWith(color: context.cash.muted, fontWeight: FontWeight.w700)),
+            child: Text(
+              p.back ? tailorWords.figureSideBack : tailorWords.figureSideFront,
+              style: Theme.of(context).textTheme.labelMedium?.copyWith(color: context.cash.muted, fontWeight: FontWeight.w700),
+            ),
           ),
       ],
     );
@@ -595,7 +602,7 @@ class _MeasurePageState extends State<MeasurePage> {
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           for (final k in row)
-                            key(k, child: k == 'back' ? Icon(Icons.backspace_outlined, size: 21, color: scheme.onSurface, semanticLabel: 'Delete') : null),
+                            key(k, child: k == 'back' ? Icon(Icons.backspace_outlined, size: 21, color: scheme.onSurface, semanticLabel: texts.delete) : null),
                         ],
                       ),
                     ),
@@ -625,14 +632,14 @@ class _MeasurePageState extends State<MeasurePage> {
       child: Text(title, style: t.titleSmall?.copyWith(color: cash.muted)),
     );
     return [
-      section('Taken'),
+      section(tailorWords.takenHow),
       Wrap(
         spacing: 8,
         runSpacing: 8,
         children: [
           for (final m in MeasuredFrom.values)
             ChoiceChip(
-              label: Text(m == MeasuredFrom.garment ? 'From a garment they brought' : m.label),
+              label: Text(m == MeasuredFrom.garment ? tailorWords.takenTheirGarment : m.label),
               selected: _from == m,
               showCheckmark: false,
               onSelected: (_) => setState(() {
@@ -642,9 +649,9 @@ class _MeasurePageState extends State<MeasurePage> {
             ),
         ],
       ),
-      section('Style'),
+      section(tailorWords.style),
       if (g.styles.isEmpty && _style.isEmpty)
-        Text('No styles are written for ${g.name}.', style: t.bodySmall?.copyWith(color: cash.muted))
+        Text(tailorWords.styleNone(g.name), style: t.bodySmall?.copyWith(color: cash.muted))
       else
         StyleChips(
           offered: g.styles,
@@ -659,7 +666,7 @@ class _MeasurePageState extends State<MeasurePage> {
         child: TextButton.icon(
           onPressed: () => openGarment(context, g.id),
           icon: const Icon(Icons.edit_outlined, size: 18),
-          label: const Text('Change the list'),
+          label: Text(tailorWords.styleList),
         ),
       ),
       const SizedBox(height: 8),
@@ -670,16 +677,16 @@ class _MeasurePageState extends State<MeasurePage> {
         maxLength: 1000,
         textCapitalization: TextCapitalization.sentences,
         onChanged: (_) => _touched ? null : setState(() => _touched = true),
-        decoration: const InputDecoration(labelText: 'Note (optional)', hintText: 'Left shoulder a little lower', counterText: ''),
+        decoration: InputDecoration(labelText: tailorWords.noteOptional, hintText: tailorWords.measureNoteHint, counterText: ''),
       ),
       if (_last != null) ...[
-        section(changes.isEmpty ? 'Nothing changed since ${Fmt.day(_last!.day)}' : 'Changed since ${Fmt.day(_last!.day)}'),
+        section(changes.isEmpty ? tailorWords.measureSameSince(Fmt.day(_last!.day)) : tailorWords.measureChangedSince(Fmt.day(_last!.day))),
         for (final ch in changes)
           Padding(
             padding: const EdgeInsets.only(bottom: 4),
             child: Text(changeText(ch, _unit), style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w600)),
           ),
-        Text('The old measurements stay as they were.', style: t.bodySmall?.copyWith(color: cash.muted)),
+        Text(tailorWords.measureOldStay, style: t.bodySmall?.copyWith(color: cash.muted)),
       ],
     ];
   }
@@ -714,7 +721,7 @@ class _MeasurePageState extends State<MeasurePage> {
                   style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(50), backgroundColor: tailorColors(context).add, foregroundColor: Colors.white),
                   onPressed: _saving ? null : () => _save(g),
                   icon: const Icon(Icons.check_rounded),
-                  label: const Text('Save measurements'),
+                  label: Text(tailorWords.measureSave),
                 ),
               ),
             ],
@@ -733,7 +740,7 @@ class _MeasurePageState extends State<MeasurePage> {
                 const SizedBox(height: 4),
                 SizedBox(
                   height: 62,
-                  child: Text(p?.how ?? 'Measure it the way you always do.', textAlign: TextAlign.center, style: t.bodyMedium?.copyWith(color: cash.muted)),
+                  child: Text(p?.how ?? tailorWords.measureYourWay, textAlign: TextAlign.center, style: t.bodyMedium?.copyWith(color: cash.muted)),
                 ),
                 if (_unit == TailorUnit.inch)
                   TextFieldTapRegion(
@@ -807,7 +814,7 @@ class _MeasurePageState extends State<MeasurePage> {
                       ),
                       if (was != null)
                         Text(
-                          v == was ? 'Same as last time' : 'Was ${_unit.textWithUnit(was)}',
+                          v == was ? tailorWords.measureSame : tailorWords.measureWasOnly(_unit.textWithUnit(was)),
                           style: t.bodySmall?.copyWith(color: v == was ? cash.muted : tailorTone(context), fontWeight: v == was ? null : FontWeight.w600),
                         ),
                     ],

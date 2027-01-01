@@ -241,7 +241,7 @@ void main() {
     addTearDown(() => Notifier.plain = () => false);
     await Notifier.show('Money lent', 'Ali Raza owes 12,500', reminder: true);
     await Notifier.show('Home', 'Sara added Cash In 12,500');
-    await Notifier.schedule([(700000, DateTime(2027), 'Money lent', 'Ali Raza owes 12,500', null)], firstId: 700000);
+    await Notifier.schedule([(700000, DateTime.now().add(const Duration(days: 1)), 'Money lent', 'Ali Raza owes 12,500', null)], firstId: 700000);
     expect(shown, [
       'Cash Flow: ${texts.plainReminder}',
       'Cash Flow: ${texts.plainChange}',

@@ -404,6 +404,18 @@ class SharedTextsEn extends SharedTexts {
   String get calculator => 'Calculator';
 
   @override
+  String get cameraHint => 'Point the camera at a barcode.';
+
+  @override
+  String get cameraNone => 'No camera could be opened. Type the code in the search box instead, or use a barcode scanner plugged into this computer.';
+
+  @override
+  String get cameraTitle => 'Scan barcodes';
+
+  @override
+  String get cameraTorch => 'Torch';
+
+  @override
   String get cancel => 'Cancel';
 
   @override
@@ -1269,8 +1281,17 @@ class SharedTextsEn extends SharedTexts {
   }
 
   @override
-  String entryMadeBy(String what) {
-    return 'Written by $what. Change it in the Shop, in Sales, Customers or Products, so stock and credit stay right.';
+  String entryMadeBy(String what, int number) {
+    String _temp0 = intl.Intl.selectLogic(
+      what,
+      {
+        'sale': 'Written by sale $number. Change it in the Shop, in Sales, Customers or Products, so stock and credit stay right.',
+        'giveBack': 'Written by a return on sale $number. Change it in the Shop, in Sales, Customers or Products, so stock and credit stay right.',
+        'payment': 'Written by a payment. Change it in the Shop, in Sales, Customers or Products, so stock and credit stay right.',
+        'other': 'Written by a purchase of stock. Change it in the Shop, in Sales, Customers or Products, so stock and credit stay right.',
+      },
+    );
+    return '$_temp0';
   }
 
   @override
@@ -2186,6 +2207,18 @@ class SharedTextsEn extends SharedTexts {
 
   @override
   String get message => 'Message';
+
+  @override
+  String get methodBank => 'Bank transfer';
+
+  @override
+  String get methodCard => 'Card';
+
+  @override
+  String get methodCash => 'Cash';
+
+  @override
+  String get methodWallet => 'Mobile wallet';
 
   @override
   String get month => 'Month';
@@ -3953,6 +3986,30 @@ class SharedTextsEn extends SharedTexts {
 
   @override
   String get undo => 'Undo';
+
+  @override
+  String get unitKg => 'Kilogram';
+
+  @override
+  String get unitKgShort => 'kg';
+
+  @override
+  String get unitLitre => 'Litre';
+
+  @override
+  String get unitLitreShort => 'L';
+
+  @override
+  String get unitPack => 'Pack';
+
+  @override
+  String get unitPackShort => 'pack';
+
+  @override
+  String get unitPiece => 'Piece';
+
+  @override
+  String get unitPieceShort => 'pc';
 
   @override
   String get unlockReason => 'Open Cash Flow';

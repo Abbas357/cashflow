@@ -7,6 +7,8 @@ import '../../core/utils/calculator.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/responsive.dart';
 import '../../data/models/models.dart';
+import '../../l10n/rent_texts.dart';
+import '../../l10n/shared_texts.dart';
 import '../../services/contact_picker.dart';
 import '../../state/rent_controller.dart';
 import '../debt/debt_widgets.dart' show DebtButton;
@@ -96,7 +98,7 @@ class _TenantFormPageState extends State<TenantFormPage> {
       initialDate: _start,
       firstDate: DateTime(2000),
       lastDate: DateTime.now().add(const Duration(days: 366)),
-      helpText: 'Moved in on',
+      helpText: rentWords.movedInOn,
     );
     if (d != null) setState(() => _start = d);
   }
@@ -112,9 +114,9 @@ class _TenantFormPageState extends State<TenantFormPage> {
     final amount = _money(_amount) ?? 0;
     final newUnit = _editing == null && _unitId == null;
     setState(() {
-      _unitError = newUnit && _unitName.text.trim().isEmpty ? 'Name the unit, such as Flat 2' : null;
-      _nameError = name.isEmpty ? 'Enter the tenant\'s name' : null;
-      _amountError = amount <= 0 ? 'Enter the monthly rent' : null;
+      _unitError = newUnit && _unitName.text.trim().isEmpty ? rentWords.unitNameMissing : null;
+      _nameError = name.isEmpty ? rentWords.tenantNameMissing : null;
+      _amountError = amount <= 0 ? rentWords.tenantRentMissing : null;
     });
     if (_unitError != null || _nameError != null || _amountError != null) return;
     setState(() => _saving = true);
@@ -192,12 +194,12 @@ class _TenantFormPageState extends State<TenantFormPage> {
     );
 
     return Scaffold(
-      appBar: AppBar(title: Text(editing == null ? 'Add tenant' : 'Edit tenant')),
+      appBar: AppBar(title: Text(editing == null ? rentWords.tenantAdd : rentWords.tenantEdit)),
       body: ListView(
         padding: EdgeInsets.fromLTRB(side, 4, side, 16),
         children: [
           if (editing == null) ...[
-            section('Unit'),
+            section(rentWords.unit),
             if (fixedUnit != null)
               ListTile(
                 contentPadding: EdgeInsets.zero,
@@ -221,7 +223,7 @@ class _TenantFormPageState extends State<TenantFormPage> {
                       ),
                     ChoiceChip(
                       avatar: const Icon(Icons.add_rounded, size: 18),
-                      label: const Text('New unit'),
+                      label: Text(rentWords.unitNew),
                       selected: _unitId == null,
                       showCheckmark: false,
                       onSelected: (_) => setState(() => _unitId = null),
@@ -240,8 +242,8 @@ class _TenantFormPageState extends State<TenantFormPage> {
                     textInputAction: TextInputAction.next,
                     onChanged: (_) => setState(() => _unitError = null),
                     decoration: InputDecoration(
-                      labelText: 'Unit',
-                      hintText: 'Flat 2, House 14, Shop 3',
+                      labelText: rentWords.unit,
+                      hintText: rentWords.unitHint,
                       counterText: '',
                       errorText: _unitError,
                       prefixIcon: Icon(unitIcon(_unitName.text)),
@@ -254,16 +256,16 @@ class _TenantFormPageState extends State<TenantFormPage> {
                   maxLength: 200,
                   textCapitalization: TextCapitalization.words,
                   textInputAction: TextInputAction.next,
-                  decoration: const InputDecoration(
-                    labelText: 'Address (optional)',
+                  decoration: InputDecoration(
+                    labelText: rentWords.addressOptional,
                     counterText: '',
-                    prefixIcon: Icon(Icons.place_outlined),
+                    prefixIcon: const Icon(Icons.place_outlined),
                   ),
                 ),
               ],
             ],
           ],
-          section('Tenant'),
+          section(rentWords.tenant),
           Spot(
             'name',
             child: PersonNameField(
@@ -290,22 +292,22 @@ class _TenantFormPageState extends State<TenantFormPage> {
             keyboardType: TextInputType.phone,
             maxLength: 30,
             textInputAction: TextInputAction.next,
-            decoration: const InputDecoration(
-              labelText: 'Phone (optional)',
-              helperText: 'For sending reminders and receipts on WhatsApp or by text message',
+            decoration: InputDecoration(
+              labelText: texts.phoneOptional,
+              helperText: rentWords.tenantPhoneHelp,
               helperMaxLines: 2,
               counterText: '',
-              prefixIcon: Icon(Icons.phone_outlined),
+              prefixIcon: const Icon(Icons.phone_outlined),
             ),
           ),
-          section('Rent'),
+          section(rentWords.rent),
           Spot(
             'rent',
             child: _moneyField(
               _amount,
-              editing == null || changes == 0 ? 'Monthly rent' : 'Monthly rent at the start',
+              editing == null || changes == 0 ? rentWords.tenantRent : rentWords.tenantRentAtStart,
               error: _amountError,
-              helper: changes == 0 ? null : 'Later changes to the rent stay as they are.',
+              helper: changes == 0 ? null : rentWords.tenantRentLater,
             ),
           ),
           const SizedBox(height: 14),
@@ -315,10 +317,10 @@ class _TenantFormPageState extends State<TenantFormPage> {
                 child: DropdownButtonFormField<int>(
                   initialValue: _dueDay,
                   isExpanded: true,
-                  decoration: const InputDecoration(labelText: 'Due every month on', prefixIcon: Icon(Icons.event_repeat_outlined)),
+                  decoration: InputDecoration(labelText: rentWords.tenantDueOn, prefixIcon: const Icon(Icons.event_repeat_outlined)),
                   items: [
                     for (var d = 1; d <= 31; d++)
-                      DropdownMenuItem(value: d, child: Text(d == 31 ? 'The last day' : dueDayText(d).replaceFirst('the', 'The'))),
+                      DropdownMenuItem(value: d, child: Text(rentWords.dueOnDay('$d'))),
                   ],
                   onChanged: (d) => setState(() => _dueDay = d ?? 1),
                 ),
@@ -330,19 +332,19 @@ class _TenantFormPageState extends State<TenantFormPage> {
             onTap: _pickStart,
             borderRadius: BorderRadius.circular(AppTheme.radius),
             child: InputDecorator(
-              decoration: const InputDecoration(labelText: 'Moved in on', prefixIcon: Icon(Icons.key_outlined)),
+              decoration: InputDecoration(labelText: rentWords.movedInOn, prefixIcon: const Icon(Icons.key_outlined)),
               child: Text(Fmt.day(_start)),
             ),
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(12, 6, 12, 0),
             child: Text(
-              'Rent is owed for every month from ${Fmt.month(_start)}, the first one in full.',
+              rentWords.tenantOwedFrom(Fmt.month(_start)),
               style: t.bodySmall?.copyWith(color: c.muted),
             ),
           ),
           const SizedBox(height: 14),
-          _moneyField(_advance, 'Advance or security held (optional)'),
+          _moneyField(_advance, rentWords.tenantAdvance),
           const SizedBox(height: 14),
           TextField(
             controller: _note,
@@ -350,7 +352,7 @@ class _TenantFormPageState extends State<TenantFormPage> {
             minLines: 1,
             maxLines: 3,
             textCapitalization: TextCapitalization.sentences,
-            decoration: const InputDecoration(labelText: 'Notes (optional)', counterText: ''),
+            decoration: InputDecoration(labelText: texts.notesOptional, counterText: ''),
           ),
         ],
       ),
@@ -360,7 +362,7 @@ class _TenantFormPageState extends State<TenantFormPage> {
           child: Spot(
             'save',
             child: DebtButton(
-              label: editing == null ? 'Add tenant' : 'Save',
+              label: editing == null ? rentWords.tenantAdd : texts.save,
               icon: editing == null ? addTenantIcon : Icons.check_rounded,
               color: rentColors(context).add,
               onTap: _saving || !rent.canEdit ? null : _save,

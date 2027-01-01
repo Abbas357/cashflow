@@ -1,3 +1,4 @@
+import '../../l10n/rent_texts.dart';
 import 'models.dart';
 
 class RentUnit {
@@ -191,7 +192,15 @@ class RentChange {
 }
 
 /// It names no month: payments pay off the oldest month still owed first.
+/// Apart from the class, so that on the web the texts stay out of the first download.
+extension RentPaymentText on RentPayment {
+  String shownNote([RentTexts? words]) => note == RentPayment.fromAdvance ? (words ?? rentWords).fromAdvance : note;
+}
+
 class RentPayment {
+  /// The note of a payment out of the advance, saved like this in every language: the app looks for it when the tenancy opens again.
+  static const fromAdvance = 'From the advance';
+
   final String id;
   final String accountId;
   final String tenancyId;

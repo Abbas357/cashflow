@@ -2,6 +2,7 @@ import '../core/utils/formatters.dart';
 import '../data/models/models.dart';
 import '../data/repositories/ledger_repository.dart';
 import '../data/repositories/rent_repository.dart';
+import '../l10n/rent_texts.dart';
 import '../services/receipt.dart';
 import '../services/reminders.dart';
 import 'dues.dart';
@@ -47,7 +48,7 @@ class TenancyState {
   }
 
   String get id => tenancy.id;
-  String get name => person?.name ?? 'Tenant';
+  String get name => person?.name ?? rentWords.tenant;
   DateTime get today => dues.today;
   DuePlan get plan => dues.plan;
 
@@ -248,10 +249,14 @@ class RentBook {
 String unitWithTenant(UnitState? u, TenancyState t) => u == null ? t.name : '${u.unit.name}, ${t.name}';
 
 String rentReminderText(TenancyState t, String unit, int days) {
-  final where = unit.isEmpty ? '' : ', $unit';
-  if (days < 0) return '${dueIn(days)}: ${t.name} owes ${Fmt.money(t.dues.owed)} rent$where';
+  final when = dueIn(days);
+  if (days < 0) {
+    final owed = Fmt.money(t.dues.owed);
+    return unit.isEmpty ? rentWords.remindLate(when, t.name, owed) : rentWords.remindLateUnit(when, t.name, owed, unit);
+  }
   final m = t.dues.unpaid.firstOrNull ?? t.dues.next;
-  return '${dueIn(days)}: rent of ${Fmt.money(t.owing ? t.dues.owed : (m?.left ?? 0))} from ${t.name}$where';
+  final amount = Fmt.money(t.owing ? t.dues.owed : (m?.left ?? 0));
+  return unit.isEmpty ? rentWords.remindDue(when, amount, t.name) : rentWords.remindDueUnit(when, amount, t.name, unit);
 }
 
 String rentAskText(TenancyState t, String unit) {
@@ -259,18 +264,17 @@ String rentAskText(TenancyState t, String unit) {
   final unpaid = t.dues.unpaid;
   if (unpaid.isNotEmpty) {
     final months = monthsText([for (final m in unpaid) m.month]);
-    final part = unpaid.first.partPaid && unpaid.length == 1 ? 'the rest of the rent' : 'the rent';
+    final owed = Fmt.money(t.dues.owed);
+    final rest = unpaid.first.partPaid && unpaid.length == 1;
     if (t.dues.lateDays > 0) {
-      return 'Hello $first, this is a reminder that $part for $unit is overdue: ${Fmt.money(t.dues.owed)} '
-          'for $months. Please pay it at your earliest. Thank you.';
+      return rest ? rentWords.askLateRest(first, unit, owed, months) : rentWords.askLate(first, unit, owed, months);
     }
-    return 'Hello $first, a reminder that $part for $unit, ${Fmt.money(t.dues.owed)} for $months, '
-        'is due on ${Fmt.yearDay(unpaid.last.dueOn)}. Thank you.';
+    final day = Fmt.yearDay(unpaid.last.dueOn);
+    return rest ? rentWords.askDueRest(first, unit, owed, months, day) : rentWords.askDue(first, unit, owed, months, day);
   }
   final next = t.dues.next;
-  if (next == null) return 'Hello $first, thank you: the rent for $unit is paid in full.';
-  return 'Hello $first, a reminder that the rent for $unit, ${Fmt.money(next.left)} for ${Fmt.month(next.month)}, '
-      'is due on ${Fmt.yearDay(next.dueOn)}. Thank you.';
+  if (next == null) return rentWords.askPaid(first, unit);
+  return rentWords.askNext(first, unit, Fmt.money(next.left), Fmt.month(next.month), Fmt.yearDay(next.dueOn));
 }
 
 MoneyReceipt rentReceipt(
@@ -279,23 +283,25 @@ MoneyReceipt rentReceipt(
   required UnitState? unit,
   required String issuer,
   List<String> issuerLines = const [],
+  RentTexts? texts,
 }) {
+  final words = texts ?? rentWords;
   final after = t.after(p);
   final lines = <(String, double)>[];
   var counted = 0.0;
   for (final (month, amount) in after.covers[p.id] ?? const <(DateTime, double)>[]) {
     final m = after.month(month);
     final whole = m == null || (amount - m.amount).abs() < 0.005;
-    final suffix = whole ? '' : (m.settled ? ' (rest)' : ' (part)');
-    lines.add(('Rent for ${Fmt.month(month)}$suffix', amount));
+    final name = Fmt.month(month);
+    lines.add((whole ? words.receiptMonth(name) : (m.settled ? words.receiptMonthRest(name) : words.receiptMonthPart(name)), amount));
     counted += amount;
   }
-  if (p.amount - counted >= 0.005) lines.add(('More than the rent owed', p.amount - counted));
+  if (p.amount - counted >= 0.005) lines.add((words.receiptMore, p.amount - counted));
   final owedMonths = [for (final m in after.unpaid) m.month];
   final upTo = after.paidUpTo;
   final address = unit?.unit.address ?? '';
   return MoneyReceipt(
-    title: 'Rent receipt',
+    title: words.receipt,
     number: receiptNumber(p.id),
     date: p.occurredAt,
     issuer: issuer,
@@ -308,11 +314,12 @@ MoneyReceipt rentReceipt(
     outstanding: after.owed,
     outstandingFor: monthsText(owedMonths),
     paidUpTo: after.owed < 0.005 && upTo != null ? Fmt.month(upTo) : null,
-    note: p.note,
+    note: p.shownNote(words),
   );
 }
 
 Future<List<DueItem>> rentDue(LedgerRepository repo) async {
+  await rentTexts.follow();
   final accounts = {
     for (final a in await repo.accounts())
       if (a.type == AccountType.rent && a.canEdit) a.id: a.name,

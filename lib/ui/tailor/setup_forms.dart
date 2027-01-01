@@ -4,6 +4,8 @@ import 'package:provider/provider.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/responsive.dart';
 import '../../data/models/models.dart';
+import '../../l10n/shared_texts.dart';
+import '../../l10n/tailor_texts.dart';
 import '../../state/tailor_controller.dart';
 import '../guide/spot.dart';
 import '../widgets/common.dart';
@@ -69,7 +71,7 @@ class _ShopFields extends StatelessWidget {
           maxLength: 100,
           textCapitalization: TextCapitalization.words,
           textInputAction: TextInputAction.next,
-          decoration: const InputDecoration(labelText: 'Shop name', counterText: '', prefixIcon: Icon(Icons.storefront_outlined)),
+          decoration: InputDecoration(labelText: tailorWords.shopName, counterText: '', prefixIcon: const Icon(Icons.storefront_outlined)),
         ),
       ),
       const SizedBox(height: 12),
@@ -78,7 +80,7 @@ class _ShopFields extends StatelessWidget {
         maxLength: 200,
         textCapitalization: TextCapitalization.words,
         textInputAction: TextInputAction.next,
-        decoration: const InputDecoration(labelText: 'Address (optional)', counterText: '', prefixIcon: Icon(Icons.place_outlined)),
+        decoration: InputDecoration(labelText: tailorWords.shopAddress, counterText: '', prefixIcon: const Icon(Icons.place_outlined)),
       ),
       const SizedBox(height: 12),
       TextField(
@@ -86,7 +88,7 @@ class _ShopFields extends StatelessWidget {
         maxLength: 60,
         keyboardType: TextInputType.phone,
         textInputAction: TextInputAction.next,
-        decoration: const InputDecoration(labelText: 'Phone (optional)', counterText: '', prefixIcon: Icon(Icons.phone_outlined)),
+        decoration: InputDecoration(labelText: texts.phoneOptional, counterText: '', prefixIcon: const Icon(Icons.phone_outlined)),
       ),
       const SizedBox(height: 12),
       TextField(
@@ -95,15 +97,15 @@ class _ShopFields extends StatelessWidget {
         minLines: 1,
         maxLines: 3,
         textCapitalization: TextCapitalization.sentences,
-        decoration: const InputDecoration(
-          labelText: 'Words at the foot of a receipt (optional)',
-          hintText: 'Bring this receipt when you collect',
+        decoration: InputDecoration(
+          labelText: tailorWords.shopFooter,
+          hintText: tailorWords.shopFooterHint,
           counterText: '',
-          prefixIcon: Icon(Icons.notes_rounded),
+          prefixIcon: const Icon(Icons.notes_rounded),
         ),
       ),
       const SizedBox(height: 16),
-      Text('Measure in', style: Theme.of(context).textTheme.labelLarge),
+      Text(tailorWords.measureIn, style: Theme.of(context).textTheme.labelLarge),
       const SizedBox(height: 8),
       Wrap(
         spacing: 8,
@@ -173,13 +175,13 @@ class _TailorSetupPageState extends State<TailorSetupPage> {
     );
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Set up the shop')),
+      appBar: AppBar(title: Text(tailorWords.setupTitle)),
       body: ListView(
         padding: EdgeInsets.fromLTRB(side, 4, side, 24),
         children: [
-          section('Your shop', 'Printed at the top of every receipt.'),
+          section(tailorWords.setupShop, tailorWords.setupShopText),
           _ShopFields(_shop, (u) => setState(() => _shop.unit = u)),
-          section('What you make', 'Tick them and write your usual price. Every garment, price and measurement can be changed later.'),
+          section(tailorWords.setupMake, tailorWords.setupMakeText),
           for (final g in tailorStart)
             Card(
               margin: const EdgeInsets.only(bottom: 8),
@@ -201,7 +203,7 @@ class _TailorSetupPageState extends State<TailorSetupPage> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(g.name, style: t.bodyLarge?.copyWith(fontWeight: _made.contains(g.code) ? FontWeight.w600 : null)),
-                              Text('${g.fields.length} measurements', style: t.bodySmall?.copyWith(color: cash.muted)),
+                              Text(tailorWords.garmentMeasurements(g.fields.length), style: t.bodySmall?.copyWith(color: cash.muted)),
                             ],
                           ),
                         ),
@@ -210,7 +212,7 @@ class _TailorSetupPageState extends State<TailorSetupPage> {
                     if (_made.contains(g.code))
                       SizedBox(
                         width: 142,
-                        child: Spot('price', of: g.code, child: TailorMoneyField(_prices[g.code]!, 'Price', dense: true)),
+                        child: Spot('price', of: g.code, child: TailorMoneyField(_prices[g.code]!, tailorWords.price, dense: true)),
                       ),
                   ],
                 ),
@@ -226,7 +228,7 @@ class _TailorSetupPageState extends State<TailorSetupPage> {
             child: FilledButton(
               style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52), backgroundColor: tailorColors(context).add, foregroundColor: Colors.white),
               onPressed: _saving || _made.isEmpty ? null : _save,
-              child: const Text('Start'),
+              child: Text(tailorWords.setupStart),
             ),
           ),
         ),
@@ -262,14 +264,14 @@ class _DetailsPageState extends State<_DetailsPage> {
     final c = context.watch<TailorController>();
     final side = context.isPhone ? 16.0 : 24.0;
     return Scaffold(
-      appBar: AppBar(title: const Text('Shop details')),
+      appBar: AppBar(title: Text(tailorWords.shopDetails)),
       body: ListView(
         padding: EdgeInsets.fromLTRB(side, 12, side, 24),
         children: [
           _ShopFields(_shop, (u) => setState(() => _shop.unit = u)),
           const SizedBox(height: 8),
           Text(
-            'Changing the unit changes no measurement already written: each is shown in both.',
+            tailorWords.measureInHelp,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(color: context.cash.muted),
           ),
         ],
@@ -285,7 +287,7 @@ class _DetailsPageState extends State<_DetailsPage> {
                     if (context.mounted) Navigator.pop(context);
                   }
                 : null,
-            child: const Text('Save'),
+            child: Text(texts.save),
           ),
         ),
       ),

@@ -8,6 +8,8 @@ import 'package:provider/provider.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/responsive.dart';
+import '../../l10n/shared_texts.dart';
+import '../../l10n/tailor_texts.dart';
 import '../../services/ads/ads.dart';
 import '../../state/ledger_controller.dart';
 import '../../state/tailor_controller.dart';
@@ -29,6 +31,7 @@ import 'setup_forms.dart';
 import 'tailor_widgets.dart';
 
 // Its reports come in the same download as the type (lib/ui/parts.dart).
+export '../../l10n/tailor_texts.dart' show tailorTexts;
 export 'tailor_guide.dart' show tailorGuide;
 export 'tailor_reports.dart' show tailorReport;
 
@@ -79,7 +82,7 @@ class _TailorViewState extends State<_TailorView> {
 
   bool _writable() {
     if (_c.canEdit) return true;
-    toast(context, 'You can only view this account.');
+    toast(context, texts.viewOnlyAccount);
     return false;
   }
 
@@ -104,20 +107,20 @@ class _TailorViewState extends State<_TailorView> {
 
   Future<void> _measure() async {
     if (!_writable() || !_c.book.settings.setUp) return;
-    final who = await chooseCustomer(context, title: 'Who is measured?');
+    final who = await chooseCustomer(context, title: tailorWords.measureWho);
     if (who == null || !mounted) return;
     final garment = await chooseGarment(context, personId: who);
     if (garment == null || !mounted) return;
     final saved = await openMeasure(context, personId: who, garmentId: garment);
     if (saved == null || !mounted) return;
-    toast(context, 'Measurements saved');
+    toast(context, tailorWords.measureSaved);
     _openClient(who);
   }
 
   void _receive() {
     if (!_writable()) return;
     if (_c.book.dues.isEmpty) {
-      toast(context, 'Nobody owes anything.');
+      toast(context, tailorWords.owedNobody);
       return;
     }
     final client = _wide && _client != null ? _c.book.customer(_client!) : null;
@@ -151,12 +154,12 @@ class _TailorViewState extends State<_TailorView> {
           children: [
             if (book.settings.setUp)
               PopupMenuButton<String>(
-                tooltip: 'More',
+                tooltip: texts.more,
                 onSelected: _menu,
                 itemBuilder: (_) => [
-                  item('customers', Icons.people_alt_outlined, 'Customers'),
-                  item('garments', Icons.checkroom_rounded, 'Garments and measurements'),
-                  item('details', Icons.storefront_outlined, 'Shop details'),
+                  item('customers', Icons.people_alt_outlined, tailorWords.customers),
+                  item('garments', Icons.checkroom_rounded, tailorWords.garmentsTitle),
+                  item('details', Icons.storefront_outlined, tailorWords.shopDetails),
                 ],
               ),
           ],
@@ -181,10 +184,9 @@ class _TailorViewState extends State<_TailorView> {
                     if (!book.settings.setUp) {
                       return EmptyState(
                         icon: measureIcon,
-                        title: 'Run your tailoring shop',
+                        title: tailorWords.homeEmpty,
                         message:
-                            "Keep every customer's measurements, taken with a picture that shows where the tape goes. "
-                            'Take orders with a delivery day, and see what is due, what is ready and who still owes.',
+                            tailorWords.homeEmptyText,
                         help: true,
                         action: c.canEdit
                             ? Spot(
@@ -192,7 +194,7 @@ class _TailorViewState extends State<_TailorView> {
                                 child: FilledButton.icon(
                                   onPressed: () => openTailorSetup(context),
                                   icon: const Icon(Icons.add_rounded),
-                                  label: const Text('Set up the shop'),
+                                  label: Text(tailorWords.setupTitle),
                                 ),
                               )
                             : null,
@@ -243,10 +245,10 @@ class _TailorViewState extends State<_TailorView> {
                                       picked: _order == order,
                                       child: OrderPane(key: ValueKey(order), orderId: order, onCustomer: _openClient),
                                     )
-                                  : const EmptyState(
+                                  : EmptyState(
                                       icon: Icons.checkroom_rounded,
-                                      title: 'No order chosen',
-                                      message: 'Choose an order or a customer to see it here.',
+                                      title: tailorWords.homeNoOrder,
+                                      message: tailorWords.homeNoOrderText,
                                     ),
                             ),
                           ),
@@ -261,21 +263,21 @@ class _TailorViewState extends State<_TailorView> {
                   canEdit: c.canEdit,
                   collect: (
                     spot: 'receive',
-                    label: 'Receive payment',
-                    tip: 'Record money received (Ctrl+I)',
+                    label: tailorWords.receive,
+                    tip: tailorWords.homeReceiveHelp,
                     icon: collectIcon,
                     color: tailorColors(context).collect,
                     onTap: _receive,
                   ),
                   add: (
                     spot: 'order',
-                    label: 'New order',
-                    tip: 'Take an order (Ctrl+N)',
+                    label: tailorWords.orderNew,
+                    tip: tailorWords.homeOrderHelp,
                     icon: newOrderIcon,
                     color: tailorColors(context).add,
                     onTap: _new,
                   ),
-                  labels: const ('This month', 'Received', 'To collect', 'On delivered'),
+                  labels: (texts.thisMonth, tailorWords.received, tailorWords.toCollect, tailorWords.homeOnDelivered),
                   expected: book.takenThisMonth,
                   collected: book.receivedThisMonth,
                   outstanding: book.toCollect,
@@ -300,7 +302,7 @@ class _TailorViewState extends State<_TailorView> {
 }
 
 /// A heading of the list, or an order and its place in the card under that heading.
-typedef _Row = ({String head, OrderState? order, int index, int count});
+typedef _Row = ({String head, bool late, OrderState? order, int index, int count});
 
 class _OrderList extends StatelessWidget {
   final TailorBook book;
@@ -334,11 +336,11 @@ class _OrderList extends StatelessWidget {
   });
 
   static String _head(OrderState o) => !o.counts
-      ? 'Cancelled'
+      ? tailorWords.cancelled
       : o.delivered
-      ? 'Delivered'
+      ? tailorWords.delivered
       : o.lateDays > 0
-      ? 'Late'
+      ? texts.late
       : nearDay(o.order.deliveryOn, o.today);
 
   List<_Row> get _rows {
@@ -348,8 +350,8 @@ class _OrderList extends StatelessWidget {
     }
     return [
       for (final MapEntry(key: head, value: orders) in groups.entries) ...[
-        (head: '$head  ${orders.length}', order: null, index: 0, count: 0),
-        for (final (i, o) in orders.indexed) (head: '', order: o, index: i, count: orders.length),
+        (head: '$head  ${orders.length}', late: orders.first.lateDays > 0, order: null, index: 0, count: 0),
+        for (final (i, o) in orders.indexed) (head: '', late: false, order: o, index: i, count: orders.length),
       ],
     ];
   }
@@ -378,7 +380,7 @@ class _OrderList extends StatelessWidget {
                     style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(46), padding: const EdgeInsets.symmetric(horizontal: 8)),
                     onPressed: onMeasure,
                     icon: const Icon(measureIcon, size: 20),
-                    label: const FittedBox(fit: BoxFit.scaleDown, child: Text('Take measurements')),
+                    label: FittedBox(fit: BoxFit.scaleDown, child: Text(tailorWords.measureTake)),
                   ),
                 ),
               ),
@@ -390,7 +392,7 @@ class _OrderList extends StatelessWidget {
                 style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(46), padding: const EdgeInsets.symmetric(horizontal: 8)),
                 onPressed: onCustomers,
                 icon: const Icon(Icons.people_alt_outlined, size: 20),
-                label: const FittedBox(fit: BoxFit.scaleDown, child: Text('Customers')),
+                label: FittedBox(fit: BoxFit.scaleDown, child: Text(tailorWords.customers)),
               ),
             ),
           ],
@@ -402,12 +404,12 @@ class _OrderList extends StatelessWidget {
           controller: search,
           onChanged: (_) => onSearch(),
           decoration: InputDecoration(
-            hintText: 'Name, phone or number',
+            hintText: tailorWords.searchHint,
             prefixIcon: const Icon(Icons.search_rounded),
             suffixIcon: typed.isEmpty
                 ? null
                 : IconButton(
-                    tooltip: 'Clear',
+                    tooltip: tailorWords.searchClear,
                     icon: const Icon(Icons.close_rounded),
                     onPressed: () {
                       search.clear();
@@ -424,7 +426,7 @@ class _OrderList extends StatelessWidget {
           children: [
             for (final f in OrderFilter.values)
               ChoiceChip(
-                label: Text(f == OrderFilter.late && late > 0 ? 'Late $late' : f.label),
+                label: Text(f == OrderFilter.late && late > 0 ? tailorWords.homeLate(late) : f.label),
                 selected: filter == f,
                 showCheckmark: false,
                 onSelected: (_) => onFilter(f),
@@ -432,7 +434,7 @@ class _OrderList extends StatelessWidget {
           ],
         ),
         if (people.isNotEmpty) ...[
-          _heading(context, 'Customers'),
+          _heading(context, tailorWords.customers),
           for (final (i, p) in people.indexed)
             CardRow(
               index: i,
@@ -447,7 +449,7 @@ class _OrderList extends StatelessWidget {
             child: Column(
               children: [
                 Text(
-                  book.orders.isEmpty ? 'No orders yet. Press New order when a customer brings cloth.' : 'No orders here.',
+                  book.orders.isEmpty ? tailorWords.homeNoOrders : tailorWords.homeNoneHere,
                   style: t.bodyMedium?.copyWith(color: cash.muted),
                   textAlign: TextAlign.center,
                 ),
@@ -457,8 +459,8 @@ class _OrderList extends StatelessWidget {
       ],
       count: rows.length,
       row: (context, i) => switch (rows[i]) {
-        (order: null, :final head, index: _, count: _) => _heading(context, head),
-        (order: final o?, head: _, :final index, :final count) => CardRow(
+        (order: null, :final head, :final late, index: _, count: _) => _heading(context, head, late: late),
+        (order: final o?, head: _, late: _, :final index, :final count) => CardRow(
           index: index,
           count: count,
           divider: Divider(height: 1, indent: 68, color: cash.hairline),
@@ -468,9 +470,9 @@ class _OrderList extends StatelessWidget {
     );
   }
 
-  Widget _heading(BuildContext context, String text) => Padding(
+  Widget _heading(BuildContext context, String text, {bool late = false}) => Padding(
     padding: const EdgeInsets.fromLTRB(4, 16, 4, 8),
-    child: Text(text, style: Theme.of(context).textTheme.titleSmall?.copyWith(color: text.startsWith('Late') ? context.cash.outText : context.cash.muted)),
+    child: Text(text, style: Theme.of(context).textTheme.titleSmall?.copyWith(color: late ? context.cash.outText : context.cash.muted)),
   );
 }
 
@@ -514,17 +516,17 @@ class _TodayCard extends StatelessWidget {
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                figure(due, 'to deliver today', OrderFilter.today, tailorTone(context)),
-                figure(late, 'late', OrderFilter.late, cash.outText),
-                figure(trials, trials == 1 ? 'trial today' : 'trials today', OrderFilter.today),
-                figure(ready, 'ready, not collected', OrderFilter.ready, cash.inText),
+                figure(due, tailorWords.figureDeliver, OrderFilter.today, tailorTone(context)),
+                figure(late, tailorWords.figureLate, OrderFilter.late, cash.outText),
+                figure(trials, tailorWords.figureTrials(trials), OrderFilter.today),
+                figure(ready, tailorWords.figureReady, OrderFilter.ready, cash.inText),
               ],
             ),
             const SizedBox(height: 6),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 4),
               child: Text(
-                book.toCollect >= 0.005 ? '${veiled(context, Fmt.money(book.toCollect))} still to collect' : 'Nothing is owed to you.',
+                book.toCollect >= 0.005 ? tailorWords.homeToCollect(veiled(context, Fmt.money(book.toCollect))) : tailorWords.homeNothingOwed,
                 style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w600, color: book.toCollect >= 0.005 ? cash.outText : cash.muted),
               ),
             ),

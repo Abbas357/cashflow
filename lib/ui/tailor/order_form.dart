@@ -1,13 +1,15 @@
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart' show ImageSource;
-import 'package:intl/intl.dart';
+
 import 'package:provider/provider.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/responsive.dart';
 import '../../data/models/models.dart';
+import '../../l10n/shared_texts.dart';
+import '../../l10n/tailor_texts.dart';
 import '../../state/tailor_controller.dart';
 import '../dues/cash_book_choice.dart';
 import '../entry/attachments.dart';
@@ -20,11 +22,11 @@ import 'tailor_widgets.dart';
 
 /// Who it is for first, then the order. The saved one is opened with [onSaved], else as a page.
 Future<void> openNewOrder(BuildContext context, {String? personId, ValueChanged<String>? onSaved}) async {
-  final who = personId ?? await chooseCustomer(context, title: 'New order: who is it for?');
+  final who = personId ?? await chooseCustomer(context, title: tailorWords.orderWho);
   if (who == null || !context.mounted) return;
   final saved = await openOrderForm(context, personId: who);
   if (saved == null || !context.mounted) return;
-  toast(context, 'Order ${saved.number} saved');
+  toast(context, tailorWords.orderSaved('${saved.number}'));
   onSaved == null ? openOrderPage(context, saved.id) : onSaved(saved.id);
 }
 
@@ -49,10 +51,10 @@ Future<String?> _takePhoto(BuildContext context) async {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            ListTile(leading: const Icon(Icons.photo_camera_outlined), title: const Text('Take a photo'), onTap: () => Navigator.pop(ctx, ImageSource.camera)),
+            ListTile(leading: const Icon(Icons.photo_camera_outlined), title: Text(texts.photoTake), onTap: () => Navigator.pop(ctx, ImageSource.camera)),
             ListTile(
               leading: const Icon(Icons.photo_library_outlined),
-              title: const Text('Choose from gallery'),
+              title: Text(texts.photoChoose),
               onTap: () => Navigator.pop(ctx, ImageSource.gallery),
             ),
           ],
@@ -64,7 +66,7 @@ Future<String?> _takePhoto(BuildContext context) async {
   try {
     return await Attachments.pick(source);
   } on Object {
-    if (context.mounted) toast(context, 'Could not attach the photo.');
+    if (context.mounted) toast(context, texts.photoFailed);
     return null;
   }
 }
@@ -209,7 +211,7 @@ class _OrderFormState extends State<OrderForm> {
   });
 
   Future<void> _customer() async {
-    final id = await chooseCustomer(context, title: 'Who is it for?');
+    final id = await chooseCustomer(context, title: tailorWords.orderWhoFor);
     if (id == null || !mounted || id == _personId) return;
     final before = _personId;
     setState(() {
@@ -243,24 +245,24 @@ class _OrderFormState extends State<OrderForm> {
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
-              child: Text('Measurements for ${l.name}', style: Theme.of(ctx).textTheme.titleMedium),
+              child: Text(tailorWords.orderMeasurementsFor(l.name), style: Theme.of(ctx).textTheme.titleMedium),
             ),
             for (final (i, s) in sets.indexed)
               ListTile(
                 leading: Icon(l.setId == s.id ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded),
                 title: Text(Fmt.day(s.day)),
-                subtitle: Text(i == 0 ? 'The latest' : 'Earlier'),
+                subtitle: Text(i == 0 ? tailorWords.setLatest : tailorWords.setEarlierOne),
                 onTap: () => Navigator.pop(ctx, s.id),
               ),
-            ListTile(leading: const Icon(measureIcon), title: const Text('Take new measurements'), onTap: () => Navigator.pop(ctx, 'new')),
+            ListTile(leading: const Icon(measureIcon), title: Text(tailorWords.measureTakeNew), onTap: () => Navigator.pop(ctx, 'new')),
             ListTile(
               leading: const Icon(Icons.people_outline_rounded),
-              title: const Text("Another customer's"),
-              subtitle: const Text('Such as a brother of the same size'),
+              title: Text(tailorWords.setOther),
+              subtitle: Text(tailorWords.setOtherHelp),
               onTap: () => Navigator.pop(ctx, 'other'),
             ),
             if (l.setId != null)
-              ListTile(leading: const Icon(Icons.block_rounded), title: const Text('None'), onTap: () => Navigator.pop(ctx, 'none')),
+              ListTile(leading: const Icon(Icons.block_rounded), title: Text(texts.none), onTap: () => Navigator.pop(ctx, 'none')),
           ],
         ),
       ),
@@ -272,11 +274,11 @@ class _OrderFormState extends State<OrderForm> {
       case 'none':
         setState(() => l.measured(null));
       case 'other':
-        final id = await chooseCustomer(context, title: 'Whose measurements?');
+        final id = await chooseCustomer(context, title: tailorWords.setWhose);
         if (id == null || !mounted) return;
         final set = _c.book.customer(id)?.latest(l.garmentId);
         if (set == null) {
-          toast(context, '${_c.book.customer(id)?.name ?? 'This customer'} has not been measured for ${l.name}.');
+          toast(context, switch (_c.book.customer(id)?.name) { final name? => tailorWords.setNobodyFor(name, l.name), null => tailorWords.setNoneFor(l.name) });
         } else {
           setState(() => l.measured(set));
         }
@@ -301,14 +303,14 @@ class _OrderFormState extends State<OrderForm> {
     final paid = ((_old?.paid ?? 0) * 100).round();
     final advance = (typedMoney(_advance) * 100).round();
     setState(() {
-      _linesError = _lines.isEmpty ? 'Choose at least one garment' : null;
+      _linesError = _lines.isEmpty ? tailorWords.orderGarmentMissing : null;
       _discountError = _total < 0
-          ? 'More than the garments come to'
+          ? tailorWords.orderDiscountOver
           : _total < paid
-          ? '${Fmt.money(paid / 100)} has been paid already'
+          ? tailorWords.orderPaidOver(Fmt.money(paid / 100))
           : null;
-      _advanceError = advance > _total && _total >= 0 ? 'More than the order comes to: at most ${Fmt.money(_total / 100)}' : null;
-      _trialError = _trial != null && _trial!.isAfter(_delivery) ? 'The trial is after the delivery day' : null;
+      _advanceError = advance > _total && _total >= 0 ? tailorWords.orderAdvanceOver(Fmt.money(_total / 100)) : null;
+      _trialError = _trial != null && _trial!.isAfter(_delivery) ? tailorWords.orderTrialLate : null;
     });
     if ([_linesError, _discountError, _advanceError, _trialError].any((e) => e != null)) {
       toast(context, [_linesError, _trialError, _discountError, _advanceError].nonNulls.first);
@@ -329,7 +331,7 @@ class _OrderFormState extends State<OrderForm> {
         note: _note.text,
         items: [for (final l in _lines) l.draft],
         advance: advance / 100,
-        money: (at: DateTime.now(), method: _method, note: 'Advance', cashBook: _record ? (_book ?? _c.cashBooks.firstOrNull)?.id : null),
+        money: (at: DateTime.now(), method: _method, note: tailorWords.advance, cashBook: _record ? (_book ?? _c.cashBooks.firstOrNull)?.id : null),
       ),
     );
     if (!mounted) return;
@@ -357,7 +359,7 @@ class _OrderFormState extends State<OrderForm> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(old == null ? 'New order' : 'Edit order ${old.number}'),
+        title: Text(old == null ? tailorWords.orderNew : tailorWords.orderEdit(old.number)),
       ),
       body: ListView(
         padding: EdgeInsets.fromLTRB(side, 8, side, 24),
@@ -366,15 +368,15 @@ class _OrderFormState extends State<OrderForm> {
             margin: EdgeInsets.zero,
             clipBehavior: Clip.antiAlias,
             child: ListTile(
-              leading: NumberBadge('No.', client == null || client.number.isEmpty ? '-' : client.number, tailorTone(context)),
-              title: Text(client?.name ?? 'Customer', style: t.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+              leading: NumberBadge(tailorWords.numberShort, client == null || client.number.isEmpty ? '-' : client.number, tailorTone(context)),
+              title: Text(client?.name ?? tailorWords.customer, style: t.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
               subtitle: client == null || (client.person.phone.isEmpty && !client.owing)
                   ? null
-                  : Text([if (client.person.phone.isNotEmpty) client.person.phone, if (client.owing) 'owes ${Fmt.money(client.owed)}'].join('  ·  ')),
-              trailing: TextButton(onPressed: _customer, child: const Text('Change')),
+                  : Text([if (client.person.phone.isNotEmpty) client.person.phone, if (client.owing) tailorWords.customerOwes(Fmt.money(client.owed))].join('  ·  ')),
+              trailing: TextButton(onPressed: _customer, child: Text(texts.change)),
             ),
           ),
-          section('Garments'),
+          section(texts.reportGarments),
           for (final l in _lines) _lineCard(c, l),
           Wrap(
             spacing: 8,
@@ -389,7 +391,7 @@ class _OrderFormState extends State<OrderForm> {
               padding: const EdgeInsets.only(top: 6, left: 4),
               child: Text(_linesError!, style: t.bodySmall?.copyWith(color: Theme.of(context).colorScheme.error)),
             ),
-          section('Delivery day'),
+          section(tailorWords.deliveryDay),
           _deliveryStrip(c.book),
           const SizedBox(height: 10),
           _promised(c.book, pieces),
@@ -399,11 +401,11 @@ class _OrderFormState extends State<OrderForm> {
             children: [
               Expanded(
                 child: _dayBox(
-                  'Trial (optional)',
+                  tailorWords.trialOptional,
                   _trial,
                   error: _trialError,
                   onTap: () async {
-                    final d = await _pick(_trial ?? dayAfter(_delivery, -2), first: _taken, last: _delivery, help: 'Trial day');
+                    final d = await _pick(_trial ?? dayAfter(_delivery, -2), first: _taken, last: _delivery, help: tailorWords.trialDay);
                     if (d != null) setState(() => _trial = dayOf(d));
                   },
                   onClear: _trial == null ? null : () => setState(() => _trial = null),
@@ -412,10 +414,10 @@ class _OrderFormState extends State<OrderForm> {
               const SizedBox(width: 10),
               Expanded(
                 child: _dayBox(
-                  'Taken on',
+                  tailorWords.takenOn,
                   _taken,
                   onTap: () async {
-                    final d = await _pick(_taken, last: DateTime.now(), help: 'Day it was taken');
+                    final d = await _pick(_taken, last: DateTime.now(), help: tailorWords.takenDay);
                     if (d == null) return;
                     setState(() {
                       _taken = dayOf(d);
@@ -431,8 +433,8 @@ class _OrderFormState extends State<OrderForm> {
             contentPadding: EdgeInsets.zero,
             value: _urgent,
             onChanged: (v) => setState(() => _urgent = v),
-            title: const Text('Urgent'),
-            subtitle: const Text('Comes first on its day, and is marked on the work slip'),
+            title: Text(tailorWords.urgent),
+            subtitle: Text(tailorWords.urgentHelp),
           ),
           TextField(
             controller: _note,
@@ -440,19 +442,19 @@ class _OrderFormState extends State<OrderForm> {
             maxLines: 3,
             maxLength: 1000,
             textCapitalization: TextCapitalization.sentences,
-            decoration: const InputDecoration(labelText: 'Note (optional)', helperText: 'It is on the work slip.', counterText: ''),
+            decoration: InputDecoration(labelText: tailorWords.noteOptional, helperText: tailorWords.orderNoteHelp, counterText: ''),
           ),
-          section('Money'),
+          section(tailorWords.money),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
-                child: TailorMoneyField(_discount, 'Discount (optional)', error: _discountError, onChanged: (_) => setState(() => _discountError = null)),
+                child: TailorMoneyField(_discount, tailorWords.discountOptional, error: _discountError, onChanged: (_) => setState(() => _discountError = null)),
               ),
               if (old == null) ...[
                 const SizedBox(width: 10),
                 Expanded(
-                  child: TailorMoneyField(_advance, 'Advance paid now', error: _advanceError, onChanged: (_) => setState(() => _advanceError = null)),
+                  child: TailorMoneyField(_advance, tailorWords.advanceNow, error: _advanceError, onChanged: (_) => setState(() => _advanceError = null)),
                 ),
               ],
             ],
@@ -466,7 +468,7 @@ class _OrderFormState extends State<OrderForm> {
               book: _book,
               books: c.cashBooks,
               cashIn: true,
-              none: 'Add an Expense Tracker or a Shop to keep this money in a cash book too.',
+              none: tailorWords.cashBookNone,
               onRecord: (v) => setState(() => _record = v),
               onBook: (a) => setState(() => _book = a),
             ),
@@ -478,12 +480,12 @@ class _OrderFormState extends State<OrderForm> {
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
               child: Column(
                 children: [
-                  TailorSum(pieces == 0 ? 'Garments' : piecesText(pieces), Fmt.money(_subtotal / 100)),
-                  if (typedMoney(_discount) >= 0.005) TailorSum('Discount', '-${Fmt.money(typedMoney(_discount))}'),
-                  TailorSum('Total', Fmt.money(_total < 0 ? 0 : _total / 100), strong: true),
-                  if (paid >= 0.005) TailorSum('Paid before', '-${Fmt.money(paid)}', color: cash.inText),
-                  if (advance >= 0.005) TailorSum('Advance', '-${Fmt.money(advance)}', color: cash.inText),
-                  TailorSum('Balance', Fmt.money(left < 0 ? 0 : left), strong: true, color: left >= 0.005 ? cash.outText : null),
+                  TailorSum(pieces == 0 ? texts.reportGarments : piecesText(pieces), Fmt.money(_subtotal / 100)),
+                  if (typedMoney(_discount) >= 0.005) TailorSum(tailorWords.discount, '-${Fmt.money(typedMoney(_discount))}'),
+                  TailorSum(texts.total, Fmt.money(_total < 0 ? 0 : _total / 100), strong: true),
+                  if (paid >= 0.005) TailorSum(tailorWords.orderPaidBefore, '-${Fmt.money(paid)}', color: cash.inText),
+                  if (advance >= 0.005) TailorSum(tailorWords.advance, '-${Fmt.money(advance)}', color: cash.inText),
+                  TailorSum(tailorWords.balance, Fmt.money(left < 0 ? 0 : left), strong: true, color: left >= 0.005 ? cash.outText : null),
                 ],
               ),
             ),
@@ -496,7 +498,7 @@ class _OrderFormState extends State<OrderForm> {
           child: FilledButton(
             style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52), backgroundColor: tailorColors(context).add, foregroundColor: Colors.white),
             onPressed: _saving || !c.canEdit ? null : _save,
-            child: Text(old == null ? 'Save order' : 'Save changes'),
+            child: Text(old == null ? tailorWords.orderSave : texts.saveChanges),
           ),
         ),
       ),
@@ -514,7 +516,7 @@ class _OrderFormState extends State<OrderForm> {
         errorMaxLines: 2,
         suffixIcon: onClear == null
             ? const Icon(Icons.event_outlined, size: 20)
-            : IconButton(tooltip: 'No trial', icon: const Icon(Icons.close_rounded, size: 20), onPressed: onClear),
+            : IconButton(tooltip: tailorWords.trialNone, icon: const Icon(Icons.close_rounded, size: 20), onPressed: onClear),
       ),
       child: Text(day == null ? '' : Fmt.dayShort(day), maxLines: 1, overflow: TextOverflow.ellipsis),
     ),
@@ -550,7 +552,7 @@ class _OrderFormState extends State<OrderForm> {
             on: other,
             width: 84,
             onTap: () async {
-              final d = await _pick(_delivery, first: _taken, help: 'Delivery day');
+              final d = await _pick(_delivery, first: _taken, help: tailorWords.deliveryDay);
               if (d != null) setState(() => _delivery = dayOf(d));
             },
             child: Column(
@@ -558,7 +560,7 @@ class _OrderFormState extends State<OrderForm> {
               children: [
                 Icon(Icons.event_outlined, size: 20, color: other ? tone : null),
                 const SizedBox(height: 3),
-                Text(other ? Fmt.dayShort(_delivery) : 'Other day', style: t.labelSmall?.copyWith(fontWeight: FontWeight.w600)),
+                Text(other ? Fmt.dayShort(_delivery) : tailorWords.dayOther, style: t.labelSmall?.copyWith(fontWeight: FontWeight.w600)),
               ],
             ),
           ),
@@ -569,11 +571,11 @@ class _OrderFormState extends State<OrderForm> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Text(d == today ? 'Today' : DateFormat('EEE').format(d), style: t.labelSmall?.copyWith(color: cash.muted)),
+                  Text(d == today ? texts.today : Fmt.weekdayShort(d.weekday), style: t.labelSmall?.copyWith(color: cash.muted)),
                   Text(dayMonth(d), style: t.labelLarge?.copyWith(fontWeight: FontWeight.w800)),
                   Text(
                     switch (book.promisedOn(d, except: widget.orderId)) {
-                      0 => 'free',
+                      0 => tailorWords.dayFree,
                       final n => piecesText(n),
                     },
                     style: t.labelSmall?.copyWith(color: book.promisedOn(d, except: widget.orderId) == 0 ? cash.muted : tone),
@@ -590,8 +592,8 @@ class _OrderFormState extends State<OrderForm> {
     final n = book.promisedOn(_delivery, except: widget.orderId);
     return Text(
       n == 0
-          ? '${Fmt.day(_delivery)}: nothing else is promised for that day.'
-          : '${Fmt.day(_delivery)}: ${piecesText(n)} ${n == 1 ? 'is' : 'are'} already promised for that day${pieces > 0 ? ', ${n + pieces} with this order' : ''}.',
+          ? tailorWords.promisedNone(Fmt.day(_delivery))
+          : pieces > 0 ? tailorWords.promisedWith(n, Fmt.day(_delivery), n + pieces) : tailorWords.promised(n, Fmt.day(_delivery)),
       style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
     );
   }
@@ -603,12 +605,12 @@ class _OrderFormState extends State<OrderForm> {
     final g = book.garment(l.garmentId);
     final set = l.setId == null ? null : book.sets[l.setId];
     final given = l.old?.stage == TailorStage.delivered;
-    final whose = set == null || set.personId == _personId ? null : book.customer(set.personId)?.name ?? 'another customer';
+    final whose = set == null || set.personId == _personId ? null : book.customer(set.personId)?.name ?? tailorWords.customerAnother;
     final about = [
       if (l.style.isNotEmpty) l.style.join(', '),
-      [l.from.label, l.cloth.text.trim(), l.colour.text.trim()].where((s) => s.isNotEmpty).join(', '),
+      [l.from.label, l.cloth.text.trim(), l.colour.text.trim()].where((s) => s.isNotEmpty).join(texts.comma),
       if (l.note.text.trim().isNotEmpty) l.note.text.trim(),
-      if (l.photo != null) 'photo',
+      if (l.photo != null) tailorWords.photoInside,
     ].join('  ·  ');
 
     return Card(
@@ -623,10 +625,10 @@ class _OrderFormState extends State<OrderForm> {
               children: [
                 Expanded(child: Text(l.name, style: t.titleMedium?.copyWith(fontWeight: FontWeight.w700))),
                 if (given)
-                  Padding(padding: const EdgeInsets.all(8), child: TailorPill('Delivered', cash.muted, icon: Icons.done_all_rounded))
+                  Padding(padding: const EdgeInsets.all(8), child: TailorPill(tailorWords.delivered, cash.muted, icon: Icons.done_all_rounded))
                 else
                   IconButton(
-                    tooltip: 'Remove',
+                    tooltip: texts.remove,
                     onPressed: () => setState(() {
                       _lines.remove(l);
                       WidgetsBinding.instance.addPostFrameCallback((_) => l.dispose());
@@ -638,7 +640,7 @@ class _OrderFormState extends State<OrderForm> {
             Row(
               children: [
                 IconButton.outlined(
-                  tooltip: 'One fewer',
+                  tooltip: tailorWords.fewer,
                   onPressed: l.quantity <= 1 ? null : () => setState(() => l.quantity--),
                   icon: const Icon(Icons.remove_rounded, size: 20),
                 ),
@@ -647,12 +649,12 @@ class _OrderFormState extends State<OrderForm> {
                   child: Text('${l.quantity}', textAlign: TextAlign.center, style: moneyStyle(t.titleLarge, weight: FontWeight.w800)),
                 ),
                 IconButton.outlined(
-                  tooltip: 'One more',
+                  tooltip: tailorWords.another,
                   onPressed: l.quantity >= 999 ? null : () => setState(() => l.quantity++),
                   icon: const Icon(Icons.add_rounded, size: 20),
                 ),
                 const SizedBox(width: 12),
-                Expanded(child: TailorMoneyField(l.price, l.quantity == 1 ? 'Price' : 'Price of one', dense: true, onChanged: (_) => setState(() {}))),
+                Expanded(child: TailorMoneyField(l.price, l.quantity == 1 ? tailorWords.price : tailorWords.priceOne, dense: true, onChanged: (_) => setState(() {}))),
                 const SizedBox(width: 6),
               ],
             ),
@@ -661,10 +663,10 @@ class _OrderFormState extends State<OrderForm> {
               icon: measureIcon,
               tone: set == null ? warnColor(context) : null,
               text: set == null
-                  ? 'No measurements'
-                  : 'Measured ${Fmt.dayShort(set.day)}${whose == null ? '' : ', $whose'}',
+                  ? tailorWords.setNone
+                  : whose == null ? tailorWords.measuredOn(Fmt.dayShort(set.day)) : tailorWords.measuredOnOf(Fmt.dayShort(set.day), whose),
               onTap: () => _which(l),
-              action: TextButton(onPressed: () => _measure(l), child: Text(set == null ? 'Take now' : 'Take new')),
+              action: TextButton(onPressed: () => _measure(l), child: Text(set == null ? tailorWords.measureNow : tailorWords.measureNew)),
             ),
             _strip(
               icon: Icons.checkroom_rounded,
@@ -672,7 +674,7 @@ class _OrderFormState extends State<OrderForm> {
               onTap: () => setState(() => l.open = !l.open),
               action: Padding(
                 padding: const EdgeInsets.all(10),
-                child: Icon(l.open ? Icons.expand_less_rounded : Icons.expand_more_rounded, semanticLabel: l.open ? 'Close' : 'Style, cloth and note'),
+                child: Icon(l.open ? Icons.expand_less_rounded : Icons.expand_more_rounded, semanticLabel: l.open ? texts.close : tailorWords.orderDetails),
               ),
             ),
             if (l.open) ..._details(l, g),
@@ -707,7 +709,7 @@ class _OrderFormState extends State<OrderForm> {
     );
     return [
       if ((g?.styles.isNotEmpty ?? false) || l.style.isNotEmpty) ...[
-        label('Style'),
+        label(tailorWords.style),
         StyleChips(
           offered: g?.styles ?? const [],
           chosen: l.style,
@@ -717,7 +719,7 @@ class _OrderFormState extends State<OrderForm> {
           }),
         ),
       ],
-      label('Cloth'),
+      label(tailorWords.cloth),
       Wrap(
         spacing: 8,
         children: [
@@ -733,7 +735,7 @@ class _OrderFormState extends State<OrderForm> {
               controller: l.cloth,
               maxLength: 60,
               onChanged: (_) => setState(() {}),
-              decoration: const InputDecoration(labelText: 'How much', hintText: '4.5 metres', counterText: '', isDense: true),
+              decoration: InputDecoration(labelText: tailorWords.clothAmount, hintText: tailorWords.clothAmountHint, counterText: '', isDense: true),
             ),
           ),
           const SizedBox(width: 8),
@@ -743,7 +745,7 @@ class _OrderFormState extends State<OrderForm> {
               maxLength: 60,
               textCapitalization: TextCapitalization.sentences,
               onChanged: (_) => setState(() {}),
-              decoration: const InputDecoration(labelText: 'Colour', counterText: '', isDense: true),
+              decoration: InputDecoration(labelText: tailorWords.clothColour, counterText: '', isDense: true),
             ),
           ),
           const SizedBox(width: 6),
@@ -759,7 +761,7 @@ class _OrderFormState extends State<OrderForm> {
           maxLength: 1000,
           textCapitalization: TextCapitalization.sentences,
           onChanged: (_) => setState(() {}),
-          decoration: const InputDecoration(labelText: 'Note for this garment (optional)', counterText: '', isDense: true),
+          decoration: InputDecoration(labelText: tailorWords.orderGarmentNote, counterText: '', isDense: true),
         ),
       ),
       if (Attachments.supported) ...[
@@ -773,7 +775,7 @@ class _OrderFormState extends State<OrderForm> {
                 if (path != null && mounted) setState(() => l.photo = path);
               },
               icon: const Icon(Icons.photo_camera_outlined, size: 18),
-              label: const Text('Photo of the cloth'),
+              label: Text(tailorWords.clothPhoto),
             ),
           )
         else
@@ -781,7 +783,7 @@ class _OrderFormState extends State<OrderForm> {
       ] else
         Padding(
           padding: const EdgeInsets.only(top: 6, left: 4),
-          child: Text('A photo of the cloth can be added from the Android app.', style: t.bodySmall?.copyWith(color: cash.muted)),
+          child: Text(tailorWords.clothPhotoWeb, style: t.bodySmall?.copyWith(color: cash.muted)),
         ),
     ];
   }

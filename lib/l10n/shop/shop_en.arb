@@ -1,0 +1,2028 @@
+{
+  "@@locale": "en",
+  "barcode": "Barcode",
+  "@barcode": {
+    "description": "The label of a field, and a small heading."
+  },
+  "belowZero": "Cannot be below zero",
+  "@belowZero": {
+    "description": "Under an amount."
+  },
+  "boughtEmpty": "Nothing bought yet",
+  "boughtEmptyText": "Restocks show here, with what was paid and what is owed.",
+  "boughtUndoText": "Its stock comes off again and its Cash Out line is removed.",
+  "@boughtUndoText": {
+    "description": "\"Cash Out\" is the button cashOut of the shared texts."
+  },
+  "boughtUndoTitle": "Undo this restock?",
+  "cashBook": "Cash book",
+  "@cashBook": {
+    "description": "The name of a page."
+  },
+  "cashReceived": "Cash received",
+  "@cashReceived": {
+    "description": "The label of an amount, and a line of a receipt."
+  },
+  "categoriesText": "Group products into categories, like Drinks or Bakery, to find them faster.",
+  "categoryProducts": "{count, plural, other{{count} products}}",
+  "@categoryProducts": {
+    "description": "Under a category.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "categoryRemoveText": "Its products stay, with no category.",
+  "change": "Change",
+  "@change": {
+    "description": "A line of a receipt: the money given back to the customer."
+  },
+  "charge": "Charge",
+  "@charge": {
+    "description": "A title and a button: takes the money for a ticket."
+  },
+  "chargeBack": "Back to the ticket",
+  "@chargeBack": {
+    "description": "Shown when the mouse rests on an arrow. \"Ticket\" is the list of what a customer buys."
+  },
+  "chargeBank": "Bank",
+  "@chargeBank": {
+    "description": "A way to pay: a bank transfer."
+  },
+  "chargeCard": "Card",
+  "@chargeCard": {
+    "description": "A way to pay."
+  },
+  "chargeCash": "Cash",
+  "@chargeCash": {
+    "description": "A way to pay."
+  },
+  "chargeChange": "Change to give back",
+  "@chargeChange": {
+    "description": "Above an amount."
+  },
+  "chargeChoose": "Choose the customer",
+  "chargeDone": "Sale {number} saved",
+  "@chargeDone": {
+    "description": "A short notice.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "chargeDoneChange": "Sale {number} saved. Change {amount}",
+  "@chargeDoneChange": {
+    "description": "A short notice. \"Change\" is the money to give back to the customer.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "chargeExact": "Exact",
+  "@chargeExact": {
+    "description": "A button: the customer gives just the total."
+  },
+  "chargeOnCredit": "{amount} goes on their credit.",
+  "@chargeOnCredit": {
+    "description": "In a sale on credit, before the customer is chosen.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "chargeOnCreditOf": "{amount} goes on {name}'s credit.",
+  "@chargeOnCreditOf": {
+    "description": "In a sale on credit.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "chargeOneMonth": "1 month",
+  "@chargeOneMonth": {
+    "description": "A choice: the money is due after this long."
+  },
+  "chargeOneWeek": "1 week",
+  "@chargeOneWeek": {
+    "description": "A choice: the money is due after this long."
+  },
+  "chargeOwes": "Already owes {amount}",
+  "@chargeOwes": {
+    "description": "About a customer.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "chargeOwesNothing": "Owes nothing now",
+  "@chargeOwesNothing": {
+    "description": "About a customer."
+  },
+  "chargePaidNow": "Paid now (optional, in cash)",
+  "@chargePaidNow": {
+    "description": "The label of an amount."
+  },
+  "chargePaysAll": "That pays it all. Choose Cash instead.",
+  "@chargePaysAll": {
+    "description": "Under the amount paid now, in a sale on credit. \"Cash\" is the choice chargeCash."
+  },
+  "chargeSaving": "Saving",
+  "@chargeSaving": {
+    "description": "A button, while the sale is saved."
+  },
+  "chargeShort": "Short by {amount}. Choose Credit to owe the rest.",
+  "@chargeShort": {
+    "description": "Under the cash received: what is missing. \"Credit\" is the choice credit.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "chargeStillToPay": "Still to pay",
+  "@chargeStillToPay": {
+    "description": "Above an amount: the cash received is less than the total."
+  },
+  "chargeTake": "{method, select, cash{Take {amount} by cash, then press Done.} card{Take {amount} by card, then press Done.} bank{Take {amount} by bank transfer, then press Done.} other{Take {amount} by mobile wallet, then press Done.}}",
+  "@chargeTake": {
+    "description": "\"Done\" is the button done. The last one is a mobile wallet.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "method": {
+        "type": "String"
+      }
+    }
+  },
+  "chargeTotal": "Total to pay",
+  "@chargeTotal": {
+    "description": "Above an amount."
+  },
+  "chargeTwoWeeks": "2 weeks",
+  "@chargeTwoWeeks": {
+    "description": "A choice: the money is due after this long."
+  },
+  "chargeWallet": "Wallet",
+  "@chargeWallet": {
+    "description": "A way to pay: a mobile wallet."
+  },
+  "chargeWhoMissing": "Choose who is buying on credit.",
+  "cost": "Cost",
+  "@cost": {
+    "description": "The head of a column, and a small heading: what the shop paid for one."
+  },
+  "countNoChange": "No change",
+  "@countNoChange": {
+    "description": "Under the number that was counted."
+  },
+  "countNow": "On the shelf now",
+  "@countNow": {
+    "description": "The label of a number."
+  },
+  "countStock": "Count stock",
+  "@countStock": {
+    "description": "A button: counts what is on the shelf."
+  },
+  "countTitle": "Count {name}",
+  "@countTitle": {
+    "description": "A title: the stock of a product is counted.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "countWhy": "Why",
+  "@countWhy": {
+    "description": "Above the reasons, such as Damaged."
+  },
+  "credit": "Credit",
+  "@credit": {
+    "description": "A way to pay, and a heading: the customer pays later."
+  },
+  "customer": "Customer",
+  "@customer": {
+    "description": "A heading, a title, the head of a column, and a line of a receipt."
+  },
+  "customerAdd": "Add someone new",
+  "customerAddNamed": "Add \"{name}\"",
+  "@customerAddNamed": {
+    "description": "In a list of people: adds the name that was typed.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "customerFromContacts": "From contacts",
+  "@customerFromContacts": {
+    "description": "Shown when the mouse rests on a button."
+  },
+  "customerGoneText": "This person was removed.",
+  "customerGotPaid": "Got paid",
+  "@customerGotPaid": {
+    "description": "A button: the person paid the shop."
+  },
+  "customerLineIn": "A Cash In line is added to the cash book.",
+  "@customerLineIn": {
+    "description": "\"Cash In\" is the button cashIn of the shared texts."
+  },
+  "customerLineOut": "A Cash Out line is added to the cash book.",
+  "@customerLineOut": {
+    "description": "\"Cash Out\" is the button cashOut of the shared texts."
+  },
+  "customerNameMissing": "Type a name",
+  "customerNew": "New customer or supplier",
+  "customerOnCredit": "{sale} on credit",
+  "@customerOnCredit": {
+    "description": "A line of the history of a customer. The value is such as \"Sale 12\".",
+    "placeholders": {
+      "sale": {
+        "type": "String"
+      }
+    }
+  },
+  "customerPaidThem": "Paid them",
+  "@customerPaidThem": {
+    "description": "A button: the shop paid the person."
+  },
+  "customerPaidYou": "{name} paid you",
+  "@customerPaidYou": {
+    "description": "A title.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "customerPaidYouBy": "{method, select, cash{Paid you (cash)} card{Paid you (card)} bank{Paid you (bank transfer)} other{Paid you (mobile wallet)}}",
+  "@customerPaidYouBy": {
+    "description": "A line of the history of a customer. The last one is a mobile wallet.",
+    "placeholders": {
+      "method": {
+        "type": "String"
+      }
+    }
+  },
+  "customerPaymentRemove": "Remove this payment?",
+  "customerPaymentRemoveText": "Its line in the cash book is removed too.",
+  "customerPhoneHelp": "For reminders and receipts",
+  "@customerPhoneHelp": {
+    "description": "Under a phone number."
+  },
+  "customerRemoveText": "Old sales keep their receipts, with no name on them.",
+  "customerReturned": "Items returned",
+  "@customerReturned": {
+    "description": "A line of the history of a customer."
+  },
+  "customers": "Customers",
+  "@customers": {
+    "description": "The name of a page, a heading, and a choice above a table."
+  },
+  "customerSales": "{count} for {amount}",
+  "@customerSales": {
+    "description": "Beside the heading Sales: how many, and what they came to.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "customersEmpty": "No customers yet",
+  "customersEmptyText": "Add customers who buy on credit, and suppliers you buy stock from. Choose a customer on the ticket to sell on credit.",
+  "customerSettled": "All settled",
+  "@customerSettled": {
+    "description": "Above an amount of zero."
+  },
+  "customerSettleFirst": "Settle what is owed first",
+  "customersNobody": "Nobody here",
+  "@customersNobody": {
+    "description": "In place of a list of people."
+  },
+  "customersNoMatch": "Nobody matches.",
+  "customersOwe": "Owe you",
+  "@customersOwe": {
+    "description": "A choice above a list of people."
+  },
+  "customersOweYou": "Customers owe you",
+  "@customersOweYou": {
+    "description": "Above an amount."
+  },
+  "customersPick": "Pick someone",
+  "customersPickText": "What they owe, or what you owe them, shows here.",
+  "customersSearchHint": "Search by name or phone",
+  "customerStockOnCredit": "Stock bought on credit",
+  "@customerStockOnCredit": {
+    "description": "A line of the history of a supplier."
+  },
+  "customerYouPaid": "You paid {name}",
+  "@customerYouPaid": {
+    "description": "A title.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "customerYouPaidBy": "{method, select, cash{You paid (cash)} card{You paid (card)} bank{You paid (bank transfer)} other{You paid (mobile wallet)}}",
+  "@customerYouPaidBy": {
+    "description": "A line of the history of a supplier. The last one is a mobile wallet.",
+    "placeholders": {
+      "method": {
+        "type": "String"
+      }
+    }
+  },
+  "details": "Shop details for receipts",
+  "@details": {
+    "description": "A title, and a choice in a menu."
+  },
+  "detailsLast": "Last line",
+  "@detailsLast": {
+    "description": "The label of a field: the last line of a receipt."
+  },
+  "detailsLastHint": "Thank you for shopping with us",
+  "discount": "Discount",
+  "@discount": {
+    "description": "Beside an amount, a title, and a line of a receipt."
+  },
+  "discountAdd": "Add a discount",
+  "@discountAdd": {
+    "description": "A button."
+  },
+  "discountAmountOff": "Amount off",
+  "@discountAmountOff": {
+    "description": "The label of an amount."
+  },
+  "discountApply": "Apply",
+  "@discountApply": {
+    "description": "A button."
+  },
+  "discountNone": "No discount",
+  "@discountNone": {
+    "description": "A button."
+  },
+  "discountPercent": "Discount ({percent}%)",
+  "@discountPercent": {
+    "description": "Beside an amount.",
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "discountPercentChoice": "Percent",
+  "@discountPercentChoice": {
+    "description": "A choice: the discount is a part of a hundred."
+  },
+  "discountPercentOff": "Percent off",
+  "@discountPercentOff": {
+    "description": "The label of a number."
+  },
+  "discounts": "Discounts",
+  "@discounts": {
+    "description": "Above an amount, and the head of a column."
+  },
+  "discountTotal": "On a total of {amount}",
+  "@discountTotal": {
+    "description": "Under the discount.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "due": "Due",
+  "@due": {
+    "description": "Above choices of a day, a choice above a list of people, and a line of a receipt: when the money is to be paid."
+  },
+  "dueOn": "due {date}",
+  "@dueOn": {
+    "description": "On a line of the history of a customer: the day it is to be paid.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "expiredAgo": "{days, plural, =1{Expired 1 day ago} other{Expired {days} days ago}}",
+  "@expiredAgo": {
+    "description": "On stock.",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "expires": "Expires {date}",
+  "@expires": {
+    "description": "On a product, or on stock that came in.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "expiresIn": "{days, plural, =1{In 1 day} other{In {days} days}}",
+  "@expiresIn": {
+    "description": "On stock: when it goes bad.",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "expiresOnTitle": "Expires on",
+  "@expiresOnTitle": {
+    "description": "The title of a calendar."
+  },
+  "expiresToday": "Expires today",
+  "@expiresToday": {
+    "description": "On stock."
+  },
+  "expiring": "Expiring",
+  "@expiring": {
+    "description": "A mark on a product, and a choice above a list: it soon goes bad."
+  },
+  "guideAdd": "Press here to add the first thing you sell.",
+  "guideCharge": "Then press here to take the money. The sale is saved, and the stock goes down by itself.",
+  "guideName": "Type what it is called.",
+  "guidePrice": "Type the price you sell it for.",
+  "guideProduct": "Here is your product. To sell one, press it and it goes on the ticket.",
+  "@guideProduct": {
+    "description": "\"Ticket\" is the list of what a customer buys."
+  },
+  "guideSave": "Press to save the product.",
+  "heldAt": "Held at {time}:  {names}",
+  "@heldAt": {
+    "description": "On a ticket that is on hold: since when, and what is on it.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "heldHold": "Hold this ticket (F4)",
+  "@heldHold": {
+    "description": "Shown when the mouse rests on a button. F4 is a key and stays."
+  },
+  "heldItems": "{count} items",
+  "@heldItems": {
+    "description": "On a ticket that is on hold.",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "heldNone": "No tickets on hold",
+  "heldNoneText": "Hold a ticket to serve someone else, then pick it up here.",
+  "heldThrowAway": "Throw away",
+  "@heldThrowAway": {
+    "description": "Shown when the mouse rests on a button."
+  },
+  "heldTitle": "Tickets on hold",
+  "@heldTitle": {
+    "description": "A title, and shown when the mouse rests on a button."
+  },
+  "historyCorrected": "Corrected",
+  "@historyCorrected": {
+    "description": "A line of the history of a product: the stock was counted."
+  },
+  "historyCorrectedWhy": "Corrected: {reason}",
+  "@historyCorrectedWhy": {
+    "description": "A line of the history of a product: the stock was counted. The value is what was written then, such as \"Damaged\".",
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "historyReturned": "Returned from sale {number}",
+  "@historyReturned": {
+    "description": "A line of the history of a product: its stock went up.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "historySold": "Sold, sale {number}",
+  "@historySold": {
+    "description": "A line of the history of a product: its stock went down.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "importColumns": "It needs a name and a price column",
+  "@importColumns": {
+    "description": "Inside \"Could not read the file: ...\". The columns are called \"name\" and \"price\" in every language."
+  },
+  "importEmpty": "The file is empty",
+  "@importEmpty": {
+    "description": "Inside \"Could not read the file: ...\"."
+  },
+  "inStock": "In stock",
+  "@inStock": {
+    "description": "On a product, and the head of a column."
+  },
+  "inStockMinimum": "In stock, minimum {count}",
+  "@inStockMinimum": {
+    "description": "On a product.",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "item": "Item",
+  "@item": {
+    "description": "The name of a line of a sale with no product and no category."
+  },
+  "itemOne": "1 item",
+  "@itemOne": {
+    "description": "On a ticket."
+  },
+  "items": "{count} items",
+  "@items": {
+    "description": "On a ticket. The value can have decimals, such as 2.5.",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "labelsFailed": "The labels could not be made. Check the barcodes.",
+  "labelsMake": "Make PDF",
+  "@labelsMake": {
+    "description": "A button."
+  },
+  "labelsNoBarcode": "Give it a barcode first",
+  "labelsNoneHas": "No product has a barcode yet",
+  "labelsPrint": "Print barcode labels",
+  "@labelsPrint": {
+    "description": "A choice in a menu."
+  },
+  "labelsPrintButton": "Print labels",
+  "@labelsPrintButton": {
+    "description": "A button: labels with a barcode."
+  },
+  "labelsTitle": "Price labels",
+  "@labelsTitle": {
+    "description": "The title of a PDF and the name of its file."
+  },
+  "lowStock": "Low stock",
+  "@lowStock": {
+    "description": "Above a number, on a product, and a choice above a list."
+  },
+  "lowStockMinimum": "Low stock, minimum {count}",
+  "@lowStockMinimum": {
+    "description": "On a product.",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "margin": "Margin {percent}%",
+  "@margin": {
+    "description": "Under the profit, and under the price of a product.",
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "menuHeld": "Tickets on hold ({count})",
+  "@menuHeld": {
+    "description": "A choice in a menu.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "menuLast": "Last receipt",
+  "@menuLast": {
+    "description": "A choice in a menu."
+  },
+  "menuQuick": "Quick sale (no product)",
+  "@menuQuick": {
+    "description": "A choice in a menu."
+  },
+  "nameOrBarcode": "Name or barcode",
+  "@nameOrBarcode": {
+    "description": "Shown in an empty field for searching."
+  },
+  "noCategory": "No category",
+  "@noCategory": {
+    "description": "In place of the name of a category."
+  },
+  "noDate": "No date",
+  "@noDate": {
+    "description": "A choice, and in a table: there is no day to pay by."
+  },
+  "noSales": "No sales in this period.",
+  "noteOptional": "Note (optional)",
+  "@noteOptional": {
+    "description": "The label of a field."
+  },
+  "notePaid": "Paid {name}",
+  "@notePaid": {
+    "description": "The note of a line in a cash book: a supplier was paid.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notePaymentFrom": "Payment from {name}",
+  "@notePaymentFrom": {
+    "description": "The note of a line in a cash book: a customer paid what they owed.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "noteReturn": "Return on sale {number}",
+  "@noteReturn": {
+    "description": "The note of a line in a cash book: money was given back.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "noteSaleBy": "Sale {number} ({method})",
+  "@noteSaleBy": {
+    "description": "The note of a line in a cash book. The second value is a way to pay, such as \"Card\".",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "method": {
+        "type": "String"
+      }
+    }
+  },
+  "noteStockFrom": "Stock from {name}",
+  "@noteStockFrom": {
+    "description": "The note of a line in a cash book: stock was bought from this supplier.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "nothingHere": "Nothing here",
+  "@nothingHere": {
+    "description": "In place of a list of products."
+  },
+  "onCredit": "On credit",
+  "@onCredit": {
+    "description": "In a list of ways to pay, and a line of a receipt: the part that is paid later."
+  },
+  "outOfStock": "Out of stock",
+  "@outOfStock": {
+    "description": "On a product, and a choice above a list."
+  },
+  "overviewAtCost": "Worth at cost",
+  "@overviewAtCost": {
+    "description": "Beside an amount: the stock at the price the shop paid."
+  },
+  "overviewAtPrice": "Worth at selling price",
+  "@overviewAtPrice": {
+    "description": "Beside an amount: the stock at the price it is sold for."
+  },
+  "overviewAverage": "Average {amount}",
+  "@overviewAverage": {
+    "description": "Under the number of sales: what one comes to.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "overviewBest": "Best sellers",
+  "@overviewBest": {
+    "description": "A heading."
+  },
+  "overviewBestDay": "Best: day {day}",
+  "@overviewBestDay": {
+    "description": "Beside a heading: the day of the month with the most sales.",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "overviewBusiest": "Busiest: {hour}:00",
+  "@overviewBusiest": {
+    "description": "Beside a heading: the hour of the day with the most sales, from 0 to 23.",
+    "placeholders": {
+      "hour": {
+        "type": "String"
+      }
+    }
+  },
+  "overviewByCategory": "Sales by category",
+  "@overviewByCategory": {
+    "description": "A heading."
+  },
+  "overviewByDay": "Sales by day",
+  "@overviewByDay": {
+    "description": "A heading."
+  },
+  "overviewByHour": "Sales by hour",
+  "@overviewByHour": {
+    "description": "A heading."
+  },
+  "overviewByPerson": "Sales by person",
+  "@overviewByPerson": {
+    "description": "A heading: the people who made the sales."
+  },
+  "overviewCount": "Number of sales",
+  "@overviewCount": {
+    "description": "Above a number."
+  },
+  "overviewDay": "Day {day}: {amount}",
+  "@overviewDay": {
+    "description": "Shown when the mouse rests on a bar: the day of the month, and its sales.",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "overviewExpiring": "Expiring soon",
+  "@overviewExpiring": {
+    "description": "A heading."
+  },
+  "overviewHour": "{hour}:00: {amount}",
+  "@overviewHour": {
+    "description": "Shown when the mouse rests on a bar: the hour of the day, and its sales.",
+    "placeholders": {
+      "hour": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "overviewLow": "Low on stock",
+  "@overviewLow": {
+    "description": "A heading."
+  },
+  "overviewLowAll": "All {count}",
+  "@overviewLowAll": {
+    "description": "A button: shows every product that is low on stock.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "overviewLowNone": "Everything is above its minimum.",
+  "overviewMethods": "How customers paid",
+  "@overviewMethods": {
+    "description": "A heading."
+  },
+  "overviewOnCredit": "Sold on credit",
+  "@overviewOnCredit": {
+    "description": "Above an amount."
+  },
+  "overviewPerson": "{count, plural, =1{{name}  ·  1 sale} other{{name}  ·  {count} sales}}",
+  "@overviewPerson": {
+    "description": "Above an amount: a person and how many sales they made.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "overviewProfitIn": "Profit in it",
+  "@overviewProfitIn": {
+    "description": "Beside an amount: what the stock will earn."
+  },
+  "overviewRefunds": "Refunds",
+  "@overviewRefunds": {
+    "description": "Above an amount."
+  },
+  "overviewSomeone": "Someone else",
+  "@overviewSomeone": {
+    "description": "In place of the name of a person who made a sale."
+  },
+  "overviewStock": "Stock on hand",
+  "@overviewStock": {
+    "description": "A heading."
+  },
+  "overviewUnsold": "Not sold in 30 days",
+  "@overviewUnsold": {
+    "description": "Beside a number of products."
+  },
+  "overviewUnsoldCount": "{count, plural, other{{count} products}}",
+  "@overviewUnsoldCount": {
+    "description": "Beside \"Not sold in 30 days\".",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "overviewUnsoldMore": "{amount} at cost: {names} and more",
+  "@overviewUnsoldMore": {
+    "description": "Under \"Not sold in 30 days\": what the shop paid for these products, the first of them by name.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "overviewUnsoldNames": "{amount} at cost: {names}",
+  "@overviewUnsoldNames": {
+    "description": "Under \"Not sold in 30 days\": what the shop paid for these products.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "owedAmount": "{amount} owed",
+  "@owedAmount": {
+    "description": "Under stock that was bought: what the shop still owes the supplier.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "owesYou": "Owes you",
+  "@owesYou": {
+    "description": "Above an amount: this person owes it to the shop."
+  },
+  "paidBy": "{method, select, cash{Paid by cash} card{Paid by card} bank{Paid by bank transfer} other{Paid by mobile wallet}}",
+  "@paidBy": {
+    "description": "A line of a receipt. The last one is a mobile wallet.",
+    "placeholders": {
+      "method": {
+        "type": "String"
+      }
+    }
+  },
+  "payCreditAnd": "{method, select, cash{Cash and credit} card{Card and credit} bank{Bank transfer and credit} other{Mobile wallet and credit}}",
+  "@payCreditAnd": {
+    "description": "How a sale was paid: a part now, the rest on credit. The last one is a mobile wallet.",
+    "placeholders": {
+      "method": {
+        "type": "String"
+      }
+    }
+  },
+  "periodSevenDays": "7 days",
+  "@periodSevenDays": {
+    "description": "A choice above a list of sales: the last seven days."
+  },
+  "periodWeek": "This week",
+  "@periodWeek": {
+    "description": "A choice above the numbers of a shop."
+  },
+  "price": "Price",
+  "@price": {
+    "description": "The head of a column, and a small heading."
+  },
+  "product": "Product",
+  "@product": {
+    "description": "The head of a column."
+  },
+  "productAdd": "Add product",
+  "@productAdd": {
+    "description": "A title and a button."
+  },
+  "productAddFirst": "Add a product",
+  "@productAddFirst": {
+    "description": "A button."
+  },
+  "productBarcodeHelp": "Scan it, type it, or make one for loose goods",
+  "@productBarcodeHelp": {
+    "description": "Under a barcode."
+  },
+  "productBarcodeMake": "Make a barcode",
+  "@productBarcodeMake": {
+    "description": "Shown when the mouse rests on a button."
+  },
+  "productCost": "Cost price",
+  "@productCost": {
+    "description": "The label of an amount."
+  },
+  "productCostHelp": "What you pay for it",
+  "@productCostHelp": {
+    "description": "Under the cost price."
+  },
+  "productEdit": "Edit product",
+  "@productEdit": {
+    "description": "A title."
+  },
+  "productExpiryDates": "Expiry dates",
+  "@productExpiryDates": {
+    "description": "A heading."
+  },
+  "productExpiryLine": "{quantity} expire {date}",
+  "@productExpiryLine": {
+    "description": "Under \"Expiry dates\". The first value is such as \"5 pc\".",
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "productExpiryOptional": "Expiry date (optional)",
+  "@productExpiryOptional": {
+    "description": "A button: picks a date."
+  },
+  "productGone": "Removed",
+  "@productGone": {
+    "description": "A title, in place of a product."
+  },
+  "productGoneText": "This product is no longer in the catalogue.",
+  "productHistory": "Stock history",
+  "@productHistory": {
+    "description": "A heading."
+  },
+  "productHistoryNone": "No change yet.",
+  "@productHistoryNone": {
+    "description": "In place of the history of the stock."
+  },
+  "productMinimum": "Minimum stock",
+  "@productMinimum": {
+    "description": "The label of a number."
+  },
+  "productMinimumHelp": "Low stock at or under this",
+  "@productMinimumHelp": {
+    "description": "Under the minimum stock."
+  },
+  "productNameMissing": "Give the product a name",
+  "productNew": "New product",
+  "@productNew": {
+    "description": "A title."
+  },
+  "productPrice": "Selling price",
+  "@productPrice": {
+    "description": "The label of an amount."
+  },
+  "productPriceMissing": "Type the selling price",
+  "productPricePer": "Price per {unit}",
+  "@productPricePer": {
+    "description": "The label of an amount. The value is a unit, such as kg.",
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "productProfitEach": "Profit each",
+  "@productProfitEach": {
+    "description": "A small heading above an amount."
+  },
+  "productRemoveText": "It leaves the catalogue. Old sales and receipts keep its name and price.",
+  "products": "Products",
+  "@products": {
+    "description": "The name of a page."
+  },
+  "productsCount": "{count, plural, =1{1 product} other{{count} products}}",
+  "@productsCount": {
+    "description": "Above a list.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "productsEmpty": "No products yet",
+  "productsEmptyText": "Add what you sell, with its price and stock. Scan its barcode to fill it in.",
+  "productsExport": "Export products (CSV)",
+  "@productsExport": {
+    "description": "A choice in a menu. CSV is a kind of file and stays."
+  },
+  "productsFile": "{shop} products",
+  "@productsFile": {
+    "description": "The name of a file with the list of products. The value is the name of the shop.",
+    "placeholders": {
+      "shop": {
+        "type": "String"
+      }
+    }
+  },
+  "productsFileFailed": "Could not read the file: {error}",
+  "@productsFileFailed": {
+    "description": "A short notice.",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "productsImport": "Import products (CSV)",
+  "@productsImport": {
+    "description": "A choice in a menu. CSV is a kind of file and stays."
+  },
+  "productsImported": "{added} added, {updated} updated",
+  "@productsImported": {
+    "description": "A short notice, after a file with products was read.",
+    "placeholders": {
+      "added": {
+        "type": "int"
+      },
+      "updated": {
+        "type": "int"
+      }
+    }
+  },
+  "productsNoMatch": "No product matches.",
+  "productsNoneExpiring": "Nothing expires in the next 30 days.",
+  "productsNoneLow": "No product is low on stock.",
+  "productsNoneOut": "Nothing is out of stock.",
+  "productSoldBy": "Sold by",
+  "@productSoldBy": {
+    "description": "Above the units: piece, kilogram, litre, pack."
+  },
+  "productsRestock": "Restock these {count}",
+  "@productsRestock": {
+    "description": "A button: products that are low or out of stock.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "productStockHelp": "Change it with Count stock",
+  "@productStockHelp": {
+    "description": "\"Count stock\" is the button countStock."
+  },
+  "productStockLater": "Stock can be added later with Restock.",
+  "@productStockLater": {
+    "description": "\"Restock\" is the button restock."
+  },
+  "productStockNow": "In stock now",
+  "@productStockNow": {
+    "description": "The label of a number."
+  },
+  "productsWorth": "Stock worth {cost} at cost, {price} to sell",
+  "@productsWorth": {
+    "description": "Above a list. The first value is what the shop paid, the second what the customers will pay.",
+    "placeholders": {
+      "cost": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "productTwin": "Already on {name}",
+  "@productTwin": {
+    "description": "Under a barcode: another product has it.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "productWholesale": "Wholesale price (optional)",
+  "@productWholesale": {
+    "description": "The label of an amount."
+  },
+  "productWholesaleHelp": "Used when Wholesale is on for a ticket",
+  "@productWholesaleHelp": {
+    "description": "\"Wholesale\" is the switch wholesale of a ticket."
+  },
+  "profit": "Profit",
+  "@profit": {
+    "description": "Above an amount, and the head of a column."
+  },
+  "reasonCounted": "Counted",
+  "@reasonCounted": {
+    "description": "Why the stock is corrected. It is saved with the count."
+  },
+  "reasonDamaged": "Damaged",
+  "@reasonDamaged": {
+    "description": "Why the stock is corrected. It is saved with the count."
+  },
+  "reasonExpired": "Expired",
+  "@reasonExpired": {
+    "description": "Why the stock is corrected. It is saved with the count."
+  },
+  "reasonImported": "Imported",
+  "@reasonImported": {
+    "description": "Why the stock is corrected: a file with products was read. It is saved with the count."
+  },
+  "reasonLost": "Lost or stolen",
+  "@reasonLost": {
+    "description": "Why the stock is corrected. It is saved with the count."
+  },
+  "reasonUsed": "Used in the shop",
+  "@reasonUsed": {
+    "description": "Why the stock is corrected. It is saved with the count."
+  },
+  "receipt": "Receipt",
+  "@receipt": {
+    "description": "A title and a button."
+  },
+  "receiptCopied": "Receipt copied",
+  "receiptCredited": "{amount} of it taken off what the customer owes.",
+  "@receiptCredited": {
+    "description": "On a receipt, under what was returned: this much of the refund is not paid out.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "receiptCustomer": "Customer: {name}",
+  "@receiptCustomer": {
+    "description": "A line of a receipt that is sent as a message.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "receiptDiscount": "Discount: {amount}",
+  "@receiptDiscount": {
+    "description": "A line of a receipt that is sent as a message.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "receiptHead": "Receipt {number}, {date}",
+  "@receiptHead": {
+    "description": "The first line of a receipt that is sent as a message.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "receiptLineReturned": "{line}   ({count} returned)",
+  "@receiptLineReturned": {
+    "description": "A line of a receipt. The first value is such as \"2 x $ 180\", the second how many of them came back.",
+    "placeholders": {
+      "line": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "receiptNumber": "Receipt {number}",
+  "@receiptNumber": {
+    "description": "The name of a receipt: its title, the subject of an email and the name of a file.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "receiptOnCredit": "On credit: {amount}",
+  "@receiptOnCredit": {
+    "description": "A line of a receipt that is sent as a message.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "receiptOnCreditDue": "On credit: {amount}, due {date}",
+  "@receiptOnCreditDue": {
+    "description": "A line of a receipt that is sent as a message.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "receiptPaid": "{method, select, cash{Paid by cash: {amount}} card{Paid by card: {amount}} bank{Paid by bank transfer: {amount}} other{Paid by mobile wallet: {amount}}}",
+  "@receiptPaid": {
+    "description": "A line of a receipt that is sent as a message. The last one is a mobile wallet.",
+    "placeholders": {
+      "method": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "receiptProduct": "{name}: {count} x {price} = {total}",
+  "@receiptProduct": {
+    "description": "A line of a receipt that is sent as a message.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "receiptReturned": "Returned: {amount}",
+  "@receiptReturned": {
+    "description": "A line of a receipt that is sent as a message: what was given back.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "receiptTimes": "{count} x {what}",
+  "@receiptTimes": {
+    "description": "A line of a receipt: how many, and the price of one or the name of the product.",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "receiptTotal": "Total: {amount}",
+  "@receiptTotal": {
+    "description": "A line of a receipt that is sent as a message.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "removeTitle": "Remove {name}?",
+  "@removeTitle": {
+    "description": "A question, before a person, a product or a category is removed.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "reportAtCost": "Stock at cost",
+  "@reportAtCost": {
+    "description": "Above an amount, and the head of a column: what the shop paid for its stock."
+  },
+  "reportAtPrice": "At sale price",
+  "@reportAtPrice": {
+    "description": "Above an amount, and the head of a column: what its stock sells for."
+  },
+  "reportCostColumn": "At cost",
+  "@reportCostColumn": {
+    "description": "The head of a column: what the shop paid for it."
+  },
+  "reportCustomersOwing": "Customers owing",
+  "@reportCustomersOwing": {
+    "description": "Above a number."
+  },
+  "reportEvery": "Every receipt",
+  "@reportEvery": {
+    "description": "A choice above a table: a line for each receipt."
+  },
+  "reportFailed": "The sales could not be read",
+  "reportFailedText": "Something went wrong reading this period from the device.",
+  "reportLow": "Low",
+  "@reportLow": {
+    "description": "Above a number: products that are low on stock."
+  },
+  "reportLowOrOut": "Low or out",
+  "@reportLowOrOut": {
+    "description": "A heading above a table."
+  },
+  "reportMinimum": "Minimum",
+  "@reportMinimum": {
+    "description": "The head of a column: the least stock to keep."
+  },
+  "reportNextDue": "Next due",
+  "@reportNextDue": {
+    "description": "The head of a column: a date."
+  },
+  "reportNobodyOwes": "No customer owes the shop.",
+  "reportNoCost": "Sold with no cost price",
+  "@reportNoCost": {
+    "description": "Above an amount, and about a product."
+  },
+  "reportNoCostPrice": "No cost",
+  "@reportNoCostPrice": {
+    "description": "In a table, in place of an amount."
+  },
+  "reportNoCostText": "Some items sold have no cost price, so all of their price counts as profit. Profit marked in amber includes them. Add a cost price to a product to count it.",
+  "reportNoneLow": "Nothing is low or out.",
+  "reportNoSales": "No sales in {period}.",
+  "@reportNoSales": {
+    "description": "The value is a period, such as \"December 2026\".",
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "reportNoStock": "No stock. Add products and buy stock to start.",
+  "reportNote": "Note",
+  "@reportNote": {
+    "description": "The head of a column with a remark."
+  },
+  "reportOut": "Out",
+  "@reportOut": {
+    "description": "Above a number, and about a product: nothing is left."
+  },
+  "reportOwes": "Owes",
+  "@reportOwes": {
+    "description": "The head of a column: an amount."
+  },
+  "reportReceipts": "Receipts",
+  "@reportReceipts": {
+    "description": "Above a number, and the head of a column."
+  },
+  "reportSince": "Since",
+  "@reportSince": {
+    "description": "The head of a column: a date."
+  },
+  "reportSuppliers": "Suppliers you owe",
+  "@reportSuppliers": {
+    "description": "A heading above a table."
+  },
+  "reportValue": "Value of the stock",
+  "@reportValue": {
+    "description": "A heading above a table."
+  },
+  "restock": "Restock",
+  "@restock": {
+    "description": "A title and a button, and a line of the history of a product: more stock came in."
+  },
+  "restockAdded": "{product} added",
+  "@restockAdded": {
+    "description": "On the picture of the camera, after a scan.",
+    "placeholders": {
+      "product": {
+        "type": "String"
+      }
+    }
+  },
+  "restockCameIn": "Came in",
+  "@restockCameIn": {
+    "description": "The label of a number: how many came in."
+  },
+  "restockChoose": "Choose a product",
+  "@restockChoose": {
+    "description": "A title."
+  },
+  "restockCostEach": "Cost each",
+  "@restockCostEach": {
+    "description": "The label of an amount."
+  },
+  "restockCostWrong": "A cost cannot be below zero",
+  "restockCountMissing": "Type how many came in",
+  "restockExpiry": "Expiry date",
+  "@restockExpiry": {
+    "description": "Shown when the mouse rests on a button."
+  },
+  "restockInStock": "In stock {quantity}",
+  "@restockInStock": {
+    "description": "Under a product. The value is such as \"5 pc\".",
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      }
+    }
+  },
+  "restockLineOut": "Adds a Cash Out line to the cash book",
+  "@restockLineOut": {
+    "description": "Under the amount paid now. \"Cash Out\" is the button cashOut of the shared texts."
+  },
+  "restockNoProduct": "No product with {code}",
+  "@restockNoProduct": {
+    "description": "On the picture of the camera, after a scan.",
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "restockNoteHint": "Bill number",
+  "@restockNoteHint": {
+    "description": "An example for a note."
+  },
+  "restockOwed": "{amount} owed to the supplier",
+  "@restockOwed": {
+    "description": "Under the amount paid now.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "restockPaidNow": "Paid now",
+  "@restockPaidNow": {
+    "description": "The label of an amount."
+  },
+  "restockSave": "Add to stock",
+  "@restockSave": {
+    "description": "A button."
+  },
+  "restockSupplier": "Supplier (optional)",
+  "@restockSupplier": {
+    "description": "In place of the name of a supplier."
+  },
+  "restockSupplierMissing": "Choose the supplier, to remember what you owe them",
+  "restockSupplierText": "Who the stock came from",
+  "restockTakeOut": "Take out",
+  "@restockTakeOut": {
+    "description": "Shown when the mouse rests on a cross: takes the product off this list."
+  },
+  "restockTotal": "Total cost",
+  "@restockTotal": {
+    "description": "Beside an amount."
+  },
+  "returnCash": "{amount} is given back in cash, a Cash Out line in the cash book.",
+  "@returnCash": {
+    "description": "Under the refund. \"Cash Out\" is the button cashOut of the shared texts.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "returnCredited": "{amount} comes off what the customer owes.",
+  "@returnCredited": {
+    "description": "Under the refund.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "returned": "Returned",
+  "@returned": {
+    "description": "A mark on a sale, a heading, and the head of a column: something was given back."
+  },
+  "returnRefund": "Refund",
+  "@returnRefund": {
+    "description": "The label of an amount."
+  },
+  "returnSave": "Return",
+  "@returnSave": {
+    "description": "A button: takes the items back."
+  },
+  "returnSold": "Sold {count}",
+  "@returnSold": {
+    "description": "Under a product of a sale.",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "returnSoldBack": "Sold {count}, {back} back already",
+  "@returnSoldBack": {
+    "description": "Under a product of a sale: how many were sold, and how many came back before.",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "back": {
+        "type": "String"
+      }
+    }
+  },
+  "returnTitle": "Return from sale {number}",
+  "@returnTitle": {
+    "description": "A title.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "saleGone": "Sale undone",
+  "@saleGone": {
+    "description": "In place of a receipt."
+  },
+  "saleGoneText": "This sale no longer counts.",
+  "saleNumber": "Sale {number}",
+  "@saleNumber": {
+    "description": "The name of a sale.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "saleReturn": "Return items",
+  "@saleReturn": {
+    "description": "A choice in a menu."
+  },
+  "sales": "Sales",
+  "@sales": {
+    "description": "A heading, the name of a page, and the head of a column."
+  },
+  "salesCount": "{count, plural, =1{1 sale} other{{count} sales}}",
+  "@salesCount": {
+    "description": "Above a list.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "salesEmpty": "No sales",
+  "salesEmptyText": "Sales in this period show here.",
+  "salesFromTo": "{from} to {to}",
+  "@salesFromTo": {
+    "description": "The dates that were chosen.",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "salesMore": "{names} +{count} more",
+  "@salesMore": {
+    "description": "In a list of sales: the first products of a sale, and how many others.",
+    "placeholders": {
+      "names": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "salesNoMatch": "No sale matches \"{words}\".",
+  "@salesNoMatch": {
+    "description": "In place of a list: nothing was found for the words that were typed.",
+    "placeholders": {
+      "words": {
+        "type": "String"
+      }
+    }
+  },
+  "salesNoneToday": "No sale yet today.",
+  "salesPick": "Pick a sale",
+  "salesPickText": "Its receipt shows here, with print, return and undo.",
+  "salesSearchHint": "Search by product, customer or sale number",
+  "saleUndo": "Undo sale",
+  "@saleUndo": {
+    "description": "A button, and a choice in a menu."
+  },
+  "saleUndone": "Sale {number} undone",
+  "@saleUndone": {
+    "description": "A short notice.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "saleUndoText": "Its items go back into stock and its line in the cash book is removed.",
+  "saleUndoTextCredit": "Its items go back into stock and its line in the cash book is removed, and the customer no longer owes it.",
+  "saleUndoTitle": "Undo sale {number}?",
+  "@saleUndoTitle": {
+    "description": "A question.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "scan": "Scan",
+  "@scan": {
+    "description": "A button, and shown when the mouse rests on one."
+  },
+  "scanBarcode": "Scan a barcode",
+  "@scanBarcode": {
+    "description": "Shown when the mouse rests on a button."
+  },
+  "searchHint": "Search by name or barcode",
+  "sell": "Sell",
+  "@sell": {
+    "description": "The name of a page."
+  },
+  "sellAdded": "{product}  x{quantity}   {total} in all",
+  "@sellAdded": {
+    "description": "On the picture of the camera, after a scan put a product on the ticket: how many of it, and the total of the ticket.",
+    "placeholders": {
+      "product": {
+        "type": "String"
+      },
+      "quantity": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "sellAllGood": "All good",
+  "@sellAllGood": {
+    "description": "In place of a number: no product is low on stock."
+  },
+  "sellAllProducts": "All products",
+  "@sellAllProducts": {
+    "description": "A choice above the categories."
+  },
+  "sellAt": "{quantity} {unit} at {price}",
+  "@sellAt": {
+    "description": "On a line of the ticket. The second value is a unit, such as kg.",
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "sellAverage": "Average sale",
+  "@sellAverage": {
+    "description": "Above an amount."
+  },
+  "sellByCategory": "Sell by category",
+  "@sellByCategory": {
+    "description": "A title, in place of the products."
+  },
+  "sellByCategoryText": "Tap a category and type the amount, or add products to sell them by name or barcode.",
+  "sellCategories": "CATEGORIES",
+  "@sellCategories": {
+    "description": "A small heading in capital letters."
+  },
+  "sellClear": "Clear the ticket",
+  "@sellClear": {
+    "description": "Shown when the mouse rests on a button."
+  },
+  "sellClearText": "Everything on it is taken off. Nothing is sold.",
+  "sellClearTitle": "Clear the ticket?",
+  "sellCustomerOwes": "{name}  owes {amount}",
+  "@sellCustomerOwes": {
+    "description": "On the ticket: the customer, and what they owe from before.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "sellEach": "{price} each",
+  "@sellEach": {
+    "description": "On a line of the ticket: the price of one.",
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "sellEmpty": "Set up your shop",
+  "sellEmptyText": "Add products with their price and barcode, or sell without a list: use Quick sale and type the amount.",
+  "@sellEmptyText": {
+    "description": "\"Quick sale\" is the button sellQuick."
+  },
+  "sellHold": "Hold",
+  "@sellHold": {
+    "description": "What a key does: keeps the ticket for later."
+  },
+  "sellInstant": "Instant sale",
+  "@sellInstant": {
+    "description": "A switch: each scan is a sale at once."
+  },
+  "sellInstantShort": "Instant",
+  "@sellInstantShort": {
+    "description": "A switch on a narrow screen: each scan is a sale at once."
+  },
+  "sellInstantText": "Instant sale: each scan is a sale at once, with no Charge step",
+  "@sellInstantText": {
+    "description": "Shown when the mouse rests on the switch Instant sale. \"Charge\" is the button charge."
+  },
+  "sellKeyDelete": "Del",
+  "@sellKeyDelete": {
+    "description": "The name of a key."
+  },
+  "sellKeyEnter": "Enter",
+  "@sellKeyEnter": {
+    "description": "The name of a key."
+  },
+  "sellNewBarcode": "New barcode",
+  "@sellNewBarcode": {
+    "description": "A title."
+  },
+  "sellNewBarcodeText": "No product has the code {code}. Add it as a new product?",
+  "@sellNewBarcodeText": {
+    "description": "After a barcode was scanned.",
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "sellNoItems": "No items yet",
+  "sellNoMatch": "No product matches \"{words}\".",
+  "@sellNoMatch": {
+    "description": "A short notice: nothing was found for the words that were typed.",
+    "placeholders": {
+      "words": {
+        "type": "String"
+      }
+    }
+  },
+  "sellNoneFound": "No product has that name or barcode.",
+  "sellNoneInCategory": "No products in this category yet.",
+  "sellOrAmount": "Or the amount",
+  "@sellOrAmount": {
+    "description": "The label of an amount, beside the quantity."
+  },
+  "sellOrAmountHelp": "Type what the customer wants to spend",
+  "sellPriceEach": "Price each",
+  "@sellPriceEach": {
+    "description": "The label of an amount."
+  },
+  "sellPriceOf": "{unit, select, piece{{price} a piece} kg{{price} a kilogram} litre{{price} a litre} other{{price} a pack}}",
+  "@sellPriceOf": {
+    "description": "Under the name of a product: the price of one unit. The last one is a pack.",
+    "placeholders": {
+      "price": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "sellQuantity": "Quantity",
+  "@sellQuantity": {
+    "description": "The label of a number, and what the keys + and - change."
+  },
+  "sellQuick": "Quick sale",
+  "@sellQuick": {
+    "description": "A title and a button: sells an amount with no product."
+  },
+  "sellQuickOf": "Quick sale: {category}",
+  "@sellQuickOf": {
+    "description": "A title.",
+    "placeholders": {
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "sellQuickText": "Type an amount",
+  "@sellQuickText": {
+    "description": "Under \"Quick sale\"."
+  },
+  "sellScan": "Scan with the camera",
+  "@sellScan": {
+    "description": "Shown when the mouse rests on a button."
+  },
+  "sellScannerHint": "A barcode scanner works anywhere on this screen",
+  "@sellScannerHint": {
+    "description": "Under the names of some keys."
+  },
+  "sellSearchHint": "Search by name or barcode   ( / )",
+  "@sellSearchHint": {
+    "description": "Shown in an empty field for searching. The / is a key."
+  },
+  "sellSold": "Sold {name}: {amount}",
+  "@sellSold": {
+    "description": "On the picture of the camera, after a scan sold a product at once.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "sellSoldFor": "Sold {name} for {amount}",
+  "@sellSoldFor": {
+    "description": "A short notice, after a scan sold a product at once.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "sellTicket": "Ticket",
+  "@sellTicket": {
+    "description": "A heading: the list of what a customer buys."
+  },
+  "sellTicketEmpty": "Tap a product or scan a barcode",
+  "sellTill": "Till",
+  "@sellTill": {
+    "description": "The cash drawer."
+  },
+  "sellTillClosed": "Closed",
+  "@sellTillClosed": {
+    "description": "About the cash drawer."
+  },
+  "sellTillSince": "Open since {time}",
+  "@sellTillSince": {
+    "description": "About the cash drawer.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "sellToday": "Today's sales",
+  "@sellToday": {
+    "description": "Above an amount."
+  },
+  "sellToReorder": "{count} to reorder",
+  "@sellToReorder": {
+    "description": "Under \"Low stock\".",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sellViewOnly": "You can only view this shop.",
+  "shop": "Shop",
+  "@shop": {
+    "description": "In place of the name of a shop."
+  },
+  "stockBought": "Stock bought",
+  "@stockBought": {
+    "description": "A title, a choice in a menu, and a line in a cash book."
+  },
+  "stockLeft": "{quantity} left",
+  "@stockLeft": {
+    "description": "On a product: what is in stock.",
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      }
+    }
+  },
+  "stockLow": "Low: {quantity}",
+  "@stockLow": {
+    "description": "On a product: it is low on stock. The value is such as \"5 pc\".",
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      }
+    }
+  },
+  "stockOpening": "Opening stock",
+  "@stockOpening": {
+    "description": "A line of the history of a product: what was there at the start."
+  },
+  "subtotal": "Subtotal",
+  "@subtotal": {
+    "description": "Beside an amount: before the discount."
+  },
+  "supplier": "Supplier",
+  "@supplier": {
+    "description": "A title, and the head of a column."
+  },
+  "tillAtStart": "Cash at the start",
+  "@tillAtStart": {
+    "description": "Beside an amount."
+  },
+  "tillClose": "Close the till",
+  "@tillClose": {
+    "description": "A title, a button, and a choice in a menu: the day ends, the cash in the drawer is counted."
+  },
+  "tillCounted": "Cash counted",
+  "@tillCounted": {
+    "description": "The label of an amount."
+  },
+  "tillExpected": "Cash expected now",
+  "@tillExpected": {
+    "description": "Beside an amount."
+  },
+  "tillExpectedText": "The start, plus cash sales and other cash lines since, less cash paid out.",
+  "@tillExpectedText": {
+    "description": "Under \"Cash expected now\"."
+  },
+  "tillInDrawer": "Cash in the drawer",
+  "@tillInDrawer": {
+    "description": "The label of an amount."
+  },
+  "tillLast": "Last closes",
+  "@tillLast": {
+    "description": "A heading above the days before."
+  },
+  "tillMatched": "Matched",
+  "@tillMatched": {
+    "description": "About the cash of a day before."
+  },
+  "tillMatches": "Matches",
+  "@tillMatches": {
+    "description": "About the cash that was counted."
+  },
+  "tillMore": "More than expected",
+  "@tillMore": {
+    "description": "Beside an amount: the cash that was counted is more than it should be."
+  },
+  "tillOpen": "Open the till",
+  "@tillOpen": {
+    "description": "A title, and a choice in a menu: the day begins, the cash in the drawer is counted."
+  },
+  "tillOpened": "Opened",
+  "@tillOpened": {
+    "description": "Beside a date and a time."
+  },
+  "tillOpenText": "Count the cash in the drawer before the first sale.",
+  "tillOver": "Over {amount}",
+  "@tillOver": {
+    "description": "About the cash of a day before: more was counted than there should be.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "tillShort": "Short",
+  "@tillShort": {
+    "description": "Beside an amount: the cash that was counted is less than it should be."
+  },
+  "tillShortBy": "Short {amount}",
+  "@tillShortBy": {
+    "description": "About the cash of a day before: less was counted than there should be.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "wholesale": "Wholesale",
+  "@wholesale": {
+    "description": "A switch, and a small heading above an amount: the price for those who buy a lot."
+  },
+  "youOwe": "You owe",
+  "@youOwe": {
+    "description": "Above an amount, a choice above a list of people, and the head of a column: the shop owes it."
+  },
+  "youOweSuppliers": "You owe suppliers",
+  "@youOweSuppliers": {
+    "description": "Above an amount."
+  }
+}

@@ -5,6 +5,7 @@ import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
+import '../../l10n/bus_texts.dart';
 import '../../state/bus_controller.dart';
 import '../../state/bus_paper.dart';
 import '../navigation/app_menu.dart' show BrandMark;
@@ -53,14 +54,14 @@ Future<void> showPassengerList(BuildContext context, TripState trip) async {
   final logo = await _logo();
   if (!context.mounted) return;
   if (trip.passengers.isEmpty) {
-    toast(context, 'No seat is booked yet.');
+    toast(context, busWords.seatNoneBooked);
     return;
   }
   final pages = paper.pages;
   await openPaper(
     context,
     Paper(
-      title: '${paper.title} ${paper.from} to ${paper.to} ${Fmt.dayShort(paper.leavesAt)}',
+      title: paper.fileName,
       pages: [for (final (i, rows) in pages.indexed) DrawnPassengers(paper, rows, page: i + 1, of: pages.length)],
       width: DrawnPassengers.size.width,
       words: paper.words,
@@ -141,7 +142,7 @@ class DrawnTicket extends StatelessWidget {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    Text(p.kind.label, style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w700)),
+                    Text(p.kindText, style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w700)),
                     Text(p.number, style: const TextStyle(color: Colors.white, fontSize: 13)),
                   ],
                 ),
@@ -170,7 +171,7 @@ class DrawnTicket extends StatelessWidget {
                       child: Icon(Icons.arrow_forward_rounded, color: tone, size: 22),
                     ),
                     Expanded(
-                      child: _place(p.to, p.arrivesAt == null ? '' : 'about ${Fmt.time(p.arrivesAt!)}', CrossAxisAlignment.end),
+                      child: _place(p.to, p.arrivesAt == null ? '' : p.texts.paperAbout(Fmt.time(p.arrivesAt!)), CrossAxisAlignment.end),
                     ),
                   ],
                 ),
@@ -222,7 +223,7 @@ class DrawnTicket extends StatelessWidget {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text('${s.from} to ${s.to}', style: _body),
+                              Text(p.texts.fromTo(s.from, s.to), style: _body),
                               if (s.name.isNotEmpty) Text(s.name, style: _small.copyWith(fontWeight: FontWeight.w600)),
                             ],
                           ),
@@ -245,17 +246,17 @@ class DrawnTicket extends StatelessWidget {
                     ),
                   ),
                 const _Tear(),
-                for (final (label, value) in p.sumLines)
+                for (final l in p.sumLines)
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 2),
                     child: Row(
                       children: [
-                        Expanded(child: Text(label, style: label == 'Total' || label == 'Balance' ? _bold : _body)),
+                        Expanded(child: Text(l.label, style: l.bold ? _bold : _body)),
                         Text(
-                          Fmt.money(value),
-                          style: label == 'Balance' && value >= 0.005
+                          Fmt.money(l.value),
+                          style: l.owed
                               ? _bold.copyWith(fontSize: 17, color: const Color(0xFFC62828))
-                              : (label == 'Total' || label == 'Balance' ? _bold.copyWith(fontSize: 16) : _body),
+                              : (l.bold ? _bold.copyWith(fontSize: 16) : _body),
                         ),
                       ],
                     ),
@@ -382,7 +383,7 @@ class DrawnPassengers extends StatelessWidget {
                   ),
                 ),
               const SizedBox(height: 10),
-              _cells(PassengerListPaper.columns, body, head: true),
+              _cells(paper.columns, body, head: true),
               for (final s in rows) _cells([s.seat, s.name, s.card, s.phone, s.from, s.to], body),
               const Spacer(),
               Text('$page / $of', style: small, textAlign: TextAlign.end),

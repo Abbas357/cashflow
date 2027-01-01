@@ -5,6 +5,8 @@ import '../data/models/models.dart';
 import '../data/repositories/ledger_repository.dart';
 import '../data/repositories/shop_repository.dart';
 import '../l10n/debt_texts.dart';
+import '../l10n/shared_texts.dart';
+import '../l10n/shop_texts.dart';
 import '../services/reminders.dart';
 import 'debts.dart';
 
@@ -154,7 +156,7 @@ class Ticket {
     while (line('quick:$n') != null) {
       n++;
     }
-    return _with([...lines, TicketLine(key: 'quick:$n', categoryId: c?.id, name: c?.name ?? 'Item', price: amount)]);
+    return _with([...lines, TicketLine(key: 'quick:$n', categoryId: c?.id, name: c?.name ?? shopWords.item, price: amount)]);
   }
 
   /// Zero or less takes the line off.
@@ -242,12 +244,9 @@ double _round(double q) => (q * 1000).roundToDouble() / 1000;
 double quantityFor(double amount, double price) => price <= 0 ? 0 : _round(amount / price);
 
 enum StockLevel {
-  ok('In stock'),
-  low('Low stock'),
-  out('Out of stock');
-
-  final String label;
-  const StockLevel(this.label);
+  ok,
+  low,
+  out;
 
   /// At or under the minimum is low; at zero or less, out.
   static StockLevel of(double stock, double minimum) {
@@ -396,7 +395,7 @@ DebtBook creditBook(List<Person> people, ShopCredit c, {DateTime? now}) {
           s.owed,
           s.occurredAt,
           due: s.dueOn,
-          note: 'Sale ${s.number}',
+          note: shopWords.saleNumber(s.number),
         ),
     for (final p in c.purchases)
       if (p.owed >= _cent)
@@ -408,12 +407,11 @@ DebtBook creditBook(List<Person> people, ShopCredit c, {DateTime? now}) {
           EntryType.cashIn,
           p.owed,
           p.occurredAt,
-          note: 'Stock bought',
         ),
     for (final p in c.payments)
-      line(p.id, p.accountId, p.personId, DebtKind.settle, p.type, p.amount, p.occurredAt, note: p.method.label),
+      line(p.id, p.accountId, p.personId, DebtKind.settle, p.type, p.amount, p.occurredAt),
     for (final (m, customer) in c.returnCredits)
-      line(m.id, m.accountId, customer, DebtKind.settle, EntryType.cashIn, m.credited, m.occurredAt, note: 'Returned'),
+      line(m.id, m.accountId, customer, DebtKind.settle, EntryType.cashIn, m.credited, m.occurredAt),
   ]..sort((a, b) => a.occurredAt.compareTo(b.occurredAt));
   return DebtBook.of(people, entries, now: now);
 }
@@ -438,6 +436,7 @@ List<({String productId, DateTime expiry, double quantity})> expiringStock(
 
 Future<List<DueItem>> shopDue(LedgerRepository repo) async {
   await debtTexts.follow();
+  await shopTexts.follow();
   final shops = [
     for (final a in await repo.accounts())
       if (a.type == AccountType.shop && a.canEdit) a,
@@ -480,25 +479,39 @@ int _eanCheck(String twelve) {
 bool isEan13(String code) =>
     RegExp(r'^\d{13}$').hasMatch(code) && _eanCheck(code.substring(0, 12)) == int.parse(code[12]);
 
-String receiptText({required String shopName, required ShopDetails details, required ShopSale sale, String? customer}) {
+/// How many of a line were sold, and for how much each.
+String saleLineText(SaleLine l, [ShopTexts? texts]) => l.unit == ShopUnit.piece
+    ? (texts ?? shopWords).receiptTimes(qtyText(l.quantity), Fmt.money(l.price))
+    : '${qtyText(l.quantity)} ${l.unit.short} ${Fmt.money(l.price)}';
+
+String receiptText({
+  required String shopName,
+  required ShopDetails details,
+  required ShopSale sale,
+  String? customer,
+  ShopTexts? texts,
+  SharedTexts? say,
+}) {
+  final words = texts ?? shopWords;
   final b = StringBuffer()
     ..writeln(shopName)
-    ..writeln('Receipt ${sale.number}, ${Fmt.stamp(sale.occurredAt)}');
-  if (customer != null) b.writeln('Customer: $customer');
+    ..writeln(words.receiptHead(sale.number, Fmt.stamp(sale.occurredAt)));
+  if (customer != null) b.writeln(words.receiptCustomer(customer));
   b.writeln();
   for (final l in sale.lines) {
-    b.writeln('${l.name}: ${qtyText(l.quantity)} x ${Fmt.money(l.price)} = ${Fmt.money(l.total)}');
+    b.writeln(words.receiptProduct(l.name, qtyText(l.quantity), Fmt.money(l.price), Fmt.money(l.total)));
   }
   b.writeln();
-  if (sale.discount > 0) b.writeln('Discount: -${Fmt.money(sale.discount)}');
-  b.writeln('Total: ${Fmt.money(sale.total)}');
-  if (sale.paid > 0) b.writeln('Paid by ${sale.method.label.toLowerCase()}: ${Fmt.money(sale.paid)}');
+  if (sale.discount > 0) b.writeln(words.receiptDiscount('-${Fmt.money(sale.discount)}'));
+  b.writeln(words.receiptTotal(Fmt.money(sale.total)));
+  if (sale.paid > 0) b.writeln(words.receiptPaid(sale.method.name, Fmt.money(sale.paid)));
   if (sale.onCredit) {
-    b.writeln('On credit: ${Fmt.money(sale.owed)}${sale.dueOn == null ? '' : ', due ${Fmt.dayShort(sale.dueOn!)}'}');
+    final owed = Fmt.money(sale.owed);
+    b.writeln(sale.dueOn == null ? words.receiptOnCredit(owed) : words.receiptOnCreditDue(owed, Fmt.dayShort(sale.dueOn!)));
   }
-  if (sale.refunded > 0) b.writeln('Returned: -${Fmt.money(sale.refunded)}');
+  if (sale.refunded > 0) b.writeln(words.receiptReturned('-${Fmt.money(sale.refunded)}'));
   b
     ..writeln()
-    ..write(details.footer.isEmpty ? 'Thank you' : details.footer);
+    ..write(details.footer.isEmpty ? (say ?? sharedTexts.now).thankYou : details.footer);
   return b.toString();
 }

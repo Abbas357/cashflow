@@ -1,17 +1,18 @@
 import 'dart:convert';
 
-enum SeatStand {
-  twoTwo('2 and 2', [0, 1, 3, 4]),
-  twoOne('2 and 1', [0, 1, 3]),
-  oneOne('1 and 1', [0, 2]),
-  van('Van', [0, 1, 3]);
+import '../../l10n/bus_texts.dart';
+import '../../l10n/shared_texts.dart';
 
-  final String label;
+enum SeatStand {
+  twoTwo([0, 1, 3, 4]),
+  twoOne([0, 1, 3]),
+  oneOne([0, 2]),
+  van([0, 1, 3]);
 
   /// The places of a full row; the one left out is the aisle.
   final List<int> cols;
 
-  const SeatStand(this.label, this.cols);
+  const SeatStand(this.cols);
 
   int get width => cols.last + 1;
 
@@ -21,34 +22,51 @@ enum SeatStand {
 }
 
 enum SeatStyle {
-  standard('Standard'),
-  executive('Executive'),
-  sleeper('Sleeper');
-
-  final String label;
-  const SeatStyle(this.label);
+  standard,
+  executive,
+  sleeper;
 
   static SeatStyle parse(Object? v) => values.where((s) => s.name == v).firstOrNull ?? standard;
 }
 
 enum BusSide {
-  left('Left'),
-  right('Right');
-
-  final String label;
-  const BusSide(this.label);
+  left,
+  right;
 
   static BusSide parse(Object? v, BusSide or) => values.where((s) => s.name == v).firstOrNull ?? or;
 }
 
 enum SeatNaming {
-  numbers('1, 2, 3'),
-  letters('1A, 1B');
-
-  final String label;
-  const SeatNaming(this.label);
+  numbers,
+  letters;
 
   static SeatNaming parse(Object? v) => values.where((s) => s.name == v).firstOrNull ?? numbers;
+}
+
+// Extensions, as that of BusRoad.
+extension SeatStandText on SeatStand {
+  String get label => switch (this) {
+    SeatStand.twoTwo => busWords.standTwoTwo,
+    SeatStand.twoOne => busWords.standTwoOne,
+    SeatStand.oneOne => busWords.standOneOne,
+    SeatStand.van => busWords.standVan,
+  };
+}
+
+extension SeatStyleText on SeatStyle {
+  String get label => switch (this) {
+    SeatStyle.standard => busWords.styleStandard,
+    SeatStyle.executive => busWords.styleExecutive,
+    SeatStyle.sleeper => busWords.styleSleeper,
+  };
+}
+
+extension BusSideText on BusSide {
+  String get label => this == BusSide.left ? busWords.sideLeft : busWords.sideRight;
+}
+
+extension SeatNamingText on SeatNaming {
+  String get label => this == SeatNaming.numbers ? busWords.namingNumbers : busWords.namingLetters;
 }
 
 /// A seat and its place, counted from the front and from the left. Its name is what a ticket holds on to.
@@ -142,35 +160,6 @@ class SeatPlan {
   /// Side by side with nothing between them: across the aisle is not beside.
   Iterable<BusSeat> beside(BusSeat s) => seats.where((o) => o.level == s.level && o.row == s.row && (o.col - s.col).abs() == 1);
 
-  String placeOf(BusSeat s) {
-    if (s.col == 0 || s.col == stand.width - 1) return 'window';
-    return s.col == stand.aisle ? 'middle' : 'aisle';
-  }
-
-  /// "10 rows of 4 and a back row of 5".
-  String get rowsText {
-    String of(int level) {
-      final sizes = [
-        for (var r = 0; r < rows(level); r++)
-          if (seats.where((s) => s.level == level && s.row == r).length case final n when n > 0) n,
-      ];
-      if (sizes.isEmpty) return 'no seats';
-      final parts = <String>[];
-      for (var i = 0; i < sizes.length;) {
-        var j = i;
-        while (j < sizes.length && sizes[j] == sizes[i]) {
-          j++;
-        }
-        final n = j - i;
-        final last = j == sizes.length && i > 0 && n == 1;
-        parts.add(last ? 'a back row of ${sizes[i]}' : (n == 1 ? 'a row of ${sizes[i]}' : '$n rows of ${sizes[i]}'));
-        i = j;
-      }
-      return parts.length == 1 ? parts.first : '${parts.take(parts.length - 1).join(', ')} and ${parts.last}';
-    }
-
-    return levels == 1 ? of(0) : 'Lower: ${of(0)}. Upper: ${of(1)}';
-  }
 
   SeatPlan copyWith({SeatNaming? naming, BusSide? driver, BusSide? door, SeatStyle? style, List<BusSeat>? seats}) => SeatPlan(
     stand: stand,
@@ -260,5 +249,37 @@ class SeatPlan {
           if (s case [final Object name, final num level, final num row, final num col]) BusSeat('$name', level.toInt(), row.toInt(), col.toInt()),
       ],
     );
+  }
+}
+
+extension SeatPlanText on SeatPlan {
+  String placeOf(BusSeat s) {
+    if (s.col == 0 || s.col == stand.width - 1) return busWords.placeWindow;
+    return s.col == stand.aisle ? busWords.placeMiddle : busWords.placeAisle;
+  }
+
+  /// "10 rows of 4 and a back row of 5".
+  String get rowsText {
+    String of(int level) {
+      final sizes = [
+        for (var r = 0; r < rows(level); r++)
+          if (seats.where((s) => s.level == level && s.row == r).length case final n when n > 0) n,
+      ];
+      if (sizes.isEmpty) return busWords.rowsNone;
+      final parts = <String>[];
+      for (var i = 0; i < sizes.length;) {
+        var j = i;
+        while (j < sizes.length && sizes[j] == sizes[i]) {
+          j++;
+        }
+        final n = j - i;
+        final last = j == sizes.length && i > 0 && n == 1;
+        parts.add(last ? busWords.rowsBack(sizes[i]) : (n == 1 ? busWords.rowsOne(sizes[i]) : busWords.rowsMany(n, sizes[i])));
+        i = j;
+      }
+      return parts.length == 1 ? parts.first : texts.listAnd(parts.take(parts.length - 1).join(texts.comma), parts.last);
+    }
+
+    return levels == 1 ? of(0) : busWords.rowsLevels(of(0), of(1));
   }
 }

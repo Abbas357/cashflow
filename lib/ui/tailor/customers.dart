@@ -5,6 +5,8 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/responsive.dart';
 import '../../data/models/models.dart';
+import '../../l10n/shared_texts.dart';
+import '../../l10n/tailor_texts.dart';
 import '../../state/tailor_controller.dart';
 import '../people/send_reminder.dart';
 import '../debt/debt_widgets.dart' show DebtButton;
@@ -23,7 +25,7 @@ Future<void> openCustomers(BuildContext context, {ValueChanged<String>? onOpen})
   final c = context.read<TailorController>();
   final id = await openAdaptive<String>(
     context,
-    ChangeNotifierProvider.value(value: c, child: CustomersPage(title: 'Customers', choose: onOpen != null)),
+    ChangeNotifierProvider.value(value: c, child: CustomersPage(title: tailorWords.customers, choose: onOpen != null)),
     width: 560,
     height: 860,
   );
@@ -96,11 +98,11 @@ class _CustomersPageState extends State<CustomersPage> {
                 }
               },
               decoration: InputDecoration(
-                hintText: 'Name, phone or number',
+                hintText: tailorWords.searchHint,
                 prefixIcon: const Icon(Icons.search_rounded),
                 suffixIcon: typed.isEmpty
                     ? null
-                    : IconButton(tooltip: 'Clear', icon: const Icon(Icons.close_rounded), onPressed: () => setState(_search.clear)),
+                    : IconButton(tooltip: tailorWords.searchClear, icon: const Icon(Icons.close_rounded), onPressed: () => setState(_search.clear)),
               ),
             ),
           ),
@@ -119,8 +121,8 @@ class _CustomersPageState extends State<CustomersPage> {
                           backgroundColor: Theme.of(context).colorScheme.primary.withValues(alpha: 0.13),
                           child: Icon(Icons.person_add_alt_1_rounded, color: Theme.of(context).colorScheme.primary),
                         ),
-                        title: Text(typed.isEmpty ? 'New customer' : 'Add $typed'),
-                        subtitle: Text(typed.isEmpty ? 'A name is enough' : 'As a new customer'),
+                        title: Text(typed.isEmpty ? tailorWords.customerNew : tailorWords.customerAdd(typed)),
+                        subtitle: Text(typed.isEmpty ? tailorWords.customerAddHelp : tailorWords.customerAddNew),
                         onTap: _new,
                       ),
                     ),
@@ -128,12 +130,12 @@ class _CustomersPageState extends State<CustomersPage> {
                 if (found.isEmpty && typed.isNotEmpty)
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 20),
-                    child: Text('Nobody by that name, phone or number.', textAlign: TextAlign.center, style: t.bodyMedium?.copyWith(color: cash.muted)),
+                    child: Text(tailorWords.customersNotFound, textAlign: TextAlign.center, style: t.bodyMedium?.copyWith(color: cash.muted)),
                   )
                 else if (found.isEmpty)
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 20),
-                    child: Text('No customers yet.', textAlign: TextAlign.center, style: t.bodyMedium?.copyWith(color: cash.muted)),
+                    child: Text(tailorWords.customersEmpty, textAlign: TextAlign.center, style: t.bodyMedium?.copyWith(color: cash.muted)),
                   ),
               ],
               count: found.length,
@@ -163,13 +165,13 @@ class ClientTile extends StatelessWidget {
     final cash = context.cash;
     final open = client.orders.where((o) => o.open).length;
     return ListTile(
-      leading: NumberBadge('No.', client.number.isEmpty ? '-' : client.number, client.clash ? warnColor(context) : tailorTone(context)),
+      leading: NumberBadge(tailorWords.numberShort, client.number.isEmpty ? '-' : client.number, client.clash ? warnColor(context) : tailorTone(context)),
       title: Text(client.name, style: t.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
       subtitle: Text(
         [
           if (client.person.phone.isNotEmpty) client.person.phone,
-          if (client.clash) 'number used twice',
-          if (open > 0) '$open ${open == 1 ? 'order' : 'orders'} to make' else if (client.sets.isNotEmpty) 'measured ${Fmt.dayShort(client.sets.first.day)}',
+          if (client.clash) tailorWords.clashInside,
+          if (open > 0) tailorWords.customerToMake(open) else if (client.sets.isNotEmpty) tailorWords.measuredInside(Fmt.dayShort(client.sets.first.day)),
         ].join('  ·  '),
         style: t.bodySmall?.copyWith(color: cash.muted),
       ),
@@ -195,7 +197,7 @@ class _CustomerPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final client = context.watch<TailorController>().book.customer(personId);
     return Scaffold(
-      appBar: AppBar(title: Text(client == null || client.number.isEmpty ? 'Customer' : 'Customer ${client.number}')),
+      appBar: AppBar(title: Text(client == null || client.number.isEmpty ? tailorWords.customer : tailorWords.customerNumbered(client.number))),
       body: Align(
         alignment: Alignment.topCenter,
         child: ConstrainedBox(
@@ -221,14 +223,14 @@ class CustomerPane extends StatelessWidget {
     final garment = garmentId ?? await chooseGarment(context, personId: personId);
     if (garment == null || !context.mounted) return;
     final saved = await openMeasure(context, personId: personId, garmentId: garment);
-    if (saved != null && context.mounted) toast(context, 'Measurements saved');
+    if (saved != null && context.mounted) toast(context, tailorWords.measureSaved);
   }
 
   Future<void> _delete(BuildContext context, ClientState client) async {
     final ok = await confirm(
       context,
-      title: 'Delete ${client.name}?',
-      message: 'Their measurements go too.',
+      title: tailorWords.deleteTitle(client.name),
+      message: tailorWords.customerDeleteText,
     );
     if (!ok || !context.mounted) return;
     if (await tailorTry(context, () => context.read<TailorController>().deleteCustomer(client.id))) onGone();
@@ -241,7 +243,7 @@ class CustomerPane extends StatelessWidget {
     final cash = context.cash;
     final client = c.book.customer(personId);
     if (client == null) {
-      return const EmptyState(icon: Icons.person_off_outlined, title: 'Not here', message: 'This customer is no longer here.');
+      return EmptyState(icon: Icons.person_off_outlined, title: tailorWords.notHere, message: tailorWords.customerGone);
     }
     final edit = c.canEdit;
     final colors = tailorColors(context);
@@ -272,7 +274,7 @@ class CustomerPane extends StatelessWidget {
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            NumberBadge('No.', client.number.isEmpty ? '-' : client.number, tailorTone(context), size: 54),
+            NumberBadge(tailorWords.numberShort, client.number.isEmpty ? '-' : client.number, tailorTone(context), size: 54),
             const SizedBox(width: 14),
             Expanded(
               child: Column(
@@ -280,7 +282,7 @@ class CustomerPane extends StatelessWidget {
                 children: [
                   Text(client.name, style: t.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
                   Text(
-                    '${client.figure.label}  ·  ${client.orders.length} ${client.orders.length == 1 ? 'order' : 'orders'}',
+                    [client.figure.label, tailorWords.customerOrders(client.orders.length)].join('  ·  '),
                     style: t.bodySmall?.copyWith(color: cash.muted),
                   ),
                 ],
@@ -291,7 +293,7 @@ class CustomerPane extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   Text(Fmt.money(client.owed), style: moneyStyle(t.titleLarge, weight: FontWeight.w800, color: cash.outText)),
-                  Text('to pay', style: t.bodySmall?.copyWith(color: cash.muted)),
+                  Text(tailorWords.customerToPay, style: t.bodySmall?.copyWith(color: cash.muted)),
                 ],
               ),
           ],
@@ -303,16 +305,16 @@ class CustomerPane extends StatelessWidget {
         if (client.clash) ...[
           const SizedBox(height: 12),
           TailorNotice(
-            'Customer number ${client.number} was also given on another device. This one was made later.',
+            tailorWords.customerClash(client.number),
             icon: Icons.warning_amber_rounded,
             color: warnColor(context),
             action: edit
                 ? TextButton(
                     onPressed: () async {
                       final n = await c.renumberCustomer(client.id);
-                      if (context.mounted) toast(context, 'Now customer $n. Write it on the cloth too.');
+                      if (context.mounted) toast(context, tailorWords.customerNumberNow('$n'));
                     },
-                    child: Text('Make it ${c.book.nextCustomerNumber}'),
+                    child: Text(tailorWords.customerNumberNext('${c.book.nextCustomerNumber}')),
                   )
                 : null,
           ),
@@ -323,7 +325,7 @@ class CustomerPane extends StatelessWidget {
             children: [
               Expanded(
                 child: DebtButton(
-                  label: 'New order',
+                  label: tailorWords.orderNew,
                   icon: newOrderIcon,
                   color: colors.add,
                   height: 46,
@@ -334,7 +336,7 @@ class CustomerPane extends StatelessWidget {
                 const SizedBox(width: 8),
                 Expanded(
                   child: DebtButton(
-                    label: 'Receive payment',
+                    label: tailorWords.receive,
                     icon: collectIcon,
                     color: colors.collect,
                     height: 46,
@@ -350,28 +352,28 @@ class CustomerPane extends StatelessWidget {
           spacing: 8,
           runSpacing: 8,
           children: [
-            if (edit) PaneAction(measureIcon, 'Take measurements', () => _measure(context)),
-            if (measured.isNotEmpty) PaneAction(Icons.receipt_long_outlined, 'Measurement card', () => showMeasurementCard(context, client)),
+            if (edit) PaneAction(measureIcon, tailorWords.measureTake, () => _measure(context)),
+            if (measured.isNotEmpty) PaneAction(Icons.receipt_long_outlined, tailorWords.measureCard, () => showMeasurementCard(context, client)),
             if (client.owing)
               PaneAction(
                 Icons.notifications_active_outlined,
-                'Send a reminder',
+                texts.reminderSend,
                 () => showSendReminder(context, person: client.person, message: tailorDuesText(client, c.shop)),
               ),
-            if (edit) PaneAction(Icons.edit_outlined, 'Edit', () => openCustomerForm(context, personId: client.id)),
+            if (edit) PaneAction(Icons.edit_outlined, texts.edit, () => openCustomerForm(context, personId: client.id)),
           ],
         ),
-        section('Measurements'),
+        section(tailorWords.measurements),
         if (measured.isEmpty)
-          Text('Not measured yet.', style: t.bodyMedium?.copyWith(color: cash.muted))
+          Text(tailorWords.measureNone, style: t.bodyMedium?.copyWith(color: cash.muted))
         else
           for (final g in measured) ...[
             _Measured(client: client, garment: g, onNew: edit && !g.hidden ? () => _measure(context, g.id) : null),
             const SizedBox(height: 10),
           ],
-        section('Orders'),
+        section(texts.reportOrders),
         if (client.orders.isEmpty)
-          Text('No orders yet.', style: t.bodyMedium?.copyWith(color: cash.muted))
+          Text(tailorWords.ordersNoneYet, style: t.bodyMedium?.copyWith(color: cash.muted))
         else
           for (final (i, o) in client.orders.indexed)
             CardRow(
@@ -381,7 +383,7 @@ class CustomerPane extends StatelessWidget {
               child: OrderTile(o, named: false, onTap: () => onOrder == null ? openOrderPage(context, o.id) : onOrder!(o.id)),
             ),
         if (receipts.isNotEmpty) ...[
-          section('Payments'),
+          section(tailorWords.payments),
           ReceiptRows(receipts),
         ],
         if (edit && client.orders.isEmpty)
@@ -393,7 +395,7 @@ class CustomerPane extends StatelessWidget {
                 onPressed: () => _delete(context, client),
                 style: TextButton.styleFrom(foregroundColor: AppTheme.errorColor),
                 icon: const Icon(Icons.delete_outline_rounded, size: 18),
-                label: const Text('Delete customer'),
+                label: Text(tailorWords.customerDelete),
               ),
             ),
           ),
@@ -441,7 +443,7 @@ class SetValues extends StatelessWidget {
         ),
         const SizedBox(height: 6),
         Text(
-          ['${set.unit.label}, ${set.from == MeasuredFrom.body ? 'taken on the body' : 'taken from a garment'}', if (set.style.isNotEmpty) set.style.join(', ')].join('  ·  '),
+          [tailorWords.setTakenIn(set.unit.name, set.from.name), if (set.style.isNotEmpty) set.style.join(texts.comma)].join('  ·  '),
           style: t.bodySmall?.copyWith(color: cash.muted),
         ),
         if (set.note.trim().isNotEmpty) Text(set.note.trim(), style: t.bodySmall),
@@ -468,8 +470,8 @@ class _MeasuredState extends State<_Measured> {
   Future<void> _delete(TailorSet s) async {
     final ok = await confirm(
       context,
-      title: 'Delete these measurements?',
-      message: '${widget.garment.name}, taken ${Fmt.day(s.day)}.',
+      title: tailorWords.setDeleteTitle,
+      message: tailorWords.setDeleteText(widget.garment.name, Fmt.day(s.day)),
     );
     if (ok && mounted) await tailorTry(context, () => context.read<TailorController>().deleteSet(s.id));
   }
@@ -498,7 +500,7 @@ class _MeasuredState extends State<_Measured> {
     final sets = widget.client.setsFor(g.id).toList();
     final now = sets.first;
     Widget remove(TailorSet s) => IconButton(
-      tooltip: 'Delete these measurements',
+      tooltip: tailorWords.setDelete,
       visualDensity: VisualDensity.compact,
       onPressed: () => _delete(s),
       icon: Icon(Icons.delete_outline_rounded, size: 19, color: cash.muted),
@@ -523,12 +525,12 @@ class _MeasuredState extends State<_Measured> {
                 ),
                 if (edit) remove(now),
                 IconButton(
-                  tooltip: 'Card of these measurements',
+                  tooltip: tailorWords.setCard,
                   visualDensity: VisualDensity.compact,
                   onPressed: () => showMeasurementCard(context, widget.client, garmentId: g.id),
                   icon: Icon(Icons.receipt_long_outlined, size: 19, color: cash.muted),
                 ),
-                if (widget.onNew != null) TextButton(onPressed: widget.onNew, child: const Text('Take new')) else const SizedBox(height: 40),
+                if (widget.onNew != null) TextButton(onPressed: widget.onNew, child: Text(tailorWords.measureNew)) else const SizedBox(height: 40),
               ],
             ),
             const SizedBox(height: 4),
@@ -540,7 +542,7 @@ class _MeasuredState extends State<_Measured> {
                 child: TextButton(
                   style: TextButton.styleFrom(padding: EdgeInsets.zero, minimumSize: const Size(0, 36)),
                   onPressed: () => setState(() => _older = !_older),
-                  child: Text(_older ? 'Hide the earlier ones' : 'Earlier ones  ${sets.length - 1}'),
+                  child: Text(_older ? tailorWords.setEarlierHide : tailorWords.setEarlier(sets.length - 1)),
                 ),
               ),
             if (_older)

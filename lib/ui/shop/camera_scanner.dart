@@ -4,13 +4,14 @@ import 'package:flutter/material.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
 import '../../core/theme/app_theme.dart';
+import '../../l10n/shared_texts.dart';
 
 class CameraScanner extends StatefulWidget {
   final Future<String?> Function(String code) onCode;
   final String title;
   final String hint;
 
-  const CameraScanner({super.key, required this.onCode, this.title = 'Scan barcodes', this.hint = 'Point the camera at a barcode.'});
+  const CameraScanner({super.key, required this.onCode, required this.title, required this.hint});
 
   @override
   State<CameraScanner> createState() => _CameraScannerState();
@@ -60,11 +61,11 @@ class _CameraScannerState extends State<CameraScanner> {
         title: Text(widget.title),
         actions: [
           IconButton(
-            tooltip: 'Torch',
+            tooltip: texts.cameraTorch,
             icon: const Icon(Icons.flashlight_on_outlined),
             onPressed: () => unawaited(_scanner.toggleTorch()),
           ),
-          TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Done')),
+          TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(texts.done)),
           const SizedBox(width: 8),
         ],
       ),
@@ -79,8 +80,7 @@ class _CameraScannerState extends State<CameraScanner> {
               child: Padding(
                 padding: const EdgeInsets.all(32),
                 child: Text(
-                  'No camera could be opened. Type the code in the search box instead, '
-                  'or use a barcode scanner plugged into this computer.',
+                  texts.cameraNone,
                   style: t.bodyMedium?.copyWith(color: Colors.white),
                   textAlign: TextAlign.center,
                 ),

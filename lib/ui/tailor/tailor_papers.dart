@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../data/models/models.dart';
+import '../../l10n/tailor_texts.dart';
 import '../../state/settings_controller.dart';
 import '../../state/tailor_controller.dart';
 import '../../state/tailor_paper.dart';
@@ -20,7 +21,7 @@ Future<void> showOrderReceipt(BuildContext context, OrderState o) {
   final c = context.read<TailorController>();
   return _show(
     context,
-    'Receipt, order ${o.number}',
+    tailorWords.paperReceiptTitle(o.number),
     [orderReceipt(o, c.book, shop: c.shop)],
     message: orderText(o, c.shop, footer: c.book.settings.footer),
     to: o.person,
@@ -29,13 +30,13 @@ Future<void> showOrderReceipt(BuildContext context, OrderState o) {
 
 /// For the one who cuts and sews: never a price, a phone number or an identity card number.
 Future<void> showWorkSlips(BuildContext context, OrderState o, {String? itemId}) =>
-    _show(context, 'Work slip, order ${o.number}', workSlips(o, context.read<TailorController>().book, country: _country(context), itemId: itemId));
+    _show(context, tailorWords.paperSlipTitle(o.number), workSlips(o, context.read<TailorController>().book, country: _country(context), itemId: itemId));
 
 Future<void> showMeasurementCard(BuildContext context, ClientState client, {String? garmentId}) {
   final c = context.read<TailorController>();
   return _show(
     context,
-    'Measurements, ${client.name}',
+    tailorWords.paperCardTitle(client.name),
     measurementCards(client, c.book, shop: c.shop, country: _country(context), garmentId: garmentId),
     to: client.person,
   );

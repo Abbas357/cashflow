@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:intl/intl.dart';
+
 
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/calculator.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/responsive.dart';
 import '../../data/models/models.dart';
+import '../../l10n/bus_texts.dart';
+import '../../l10n/shared_texts.dart';
 import '../../state/bus_controller.dart';
 import '../dues/due_widgets.dart';
 import '../guide/spot.dart';
@@ -98,7 +100,7 @@ Future<bool> busTry(BuildContext context, Future<void> Function() work, {String?
   } on BusLocked catch (e) {
     if (context.mounted) toast(context, e.message);
   } on ArgumentError catch (e) {
-    if (context.mounted) toast(context, '${e.message}.');
+    if (context.mounted) toast(context, '${e.message}');
   } on ViewOnly {
     // The app has said it.
   }
@@ -193,8 +195,8 @@ class FinalMark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Tooltip(
-    message: 'This day is over. Nothing in it can be changed.',
-    child: _Pill('Final', Icons.lock_outline_rounded, context.cash.muted),
+    message: busWords.dayFinalText,
+    child: _Pill(busWords.finalMark, Icons.lock_outline_rounded, context.cash.muted),
   );
 }
 
@@ -248,10 +250,10 @@ class TicketStatusPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => switch (ticket.status) {
-    TicketStatus.booked => _Pill('Booked', issueIcon, context.cash.outText),
-    TicketStatus.reserved => _Pill('Reserved until ${Fmt.time(ticket.heldUntil)}', reserveIcon, warnColor(context)),
-    TicketStatus.ranOut => _Pill('Reservation ran out', Icons.timer_off_outlined, context.cash.muted),
-    TicketStatus.cancelled => _Pill('Cancelled', Icons.block_rounded, context.cash.muted),
+    TicketStatus.booked => _Pill(busWords.booked, issueIcon, context.cash.outText),
+    TicketStatus.reserved => _Pill(busWords.statusReservedUntil(Fmt.time(ticket.heldUntil)), reserveIcon, warnColor(context)),
+    TicketStatus.ranOut => _Pill(busWords.statusRanOut, Icons.timer_off_outlined, context.cash.muted),
+    TicketStatus.cancelled => _Pill(busWords.ticketCancelled, Icons.block_rounded, context.cash.muted),
   };
 }
 
@@ -270,7 +272,7 @@ class FullBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final free = total - booked - reserved;
     return Semantics(
-      label: '$booked booked, $reserved reserved, $free available',
+      label: busWords.fullSaid(booked, reserved, free),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(height / 2),
         child: SizedBox(
@@ -325,9 +327,9 @@ class SeatLegend extends StatelessWidget {
     }
 
     final items = [
-      one(SeatLook.free, 'Available', free, null),
-      one(SeatLook.reserved, 'Reserved', held, reserveIcon),
-      one(SeatLook.booked, 'Booked', booked, Icons.check_rounded),
+      one(SeatLook.free, busWords.available, free, null),
+      one(SeatLook.reserved, busWords.reserved, held, reserveIcon),
+      one(SeatLook.booked, busWords.booked, booked, Icons.check_rounded),
     ];
     return upright
         ? Column(
@@ -371,7 +373,7 @@ class SeatBadge extends StatelessWidget {
 
 /// How a seat of [t] looks. [chosen] seats are the ones being booked now.
 SeatFace faceOf(BuildContext context, TripState t, BusSeat seat, {bool chosen = false}) {
-  if (chosen) return const SeatFace(look: SeatLook.reserved, chosen: true, said: 'chosen');
+  if (chosen) return SeatFace(look: SeatLook.reserved, chosen: true, said: busWords.lookChosen);
   final s = t.seat(seat.name)!;
   if (s.free) {
     final late = s.ranOut;
@@ -379,8 +381,8 @@ SeatFace faceOf(BuildContext context, TripState t, BusSeat seat, {bool chosen = 
         ? const SeatFace()
         : SeatFace(
             mark: Icons.timer_off_outlined,
-            tip: 'Seat ${seat.name}, available\nReservation ran out: ${late.name}',
-            said: 'available, the reservation of ${late.name} ran out',
+            tip: busWords.seatTipRanOut(seat.name, late.name),
+            said: busWords.seatSaidRanOut(late.name),
           );
   }
   final all = s.holders;
@@ -393,18 +395,18 @@ SeatFace faceOf(BuildContext context, TripState t, BusSeat seat, {bool chosen = 
     mark: s.twice ? Icons.warning_amber_rounded : (boarded ? Icons.check_rounded : (booked ? null : reserveIcon)),
     twice: s.twice,
     tip: [
-      if (s.twice) 'Booked twice',
+      if (s.twice) busWords.bookedTwice,
       for (final x in all) ...[
-        'Seat ${seat.name}, ${x.name}${x.seat.boarded ? ', boarded' : ''}',
-        '${x.seat.from} to ${x.seat.to}, ${veiled(context, Fmt.money(x.seat.fare))}',
+        x.seat.boarded ? busWords.seatTipBoarded(seat.name, x.name) : busWords.seatTip(seat.name, x.name),
+        busWords.seatTipWay(x.seat.from, x.seat.to, veiled(context, Fmt.money(x.seat.fare))),
         if (!amountsHidden(context)) x.ticket.payText,
       ],
     ].join('\n'),
     said: [
-      if (s.twice) 'booked twice' else s.look.label.toLowerCase(),
+      if (s.twice) busWords.lookTwice else busWords.look(s.look.name),
       for (final x in all) x.name,
-      if (boarded) 'boarded',
-    ].join(', '),
+      if (boarded) busWords.lookBoarded,
+    ].join(texts.comma),
   );
 }
 
@@ -418,16 +420,16 @@ class LevelSwitch extends StatelessWidget {
   @override
   Widget build(BuildContext context) => SegmentedButton<int>(
     showSelectedIcon: false,
-    segments: const [ButtonSegment(value: 0, label: Text('Lower level')), ButtonSegment(value: 1, label: Text('Upper level'))],
+    segments: [ButtonSegment(value: 0, label: Text(busWords.levelLower)), ButtonSegment(value: 1, label: Text(busWords.levelUpper))],
     selected: {level},
     onSelectionChanged: (v) => onLevel(v.first),
   );
 }
 
 String busDayTitle(DateTime day, DateTime today) => switch (daysBetween(today, day)) {
-  0 => 'Today',
-  1 => 'Tomorrow',
-  -1 => 'Yesterday',
+  0 => texts.today,
+  1 => texts.tomorrow,
+  -1 => texts.yesterday,
   _ => Fmt.day(day),
 };
 
@@ -448,7 +450,7 @@ class BusDayBar extends StatelessWidget {
     final title = busDayTitle(day, today);
     return Row(
       children: [
-        IconButton(tooltip: 'Day before', onPressed: () => onDay(dayAfter(day, -1)), icon: const Icon(Icons.chevron_left_rounded)),
+        IconButton(tooltip: busWords.dayBefore, onPressed: () => onDay(dayAfter(day, -1)), icon: const Icon(Icons.chevron_left_rounded)),
         Expanded(
           child: InkWell(
             borderRadius: BorderRadius.circular(AppTheme.radius),
@@ -468,7 +470,7 @@ class BusDayBar extends StatelessWidget {
                       children: [
                         if (isFinal) ...[const FinalMark(), const SizedBox(width: 8)],
                         if (day != today) ...[Icon(Icons.calendar_month_outlined, size: 13, color: c.muted), const SizedBox(width: 4)],
-                        Text(title == Fmt.day(day) ? 'Calendar' : Fmt.day(day), style: t.labelSmall?.copyWith(color: c.muted)),
+                        Text(title == Fmt.day(day) ? busWords.calendar : Fmt.day(day), style: t.labelSmall?.copyWith(color: c.muted)),
                       ],
                     ),
                   ),
@@ -477,11 +479,11 @@ class BusDayBar extends StatelessWidget {
             ),
           ),
         ),
-        IconButton(tooltip: 'Day after', onPressed: () => onDay(dayAfter(day, 1)), icon: const Icon(Icons.chevron_right_rounded)),
+        IconButton(tooltip: busWords.dayAfterTip, onPressed: () => onDay(dayAfter(day, 1)), icon: const Icon(Icons.chevron_right_rounded)),
         if (day != today)
-          TextButton(onPressed: () => onDay(today), child: const Text('Today'))
+          TextButton(onPressed: () => onDay(today), child: Text(texts.today))
         else
-          IconButton(tooltip: 'Calendar', onPressed: onCalendar, icon: const Icon(Icons.calendar_month_outlined)),
+          IconButton(tooltip: busWords.calendar, onPressed: onCalendar, icon: const Icon(Icons.calendar_month_outlined)),
       ],
     );
   }
@@ -556,7 +558,7 @@ class _BusCalendarState extends State<_BusCalendar> {
           clipBehavior: Clip.antiAlias,
           child: Semantics(
             button: true,
-            label: '${Fmt.day(d)}${sums == null ? '' : ', ${sums.trips} trips, ${sums.fullText} booked'}',
+            label: sums == null ? Fmt.day(d) : busWords.calendarDay(Fmt.day(d), sums.trips, sums.fullText),
             excludeSemantics: true,
             child: InkWell(
               onTap: () => Navigator.pop(context, d),
@@ -587,11 +589,11 @@ class _BusCalendarState extends State<_BusCalendar> {
         children: [
           Row(
             children: [
-              IconButton(tooltip: 'Month before', onPressed: () => _go(-1), icon: const Icon(Icons.chevron_left_rounded)),
+              IconButton(tooltip: busWords.monthBefore, onPressed: () => _go(-1), icon: const Icon(Icons.chevron_left_rounded)),
               Expanded(
                 child: Text(Fmt.month(_month), textAlign: TextAlign.center, style: t.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
               ),
-              IconButton(tooltip: 'Month after', onPressed: () => _go(1), icon: const Icon(Icons.chevron_right_rounded)),
+              IconButton(tooltip: busWords.monthAfter, onPressed: () => _go(1), icon: const Icon(Icons.chevron_right_rounded)),
             ],
           ),
           Row(
@@ -599,7 +601,7 @@ class _BusCalendarState extends State<_BusCalendar> {
               for (var i = 0; i < 7; i++)
                 Expanded(
                   child: Text(
-                    DateFormat('E').format(DateTime(2027, 1, 4 + i)).substring(0, 2),
+                    Fmt.weekdayShort(i + 1).substring(0, 2),
                     textAlign: TextAlign.center,
                     style: t.labelSmall?.copyWith(color: c.muted, fontWeight: FontWeight.w600),
                   ),
@@ -623,7 +625,7 @@ class _BusCalendarState extends State<_BusCalendar> {
               ],
             ),
           const SizedBox(height: 8),
-          Text('The bar shows how full each day is: booked, reserved, available.', textAlign: TextAlign.center, style: t.bodySmall?.copyWith(color: c.muted)),
+          Text(busWords.calendarHelp, textAlign: TextAlign.center, style: t.bodySmall?.copyWith(color: c.muted)),
         ],
       ),
     );

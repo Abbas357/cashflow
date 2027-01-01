@@ -6,6 +6,8 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/responsive.dart';
 import '../../data/models/models.dart';
+import '../../l10n/bus_texts.dart';
+import '../../l10n/shared_texts.dart';
 import '../../state/bus_controller.dart';
 import '../guide/spot.dart';
 import '../widgets/common.dart';
@@ -13,11 +15,10 @@ import 'bus_form.dart';
 import 'bus_widgets.dart';
 import 'trip_form.dart';
 
-const _dayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
 String weekdaysText(int days) => days == 127
-    ? 'Every day'
-    : [for (var i = 0; i < 7; i++) if (days & (1 << i) != 0) _dayNames[i]].join(', ');
+    ? busWords.everyDay
+    : [for (var i = 0; i < 7; i++) if (days & (1 << i) != 0) Fmt.weekdayShort(i + 1)].join(texts.comma);
 
 /// The company, the first bus and the first route on one page: enough to sell a seat.
 Future<void> openBusSetup(BuildContext context) => _open(context, const _SetupPage(), width: 640, height: 900);
@@ -79,7 +80,7 @@ class _WeekdayChips extends StatelessWidget {
     children: [
       for (var i = 0; i < 7; i++)
         FilterChip(
-          label: Text(_dayNames[i]),
+          label: Text(Fmt.weekdayShort(i + 1)),
           selected: days & (1 << i) != 0,
           showCheckmark: false,
           onSelected: (_) => onDays(days ^ (1 << i)),
@@ -132,13 +133,13 @@ class _SetupPageState extends State<_SetupPage> {
   Future<void> _save() async {
     if (_busy) return;
     setState(() {
-      _busError = _needsBus && _bus.text.trim().isEmpty ? 'Enter a name or number' : null;
-      _countError = _needsBus && _plan.count == 0 ? 'Enter the number of seats' : null;
-      _fromError = _needsRoute && _from.text.trim().isEmpty ? 'Where from?' : null;
-      _toError = _needsRoute && _to.text.trim().isEmpty ? 'Where to?' : null;
+      _busError = _needsBus && _bus.text.trim().isEmpty ? busWords.busNameMissing : null;
+      _countError = _needsBus && _plan.count == 0 ? busWords.planCountMissing : null;
+      _fromError = _needsRoute && _from.text.trim().isEmpty ? busWords.fromMissing : null;
+      _toError = _needsRoute && _to.text.trim().isEmpty ? busWords.toMissing : null;
     });
     if ([_busError, _countError, _fromError, _toError].any((e) => e != null)) {
-      return toast(context, 'Fill in what is marked in red.');
+      return toast(context, busWords.setupIncomplete);
     }
     setState(() => _busy = true);
     final done = await busTry(context, () async {
@@ -168,16 +169,16 @@ class _SetupPageState extends State<_SetupPage> {
   Widget build(BuildContext context) {
     final side = context.isPhone ? 16.0 : 24.0;
     return Scaffold(
-      appBar: AppBar(title: const Text('Set up the buses')),
+      appBar: AppBar(title: Text(busWords.setupTitle)),
       body: ListView(
         padding: EdgeInsets.fromLTRB(side, 0, side, 24),
         children: [
-          const BusSection('Company', under: 'It stands at the top of every ticket.'),
-          _field(_company, 'Name of the company (optional)', icon: Icons.storefront_outlined),
+          BusSection(busWords.company, under: busWords.companyText),
+          _field(_company, busWords.companyOptional, icon: Icons.storefront_outlined),
           const SizedBox(height: 12),
-          _field(_phone, 'Phone (optional)', icon: Icons.phone_outlined, keys: TextInputType.phone, max: 40),
+          _field(_phone, texts.phoneOptional, icon: Icons.phone_outlined, keys: TextInputType.phone, max: 40),
           if (_needsRoute) ...[
-            const BusSection('First route'),
+            BusSection(busWords.setupRoute),
             Spot(
               'route',
               ready: _from.text.trim().isNotEmpty && _to.text.trim().isNotEmpty,
@@ -186,18 +187,18 @@ class _SetupPageState extends State<_SetupPage> {
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Expanded(child: _field(_from, 'From', error: _fromError)),
+                      Expanded(child: _field(_from, busWords.placeFrom, error: _fromError)),
                       const SizedBox(width: 10),
-                      Expanded(child: _field(_to, 'To', error: _toError)),
+                      Expanded(child: _field(_to, busWords.placeTo, error: _toError)),
                     ],
                   ),
                   const SizedBox(height: 12),
-                  BusMoney(_fare, 'Usual fare for one seat', helper: 'Stops on the way and their fares can be added later.'),
+                  BusMoney(_fare, busWords.setupFare, helper: busWords.setupFareHelp),
                 ],
               ),
             ),
           ],
-          const BusSection('It leaves at', under: 'Optional. With a time, its trips are offered on each of these days.'),
+          BusSection(busWords.setupLeaves, under: busWords.setupLeavesText),
           Row(
             children: [
               OutlinedButton.icon(
@@ -207,16 +208,16 @@ class _SetupPageState extends State<_SetupPage> {
                   if (t != null && mounted) setState(() => _leaves = t);
                 },
                 icon: const Icon(Icons.schedule_rounded),
-                label: Text(_leaves == null ? 'Choose the time' : clock(_leaves!)),
+                label: Text(_leaves == null ? busWords.setupTime : clock(_leaves!)),
               ),
               if (_leaves != null)
-                IconButton(tooltip: 'No fixed time', onPressed: () => setState(() => _leaves = null), icon: const Icon(Icons.close_rounded)),
+                IconButton(tooltip: busWords.setupNoTime, onPressed: () => setState(() => _leaves = null), icon: const Icon(Icons.close_rounded)),
             ],
           ),
           if (_leaves != null) ...[const SizedBox(height: 12), _WeekdayChips(days: _days, onDays: (d) => setState(() => _days = d))],
           if (_needsBus) ...[
-            const BusSection('First bus'),
-            Spot('bus', child: _field(_bus, 'Name or number of the bus', error: _busError, icon: Icons.directions_bus_outlined)),
+            BusSection(busWords.setupBus),
+            Spot('bus', child: _field(_bus, busWords.busName, error: _busError, icon: Icons.directions_bus_outlined)),
             const SizedBox(height: 12),
             SeatChooser(
               short: true,
@@ -231,7 +232,7 @@ class _SetupPageState extends State<_SetupPage> {
           ],
         ],
       ),
-      bottomNavigationBar: busSaveBar(context, label: 'Save and start', onTap: _busy ? null : _save),
+      bottomNavigationBar: busSaveBar(context, label: busWords.setupSave, onTap: _busy ? null : _save),
     );
   }
 }
@@ -287,40 +288,40 @@ class _CompanyFormState extends State<_CompanyForm> {
     final side = context.isPhone ? 16.0 : 24.0;
     final edit = _c.canEdit;
     return Scaffold(
-      appBar: AppBar(title: const Text('Company and ticket')),
+      appBar: AppBar(title: Text(busWords.companyAndTicket)),
       body: ListView(
         padding: EdgeInsets.fromLTRB(side, 0, side, 24),
         children: [
-          const BusSection('At the top of a ticket'),
-          _field(_name, 'Name of the company', helper: 'Without one, the name of this account is used.', icon: Icons.storefront_outlined),
+          BusSection(busWords.ticketTop),
+          _field(_name, busWords.companyName, helper: busWords.companyNameHelp, icon: Icons.storefront_outlined),
           const SizedBox(height: 12),
-          _field(_address, 'Address of the office or stand', icon: Icons.place_outlined, max: 200, lines: 2),
+          _field(_address, busWords.companyAddress, icon: Icons.place_outlined, max: 200, lines: 2),
           const SizedBox(height: 12),
-          _field(_phone, 'Phone', icon: Icons.phone_outlined, keys: TextInputType.phone, max: 40),
-          const BusSection('At the foot of a ticket'),
+          _field(_phone, texts.phone, icon: Icons.phone_outlined, keys: TextInputType.phone, max: 40),
+          BusSection(busWords.ticketFoot),
           _field(
             _footer,
-            'A line for every passenger',
-            hint: 'Be at the stand 30 minutes before',
+            busWords.ticketFootLine,
+            hint: busWords.ticketFootHint,
             max: 200,
             lines: 3,
             caps: TextCapitalization.sentences,
           ),
-          const BusSection('Reservations'),
+          BusSection(busWords.reservations),
           TextField(
             controller: _hold,
             keyboardType: TextInputType.number,
             inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(4)],
-            decoration: const InputDecoration(
-              labelText: 'Hold a reserved seat until',
-              helperText: 'Then it is free again. Seats already reserved keep the time they were given.',
+            decoration: InputDecoration(
+              labelText: busWords.holdUntil,
+              helperText: busWords.holdUntilHelp,
               helperMaxLines: 2,
-              suffixText: 'minutes before the trip leaves',
+              suffixText: busWords.holdUntilAfter,
             ),
           ),
         ],
       ),
-      bottomNavigationBar: edit ? busSaveBar(context, label: 'Save', onTap: _busy ? null : _save) : null,
+      bottomNavigationBar: edit ? busSaveBar(context, label: texts.save, onTap: _busy ? null : _save) : null,
     );
   }
 }
@@ -332,9 +333,9 @@ class _RoutesPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.watch<BusController>();
     return BusListPage(
-      title: 'Routes and fares',
-      empty: 'No route yet. Add where a bus goes and its fare.',
-      add: 'Add a route',
+      title: busWords.routesAndFares,
+      empty: busWords.routesEmpty,
+      add: busWords.routeAdd,
       onAdd: c.canEdit ? () => _open(context, const _RouteForm(), width: 620, height: 860) : null,
       children: [
         for (final r in c.setup.routes)
@@ -343,7 +344,7 @@ class _RoutesPage extends StatelessWidget {
             title: r.title,
             under: [
               if (r.road.takes > 0) takesText(r.road.takes),
-              if (r.road.stops.isNotEmpty) 'by ${r.road.stops.join(', ')}',
+              if (r.road.stops.isNotEmpty) busWords.routeBy(r.road.stops.join(texts.comma)),
             ].join('  ·  '),
             trailing: Fmt.money(r.road.fare),
             onTap: c.canEdit ? () => _open(context, _RouteForm(route: r), width: 620, height: 860) : null,
@@ -391,11 +392,11 @@ class _RouteFormState extends State<_RouteForm> {
     if (_busy) return;
     final places = _places;
     setState(() {
-      _fromError = _from.text.trim().isEmpty ? 'Where from?' : null;
-      _toError = _to.text.trim().isEmpty ? 'Where to?' : null;
+      _fromError = _from.text.trim().isEmpty ? busWords.fromMissing : null;
+      _toError = _to.text.trim().isEmpty ? busWords.toMissing : null;
     });
     if (_fromError != null || _toError != null) return;
-    if ({for (final p in places) p.toLowerCase()}.length != places.length) return toast(context, 'The same place is on this route twice.');
+    if ({for (final p in places) p.toLowerCase()}.length != places.length) return toast(context, busWords.routePlaceTwice);
     setState(() => _busy = true);
     int of(TextEditingController c) => int.tryParse(c.text) ?? 0;
     final done = await busTry(
@@ -423,8 +424,8 @@ class _RouteFormState extends State<_RouteForm> {
   Future<void> _delete() async {
     final yes = await confirm(
       context,
-      title: 'Delete ${widget.route!.title}?',
-      message: 'Its times are taken out of the timetable. Trips already made keep their route and fares.',
+      title: busWords.deleteTitle(widget.route!.title),
+      message: busWords.routeDeleteText,
     );
     if (yes && mounted && await busTry(context, () => _c.deleteRoute(widget.route!)) && mounted) Navigator.pop(context);
   }
@@ -453,8 +454,8 @@ class _RouteFormState extends State<_RouteForm> {
     final pairs = _pairs(_places);
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.route == null ? 'Add a route' : 'Change the route'),
-        actions: [if (widget.route != null) IconButton(tooltip: 'Delete', onPressed: _delete, icon: const Icon(Icons.delete_outline_rounded))],
+        title: Text(widget.route == null ? busWords.routeAdd : busWords.routeChange),
+        actions: [if (widget.route != null) IconButton(tooltip: texts.delete, onPressed: _delete, icon: const Icon(Icons.delete_outline_rounded))],
       ),
       body: ListView(
         padding: EdgeInsets.fromLTRB(side, 8, side, 24),
@@ -462,27 +463,27 @@ class _RouteFormState extends State<_RouteForm> {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(child: _field(_from, 'From', error: _fromError, onChanged: (_) => setState(() => _fromError = null))),
+              Expanded(child: _field(_from, busWords.placeFrom, error: _fromError, onChanged: (_) => setState(() => _fromError = null))),
               const SizedBox(width: 10),
-              Expanded(child: _field(_to, 'To', error: _toError, onChanged: (_) => setState(() => _toError = null))),
+              Expanded(child: _field(_to, busWords.placeTo, error: _toError, onChanged: (_) => setState(() => _toError = null))),
             ],
           ),
           const SizedBox(height: 12),
-          BusMoney(_fare, 'Usual fare for one seat, the whole way'),
+          BusMoney(_fare, busWords.routeFare),
           const SizedBox(height: 12),
-          Row(children: [_number(_hours, 'Takes, hours'), const SizedBox(width: 10), _number(_minutes, 'Minutes')]),
+          Row(children: [_number(_hours, busWords.routeHours), const SizedBox(width: 10), _number(_minutes, busWords.routeMinutes)]),
           const SizedBox(height: 6),
           Text(
-            'With the time it takes, a night bus stays open until the end of the day it arrives.',
+            busWords.routeTakesHelp,
             style: t.bodySmall?.copyWith(color: c.muted),
           ),
           BusSection(
-            'Stops on the way',
-            under: _stops.isEmpty ? 'Optional. In the order the bus reaches them.' : 'In the order the bus reaches them.',
+            busWords.routeStops,
+            under: _stops.isEmpty ? busWords.routeStopsText : busWords.routeStopsOrder,
             action: TextButton.icon(
               onPressed: () => setState(() => _stops.add(TextEditingController())),
               icon: const Icon(Icons.add_rounded, size: 18),
-              label: const Text('Add a stop'),
+              label: Text(busWords.routeStopAdd),
             ),
           ),
           for (final (i, s) in _stops.indexed)
@@ -491,14 +492,14 @@ class _RouteFormState extends State<_RouteForm> {
               padding: const EdgeInsets.only(bottom: 10),
               child: Row(
                 children: [
-                  Expanded(child: _field(s, 'Stop ${i + 1}', dense: true, onChanged: (_) => setState(() {}))),
+                  Expanded(child: _field(s, busWords.routeStop(i + 1), dense: true, onChanged: (_) => setState(() {}))),
                   IconButton(
-                    tooltip: 'Earlier',
+                    tooltip: busWords.routeStopEarlier,
                     onPressed: i == 0 ? null : () => setState(() => _stops.insert(i - 1, _stops.removeAt(i))),
                     icon: const Icon(Icons.arrow_upward_rounded, size: 20),
                   ),
                   IconButton(
-                    tooltip: 'Take the stop out',
+                    tooltip: busWords.routeStopRemove,
                     onPressed: () => setState(() {
                       final gone = _stops.removeAt(i);
                       WidgetsBinding.instance.addPostFrameCallback((_) => gone.dispose());
@@ -509,23 +510,23 @@ class _RouteFormState extends State<_RouteForm> {
               ),
             ),
           if (pairs.isNotEmpty) ...[
-            const BusSection('Fares for a part of the way', under: 'Leave one empty and it is typed when the seat is booked.'),
+            BusSection(busWords.routeParts, under: busWords.routePartsText),
             for (final (a, b) in pairs)
               Padding(
                 key: ValueKey('$a|$b'),
                 padding: const EdgeInsets.only(bottom: 10),
                 child: Row(
                   children: [
-                    Expanded(flex: 3, child: Text('$a to $b', style: t.bodyMedium)),
+                    Expanded(flex: 3, child: Text(busWords.fromTo(a, b), style: t.bodyMedium)),
                     const SizedBox(width: 10),
-                    Expanded(flex: 2, child: BusMoney(_parts.putIfAbsent((a, b), TextEditingController.new), 'Fare', dense: true)),
+                    Expanded(flex: 2, child: BusMoney(_parts.putIfAbsent((a, b), TextEditingController.new), busWords.fare, dense: true)),
                   ],
                 ),
               ),
           ],
         ],
       ),
-      bottomNavigationBar: busSaveBar(context, label: 'Save the route', onTap: _busy ? null : _save),
+      bottomNavigationBar: busSaveBar(context, label: busWords.routeSave, onTap: _busy ? null : _save),
     );
   }
 }
@@ -538,9 +539,9 @@ class _TimetablePage extends StatelessWidget {
     final c = context.watch<BusController>();
     final setup = c.setup;
     return BusListPage(
-      title: 'Timetable',
-      empty: 'No times yet. Add the trips that run by themselves, and each day offers them with one tap.',
-      add: 'Add a time',
+      title: busWords.timetable,
+      empty: busWords.timesEmpty,
+      add: busWords.timeAdd,
       onAdd: c.canEdit && setup.ready ? () => _open(context, const _TimingForm(), width: 560, height: 700) : null,
       children: [
         for (final x in setup.timings)
@@ -593,20 +594,20 @@ class _TimingFormState extends State<_TimingForm> {
     );
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.timing == null ? 'Add a time' : 'Change the time'),
+        title: Text(widget.timing == null ? busWords.timeAdd : busWords.timeChange),
         actions: [
           if (widget.timing != null)
-            IconButton(tooltip: 'Delete', onPressed: () => _run(() => _c.deleteTiming(widget.timing!)), icon: const Icon(Icons.delete_outline_rounded)),
+            IconButton(tooltip: texts.delete, onPressed: () => _run(() => _c.deleteTiming(widget.timing!)), icon: const Icon(Icons.delete_outline_rounded)),
         ],
       ),
       body: ListView(
         padding: EdgeInsets.fromLTRB(side, 0, side, 24),
         children: [
-          const BusSection('Route'),
+          BusSection(busWords.route),
           chips([for (final r in _c.setup.routes) (r.id, r.title)], _route, (v) => setState(() => _route = v)),
-          const BusSection('Bus'),
+          BusSection(busWords.bus),
           chips([for (final v in _c.setup.vehicles) (v.id, v.look.title)], _bus, (v) => setState(() => _bus = v)),
-          const BusSection('Leaves at'),
+          BusSection(busWords.leavesAt),
           Align(
             alignment: Alignment.centerLeft,
             child: OutlinedButton.icon(
@@ -619,15 +620,15 @@ class _TimingFormState extends State<_TimingForm> {
               label: Text(clock(_leaves)),
             ),
           ),
-          const BusSection('On these days'),
+          BusSection(busWords.timeDays),
           _WeekdayChips(days: _days, onDays: (d) => setState(() => _days = d)),
           const SizedBox(height: 16),
-          const BusNotice('Trips already added keep the time and the bus they have.'),
+          BusNotice(busWords.timeKept),
         ],
       ),
       bottomNavigationBar: busSaveBar(
         context,
-        label: 'Save the time',
+        label: busWords.timeSave,
         onTap: _busy || _days == 0
             ? null
             : () => _run(() => _c.saveTiming(id: widget.timing?.id, routeId: _route, vehicleId: _bus, leaves: _leaves, weekdays: _days)),

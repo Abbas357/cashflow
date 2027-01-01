@@ -5,6 +5,8 @@ import '../core/utils/phone_search.dart';
 import '../data/models/models.dart';
 import '../data/repositories/ledger_repository.dart';
 import '../data/repositories/tailor_repository.dart';
+import '../l10n/shared_texts.dart';
+import '../l10n/tailor_texts.dart';
 import '../services/receipt.dart';
 import '../services/reminders.dart';
 import 'dues.dart';
@@ -17,9 +19,9 @@ int _cents(num v) => (v * 100).round();
 
 double _money(int cents) => cents / 100;
 
-String piecesText(int n) => '$n ${n == 1 ? 'piece' : 'pieces'}';
+String piecesText(int n) => tailorWords.piecesCount(n);
 
-String lateText(int days) => 'Late by $days ${days == 1 ? 'day' : 'days'}';
+String lateText(int days) => tailorWords.lateBy(days);
 
 /// More than a fifth away from the last one: asked about once, never refused.
 bool farFrom(double now, double last) => (now - last).abs() > last / 5 + 1e-9;
@@ -38,9 +40,9 @@ List<MeasureChange> changesFrom(TailorSet? last, TailorSet now, TailorGarment ga
 }
 
 String changeText(MeasureChange c, TailorUnit unit) => switch ((c.now, c.was)) {
-  (final now?, final was?) => '${c.field.name} ${unit.text(now)}, was ${unit.text(was)}',
-  (final now?, _) => '${c.field.name} ${unit.text(now)}, new',
-  (_, final was?) => '${c.field.name} left empty, was ${unit.text(was)}',
+  (final now?, final was?) => tailorWords.measureWas(c.field.name, unit.text(now), unit.text(was)),
+  (final now?, _) => tailorWords.measureIsNew(c.field.name, unit.text(now)),
+  (_, final was?) => tailorWords.measureLeftEmpty(c.field.name, unit.text(was)),
   _ => c.field.name,
 };
 
@@ -60,7 +62,7 @@ class OrderState {
   const OrderState(this.order, this.person, this.customer, this.items, this.payments, this.today, {this.clash = false});
 
   String get id => order.id;
-  String get name => person?.name ?? 'Customer';
+  String get name => person?.name ?? tailorWords.customer;
   String get number => '${order.number}';
   bool get counts => !order.cancelled;
 
@@ -153,15 +155,21 @@ class ClientState {
 }
 
 enum OrderFilter {
-  all('All'),
-  late('Late'),
-  today('Today'),
-  week('This week'),
-  ready('Ready'),
-  delivered('Delivered');
+  all,
+  late,
+  today,
+  week,
+  ready,
+  delivered;
 
-  final String label;
-  const OrderFilter(this.label);
+  String get label => switch (this) {
+    all => tailorWords.filterAll,
+    late => texts.late,
+    today => texts.today,
+    week => tailorWords.filterWeek,
+    ready => tailorWords.ready,
+    delivered => tailorWords.delivered,
+  };
 }
 
 typedef MonthOrders = ({DateTime month, int orders, int pieces, int delivered, double value, double received});
@@ -260,7 +268,7 @@ class TailorBook {
   List<(OrderState, double)> allocate(String personId, double amount) {
     final owing = [for (final o in counted) if (o.order.personId == personId && o.owing) o]..sort(_oldestFirst);
     var left = _cents(amount);
-    if (left > owing.fold(0, (s, o) => s + _cents(o.balance))) throw const TailorRefused('That is more than the customer owes.');
+    if (left > owing.fold(0, (s, o) => s + _cents(o.balance))) throw TailorRefused(tailorWords.refuseMoreThanOwed);
     final out = <(OrderState, double)>[];
     for (final o in owing) {
       if (left <= 0) break;
@@ -434,62 +442,74 @@ bool _finds(String search, String name, String phone, List<String> numbers) {
 }
 
 /// 0300 1234567 and +92 300 1234567 are one number.
-String _hello(OrderState o) => 'Hello ${o.name.trim().split(RegExp(r'\s+')).first}';
-
-String _from(String shop) => shop.trim().isEmpty ? '' : ' at ${shop.trim()}';
+String _first(String name) => name.trim().split(RegExp(r'\s+')).first;
 
 /// "Your clothes are ready" with the balance, or that the trial is near, or what is owed on delivered ones.
 String tailorAskText(OrderState o, String shop) {
-  final owes = o.owing ? ' ${Fmt.money(o.balance)} is still to pay.' : '';
-  if (o.delivered) return '${_hello(o)}, ${Fmt.money(o.balance)} is still to pay for order ${o.number}${_from(shop)}. Please pay it at your earliest. Thank you.';
-  if (o.ready) return '${_hello(o)}, your clothes are ready${_from(shop)} (order ${o.number}).$owes Thank you.';
-  if (o.order.trialOn case final trial? when !trial.isBefore(o.today)) {
-    final when = switch (daysBetween(o.today, trial)) {
-      0 => 'today',
-      1 => 'tomorrow',
-      _ => 'on ${Fmt.day(trial)}',
-    };
-    return '${_hello(o)}, the trial of your clothes${_from(shop)} is $when (order ${o.number}). Thank you.';
+  final t = tailorWords;
+  final name = _first(o.name), at = shop.trim(), from = at.isEmpty ? 'none' : 'shop', day = Fmt.day(o.order.deliveryOn);
+  final owes = o.owing ? t.askOwes(Fmt.money(o.balance)) : null;
+  final List<String?> said;
+  if (o.delivered) {
+    said = [t.askOwed(from, name, Fmt.money(o.balance), o.number, at), t.askThanks];
+  } else if (o.ready) {
+    said = [t.askReady(from, name, at, o.number), owes, t.askThanks];
+  } else if (o.order.trialOn case final trial? when !trial.isBefore(o.today)) {
+    said = [
+      switch (daysBetween(o.today, trial)) {
+        0 => t.askTrialToday(from, name, at, o.number),
+        1 => t.askTrialTomorrow(from, name, at, o.number),
+        _ => t.askTrialOn(from, name, at, Fmt.day(trial), o.number),
+      },
+      t.askThanks,
+    ];
+  } else if (o.lateDays > 0) {
+    said = [t.askLate(from, name, at, o.number, day), owes];
+  } else {
+    said = [t.askWillBeReady(from, name, at, day, o.number), owes, t.askThanks];
   }
-  if (o.lateDays > 0) {
-    return '${_hello(o)}, your clothes${_from(shop)} (order ${o.number}) were promised for ${Fmt.day(o.order.deliveryOn)} and need a little longer. '
-        'Sorry for the delay; you will hear as soon as they are ready.$owes';
-  }
-  return '${_hello(o)}, your clothes${_from(shop)} will be ready on ${Fmt.day(o.order.deliveryOn)} (order ${o.number}).$owes Thank you.';
+  return said.nonNulls.join(' ');
 }
 
 /// For everything a customer owes, over all their orders.
-String tailorDuesText(ClientState c, String shop) =>
-    'Hello ${c.name.trim().split(RegExp(r'\s+')).first}, ${Fmt.money(c.owed)} is still to pay${_from(shop)} for '
-    '${[for (final o in c.orders.reversed) if (o.owing) 'order ${o.number}'].join(', ')}. Thank you.';
-
-String deliverySay(OrderState o, int days) {
-  final head = switch (days) {
-    < 0 => lateText(-days),
-    0 => 'Deliver today',
-    1 => 'Deliver tomorrow',
-    _ => 'Deliver in $days days',
-  };
-  return '$head: order ${o.number}, ${o.name}, ${piecesText(o.piecesLeft)}${o.ready ? ', ready' : ''}';
+String tailorDuesText(ClientState c, String shop) {
+  final t = tailorWords;
+  final at = shop.trim();
+  final orders = [for (final o in c.orders.reversed) if (o.owing) t.orderInside(o.number)].join(texts.comma);
+  return '${t.askDues(at.isEmpty ? 'none' : 'shop', _first(c.name), Fmt.money(c.owed), at, orders)} ${t.askThanks}';
 }
 
-MoneyReceipt tailorPayment(TailorReceipt r, TailorBook book, {required String shop}) {
+String deliverySay(OrderState o, int days) {
+  final when = switch (days) {
+    < 0 => lateText(-days),
+    0 => tailorWords.dueToday,
+    1 => tailorWords.dueTomorrow,
+    _ => tailorWords.dueInDays(days),
+  };
+  final say = o.ready ? tailorWords.dueDeliverReady : tailorWords.dueDeliver;
+  return say(when, o.number, o.name, piecesText(o.piecesLeft));
+}
+
+MoneyReceipt tailorPayment(TailorReceipt r, TailorBook book, {required String shop, TailorTexts? texts, SharedTexts? say}) {
+  final t = texts ?? tailorWords;
+  final shared = say ?? sharedTexts.now;
   final owed = book.customer(r.personId)?.owed ?? 0;
   final s = book.settings;
   return MoneyReceipt(
-    title: 'Payment receipt',
+    texts: shared,
+    title: t.receiptPayment,
     number: receiptNumber(r.id),
     date: r.at,
     issuer: shop,
     issuerLines: [for (final l in [s.address, s.phone]) if (l.trim().isNotEmpty) l.trim()],
     payer: r.rows.first.$1.name,
     payerPhone: r.rows.first.$1.person?.phone ?? '',
-    about: '${r.rows.length == 1 ? 'Order' : 'Orders'} ${[for (final (o, _) in r.rows) o.number].join(', ')}',
-    lines: [for (final (o, p) in r.rows) ('Order ${o.number}', p.amount)],
+    about: t.receiptOrders(r.rows.length, [for (final (o, _) in r.rows) o.number].join(shared.comma)),
+    lines: [for (final (o, p) in r.rows) (t.orderNumbered(o.number), p.amount)],
     amount: r.amount,
     outstanding: owed,
-    outstandingFor: owed >= 0.005 ? 'all their orders' : '',
-    note: [r.method.label, if (r.note.trim().isNotEmpty) r.note.trim()].join(', '),
+    outstandingFor: owed >= 0.005 ? t.receiptAllOrders : '',
+    note: [r.method.label, if (r.note.trim().isNotEmpty) r.note.trim()].join(shared.comma),
   );
 }
 
@@ -498,19 +518,20 @@ List<DueItem> tailorDueOf(TailorBook book, Account account) => [
   for (final o in book.open) ...[
     DueItem(key: 'tailor:delivery:${o.id}', due: o.order.deliveryOn, title: account.name, account: account.id, say: (days) => deliverySay(o, days)),
     if (o.order.trialOn case final trial?)
-      for (final (ahead, day) in [(1, 'tomorrow'), (0, 'today')])
+      for (final ahead in [1, 0])
         DueItem(
           key: 'tailor:trial$ahead:${o.id}',
           due: dayAfter(trial, -ahead),
           title: account.name,
           account: account.id,
-          say: (_) => 'Trial $day: order ${o.number}, ${o.name}',
+          say: (_) => ahead == 0 ? tailorWords.dueTrialToday(o.number, o.name) : tailorWords.dueTrialTomorrow(o.number, o.name),
           nudge: true,
         ),
   ],
 ];
 
 Future<List<DueItem>> tailorDue(LedgerRepository ledger) async {
+  await tailorTexts.follow();
   final repo = TailorRepository(ledger);
   return [
     for (final a in await ledger.accounts())

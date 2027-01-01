@@ -1,14 +1,27 @@
+import '../../l10n/shared_texts.dart';
+import '../../l10n/shop_texts.dart';
 import 'models.dart';
 
 enum ShopUnit {
-  piece('Piece', 'pc'),
-  kg('Kilogram', 'kg'),
-  litre('Litre', 'L'),
-  pack('Pack', 'pack');
+  piece,
+  kg,
+  litre,
+  pack;
 
-  final String label;
-  final String short;
-  const ShopUnit(this.label, this.short);
+  String get label => switch (this) {
+    piece => texts.unitPiece,
+    kg => texts.unitKg,
+    litre => texts.unitLitre,
+    pack => texts.unitPack,
+  };
+
+  /// After a number.
+  String get short => switch (this) {
+    piece => texts.unitPieceShort,
+    kg => texts.unitKgShort,
+    litre => texts.unitLitreShort,
+    pack => texts.unitPackShort,
+  };
 
   bool get loose => this == kg || this == litre;
 
@@ -17,13 +30,17 @@ enum ShopUnit {
 
 /// Credit is not a method: it is what was left unpaid.
 enum PayMethod {
-  cash('Cash'),
-  card('Card'),
-  bank('Bank transfer'),
-  wallet('Mobile wallet');
+  cash,
+  card,
+  bank,
+  wallet;
 
-  final String label;
-  const PayMethod(this.label);
+  String get label => switch (this) {
+    cash => texts.methodCash,
+    card => texts.methodCard,
+    bank => texts.methodBank,
+    wallet => texts.methodWallet,
+  };
 
   static PayMethod parse(String? v) => values.where((m) => m.name == v).firstOrNull ?? cash;
 }
@@ -282,10 +299,6 @@ class ShopSale {
   double get returnedCost => returns.fold(0, (s, m) => s + m.cost * m.quantity);
   double returnedOf(String lineId) => returns.where((m) => m.lineId == lineId).fold(0, (s, m) => s + m.quantity);
 
-  String get payLabel {
-    if (paid < 0.005 && onCredit) return 'Credit';
-    return onCredit ? '${method.label} and credit' : method.label;
-  }
 
   ShopSale withDetail(List<SaleLine> lines, List<StockMove> returns) => ShopSale(
     id: id,
@@ -344,14 +357,19 @@ class ShopSale {
   };
 }
 
-enum StockKind {
-  opening('Opening stock'),
-  restock('Restock'),
-  correction('Correction'),
-  returned('Returned');
+// An extension: a label inside the class would bring the texts of Shop along wherever a sale is used.
+extension ShopSaleText on ShopSale {
+  String get payLabel {
+    if (paid < 0.005 && onCredit) return shopWords.credit;
+    return onCredit ? shopWords.payCreditAnd(method.name) : method.label;
+  }
+}
 
-  final String label;
-  const StockKind(this.label);
+enum StockKind {
+  opening,
+  restock,
+  correction,
+  returned;
 
   String get code => this == returned ? 'return' : name;
 

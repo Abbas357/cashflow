@@ -5,6 +5,8 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/responsive.dart';
 import '../../data/models/models.dart';
+import '../../l10n/shared_texts.dart';
+import '../../l10n/tailor_texts.dart';
 import '../../state/settings_controller.dart';
 import '../../state/tailor_controller.dart';
 import '../widgets/common.dart';
@@ -25,7 +27,7 @@ class GarmentsPage extends StatelessWidget {
 
   Future<void> _add(BuildContext context) async {
     final c = context.read<TailorController>();
-    final typed = await _askGarment(context, title: 'Add a garment');
+    final typed = await _askGarment(context, title: tailorWords.garmentAdd);
     if (typed == null || !context.mounted) return;
     String? id;
     final ok = await tailorTry(context, () async => id = await c.saveGarment(name: typed.$1, price: typed.$2, styles: const []));
@@ -40,21 +42,21 @@ class GarmentsPage extends StatelessWidget {
     final all = c.book.garments;
     final side = context.isPhone ? 16.0 : 24.0;
     return Scaffold(
-      appBar: AppBar(title: const Text('Garments and measurements')),
+      appBar: AppBar(title: Text(tailorWords.garmentsTitle)),
       body: ReorderableListView.builder(
         padding: EdgeInsets.fromLTRB(side, 8, side, 24).clearOfSystemBars(context),
         buildDefaultDragHandles: false,
         header: Padding(
           padding: const EdgeInsets.only(bottom: 12, left: 4),
           child: Text(
-            'Open a garment to change its price, its measurements and its styles. Switch off what you do not make.',
+            tailorWords.garmentsText,
             style: t.bodySmall?.copyWith(color: cash.muted),
           ),
         ),
         footer: c.canEdit
             ? Align(
                 alignment: Alignment.centerLeft,
-                child: TextButton.icon(onPressed: () => _add(context), icon: const Icon(Icons.add_rounded), label: const Text('Add a garment')),
+                child: TextButton.icon(onPressed: () => _add(context), icon: const Icon(Icons.add_rounded), label: Text(tailorWords.garmentAdd)),
               )
             : null,
         itemCount: all.length,
@@ -76,15 +78,15 @@ class GarmentsPage extends StatelessWidget {
                 leading: c.canEdit
                     ? ReorderableDragStartListener(
                         index: i,
-                        child: const Padding(
-                          padding: EdgeInsets.all(10),
-                          child: Icon(Icons.drag_indicator_rounded, semanticLabel: 'Drag to another place'),
+                        child: Padding(
+                          padding: const EdgeInsets.all(10),
+                          child: Icon(Icons.drag_indicator_rounded, semanticLabel: tailorWords.dragHandle),
                         ),
                       )
                     : const SizedBox(width: 12),
                 title: Text(g.name, style: g.hidden ? t.titleSmall?.copyWith(color: cash.muted) : t.titleSmall),
                 subtitle: Text(
-                  '${g.price >= 0.005 ? Fmt.money(g.price) : 'No price yet'}  ·  ${g.shown.length} measurements',
+                  [g.price >= 0.005 ? Fmt.money(g.price) : tailorWords.garmentNoPrice, tailorWords.garmentMeasurements(g.shown.length)].join('  ·  '),
                   style: t.bodySmall?.copyWith(color: cash.muted),
                 ),
                 trailing: Switch(
@@ -121,21 +123,21 @@ Future<(String, double)?> _askGarment(BuildContext context, {required String tit
               autofocus: true,
               maxLength: 100,
               textCapitalization: TextCapitalization.sentences,
-              decoration: const InputDecoration(labelText: 'Garment', counterText: ''),
+              decoration: InputDecoration(labelText: tailorWords.garment, counterText: ''),
             ),
             const SizedBox(height: 14),
-            TailorMoneyField(price, 'Usual price (optional)'),
+            TailorMoneyField(price, tailorWords.garmentPrice),
           ],
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+        TextButton(onPressed: () => Navigator.pop(ctx), child: Text(texts.cancel)),
         FilledButton(
           style: FilledButton.styleFrom(minimumSize: const Size(88, 44)),
           onPressed: () {
             if (name.text.trim().isNotEmpty) Navigator.pop(ctx, (name.text.trim(), typedMoney(price)));
           },
-          child: const Text('Save'),
+          child: Text(texts.save),
         ),
       ],
     ),
@@ -161,9 +163,9 @@ class GarmentPage extends StatelessWidget {
   Future<void> _style(BuildContext context, TailorGarment g, [String? old]) async {
     final typed = await promptText(
       context,
-      title: old == null ? 'Add a style' : 'Change the style',
+      title: old == null ? tailorWords.styleAdd : tailorWords.styleChange,
       initial: old ?? '',
-      label: 'Style, or a choice such as Collar/Ban',
+      label: tailorWords.styleLabel,
     );
     if (typed == null || !context.mounted) return;
     final clean = typed.split('/').map((s) => s.trim()).where((s) => s.isNotEmpty).join('/');
@@ -181,7 +183,7 @@ class GarmentPage extends StatelessWidget {
     if (g == null) {
       return Scaffold(
         appBar: AppBar(),
-        body: const EmptyState(icon: Icons.checkroom_rounded, title: 'Not here', message: 'This garment is no longer here.'),
+        body: EmptyState(icon: Icons.checkroom_rounded, title: tailorWords.notHere, message: tailorWords.garmentGone),
       );
     }
     final side = context.isPhone ? 16.0 : 24.0;
@@ -210,18 +212,18 @@ class GarmentPage extends StatelessWidget {
               child: ListTile(
                 leading: const Icon(Icons.checkroom_rounded),
                 title: Text(g.name),
-                subtitle: Text(g.price >= 0.005 ? 'Usual price ${Fmt.money(g.price)}' : 'No price yet'),
+                subtitle: Text(g.price >= 0.005 ? tailorWords.garmentUsual(Fmt.money(g.price)) : tailorWords.garmentNoPrice),
                 trailing: c.canEdit ? const Icon(Icons.edit_outlined) : null,
                 onTap: !c.canEdit
                     ? null
                     : () async {
-                        final typed = await _askGarment(context, title: 'Change the garment', garment: g);
+                        final typed = await _askGarment(context, title: tailorWords.garmentChange, garment: g);
                         if (typed == null || !context.mounted) return;
                         await tailorTry(context, () => c.saveGarment(id: g.id, name: typed.$1, price: typed.$2, styles: g.styles, hidden: g.hidden));
                       },
               ),
             ),
-            section('Styles', 'Chosen with the measurements. Collar/Ban is a choice of one.'),
+            section(tailorWords.styles, tailorWords.stylesText),
             Wrap(
               spacing: 8,
               runSpacing: 8,
@@ -231,18 +233,18 @@ class GarmentPage extends StatelessWidget {
                     label: Text(s),
                     onPressed: c.canEdit ? () => _style(context, g, s) : null,
                     onDeleted: c.canEdit ? () => _styles(context, g, [for (final x in g.styles) if (x != s) x]) : null,
-                    deleteButtonTooltipMessage: 'Remove',
+                    deleteButtonTooltipMessage: texts.remove,
                   ),
-                if (c.canEdit) ActionChip(avatar: const Icon(Icons.add_rounded, size: 18), label: const Text('Add a style'), onPressed: () => _style(context, g)),
+                if (c.canEdit) ActionChip(avatar: const Icon(Icons.add_rounded, size: 18), label: Text(tailorWords.styleAdd), onPressed: () => _style(context, g)),
               ],
             ),
-            section('Measurements', 'In the order they are taken. One that is switched off keeps what was written before.'),
+            section(tailorWords.measurements, tailorWords.fieldsText),
           ],
         ),
         footer: c.canEdit
             ? Align(
                 alignment: Alignment.centerLeft,
-                child: TextButton.icon(onPressed: () => _field(context, g), icon: const Icon(Icons.add_rounded), label: const Text('Add a measurement')),
+                child: TextButton.icon(onPressed: () => _field(context, g), icon: const Icon(Icons.add_rounded), label: Text(tailorWords.fieldAdd)),
               )
             : null,
         itemCount: g.fields.length,
@@ -268,9 +270,9 @@ class GarmentPage extends StatelessWidget {
                     if (c.canEdit)
                       ReorderableDragStartListener(
                         index: i,
-                        child: const Padding(
-                          padding: EdgeInsets.all(10),
-                          child: Icon(Icons.drag_indicator_rounded, semanticLabel: 'Drag to another place'),
+                        child: Padding(
+                          padding: const EdgeInsets.all(10),
+                          child: Icon(Icons.drag_indicator_rounded, semanticLabel: tailorWords.dragHandle),
                         ),
                       )
                     else
@@ -332,13 +334,13 @@ class _FieldDialogState extends State<_FieldDialog> {
             borderRadius: BorderRadius.circular(14),
           ),
           child: code.isEmpty
-              ? const SizedBox(width: 56, height: 56, child: Center(child: Text('None')))
+              ? SizedBox(width: 56, height: 56, child: Center(child: Text(tailorWords.none)))
               : FigureThumb(TailorFigure.man, code, side: 56),
         ),
       ),
     );
     return AlertDialog(
-      title: Text(widget.field == null ? 'Add a measurement' : 'Change the measurement'),
+      title: Text(widget.field == null ? tailorWords.fieldAdd : tailorWords.fieldChange),
       content: SizedBox(
         width: 400,
         child: SingleChildScrollView(
@@ -351,28 +353,28 @@ class _FieldDialogState extends State<_FieldDialog> {
                 autofocus: widget.field == null,
                 maxLength: 100,
                 textCapitalization: TextCapitalization.sentences,
-                decoration: const InputDecoration(labelText: 'Measurement', counterText: ''),
+                decoration: InputDecoration(labelText: tailorWords.field, counterText: ''),
               ),
               const SizedBox(height: 14),
-              Text('Picture: ${tailorPictures[_picture]?.label ?? 'none'}', style: t.labelLarge),
+              Text(switch (tailorPictures[_picture]) { final p? => tailorWords.fieldPicture(p.label), null => tailorWords.fieldPictureNone }, style: t.labelLarge),
               const SizedBox(height: 8),
               Wrap(
                 spacing: 4,
                 runSpacing: 4,
-                children: [choice('', 'No picture'), for (final MapEntry(:key, :value) in tailorPictures.entries) choice(key, value.label)],
+                children: [choice('', tailorWords.pictureNone), for (final MapEntry(:key, :value) in tailorPictures.entries) choice(key, value.label)],
               ),
             ],
           ),
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+        TextButton(onPressed: () => Navigator.pop(context), child: Text(texts.cancel)),
         FilledButton(
           style: FilledButton.styleFrom(minimumSize: const Size(88, 44)),
           onPressed: () {
             if (_name.text.trim().isNotEmpty) Navigator.pop(context, (_name.text.trim(), _picture));
           },
-          child: const Text('Save'),
+          child: Text(texts.save),
         ),
       ],
     );

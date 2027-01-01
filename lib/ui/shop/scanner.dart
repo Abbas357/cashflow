@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
+import '../../l10n/shared_texts.dart';
 import '../../state/app_lock.dart';
 import '../parts.dart';
 import '../widgets/common.dart';
@@ -89,9 +90,10 @@ class _ScanCatcherState extends State<ScanCatcher> {
 Future<void> openCameraScanner(
   BuildContext context, {
   required Future<String?> Function(String code) onCode,
-  String title = 'Scan barcodes',
-  String hint = 'Point the camera at a barcode.',
+  String? title,
+  String? hint,
 }) async {
   if (!await loadPart(context, cameraScanPart) || !context.mounted) return;
-  await openAdaptive<void>(context, cameraScanner(onCode, title: title, hint: hint), width: 520, height: 600);
+  final page = cameraScanner(onCode, title: title ?? texts.cameraTitle, hint: hint ?? texts.cameraHint);
+  await openAdaptive<void>(context, page, width: 520, height: 600);
 }

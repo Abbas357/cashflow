@@ -11,7 +11,6 @@ class RentRepository {
 
   Database get db => ledger.db;
 
-  static const _fromAdvance = 'From the advance';
 
   static const _liveAccount = 'account_id IN (SELECT id FROM accounts WHERE deleted_at IS NULL)';
 
@@ -159,7 +158,7 @@ class RentRepository {
         final left = t.copyWith(endOn: DateTime(endOn.year, endOn.month, endOn.day), advanceBack: advanceBack);
         await txn.update('rent_tenancies', {...left.toRow(), 'updated_at': isoNow()}, where: 'id = ?', whereArgs: [t.id]);
         if (keptForRent >= 0.005) {
-          await txn.insert('rent_payments', _payment(t, keptForRent, endOn, _fromAdvance).toRow());
+          await txn.insert('rent_payments', _payment(t, keptForRent, endOn, RentPayment.fromAdvance).toRow());
         }
       });
 
@@ -171,7 +170,7 @@ class RentRepository {
       'rent_payments',
       _gone,
       where: 'tenancy_id = ? AND note = ? AND deleted_at IS NULL',
-      whereArgs: [t.id, _fromAdvance],
+      whereArgs: [t.id, RentPayment.fromAdvance],
     );
   });
 

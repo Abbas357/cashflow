@@ -6,6 +6,8 @@ import '../../core/utils/formatters.dart';
 import '../../core/utils/id_card.dart';
 import '../../core/utils/responsive.dart';
 import '../../data/models/models.dart';
+import '../../l10n/bus_texts.dart';
+import '../../l10n/shared_texts.dart';
 import '../../state/bus_controller.dart';
 import '../../state/bus_paper.dart';
 import '../debt/debt_widgets.dart' show DebtButton;
@@ -83,8 +85,8 @@ class _MoneySheetState extends State<_MoneySheet> {
     final v = typedMoney(_amount);
     setState(() {
       _error = v > widget.most + 0.004
-          ? 'At most ${Fmt.money(widget.most)}'
-          : (v < 0.005 && !widget.mayBeNothing ? 'Enter the amount' : null);
+          ? busWords.moneyAtMost(Fmt.money(widget.most))
+          : (v < 0.005 && !widget.mayBeNothing ? busWords.amountMissing : null);
     });
     if (_error == null) Navigator.pop(context, (amount: v, method: _method));
   }
@@ -130,7 +132,7 @@ Future<void> openTicketPage(BuildContext context, String ticketId, {void Functio
       value: c,
       child: Builder(
         builder: (context) => Scaffold(
-          appBar: AppBar(title: const Text('Ticket')),
+          appBar: AppBar(title: Text(busWords.ticket)),
           body: TicketPane(
             ticketId: ticketId,
             onGone: () => Navigator.of(context).pop(),
@@ -197,24 +199,24 @@ class _TicketPaneState extends State<TicketPane> {
   Future<void> _receive(TicketState t) async {
     final got = await askBusMoney(
       context,
-      title: 'Receive payment',
-      label: 'Amount received',
-      action: 'Receive payment',
+      title: busWords.moneyReceive,
+      label: busWords.moneyReceived,
+      action: busWords.moneyReceive,
       most: t.owed,
-      under: (v) => t.owed - v >= 0.005 ? '${Fmt.money(t.owed - v)} stays to pay' : '${t.name} has then paid in full',
+      under: (v) => t.owed - v >= 0.005 ? busWords.staysToPay(Fmt.money(t.owed - v)) : busWords.moneyThenPaid(t.name),
     );
-    if (got != null && mounted) await busTry(context, () => _c.receive(t.id, got.amount, got.method), done: '${Fmt.money(got.amount)} received');
+    if (got != null && mounted) await busTry(context, () => _c.receive(t.id, got.amount, got.method), done: busWords.moneyReceivedDone(Fmt.money(got.amount)));
   }
 
   Future<void> _confirm(TicketState t) async {
     final got = await askBusMoney(
       context,
-      title: 'Confirm and issue the ticket',
-      label: 'Paid now',
-      action: 'Issue ticket',
+      title: busWords.ticketConfirmTitle,
+      label: busWords.paidNow,
+      action: busWords.ticketIssue,
       most: t.charged - t.paid,
       mayBeNothing: true,
-      under: (v) => t.charged - v >= 0.005 ? '${Fmt.money(t.charged - v)} stays to pay' : 'Paid in full',
+      under: (v) => t.charged - v >= 0.005 ? busWords.staysToPay(Fmt.money(t.charged - v)) : busWords.moneyInFull,
     );
     if (got == null || !mounted) return;
     if (await busTry(context, () => _c.confirm(t.id, paidNow: got.amount, method: got.method)) && mounted) await showBusTicket(context, t.id);
@@ -223,45 +225,45 @@ class _TicketPaneState extends State<TicketPane> {
   Future<void> _giveBack(TicketState t) async {
     final got = await askBusMoney(
       context,
-      title: 'Give money back to ${t.name}',
-      label: 'Given back',
-      action: 'Give back',
+      title: busWords.moneyBackTo(t.name),
+      label: busWords.givenBack,
+      action: busWords.moneyBack,
       most: t.toGiveBack,
       color: context.cash.outButton,
     );
-    if (got != null && mounted) await busTry(context, () => _c.giveBack(t.id, got.amount, got.method), done: '${Fmt.money(got.amount)} given back');
+    if (got != null && mounted) await busTry(context, () => _c.giveBack(t.id, got.amount, got.method), done: busWords.moneyBackDone(Fmt.money(got.amount)));
   }
 
   Future<void> _cancel(TicketState t) async {
     if (t.paid < 0.005) {
       final yes = await confirm(
         context,
-        title: t.booked ? 'Cancel this ticket?' : 'Cancel this reservation?',
-        message: '${t.seatsText} can then be booked by someone else.',
-        confirmLabel: t.booked ? 'Cancel the ticket' : 'Cancel it',
+        title: t.booked ? busWords.ticketCancelTitle : busWords.reservationCancelTitle,
+        message: busWords.ticketCancelText(t.seats.length, t.seatNames),
+        confirmLabel: t.booked ? busWords.ticketCancel : busWords.reservationCancel,
       );
-      if (yes && mounted) await busTry(context, () => _c.cancelTicket(t.id), done: 'Cancelled');
+      if (yes && mounted) await busTry(context, () => _c.cancelTicket(t.id), done: busWords.ticketCancelled);
       return;
     }
     final got = await askBusMoney(
       context,
-      title: 'Cancel the ticket of ${t.name}',
-      label: 'Money given back',
-      action: 'Cancel the ticket',
+      title: busWords.ticketCancelOf(t.name),
+      label: busWords.ticketCancelBack,
+      action: busWords.ticketCancel,
       most: t.paid,
       mayBeNothing: true,
       color: context.cash.outButton,
-      under: (v) => t.paid - v >= 0.005 ? '${Fmt.money(t.paid - v)} of ${Fmt.money(t.paid)} is kept, as income' : 'All of what was paid',
+      under: (v) => t.paid - v >= 0.005 ? busWords.ticketCancelKept(Fmt.money(t.paid - v), Fmt.money(t.paid)) : busWords.ticketCancelAll,
     );
     if (got != null && mounted) {
-      await busTry(context, () => _c.cancelTicket(t.id, refund: got.amount, method: got.method), done: 'Cancelled. ${t.seatsText} can be booked again.');
+      await busTry(context, () => _c.cancelTicket(t.id, refund: got.amount, method: got.method), done: busWords.ticketCancelDone(t.seats.length, t.seatNames));
     }
   }
 
   Future<void> _move(TicketState t) async {
     final to = await openMoveTicket(context, t);
     if (to == null || !mounted) return;
-    toast(context, 'Moved to ${Fmt.dayShort(to.trip.day)}, ${clock(to.trip.leaves)}');
+    toast(context, busWords.ticketMoved(Fmt.dayShort(to.trip.day), clock(to.trip.leaves)));
     // The bus it was opened from no longer has it.
     widget.onGone();
   }
@@ -270,14 +272,14 @@ class _TicketPaneState extends State<TicketPane> {
     context,
     person: _c.passenger(t),
     message: busReminder(t, company: _c.company, settings: _c.setup.settings),
-    subject: 'Your bus on ${Fmt.dayShort(t.trip.day)}',
+    subject: busWords.remindSubject(Fmt.dayShort(t.trip.day)),
   );
 
   Future<void> _unpay(BusPayment p) async {
     final yes = await confirm(
       context,
-      title: 'Delete this ${p.refund ? 'money given back' : 'payment'}?',
-      message: '${Fmt.money(p.amount)} by ${p.method.label.toLowerCase()} on ${Fmt.dayShort(p.day)}. Only for one written by mistake.',
+      title: p.refund ? busWords.backDeleteTitle : busWords.paymentDeleteTitle,
+      message: busWords.paymentDeleteText(p.method.name, Fmt.money(p.amount), Fmt.dayShort(p.day)),
     );
     if (yes && mounted) await busTry(context, () => _c.deletePayment(p));
   }
@@ -287,7 +289,7 @@ class _TicketPaneState extends State<TicketPane> {
     final trip = _trip;
     final k = trip?.ticket(widget.ticketId);
     if (trip == null || k == null) {
-      return Center(child: _loading ? const CircularProgressIndicator() : const Text('This ticket is no longer here.'));
+      return Center(child: _loading ? const CircularProgressIndicator() : Text(busWords.ticketGone));
     }
     final t = Theme.of(context).textTheme;
     final c = context.cash;
@@ -322,7 +324,7 @@ class _TicketPaneState extends State<TicketPane> {
                       k.number,
                       if (k.ticket.phone.isNotEmpty) k.ticket.phone,
                       if (k.ticket.email.isNotEmpty) k.ticket.email,
-                      if (card.isNotEmpty) 'card ends in $card',
+                      if (card.isNotEmpty) busWords.ticketCard(card),
                     ].join('  ·  '),
                     style: t.bodySmall?.copyWith(color: c.muted),
                   ),
@@ -352,12 +354,12 @@ class _TicketPaneState extends State<TicketPane> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('${s.seat.from} to ${s.seat.to}', style: t.bodyMedium),
+                            Text(busWords.fromTo(s.seat.from, s.seat.to), style: t.bodyMedium),
                             Text(
                               [
                                 Fmt.money(s.seat.fare),
                                 if (s.seat.name.isNotEmpty) s.seat.name,
-                                if (s.seat.sex != null) s.seat.sex!.label.toLowerCase(),
+                                if (s.seat.sex != null) busWords.sexInside(s.seat.sex!.name),
                               ].join('  ·  '),
                               style: t.bodySmall?.copyWith(color: c.muted),
                             ),
@@ -365,10 +367,10 @@ class _TicketPaneState extends State<TicketPane> {
                         ),
                       ),
                       if (change && widget.onChangeSeat != null && k.holds)
-                        IconButton(tooltip: 'Change seat', onPressed: () => widget.onChangeSeat!(s), icon: const Icon(Icons.swap_horiz_rounded)),
+                        IconButton(tooltip: busWords.seatChange, onPressed: () => widget.onChangeSeat!(s), icon: const Icon(Icons.swap_horiz_rounded)),
                       if (k.booked)
                         IconButton(
-                          tooltip: s.seat.boarded ? 'Boarded${change ? '. Tap to undo' : ''}' : 'Mark boarded',
+                          tooltip: s.seat.boarded ? change ? busWords.boardedUndo : busWords.boarded : busWords.boardedMark,
                           onPressed: change ? () => busTry(context, () => _c.setBoarded(trip.id, [s.id], boarded: !s.seat.boarded)) : null,
                           icon: Icon(
                             s.seat.boarded ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
@@ -386,10 +388,10 @@ class _TicketPaneState extends State<TicketPane> {
         ),
         const SizedBox(height: 12),
         if (k.discount >= 0.005) ...[
-          BusSum(k.seats.length == 1 ? 'Fare' : 'Fares', Fmt.money(k.fares)),
-          BusSum('Discount', '-${Fmt.money(k.discount)}'),
+          BusSum(k.seats.length == 1 ? busWords.fare : busWords.fares, Fmt.money(k.fares)),
+          BusSum(busWords.discount, '-${Fmt.money(k.discount)}'),
         ],
-        BusSum('Total', Fmt.money(k.charged), strong: true),
+        BusSum(texts.total, Fmt.money(k.charged), strong: true),
         for (final p in k.payments)
           Row(
             children: [
@@ -397,14 +399,14 @@ class _TicketPaneState extends State<TicketPane> {
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
-                  '${p.refund ? 'Given back' : 'Paid'} ${Fmt.dayShort(p.day)}, ${p.method.label.toLowerCase()}',
+                  p.refund ? busWords.ticketBackOn(p.method.name, Fmt.dayShort(p.day)) : busWords.ticketPaidOn(p.method.name, Fmt.dayShort(p.day)),
                   style: t.bodySmall?.copyWith(color: c.muted),
                 ),
               ),
               Text('${p.refund ? '-' : ''}${Fmt.money(p.amount)}', style: moneyStyle(t.bodyMedium)),
               if (edit && !_c.today.isAfter(k.inTime(p) ? trip.trip.lastDay : p.day) && !(trip.trip.closed && k.inTime(p)))
                 IconButton(
-                  tooltip: 'Delete',
+                  tooltip: texts.delete,
                   visualDensity: VisualDensity.compact,
                   onPressed: () => _unpay(p),
                   icon: Icon(Icons.close_rounded, size: 18, color: c.muted),
@@ -413,42 +415,43 @@ class _TicketPaneState extends State<TicketPane> {
                 const SizedBox(height: 34),
             ],
           ),
-        if (k.owing) BusSum('Still to pay', Fmt.money(k.owed), strong: true, color: c.outText),
-        if (k.toGiveBack >= 0.005) BusSum('To give back', Fmt.money(k.toGiveBack), strong: true, color: c.outText),
-        if (k.cancelled && k.kept >= 0.005) BusSum('Kept, as income', Fmt.money(k.kept)),
+        if (k.owing) BusSum(busWords.stillToPay, Fmt.money(k.owed), strong: true, color: c.outText),
+        if (k.toGiveBack >= 0.005) BusSum(busWords.toGiveBack, Fmt.money(k.toGiveBack), strong: true, color: c.outText),
+        if (k.cancelled && k.kept >= 0.005) BusSum(busWords.ticketKept, Fmt.money(k.kept)),
         const SizedBox(height: 16),
         if (change && !k.booked) ...[
-          DebtButton(label: 'Confirm and issue', icon: issueIcon, color: colors.collect, onTap: () => _confirm(k)),
+          DebtButton(label: busWords.ticketConfirm, icon: issueIcon, color: colors.collect, onTap: () => _confirm(k)),
           const SizedBox(height: 8),
         ],
         if (edit && k.owing) ...[
-          DebtButton(label: 'Receive payment', icon: collectIcon, color: colors.collect, onTap: () => _receive(k)),
+          DebtButton(label: busWords.moneyReceive, icon: collectIcon, color: colors.collect, onTap: () => _receive(k)),
           const SizedBox(height: 8),
         ],
         if (edit && k.toGiveBack >= 0.005) ...[
-          DebtButton(label: 'Give money back', icon: Icons.north_east_rounded, color: c.outButton, onTap: () => _giveBack(k)),
+          DebtButton(label: busWords.moneyGiveBack, icon: Icons.north_east_rounded, color: c.outButton, onTap: () => _giveBack(k)),
           const SizedBox(height: 8),
         ],
         OutlinedButton.icon(
           style: OutlinedButton.styleFrom(minimumSize: const Size(0, 48)),
           onPressed: () => showBusTicket(context, k.id),
           icon: const Icon(issueIcon, size: 20),
-          label: Text(k.booked || k.cancelled ? 'Show, send or print the ticket' : 'Show, send or print it'),
+          label: Text(k.booked || k.cancelled ? busWords.ticketShow : busWords.reservationShow),
         ),
         const SizedBox(height: 8),
         Wrap(
           spacing: 4,
           children: [
             if (edit && !k.cancelled && !trip.trip.cancelled && (k.owing || (k.status == TicketStatus.reserved && trip.canBook)))
-              small(Icons.notifications_active_outlined, 'Remind', () => _remind(k)),
+              small(Icons.notifications_active_outlined, busWords.ticketRemind, () => _remind(k)),
             if (change)
               small(
                 Icons.edit_outlined,
-                'Change',
+                texts.change,
                 () => openBookingForm(context, tripId: trip.id, ticketId: k.id),
               ),
-            if ((change && k.holds) || (settle && !trip.isFinal && k.holds)) small(Icons.directions_bus_outlined, 'Move to another trip', () => _move(k)),
-            if (change || (settle && trip.canChange)) small(Icons.block_rounded, k.booked ? 'Cancel the ticket' : 'Cancel it', () => _cancel(k), color: c.outText),
+            if ((change && k.holds) || (settle && !trip.isFinal && k.holds)) small(Icons.directions_bus_outlined, busWords.ticketMove, () => _move(k)),
+            if (change || (settle && trip.canChange))
+              small(Icons.block_rounded, k.booked ? busWords.ticketCancel : busWords.reservationCancel, () => _cancel(k), color: c.outText),
           ],
         ),
       ],
@@ -527,13 +530,21 @@ class _MovePageState extends State<_MovePage> {
     _next();
   });
 
+  String get _who => busWords.seatsNamedInside(widget.ticket.seats.length, widget.ticket.name, widget.ticket.seatNames);
+
+  String _moving(SeatOf s) {
+    final to = _seats[s.id];
+    final line = to == null ? busWords.moveSeatWhich(s.seat.seat) : busWords.moveSeatTo(s.seat.seat, to);
+    return s.seat.name.isEmpty ? line : texts.labelled(s.seat.name, line);
+  }
+
   void _next() => _placing = widget.ticket.seats.where((s) => !_seats.containsKey(s.id)).firstOrNull?.id;
 
   void _tap(BusSeat seat) {
     final free = _to!.seat(seat.name)!.free;
     final taken = _seats.entries.where((e) => e.value == seat.name).firstOrNull?.key;
     if (!free) {
-      toast(context, 'Seat ${seat.name} is taken.');
+      toast(context, busWords.seatTaken(seat.name));
       return;
     }
     setState(() {
@@ -567,7 +578,7 @@ class _MovePageState extends State<_MovePage> {
       appBar: AppBar(
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          children: [const Text('Move to another trip'), Text('${widget.ticket.name}, ${widget.ticket.seatsText.toLowerCase()}', style: t.labelSmall)],
+          children: [Text(busWords.ticketMove), Text(_who, style: t.labelSmall)],
         ),
       ),
       body: ListView(
@@ -576,7 +587,7 @@ class _MovePageState extends State<_MovePage> {
           Row(
             children: [
               IconButton(
-                tooltip: 'Day before',
+                tooltip: busWords.dayBefore,
                 onPressed: _day.isAfter(_c.today) ? () => _show(dayAfter(_day, -1)) : null,
                 icon: const Icon(Icons.chevron_left_rounded),
               ),
@@ -587,7 +598,7 @@ class _MovePageState extends State<_MovePage> {
                   style: t.titleMedium?.copyWith(fontWeight: FontWeight.w700),
                 ),
               ),
-              IconButton(tooltip: 'Day after', onPressed: () => _show(dayAfter(_day, 1)), icon: const Icon(Icons.chevron_right_rounded)),
+              IconButton(tooltip: busWords.dayAfterTip, onPressed: () => _show(dayAfter(_day, 1)), icon: const Icon(Icons.chevron_right_rounded)),
             ],
           ),
           const SizedBox(height: 6),
@@ -597,7 +608,7 @@ class _MovePageState extends State<_MovePage> {
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 24),
               child: Text(
-                'No other trip on this day has ${widget.ticket.seats.length == 1 ? 'a free seat' : '${widget.ticket.seats.length} free seats'}.',
+                busWords.moveNone(widget.ticket.seats.length),
                 textAlign: TextAlign.center,
                 style: t.bodyMedium?.copyWith(color: c.muted),
               ),
@@ -618,7 +629,7 @@ class _MovePageState extends State<_MovePage> {
                         Row(
                           children: [
                             Expanded(child: Text('${clock(x.trip.leaves)}  ${x.title}', style: t.titleSmall?.copyWith(fontWeight: FontWeight.w700))),
-                            Text('${x.available} free', style: t.bodySmall),
+                            Text(busWords.moveFree(x.available), style: t.bodySmall),
                           ],
                         ),
                         Text(x.trip.bus.title, style: t.bodySmall?.copyWith(color: c.muted)),
@@ -630,7 +641,7 @@ class _MovePageState extends State<_MovePage> {
                 ),
               ),
           if (to != null) ...[
-            const BusSection('Seats', under: 'The same seats are kept where they are free. Tap a seat to change it.'),
+            BusSection(busWords.seats, under: busWords.moveSeatsText),
             Wrap(
               spacing: 8,
               runSpacing: 8,
@@ -639,9 +650,7 @@ class _MovePageState extends State<_MovePage> {
                   ChoiceChip(
                     showCheckmark: false,
                     selected: _placing == s.id,
-                    label: Text(
-                      '${s.seat.name.isEmpty ? '' : '${s.seat.name}: '}${s.seat.seat} to ${_seats[s.id] ?? 'which seat?'}',
-                    ),
+                    label: Text(_moving(s)),
                     onSelected: (_) => setState(() {
                       _seats.remove(s.id);
                       _placing = s.id;
@@ -657,7 +666,7 @@ class _MovePageState extends State<_MovePage> {
       ),
       bottomNavigationBar: busSaveBar(
         context,
-        label: 'Move the ticket',
+        label: busWords.moveSave,
         icon: Icons.directions_bus_outlined,
         onTap: to == null || _busy || _seats.length != widget.ticket.seats.length ? null : _save,
       ),

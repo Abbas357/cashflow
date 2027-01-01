@@ -4,6 +4,8 @@ import 'package:pdf/widgets.dart' as pw;
 
 import '../core/utils/formatters.dart';
 import '../data/models/models.dart';
+import '../l10n/shared_texts.dart';
+import '../l10n/shop_texts.dart';
 import '../state/shop.dart';
 
 class ShopPdf {
@@ -16,8 +18,12 @@ class ShopPdf {
     required ShopDetails details,
     required ShopSale sale,
     String? customer,
+    ShopTexts? texts,
+    SharedTexts? say,
   }) async {
-    final doc = pw.Document(title: 'Receipt ${sale.number}', author: shopName);
+    final words = texts ?? shopWords;
+    final shared = say ?? sharedTexts.now;
+    final doc = pw.Document(title: words.receiptNumber(sale.number), author: shopName);
     const small = pw.TextStyle(fontSize: 8);
     final bold = pw.TextStyle(fontSize: 9, fontWeight: pw.FontWeight.bold);
     pw.Widget row(String a, String b, {pw.TextStyle? style}) => pw.Padding(
@@ -50,44 +56,44 @@ class ShopPdf {
               ),
             if (details.phone.isNotEmpty) pw.Center(child: pw.Text(details.phone, style: small)),
             pw.SizedBox(height: 6),
-            row('Receipt ${sale.number}', Fmt.stamp(sale.occurredAt), style: small),
-            if (customer != null) row('Customer', customer, style: small),
+            row(words.receiptNumber(sale.number), Fmt.stamp(sale.occurredAt), style: small),
+            if (customer != null) row(words.customer, customer, style: small),
             rule(),
             for (final l in sale.lines) ...[
               pw.Text(l.name, style: const pw.TextStyle(fontSize: 9)),
               row(
-                '  ${qtyText(l.quantity)} ${l.unit == ShopUnit.piece ? 'x' : l.unit.short} ${Fmt.money(l.price)}',
+                '  ${saleLineText(l, words)}',
                 Fmt.money(l.total),
               ),
             ],
             rule(),
             if (sale.discount > 0) ...[
-              row('Subtotal', Fmt.money(sale.subtotal)),
-              row('Discount', '-${Fmt.money(sale.discount)}'),
+              row(words.subtotal, Fmt.money(sale.subtotal)),
+              row(words.discount, '-${Fmt.money(sale.discount)}'),
             ],
-            row('Total', Fmt.money(sale.total), style: pw.TextStyle(fontSize: 11, fontWeight: pw.FontWeight.bold)),
-            if (sale.paid > 0) row('Paid by ${sale.method.label.toLowerCase()}', Fmt.money(sale.paid)),
+            row(shared.total, Fmt.money(sale.total), style: pw.TextStyle(fontSize: 11, fontWeight: pw.FontWeight.bold)),
+            if (sale.paid > 0) row(words.paidBy(sale.method.name), Fmt.money(sale.paid)),
             if (sale.method == PayMethod.cash && sale.received > sale.paid) ...[
-              row('Cash received', Fmt.money(sale.received)),
-              row('Change', Fmt.money(sale.change), style: bold),
+              row(words.cashReceived, Fmt.money(sale.received)),
+              row(words.change, Fmt.money(sale.change), style: bold),
             ],
             if (sale.onCredit) ...[
-              row('On credit', Fmt.money(sale.owed), style: bold),
-              if (sale.dueOn != null) row('Due', Fmt.dayShort(sale.dueOn!)),
+              row(words.onCredit, Fmt.money(sale.owed), style: bold),
+              if (sale.dueOn != null) row(words.due, Fmt.dayShort(sale.dueOn!)),
             ],
             if (sale.returns.isNotEmpty) ...[
               rule(),
-              pw.Text('Returned', style: bold),
+              pw.Text(words.returned, style: bold),
               for (final m in sale.returns)
                 row(
-                  '  ${qtyText(m.quantity)} x ${sale.lines.where((l) => l.id == m.lineId).firstOrNull?.name ?? ''}',
+                  '  ${words.receiptTimes(qtyText(m.quantity), sale.lines.where((l) => l.id == m.lineId).firstOrNull?.name ?? '')}',
                   '-${Fmt.money(m.refund)}',
                 ),
             ],
             rule(),
             pw.Center(
               child: pw.Text(
-                details.footer.isEmpty ? 'Thank you' : details.footer,
+                details.footer.isEmpty ? shared.thankYou : details.footer,
                 style: small,
                 textAlign: pw.TextAlign.center,
               ),
@@ -101,7 +107,7 @@ class ShopPdf {
 
   /// A 13 digit code prints as EAN-13, anything else as Code 128.
   static Future<Uint8List> labels(List<({ShopProduct product, int copies})> items) async {
-    final doc = pw.Document(title: 'Price labels');
+    final doc = pw.Document(title: shopWords.labelsTitle);
     final all = [
       for (final i in items)
         for (var n = 0; n < i.copies; n++) i.product,

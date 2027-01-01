@@ -5,6 +5,8 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/days.dart';
 import '../../core/utils/formatters.dart';
 import '../../data/models/models.dart';
+import '../../l10n/shared_texts.dart';
+import '../../l10n/shop_texts.dart';
 import '../../state/ledger_controller.dart';
 import '../../state/period.dart';
 import '../../state/settings_controller.dart';
@@ -14,14 +16,19 @@ import 'products_view.dart';
 import 'shop_widgets.dart';
 
 enum _Period {
-  today('Today'),
-  week('This week'),
-  month('This month'),
-  lastMonth('Last month'),
-  year('This year');
+  today,
+  week,
+  month,
+  lastMonth,
+  year;
 
-  final String label;
-  const _Period(this.label);
+  String get label => switch (this) {
+    today => texts.today,
+    week => shopWords.periodWeek,
+    month => texts.thisMonth,
+    lastMonth => texts.lastMonth,
+    year => texts.thisYear,
+  };
 
   (DateTime, DateTime) bounds(SettingsController settings) {
     final now = DateTime.now();
@@ -62,9 +69,9 @@ class _OverviewViewState extends State<OverviewView> {
     final staff = {
       for (final m in await shop.ledger.repo.members(shop.accountId))
         m.userId: m.userId == me
-            ? 'You'
+            ? texts.you
             : (m.displayName.isNotEmpty ? m.displayName : (m.email.isNotEmpty ? m.email : m.phone)),
-      me: 'You',
+      me: texts.you,
     };
     return (sales: sales, stats: ShopStats.of(sales), sold: sold, staff: staff);
   }
@@ -156,29 +163,29 @@ class _OverviewViewState extends State<OverviewView> {
     return [
       Kpi(
         icon: Icons.trending_up_rounded,
-        label: 'Sales',
+        label: shopWords.sales,
         value: veiled(context, Fmt.money(s.sales)),
         color: c.inText,
         note: _period.label,
       ),
       Kpi(
         icon: Icons.receipt_outlined,
-        label: 'Number of sales',
+        label: shopWords.overviewCount,
         value: '${s.count}',
-        note: 'Average ${veiled(context, Fmt.money(s.average))}',
+        note: shopWords.overviewAverage(veiled(context, Fmt.money(s.average))),
       ),
       Kpi(
         icon: Icons.savings_outlined,
-        label: 'Profit',
+        label: shopWords.profit,
         value: veiled(context, Fmt.money(s.profit)),
         color: s.profit >= 0 ? null : c.outText,
-        note: 'Margin ${margin.toStringAsFixed(0)}%',
+        note: shopWords.margin(margin.toStringAsFixed(0)),
       ),
-      Kpi(icon: Icons.sell_outlined, label: 'Discounts', value: veiled(context, Fmt.money(s.discounts))),
-      Kpi(icon: Icons.assignment_return_outlined, label: 'Refunds', value: veiled(context, Fmt.money(s.refunds))),
+      Kpi(icon: Icons.sell_outlined, label: shopWords.discounts, value: veiled(context, Fmt.money(s.discounts))),
+      Kpi(icon: Icons.assignment_return_outlined, label: shopWords.overviewRefunds, value: veiled(context, Fmt.money(s.refunds))),
       Kpi(
         icon: Icons.schedule_rounded,
-        label: 'Sold on credit',
+        label: shopWords.overviewOnCredit,
         value: veiled(context, Fmt.money(s.onCredit)),
         color: s.onCredit > 0 ? warnColor(context) : null,
       ),
@@ -346,15 +353,15 @@ class _Trend extends StatelessWidget {
     final top = bars.fold(0.0, (m, b) => b.$2 > m ? b.$2 : m);
     final busiest = bars.isEmpty ? null : bars.reduce((a, b) => b.$2 > a.$2 ? b : a);
     return _Card(
-      title: byDay ? 'Sales by day' : 'Sales by hour',
+      title: byDay ? shopWords.overviewByDay : shopWords.overviewByHour,
       trailing: busiest == null || top == 0
           ? null
           : Text(
-              byDay ? 'Best: day ${busiest.$1}' : 'Busiest: ${busiest.$1}:00',
+              byDay ? shopWords.overviewBestDay(busiest.$1) : shopWords.overviewBusiest(busiest.$1),
               style: t.bodySmall?.copyWith(color: c.muted),
             ),
       child: bars.isEmpty || top == 0
-          ? const _Empty('No sales in this period.')
+          ? _Empty(shopWords.noSales)
           : SizedBox(
               height: 150,
               child: Row(
@@ -363,7 +370,9 @@ class _Trend extends StatelessWidget {
                   for (final (label, v) in bars)
                     Expanded(
                       child: Tooltip(
-                        message: '${byDay ? 'Day $label' : '$label:00'}: ${veiled(context, Fmt.money(v))}',
+                        message: byDay
+                            ? shopWords.overviewDay(label, veiled(context, Fmt.money(v)))
+                            : shopWords.overviewHour(label, veiled(context, Fmt.money(v))),
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.end,
                           children: [
@@ -405,23 +414,23 @@ class _Methods extends StatelessWidget {
     final c = context.cash;
     final rows = [
       for (final m in PayMethod.values)
-        if ((stats.byMethod[m] ?? 0) > 0) (payIcon(m), m.label, stats.byMethod[m]!),
-      if (stats.onCredit > 0) (payIcon(null), 'On credit', stats.onCredit),
+        if ((stats.byMethod[m] ?? 0) > 0) (payIcon(m), m.label, stats.byMethod[m]!, false),
+      if (stats.onCredit > 0) (payIcon(null), shopWords.onCredit, stats.onCredit, true),
     ];
     final all = rows.fold(0.0, (s, r) => s + r.$3);
     return _Card(
-      title: 'How customers paid',
+      title: shopWords.overviewMethods,
       child: rows.isEmpty
-          ? const _Empty('No sales in this period.')
+          ? _Empty(shopWords.noSales)
           : Column(
               children: [
-                for (final (icon, label, v) in rows)
+                for (final (icon, label, v, onCredit) in rows)
                   _BarRow(
                     leading: Icon(icon, size: 18, color: c.muted),
                     label: label,
                     value: veiled(context, Fmt.money(v)),
                     share: all == 0 ? 0 : v / all,
-                    color: label == 'On credit' ? warnColor(context) : c.inButton,
+                    color: onCredit ? warnColor(context) : c.inButton,
                   ),
               ],
             ),
@@ -440,9 +449,9 @@ class _Categories extends StatelessWidget {
     final rows = stats.byCategory.entries.toList()..sort((a, b) => b.value.compareTo(a.value));
     final all = rows.fold(0.0, (s, r) => s + r.value);
     return _Card(
-      title: 'Sales by category',
+      title: shopWords.overviewByCategory,
       child: rows.isEmpty
-          ? const _Empty('No sales in this period.')
+          ? _Empty(shopWords.noSales)
           : Column(
               children: [
                 for (final r in rows.take(8))
@@ -450,7 +459,7 @@ class _Categories extends StatelessWidget {
                     final cat = shop.category(r.key);
                     return _BarRow(
                       leading: CircleAvatar(radius: 5, backgroundColor: tint(context, cat?.color)),
-                      label: cat?.name ?? 'No category',
+                      label: cat?.name ?? shopWords.noCategory,
                       value: veiled(context, Fmt.money(r.value)),
                       share: all == 0 ? 0 : r.value / all,
                       color: tint(context, cat?.color),
@@ -473,9 +482,9 @@ class _Best extends StatelessWidget {
     final t = Theme.of(context).textTheme;
     final c = context.cash;
     return _Card(
-      title: 'Best sellers',
+      title: shopWords.overviewBest,
       child: stats.best.isEmpty
-          ? const _Empty('No sales in this period.')
+          ? _Empty(shopWords.noSales)
           : Column(
               children: [
                 for (final (i, b) in stats.best.take(8).indexed)
@@ -528,10 +537,10 @@ class _Reorder extends StatelessWidget {
     final t = Theme.of(context).textTheme;
     final list = shop.reorder;
     return _Card(
-      title: 'Low on stock',
-      trailing: list.isEmpty ? null : TextButton(onPressed: onAll, child: Text('All ${list.length}')),
+      title: shopWords.overviewLow,
+      trailing: list.isEmpty ? null : TextButton(onPressed: onAll, child: Text(shopWords.overviewLowAll(list.length))),
       child: list.isEmpty
-          ? const _Empty('Everything is above its minimum.')
+          ? _Empty(shopWords.overviewLowNone)
           : Column(
               children: [
                 for (final p in list.take(7))
@@ -592,18 +601,20 @@ class _Stock extends StatelessWidget {
       ),
     );
     return _Card(
-      title: 'Stock on hand',
+      title: shopWords.overviewStock,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          line('Worth at cost', veiled(context, Fmt.money(v.cost))),
-          line('Worth at selling price', veiled(context, Fmt.money(v.value))),
-          line('Profit in it', veiled(context, Fmt.money(v.value - v.cost)), color: c.inText),
+          line(shopWords.overviewAtCost, veiled(context, Fmt.money(v.cost))),
+          line(shopWords.overviewAtPrice, veiled(context, Fmt.money(v.value))),
+          line(shopWords.overviewProfitIn, veiled(context, Fmt.money(v.value - v.cost)), color: c.inText),
           const Divider(height: 20),
-          line('Not sold in 30 days', '${dead.length} products', color: dead.isEmpty ? null : warnColor(context)),
+          line(shopWords.overviewUnsold, shopWords.overviewUnsoldCount(dead.length), color: dead.isEmpty ? null : warnColor(context)),
           if (dead.isNotEmpty) ...[
             Text(
-              '${veiled(context, Fmt.money(deadValue))} at cost: ${dead.take(4).map((p) => p.name).join(', ')}${dead.length > 4 ? ' and more' : ''}',
+              dead.length > 4
+                  ? shopWords.overviewUnsoldMore(veiled(context, Fmt.money(deadValue)), dead.take(4).map((p) => p.name).join(texts.comma))
+                  : shopWords.overviewUnsoldNames(veiled(context, Fmt.money(deadValue)), dead.map((p) => p.name).join(texts.comma)),
               style: t.bodySmall?.copyWith(color: c.muted),
             ),
           ],
@@ -622,7 +633,7 @@ class _Expiring extends StatelessWidget {
     final t = Theme.of(context).textTheme;
     final list = shop.expiring();
     return _Card(
-      title: 'Expiring soon',
+      title: shopWords.overviewExpiring,
       child: Column(
         children: [
           for (final e in list.take(7))
@@ -667,20 +678,20 @@ class _Owed extends StatelessWidget {
         if (p.theyOwe) p,
     ];
     return _Card(
-      title: 'Credit',
+      title: shopWords.credit,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
-              Expanded(child: Text('Customers owe you', style: t.bodyMedium)),
+              Expanded(child: Text(shopWords.customersOweYou, style: t.bodyMedium)),
               Text(veiled(context, Fmt.money(shop.credit.toGet)), style: moneyStyle(t.bodyMedium, color: c.inText)),
             ],
           ),
           const SizedBox(height: 8),
           Row(
             children: [
-              Expanded(child: Text('You owe suppliers', style: t.bodyMedium)),
+              Expanded(child: Text(shopWords.youOweSuppliers, style: t.bodyMedium)),
               Text(veiled(context, Fmt.money(shop.credit.toGive)), style: moneyStyle(t.bodyMedium, color: c.outText)),
             ],
           ),
@@ -720,12 +731,12 @@ class _Staff extends StatelessWidget {
     final rows = stats.byStaff.entries.toList()..sort((a, b) => b.value.$2.compareTo(a.value.$2));
     final all = rows.fold(0.0, (s, r) => s + r.value.$2);
     return _Card(
-      title: 'Sales by person',
+      title: shopWords.overviewByPerson,
       child: Column(
         children: [
           for (final r in rows)
             _BarRow(
-              label: '${names[r.key] ?? 'Someone else'}  ·  ${r.value.$1} ${r.value.$1 == 1 ? 'sale' : 'sales'}',
+              label: shopWords.overviewPerson(names[r.key] ?? shopWords.overviewSomeone, r.value.$1),
               value: veiled(context, Fmt.money(r.value.$2)),
               share: all == 0 ? 0 : r.value.$2 / all,
               color: c.inButton,
@@ -769,7 +780,7 @@ Future<void> openTillDialog(BuildContext context) async {
             if (!s.isOpen) s,
         ];
         return AlertDialog(
-          title: Text(till == null ? 'Open the till' : 'Close the till'),
+          title: Text(till == null ? shopWords.tillOpen : shopWords.tillClose),
           content: SizedBox(
             width: 420,
             child: SingleChildScrollView(
@@ -778,33 +789,33 @@ Future<void> openTillDialog(BuildContext context) async {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   if (till == null) ...[
-                    Text('Count the cash in the drawer before the first sale.', style: t.bodyMedium),
+                    Text(shopWords.tillOpenText, style: t.bodyMedium),
                     const SizedBox(height: 14),
                     AmountField(
                       controller: amount,
-                      label: 'Cash in the drawer',
+                      label: shopWords.tillInDrawer,
                       autofocus: true,
                       onChanged: (_) => setState(() {}),
                     ),
                   ] else ...[
-                    line('Opened', Fmt.stamp(till.openedAt)),
-                    line('Cash at the start', Fmt.money(till.opening)),
-                    line('Cash expected now', Fmt.money(expected ?? 0)),
+                    line(shopWords.tillOpened, Fmt.stamp(till.openedAt)),
+                    line(shopWords.tillAtStart, Fmt.money(till.opening)),
+                    line(shopWords.tillExpected, Fmt.money(expected ?? 0)),
                     Text(
-                      'The start, plus cash sales and other cash lines since, less cash paid out.',
+                      shopWords.tillExpectedText,
                       style: t.bodySmall?.copyWith(color: c.muted),
                     ),
                     const SizedBox(height: 14),
                     AmountField(
                       controller: amount,
-                      label: 'Cash counted',
+                      label: shopWords.tillCounted,
                       autofocus: true,
                       onChanged: (_) => setState(() {}),
                     ),
                     if (diff != null) ...[
                       const SizedBox(height: 8),
                       line(
-                        diff.abs() < 0.005 ? 'Matches' : (diff > 0 ? 'More than expected' : 'Short'),
+                        diff.abs() < 0.005 ? shopWords.tillMatches : (diff > 0 ? shopWords.tillMore : shopWords.tillShort),
                         Fmt.money(diff.abs()),
                         color: diff.abs() < 0.005 ? c.inText : (diff > 0 ? c.inText : c.outText),
                       ),
@@ -812,19 +823,21 @@ Future<void> openTillDialog(BuildContext context) async {
                     const SizedBox(height: 10),
                     TextField(
                       controller: note,
-                      decoration: const InputDecoration(labelText: 'Note (optional)'),
+                      decoration: InputDecoration(labelText: shopWords.noteOptional),
                     ),
                   ],
                   if (closed.isNotEmpty) ...[
                     const SizedBox(height: 18),
-                    Text('Last closes', style: t.labelLarge),
+                    Text(shopWords.tillLast, style: t.labelLarge),
                     const SizedBox(height: 4),
                     for (final s in closed.take(5))
                       () {
                         final d = s.difference ?? 0;
                         return line(
                           '${Fmt.dayShort(s.closedAt!)}, ${Fmt.time(s.closedAt!)}',
-                          d.abs() < 0.005 ? 'Matched' : '${d > 0 ? 'Over' : 'Short'} ${Fmt.money(d.abs())}',
+                          d.abs() < 0.005
+                              ? shopWords.tillMatched
+                              : (d > 0 ? shopWords.tillOver(Fmt.money(d.abs())) : shopWords.tillShortBy(Fmt.money(d.abs()))),
                           color: d.abs() < 0.005 ? c.muted : (d > 0 ? c.inText : c.outText),
                         );
                       }(),
@@ -834,7 +847,7 @@ Future<void> openTillDialog(BuildContext context) async {
             ),
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+            TextButton(onPressed: () => Navigator.pop(ctx), child: Text(texts.cancel)),
             FilledButton(
               onPressed: counted == null || counted < 0
                   ? null
@@ -846,7 +859,7 @@ Future<void> openTillDialog(BuildContext context) async {
                         await shop.closeTill(counted, note: note.text);
                       }
                     },
-              child: Text(till == null ? 'Open' : 'Close the till'),
+              child: Text(till == null ? texts.open : shopWords.tillClose),
             ),
           ],
         );

@@ -6,6 +6,9 @@ import 'package:provider/provider.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/responsive.dart';
+import '../../data/models/models.dart';
+import '../../l10n/rent_texts.dart';
+import '../../l10n/shared_texts.dart';
 import '../../state/rent_controller.dart';
 import '../debt/debt_widgets.dart' show DebtButton;
 import '../dues/month_grid.dart';
@@ -27,7 +30,7 @@ class UnitPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final name = context.select<RentController, String?>((r) => r.unit(unitId)?.unit.name);
     return Scaffold(
-      appBar: AppBar(title: Text(name ?? 'Unit')),
+      appBar: AppBar(title: Text(name ?? rentWords.unit)),
       body: UnitPane(unitId: unitId, onGone: () => Navigator.maybePop(context)),
     );
   }
@@ -44,9 +47,9 @@ class TenancyPage extends StatelessWidget {
     final t = rent.tenancy(tenancyId);
     final side = context.isPhone ? 16.0 : 24.0;
     return Scaffold(
-      appBar: AppBar(title: Text(t?.name ?? 'Tenant')),
+      appBar: AppBar(title: Text(t?.name ?? rentWords.tenant)),
       body: t == null
-          ? const EmptyState(icon: Icons.person_off_outlined, title: 'Not here any more', message: 'This tenant was deleted.')
+          ? EmptyState(icon: Icons.person_off_outlined, title: texts.notHereNow, message: rentWords.tenantGoneText)
           : ListView(
               padding: EdgeInsets.fromLTRB(side, 16, side, 24).clearOfSystemBars(context),
               children: [
@@ -79,11 +82,10 @@ class UnitPane extends StatelessWidget {
         final n = u.all.length;
         final ok = await confirm(
           context,
-          title: 'Delete ${u.unit.name}?',
+          title: texts.deleteTitle(u.unit.name),
           message: n == 0
-              ? 'The unit and its costs will be removed from this account.'
-              : 'The unit, its costs and $n ${n == 1 ? 'tenant' : 'tenants'} with every payment will be removed. '
-                    'To keep the history when a tenant leaves, close the tenancy instead.',
+              ? rentWords.unitDeleteText
+              : rentWords.unitDeleteAll(n),
         );
         if (!ok) return;
         await rent.deleteUnit(u.unit);
@@ -96,10 +98,10 @@ class UnitPane extends StatelessWidget {
     final rent = context.watch<RentController>();
     final u = rent.unit(unitId);
     if (u == null) {
-      return const EmptyState(
+      return EmptyState(
         icon: Icons.home_work_outlined,
-        title: 'Not here any more',
-        message: 'This unit was deleted from the account.',
+        title: texts.notHereNow,
+        message: rentWords.unitGoneText,
       );
     }
     final t = Theme.of(context).textTheme;
@@ -126,14 +128,14 @@ class UnitPane extends StatelessWidget {
             ),
             if (rent.canEdit)
               PopupMenuButton<String>(
-                tooltip: 'Unit options',
+                tooltip: rentWords.unitOptions,
                 onSelected: (v) => _menu(context, v, u),
                 itemBuilder: (_) => [
-                  const PopupMenuItem(value: 'edit', child: Text('Edit unit')),
-                  const PopupMenuItem(value: 'cost', child: Text('Add a cost')),
-                  const PopupMenuItem(
+                  PopupMenuItem(value: 'edit', child: Text(rentWords.unitEdit)),
+                  PopupMenuItem(value: 'cost', child: Text(rentWords.unitAddCost)),
+                  PopupMenuItem(
                     value: 'delete',
-                    child: Text('Delete unit', style: TextStyle(color: AppTheme.errorColor)),
+                    child: Text(rentWords.unitDelete, style: const TextStyle(color: AppTheme.errorColor)),
                   ),
                 ],
               ),
@@ -154,7 +156,7 @@ class UnitPane extends StatelessWidget {
           const SizedBox(height: 18),
           Padding(
             padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
-            child: Text('Tenants before', style: t.titleSmall?.copyWith(color: c.muted)),
+            child: Text(rentWords.tenantsBefore, style: t.titleSmall?.copyWith(color: c.muted)),
           ),
           Card(
             margin: EdgeInsets.zero,
@@ -192,10 +194,10 @@ class _EmptyCard extends StatelessWidget {
           children: [
             Icon(Icons.meeting_room_outlined, size: 36, color: c.muted),
             const SizedBox(height: 8),
-            Text('Empty', style: t.titleMedium),
+            Text(rentWords.empty, style: t.titleMedium),
             const SizedBox(height: 4),
             Text(
-              unit.others.isEmpty ? 'No tenant yet.' : 'The last tenant left. It can take a new one.',
+              unit.others.isEmpty ? rentWords.unitNoTenant : rentWords.unitTenantLeft,
               style: t.bodySmall?.copyWith(color: c.muted),
               textAlign: TextAlign.center,
             ),
@@ -204,7 +206,7 @@ class _EmptyCard extends StatelessWidget {
               SizedBox(
                 width: 220,
                 child: DebtButton(
-                  label: 'Add tenant',
+                  label: rentWords.tenantAdd,
                   icon: addTenantIcon,
                   color: rentColors(context).add,
                   height: 46,
@@ -242,10 +244,9 @@ class TenancyCard extends StatelessWidget {
         final n = s.payments.length;
         final ok = await confirm(
           context,
-          title: 'Delete ${s.name}?',
+          title: texts.deleteTitle(s.name),
           message:
-              'The tenant${n == 0 ? '' : ' and $n ${n == 1 ? 'payment' : 'payments'}'} will be removed, as if never entered. '
-              'When a tenant moves out, use Tenant leaving instead to keep the history.',
+              n == 0 ? rentWords.tenantDeleteText : rentWords.tenantDeletePayments(n),
         );
         if (!ok) return;
         await rent.deleteTenancy(s.tenancy);
@@ -260,8 +261,8 @@ class TenancyCard extends StatelessWidget {
       showSendReminder(
         context,
         person: tenancy.person,
-        message: rentAskText(tenancy, unit?.unit.name ?? 'your unit'),
-        subject: 'Rent reminder',
+        message: rentAskText(tenancy, unit?.unit.name ?? rentWords.yourUnit),
+        subject: rentWords.remindSubject,
       ),
     );
   }
@@ -279,17 +280,21 @@ class TenancyCard extends StatelessWidget {
     final next = s.nextChange;
     final advance = ten.advance < 0.005
         ? null
-        : 'Advance ${Fmt.money(ten.advance)}${ten.advanceReturned ? ', returned' : ten.advanceKept ? ', kept' : ' held'}';
+        : ten.advanceReturned
+        ? rentWords.advanceReturned(Fmt.money(ten.advance))
+        : ten.advanceKept
+        ? rentWords.advanceKept(Fmt.money(ten.advance))
+        : rentWords.advanceHeld(Fmt.money(ten.advance));
     final facts = [
-      '${Fmt.money(s.rentNow)} a month, due on ${dueDayText(ten.dueDay)}',
+      rentWords.factRent(Fmt.money(s.rentNow), dueDayText(ten.dueDay)),
       ?advance,
       s.left
-          ? '${Fmt.dayShort(ten.startOn)} to ${Fmt.dayShort(ten.endOn!)}'
+          ? rentWords.dayToDay(Fmt.dayShort(ten.startOn), Fmt.dayShort(ten.endOn!))
           : s.started
-          ? 'Since ${Fmt.dayShort(ten.startOn)}'
-          : 'Moves in ${Fmt.dayShort(ten.startOn)}',
-      if (s.leaving) 'Leaving ${Fmt.dayShort(ten.endOn!)}',
-      if (next != null) '${Fmt.money(next.amount)} from ${Fmt.month(next.fromMonth)}',
+          ? rentWords.since(Fmt.dayShort(ten.startOn))
+          : rentWords.movesIn(Fmt.dayShort(ten.startOn)),
+      if (s.leaving) rentWords.leavingOn(Fmt.dayShort(ten.endOn!)),
+      if (next != null) rentWords.factNextRent(Fmt.money(next.amount), Fmt.month(next.fromMonth)),
       if (ten.note.isNotEmpty) ten.note,
     ];
     final canPay = rent.canEdit && (!s.left || s.owing);
@@ -319,18 +324,18 @@ class TenancyCard extends StatelessWidget {
                 ),
                 if (rent.canEdit)
                   PopupMenuButton<String>(
-                    tooltip: 'Tenant options',
+                    tooltip: rentWords.tenantOptions,
                     onSelected: (v) => _menu(context, v),
                     itemBuilder: (_) => [
-                      const PopupMenuItem(value: 'edit', child: Text('Edit tenant')),
-                      if (!s.left) const PopupMenuItem(value: 'rent', child: Text('Change the rent')),
+                      PopupMenuItem(value: 'edit', child: Text(rentWords.tenantEdit)),
+                      if (!s.left) PopupMenuItem(value: 'rent', child: Text(rentWords.changeRent)),
                       if (ten.endOn == null)
-                        const PopupMenuItem(value: 'leave', child: Text('Tenant leaving'))
+                        PopupMenuItem(value: 'leave', child: Text(rentWords.tenantLeaving))
                       else if (s.leaving || rent.book.unitOf(s.id)?.tenant == null)
-                        const PopupMenuItem(value: 'stay', child: Text('Not leaving after all')),
-                      const PopupMenuItem(
+                        PopupMenuItem(value: 'stay', child: Text(rentWords.tenantNotLeaving)),
+                      PopupMenuItem(
                         value: 'delete',
-                        child: Text('Delete tenant', style: TextStyle(color: AppTheme.errorColor)),
+                        child: Text(rentWords.tenantDelete, style: const TextStyle(color: AppTheme.errorColor)),
                       ),
                     ],
                   ),
@@ -341,16 +346,16 @@ class TenancyCard extends StatelessWidget {
               fit: BoxFit.scaleDown,
               alignment: Alignment.centerLeft,
               child: Text(
-                s.owing ? Fmt.money(s.dues.owed) : (upTo == null ? Fmt.money(0) : 'Paid up'),
+                s.owing ? Fmt.money(s.dues.owed) : (upTo == null ? Fmt.money(0) : rentWords.paidUp),
                 style: moneyStyle(t.headlineMedium, weight: FontWeight.w800, color: s.owing ? statusColor : c.inText),
               ),
             ),
             Text(
               s.owing
-                  ? 'owed for ${monthsText([for (final m in s.dues.unpaid) m.month])}'
+                  ? rentWords.owedFor(monthsText([for (final m in s.dues.unpaid) m.month]))
                   : upTo != null
-                  ? 'to the end of ${Fmt.month(upTo)}'
-                  : 'nothing owed yet',
+                  ? rentWords.paidToEndOf(Fmt.month(upTo))
+                  : rentWords.nothingOwedYet,
               style: t.bodyMedium?.copyWith(color: c.muted),
             ),
             const SizedBox(height: 12),
@@ -375,7 +380,7 @@ class TenancyCard extends StatelessWidget {
                 children: [
                   Expanded(
                     child: DebtButton(
-                      label: 'Collect rent',
+                      label: rentWords.collect,
                       icon: collectIcon,
                       color: rentColors(context).collect,
                       height: 46,
@@ -388,7 +393,7 @@ class TenancyCard extends StatelessWidget {
                       style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(46)),
                       onPressed: () => _remind(context),
                       icon: const Icon(Icons.send_outlined, size: 18),
-                      label: const FittedBox(fit: BoxFit.scaleDown, child: Text('Send a reminder')),
+                      label: FittedBox(fit: BoxFit.scaleDown, child: Text(texts.reminderSend)),
                     ),
                   ),
                 ],
@@ -420,10 +425,10 @@ class _GridCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                Expanded(child: Text('Month by month', style: t.titleSmall)),
+                Expanded(child: Text(rentWords.monthByMonth, style: t.titleSmall)),
                 if (late > 0)
                   Text(
-                    '$late ${late == 1 ? 'month' : 'months'} late',
+                    rentWords.monthsLate(late),
                     style: t.labelMedium?.copyWith(color: c.outText, fontWeight: FontWeight.w700),
                   ),
               ],
@@ -460,7 +465,7 @@ class _History extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(16, 14, 16, 6),
             child: Row(
               children: [
-                Expanded(child: Text('Payments', style: t.titleSmall)),
+                Expanded(child: Text(rentWords.payments, style: t.titleSmall)),
                 Text(Fmt.money(s.paidTotal), style: moneyStyle(t.titleSmall, color: c.inText)),
               ],
             ),
@@ -468,7 +473,7 @@ class _History extends StatelessWidget {
           if (payments.isEmpty)
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
-              child: Text('No rent collected yet.', style: t.bodySmall?.copyWith(color: c.muted)),
+              child: Text(rentWords.paymentsNone, style: t.bodySmall?.copyWith(color: c.muted)),
             ),
           for (final (i, p) in payments.indexed) ...[
             if (i > 0) Divider(height: 1, indent: 16, color: c.hairline),
@@ -480,12 +485,12 @@ class _History extends StatelessWidget {
                 child: Icon(Icons.receipt_long_outlined, size: 16, color: c.inText),
               ),
               title: Text(
-                monthsText([for (final m in s.dues.covers[p.id] ?? const <(DateTime, double)>[]) m.$1]).ifEmpty('Paid'),
+                monthsText([for (final m in s.dues.covers[p.id] ?? const <(DateTime, double)>[]) m.$1]).ifEmpty(texts.paid),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
               subtitle: Text(
-                [Fmt.dayShort(p.occurredAt), if (p.note.isNotEmpty) p.note].join('  ·  '),
+                [Fmt.dayShort(p.occurredAt), if (p.note.isNotEmpty) p.shownNote()].join('  ·  '),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
@@ -497,24 +502,24 @@ class _History extends StatelessWidget {
             Divider(height: 1, color: c.hairline),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-              child: Text('Rent changes', style: t.titleSmall),
+              child: Text(rentWords.changes, style: t.titleSmall),
             ),
             for (final ch in changes)
               ListTile(
                 dense: true,
                 leading: Icon(Icons.trending_up_rounded, color: c.muted),
-                title: Text('${Fmt.money(ch.amount)} a month'),
-                subtitle: Text('From ${Fmt.month(ch.fromMonth)}'),
+                title: Text(rentWords.aMonthAmount(Fmt.money(ch.amount))),
+                subtitle: Text(rentWords.changeSince(Fmt.month(ch.fromMonth))),
                 trailing: rent.canEdit
                     ? IconButton(
-                        tooltip: 'Take back this change',
+                        tooltip: rentWords.changeTakeBack,
                         icon: const Icon(Icons.close_rounded, size: 18),
                         onPressed: () async {
                           final ok = await confirm(
                             context,
-                            title: 'Take back this rent change?',
-                            message: 'From ${Fmt.month(ch.fromMonth)} the rent goes back to what it was before.',
-                            confirmLabel: 'Take back',
+                            title: rentWords.changeTakeBackTitle,
+                            message: rentWords.changeTakeBackText(Fmt.month(ch.fromMonth)),
+                            confirmLabel: rentWords.changeTakeBackDo,
                           );
                           if (ok) await rent.deleteChange(ch);
                         },
@@ -524,7 +529,7 @@ class _History extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
               child: Text(
-                'Started at ${Fmt.money(s.tenancy.rent)} in ${Fmt.month(s.tenancy.startOn)}.',
+                rentWords.changeStarted(Fmt.money(s.tenancy.rent), Fmt.month(s.tenancy.startOn)),
                 style: t.bodySmall?.copyWith(color: c.muted),
               ),
             ),
@@ -589,15 +594,15 @@ class _EarnsCardState extends State<_EarnsCard> {
             padding: const EdgeInsets.fromLTRB(16, 8, 4, 0),
             child: Row(
               children: [
-                Expanded(child: Text('What it earns', style: t.titleSmall)),
+                Expanded(child: Text(rentWords.earns, style: t.titleSmall)),
                 IconButton(
-                  tooltip: 'Year before',
+                  tooltip: rentWords.yearBefore,
                   onPressed: i >= 0 && i < years.length - 1 ? () => setState(() => _year = years[i + 1]) : null,
                   icon: const Icon(Icons.chevron_left_rounded),
                 ),
                 Text('$_year', style: t.titleSmall),
                 IconButton(
-                  tooltip: 'Year after',
+                  tooltip: rentWords.yearAfter,
                   onPressed: i > 0 ? () => setState(() => _year = years[i - 1]) : null,
                   icon: const Icon(Icons.chevron_right_rounded),
                 ),
@@ -608,9 +613,9 @@ class _EarnsCardState extends State<_EarnsCard> {
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
             child: Row(
               children: [
-                figure('Rent collected', collected, c.inText),
-                figure('Costs', costs, costs >= 0.005 ? c.outText : c.muted),
-                figure('Earned', earned, earned < 0 ? c.outText : Theme.of(context).colorScheme.onSurface),
+                figure(rentWords.earnsCollected, collected, c.inText),
+                figure(rentWords.costs, costs, costs >= 0.005 ? c.outText : c.muted),
+                figure(rentWords.earned, earned, earned < 0 ? c.outText : Theme.of(context).colorScheme.onSurface),
               ],
             ),
           ),
@@ -627,13 +632,13 @@ class _EarnsCardState extends State<_EarnsCard> {
                   Text(Fmt.money(x.amount), style: moneyStyle(t.bodyMedium, color: c.outText)),
                   if (rent.canEdit)
                     IconButton(
-                      tooltip: 'Delete this cost',
+                      tooltip: rentWords.costDelete,
                       icon: const Icon(Icons.close_rounded, size: 18),
                       onPressed: () async {
                         final ok = await confirm(
                           context,
-                          title: 'Delete this cost?',
-                          message: '${x.what}, ${Fmt.money(x.amount)} on ${Fmt.dayShort(x.occurredAt)}.',
+                          title: rentWords.costDeleteTitle,
+                          message: rentWords.costDeleteText(x.what, Fmt.money(x.amount), Fmt.dayShort(x.occurredAt)),
                         );
                         if (ok) await rent.deleteCost(x);
                       },
@@ -648,7 +653,7 @@ class _EarnsCardState extends State<_EarnsCard> {
               style: TextButton.styleFrom(minimumSize: const Size.fromHeight(44)),
               onPressed: () => openCostForm(context, u.unit),
               icon: const Icon(Icons.add_rounded, size: 18),
-              label: const Text('Add a cost, such as a repair or tax'),
+              label: Text(rentWords.costAddFirst),
             ),
           ],
         ],
@@ -670,15 +675,15 @@ class _EarlierTile extends StatelessWidget {
     final ten = s.tenancy;
     final rent = context.read<RentController>();
     final when = ten.endOn == null
-        ? 'Since ${Fmt.dayShort(ten.startOn)}'
-        : '${Fmt.dayShort(ten.startOn)} to ${Fmt.dayShort(ten.endOn!)}';
+        ? rentWords.since(Fmt.dayShort(ten.startOn))
+        : rentWords.dayToDay(Fmt.dayShort(ten.startOn), Fmt.dayShort(ten.endOn!));
     final advance = ten.advance < 0.005
         ? ''
         : ten.advanceReturned
-        ? 'advance returned'
+        ? rentWords.earlierReturned
         : ten.advanceKept
-        ? 'advance kept'
-        : 'advance held';
+        ? rentWords.earlierKept
+        : rentWords.earlierHeld;
     return ListTile(
       leading: s.person == null ? const CircleAvatar(child: Icon(Icons.person_outline)) : PersonAvatar(s.person!),
       title: Text(s.name, maxLines: 1, overflow: TextOverflow.ellipsis),
@@ -688,10 +693,10 @@ class _EarlierTile extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
           Text(
-            s.owing ? Fmt.money(s.dues.owed) : 'Settled',
+            s.owing ? Fmt.money(s.dues.owed) : texts.settled,
             style: moneyStyle(t.titleSmall, color: s.owing ? c.outText : c.muted),
           ),
-          if (s.owing) Text('owes', style: t.labelSmall?.copyWith(color: c.outText)),
+          if (s.owing) Text(rentWords.earlierOwes, style: t.labelSmall?.copyWith(color: c.outText)),
         ],
       ),
       onTap: () => Navigator.of(context).push(

@@ -9,6 +9,8 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/days.dart';
 import '../../core/utils/formatters.dart';
 import '../../data/models/models.dart';
+import '../../l10n/shared_texts.dart';
+import '../../l10n/shop_texts.dart';
 import '../../state/shop_controller.dart';
 import 'customers_view.dart';
 import 'sales_view.dart';
@@ -24,17 +26,21 @@ Future<void> openCharge(BuildContext context) async {
     builder: (_) => ChangeNotifierProvider.value(value: shop, child: const _Charge()),
   );
   if (sale == null || !context.mounted) return;
-  final change = sale.change >= 0.005 ? '. Change ${Fmt.money(sale.change)}' : '';
+
   messenger
     ..hideCurrentSnackBar()
     ..showSnackBar(
       SnackBar(
-        content: Text('Sale ${sale.number} saved$change'),
+        content: Text(
+          sale.change >= 0.005
+              ? shopWords.chargeDoneChange(sale.number, Fmt.money(sale.change))
+              : shopWords.chargeDone(sale.number),
+        ),
         // Gone by itself, so it never covers the next sale.
         persist: false,
         duration: const Duration(seconds: 5),
         action: SnackBarAction(
-          label: 'Receipt',
+          label: shopWords.receipt,
           onPressed: () {
             // The sell screen may be gone by now, after a change of tab.
             final at = context.mounted ? context : (nav.mounted ? nav.context : null);
@@ -88,17 +94,17 @@ class _ChargeState extends State<_Charge> {
     if (_method == PayMethod.cash) {
       received = readAmount(_received.text) ?? total;
       if (received < total - 0.005) {
-        setState(() => _error = 'Short by ${Fmt.money(total - received)}. Choose Credit to owe the rest.');
+        setState(() => _error = shopWords.chargeShort(Fmt.money(total - received)));
         return;
       }
     } else if (_method == null) {
       if (shop.person(shop.ticket.customerId) == null) {
-        setState(() => _error = 'Choose who is buying on credit.');
+        setState(() => _error = shopWords.chargeWhoMissing);
         return;
       }
       paid = readAmount(_paidNow.text) ?? 0;
       if (paid >= total - 0.005) {
-        setState(() => _error = 'That pays it all. Choose Cash instead.');
+        setState(() => _error = shopWords.chargePaysAll);
         return;
       }
       received = paid;
@@ -168,7 +174,7 @@ class _ChargeState extends State<_Charge> {
       PayMethod.cash => [
         AmountField(
           controller: _received,
-          label: 'Cash received',
+          label: shopWords.cashReceived,
           autofocus: true,
           onChanged: (_) => setState(() => _error = null),
           onSubmitted: (_) => _done(),
@@ -178,7 +184,7 @@ class _ChargeState extends State<_Charge> {
           spacing: 8,
           runSpacing: 8,
           children: [
-            ActionChip(label: const Text('Exact'), onPressed: () => setState(() => _received.text = qtyText(total))),
+            ActionChip(label: Text(shopWords.chargeExact), onPressed: () => setState(() => _received.text = qtyText(total))),
             for (final n in _notes(total))
               ActionChip(label: Text(Fmt.money(n)), onPressed: () => setState(() => _received.text = qtyText(n))),
           ],
@@ -193,7 +199,7 @@ class _ChargeState extends State<_Charge> {
           child: Row(
             children: [
               Text(
-                change < -0.005 ? 'Still to pay' : 'Change to give back',
+                change < -0.005 ? shopWords.chargeStillToPay : shopWords.chargeChange,
                 style: t.titleSmall?.copyWith(color: change < -0.005 ? c.outText : c.inText),
               ),
               const Spacer(),
@@ -218,18 +224,18 @@ class _ChargeState extends State<_Charge> {
           ),
           child: ListTile(
             leading: Icon(customer == null ? Icons.person_add_alt_1_outlined : Icons.person_rounded),
-            title: Text(customer?.name ?? 'Choose the customer'),
+            title: Text(customer?.name ?? shopWords.chargeChoose),
             subtitle: customer == null
                 ? null
                 : Text(() {
                     final owes = shop.credit.person(customer.id);
                     return owes == null || !owes.theyOwe
-                        ? 'Owes nothing now'
-                        : 'Already owes ${Fmt.money(owes.balance)}';
+                        ? shopWords.chargeOwesNothing
+                        : shopWords.chargeOwes(Fmt.money(owes.balance));
                   }()),
             trailing: const Icon(Icons.chevron_right_rounded),
             onTap: () async {
-              final p = await pickPerson(context, title: 'Customer');
+              final p = await pickPerson(context, title: shopWords.customer);
               if (p != null) {
                 shop.setCustomer(p.id);
                 setState(() => _error = null);
@@ -240,7 +246,7 @@ class _ChargeState extends State<_Charge> {
         const SizedBox(height: 12),
         AmountField(
           controller: _paidNow,
-          label: 'Paid now (optional, in cash)',
+          label: shopWords.chargePaidNow,
           onChanged: (_) => setState(() => _error = null),
           onSubmitted: (_) => _done(),
         ),
@@ -250,8 +256,8 @@ class _ChargeState extends State<_Charge> {
           runSpacing: 8,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            Text('Due', style: t.labelLarge),
-            for (final (label, days) in [('No date', 0), ('1 week', 7), ('2 weeks', 14), ('1 month', 30)])
+            Text(shopWords.due, style: t.labelLarge),
+            for (final (label, days) in [(shopWords.noDate, 0), (shopWords.chargeOneWeek, 7), (shopWords.chargeTwoWeeks, 14), (shopWords.chargeOneMonth, 30)])
               ChoiceChip(
                 label: Text(label),
                 selected: days == 0 ? _due == null : _due == dayAfter(DateTime.now(), days),
@@ -262,7 +268,9 @@ class _ChargeState extends State<_Charge> {
         ),
         const SizedBox(height: 12),
         Text(
-          '${Fmt.money(math.max(0, total - paidNow))} goes on ${customer?.name ?? 'their'}${customer == null ? '' : "'s"} credit.',
+          customer == null
+              ? shopWords.chargeOnCredit(Fmt.money(math.max(0, total - paidNow)))
+              : shopWords.chargeOnCreditOf(Fmt.money(math.max(0, total - paidNow)), customer.name),
           style: t.bodyMedium?.copyWith(color: c.muted),
         ),
       ],
@@ -276,7 +284,7 @@ class _ChargeState extends State<_Charge> {
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
-                  'Take ${Fmt.money(total)} by ${m.label.toLowerCase()}, then press Done.',
+                  shopWords.chargeTake(Fmt.money(total), m.name),
                   style: t.bodyMedium?.copyWith(color: c.inText),
                 ),
               ),
@@ -301,16 +309,16 @@ class _ChargeState extends State<_Charge> {
               children: [
                 Row(
                   children: [
-                    Text('Charge', style: t.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+                    Text(shopWords.charge, style: t.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
                     const Spacer(),
                     IconButton(
-                      tooltip: 'Back to the ticket',
+                      tooltip: shopWords.chargeBack,
                       icon: const Icon(Icons.close_rounded),
                       onPressed: () => Navigator.of(context).pop(),
                     ),
                   ],
                 ),
-                Text('Total to pay', style: t.labelLarge?.copyWith(color: c.muted)),
+                Text(shopWords.chargeTotal, style: t.labelLarge?.copyWith(color: c.muted)),
                 FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.centerLeft,
@@ -319,11 +327,11 @@ class _ChargeState extends State<_Charge> {
                 const SizedBox(height: 16),
                 Row(
                   children: [
-                    methodTile(PayMethod.cash, 'Cash'),
-                    methodTile(PayMethod.card, 'Card'),
-                    methodTile(PayMethod.bank, 'Bank'),
-                    methodTile(PayMethod.wallet, 'Wallet'),
-                    methodTile(null, 'Credit'),
+                    methodTile(PayMethod.cash, shopWords.chargeCash),
+                    methodTile(PayMethod.card, shopWords.chargeCard),
+                    methodTile(PayMethod.bank, shopWords.chargeBank),
+                    methodTile(PayMethod.wallet, shopWords.chargeWallet),
+                    methodTile(null, shopWords.credit),
                   ],
                 ),
                 const SizedBox(height: 18),
@@ -337,7 +345,7 @@ class _ChargeState extends State<_Charge> {
                 ],
                 const SizedBox(height: 18),
                 ChargeButton(
-                  label: _saving ? 'Saving' : 'Done',
+                  label: _saving ? shopWords.chargeSaving : texts.done,
                   total: _method == null ? paidNow : total,
                   enabled: !_saving,
                   onTap: _done,

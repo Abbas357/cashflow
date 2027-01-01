@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 
 import '../data/models/models.dart';
 import '../data/repositories/bus_repository.dart';
+import '../l10n/shared_texts.dart';
 import 'bus.dart';
 import 'ledger_controller.dart';
 
@@ -38,7 +39,7 @@ class BusController extends ChangeNotifier {
 
   bool get canEdit => ledger.current?.id == accountId && (ledger.current?.canEdit ?? false);
 
-  String get name => ledger.accounts.where((a) => a.id == accountId).firstOrNull?.name ?? busStand;
+  String get name => ledger.accounts.where((a) => a.id == accountId).firstOrNull?.name ?? texts.typeBus;
 
   /// What a ticket is headed with: the company's own name, or the account's.
   String get company => setup.settings.name.isEmpty ? name : setup.settings.name;

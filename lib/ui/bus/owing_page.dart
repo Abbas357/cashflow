@@ -4,6 +4,8 @@ import 'package:provider/provider.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/responsive.dart';
+import '../../data/models/models.dart';
+import '../../l10n/bus_texts.dart';
 import '../../state/bus_controller.dart';
 import '../../state/group.dart' show fromCents, toCents;
 import '../widgets/common.dart';
@@ -58,7 +60,7 @@ class _OwingPageState extends State<_OwingPage> {
     Widget group(String title, List<TicketState> list, double Function(TicketState) of, Color color) => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        BusSection(title, under: '${list.length} ${list.length == 1 ? 'ticket' : 'tickets'}, ${Fmt.money(fromCents(list.fold(0, (s, t) => s + toCents(of(t)))))}'),
+        BusSection(title, under: busWords.owingUnder(list.length, Fmt.money(fromCents(list.fold(0, (s, t) => s + toCents(of(t))))))),
         Card(
           clipBehavior: Clip.antiAlias,
           child: Column(
@@ -83,16 +85,16 @@ class _OwingPageState extends State<_OwingPage> {
     );
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Passengers who owe')),
+      appBar: AppBar(title: Text(busWords.owing)),
       body: owe == null
           ? const Center(child: CircularProgressIndicator())
           : owe.isEmpty && _back.isEmpty
-          ? const EmptyState(icon: Icons.check_circle_outline_rounded, title: 'Nobody owes', message: 'Every ticket is paid in full.')
+          ? EmptyState(icon: Icons.check_circle_outline_rounded, title: busWords.owingNobody, message: busWords.allPaid)
           : ListView(
               padding: EdgeInsets.fromLTRB(context.isPhone ? 14 : 20, 0, context.isPhone ? 14 : 20, 24),
               children: [
-                if (owe.isNotEmpty) group('Still to pay', owe, (t) => t.owed, c.outText),
-                if (_back.isNotEmpty) group('To give back', _back, (t) => t.toGiveBack, warnColor(context)),
+                if (owe.isNotEmpty) group(busWords.stillToPay, owe, (t) => t.owed, c.outText),
+                if (_back.isNotEmpty) group(busWords.toGiveBack, _back, (t) => t.toGiveBack, warnColor(context)),
               ],
             ),
     );

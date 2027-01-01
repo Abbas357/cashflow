@@ -6,6 +6,8 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/responsive.dart';
 import '../../data/models/models.dart';
+import '../../l10n/bus_texts.dart';
+import '../../l10n/shared_texts.dart';
 import '../../services/ads/ads.dart';
 import '../../state/bus_controller.dart';
 import '../../state/ledger_controller.dart';
@@ -24,6 +26,7 @@ import 'trip_board.dart';
 import 'trip_form.dart';
 
 // Its reports come in the same download as the type (lib/ui/parts.dart).
+export '../../l10n/bus_texts.dart' show busTexts;
 export 'bus_guide.dart' show busGuide;
 export 'bus_reports.dart' show busReport;
 
@@ -63,7 +66,7 @@ class _BusViewState extends State<_BusView> {
 
   bool _writable() {
     if (_c.canEdit) return true;
-    toast(context, 'You can only view this account.');
+    toast(context, texts.viewOnlyAccount);
     return false;
   }
 
@@ -95,7 +98,7 @@ class _BusViewState extends State<_BusView> {
       _wide ? _board(t.id).currentState?.book(reserve: reserve) : openTripPage(context, t.id);
       return;
     }
-    if (!_c.toCome) return toast(context, 'This day is over, so it is final.');
+    if (!_c.toCome) return toast(context, busWords.dayFinal);
     final id = await _addTrip();
     if (id != null && mounted && !_wide) openTripPage(context, id);
   }
@@ -143,14 +146,14 @@ class _BusViewState extends State<_BusView> {
           children: [
             if (ready)
               PopupMenuButton<String>(
-                tooltip: 'More',
+                tooltip: texts.more,
                 onSelected: _menu,
                 itemBuilder: (_) => [
-                  item('buses', Icons.directions_bus_outlined, 'Buses and seats'),
-                  item('routes', Icons.route_outlined, 'Routes and fares'),
-                  item('timetable', Icons.schedule_rounded, 'Timetable'),
-                  item('company', Icons.storefront_outlined, 'Company and ticket'),
-                  item('owing', Icons.pending_actions_outlined, 'Passengers who owe'),
+                  item('buses', Icons.directions_bus_outlined, busWords.menuBuses),
+                  item('routes', Icons.route_outlined, busWords.routesAndFares),
+                  item('timetable', Icons.schedule_rounded, busWords.timetable),
+                  item('company', Icons.storefront_outlined, busWords.companyAndTicket),
+                  item('owing', Icons.pending_actions_outlined, busWords.owing),
                 ],
               ),
           ],
@@ -175,10 +178,9 @@ class _BusViewState extends State<_BusView> {
                     if (!ready) {
                       return EmptyState(
                         icon: Icons.directions_bus_outlined,
-                        title: 'Sell the seats of your buses',
+                        title: busWords.homeEmpty,
                         message:
-                            'Add a bus with its seats and a route with its fare. '
-                            'Then tap a seat on the bus, give the passenger a ticket, and see what each trip earned.',
+                            busWords.homeEmptyText,
                         help: true,
                         action: c.canEdit
                             ? Spot(
@@ -186,7 +188,7 @@ class _BusViewState extends State<_BusView> {
                                 child: FilledButton.icon(
                                   onPressed: () => openBusSetup(context),
                                   icon: const Icon(Icons.add_rounded),
-                                  label: const Text('Set up the buses'),
+                                  label: Text(busWords.setupTitle),
                                 ),
                               )
                             : null,
@@ -217,15 +219,15 @@ class _BusViewState extends State<_BusView> {
                           child: trip == null
                               ? EmptyState(
                                   icon: Icons.event_seat_outlined,
-                                  title: c.toCome ? 'No trip on this day yet' : 'No trip on this day',
-                                  message: c.toCome ? 'Add one, and its bus stands here with its seats.' : 'Choose another day to see its buses.',
+                                  title: c.toCome ? busWords.homeNoTripYet : busWords.homeNoTrip,
+                                  message: c.toCome ? busWords.homeNoTripYetText : busWords.homeNoTripText,
                                   action: c.toCome && c.canEdit
                                       ? Spot(
                                           'sell',
                                           child: FilledButton.icon(
                                             onPressed: () => _book(reserve: false),
                                             icon: const Icon(Icons.add_rounded),
-                                            label: const Text('Add a trip'),
+                                            label: Text(busWords.tripAdd),
                                           ),
                                         )
                                       : null,
@@ -242,24 +244,24 @@ class _BusViewState extends State<_BusView> {
                   canEdit: c.canEdit,
                   collect: (
                     spot: 'sell',
-                    label: 'Issue ticket',
-                    tip: 'Choose seats and issue a ticket (Ctrl+I)',
+                    label: busWords.ticketIssue,
+                    tip: busWords.homeIssueHelp,
                     icon: issueIcon,
                     color: busColors(context).collect,
                     onTap: () => _book(reserve: false),
                   ),
                   add: (
                     spot: 'hold',
-                    label: 'Reserve',
-                    tip: 'Choose seats and hold them (Ctrl+O)',
+                    label: busWords.reserve,
+                    tip: busWords.homeReserveHelp,
                     icon: reserveIcon,
                     color: busColors(context).add,
                     onTap: () => _book(reserve: true),
                   ),
                   instead: c.onDay.isFinal
-                      ? const BusNotice('This day is over. Nothing in it can be changed.', icon: Icons.lock_outline_rounded)
+                      ? BusNotice(busWords.dayFinalText, icon: Icons.lock_outline_rounded)
                       : null,
-                  labels: ('Fares', 'Collected', 'To collect', 'Left'),
+                  labels: (busWords.fares, busWords.collected, busWords.toCollect, busWords.left),
                   expected: c.onDay.sums.fares,
                   collected: c.onDay.sums.collected,
                   outstanding: c.onDay.sums.toCollect,
@@ -320,13 +322,13 @@ class _DayPane extends StatelessWidget {
         const SizedBox(height: 6),
         Spot('day', child: _DayCard(day: day)),
         if (late.isNotEmpty) ...[
-          heading('Still on the road'),
+          heading(busWords.dayStillOut),
           for (final x in late) TripRow(trip: x, selected: x.id == selected, onTap: () => onOpen(x)),
         ],
         heading(
-          day.trips.isEmpty ? 'No trips yet' : '${day.trips.length} ${day.trips.length == 1 ? 'trip' : 'trips'}',
+          day.trips.isEmpty ? busWords.dayNoTrips : busWords.dayTrips(day.trips.length),
           action: c.canEdit && c.toCome && c.setup.ready
-              ? TextButton.icon(onPressed: onAddTrip, icon: const Icon(Icons.add_rounded, size: 18), label: const Text('Add a trip'))
+              ? TextButton.icon(onPressed: onAddTrip, icon: const Icon(Icons.add_rounded, size: 18), label: Text(busWords.tripAdd))
               : null,
         ),
         for (final (i, x) in day.trips.indexed)
@@ -343,10 +345,10 @@ class _DayPane extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(4, 12, 4, 12),
             child: Text(
               !c.toCome
-                  ? 'No bus ran on this day.'
+                  ? busWords.dayNone
                   : (c.setup.timings.isEmpty
-                        ? 'Add a trip by hand, or keep a timetable from the menu and each day offers its trips.'
-                        : 'The timetable has no trip on this day. One can be added by hand.'),
+                        ? busWords.dayNoneTimetable
+                        : busWords.dayNoneOffered),
               textAlign: TextAlign.center,
               style: t.bodyMedium?.copyWith(color: cash.muted),
             ),
@@ -355,7 +357,11 @@ class _DayPane extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
             child: Text(
-              '${veiled(context, Fmt.money(l.payment.amount))} ${l.payment.refund ? 'given back to' : 'received from'} ${l.ticket.name} for ${Fmt.dayShort(l.ticket.trip.day)}',
+              (l.payment.refund ? busWords.dayLaterBack : busWords.dayLaterIn)(
+                veiled(context, Fmt.money(l.payment.amount)),
+                l.ticket.name,
+                Fmt.dayShort(l.ticket.trip.day),
+              ),
               style: t.bodySmall?.copyWith(color: cash.muted),
             ),
           ),
@@ -397,17 +403,17 @@ class _DayCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                figure('${s.trips}', s.trips == 1 ? 'trip' : 'trips'),
-                figure('${s.booked}/${s.seats}', 'seats booked'),
-                figure(veiled(context, Fmt.compact(s.collected)), 'collected', s.collected >= 0.005 ? c.inText : null),
+                figure('${s.trips}', busWords.figureTrips(s.trips)),
+                figure('${s.booked}/${s.seats}', busWords.figureBooked),
+                figure(veiled(context, Fmt.compact(s.collected)), busWords.figureCollected, s.collected >= 0.005 ? c.inText : null),
               ],
             ),
             const SizedBox(height: 12),
             Row(
               children: [
-                figure(veiled(context, Fmt.compact(s.toCollect)), 'to collect', s.toCollect >= 0.005 ? warnColor(context) : null),
-                figure(veiled(context, Fmt.compact(s.costs)), 'costs', s.costs >= 0.005 ? c.outText : null),
-                figure(veiled(context, Fmt.compact(s.left)), 'left', s.left < 0 ? c.outText : null),
+                figure(veiled(context, Fmt.compact(s.toCollect)), busWords.figureToCollect, s.toCollect >= 0.005 ? warnColor(context) : null),
+                figure(veiled(context, Fmt.compact(s.costs)), busWords.figureCosts, s.costs >= 0.005 ? c.outText : null),
+                figure(veiled(context, Fmt.compact(s.left)), busWords.figureLeft, s.left < 0 ? c.outText : null),
               ],
             ),
             if (s.seats > 0) ...[const SizedBox(height: 12), FullBar.of(s, height: 8)],
@@ -433,8 +439,8 @@ class TripRow extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final off = trip.trip.cancelled;
     final warn = trip.twice.isNotEmpty
-        ? 'Booked twice'
-        : (trip.toPlace.isNotEmpty ? '${trip.toPlace.length} to be placed' : (off && trip.toSettle.isNotEmpty ? '${trip.toSettle.length} to settle' : null));
+        ? busWords.bookedTwice
+        : (trip.toPlace.isNotEmpty ? busWords.tripToPlace(trip.toPlace.length) : (off && trip.toSettle.isNotEmpty ? busWords.tripToSettle(trip.toSettle.length) : null));
 
     return Card(
       margin: const EdgeInsets.only(bottom: 8),
@@ -489,9 +495,9 @@ class TripRow extends StatelessWidget {
                   Expanded(
                     child: Text(
                       [
-                        '${trip.booked} of ${trip.total}',
-                        if (trip.reserved > 0 && warn == null) '${trip.reserved} reserved',
-                      ].join(', '),
+                        busWords.seatsOf(trip.booked, trip.total),
+                        if (trip.reserved > 0 && warn == null) busWords.tripReserved(trip.reserved),
+                      ].join(texts.comma),
                       style: t.bodySmall?.copyWith(color: c.muted),
                     ),
                   ),
@@ -543,7 +549,7 @@ class _OfferedState extends State<_Offered> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('On the timetable', style: t.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+            Text(busWords.offeredTitle, style: t.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
             const SizedBox(height: 6),
             for (final x in widget.timings)
               Padding(
@@ -567,7 +573,7 @@ class _OfferedState extends State<_Offered> {
               style: FilledButton.styleFrom(minimumSize: const Size(0, 46), backgroundColor: busColors(context).add, foregroundColor: Colors.white),
               onPressed: _busy ? null : _add,
               icon: const Icon(Icons.playlist_add_rounded),
-              label: Text(n == 1 ? 'Add this trip' : 'Add these $n trips'),
+              label: Text(busWords.offeredAdd(n)),
             ),
           ],
         ),

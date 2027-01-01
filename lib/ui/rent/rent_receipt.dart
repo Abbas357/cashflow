@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
+import '../../l10n/rent_texts.dart';
 import '../../services/receipt.dart';
 import '../../state/rent_controller.dart';
 import '../../state/settings_controller.dart';
@@ -20,7 +21,7 @@ MoneyReceipt? receiptOf(BuildContext context, String tenancyId, String paymentId
     t,
     p,
     unit: rent.book.unitOf(t.id),
-    issuer: rent.ledger.current?.name ?? 'Rent receipt',
+    issuer: rent.ledger.current?.name ?? rentWords.receipt,
     issuerLines: [settings.name, settings.address, settings.phone],
   );
 }
@@ -61,8 +62,8 @@ class _ReceiptSheet extends StatelessWidget {
     if (p == null) return;
     final ok = await confirm(
       context,
-      title: 'Delete this payment?',
-      message: '${Fmt.money(p.amount)} on ${Fmt.dayShort(p.occurredAt)} no longer counts, and the months it paid are owed again.',
+      title: rentWords.paymentDeleteTitle,
+      message: rentWords.paymentDeleteText(Fmt.money(p.amount), Fmt.dayShort(p.occurredAt)),
     );
     if (!ok || !context.mounted) return;
     Navigator.pop(context);
@@ -76,9 +77,9 @@ class _ReceiptSheet extends StatelessWidget {
     final c = context.cash;
     final r = receiptOf(context, tenancyId, paymentId);
     if (r == null) {
-      return const Padding(
-        padding: EdgeInsets.all(24),
-        child: EmptyState(icon: Icons.receipt_outlined, title: 'Payment deleted', message: 'This payment no longer counts.'),
+      return Padding(
+        padding: const EdgeInsets.all(24),
+        child: EmptyState(icon: Icons.receipt_outlined, title: rentWords.paymentDeleted, message: rentWords.paymentDeletedText),
       );
     }
     final tenant = rent.tenancy(tenancyId)?.person;
@@ -96,7 +97,7 @@ class _ReceiptSheet extends StatelessWidget {
                   children: [
                     Icon(Icons.check_circle_rounded, color: c.inText),
                     const SizedBox(width: 8),
-                    Expanded(child: Text('Rent collected: ${Fmt.money(r.amount)}', style: t.titleMedium)),
+                    Expanded(child: Text(rentWords.receiptCollected(Fmt.money(r.amount)), style: t.titleMedium)),
                   ],
                 ),
               ),
@@ -114,7 +115,7 @@ class _ReceiptSheet extends StatelessWidget {
                   onPressed: () => _delete(context),
                   style: TextButton.styleFrom(foregroundColor: AppTheme.errorColor),
                   icon: const Icon(Icons.delete_outline_rounded, size: 18),
-                  label: const Text('Delete payment'),
+                  label: Text(rentWords.paymentDelete),
                 ),
               ),
           ],

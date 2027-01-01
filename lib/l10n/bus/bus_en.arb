@@ -1,0 +1,2884 @@
+{
+  "@@locale": "en",
+  "allPaid": "Every ticket is paid in full.",
+  "@allPaid": {
+    "description": "In place of a list."
+  },
+  "amountMissing": "Enter the amount",
+  "@amountMissing": {
+    "description": "Under an empty amount."
+  },
+  "available": "Available",
+  "@available": {
+    "description": "Beside a number, and a mark on a seat: it can be booked."
+  },
+  "backDeleteTitle": "Delete this money given back?",
+  "@backDeleteTitle": {
+    "description": "A question."
+  },
+  "balance": "Balance",
+  "@balance": {
+    "description": "Beside an amount: what is still to be paid."
+  },
+  "boarded": "Boarded",
+  "@boarded": {
+    "description": "Shown when the mouse rests on a button: the passenger is on the bus."
+  },
+  "boardedMark": "Mark boarded",
+  "@boardedMark": {
+    "description": "Shown when the mouse rests on a button: the passenger is on the bus."
+  },
+  "boardedUndo": "Boarded. Tap to undo",
+  "@boardedUndo": {
+    "description": "Shown when the mouse rests on a button: the passenger is on the bus."
+  },
+  "bookAllLike": "All like seat {seat}",
+  "@bookAllLike": {
+    "description": "A button: gives every seat the places and the fare of this one.",
+    "placeholders": {
+      "seat": {
+        "type": "String"
+      }
+    }
+  },
+  "bookBeside": "Seat {seats} beside it is a woman's: {names}. Sell it as you see fit.",
+  "@bookBeside": {
+    "description": "Under a seat that is being sold to a man.",
+    "placeholders": {
+      "seats": {
+        "type": "String"
+      },
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "bookCardHelp": "From any country. Kept on this ticket only.",
+  "@bookCardHelp": {
+    "description": "Under the number of an identity card."
+  },
+  "bookChosen": "{count, plural, =1{1 seat, {amount}} other{{count} seats, {amount}}}",
+  "@bookChosen": {
+    "description": "Under the seats of a bus: how many are chosen, and their fares.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "bookDiscount": "Discount on the ticket (optional)",
+  "@bookDiscount": {
+    "description": "The label of an amount."
+  },
+  "booked": "Booked",
+  "@booked": {
+    "description": "The head of a column, beside a number, and a mark on a ticket."
+  },
+  "bookedTwice": "Booked twice",
+  "@bookedTwice": {
+    "description": "On a trip or a seat: two tickets have the same seat."
+  },
+  "bookEmailNote": "Email and note",
+  "@bookEmailNote": {
+    "description": "A button: shows two more fields."
+  },
+  "bookHeld": "{count, plural, =1{Seat {seats} held until {time}} other{Seats {seats} held until {time}}}",
+  "@bookHeld": {
+    "description": "A short notice.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "seats": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "bookIssueHelp": "Book the chosen seats (Ctrl+I)",
+  "@bookIssueHelp": {
+    "description": "Shown when the mouse rests on a button. Ctrl+I are keys and stay."
+  },
+  "bookLetGo": "Let seat {seat} go",
+  "@bookLetGo": {
+    "description": "Shown when the mouse rests on a cross: takes the seat off this ticket.",
+    "placeholders": {
+      "seat": {
+        "type": "String"
+      }
+    }
+  },
+  "bookNoSeat": "Tap a green seat first.",
+  "@bookNoSeat": {
+    "description": "A short notice."
+  },
+  "bookNoteOptional": "Note on the ticket (optional)",
+  "@bookNoteOptional": {
+    "description": "The label of a field."
+  },
+  "bookOwnName": "Own name",
+  "@bookOwnName": {
+    "description": "A button: the seat gets a name of its own."
+  },
+  "bookPaidBy": "Paid by",
+  "@bookPaidBy": {
+    "description": "Above the ways to pay, such as Cash."
+  },
+  "bookPassengerIn": "Passenger in seat {seat}",
+  "@bookPassengerIn": {
+    "description": "The label of a name.",
+    "placeholders": {
+      "seat": {
+        "type": "String"
+      }
+    }
+  },
+  "bookPayAll": "All of it",
+  "@bookPayAll": {
+    "description": "A button: the whole amount is paid now."
+  },
+  "bookPayLater": "Pays later",
+  "@bookPayLater": {
+    "description": "A button: nothing is paid now."
+  },
+  "bookReserveHelp": "Hold the chosen seats (Ctrl+O)",
+  "@bookReserveHelp": {
+    "description": "Shown when the mouse rests on a button. Ctrl+O are keys and stay."
+  },
+  "bookSameName": "Under the ticket's name",
+  "@bookSameName": {
+    "description": "A button: the seat goes under the name the ticket is for."
+  },
+  "bookTapSeat": "Tap a green seat to book it",
+  "bookTooLate": "{minutes, plural, other{It is too late to reserve: seats are held until {minutes} minutes before the trip leaves.}}",
+  "@bookTooLate": {
+    "description": "A short notice.",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "bookTooMuch": "More than the ticket: at most {amount}",
+  "@bookTooMuch": {
+    "description": "Under the amount paid.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "bus": "Bus",
+  "@bus": {
+    "description": "A heading, the head of a column, and on a paper."
+  },
+  "busAdd": "Add a bus",
+  "@busAdd": {
+    "description": "A title and a button."
+  },
+  "busChange": "Change the bus",
+  "@busChange": {
+    "description": "A title."
+  },
+  "busClass": "Class, such as AC",
+  "@busClass": {
+    "description": "The label of a field. AC is air conditioning."
+  },
+  "busDeleteText": "Its times are taken out of the timetable. Trips already made keep their bus and seats.",
+  "buses": "Buses",
+  "@buses": {
+    "description": "A title."
+  },
+  "busesEmpty": "No bus yet. Add one with its seats.",
+  "@busesEmpty": {
+    "description": "In place of a list."
+  },
+  "busName": "Name or number of the bus",
+  "@busName": {
+    "description": "The label of a field."
+  },
+  "busNameMissing": "Enter a name or number",
+  "busOnBoard": "On board",
+  "@busOnBoard": {
+    "description": "The label of a field: what the bus offers."
+  },
+  "busOnBoardHelp": "All but the name can be left out. What is typed prints on the ticket.",
+  "@busOnBoardHelp": {
+    "description": "Under the fields about the bus."
+  },
+  "busOnBoardHint": "Wi-Fi, charging, meals",
+  "@busOnBoardHint": {
+    "description": "An example, shown in an empty field."
+  },
+  "busPhotoChange": "Change the photo",
+  "@busPhotoChange": {
+    "description": "A button."
+  },
+  "busPhotoChoose": "Choose a photo",
+  "@busPhotoChoose": {
+    "description": "A button."
+  },
+  "busPhotoRemove": "Take it away",
+  "@busPhotoRemove": {
+    "description": "A button: the bus has no photo then."
+  },
+  "busPhotoTake": "Take one",
+  "@busPhotoTake": {
+    "description": "A button, beside \"Choose a photo\": takes one with the camera."
+  },
+  "busPhotoText": "Optional. A small copy is kept in the account and shown on the tickets.",
+  "@busPhotoText": {
+    "description": "Under the heading \"Photo\"."
+  },
+  "busPlate": "Number plate",
+  "@busPlate": {
+    "description": "The label of a field."
+  },
+  "busSave": "Save the bus, {count} seats",
+  "@busSave": {
+    "description": "A button.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "busSaveWith": "Save with {count}",
+  "@busSaveWith": {
+    "description": "A button.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "busSaveWithText": "You typed {typed}, and the drawing has {count}.",
+  "@busSaveWithText": {
+    "description": "Under the question whether to save.",
+    "placeholders": {
+      "typed": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "busSaveWithTitle": "Save with {count} seats?",
+  "@busSaveWithTitle": {
+    "description": "A question.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "busSeats": "{stand, select, twoTwo{{count} seats, 2 and 2} twoOne{{count} seats, 2 and 1} oneOne{{count} seats, 1 and 1} other{{count} seats, van}}",
+  "@busSeats": {
+    "description": "Under a bus: how many seats, and how many stand on each side of the aisle. The last one is a van.",
+    "placeholders": {
+      "stand": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "busSeatsText": "Trips already made keep the seats they have.",
+  "@busSeatsText": {
+    "description": "Under the drawing of a bus."
+  },
+  "calendar": "Calendar",
+  "@calendar": {
+    "description": "Under the day, and shown when the mouse rests on a button."
+  },
+  "calendarDay": "{date}, {trips} trips, {full} booked",
+  "@calendarDay": {
+    "description": "Read aloud for a day in a calendar. The last value is such as 80%.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "trips": {
+        "type": "int"
+      },
+      "full": {
+        "type": "String"
+      }
+    }
+  },
+  "calendarHelp": "The bar shows how full each day is: booked, reserved, available.",
+  "@calendarHelp": {
+    "description": "Under a calendar."
+  },
+  "cancelledSettled": "This trip is cancelled. Nothing is left to settle.",
+  "cancelledToGiveBack": "{amount} to give back",
+  "@cancelledToGiveBack": {
+    "description": "On a ticket of a trip that is cancelled.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "cancelledToSettle": "Cancelled. Move each passenger, or cancel the ticket and give the money back.",
+  "cancelledUnpaid": "nothing paid",
+  "@cancelledUnpaid": {
+    "description": "On a ticket of a trip that is cancelled."
+  },
+  "cardEnds": "ends in {digits}",
+  "@cardEnds": {
+    "description": "On a ticket, beside \"Identity card\": its last digits.",
+    "placeholders": {
+      "digits": {
+        "type": "String"
+      }
+    }
+  },
+  "cashInHand": "Cash that should be in hand",
+  "@cashInHand": {
+    "description": "Beside an amount."
+  },
+  "closeBook": "Also record in a cash book",
+  "@closeBook": {
+    "description": "A switch."
+  },
+  "closedFinal": "Closed. Its day is over, so it stays closed.",
+  "closedThen": "When it was closed: collected {collected}, costs {costs}. Something from another device arrived after.",
+  "@closedThen": {
+    "description": "About a trip whose money changed after it was closed.",
+    "placeholders": {
+      "collected": {
+        "type": "String"
+      },
+      "costs": {
+        "type": "String"
+      }
+    }
+  },
+  "closedThenReopen": "Reopen it and close it again.",
+  "@closedThenReopen": {
+    "description": "After \"Something from another device arrived after.\"."
+  },
+  "closeFinal": "Its day is over, so it cannot be reopened.",
+  "closeNoBook": "Add an Expense Tracker or a Shop to keep this money in a cash book too.",
+  "closeNothing": "There is no money on this trip, so nothing is written.",
+  "closeReserved": "{count, plural, =1{1 seat is still reserved and not confirmed.} other{{count} seats are still reserved and not confirmed.}}",
+  "@closeReserved": {
+    "description": "Before a trip is closed.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "closeUntil": "A closed trip cannot be changed. It can be reopened until {date} is over.",
+  "@closeUntil": {
+    "description": "Before a trip is closed.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "collected": "Collected",
+  "@collected": {
+    "description": "Beside an amount, and the head of a column: the money that came in."
+  },
+  "company": "Company",
+  "@company": {
+    "description": "A heading."
+  },
+  "companyAddress": "Address of the office or stand",
+  "@companyAddress": {
+    "description": "The label of a field."
+  },
+  "companyAndTicket": "Company and ticket",
+  "@companyAndTicket": {
+    "description": "A choice in a menu, and a title."
+  },
+  "companyName": "Name of the company",
+  "@companyName": {
+    "description": "The label of a field."
+  },
+  "companyNameHelp": "Without one, the name of this account is used.",
+  "@companyNameHelp": {
+    "description": "Under the name of the company."
+  },
+  "companyOptional": "Name of the company (optional)",
+  "@companyOptional": {
+    "description": "The label of a field."
+  },
+  "companyText": "It stands at the top of every ticket.",
+  "@companyText": {
+    "description": "Under the heading \"Company\"."
+  },
+  "conductor": "Conductor",
+  "@conductor": {
+    "description": "The label of a name, and on a paper."
+  },
+  "cost": "Cost of the trip",
+  "@cost": {
+    "description": "A title."
+  },
+  "costAdd": "Add a cost",
+  "@costAdd": {
+    "description": "A button."
+  },
+  "costChange": "Change the cost",
+  "@costChange": {
+    "description": "A title."
+  },
+  "costCommission": "Stand's commission",
+  "@costCommission": {
+    "description": "A kind of cost: what the bus stand takes."
+  },
+  "costDiesel": "Diesel",
+  "@costDiesel": {
+    "description": "A kind of cost."
+  },
+  "costFood": "Food",
+  "@costFood": {
+    "description": "A kind of cost."
+  },
+  "costFromCash": "Paid from the trip's cash",
+  "@costFromCash": {
+    "description": "A switch."
+  },
+  "costFromCashHelp": "Comes off the cash that should be in hand",
+  "@costFromCashHelp": {
+    "description": "Under the switch \"Paid from the trip's cash\"."
+  },
+  "costNotCash": "not from the trip's cash",
+  "@costNotCash": {
+    "description": "After a cost: it was not paid with the money of this trip."
+  },
+  "costOther": "Other",
+  "@costOther": {
+    "description": "A kind of cost."
+  },
+  "costRepairs": "Repairs",
+  "@costRepairs": {
+    "description": "A kind of cost."
+  },
+  "costs": "Costs",
+  "@costs": {
+    "description": "Beside an amount, a heading, and the head of a column."
+  },
+  "costsAndClose": "Costs and close",
+  "@costsAndClose": {
+    "description": "A choice in a menu, and a title."
+  },
+  "costSave": "Save the cost",
+  "@costSave": {
+    "description": "A button."
+  },
+  "costsEmpty": "Diesel, toll, food and what the driver was given for this trip.",
+  "costsNone": "No costs were written.",
+  "costToll": "Toll",
+  "@costToll": {
+    "description": "A kind of cost: for the road."
+  },
+  "crew": "Driver and conductor",
+  "@crew": {
+    "description": "A heading, and a kind of cost."
+  },
+  "crewBoth": "Driver {driver}, conductor {conductor}",
+  "@crewBoth": {
+    "description": "Under a trip.",
+    "placeholders": {
+      "driver": {
+        "type": "String"
+      },
+      "conductor": {
+        "type": "String"
+      }
+    }
+  },
+  "crewConductor": "conductor {name}",
+  "@crewConductor": {
+    "description": "Under a trip, often after \"Driver Ali, \".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "crewDriver": "Driver {name}",
+  "@crewDriver": {
+    "description": "Under a trip.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "crewText": "Optional. They print on the passenger list.",
+  "@crewText": {
+    "description": "Under the heading \"Driver and conductor\"."
+  },
+  "dayAfterTip": "Day after",
+  "@dayAfterTip": {
+    "description": "Shown when the mouse rests on an arrow."
+  },
+  "dayBefore": "Day before",
+  "@dayBefore": {
+    "description": "Shown when the mouse rests on an arrow."
+  },
+  "dayFinal": "This day is over, so it is final.",
+  "@dayFinal": {
+    "description": "A short notice."
+  },
+  "dayFinalOver": "This day is over, so it is final.",
+  "@dayFinalOver": {
+    "description": "A short notice."
+  },
+  "dayFinalText": "This day is over. Nothing in it can be changed.",
+  "dayLaterBack": "{amount} given back to {name} for {date}",
+  "@dayLaterBack": {
+    "description": "Under the trips of a day. The date is the day of the trip.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "dayLaterIn": "{amount} received from {name} for {date}",
+  "@dayLaterIn": {
+    "description": "Under the trips of a day. The date is the day of the trip.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "dayNone": "No bus ran on this day.",
+  "dayNoneOffered": "The timetable has no trip on this day. One can be added by hand.",
+  "dayNoneTimetable": "Add a trip by hand, or keep a timetable from the menu and each day offers its trips.",
+  "dayNoTrips": "No trips yet",
+  "@dayNoTrips": {
+    "description": "A heading."
+  },
+  "dayStillOut": "Still on the road",
+  "@dayStillOut": {
+    "description": "A heading above trips of a day before that are not closed yet."
+  },
+  "dayTrips": "{count, plural, =1{1 trip} other{{count} trips}}",
+  "@dayTrips": {
+    "description": "A heading.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deleteTitle": "Delete {name}?",
+  "@deleteTitle": {
+    "description": "A question, before a bus or a route is deleted.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "discount": "Discount",
+  "@discount": {
+    "description": "Beside an amount."
+  },
+  "driver": "Driver",
+  "@driver": {
+    "description": "The label of a name, and on a paper."
+  },
+  "dueToday": "{count, plural, =1{{trip}, today at {time}: 1 seat is reserved and not paid} other{{trip}, today at {time}: {count} seats are reserved and not paid}}",
+  "@dueToday": {
+    "description": "A reminder on the phone. The first value names the route.",
+    "placeholders": {
+      "trip": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dueTomorrow": "{count, plural, =1{{trip}, tomorrow at {time}: 1 seat is reserved and not paid} other{{trip}, tomorrow at {time}: {count} seats are reserved and not paid}}",
+  "@dueTomorrow": {
+    "description": "A reminder on the phone. The first value names the route.",
+    "placeholders": {
+      "trip": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "everyDay": "Every day",
+  "@everyDay": {
+    "description": "A bus that leaves every day of the week."
+  },
+  "fare": "Fare",
+  "@fare": {
+    "description": "The label of an amount, the head of a column, and beside a sum: what one seat costs."
+  },
+  "fares": "Fares",
+  "@fares": {
+    "description": "Beside a sum, and the head of a column: what the seats cost together."
+  },
+  "figureBooked": "seats booked",
+  "@figureBooked": {
+    "description": "Under a number such as \"12/45\"."
+  },
+  "figureCollected": "collected",
+  "@figureCollected": {
+    "description": "Under an amount."
+  },
+  "figureCosts": "costs",
+  "@figureCosts": {
+    "description": "Under an amount."
+  },
+  "figureLeft": "left",
+  "@figureLeft": {
+    "description": "Under an amount: what remains after the costs."
+  },
+  "figureToCollect": "to collect",
+  "@figureToCollect": {
+    "description": "Under an amount."
+  },
+  "figureTrips": "{count, plural, =1{trip} other{trips}}",
+  "@figureTrips": {
+    "description": "Under the number of trips of a day.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "finalMark": "Final",
+  "@finalMark": {
+    "description": "A mark on a day that is over: nothing in it can be changed."
+  },
+  "fromMissing": "Where from?",
+  "@fromMissing": {
+    "description": "Under an empty field for a place."
+  },
+  "fromTo": "{from} to {to}",
+  "@fromTo": {
+    "description": "From one place to another, such as \"Lahore to Karachi\".",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "fullSaid": "{booked} booked, {reserved} reserved, {free} available",
+  "@fullSaid": {
+    "description": "Read aloud for a bar that shows how full a trip is.",
+    "placeholders": {
+      "booked": {
+        "type": "int"
+      },
+      "reserved": {
+        "type": "int"
+      },
+      "free": {
+        "type": "int"
+      }
+    }
+  },
+  "givenBack": "Given back",
+  "@givenBack": {
+    "description": "Beside an amount, the label of an amount, and the head of a column."
+  },
+  "guideBus": "Type a name or number for the bus.",
+  "guideDay": "The day at a glance: seats booked, money collected and what is left after costs.",
+  "guideRoute": "Type where the bus goes from and to, and the usual fare for one seat.",
+  "guideSave": "Press to save the bus and its route.",
+  "guideSeats": "Type how many seats it has. They are drawn below by themselves.",
+  "guideSell": "Press here to sell seats: add a trip, tap its green seats, and give the passenger a ticket.",
+  "guideSetup": "Press here to set up your buses.",
+  "holdUntil": "Hold a reserved seat until",
+  "@holdUntil": {
+    "description": "The label of a number of minutes."
+  },
+  "holdUntilAfter": "minutes before the trip leaves",
+  "@holdUntilAfter": {
+    "description": "After a number: completes \"Hold a reserved seat until 30 minutes before the trip leaves\"."
+  },
+  "holdUntilHelp": "Then it is free again. Seats already reserved keep the time they were given.",
+  "@holdUntilHelp": {
+    "description": "Under the number of minutes."
+  },
+  "homeEmpty": "Sell the seats of your buses",
+  "@homeEmpty": {
+    "description": "A title."
+  },
+  "homeEmptyText": "Add a bus with its seats and a route with its fare. Then tap a seat on the bus, give the passenger a ticket, and see what each trip earned.",
+  "homeIssueHelp": "Choose seats and issue a ticket (Ctrl+I)",
+  "@homeIssueHelp": {
+    "description": "Shown when the mouse rests on a button. Ctrl+I are keys and stay."
+  },
+  "homeNoTrip": "No trip on this day",
+  "@homeNoTrip": {
+    "description": "A title."
+  },
+  "homeNoTripText": "Choose another day to see its buses.",
+  "homeNoTripYet": "No trip on this day yet",
+  "@homeNoTripYet": {
+    "description": "A title."
+  },
+  "homeNoTripYetText": "Add one, and its bus stands here with its seats.",
+  "homeReserveHelp": "Choose seats and hold them (Ctrl+O)",
+  "@homeReserveHelp": {
+    "description": "Shown when the mouse rests on a button. Ctrl+O are keys and stay."
+  },
+  "identityCard": "Identity card",
+  "@identityCard": {
+    "description": "On a ticket, and the head of a column."
+  },
+  "leavesAt": "Leaves at",
+  "@leavesAt": {
+    "description": "A heading and the label of a time."
+  },
+  "left": "Left",
+  "@left": {
+    "description": "Beside an amount, and the head of a column: what remains after the costs."
+  },
+  "levelLower": "Lower level",
+  "@levelLower": {
+    "description": "A choice: the lower beds of a sleeper bus."
+  },
+  "levelUpper": "Upper level",
+  "@levelUpper": {
+    "description": "A choice: the upper beds of a sleeper bus."
+  },
+  "look": "{look, select, free{available} reserved{reserved} other{booked}}",
+  "@look": {
+    "description": "Read aloud for a seat, after its number.",
+    "placeholders": {
+      "look": {
+        "type": "String"
+      }
+    }
+  },
+  "lookBoarded": "boarded",
+  "@lookBoarded": {
+    "description": "Read aloud for a seat: its passenger is on the bus."
+  },
+  "lookChosen": "chosen",
+  "@lookChosen": {
+    "description": "Read aloud for a seat, after its number."
+  },
+  "lookTwice": "booked twice",
+  "@lookTwice": {
+    "description": "Read aloud for a seat, after its number."
+  },
+  "menuBuses": "Buses and seats",
+  "@menuBuses": {
+    "description": "A choice in a menu."
+  },
+  "mobile": "Mobile",
+  "@mobile": {
+    "description": "The head of a column, and on a ticket: a phone number."
+  },
+  "mobileOptional": "Mobile (optional)",
+  "@mobileOptional": {
+    "description": "The label of a phone number."
+  },
+  "moneyAtMost": "At most {amount}",
+  "@moneyAtMost": {
+    "description": "Under an amount.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "moneyBack": "Give back",
+  "@moneyBack": {
+    "description": "A button."
+  },
+  "moneyBackDone": "{amount} given back",
+  "@moneyBackDone": {
+    "description": "A short notice.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "moneyBackTo": "Give money back to {name}",
+  "@moneyBackTo": {
+    "description": "A title.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "moneyFares": "{count, plural, =1{Fares, 1 seat} other{Fares, {count} seats}}",
+  "@moneyFares": {
+    "description": "Beside an amount.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "moneyGiveBack": "Give money back",
+  "@moneyGiveBack": {
+    "description": "A button."
+  },
+  "moneyInFull": "Paid in full",
+  "@moneyInFull": {
+    "description": "Under an amount."
+  },
+  "moneyReceive": "Receive payment",
+  "@moneyReceive": {
+    "description": "A title and a button."
+  },
+  "moneyReceived": "Amount received",
+  "@moneyReceived": {
+    "description": "The label of an amount."
+  },
+  "moneyReceivedBy": "{method, select, cash{Received, cash} card{Received, card} bank{Received, bank transfer} other{Received, mobile wallet}}",
+  "@moneyReceivedBy": {
+    "description": "Beside an amount. The last one is a mobile wallet.",
+    "placeholders": {
+      "method": {
+        "type": "String"
+      }
+    }
+  },
+  "moneyReceivedDone": "{amount} received",
+  "@moneyReceivedDone": {
+    "description": "A short notice.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "moneyThenPaid": "{name} has then paid in full",
+  "@moneyThenPaid": {
+    "description": "Under an amount that is being received.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "monthAfter": "Month after",
+  "@monthAfter": {
+    "description": "Shown when the mouse rests on an arrow."
+  },
+  "monthBefore": "Month before",
+  "@monthBefore": {
+    "description": "Shown when the mouse rests on an arrow."
+  },
+  "moveFree": "{count} free",
+  "@moveFree": {
+    "description": "On a trip: how many seats can be booked.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "moveNone": "{count, plural, =1{No other trip on this day has a free seat.} other{No other trip on this day has {count} free seats.}}",
+  "@moveNone": {
+    "description": "In place of a list of trips.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "moveSave": "Move the ticket",
+  "@moveSave": {
+    "description": "A button."
+  },
+  "moveSeatsText": "The same seats are kept where they are free. Tap a seat to change it.",
+  "@moveSeatsText": {
+    "description": "Under the heading \"Seats\"."
+  },
+  "moveSeatTo": "{seat} to {newSeat}",
+  "@moveSeatTo": {
+    "description": "A choice, when a ticket moves to another trip: the seat now and the new one.",
+    "placeholders": {
+      "seat": {
+        "type": "String"
+      },
+      "newSeat": {
+        "type": "String"
+      }
+    }
+  },
+  "moveSeatWhich": "{seat} to which seat?",
+  "@moveSeatWhich": {
+    "description": "A choice, when a ticket moves to another trip: the new seat is not chosen yet.",
+    "placeholders": {
+      "seat": {
+        "type": "String"
+      }
+    }
+  },
+  "nameOrNumberMissing": "Enter a number or a name",
+  "namingLetters": "1A, 1B",
+  "@namingLetters": {
+    "description": "A choice: how the seats are named."
+  },
+  "namingNumbers": "1, 2, 3",
+  "@namingNumbers": {
+    "description": "A choice: how the seats are named."
+  },
+  "note": "Note",
+  "@note": {
+    "description": "On a ticket: what was written on it."
+  },
+  "noteCollected": "Bus Fare: {trip}",
+  "@noteCollected": {
+    "description": "The note of a line in a cash book: what a trip collected. The value names the trip, its time and its bus.",
+    "placeholders": {
+      "trip": {
+        "type": "String"
+      }
+    }
+  },
+  "noteCosts": "Bus Fare costs: {trip}",
+  "@noteCosts": {
+    "description": "The note of a line in a cash book. The value names the trip, its time and its bus.",
+    "placeholders": {
+      "trip": {
+        "type": "String"
+      }
+    }
+  },
+  "noteOptional": "Note (optional)",
+  "@noteOptional": {
+    "description": "The label of a field."
+  },
+  "offeredAdd": "{count, plural, =1{Add this trip} other{Add these {count} trips}}",
+  "@offeredAdd": {
+    "description": "A button.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "offeredTitle": "On the timetable",
+  "@offeredTitle": {
+    "description": "A heading above trips of the timetable that can be added to this day."
+  },
+  "owing": "Passengers who owe",
+  "@owing": {
+    "description": "A choice in a menu, and a title."
+  },
+  "owingNobody": "Nobody owes",
+  "@owingNobody": {
+    "description": "A title."
+  },
+  "owingUnder": "{count, plural, =1{1 ticket, {amount}} other{{count} tickets, {amount}}}",
+  "@owingUnder": {
+    "description": "Under a heading: how many tickets, and what they come to.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "paid": "Paid",
+  "@paid": {
+    "description": "Beside an amount, and the head of a column: what was paid."
+  },
+  "paidNow": "Paid now",
+  "@paidNow": {
+    "description": "A heading and the label of an amount."
+  },
+  "paperAbout": "about {time}",
+  "@paperAbout": {
+    "description": "On a ticket, under the place where the bus arrives.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "paperArrives": "Arrives about {time}",
+  "@paperArrives": {
+    "description": "On a ticket.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "paperCount": "{count} of {all} seats booked",
+  "@paperCount": {
+    "description": "On a passenger list.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "all": {
+        "type": "int"
+      }
+    }
+  },
+  "paperHeld": "Held until {time}. Pay before then to confirm it.",
+  "@paperHeld": {
+    "description": "On a paper about a reservation.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "paperKind": "{kind, select, ticket{Ticket} reservation{Reservation, not confirmed} other{Cancelled ticket}}",
+  "@paperKind": {
+    "description": "At the top of a ticket.",
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "paperLeaves": "Leaves",
+  "@paperLeaves": {
+    "description": "On a passenger list, beside the day and the time."
+  },
+  "paperList": "Passenger list, {from} to {to}",
+  "@paperList": {
+    "description": "The title of a paper.",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "paperListFile": "Passenger list {from} to {to} {date}",
+  "@paperListFile": {
+    "description": "The name of the file of a paper.",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "paperListPage": "Passenger list, {from} to {to}, {time}",
+  "@paperListPage": {
+    "description": "At the top of each page of a paper after the first.",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "paperName": "Name",
+  "@paperName": {
+    "description": "The head of a column on a passenger list."
+  },
+  "paperSeat": "Seat {seat}: {from} to {to}, {fare}",
+  "@paperSeat": {
+    "description": "A line of a ticket that is sent as a message.",
+    "placeholders": {
+      "seat": {
+        "type": "String"
+      },
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      },
+      "fare": {
+        "type": "String"
+      }
+    }
+  },
+  "paperSeatNamed": "Seat {seat}: {from} to {to}, {fare} ({name})",
+  "@paperSeatNamed": {
+    "description": "A line of a ticket that is sent as a message. The last value is the passenger in this seat.",
+    "placeholders": {
+      "seat": {
+        "type": "String"
+      },
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      },
+      "fare": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "paperTitle": "{kind, select, ticket{Ticket {number}} reservation{Reservation, not confirmed {number}} other{Cancelled ticket {number}}}",
+  "@paperTitle": {
+    "description": "The title of a ticket and the name of its file. The value is the number of the ticket.",
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      },
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "passenger": "Passenger",
+  "@passenger": {
+    "description": "A heading, the label of a name, and the head of a column."
+  },
+  "passengerList": "Passenger list",
+  "@passengerList": {
+    "description": "A choice in a menu, and the title of a paper."
+  },
+  "passengerMissing": "Enter the name of the passenger",
+  "paymentDeleteText": "{method, select, cash{{amount} by cash on {date}. Only for one written by mistake.} card{{amount} by card on {date}. Only for one written by mistake.} bank{{amount} by bank transfer on {date}. Only for one written by mistake.} other{{amount} by mobile wallet on {date}. Only for one written by mistake.}}",
+  "@paymentDeleteText": {
+    "description": "Before a payment is deleted. The last one is a mobile wallet.",
+    "placeholders": {
+      "method": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentDeleteTitle": "Delete this payment?",
+  "@paymentDeleteTitle": {
+    "description": "A question."
+  },
+  "payWord": "{pay, select, cancelled{Cancelled} reserved{Reserved} ranOut{Reservation ran out} paid{Paid} other{Not paid}}",
+  "@payWord": {
+    "description": "On a ticket. The last one is a ticket that is not paid.",
+    "placeholders": {
+      "pay": {
+        "type": "String"
+      }
+    }
+  },
+  "payWordInside": "{pay, select, cancelled{cancelled} reserved{reserved} ranOut{reservation ran out} paid{paid} other{not paid}}",
+  "@payWordInside": {
+    "description": "At the end of a line about a ticket. The last one is a ticket that is not paid.",
+    "placeholders": {
+      "pay": {
+        "type": "String"
+      }
+    }
+  },
+  "photo": "Photo",
+  "@photo": {
+    "description": "A heading."
+  },
+  "photoFailed": "The photo could not be opened. {why}",
+  "@photoFailed": {
+    "description": "A short notice. The value is what the phone says, or nothing.",
+    "placeholders": {
+      "why": {
+        "type": "String"
+      }
+    }
+  },
+  "photoUnreadable": "This picture cannot be read. Try a JPG or a PNG.",
+  "@photoUnreadable": {
+    "description": "A short notice. JPG and PNG are kinds of files and stay."
+  },
+  "placeAisle": "aisle",
+  "@placeAisle": {
+    "description": "Where a seat is, after its number."
+  },
+  "placeChoose": "Choose a seat",
+  "@placeChoose": {
+    "description": "A button."
+  },
+  "placeFrom": "From",
+  "@placeFrom": {
+    "description": "The label of a place, and the head of a column: where a passenger gets on, or where a route starts."
+  },
+  "placeMiddle": "middle",
+  "@placeMiddle": {
+    "description": "Where a seat is, after its number."
+  },
+  "placeMove": "Move {name}",
+  "@placeMove": {
+    "description": "A button: gives this passenger another seat.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "placeNoSeat": "{name} had seat {seat}, which this bus does not have.",
+  "@placeNoSeat": {
+    "description": "Above the seats of a bus.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "seat": {
+        "type": "String"
+      }
+    }
+  },
+  "placeStop": "Stop",
+  "@placeStop": {
+    "description": "A button: the passenger keeps the seat they have."
+  },
+  "placeTapSeat": "Tap the new seat for {name}, now in seat {seat}.",
+  "@placeTapSeat": {
+    "description": "Above the seats of a bus.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "seat": {
+        "type": "String"
+      }
+    }
+  },
+  "placeTo": "To",
+  "@placeTo": {
+    "description": "The label of a place, and the head of a column: where a passenger gets off, or where a route ends."
+  },
+  "placeWindow": "window",
+  "@placeWindow": {
+    "description": "Where a seat is, after its number."
+  },
+  "planCount": "Number of seats",
+  "@planCount": {
+    "description": "The label of a number."
+  },
+  "planCountHelp": "At most {count}. Typing a number lays the seats out afresh.",
+  "@planCountHelp": {
+    "description": "Under the number of seats.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "planCountMissing": "Enter the number of seats",
+  "planDoorSide": "Door's side",
+  "@planDoorSide": {
+    "description": "Above the choices Left and Right."
+  },
+  "planDriverSide": "Driver's side",
+  "@planDriverSide": {
+    "description": "Above the choices Left and Right."
+  },
+  "planLater": "Seats can be renamed, taken out or put in later.",
+  "planNaming": "Numbered",
+  "@planNaming": {
+    "description": "Above choices such as \"1A, 1B\": how the seats are named."
+  },
+  "planNone": "No seats yet",
+  "@planNone": {
+    "description": "In place of a drawing of a bus."
+  },
+  "planSeats": "{count} seats: {rows}",
+  "@planSeats": {
+    "description": "Under the drawing of a bus. The second value is such as \"10 rows of 4 and a back row of 5\".",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "rows": {
+        "type": "String"
+      }
+    }
+  },
+  "planStand": "How they stand",
+  "@planStand": {
+    "description": "Above choices such as \"2 and 2\": how many seats are on each side of the aisle."
+  },
+  "planStyle": "Style",
+  "@planStyle": {
+    "description": "Above choices such as Sleeper: the kind of seats."
+  },
+  "planTapSeat": "Tap a seat to rename it or take it out, or an empty place to put one in.",
+  "planTooMany": "A bus has at most {count} seats here.",
+  "@planTooMany": {
+    "description": "A short notice.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "received": "Received",
+  "@received": {
+    "description": "The head of a column."
+  },
+  "refuseBack": "Only {amount} is due back on this ticket.",
+  "@refuseBack": {
+    "description": "A short notice.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "refuseBoard": "Only a passenger with a ticket can be marked as boarded.",
+  "refuseBooked": "Seat {seat} is already booked for {name}.",
+  "@refuseBooked": {
+    "description": "A short notice.",
+    "placeholders": {
+      "seat": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "refuseBusName": "A bus needs a name or a number.",
+  "@refuseBusName": {
+    "description": "A short notice."
+  },
+  "refuseBusSeats": "A bus needs seats.",
+  "@refuseBusSeats": {
+    "description": "A short notice."
+  },
+  "refuseClosed": "This trip is already closed.",
+  "refuseCloseEarly": "A trip can be closed from the day it leaves.",
+  "refuseCostGone": "This cost is no longer here.",
+  "refuseDayOver": "A trip can only be added for today or a day to come.",
+  "refuseDays": "Choose at least one day.",
+  "@refuseDays": {
+    "description": "A short notice."
+  },
+  "refuseFinal": "{date} is over, so it is final. Nothing in it can be changed.",
+  "@refuseFinal": {
+    "description": "A short notice.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "refuseHoldLate": "{minutes, plural, other{Seats are held until {minutes} minutes before the trip leaves, and that time has come. Issue the ticket instead.}}",
+  "@refuseHoldLate": {
+    "description": "A short notice.",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "refuseHoldMoney": "A reservation takes no money. Issue the ticket instead.",
+  "refuseMoveLate": "That trip leaves too soon to hold a seat on it. Confirm the reservation first.",
+  "refuseNoAmount": "Enter the amount.",
+  "refuseNoBus": "Choose a bus.",
+  "@refuseNoBus": {
+    "description": "A short notice."
+  },
+  "refuseNoName": "Type the name of the passenger.",
+  "@refuseNoName": {
+    "description": "A short notice."
+  },
+  "refuseNoSeat": "Choose a seat first.",
+  "refuseNoSuchSeat": "This bus has no seat {name}.",
+  "@refuseNoSuchSeat": {
+    "description": "A short notice.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "refuseNotYours": "Its lines are in a cash book you cannot change. The person who closed the trip can reopen it.",
+  "refuseOwed": "Only {amount} is still to pay on this ticket.",
+  "@refuseOwed": {
+    "description": "A short notice.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "refusePaid": "Only {amount} was paid on this ticket.",
+  "@refusePaid": {
+    "description": "A short notice.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "refusePaymentUsed": "Money was given back from this payment. Delete the money given back first.",
+  "refuseReservationOff": "This reservation is cancelled.",
+  "refuseReserved": "Seat {seat} is already reserved for {name}.",
+  "@refuseReserved": {
+    "description": "A short notice.",
+    "placeholders": {
+      "seat": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "refuseRoutePlaces": "A route needs a from and a to.",
+  "@refuseRoutePlaces": {
+    "description": "A short notice."
+  },
+  "refuseSameTrip": "The ticket is on this trip already.",
+  "refuseSeatEach": "Choose a seat for each passenger.",
+  "refuseSeatHere": "Seat {seat} is on this ticket already.",
+  "@refuseSeatHere": {
+    "description": "A short notice.",
+    "placeholders": {
+      "seat": {
+        "type": "String"
+      }
+    }
+  },
+  "refuseSeatTwice": "The same seat is chosen twice.",
+  "refuseStaysClosed": "{date} is over, so it is final. The trip stays closed.",
+  "@refuseStaysClosed": {
+    "description": "A short notice.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "refuseTicketCancelled": "This ticket is cancelled.",
+  "refuseTicketOff": "This ticket is already cancelled.",
+  "refuseTimeOver": "With this time the trip would already be over.",
+  "refuseTooMuch": "That is more than the ticket costs.",
+  "refuseTripLong": "A trip takes at most two days.",
+  "@refuseTripLong": {
+    "description": "A short notice."
+  },
+  "refuseTripUsed": "This trip has tickets or costs. Cancel it instead.",
+  "refuseWay": "The bus does not go from {from} to {to}.",
+  "@refuseWay": {
+    "description": "A short notice.",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "remindBooked": "{count, plural, =1{Hello {name}, a reminder from {company}: your seat {seats} is booked on the bus from {from} to {to}, {date}.} other{Hello {name}, a reminder from {company}: your seats {seats} are booked on the bus from {from} to {to}, {date}.}}",
+  "@remindBooked": {
+    "description": "A message to a passenger.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      },
+      "company": {
+        "type": "String"
+      },
+      "seats": {
+        "type": "String"
+      },
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "remindLeaves": "It leaves {place} at {time}.",
+  "@remindLeaves": {
+    "description": "A message to a passenger: the bus.",
+    "placeholders": {
+      "place": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "remindPay": "Still to pay: {amount}.",
+  "@remindPay": {
+    "description": "A message to a passenger.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "remindPayBefore": "{count, plural, =1{Still to pay: {amount}, before {time} to keep the seat.} other{Still to pay: {amount}, before {time} to keep the seats.}}",
+  "@remindPayBefore": {
+    "description": "A message to a passenger with a reservation.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "remindReserved": "{count, plural, =1{Hello {name}, a reminder from {company}: your seat {seats} is reserved on the bus from {from} to {to}, {date}.} other{Hello {name}, a reminder from {company}: your seats {seats} are reserved on the bus from {from} to {to}, {date}.}}",
+  "@remindReserved": {
+    "description": "A message to a passenger.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      },
+      "company": {
+        "type": "String"
+      },
+      "seats": {
+        "type": "String"
+      },
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "remindSubject": "Your bus on {date}",
+  "@remindSubject": {
+    "description": "The subject of an email to a passenger.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "reopen": "Reopen",
+  "@reopen": {
+    "description": "A button."
+  },
+  "reopened": "Trip reopened",
+  "@reopened": {
+    "description": "A short notice."
+  },
+  "reopenText": "Its seats, money and costs can then be changed again.",
+  "reopenTextBook": "Its lines in the cash book are taken away. Closing it again writes them again.",
+  "reopenTitle": "Reopen this trip?",
+  "@reopenTitle": {
+    "description": "A question."
+  },
+  "reportAfterDiscount": "Fares after any discount",
+  "@reportAfterDiscount": {
+    "description": "Above a table."
+  },
+  "reportAhead": "Collected ahead",
+  "@reportAhead": {
+    "description": "Beside an amount, and the head of a column: money that came in before the day of the trip."
+  },
+  "reportByBus": "By bus",
+  "@reportByBus": {
+    "description": "Above a table."
+  },
+  "reportByRoute": "By route",
+  "@reportByRoute": {
+    "description": "Above a table."
+  },
+  "reportCancelled": "{trip} (cancelled)",
+  "@reportCancelled": {
+    "description": "In a table. The value is the time and the route of a trip.",
+    "placeholders": {
+      "trip": {
+        "type": "String"
+      }
+    }
+  },
+  "reportDays": "Days with trips",
+  "@reportDays": {
+    "description": "Beside a number."
+  },
+  "reportFrom": "From {date}",
+  "@reportFrom": {
+    "description": "The days a report is about: this one and all after it.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "reportFromAndTo": "From and to",
+  "@reportFromAndTo": {
+    "description": "The head of a column."
+  },
+  "reportFull": "Full",
+  "@reportFull": {
+    "description": "The head of a column: how full the buses were, such as 80%."
+  },
+  "reportLater": "Money on this day for a trip of another day, counted above",
+  "@reportLater": {
+    "description": "Above a table."
+  },
+  "reportMostFares": "Most fares",
+  "@reportMostFares": {
+    "description": "Beside the name of a place."
+  },
+  "reportNonePlanned": "No trips are planned after today.",
+  "reportNoSeat": "No seat is booked on this trip.",
+  "reportNoSeatsIn": "No seats booked in {period}.",
+  "@reportNoSeatsIn": {
+    "description": "The value is a period, such as \"December 2026\".",
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "reportNoTripsIn": "No trips in {period}.",
+  "@reportNoTripsIn": {
+    "description": "The value is a period, such as \"December 2026\".",
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "reportNoTripsOn": "No trips on {date}.",
+  "@reportNoTripsOn": {
+    "description": "In place of a table.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "reportOver": "Of days that are over",
+  "@reportOver": {
+    "description": "Beside an amount: what is owed on tickets of days that are over."
+  },
+  "reportPlaces": "Places",
+  "@reportPlaces": {
+    "description": "Beside a number: how many places passengers go to."
+  },
+  "reportShare": "Share",
+  "@reportShare": {
+    "description": "The head of a column: the part of all fares, such as 20%."
+  },
+  "reportTickets": "Tickets",
+  "@reportTickets": {
+    "description": "Beside a number."
+  },
+  "reportToPay": "To pay",
+  "@reportToPay": {
+    "description": "The head of a column: what a passenger still has to pay."
+  },
+  "reportTripSeats": "Seats of a trip",
+  "@reportTripSeats": {
+    "description": "A title."
+  },
+  "reportUntil": "Until {date}",
+  "@reportUntil": {
+    "description": "The days a report is about: all up to this one.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "reservationCancel": "Cancel it",
+  "@reservationCancel": {
+    "description": "A button: cancels the reservation."
+  },
+  "reservationCancelTitle": "Cancel this reservation?",
+  "@reservationCancelTitle": {
+    "description": "A question."
+  },
+  "reservations": "Reservations",
+  "@reservations": {
+    "description": "A heading."
+  },
+  "reservationShow": "Show, send or print it",
+  "@reservationShow": {
+    "description": "A button: shows the reservation as a paper."
+  },
+  "reserve": "Reserve",
+  "@reserve": {
+    "description": "A title and a button: holds seats that are not paid yet."
+  },
+  "reserved": "Reserved",
+  "@reserved": {
+    "description": "The head of a column, beside a number, and a mark on a seat: held and not paid yet."
+  },
+  "route": "Route",
+  "@route": {
+    "description": "A heading, the head of a column, and on a paper."
+  },
+  "routeAdd": "Add a route",
+  "@routeAdd": {
+    "description": "A title and a button."
+  },
+  "routeBy": "by {places}",
+  "@routeBy": {
+    "description": "The stops on the way.",
+    "placeholders": {
+      "places": {
+        "type": "String"
+      }
+    }
+  },
+  "routeChange": "Change the route",
+  "@routeChange": {
+    "description": "A title."
+  },
+  "routeDeleteText": "Its times are taken out of the timetable. Trips already made keep their route and fares.",
+  "routeFare": "Usual fare for one seat, the whole way",
+  "@routeFare": {
+    "description": "The label of an amount."
+  },
+  "routeHours": "Takes, hours",
+  "@routeHours": {
+    "description": "The label of a number: how many hours the way takes."
+  },
+  "routeMinutes": "Minutes",
+  "@routeMinutes": {
+    "description": "The label of a number, after \"Takes, hours\"."
+  },
+  "routeParts": "Fares for a part of the way",
+  "@routeParts": {
+    "description": "A heading."
+  },
+  "routePartsText": "Leave one empty and it is typed when the seat is booked.",
+  "@routePartsText": {
+    "description": "Under the heading \"Fares for a part of the way\"."
+  },
+  "routePlaceTwice": "The same place is on this route twice.",
+  "@routePlaceTwice": {
+    "description": "A short notice."
+  },
+  "routesAndFares": "Routes and fares",
+  "@routesAndFares": {
+    "description": "A choice in a menu, and a title."
+  },
+  "routeSave": "Save the route",
+  "@routeSave": {
+    "description": "A button."
+  },
+  "routesEmpty": "No route yet. Add where a bus goes and its fare.",
+  "@routesEmpty": {
+    "description": "In place of a list."
+  },
+  "routeStop": "Stop {number}",
+  "@routeStop": {
+    "description": "The label of a place on the way.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "routeStopAdd": "Add a stop",
+  "@routeStopAdd": {
+    "description": "A button."
+  },
+  "routeStopEarlier": "Earlier",
+  "@routeStopEarlier": {
+    "description": "Shown when the mouse rests on an arrow: moves the stop up."
+  },
+  "routeStopRemove": "Take the stop out",
+  "@routeStopRemove": {
+    "description": "Shown when the mouse rests on a cross."
+  },
+  "routeStops": "Stops on the way",
+  "@routeStops": {
+    "description": "A heading."
+  },
+  "routeStopsOrder": "In the order the bus reaches them.",
+  "@routeStopsOrder": {
+    "description": "Under the heading \"Stops on the way\"."
+  },
+  "routeStopsText": "Optional. In the order the bus reaches them.",
+  "@routeStopsText": {
+    "description": "Under the heading \"Stops on the way\"."
+  },
+  "routeTakesHelp": "With the time it takes, a night bus stays open until the end of the day it arrives.",
+  "rowsBack": "a back row of {count}",
+  "@rowsBack": {
+    "description": "Part of a list, such as \"10 rows of 4 and a back row of 5\".",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rowsLevels": "Lower: {lower}. Upper: {upper}",
+  "@rowsLevels": {
+    "description": "The rows of a bus with two levels. The values are such as \"10 rows of 3\".",
+    "placeholders": {
+      "lower": {
+        "type": "String"
+      },
+      "upper": {
+        "type": "String"
+      }
+    }
+  },
+  "rowsMany": "{rows} rows of {count}",
+  "@rowsMany": {
+    "description": "Part of a list, such as \"10 rows of 4 and a back row of 5\".",
+    "placeholders": {
+      "rows": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rowsNone": "no seats",
+  "@rowsNone": {
+    "description": "About a level of a bus, such as \"Lower: no seats\"."
+  },
+  "rowsOne": "a row of {count}",
+  "@rowsOne": {
+    "description": "Part of a list, such as \"a row of 2 and 10 rows of 4\".",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "scanAlready": "{count, plural, =1{{name} is already on the bus: seat {seats}.} other{{name} is already on the bus: seats {seats}.}}",
+  "@scanAlready": {
+    "description": "After a ticket was scanned.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      },
+      "seats": {
+        "type": "String"
+      }
+    }
+  },
+  "scanBoarded": "{count, plural, =1{Boarded: {name}, seat {seats}.} other{Boarded: {name}, seats {seats}.}}",
+  "@scanBoarded": {
+    "description": "After a ticket was scanned.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      },
+      "seats": {
+        "type": "String"
+      }
+    }
+  },
+  "scanBoardedOwing": "{count, plural, =1{Boarded: {name}, seat {seats}. {amount} is still to pay.} other{Boarded: {name}, seats {seats}. {amount} is still to pay.}}",
+  "@scanBoardedOwing": {
+    "description": "After a ticket was scanned.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      },
+      "seats": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "scanCancelled": "{number} of {name} is cancelled.",
+  "@scanCancelled": {
+    "description": "After a ticket was scanned. The first value is the number of the ticket.",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "scanHint": "Point the camera at the QR code of a ticket.",
+  "@scanHint": {
+    "description": "On the picture of the camera."
+  },
+  "scanOther": "Not for this trip. {number} of {name} is for {route}, {date} at {time}.",
+  "@scanOther": {
+    "description": "After a ticket was scanned. The first value is the number of the ticket.",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "route": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "scanReserved": "{name} only has a reservation. Confirm it first.",
+  "@scanReserved": {
+    "description": "After a ticket was scanned.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "scanTickets": "Scan tickets",
+  "@scanTickets": {
+    "description": "A title, and shown when the mouse rests on a button."
+  },
+  "scanUnknown": "No ticket of this account has the code {code}.",
+  "@scanUnknown": {
+    "description": "After a ticket was scanned.",
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "seat": "Seat",
+  "@seat": {
+    "description": "The head of a column: the number or name of a seat."
+  },
+  "seatAndPlace": "Seat {seat}, {place}",
+  "@seatAndPlace": {
+    "description": "Shown when the mouse rests on a seat. The second value is such as \"window\".",
+    "placeholders": {
+      "seat": {
+        "type": "String"
+      },
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "seatChange": "Change seat",
+  "@seatChange": {
+    "description": "Shown when the mouse rests on a button."
+  },
+  "seatNamed": "Seat {seat}",
+  "@seatNamed": {
+    "description": "The value is the number or name of a seat.",
+    "placeholders": {
+      "seat": {
+        "type": "String"
+      }
+    }
+  },
+  "seatNameLabel": "Number or name of the seat",
+  "@seatNameLabel": {
+    "description": "The label of a field."
+  },
+  "seatNameTaken": "Another seat is called {name}",
+  "@seatNameTaken": {
+    "description": "Under the name of a seat.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "seatNoneBooked": "No seat is booked yet.",
+  "seatNowWith": "{name} now has seat {seat}",
+  "@seatNowWith": {
+    "description": "A short notice.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "seat": {
+        "type": "String"
+      }
+    }
+  },
+  "seatPutIn": "Empty place, put a seat in",
+  "@seatPutIn": {
+    "description": "Read aloud for an empty place in the drawing of a bus."
+  },
+  "seats": "Seats",
+  "@seats": {
+    "description": "A heading, and the head of a column."
+  },
+  "seatSaid": "Seat {seat}, {place}, {look}",
+  "@seatSaid": {
+    "description": "Read aloud for a seat. The second value is such as \"window\", the last such as \"available\".",
+    "placeholders": {
+      "seat": {
+        "type": "String"
+      },
+      "place": {
+        "type": "String"
+      },
+      "look": {
+        "type": "String"
+      }
+    }
+  },
+  "seatSaidRanOut": "available, the reservation of {name} ran out",
+  "@seatSaidRanOut": {
+    "description": "Read aloud for a seat, after its number. The value is the passenger who had it.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "seatsBooked": "Seats booked",
+  "@seatsBooked": {
+    "description": "Beside a number, and the head of a column."
+  },
+  "seatsCount": "{count, plural, =1{1 seat} other{{count} seats}}",
+  "@seatsCount": {
+    "description": "A heading.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "seatsJustTaken": "{count, plural, =1{Seat {seats} was just taken.} other{Seats {seats} was just taken.}}",
+  "@seatsJustTaken": {
+    "description": "A short notice: another device has booked what was chosen here.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "seats": {
+        "type": "String"
+      }
+    }
+  },
+  "seatsNamed": "{count, plural, =1{Seat {seats}} other{Seats {seats}}}",
+  "@seatsNamed": {
+    "description": "The seats of a ticket, such as \"Seats 1, 2\".",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "seats": {
+        "type": "String"
+      }
+    }
+  },
+  "seatsNamedInside": "{count, plural, =1{{name}, seat {seats}} other{{name}, seats {seats}}}",
+  "@seatsNamedInside": {
+    "description": "Under a title: the passenger and the seats of a ticket.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      },
+      "seats": {
+        "type": "String"
+      }
+    }
+  },
+  "seatsOf": "{count} of {all}",
+  "@seatsOf": {
+    "description": "How many seats are booked, of all there are.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "all": {
+        "type": "int"
+      }
+    }
+  },
+  "seatTaken": "Seat {seat} is taken.",
+  "@seatTaken": {
+    "description": "A short notice.",
+    "placeholders": {
+      "seat": {
+        "type": "String"
+      }
+    }
+  },
+  "seatTakeOut": "Take it out",
+  "@seatTakeOut": {
+    "description": "A button: the bus does not have this seat."
+  },
+  "seatTip": "Seat {seat}, {name}",
+  "@seatTip": {
+    "description": "Shown when the mouse rests on a seat: its passenger.",
+    "placeholders": {
+      "seat": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "seatTipBoarded": "Seat {seat}, {name}, boarded",
+  "@seatTipBoarded": {
+    "description": "Shown when the mouse rests on a seat: its passenger, who is on the bus.",
+    "placeholders": {
+      "seat": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "seatTipRanOut": "Seat {seat}, available\nReservation ran out: {name}",
+  "@seatTipRanOut": {
+    "description": "Shown when the mouse rests on a seat. The second value is the passenger who had it.",
+    "placeholders": {
+      "seat": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "seatTipWay": "{from} to {to}, {fare}",
+  "@seatTipWay": {
+    "description": "Shown when the mouse rests on a seat that is booked.",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      },
+      "fare": {
+        "type": "String"
+      }
+    }
+  },
+  "seatTwiceText": "Seat {seat} is booked twice: {names}. Give one of them another seat, or cancel one.",
+  "@seatTwiceText": {
+    "description": "Above the seats of a bus.",
+    "placeholders": {
+      "seat": {
+        "type": "String"
+      },
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "seatTwiceTitle": "Seat {seat} is booked twice",
+  "@seatTwiceTitle": {
+    "description": "A title above the passengers who have it.",
+    "placeholders": {
+      "seat": {
+        "type": "String"
+      }
+    }
+  },
+  "setupBus": "First bus",
+  "@setupBus": {
+    "description": "A heading."
+  },
+  "setupFare": "Usual fare for one seat",
+  "@setupFare": {
+    "description": "The label of an amount."
+  },
+  "setupFareHelp": "Stops on the way and their fares can be added later.",
+  "@setupFareHelp": {
+    "description": "Under the usual fare."
+  },
+  "setupIncomplete": "Fill in what is marked in red.",
+  "@setupIncomplete": {
+    "description": "A short notice."
+  },
+  "setupLeaves": "It leaves at",
+  "@setupLeaves": {
+    "description": "A heading: the time of day."
+  },
+  "setupLeavesText": "Optional. With a time, its trips are offered on each of these days.",
+  "@setupLeavesText": {
+    "description": "Under the heading \"It leaves at\"."
+  },
+  "setupNoTime": "No fixed time",
+  "@setupNoTime": {
+    "description": "Shown when the mouse rests on a cross."
+  },
+  "setupRoute": "First route",
+  "@setupRoute": {
+    "description": "A heading."
+  },
+  "setupSave": "Save and start",
+  "@setupSave": {
+    "description": "A button."
+  },
+  "setupTime": "Choose the time",
+  "@setupTime": {
+    "description": "A button."
+  },
+  "setupTitle": "Set up the buses",
+  "@setupTitle": {
+    "description": "A title and a button."
+  },
+  "sexInside": "{sex, select, man{man} other{woman}}",
+  "@sexInside": {
+    "description": "At the end of a line about a seat: who sits in it.",
+    "placeholders": {
+      "sex": {
+        "type": "String"
+      }
+    }
+  },
+  "sexMan": "Man",
+  "@sexMan": {
+    "description": "A choice: who sits in a seat."
+  },
+  "sexWoman": "Woman",
+  "@sexWoman": {
+    "description": "A choice: who sits in a seat."
+  },
+  "sideLeft": "Left",
+  "@sideLeft": {
+    "description": "A choice: the side of the bus."
+  },
+  "sideRight": "Right",
+  "@sideRight": {
+    "description": "A choice: the side of the bus."
+  },
+  "standOneOne": "1 and 1",
+  "@standOneOne": {
+    "description": "A choice: how many seats are on each side of the aisle."
+  },
+  "standTwoOne": "2 and 1",
+  "@standTwoOne": {
+    "description": "A choice: how many seats are on each side of the aisle."
+  },
+  "standTwoTwo": "2 and 2",
+  "@standTwoTwo": {
+    "description": "A choice: how many seats are on each side of the aisle."
+  },
+  "standVan": "Van",
+  "@standVan": {
+    "description": "A choice: the seats stand as in a van."
+  },
+  "statusKept": "{amount} kept",
+  "@statusKept": {
+    "description": "On a ticket that is cancelled: this much was not given back.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "statusLeft": "{amount} left",
+  "@statusLeft": {
+    "description": "On a ticket: this much is still to be paid.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "statusRanOut": "Reservation ran out",
+  "@statusRanOut": {
+    "description": "A mark on a ticket: its seats were not paid in time and are free again."
+  },
+  "statusReservedUntil": "Reserved until {time}",
+  "@statusReservedUntil": {
+    "description": "A mark on a ticket: its seats are held until then.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "staysToPay": "{amount} stays to pay",
+  "@staysToPay": {
+    "description": "Under the amount paid: what is still owed after it.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "stillToCollect": "Still to collect",
+  "@stillToCollect": {
+    "description": "Beside an amount."
+  },
+  "stillToPay": "Still to pay",
+  "@stillToPay": {
+    "description": "Beside an amount, and a heading."
+  },
+  "styleExecutive": "Executive",
+  "@styleExecutive": {
+    "description": "A choice: the kind of seats, wider ones."
+  },
+  "styleSleeper": "Sleeper",
+  "@styleSleeper": {
+    "description": "A choice: the kind of seats, which are beds."
+  },
+  "styleStandard": "Standard",
+  "@styleStandard": {
+    "description": "A choice: the kind of seats."
+  },
+  "takesBoth": "{hours} h {minutes} min",
+  "@takesBoth": {
+    "description": "How long the way takes.",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "takesHours": "{count} h",
+  "@takesHours": {
+    "description": "How long the way takes: hours.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "takesMinutes": "{count} min",
+  "@takesMinutes": {
+    "description": "How long the way takes: minutes.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ticket": "Ticket",
+  "@ticket": {
+    "description": "A title."
+  },
+  "ticketBackOn": "{method, select, cash{Given back {date}, cash} card{Given back {date}, card} bank{Given back {date}, bank transfer} other{Given back {date}, mobile wallet}}",
+  "@ticketBackOn": {
+    "description": "Beside an amount on a ticket. The last one is a mobile wallet.",
+    "placeholders": {
+      "method": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "ticketCancel": "Cancel the ticket",
+  "@ticketCancel": {
+    "description": "A button."
+  },
+  "ticketCancelAll": "All of what was paid",
+  "@ticketCancelAll": {
+    "description": "Under the amount given back."
+  },
+  "ticketCancelBack": "Money given back",
+  "@ticketCancelBack": {
+    "description": "The label of an amount."
+  },
+  "ticketCancelDone": "{count, plural, =1{Cancelled. Seat {seats} can be booked again.} other{Cancelled. Seats {seats} can be booked again.}}",
+  "@ticketCancelDone": {
+    "description": "A short notice.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "seats": {
+        "type": "String"
+      }
+    }
+  },
+  "ticketCancelKept": "{kept} of {paid} is kept, as income",
+  "@ticketCancelKept": {
+    "description": "Under the amount given back.",
+    "placeholders": {
+      "kept": {
+        "type": "String"
+      },
+      "paid": {
+        "type": "String"
+      }
+    }
+  },
+  "ticketCancelled": "Cancelled",
+  "@ticketCancelled": {
+    "description": "A mark on a ticket, and a short notice."
+  },
+  "ticketCancelOf": "Cancel the ticket of {name}",
+  "@ticketCancelOf": {
+    "description": "A title.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ticketCancelText": "{count, plural, =1{Seat {seats} can then be booked by someone else.} other{Seats {seats} can then be booked by someone else.}}",
+  "@ticketCancelText": {
+    "description": "Before a ticket is cancelled.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "seats": {
+        "type": "String"
+      }
+    }
+  },
+  "ticketCancelTitle": "Cancel this ticket?",
+  "@ticketCancelTitle": {
+    "description": "A question."
+  },
+  "ticketCard": "card ends in {digits}",
+  "@ticketCard": {
+    "description": "On a ticket: the last digits of the identity card.",
+    "placeholders": {
+      "digits": {
+        "type": "String"
+      }
+    }
+  },
+  "ticketChange": "Change the ticket",
+  "@ticketChange": {
+    "description": "A title."
+  },
+  "ticketConfirm": "Confirm and issue",
+  "@ticketConfirm": {
+    "description": "A button: a reservation becomes a ticket."
+  },
+  "ticketConfirmTitle": "Confirm and issue the ticket",
+  "@ticketConfirmTitle": {
+    "description": "A title: a reservation becomes a ticket."
+  },
+  "ticketFoot": "At the foot of a ticket",
+  "@ticketFoot": {
+    "description": "A heading."
+  },
+  "ticketFootHint": "Be at the stand 30 minutes before",
+  "@ticketFootHint": {
+    "description": "An example, shown in an empty field."
+  },
+  "ticketFootLine": "A line for every passenger",
+  "@ticketFootLine": {
+    "description": "The label of a field."
+  },
+  "ticketGone": "This ticket is no longer here.",
+  "ticketIssue": "Issue ticket",
+  "@ticketIssue": {
+    "description": "A title and a button: sells the chosen seats."
+  },
+  "ticketKept": "Kept, as income",
+  "@ticketKept": {
+    "description": "Beside an amount, on a ticket that is cancelled."
+  },
+  "ticketMove": "Move to another trip",
+  "@ticketMove": {
+    "description": "A title and a button."
+  },
+  "ticketMoved": "Moved to {date}, {time}",
+  "@ticketMoved": {
+    "description": "A short notice.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "ticketPaidOn": "{method, select, cash{Paid {date}, cash} card{Paid {date}, card} bank{Paid {date}, bank transfer} other{Paid {date}, mobile wallet}}",
+  "@ticketPaidOn": {
+    "description": "Beside an amount on a ticket. The last one is a mobile wallet.",
+    "placeholders": {
+      "method": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "ticketRemind": "Remind",
+  "@ticketRemind": {
+    "description": "A button: sends a reminder."
+  },
+  "ticketSave": "Save the ticket",
+  "@ticketSave": {
+    "description": "A button."
+  },
+  "ticketShow": "Show, send or print the ticket",
+  "@ticketShow": {
+    "description": "A button."
+  },
+  "ticketTop": "At the top of a ticket",
+  "@ticketTop": {
+    "description": "A heading."
+  },
+  "timeAdd": "Add a time",
+  "@timeAdd": {
+    "description": "A title and a button: a trip that runs by itself."
+  },
+  "timeChange": "Change the time",
+  "@timeChange": {
+    "description": "A title."
+  },
+  "timeDays": "On these days",
+  "@timeDays": {
+    "description": "A heading above the days of the week."
+  },
+  "timeKept": "Trips already added keep the time and the bus they have.",
+  "timeSave": "Save the time",
+  "@timeSave": {
+    "description": "A button."
+  },
+  "timesEmpty": "No times yet. Add the trips that run by themselves, and each day offers them with one tap.",
+  "@timesEmpty": {
+    "description": "In place of a list."
+  },
+  "timetable": "Timetable",
+  "@timetable": {
+    "description": "A choice in a menu, and a title: the trips that run by themselves."
+  },
+  "toCollect": "To collect",
+  "@toCollect": {
+    "description": "Beside an amount, and the head of a column: the money that is still to come in."
+  },
+  "toGiveBack": "To give back",
+  "@toGiveBack": {
+    "description": "Beside an amount, and a heading: money that the passenger should get back."
+  },
+  "toMissing": "Where to?",
+  "@toMissing": {
+    "description": "Under an empty field for a place."
+  },
+  "trip": "Trip",
+  "@trip": {
+    "description": "A title, and the head of a column."
+  },
+  "tripAdd": "Add a trip",
+  "@tripAdd": {
+    "description": "A title and a button."
+  },
+  "tripAddSave": "Add the trip",
+  "@tripAddSave": {
+    "description": "A button."
+  },
+  "tripBusChanged": "Passengers keep the seats that this bus has too. The others are listed on the trip, to be placed by hand.",
+  "tripBusSeats": "{count, plural, other{{bus}, {count} seats}}",
+  "@tripBusSeats": {
+    "description": "A choice.",
+    "placeholders": {
+      "bus": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tripCancel": "Cancel the trip",
+  "@tripCancel": {
+    "description": "A button, and a choice in a menu."
+  },
+  "tripCancelled": "Cancelled",
+  "@tripCancelled": {
+    "description": "A mark on a trip."
+  },
+  "tripCancelledNotice": "This trip is cancelled.",
+  "@tripCancelledNotice": {
+    "description": "A short notice."
+  },
+  "tripCancelNobody": "No seat on it can be booked then.",
+  "tripCancelText": "{count, plural, =1{Its ticket is listed then, each to be moved to another trip or given the money back.} other{Its {count} tickets are listed then, each to be moved to another trip or given the money back.}}",
+  "@tripCancelText": {
+    "description": "Before a trip is cancelled.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tripCancelTitle": "Cancel this trip?",
+  "@tripCancelTitle": {
+    "description": "A question."
+  },
+  "tripChange": "Change the trip",
+  "@tripChange": {
+    "description": "A choice in a menu, and a title."
+  },
+  "tripClose": "Close the trip",
+  "@tripClose": {
+    "description": "A title and a button: the money of the trip is counted and ready."
+  },
+  "tripClosed": "Closed",
+  "@tripClosed": {
+    "description": "A mark on a trip: its money is counted and ready."
+  },
+  "tripClosedDone": "Trip closed",
+  "@tripClosedDone": {
+    "description": "A short notice."
+  },
+  "tripClosedNotice": "This trip is closed. Reopen it first.",
+  "@tripClosedNotice": {
+    "description": "A short notice. \"Reopen\" is the button tripReopen."
+  },
+  "tripCloseFrom": "Close it from {date}",
+  "@tripCloseFrom": {
+    "description": "On a button that does nothing yet: the trip can be closed on that day.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "tripDelete": "Delete the trip",
+  "@tripDelete": {
+    "description": "A choice in a menu."
+  },
+  "tripDeleted": "Trip deleted",
+  "@tripDeleted": {
+    "description": "A short notice."
+  },
+  "tripDeleteText": "Nothing was written on it, so nothing else is lost.",
+  "tripDeleteTitle": "Delete this trip?",
+  "@tripDeleteTitle": {
+    "description": "A question."
+  },
+  "tripFares": "Fares of this trip",
+  "@tripFares": {
+    "description": "A heading."
+  },
+  "tripFaresText": "A new fare never changes a seat already booked.",
+  "@tripFaresText": {
+    "description": "Under the heading \"Fares of this trip\"."
+  },
+  "tripGone": "This trip is no longer here.",
+  "tripGoneText": "It was deleted.",
+  "tripGoneTitle": "This trip is no longer here",
+  "@tripGoneTitle": {
+    "description": "A title."
+  },
+  "tripLeft": "Left",
+  "@tripLeft": {
+    "description": "A mark on a trip: the bus has gone."
+  },
+  "tripMarkLeft": "Mark as left",
+  "@tripMarkLeft": {
+    "description": "A choice in a menu: the bus has gone."
+  },
+  "tripMarkNotLeft": "Mark as not left",
+  "@tripMarkNotLeft": {
+    "description": "A choice in a menu: the bus has not gone yet."
+  },
+  "tripMenu": "This trip",
+  "@tripMenu": {
+    "description": "Shown when the mouse rests on a button with a menu."
+  },
+  "tripMoney": "Money of the trip",
+  "@tripMoney": {
+    "description": "A choice in a menu, a title and a button."
+  },
+  "tripOpen": "Open",
+  "@tripOpen": {
+    "description": "A mark on a trip: its seats can be booked."
+  },
+  "tripReopen": "Reopen the trip",
+  "@tripReopen": {
+    "description": "A button."
+  },
+  "tripReserved": "{count} reserved",
+  "@tripReserved": {
+    "description": "After a text such as \"12 of 45\": how many seats are held and not paid.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tripRunAgain": "Run it after all",
+  "@tripRunAgain": {
+    "description": "A choice in a menu: the trip is not cancelled any more."
+  },
+  "tripRunsAgain": "The trip runs again",
+  "@tripRunsAgain": {
+    "description": "A short notice."
+  },
+  "trips": "Trips",
+  "@trips": {
+    "description": "Above a table, beside a number, and the head of a column."
+  },
+  "tripSave": "Save the trip",
+  "@tripSave": {
+    "description": "A button."
+  },
+  "tripSums": "{collected} collected, {left} left",
+  "@tripSums": {
+    "description": "Under a trip. The second value is what remains after the costs.",
+    "placeholders": {
+      "collected": {
+        "type": "String"
+      },
+      "left": {
+        "type": "String"
+      }
+    }
+  },
+  "tripTakes": "Takes {time}, arrives about {clock}.",
+  "@tripTakes": {
+    "description": "The first value is such as \"5 h 30 min\", the second a time of day.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "clock": {
+        "type": "String"
+      }
+    }
+  },
+  "tripToPlace": "{count} to be placed",
+  "@tripToPlace": {
+    "description": "On a trip: this many passengers have no seat on its bus.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tripToSettle": "{count} to settle",
+  "@tripToSettle": {
+    "description": "On a trip that is cancelled: this many tickets are not moved or paid back yet.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tripWhen": "When",
+  "@tripWhen": {
+    "description": "A heading above a day and a time."
+  },
+  "usualFare": "Usual fare",
+  "@usualFare": {
+    "description": "The head of a column."
+  },
+  "writesBoth": "Writes a Cash In line of {collected} and a Cash Out line of {costs}.",
+  "@writesBoth": {
+    "description": "Before a trip is closed: what goes into the cash book.",
+    "placeholders": {
+      "collected": {
+        "type": "String"
+      },
+      "costs": {
+        "type": "String"
+      }
+    }
+  },
+  "writesIn": "Writes a Cash In line of {amount}.",
+  "@writesIn": {
+    "description": "Before a trip is closed: what goes into the cash book.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "writesOut": "Writes a Cash Out line of {amount}.",
+  "@writesOut": {
+    "description": "Before a trip is closed: what goes into the cash book.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "writesUndoBoth": "Reopening the trip takes them away.",
+  "@writesUndoBoth": {
+    "description": "After \"Writes a Cash In line of ... and a Cash Out line of ...\": the two lines."
+  },
+  "writesUndoOne": "Reopening the trip takes it away.",
+  "@writesUndoOne": {
+    "description": "After \"Writes a Cash In line of ...\": the one line."
+  }
+}

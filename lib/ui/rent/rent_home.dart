@@ -5,6 +5,8 @@ import 'package:provider/provider.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/responsive.dart';
+import '../../l10n/rent_texts.dart';
+import '../../l10n/shared_texts.dart';
 import '../../services/ads/ads.dart';
 import '../../state/ledger_controller.dart';
 import '../../state/rent_controller.dart';
@@ -22,7 +24,8 @@ import 'rent_widgets.dart';
 import 'tenant_form.dart';
 import 'unit_pane.dart';
 
-// Its reports come in the same download as the type (lib/ui/parts.dart).
+// Its reports and its texts come in the same download as the type (lib/ui/parts.dart).
+export '../../l10n/rent_texts.dart' show rentTexts;
 export 'rent_guide.dart' show rentGuide;
 export 'rent_reports.dart' show rentReport;
 
@@ -73,7 +76,7 @@ class _RentViewState extends State<_RentView> {
 
   bool _writable() {
     if (_rent.canEdit) return true;
-    toast(context, 'You can only view this account.');
+    toast(context, texts.viewOnlyAccount);
     return false;
   }
 
@@ -122,7 +125,7 @@ class _RentViewState extends State<_RentView> {
           children: [
             if (rent.canEdit)
               IconButton(
-                tooltip: 'New unit',
+                tooltip: rentWords.unitNew,
                 icon: const Icon(Icons.add_home_outlined),
                 onPressed: () => openUnitForm(context),
               ),
@@ -148,10 +151,9 @@ class _RentViewState extends State<_RentView> {
                     if (book.units.isEmpty) {
                       return EmptyState(
                         icon: Icons.home_work_outlined,
-                        title: 'Every rent, month by month',
+                        title: rentWords.homeEmpty,
                         message:
-                            'Add your houses, flats and shops with the tenant in each. See at a glance whose rent '
-                            'is in and whose is late, collect part or all of it, and give a receipt on the spot.',
+                            rentWords.homeEmptyText,
                         help: true,
                         action: rent.canEdit
                             ? Spot(
@@ -159,7 +161,7 @@ class _RentViewState extends State<_RentView> {
                                 child: FilledButton.icon(
                                   onPressed: _addTenant,
                                   icon: const Icon(addTenantIcon),
-                                  label: const Text('Add a tenant'),
+                                  label: Text(rentWords.homeAddFirst),
                                 ),
                               )
                             : null,
@@ -206,16 +208,16 @@ class _RentViewState extends State<_RentView> {
                 canEdit: rent.canEdit,
                 collect: (
                   spot: 'collect',
-                  label: 'Collect rent',
-                  tip: 'Record rent received (Ctrl+I)',
+                  label: rentWords.collect,
+                  tip: rentWords.homeCollectHint,
                   icon: collectIcon,
                   color: rentColors(context).collect,
                   onTap: _collect,
                 ),
                 add: (
                   spot: 'add',
-                  label: 'Add tenant',
-                  tip: 'Put a tenant in a unit (Ctrl+T)',
+                  label: rentWords.tenantAdd,
+                  tip: rentWords.homeAddHint,
                   icon: addTenantIcon,
                   color: rentColors(context).add,
                   onTap: _addTenant,
@@ -269,11 +271,11 @@ class _UnitList extends StatelessWidget {
     final unpaid = (counts[DueStatus.notPaid] ?? 0) + (counts[DueStatus.partPaid] ?? 0);
     final empty = book.units.where((u) => u.empty).length;
     final filters = [
-      (_Show.all, 'All ${book.units.length}'),
-      if (late > 0) (_Show.late, 'Overdue $late'),
-      if (unpaid > 0) (_Show.unpaid, 'Not paid $unpaid'),
-      if ((counts[DueStatus.paid] ?? 0) > 0) (_Show.paid, 'Paid ${counts[DueStatus.paid]}'),
-      if (empty > 0) (_Show.empty, 'Empty $empty'),
+      (_Show.all, rentWords.homeAll(book.units.length)),
+      if (late > 0) (_Show.late, rentWords.homeOverdue(late)),
+      if (unpaid > 0) (_Show.unpaid, rentWords.homeNotPaid(unpaid)),
+      if ((counts[DueStatus.paid] ?? 0) > 0) (_Show.paid, rentWords.homePaid(counts[DueStatus.paid]!)),
+      if (empty > 0) (_Show.empty, rentWords.homeEmptyUnits(empty)),
     ];
 
     return LazyList(
@@ -302,7 +304,7 @@ class _UnitList extends StatelessWidget {
         if (shown.isEmpty)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 24),
-            child: Text('No units here.', style: t.bodyMedium?.copyWith(color: c.muted), textAlign: TextAlign.center),
+            child: Text(rentWords.homeNoUnits, style: t.bodyMedium?.copyWith(color: c.muted), textAlign: TextAlign.center),
           ),
       ],
       count: shown.length,
@@ -349,7 +351,7 @@ class _MonthCard extends StatelessWidget {
                 Text(veiled(context, Fmt.money(settled)), style: moneyStyle(t.headlineSmall, weight: FontWeight.w800, color: c.inText)),
                 Padding(
                   padding: const EdgeInsets.only(bottom: 3),
-                  child: Text('of ${veiled(context, Fmt.money(expected))} in', style: t.bodyMedium?.copyWith(color: c.muted)),
+                  child: Text(rentWords.homeOfIn(veiled(context, Fmt.money(expected))), style: t.bodyMedium?.copyWith(color: c.muted)),
                 ),
               ],
             ),
@@ -365,7 +367,7 @@ class _MonthCard extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(
-              tenants == 0 ? 'No tenant pays this month yet.' : '$paid of $tenants ${tenants == 1 ? 'tenant has' : 'tenants have'} paid this month.',
+              tenants == 0 ? rentWords.homeNoTenantPays : rentWords.homeTenantsPaid(tenants, paid),
               style: t.bodySmall,
             ),
           ],
@@ -392,14 +394,14 @@ class _UnitTile extends StatelessWidget {
     final owed = s?.dues.owed ?? 0;
     final current = s?.dues.current;
     final detail = s == null
-        ? (u.owedByOthers >= 0.005 ? 'Earlier tenant owes ${veiled(context, Fmt.money(u.owedByOthers))}' : 'No tenant')
+        ? (u.owedByOthers >= 0.005 ? rentWords.homeEarlierOwes(veiled(context, Fmt.money(u.owedByOthers))) : rentWords.noTenant)
         : s.name;
     final (amount, under) = switch (s?.dues.status) {
       null => ('', ''),
-      DueStatus.overdue => (veiled(context, Fmt.money(owed)), 'owed'),
-      DueStatus.partPaid => (veiled(context, Fmt.money(owed)), 'left'),
-      DueStatus.notPaid => (veiled(context, Fmt.money(owed)), current == null ? 'owed' : 'due ${dayMonth(current.dueOn)}'),
-      DueStatus.paid || DueStatus.settled || DueStatus.notStarted => (veiled(context, Fmt.money(s!.rentNow)), 'a month'),
+      DueStatus.overdue => (veiled(context, Fmt.money(owed)), rentWords.tileOwed),
+      DueStatus.partPaid => (veiled(context, Fmt.money(owed)), rentWords.tileLeft),
+      DueStatus.notPaid => (veiled(context, Fmt.money(owed)), current == null ? rentWords.tileOwed : rentWords.tileDue(dayMonth(current.dueOn))),
+      DueStatus.paid || DueStatus.settled || DueStatus.notStarted => (veiled(context, Fmt.money(s!.rentNow)), rentWords.tileAMonth),
     };
     final amountColor = switch (s?.dues.status) {
       DueStatus.overdue => c.outText,

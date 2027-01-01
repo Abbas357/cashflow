@@ -12,8 +12,9 @@ class Part {
 
   /// Its own texts, which have to be in the language of the app before it is drawn.
   final TextGroup<Object> Function()? _texts;
+  final TextGroup<Object> Function()? _moreTexts;
 
-  Part(this._fetch, [this._texts]);
+  Part(this._fetch, [this._texts, this._moreTexts]);
 
   bool _ready = false;
   Future<void>? _loading;
@@ -24,6 +25,7 @@ class Part {
     try {
       await _fetch();
       await _texts?.call().follow();
+      await _moreTexts?.call().follow();
       _ready = true;
     } catch (_) {
       // So Try again asks the network again.

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/utils/formatters.dart';
+import '../../l10n/rent_texts.dart';
+import '../../l10n/shared_texts.dart';
 import '../../state/ledger_controller.dart';
 import '../../state/rent_controller.dart';
 import '../dues/collection_report.dart';
@@ -37,7 +39,7 @@ class _Collection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.watch<RentController>();
-    if (c.loading) return const ReportView(title: 'Collection', doc: null);
+    if (c.loading) return ReportView(title: texts.reportCollection, doc: null);
     final book = c.book;
     final starts = [for (final t in book.tenancies) t.plan.firstMonth]..sort();
     return CollectionReport(
@@ -58,8 +60,8 @@ class _Arrears extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.watch<RentController>();
-    const title = 'Arrears';
-    if (c.loading) return const ReportView(title: title, doc: null);
+    final title = texts.reportArrears;
+    if (c.loading) return ReportView(title: title, doc: null);
     final book = c.book;
     final owing = [for (final t in book.payers) if (t.owing) t];
     final owed = owing.fold(0.0, (s, t) => s + t.dues.owed);
@@ -68,42 +70,42 @@ class _Arrears extends StatelessWidget {
       doc: ReportDoc(
         title: title,
         account: _account(context),
-        period: 'As of ${Fmt.dayShort(book.today)}',
+        period: texts.asOf(Fmt.dayShort(book.today)),
         totals: [
-          ReportTotal('Owed in all', Fmt.money(owed), owed >= 0.005 ? ReportTone.bad : ReportTone.plain),
-          ReportTotal('From before this month', Fmt.money(book.arrears), book.arrears >= 0.005 ? ReportTone.bad : ReportTone.plain),
-          ReportTotal('Tenants owing', '${owing.length}'),
+          ReportTotal(rentWords.reportOwedInAll, Fmt.money(owed), owed >= 0.005 ? ReportTone.bad : ReportTone.plain),
+          ReportTotal(rentWords.reportFromBefore, Fmt.money(book.arrears), book.arrears >= 0.005 ? ReportTone.bad : ReportTone.plain),
+          ReportTotal(rentWords.reportTenantsOwing, '${owing.length}'),
         ],
         tables: [
           ReportTable(
-            columns: const [
-              ReportColumn('Tenant'),
-              ReportColumn('Unit'),
-              ReportColumn('For'),
-              ReportColumn('Due'),
-              ReportColumn('Late'),
-              ReportColumn('Owed', number: true),
+            columns: [
+              ReportColumn(rentWords.tenant),
+              ReportColumn(rentWords.unit),
+              ReportColumn(rentWords.reportFor),
+              ReportColumn(texts.due),
+              ReportColumn(texts.late),
+              ReportColumn(rentWords.reportOwed, number: true),
             ],
             rows: [
               for (final t in owing)
                 [
                   ReportCell(t.name, t.left ? ReportTone.muted : ReportTone.plain),
-                  ReportCell([book.unitOf(t.id)?.unit.name ?? '', if (t.left) 'left'].where((s) => s.isNotEmpty).join(', ')),
+                  ReportCell([book.unitOf(t.id)?.unit.name ?? '', if (t.left) rentWords.reportLeft].where((s) => s.isNotEmpty).join(', ')),
                   ReportCell(monthsText([for (final m in t.dues.unpaid) m.month])),
                   ReportCell(t.dues.unpaid.isEmpty ? '' : Fmt.dayShort(t.dues.unpaid.first.dueOn)),
-                  ReportCell(t.dues.lateDays > 0 ? dueIn(-t.dues.lateDays) : 'Not late', t.dues.lateDays > 0 ? ReportTone.bad : ReportTone.muted),
+                  ReportCell(t.dues.lateDays > 0 ? dueIn(-t.dues.lateDays) : rentWords.reportNotLate, t.dues.lateDays > 0 ? ReportTone.bad : ReportTone.muted),
                   ReportCell(Fmt.money(t.dues.owed), ReportTone.bad),
                 ],
             ],
             total: [
-              const ReportCell('Total'),
+              ReportCell(texts.total),
               ReportCell.blank,
               ReportCell.blank,
               ReportCell.blank,
               ReportCell.blank,
               ReportCell(Fmt.money(owed), ReportTone.bad),
             ],
-            empty: 'No tenant owes rent.',
+            empty: rentWords.reportNobodyOwes,
           ),
         ],
       ),
@@ -117,8 +119,8 @@ class _Units extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.watch<RentController>();
-    const title = 'Units';
-    if (c.loading) return const ReportView(title: title, doc: null);
+    final title = texts.reportUnits;
+    if (c.loading) return ReportView(title: title, doc: null);
     final book = c.book;
     final let = [for (final u in book.units) if (!u.empty) u];
     final rent = let.fold(0.0, (s, u) => s + u.tenant!.rentNow);
@@ -127,21 +129,21 @@ class _Units extends StatelessWidget {
       doc: ReportDoc(
         title: title,
         account: _account(context),
-        period: 'As of ${Fmt.dayShort(book.today)}',
+        period: texts.asOf(Fmt.dayShort(book.today)),
         totals: [
-          ReportTotal('Units', '${book.units.length}'),
-          ReportTotal('Let', '${let.length}', ReportTone.good),
-          ReportTotal('Empty', '${book.units.length - let.length}', book.units.length > let.length ? ReportTone.warn : ReportTone.plain),
-          ReportTotal('Rent a month', Fmt.money(rent)),
+          ReportTotal(texts.reportUnits, '${book.units.length}'),
+          ReportTotal(rentWords.reportLet, '${let.length}', ReportTone.good),
+          ReportTotal(rentWords.empty, '${book.units.length - let.length}', book.units.length > let.length ? ReportTone.warn : ReportTone.plain),
+          ReportTotal(rentWords.reportRent, Fmt.money(rent)),
         ],
         tables: [
           ReportTable(
-            columns: const [
-              ReportColumn('Unit'),
-              ReportColumn('Tenant'),
-              ReportColumn('Since'),
-              ReportColumn('Status'),
-              ReportColumn('Rent', number: true),
+            columns: [
+              ReportColumn(rentWords.unit),
+              ReportColumn(rentWords.tenant),
+              ReportColumn(rentWords.reportSince),
+              ReportColumn(rentWords.reportStatus),
+              ReportColumn(rentWords.rent, number: true),
             ],
             rows: [
               for (final u in book.units)
@@ -151,7 +153,7 @@ class _Units extends StatelessWidget {
                     ReportCell(t.name),
                     ReportCell(Fmt.dayShort(t.tenancy.startOn)),
                     ReportCell(
-                      t.leaving ? 'Leaving ${Fmt.dayShort(t.tenancy.endOn!)}' : t.dues.statusLabel,
+                      t.leaving ? rentWords.leavingOn(Fmt.dayShort(t.tenancy.endOn!)) : t.dues.statusLabel,
                       t.dues.lateDays > 0 ? ReportTone.bad : (t.leaving ? ReportTone.warn : ReportTone.plain),
                     ),
                     ReportCell(Fmt.money(t.rentNow)),
@@ -159,20 +161,20 @@ class _Units extends StatelessWidget {
                 else
                   [
                     ReportCell(u.unit.name),
-                    const ReportCell('Empty', ReportTone.warn),
+                    ReportCell(rentWords.empty, ReportTone.warn),
                     ReportCell.blank,
                     ReportCell.blank,
                     ReportCell.blank,
                   ],
             ],
             total: [
-              const ReportCell('Total'),
-              ReportCell('${let.length} let'),
+              ReportCell(texts.total),
+              ReportCell(rentWords.reportLetCount(let.length)),
               ReportCell.blank,
               ReportCell.blank,
               ReportCell(Fmt.money(rent)),
             ],
-            empty: 'No units yet. Add a unit to start.',
+            empty: rentWords.reportNoUnits,
           ),
         ],
       ),

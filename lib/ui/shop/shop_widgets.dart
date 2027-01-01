@@ -10,6 +10,8 @@ import '../../core/utils/calculator.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/responsive.dart';
 import '../../data/models/models.dart';
+import '../../l10n/shared_texts.dart';
+import '../../l10n/shop_texts.dart';
 import '../../state/shop_controller.dart';
 import '../home/widgets/account_actions.dart';
 import '../home/widgets/account_switcher.dart';
@@ -112,9 +114,9 @@ class StockPill extends StatelessWidget {
   Widget build(BuildContext context) {
     final color = levelColor(context, level);
     final text = switch (level) {
-      StockLevel.out => 'Out',
-      StockLevel.low => dense ? '${qtyText(stock)} left' : 'Low: ${stockText(stock, unit)}',
-      StockLevel.ok => dense ? stockText(stock, unit) : '${stockText(stock, unit)} left',
+      StockLevel.out => shopWords.reportOut,
+      StockLevel.low => dense ? shopWords.stockLeft(qtyText(stock)) : shopWords.stockLow(stockText(stock, unit)),
+      StockLevel.ok => dense ? stockText(stock, unit) : shopWords.stockLeft(stockText(stock, unit)),
     };
     return Container(
       padding: EdgeInsets.symmetric(horizontal: dense ? 6 : 8, vertical: 2),
@@ -221,16 +223,24 @@ class AmountField extends StatelessWidget {
 }
 
 enum ShopTab {
-  sell('Sell', Icons.point_of_sale_rounded),
-  products('Products', Icons.inventory_2_outlined),
-  sales('Sales', Icons.receipt_long_outlined),
-  customers('Customers', Icons.people_alt_outlined),
-  overview('Overview', Icons.insights_outlined),
-  cashBook('Cash book', Icons.menu_book_outlined);
+  sell(Icons.point_of_sale_rounded),
+  products(Icons.inventory_2_outlined),
+  sales(Icons.receipt_long_outlined),
+  customers(Icons.people_alt_outlined),
+  overview(Icons.insights_outlined),
+  cashBook(Icons.menu_book_outlined);
 
-  final String label;
   final IconData icon;
-  const ShopTab(this.label, this.icon);
+  const ShopTab(this.icon);
+
+  String get label => switch (this) {
+    sell => shopWords.sell,
+    products => shopWords.products,
+    sales => shopWords.sales,
+    customers => shopWords.customers,
+    overview => texts.overview,
+    cashBook => shopWords.cashBook,
+  };
 }
 
 class ShopTabBar extends StatelessWidget implements PreferredSizeWidget {
@@ -334,7 +344,8 @@ class ViewOnlyNote extends StatelessWidget {
       ),
       child: LayoutBuilder(
         builder: (context, box) {
-          const icon = 18.0, gap = 8.0, whole = 'View only: shared with you';
+          const icon = 18.0, gap = 8.0;
+          final whole = texts.viewOnlyShared;
           final style = DefaultTextStyle.of(context).style.copyWith(color: c.muted);
           final text = TextPainter(
             text: TextSpan(text: whole, style: style),
@@ -349,7 +360,7 @@ class ViewOnlyNote extends StatelessWidget {
               Icon(Icons.visibility_outlined, size: icon, color: c.muted),
               const SizedBox(width: gap),
               Flexible(
-                child: Text(fits ? whole : 'View only', maxLines: 1, overflow: TextOverflow.ellipsis, style: style),
+                child: Text(fits ? whole : texts.viewOnly, maxLines: 1, overflow: TextOverflow.ellipsis, style: style),
               ),
             ],
           );

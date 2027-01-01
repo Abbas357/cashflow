@@ -5,6 +5,8 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/calculator.dart';
 import '../../core/utils/formatters.dart';
 import '../../data/models/models.dart';
+import '../../l10n/shared_texts.dart';
+import '../../l10n/tailor_texts.dart';
 import '../../state/tailor_controller.dart';
 import '../dues/due_widgets.dart';
 import '../widgets/common.dart';
@@ -167,12 +169,12 @@ class OrderPills extends StatelessWidget {
       runSpacing: 4,
       children: [
         if (!o.counts)
-          TailorPill('Cancelled', cash.muted, icon: Icons.block_rounded)
+          TailorPill(tailorWords.cancelled, cash.muted, icon: Icons.block_rounded)
         else
           TailorPill(o.stage.label, stageColor(context, o.stage), icon: stageIcon(o.stage)),
         if (o.lateDays > 0) TailorPill(lateText(o.lateDays), cash.outText, icon: Icons.error_outline_rounded),
-        if (o.open && o.order.urgent) TailorPill('Urgent', warnColor(context), icon: Icons.bolt_rounded),
-        if (o.clash) TailorPill('Number used twice', warnColor(context), icon: Icons.warning_amber_rounded),
+        if (o.open && o.order.urgent) TailorPill(tailorWords.urgent, warnColor(context), icon: Icons.bolt_rounded),
+        if (o.clash) TailorPill(tailorWords.clash, warnColor(context), icon: Icons.warning_amber_rounded),
       ],
     );
   }
@@ -214,16 +216,16 @@ class NumberBadge extends StatelessWidget {
 
 /// "Today", "Tomorrow", "Yesterday" or the day.
 String nearDay(DateTime day, DateTime today) => switch (daysBetween(today, day)) {
-  0 => 'Today',
-  1 => 'Tomorrow',
-  -1 => 'Yesterday',
+  0 => texts.today,
+  1 => texts.tomorrow,
+  -1 => texts.yesterday,
   _ => Fmt.day(day),
 };
 
 String trialText(OrderState o) => switch (daysBetween(o.today, o.order.trialOn!)) {
-  0 => 'Trial today',
-  1 => 'Trial tomorrow',
-  _ => 'Trial ${Fmt.day(o.order.trialOn!)}',
+  0 => tailorWords.trialToday,
+  1 => tailorWords.trialTomorrow,
+  _ => tailorWords.trialOn(Fmt.day(o.order.trialOn!)),
 };
 
 /// An order in a list, by its delivery day.
@@ -244,9 +246,9 @@ class OrderTile extends StatelessWidget {
     final o = order;
     final gone = !o.open;
     final when = !o.counts
-        ? 'Cancelled'
+        ? tailorWords.cancelled
         : o.deliveredAt != null
-        ? 'Delivered ${Fmt.dayShort(o.deliveredAt!)}'
+        ? tailorWords.deliveredOn(Fmt.dayShort(o.deliveredAt!))
         : nearDay(o.order.deliveryOn, o.today);
     final trial = o.open && o.order.trialOn != null && !o.order.trialOn!.isBefore(o.today);
     return Material(
@@ -258,7 +260,7 @@ class OrderTile extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              NumberBadge('Order', o.number, gone ? cash.muted : tailorTone(context)),
+              NumberBadge(tailorWords.order, o.number, gone ? cash.muted : tailorTone(context)),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
@@ -292,9 +294,9 @@ class OrderTile extends StatelessWidget {
                         Expanded(child: OrderPills(o)),
                         const SizedBox(width: 8),
                         if (o.owing)
-                          Text('${veiled(context, Fmt.money(o.balance))} to pay', style: moneyStyle(t.bodySmall, color: cash.outText))
+                          Text(tailorWords.orderToPay(veiled(context, Fmt.money(o.balance))), style: moneyStyle(t.bodySmall, color: cash.outText))
                         else if (o.counts)
-                          Text('Paid', style: t.bodySmall?.copyWith(color: cash.inText, fontWeight: FontWeight.w600)),
+                          Text(tailorWords.paid, style: t.bodySmall?.copyWith(color: cash.inText, fontWeight: FontWeight.w600)),
                       ],
                     ),
                     if (trial)
