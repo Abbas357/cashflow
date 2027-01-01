@@ -480,6 +480,30 @@ String _ask(MemberState s) {
   return feesWords.askNext(Fmt.money(next.left), s.name, Fmt.month(next.month), Fmt.yearDay(next.dueOn));
 }
 
+/// What the Cash In line of a receipt says: the member, the months and the charges it pays, and the note of the receipt.
+String feeLineNote(
+  MemberState? s, {
+  required double months,
+  List<(String, double)> charges = const [],
+  required DateTime at,
+  String note = '',
+}) {
+  if (s == null) return note.trim();
+  final after = MonthlyDues.of(s.plan, [
+    for (final p in s.payments)
+      if (p.chargeId == null) (p.id, p.occurredAt, p.amount),
+    if (months >= 0.005) ('new', at, months),
+  ], now: s.today);
+  final paid = monthsText([for (final (m, _) in after.covers['new'] ?? const <(DateTime, double)>[]) m]);
+  return [
+    feesWords.noteFee(s.name),
+    if (paid.isNotEmpty) paid,
+    for (final (id, a) in charges)
+      if (a >= 0.005) ?s.charge(id)?.charge.what,
+    if (note.trim().isNotEmpty) note.trim(),
+  ].join(texts.comma);
+}
+
 MoneyReceipt? feeReceipt(
   MemberState s,
   String receiptId, {

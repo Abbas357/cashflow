@@ -80,6 +80,7 @@ class _InvoicesViewState extends State<_InvoicesView> with OpensThing {
 
   @override
   void showThing(String id) {
+    if (_c.book.customer(id) != null) return openCustomerPage(context, id);
     final i = _c.invoice(id);
     i == null ? toast(context, texts.thingGone) : _open(i);
   }

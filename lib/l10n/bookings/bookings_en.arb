@@ -197,6 +197,22 @@
   "@deposit": {
     "description": "The label of an amount, a heading, and on a paper: money that is given back when the things are back."
   },
+  "depositAlsoIn": "Also record the deposit as Cash In",
+  "@depositAlsoIn": {
+    "description": "A switch, below the same switch for the payment."
+  },
+  "depositAlsoInText": "A line of its own in a cash book. Taking it back here takes the line away too.",
+  "@depositAlsoInText": {
+    "description": "Under the switch for the deposit."
+  },
+  "depositAlsoOut": "Also record the deposit as Cash Out",
+  "@depositAlsoOut": {
+    "description": "A switch: the security deposit goes back to the customer."
+  },
+  "depositAlsoOutText": "What goes back to the customer, as an ordinary line in a cash book.",
+  "@depositAlsoOutText": {
+    "description": "Under the switch for the deposit."
+  },
   "depositBack": "Deposit given back",
   "@depositBack": {
     "description": "The label of an amount, on a paper, and in a list of payments."
@@ -639,6 +655,30 @@
       }
     }
   },
+  "noteDeposit": "Booking {number}: deposit, {name}",
+  "@noteDeposit": {
+    "description": "The note of a line in a cash book: the number of the booking, and who paid a security deposit.",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "noteDepositBack": "Booking {number}: deposit given back, {name}",
+  "@noteDepositBack": {
+    "description": "The note of a line in a cash book: the number of the booking, and who got the security deposit back.",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "notePaid": "Booking {number}: {name}",
   "@notePaid": {
     "description": "The note of a line in a cash book: the number of the booking, and who paid.",
@@ -991,6 +1031,33 @@
   "@receiptDeposit": {
     "description": "On a receipt, beside an amount."
   },
+  "receiptDepositLine": "The deposit is also a Cash In line in {book}.",
+  "@receiptDepositLine": {
+    "description": "Under a receipt. The value is the name of a cash book.",
+    "placeholders": {
+      "book": {
+        "type": "String"
+      }
+    }
+  },
+  "receiptDepositLineDeleted": "The deposit's Cash In line was deleted in {book}.",
+  "@receiptDepositLineDeleted": {
+    "description": "Under a receipt. The value is the name of a cash book.",
+    "placeholders": {
+      "book": {
+        "type": "String"
+      }
+    }
+  },
+  "receiptDepositLineGoes": "The deposit's Cash In line in {book} goes too.",
+  "@receiptDepositLineGoes": {
+    "description": "After the question \"Take back this payment?\". The value is the name of a cash book.",
+    "placeholders": {
+      "book": {
+        "type": "String"
+      }
+    }
+  },
   "receiptGone": "Payment taken back",
   "@receiptGone": {
     "description": "A title in place of a receipt."
@@ -1113,10 +1180,6 @@
   "receiveDepositHelp": "Kept apart from income and given back on return, less any damage.",
   "@receiveDepositHelp": {
     "description": "Under the amount of the security deposit."
-  },
-  "receiveDepositNotIncome": "Only the payment is written there: the deposit is not income.",
-  "@receiveDepositNotIncome": {
-    "description": "Under the cash book that the payment is written in."
   },
   "receiveFor": "For",
   "@receiveFor": {

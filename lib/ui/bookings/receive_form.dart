@@ -51,7 +51,7 @@ class _ReceiveForm extends StatefulWidget {
   State<_ReceiveForm> createState() => _ReceiveFormState();
 }
 
-class _ReceiveFormState extends State<_ReceiveForm> {
+class _ReceiveFormState extends State<_ReceiveForm> with CashBookMemory {
   final _amount = TextEditingController();
   final _deposit = TextEditingController();
   final _note = TextEditingController();
@@ -86,7 +86,12 @@ class _ReceiveFormState extends State<_ReceiveForm> {
         _record = last != null;
       });
     });
+    rememberBook(_c.lastDepositBook());
   }
+
+  /// The choice of the mixin is the deposit's.
+  @override
+  List<Account> get cashBooks => _c.cashBooks;
 
   void _fill() {
     _error = null;
@@ -145,6 +150,7 @@ class _ReceiveFormState extends State<_ReceiveForm> {
         method: _method,
         note: _note.text,
         cashBook: _record ? (_book ?? _c.cashBooks.firstOrNull) : null,
+        depositBook: cashBook,
       );
       if (mounted) Navigator.pop(context, receipt);
     } on BookingLocked catch (e) {
@@ -167,6 +173,7 @@ class _ReceiveFormState extends State<_ReceiveForm> {
     final b = _booking;
     final choices = openToPay(bc.book);
     final money = Fmt.currency.isEmpty ? null : '${Fmt.currency}  ';
+    final hasDeposit = b != null && !b.booking.returned && _value(_deposit) >= 0.005;
 
     return Scaffold(
       appBar: AppBar(
@@ -276,20 +283,24 @@ class _ReceiveFormState extends State<_ReceiveForm> {
             const SizedBox(height: 14),
             NoteField(controller: _note, focusNode: _noteFocus, notes: _notes, label: texts.notes, hint: bookingsWords.receiveNoteHint),
             const SizedBox(height: 14),
-            CashBookChoice(
-              record: _record,
-              book: _book,
-              books: bc.cashBooks,
-              cashIn: true,
-              none: bookingsWords.receiveNoCashBook,
-              onRecord: (v) => setState(() => _record = v),
-              onBook: (a) => setState(() => _book = a),
-            ),
-            if (_record && bc.cashBooks.isNotEmpty && _value(_deposit) >= 0.005)
-              Padding(
-                padding: const EdgeInsets.only(top: 6, left: 4),
-                child: Text(bookingsWords.receiveDepositNotIncome, style: t.bodySmall?.copyWith(color: c.muted)),
+            if (_value(_amount) >= 0.005 || !hasDeposit)
+              CashBookChoice(
+                record: _record,
+                book: _book,
+                books: bc.cashBooks,
+                cashIn: true,
+                none: bookingsWords.receiveNoCashBook,
+                onRecord: (v) => setState(() => _record = v),
+                onBook: (a) => setState(() => _book = a),
               ),
+            if (hasDeposit) ...[
+              if (_value(_amount) >= 0.005) const SizedBox(height: 10),
+              cashBookChoice(
+                cashIn: true,
+                none: bookingsWords.receiveNoCashBook,
+                words: (bookingsWords.depositAlsoIn, bookingsWords.depositAlsoInText),
+              ),
+            ],
           ],
         ],
       ),
@@ -340,9 +351,12 @@ class _ReceiptSheet extends StatelessWidget {
     final ok = await confirm(
       context,
       title: bookingsWords.receiptTakeBackTitle,
-      message: c.canTakeLine(r.entryId)
-          ? bookingsWords.receiptTakeBackTextLine(amount, day, c.lines[r.entryId]!.$1)
-          : bookingsWords.receiptTakeBackText(amount, day),
+      message: [
+        c.canTakeLine(r.entryId)
+            ? bookingsWords.receiptTakeBackTextLine(amount, day, c.lines[r.entryId]!.$1)
+            : bookingsWords.receiptTakeBackText(amount, day),
+        if (c.canTakeLine(r.depositEntryId)) bookingsWords.receiptDepositLineGoes(c.lines[r.depositEntryId]!.$1),
+      ].join(' '),
       confirmLabel: bookingsWords.receiptTakeBackButton,
     );
     if (!ok || !context.mounted) return;
@@ -368,6 +382,7 @@ class _ReceiptSheet extends StatelessWidget {
     }
     final receipt = bookingReceipt(r, issuer: c.name, issuerLines: issuerLines(context));
     final line = r.entryId == null ? null : c.lines[r.entryId];
+    final deposit = r.depositEntryId == null ? null : c.lines[r.depositEntryId];
     return SafeArea(
       child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
@@ -392,6 +407,14 @@ class _ReceiptSheet extends StatelessWidget {
                 padding: const EdgeInsets.only(top: 8),
                 child: Text(
                   line.$2 ? bookingsWords.receiptLineDeleted(line.$1) : bookingsWords.receiptLine(line.$1),
+                  style: t.bodySmall?.copyWith(color: cash.muted),
+                ),
+              ),
+            if (deposit != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Text(
+                  deposit.$2 ? bookingsWords.receiptDepositLineDeleted(deposit.$1) : bookingsWords.receiptDepositLine(deposit.$1),
                   style: t.bodySmall?.copyWith(color: cash.muted),
                 ),
               ),

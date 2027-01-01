@@ -64,6 +64,7 @@ class _Ledger extends StatefulWidget {
 }
 
 class _LedgerState extends State<_Ledger> {
+  late final LedgerController _ledger = context.read<LedgerController>();
   late bool _searching;
   late final TextEditingController _search;
   final _searchFocus = FocusNode();
@@ -71,13 +72,24 @@ class _LedgerState extends State<_Ledger> {
   @override
   void initState() {
     super.initState();
-    final restored = context.read<LedgerController>().search;
+    final restored = _ledger.search;
     _searching = restored.isNotEmpty;
     _search = TextEditingController(text: restored);
+    _ledger.addListener(_followSearch);
+  }
+
+  /// The search of the menu sets it from outside, and so does the address.
+  void _followSearch() {
+    if (_ledger.search.trim() == _search.text.trim()) return;
+    setState(() {
+      _search.text = _ledger.search;
+      _searching = _ledger.search.isNotEmpty;
+    });
   }
 
   @override
   void dispose() {
+    _ledger.removeListener(_followSearch);
     _search.dispose();
     _searchFocus.dispose();
     super.dispose();

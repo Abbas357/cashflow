@@ -1,6 +1,7 @@
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../core/utils/calculator.dart';
 import '../../l10n/shared_texts.dart';
 import '../backup/backup_file.dart';
 import '../db/app_database.dart';
@@ -14,6 +15,16 @@ class Actor {
 }
 
 typedef DeletedEntry = ({Entry entry, DateTime at, String by});
+
+/// The digits of an amount that is searched for, or null when [q] is no amount: 25000 for "25,000".
+String? searchedAmount(String q) {
+  final digits = latinDigits(q).replaceAll(RegExp(r'[,\s]'), '');
+  if (!RegExp(r'^\d+(\.\d*)?$').hasMatch(digits)) return null;
+  return digits.contains('.') ? digits.replaceFirst(RegExp(r'0+$'), '') : digits;
+}
+
+/// [number] is empty for an estimate.
+typedef FoundInvoice = ({String id, String accountId, String number, String customer, DateTime on});
 
 /// Each write to an entry records an [EntryChange] in the same transaction, so history never drifts from the data.
 class LedgerRepository {
@@ -518,6 +529,7 @@ class LedgerRepository {
     'clinic_payments',
     'tailor_payments',
     'instalment_payments',
+    AppDatabase.linkTable,
   ];
 
   /// A line that went because its sale or payment was undone would come back without it. A trip that was opened again
@@ -609,6 +621,61 @@ class LedgerRepository {
     );
     return rows.map(Person.fromRow).toList();
   }
+
+  /// How many of each kind the search of the menu shows.
+  static const _mostFound = 20;
+
+  static String _holds(String q) => '%${q.replaceAllMapped(RegExp(r'[\\%_]'), (m) => '\\${m[0]}')}%';
+
+  /// Of these [accounts], the entries whose note has [q] in it or whose amount begins with it, newest first.
+  Future<List<Entry>> findEntries(Iterable<String> accounts, String q) async {
+    final amount = searchedAmount(q);
+    final rows = await db.rawQuery(
+      '''SELECT * FROM entries WHERE deleted_at IS NULL AND account_id IN (${_marks(accounts)})
+         AND (note LIKE ? ESCAPE '\\'${amount != null ? ' OR CAST(amount AS TEXT) LIKE ?' : ''})
+         ORDER BY occurred_at DESC, created_at DESC LIMIT $_mostFound''',
+      [...accounts, _holds(q), if (amount != null) '$amount%'],
+    );
+    return rows.map(Entry.fromRow).toList();
+  }
+
+  /// By name or phone, whatever spaces and marks either number has: 0300 1234567 is found by +92 300 1234567, and the other way round.
+  Future<List<Person>> findPeople(Iterable<String> accounts, String q) async {
+    final digits = latinDigits(q).replaceAll(RegExp(r'[+()\s-]'), '').replaceFirst(RegExp('^0+'), '');
+    final dialled = digits.length > 1 && RegExp(r'^\d+$').hasMatch(digits);
+    const phone = "LTRIM(REPLACE(REPLACE(REPLACE(REPLACE(phone, ' ', ''), '-', ''), '(', ''), ')', ''), '+0')";
+    final rows = await db.rawQuery(
+      """SELECT * FROM people WHERE deleted_at IS NULL AND account_id IN (${_marks(accounts)})
+         AND (name LIKE ? ESCAPE '\\'${dialled ? " OR $phone LIKE ? OR LENGTH($phone) > 6 AND ? LIKE '%' || $phone" : ''})
+         ORDER BY name COLLATE NOCASE, updated_at DESC LIMIT $_mostFound""",
+      [...accounts, _holds(q), if (dialled) ...['%$digits%', digits]],
+    );
+    return rows.map(Person.fromRow).toList();
+  }
+
+  /// By number or customer, newest first.
+  Future<List<FoundInvoice>> findInvoices(Iterable<String> accounts, String q) async {
+    final rows = await db.rawQuery(
+      '''SELECT i.id, i.account_id, i.prefix || i.number AS number, i.issued_on, p.name FROM invoices i
+         LEFT JOIN people p ON p.id = i.person_id
+         WHERE i.deleted_at IS NULL AND i.account_id IN (${_marks(accounts)})
+         AND (i.prefix || i.number LIKE ? ESCAPE '\\' OR p.name LIKE ? ESCAPE '\\')
+         ORDER BY i.issued_on DESC, i.created_at DESC LIMIT $_mostFound''',
+      [...accounts, _holds(q), _holds(q)],
+    );
+    return [
+      for (final r in rows)
+        (
+          id: r['id'] as String,
+          accountId: r['account_id'] as String,
+          number: r['number'] as String? ?? '',
+          customer: r['name'] as String? ?? '',
+          on: parseDay(r['issued_on'] as String?)!,
+        ),
+    ];
+  }
+
+  static String _marks(Iterable<Object?> values) => List.filled(values.length, '?').join(', ');
 
   Future<Person> addPerson({
     required String accountId,

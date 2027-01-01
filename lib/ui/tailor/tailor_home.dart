@@ -96,7 +96,10 @@ class _TailorViewState extends State<_TailorView> with OpensThing {
   }
 
   @override
-  void showThing(String id) => _c.book.order(id) == null ? toast(context, texts.thingGone) : _openOrder(id);
+  void showThing(String id) {
+    if (_c.book.customer(id) != null) return _openClient(id);
+    _c.book.order(id) == null ? toast(context, texts.thingGone) : _openOrder(id);
+  }
 
   void _openClient(String id) {
     if (!_wide) return openCustomerPage(context, id);

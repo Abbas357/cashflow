@@ -13,6 +13,12 @@
 - [ ] Cancel Sara's booking: its days are free again.
 - [ ] The calendar marks today and tomorrow, and a tap on a day shows its bookings.
 
+## The deposit in a cash book
+
+- [ ] A new booking with a deposit of 5,000. Receive payment, the deposit alone, with Also record the deposit as Cash In on. The cash book has Cash In 5,000, a line of its own.
+- [ ] Hand over, then Mark as returned with damage 500: the switch for the deposit is on already. The cash book has Cash Out 4,500.
+- [ ] Delete a receipt with a payment and a deposit: both lines go.
+
 ## Paper
 
 - [ ] The paper of Ali's booking: PDF sent, with the days, the things, the deposit and what is paid.
@@ -32,5 +38,5 @@
 
 ## Known
 
-- [ ] Known: a deposit is never written in a cash book.
+- [ ] Known: a deposit that is kept writes no line: the cash book has it from the day it was taken, if that was recorded.
 - [ ] Known: two phones that book the same thing offline both keep the booking, and both say by how many they are over.

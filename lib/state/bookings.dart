@@ -293,7 +293,11 @@ class BookingReceipt {
   DateTime get at => first.occurredAt;
   PayMethod get method => first.method;
   String get note => first.note;
-  String? get entryId => rows.map((r) => r.entryId).whereType<String>().firstOrNull;
+  String? _entry(bool Function(BookingPayment r) of) => rows.where(of).map((r) => r.entryId).whereType<String>().firstOrNull;
+
+  /// The Cash In line of the payment, and the one of the deposit.
+  String? get entryId => _entry((r) => r.kind != BookingPayKind.deposit);
+  String? get depositEntryId => _entry((r) => r.kind == BookingPayKind.deposit);
 
   double _of(BookingPayKind k) => _money(rows.where((r) => r.kind == k).fold(0, (s, r) => s + _cents(r.amount)));
 
@@ -431,6 +435,12 @@ class BookingBook {
       final d = a.since.compareTo(b.since);
       return d != 0 ? d : b.owed.compareTo(a.owed);
     });
+  }
+
+  /// The one this person has now or next, or had last.
+  BookingState? nextOf(String personId) {
+    final own = ofPerson(personId);
+    return own.where((b) => b.live && !b.ends.isBefore(now)).firstOrNull ?? own.lastOrNull;
   }
 
   List<BookingState> ofPerson(String personId) => [for (final b in bookings) if (b.booking.personId == personId) b];

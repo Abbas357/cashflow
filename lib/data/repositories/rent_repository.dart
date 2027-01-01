@@ -1,16 +1,17 @@
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import '../models/models.dart';
+import 'cash_links.dart';
 import 'ledger_repository.dart';
 
-/// Nothing here writes to `entries`.
+/// Writes to `entries` only through [CashLinks], for a payment or a cost that is recorded in a cash book too.
 class RentRepository {
   final LedgerRepository ledger;
+  final CashLinks _links;
 
-  RentRepository(this.ledger);
+  RentRepository(this.ledger) : _links = CashLinks(ledger);
 
   Database get db => ledger.db;
-
 
   static const _liveAccount = 'account_id IN (SELECT id FROM accounts WHERE deleted_at IS NULL)';
 
@@ -72,6 +73,7 @@ class RentRepository {
   Future<void> updateUnit(RentUnit unit) =>
       db.update('rent_units', {...unit.toRow(), 'updated_at': isoNow()}, where: 'id = ?', whereArgs: [unit.id]);
 
+  /// The lines its costs and payments wrote stay in their cash books: that money was paid.
   Future<void> deleteUnit(RentUnit unit) => db.transaction((txn) async {
     await txn.update('rent_units', _gone, where: 'id = ?', whereArgs: [unit.id]);
     await txn.update('rent_costs', _gone, where: 'unit_id = ? AND deleted_at IS NULL', whereArgs: [unit.id]);
@@ -134,7 +136,7 @@ class RentRepository {
   Future<void> updateTenancy(Tenancy t) =>
       db.update('rent_tenancies', {...t.toRow(), 'updated_at': isoNow()}, where: 'id = ?', whereArgs: [t.id]);
 
-  /// Also removes the tenant when no other tenancy names them.
+  /// Also removes the tenant when no other tenancy names them. The Cash In lines they wrote stay: that money was paid.
   Future<void> deleteTenancy(Tenancy t) => db.transaction((txn) => _deleteTenancy(txn, t));
 
   Future<void> _deleteTenancy(Transaction txn, Tenancy t) async {
@@ -200,11 +202,28 @@ class RentRepository {
 
   Future<void> deleteChange(RentChange c) => db.update('rent_changes', _gone, where: 'id = ?', whereArgs: [c.id]);
 
-  Future<RentPayment> collect(Tenancy t, {required double amount, required DateTime at, String note = ''}) async {
+  /// With a [cashBook], also one Cash In line that says [lineNote].
+  Future<RentPayment> collect(
+    Tenancy t, {
+    required double amount,
+    required DateTime at,
+    String note = '',
+    String? cashBook,
+    String lineNote = '',
+  }) => db.transaction((txn) async {
     final payment = _payment(t, amount, at, note);
-    await db.insert('rent_payments', payment.toRow());
+    await txn.insert('rent_payments', payment.toRow());
+    await _links.write(
+      txn,
+      accountId: t.accountId,
+      source: 'rent_payments',
+      sourceId: payment.id,
+      cashBook: cashBook,
+      type: EntryType.cashIn,
+      line: (amount: amount, note: lineNote, at: at),
+    );
     return payment;
-  }
+  });
 
   RentPayment _payment(Tenancy t, double amount, DateTime at, String note) {
     final now = DateTime.now();
@@ -221,9 +240,22 @@ class RentRepository {
     );
   }
 
-  Future<void> deletePayment(RentPayment p) => db.update('rent_payments', _gone, where: 'id = ?', whereArgs: [p.id]);
+  Future<void> deletePayment(RentPayment p, {required Set<String> cashBooks}) => _takeBack('rent_payments', p.id, cashBooks);
 
-  Future<RentCost> addCost(RentUnit unit, {required String what, required double amount, required DateTime at}) async {
+  Future<void> _takeBack(String table, String id, Set<String> cashBooks) => db.transaction((txn) async {
+    await txn.update(table, _gone, where: 'id = ?', whereArgs: [id]);
+    await _links.takeBack(txn, table, id, cashBooks: cashBooks);
+  });
+
+  /// With a [cashBook], also one Cash Out line that says [lineNote].
+  Future<RentCost> addCost(
+    RentUnit unit, {
+    required String what,
+    required double amount,
+    required DateTime at,
+    String? cashBook,
+    String lineNote = '',
+  }) => db.transaction((txn) async {
     final now = DateTime.now();
     final cost = RentCost(
       id: LedgerRepository.newId(),
@@ -236,11 +268,24 @@ class RentRepository {
       createdAt: now,
       updatedAt: now,
     );
-    await db.insert('rent_costs', cost.toRow());
+    await txn.insert('rent_costs', cost.toRow());
+    await _links.write(
+      txn,
+      accountId: unit.accountId,
+      source: 'rent_costs',
+      sourceId: cost.id,
+      cashBook: cashBook,
+      type: EntryType.cashOut,
+      line: (amount: amount, note: lineNote, at: at),
+    );
     return cost;
-  }
+  });
 
-  Future<void> deleteCost(RentCost c) => db.update('rent_costs', _gone, where: 'id = ?', whereArgs: [c.id]);
+  Future<void> deleteCost(RentCost c, {required Set<String> cashBooks}) => _takeBack('rent_costs', c.id, cashBooks);
+
+  Future<String?> lastCashBook(String accountId, {required bool cost}) => cost
+      ? _links.lastBook(accountId, 'rent_costs')
+      : _links.lastBook(accountId, 'rent_payments', unless: RentPayment.fromAdvance);
 
   Future<List<String>> noteSuggestions(String accountId) => _used('rent_payments', 'note', accountId);
 

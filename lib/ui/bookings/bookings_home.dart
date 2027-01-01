@@ -83,7 +83,9 @@ class _BookingsViewState extends State<_BookingsView> with OpensThing {
 
   @override
   void showThing(String id) {
-    final b = _c.booking(id);
+    final b = _c.booking(id) ?? _c.book.nextOf(id);
+    // A customer may be left without a booking.
+    if (b == null && _c.book.people.any((p) => p.id == id)) return;
     b == null ? toast(context, texts.thingGone) : _open(b);
   }
 

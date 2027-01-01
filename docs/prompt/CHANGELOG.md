@@ -3,6 +3,38 @@
 One short section per finished phase: what later phases can rely on, and what was left open. It
 records only what still stands; the full story is in `git log`. Phase status is in `Prompt.md`.
 
+## Phase 44, part b: Search everything, and the cash book line where it was missing (2027-01-01)
+
+44.4 and 44.5. With it Phase 44 is done. One table, `cash_book_links`, migration `0032_cash_book_links.sql` (the user runs it),
+local version 24, no package. What later phases can rely on:
+
+- **The search of the menu** (`lib/ui/navigation/menu_search.dart`) also finds entries, people and invoices, 250 ms after the last letter,
+  with `findEntries`, `findPeople` and `findInvoices` of `LedgerRepository`, at most 20 of each. An amount is found by how it begins, a phone
+  number with or without its spaces, its first 0 or its country code. Digits put entries first, letters people.
+- **A tap on an entry goes to the address of its account** with its note in `q`; the search box of the cash book follows
+  `LedgerController.search`, whoever sets it. In a Shop the cash book tab comes up.
+- **`showThing` also takes the id of a person** in Debt Tracker, Bills, Rent, Invoices, Bookings, Tailor and Instalments. The other types
+  (Shop, Fees, Staff, Clinic, Committee, Group and so on) only open the account.
+- **`CashLinks`** (`lib/data/repositories/cash_links.dart`) writes the line of a payment whose table has no `entry_id`, takes it back, and lets
+  it follow an edit, all in the transaction of the payment. What was changed in the cash book itself is not written over. `source` is
+  the table, `source_id` the row, for a fee the receipt. A new type that records money uses it or has an `entry_id` of its own.
+- **`CashLines`** (`lib/state/cash_lines.dart`) is the same few lines for a type's controller, **`CashBookMemory`** for its form, and
+  `CashLineText` and `cashLineAfter` say where the line is and what becomes of it (`lib/ui/dues/cash_book_choice.dart`).
+- **The switch is off until it is turned on**, and then stays as it was the last time in that account, as in the types that had it. For a
+  deposit that goes back it is on when the deposit itself was recorded.
+- **Deleting a tenant, a unit or a member leaves their lines** in the cash book: the money was paid. The question says so.
+- **A deposit of a booking** is a line of its own beside the payment's, with `entry_id` of its own row. What is kept of it writes nothing.
+- **Restore**: a file from before the table says nothing about the links, so they stay; the look at a file still warns of lines left behind.
+- **Known trap**: an app from before this phase does not know the table. A payment taken back there leaves its line in the cash book.
+- **Android download**: 22.25 MB (22,253,758 bytes) after 22.20 MB (22,200,212 bytes), 54 KB more; 45.16 MB on the phone, as before.
+- **Web**: `main.dart.js` 5,040,542 bytes after 5,029,888 (1,464,793 packed after 1,461,569), `main.dart.wasm` 5,060,163 after 5,037,099.
+- Tests: `cash_book_links_test.dart`, 7. Scenes `search <size>_<look>` and `ticks <size>_<look>` in the picture run.
+- **Checked** on a release build in Chromium with the cloud blocked, 1280 wide: a new install, rent of 25,000 with the switch on, its Cash In line, the
+  line and the tenant found from another account and opened, and the payment deleted, after which the line is gone. Every migration was run
+  on an empty Postgres 16, 0032 twice, and `cash_book_links` tried as owner, editor, viewer and stranger.
+- **Not tried**: the live cloud, two signed in devices, and a real phone. The steps are in `docs/checklists/`: `whole-app.md`, `rent.md`, `fees.md`,
+  `clinic.md` and `bookings.md`.
+
 ## Phase 44, part a: The Today page, reminder times and the note of the day (2027-01-01)
 
 44.1 to 44.3, decisions 81 and 82 with their defaults. No table, no migration, no package, no new local version. What part b

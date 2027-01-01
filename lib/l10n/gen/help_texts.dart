@@ -339,7 +339,7 @@ abstract class HelpTexts {
   /// No description provided for @bookingsPay.
   ///
   /// In en, this message translates to:
-  /// **'Receive payment takes an advance, more later, or the balance, and a security deposit apart from it. Each gets a receipt to print, open as a PDF or send. Tick Also record in a cash book to write the payment, not the deposit, as Cash In.'**
+  /// **'Receive payment takes an advance, more later, or the balance, and a security deposit apart from it. Each gets a receipt to print, open as a PDF or send. Turn on Also record as Cash In to write the payment in a cash book too; the deposit has a switch and a line of its own.'**
   String get bookingsPay;
 
   /// No description provided for @bookingsRemind.
@@ -357,7 +357,7 @@ abstract class HelpTexts {
   /// No description provided for @bookingsReturn.
   ///
   /// In en, this message translates to:
-  /// **'Hand over marks the things as out. Returned asks when they came back: a late return is charged at the booking\'s rate, damage or missing things can be charged, and the deposit is given back less what is still owed. A deposit is never counted as income unless it is kept.'**
+  /// **'Hand over marks the things as out. Returned asks when they came back: a late return is charged at the booking\'s rate, damage or missing things can be charged, and the deposit is given back less what is still owed, in a cash book as Cash Out too if you turn that on. A deposit is never counted as income unless it is kept.'**
   String get bookingsReturn;
 
   /// No description provided for @bookingsScreen.
@@ -459,7 +459,7 @@ abstract class HelpTexts {
   /// No description provided for @clinicCosts.
   ///
   /// In en, this message translates to:
-  /// **'Costs keeps rent, staff and supplies. Close the day adds up what was collected by cash, card, bank and wallet, takes off costs and doctor payments paid from the cash, and gives the cash that should be in the drawer.'**
+  /// **'Costs keeps rent, staff and supplies. Close the day adds up what was collected by cash, card, bank and wallet, takes off costs and doctor payments paid from the cash, and gives the cash that should be in the drawer. A cost, and a payment to a doctor, can be written in a cash book as Cash Out too.'**
   String get clinicCosts;
 
   /// No description provided for @clinicDoctors.
@@ -771,7 +771,7 @@ abstract class HelpTexts {
   /// No description provided for @feesCollect.
   ///
   /// In en, this message translates to:
-  /// **'Collect fee starts from what is owed. Choose one month or several; the oldest month not paid is paid first. Tick a charge to include it. The screen shows what it pays before you save, and the receipt can be printed, opened as a PDF or sent.'**
+  /// **'Collect fee starts from what is owed. Choose one month or several; the oldest month not paid is paid first. Tick a charge to include it. The screen shows what it pays before you save, and the receipt can be printed, opened as a PDF or sent. Turn on Also record as Cash In to write it in a cash book too; deleting the receipt takes that line away.'**
   String get feesCollect;
 
   /// No description provided for @feesGroup.
@@ -821,6 +821,12 @@ abstract class HelpTexts {
   /// In en, this message translates to:
   /// **'Add account, then Fee Collection, keeps the monthly fees of an academy, tuition centre or gym: the groups (classes, batches or plans) and the members in each.'**
   String get feesWhat;
+
+  /// No description provided for @findingEverywhere.
+  ///
+  /// In en, this message translates to:
+  /// **'To search all your accounts at once, tap the magnifier in the menu, or press Ctrl+K on a computer. It finds entries by note or amount, people by name or phone, and invoices by number or customer, and a tap opens what you found.'**
+  String get findingEverywhere;
 
   /// No description provided for @findingJump.
   ///
@@ -1395,13 +1401,13 @@ abstract class HelpTexts {
   /// No description provided for @rentCollect.
   ///
   /// In en, this message translates to:
-  /// **'Collect rent starts from what is owed. A part payment leaves the rest outstanding, and a payment always pays the oldest unpaid month first, so the screen shows which months it covers before you save.'**
+  /// **'Collect rent starts from what is owed. A part payment leaves the rest outstanding, and a payment always pays the oldest unpaid month first, so the screen shows which months it covers before you save. Turn on Also record as Cash In to write it in a cash book too; deleting the payment takes that line away.'**
   String get rentCollect;
 
   /// No description provided for @rentCost.
   ///
   /// In en, this message translates to:
-  /// **'Add a cost to a unit, such as repairs or tax. What it earns shows a year\'s rent collected less its costs.'**
+  /// **'Add a cost to a unit, such as repairs or tax. What it earns shows a year\'s rent collected less its costs. A cost can be written in a cash book as Cash Out too.'**
   String get rentCost;
 
   /// No description provided for @rentFirst.

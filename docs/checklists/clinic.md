@@ -13,6 +13,14 @@
 - [ ] Close the day: write down the cash it expects. It is what came in, less the cost and the doctor's money if that was cash.
 - [ ] Ali Raza again: the app offers the patient from before, with the last visit.
 
+## Costs in a cash book too
+
+Run `0032_cash_book_links.sql` in Supabase first.
+
+- [ ] Add a cost of 800, "Gloves", with Also record as Cash Out on. The cash book has Cash Out 800, "Clinic: Gloves", and the row in Costs says where its line is.
+- [ ] Edit it to 850: the line is 850. Delete it: the line is gone.
+- [ ] Pay a doctor 1,000 with it on: Cash Out 1,000 with the doctor's name. Take it back: the line is gone.
+
 ## Paper
 
 - [ ] The slip of a visit: PDF sent. Clinic name, token, services and what is paid are on it.
@@ -32,5 +40,4 @@
 
 ## Known
 
-- [ ] Known: costs and what a doctor is paid are not written in a cash book.
 - [ ] Known: visits taken offline on two phones take their place in the day when both are online, so a token number can move by one.

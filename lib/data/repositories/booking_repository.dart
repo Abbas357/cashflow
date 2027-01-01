@@ -5,6 +5,7 @@ import 'package:uuid/uuid.dart';
 
 import '../../core/utils/formatters.dart';
 import '../../l10n/bookings_texts.dart';
+import '../../l10n/shared_texts.dart';
 import '../../state/bookings.dart';
 import '../models/models.dart';
 import 'ledger_repository.dart';
@@ -345,6 +346,7 @@ class BookingRepository {
   });
 
   /// Back: the late and damage charges as given, and [depositBack] of the deposit given back. What is not given back is kept, as income.
+  /// With a [cashBook] what is given back is also one Cash Out line.
   Future<void> returned(
     Booking booking, {
     required DateTime at,
@@ -353,6 +355,7 @@ class BookingRepository {
     String damageNote = '',
     double depositBack = 0,
     PayMethod method = PayMethod.cash,
+    String? cashBook,
   }) => db.transaction((txn) async {
     final b = await _booking(txn, booking.id);
     if (b == null || b.cancelled || b.returned) throw BookingLocked(bookingsWords.refuseReturn);
@@ -363,7 +366,7 @@ class BookingRepository {
     final now = DateTime.now();
     await _charge(txn, b, ChargeKind.late, late, '', now);
     await _charge(txn, b, ChargeKind.damage, damage, damageNote, now);
-    if (cents(depositBack) >= 0.01) await _pay(txn, b, BookingPayKind.depositBack, depositBack, at, method: method);
+    if (cents(depositBack) >= 0.01) await _giveBackDeposit(txn, s, depositBack, at, method, cashBook);
     await txn.update(
       'bookings',
       {'out_at': toIso(b.outAt ?? b.startsAt), 'returned_at': toIso(at), 'updated_at': isoNow()},
@@ -372,14 +375,27 @@ class BookingRepository {
     );
   });
 
+  Future<void> _giveBackDeposit(Transaction txn, BookingState s, double amount, DateTime at, PayMethod method, String? cashBook) async {
+    final note = bookingsWords.noteDepositBack(bookingNumber(s.id), s.name);
+    final entry = await _line(txn, cashBook, EntryType.cashOut, amount, note, at);
+    await _pay(txn, s.booking, BookingPayKind.depositBack, amount, at, method: method, entryId: entry);
+  }
+
+  Future<String?> _line(Transaction txn, String? cashBook, EntryType type, double amount, String note, DateTime at) async {
+    if (cashBook == null || cents(amount) < 0.01) return null;
+    return (await ledger.addEntry(accountId: cashBook, type: type, amount: cents(amount), note: note, occurredAt: at, txn: txn)).id;
+  }
+
   /// Cancelled: its dates are free again. Of what was paid, [keep] stays as income and the rest is given back; the deposit goes back whole.
   /// Money given back comes out of the cash book its payments went into, as far as they went in, when that is one of [cashBooks].
+  /// The deposit is also one Cash Out line with a [depositBook].
   Future<void> cancel(
     Booking booking, {
     required DateTime at,
     double keep = 0,
     PayMethod method = PayMethod.cash,
     Set<String> cashBooks = const {},
+    String? depositBook,
   }) =>
       db.transaction((txn) async {
         final b = await _booking(txn, booking.id);
@@ -411,11 +427,12 @@ class BookingRepository {
                 );
           await _pay(txn, b, BookingPayKind.refund, back, at, method: method, entryId: entry?.id);
         }
-        if (s.depositHeld >= 0.005) await _pay(txn, b, BookingPayKind.depositBack, s.depositHeld, at, method: method);
+        if (s.depositHeld >= 0.005) await _giveBackDeposit(txn, s, s.depositHeld, at, method, depositBook);
         await txn.update('bookings', {'cancelled_at': toIso(at), 'updated_at': isoNow()}, where: 'id = ?', whereArgs: [b.id]);
       });
 
-  /// Money towards the booking and a deposit taken with it: one receipt, and one Cash In line for the payment alone.
+  /// Money towards the booking and a deposit taken with it: one receipt. Each is one Cash In line of its own, the payment
+  /// with a [cashBook] and the deposit with a [depositBook].
   Future<String> receive({
     required Booking booking,
     required String customer,
@@ -425,34 +442,28 @@ class BookingRepository {
     PayMethod method = PayMethod.cash,
     String note = '',
     String? cashBook,
+    String? depositBook,
   }) => db.transaction((txn) async {
     final b = await _booking(txn, booking.id);
     if (b == null || b.cancelled) throw BookingLocked(bookingsWords.refusePayment);
     if (cents(payment) < 0.01 && cents(deposit) < 0.01) throw ArgumentError(bookingsWords.refuseNothing);
     if (cents(deposit) >= 0.01 && b.returned) throw BookingLocked(bookingsWords.refuseDepositLate);
     final receiptId = LedgerRepository.newId();
-    final entry = cashBook == null || cents(payment) < 0.01
-        ? null
-        : await ledger.addEntry(
-            accountId: cashBook,
-            type: EntryType.cashIn,
-            amount: cents(payment),
-            note: note.trim().isEmpty
-                ? bookingsWords.notePaid(bookingNumber(b.id), customer.trim())
-                : bookingsWords.notePaidWith(bookingNumber(b.id), customer.trim(), note.trim()),
-            occurredAt: at,
-            txn: txn,
-          );
+    final (number, who, about) = (bookingNumber(b.id), customer.trim(), note.trim());
     if (cents(payment) >= 0.01) {
-      await _pay(txn, b, BookingPayKind.payment, payment, at, receiptId: receiptId, method: method, note: note, entryId: entry?.id);
+      final said = about.isEmpty ? bookingsWords.notePaid(number, who) : bookingsWords.notePaidWith(number, who, about);
+      final entry = await _line(txn, cashBook, EntryType.cashIn, payment, said, at);
+      await _pay(txn, b, BookingPayKind.payment, payment, at, receiptId: receiptId, method: method, note: note, entryId: entry);
     }
     if (cents(deposit) >= 0.01) {
-      await _pay(txn, b, BookingPayKind.deposit, deposit, at, receiptId: receiptId, method: method, note: note);
+      final said = [bookingsWords.noteDeposit(number, who), if (about.isNotEmpty) about].join(texts.comma);
+      final entry = await _line(txn, depositBook, EntryType.cashIn, deposit, said, at);
+      await _pay(txn, b, BookingPayKind.deposit, deposit, at, receiptId: receiptId, method: method, note: note, entryId: entry);
     }
     return receiptId;
   });
 
-  /// Takes back every row of the receipt, and its Cash In line when it is in a cash book this person can change.
+  /// Takes back every row of the receipt, and each Cash In line that is in a cash book this person can change.
   Future<void> deleteReceipt(String accountId, String receiptId, {required Set<String> cashBooks}) => db.transaction((txn) async {
     final rows = await txn.query(
       'booking_payments',
@@ -466,18 +477,18 @@ class BookingRepository {
       throw BookingLocked(bookingsWords.refuseDepositSettled);
     }
     await txn.update('booking_payments', _gone, where: 'receipt_id = ? AND account_id = ? AND deleted_at IS NULL', whereArgs: [receiptId, accountId]);
-    final entryId = rows.map((r) => r['entry_id'] as String?).whereType<String>().firstOrNull;
-    if (entryId == null) return;
-    final line = await txn.query('entries', where: 'id = ? AND deleted_at IS NULL', whereArgs: [entryId]);
-    if (line.isEmpty || !cashBooks.contains(line.first['account_id'])) return;
-    await ledger.deleteEntry(Entry.fromRow(line.first), txn: txn);
+    for (final entryId in {for (final r in rows) ?r['entry_id'] as String?}) {
+      final line = await txn.query('entries', where: 'id = ? AND deleted_at IS NULL', whereArgs: [entryId]);
+      if (line.isEmpty || !cashBooks.contains(line.first['account_id'])) continue;
+      await ledger.deleteEntry(Entry.fromRow(line.first), txn: txn);
+    }
   });
 
-  Future<String?> lastCashBook(String accountId) async {
+  Future<String?> lastCashBook(String accountId, {BookingPayKind kind = BookingPayKind.payment}) async {
     final last = await db.rawQuery(
       '''SELECT e.account_id FROM booking_payments p LEFT JOIN entries e ON e.id = p.entry_id
-         WHERE p.account_id = ? AND p.deleted_at IS NULL AND p.kind = 'payment' ORDER BY p.created_at DESC LIMIT 1''',
-      [accountId],
+         WHERE p.account_id = ? AND p.deleted_at IS NULL AND p.kind = ? ORDER BY p.created_at DESC LIMIT 1''',
+      [accountId, kind.code],
     );
     return last.isEmpty ? null : last.first['account_id'] as String?;
   }

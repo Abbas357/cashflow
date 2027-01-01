@@ -195,28 +195,31 @@ Run these from this folder, in any terminal.
   N days) with filters, and expected this month, collected, outstanding and
   arrears at the bottom. Collect rent starts from what is owed and shows the
   months a payment covers: it always pays the oldest unpaid month first, and a
-  part payment leaves the rest outstanding. Each payment has a receipt (tenant,
-  unit, months, amount, still outstanding) to print, save as a PDF or send. A
-  month-by-month grid per tenant; a rent raised from a chosen month leaves the
-  months before at the old amount; Tenant leaving closes the tenancy with the
-  advance returned or kept, keeps the history and frees the unit. Costs on a
-  unit, and what it earned in a year. Reminders three days before the due day,
-  on the day and while overdue, and Send a reminder to the tenant. Units on
-  the left and the chosen tenant beside them on a computer.
+  part payment leaves the rest outstanding. Each payment has a receipt
+  (tenant, unit, months, amount, still outstanding) to print, save as a PDF or
+  send, and an optional Cash In line in a cash book, which goes when the
+  payment is deleted. A month-by-month grid per tenant; a rent raised from a
+  chosen month leaves the months before at the old amount; Tenant leaving
+  closes the tenancy with the advance returned or kept, keeps the history and
+  frees the unit. Costs on a unit, with an optional Cash Out line, and what it
+  earned in a year. Reminders three days before the due day, on the day and
+  while overdue, and Send a reminder to the tenant. Units on the left and the
+  chosen tenant beside them on a computer.
 * **Fee Collection**: an academy, tuition centre or gym with monthly fees.
-  Groups (classes, batches or plans) each have a fee and a due day, or the
-  day each member joined. Members are added one at a time or by pasting a
-  list of names, with a phone (theirs or a parent's) and the day they
-  joined; nothing is owed before it. The main screen shows this month for
-  each member (Paid, Part paid, Not paid, Overdue) by group and status, with
-  search, and expected, collected, outstanding and arrears at the bottom.
-  Collect fee pays one month or several, oldest first, with one-time charges
-  such as admission or an exam fee, and gives a receipt to print, save as a
-  PDF or send. A discount or a group's new fee counts from a chosen month; a
-  member can move to another group or leave and keep their history. A
-  reminder on each due day says how many have not paid, and Send a reminder
-  goes to everyone who owes, one after another. Groups on the left, members
-  in the middle and the chosen member on the right on a computer.
+  Groups (classes, batches or plans) each have a fee and a due day, or the day
+  each member joined. Members are added one at a time or by pasting a list of
+  names, with a phone (theirs or a parent's) and the day they joined; nothing
+  is owed before it. The main screen shows this month for each member (Paid,
+  Part paid, Not paid, Overdue) by group and status, with search, and
+  expected, collected, outstanding and arrears at the bottom. Collect fee pays
+  one month or several, oldest first, with one-time charges such as admission
+  or an exam fee, and gives a receipt to print, save as a PDF or send, with an
+  optional Cash In line for the whole receipt. A discount or a group's new fee
+  counts from a chosen month; a member can move to another group or leave and
+  keep their history. A reminder on each due day says how many have not paid,
+  and Send a reminder goes to everyone who owes, one after another. Groups on
+  the left, members in the middle and the chosen member on the right on a
+  computer.
 * **Staff and Salary**: employees on a monthly salary or a daily wage, with
   a phone, role and the day they joined. Advances come off one month's pay
   or a fixed amount each month; bonuses, deductions and days absent (or days
@@ -260,42 +263,42 @@ Run these from this folder, in any terminal.
   the trip when asked. Each item keeps its price history: the latest price,
   the change since last month and three months ago, the cheapest shop. The
   list can be sent as text. Earlier months are kept and can be looked at.
-* **Bookings and Rentals**: what you hire out by date, such as a hall,
-  tents, chairs, a generator or a car. Each thing is charged per day, per
-  hour or a fixed price per booking, with how many you have and a security
-  deposit. A booking has the customer, whole days or times, the place, the
-  things with their quantity and rate, extra charges and a discount; it is
-  never more than is free on those dates (the form says how many are free),
-  and two phones booking the last ones offline both keep theirs, marked
-  Overbooked. Receive payment takes an advance, more later or the balance,
-  and a deposit kept apart from income, with a receipt each time and an
-  optional Cash In line for the payment. Hand over, Returned (late days
+* **Bookings and Rentals**: what you hire out by date, such as a hall, tents,
+  chairs, a generator or a car. Each thing is charged per day, per hour or a
+  fixed price per booking, with how many you have and a security deposit. A
+  booking has the customer, whole days or times, the place, the things with
+  their quantity and rate, extra charges and a discount; it is never more than
+  is free on those dates (the form says how many are free), and two phones
+  booking the last ones offline both keep theirs, marked Overbooked. Receive
+  payment takes an advance, more later or the balance, and a deposit kept
+  apart from income, with a receipt each time and an optional Cash In line for
+  the payment and another for the deposit. Hand over, Returned (late days
   charged at the booking's rate, damage, the deposit given back less what is
-  kept) and Cancel (the advance given back or kept in part, what is given
-  back taken out of the cash book it went into). The main screen shows
-  today (going out, coming back, to collect), what is coming and a month
-  calendar; from 900 px the calendar is on the left and the day and booking
-  on the right. A booking slip and a final bill as PDF, printed or sent, and
-  reminders the day before, on the day things are due back and while money
-  is owed after the return.
-* **Clinic**: the money side of a clinic, with no medical records: patients
-  by day, the fees collected and each doctor's share. Set up once with the
+  kept, with an optional Cash Out line) and Cancel (the advance given back or
+  kept in part, what is given back taken out of the cash book it went into).
+  The main screen shows today (going out, coming back, to collect), what is
+  coming and a month calendar; from 900 px the calendar is on the left and the
+  day and booking on the right. A booking slip and a final bill as PDF,
+  printed or sent, and reminders the day before, on the day things are due
+  back and while money is owed after the return.
+* **Clinic**: the money side of a clinic, with no medical records: patients by
+  day, the fees collected and each doctor's share. Set up once with the
   clinic's name, address and phone for receipts, each doctor's share (a
-  percent of what their patients are charged, a fixed amount per patient,
-  or none for the owner) and each service with its fee and whether the
-  doctor's share applies. New visit takes the patient (found by name or
-  phone, with an optional age), the doctor, the services with fees that can
-  change for that visit, a discount or a free visit with its reason, and
-  what is paid now. Tokens run from 1 each day for each doctor, worked out
-  from the order patients came, and a tap marks a patient seen. A patient
-  seen within the follow up days is offered the follow up fee. Receive
-  payment pays the oldest visit first, with a receipt each time and an
-  optional Cash In line. Doctors and shares shows each doctor's share for a
-  period and what is still owed to them, with Pay doctor; Costs keeps rent,
-  staff and supplies; Close the day gives the cash that should be in the
+  percent of what their patients are charged, a fixed amount per patient, or
+  none for the owner) and each service with its fee and whether the doctor's
+  share applies. New visit takes the patient (found by name or phone, with an
+  optional age), the doctor, the services with fees that can change for that
+  visit, a discount or a free visit with its reason, and what is paid now.
+  Tokens run from 1 each day for each doctor, worked out from the order
+  patients came, and a tap marks a patient seen. A patient seen within the
+  follow up days is offered the follow up fee. Receive payment pays the oldest
+  visit first, with a receipt each time and an optional Cash In line. Doctors
+  and shares shows each doctor's share for a period and what is still owed to
+  them, with Pay doctor; Costs keeps rent, staff and supplies, both with an
+  optional Cash Out line; Close the day gives the cash that should be in the
   drawer. The main screen shows a day's numbers and tokens; from 900 px the
-  tokens are on the left and the chosen visit and the patient's earlier
-  visits on the right. A next visit date reminds you that morning.
+  tokens are on the left and the chosen visit and the patient's earlier visits
+  on the right. A next visit date reminds you that morning.
 * **Bus Fare**: the seats of each day's trips, sold one by one. Set up once
   with a bus and its number of seats (the rows are worked out and drawn, up
   to 120, as 2 and 2, 2 and 1, 1 and 1 or a van, or a two level sleeper),
@@ -440,6 +443,12 @@ Run these from this folder, in any terminal.
   fold it to icons (`Ctrl+B`), search everything (`Ctrl+K`). Folded, the
   logo at its top turns into the button that opens it when the pointer is
   over it. Wide screens add an overview panel.
+* **Search everything**: the magnifier in the menu finds the pages and the accounts, and from
+  two letters on also what is in them: entries of every cash book by note or amount, newest
+  first, people by name or phone, and invoices by number or customer, at most 20 of each, each
+  with the name of its account. A tap opens an entry's book with its note in the search, the
+  person or the invoice. Only the device is searched, with plain queries in `LedgerRepository`
+  (`findEntries`, `findPeople`, `findInvoices`), so no type is loaded for it.
 * **Today**: the first row of the menu, for every type. It lists what is late, due
   today, in the next 7 days and in the next 30, from all accounts, with the sums to
   pay and to collect, and the cash in hand of all cash books beside it. When what is
@@ -675,7 +684,7 @@ flutter test test/screenshots_test.dart --dart-define=SHOTS=build/shots
 
 renders the main screen, Notes, the logo, account types, the Debt Tracker
 (`debts_*`), the Shop (`shop_*`), the Savings Goal (`savings_*`), the Committee (`committee_*`), Bills, To-do
-and Subscriptions (`bills_*`), Group Expenses (`group_*`), Rent and Tenants (`rent_*`), Fee Collection (`fees_*`), Staff and Salary (`staff_*`), Invoices (`invoices_*`), Grocery and Ration (`grocery_*`), Bookings and Rentals (`bookings_*`), Clinic (`clinic_*`), Bus Fare (`bus_*`), Tailor (`tailor_*`), Instalment Plans (`instalments_*`), every step of each type's walkthrough (`guide_*`) and the welcome popup (phone and desktop, light and dark) and
+and Subscriptions (`bills_*`), Group Expenses (`group_*`), Rent and Tenants (`rent_*`), Fee Collection (`fees_*`), Staff and Salary (`staff_*`), Invoices (`invoices_*`), Grocery and Ration (`grocery_*`), Bookings and Rentals (`bookings_*`), Clinic (`clinic_*`), Bus Fare (`bus_*`), Tailor (`tailor_*`), Instalment Plans (`instalments_*`), the search of the menu (`search_*`), the switches that write in a cash book too (`ticks_*`), every step of each type's walkthrough (`guide_*`) and the welcome popup (phone and desktop, light and dark) and
 Insights to PNG. Pass `--dart-define=FONTS=<flutter>/bin/cache/artifacts/material_fonts`
 on Linux.
 `--dart-define=LANG=<code>` draws them in another language.

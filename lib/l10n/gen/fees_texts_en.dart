@@ -106,6 +106,9 @@ class FeesTextsEn extends FeesTexts {
   String get chargeDelete => 'Delete this charge';
 
   @override
+  String get chargeDeleteLine => 'That money comes off its Cash In line too.';
+
+  @override
   String chargeDeletePaid(String what, String amount, String paid) {
     return '$what, $amount, and the $paid paid towards it.';
   }
@@ -819,6 +822,11 @@ class FeesTextsEn extends FeesTexts {
   @override
   String nextFee(String amount, String month) {
     return '$amount from $month';
+  }
+
+  @override
+  String noteFee(String member) {
+    return 'Fee: $member';
   }
 
   @override

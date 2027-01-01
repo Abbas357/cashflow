@@ -27,8 +27,6 @@ import 'package:cash_flow/data/repositories/instalment_repository.dart';
 import 'package:cash_flow/data/repositories/tailor_repository.dart';
 import 'package:cash_flow/data/repositories/todo_repository.dart';
 import 'package:cash_flow/data/repositories/clinic_repository.dart';
-import 'package:cash_flow/state/clinic.dart' show ServiceDraft;
-import 'package:cash_flow/state/bookings.dart' show LineDraft;
 import 'package:cash_flow/data/repositories/grocery_repository.dart';
 import 'package:cash_flow/data/repositories/invoice_repository.dart';
 import 'package:cash_flow/data/repositories/rent_repository.dart';
@@ -64,11 +62,15 @@ import 'package:cash_flow/services/pdf_report.dart' show PdfReport, ReportProfil
 import 'package:cash_flow/services/report.dart' show ReportSection;
 import 'package:cash_flow/state/app_lock.dart';
 import 'package:cash_flow/state/bills.dart';
+import 'package:cash_flow/state/booking_controller.dart';
+import 'package:cash_flow/state/clinic_controller.dart';
 import 'package:cash_flow/state/committee_controller.dart';
+import 'package:cash_flow/state/fee_controller.dart';
 import 'package:cash_flow/state/group.dart' show splitExpense, toCents;
 import 'package:cash_flow/state/ledger_controller.dart';
 import 'package:cash_flow/ui/widgets/note_field.dart';
 import 'package:cash_flow/state/period.dart';
+import 'package:cash_flow/state/rent_controller.dart';
 import 'package:cash_flow/state/settings_controller.dart';
 import 'package:cash_flow/state/shop.dart';
 import 'package:cash_flow/ui/accounts/accounts_page.dart';
@@ -87,7 +89,8 @@ import 'package:cash_flow/ui/committee/round_page.dart';
 import 'package:cash_flow/ui/debt/debt_form.dart';
 import 'package:cash_flow/ui/debt/debt_widgets.dart';
 import 'package:cash_flow/ui/debt/person_pane.dart';
-import 'package:cash_flow/ui/fees/collect_form.dart' show FeeCollectPage;
+import 'package:cash_flow/ui/dues/cash_book_choice.dart';
+import 'package:cash_flow/ui/fees/collect_form.dart' show FeeCollectPage, openFeeCollect;
 import 'package:cash_flow/ui/fees/group_pane.dart' show GroupPane;
 import 'package:cash_flow/ui/fees/member_form.dart' show MemberFormPage;
 import 'package:cash_flow/ui/fees/member_pane.dart' show MemberPane;
@@ -97,7 +100,10 @@ import 'package:cash_flow/ui/group/people_form.dart';
 import 'package:cash_flow/ui/group/settle_form.dart';
 import 'package:cash_flow/ui/bookings/booking_form.dart' show BookingFormPage;
 import 'package:cash_flow/ui/bookings/booking_widgets.dart' show BookingCalendar;
+import 'package:cash_flow/ui/bookings/close_forms.dart' show openReturnForm;
+import 'package:cash_flow/ui/bookings/receive_form.dart' show openReceiveForm;
 import 'package:cash_flow/ui/bus/ticket_pane.dart' show TicketPane;
+import 'package:cash_flow/ui/clinic/money_pages.dart' show openCostForm, openCostsPage, openPayDoctor;
 import 'package:cash_flow/ui/clinic/visit_form.dart' show VisitFormPage;
 import 'package:cash_flow/ui/grocery/grocery_forms.dart' show AddToMonthPage, BuyFormPage;
 import 'package:cash_flow/ui/grocery/shopping_page.dart' show ShoppingPage;
@@ -108,9 +114,11 @@ import 'package:cash_flow/ui/home/widgets/account_switcher.dart';
 import 'package:cash_flow/ui/navigation/app_menu.dart';
 import 'package:cash_flow/ui/navigation/app_shell.dart';
 import 'package:cash_flow/ui/navigation/menu_items.dart';
+import 'package:cash_flow/ui/navigation/menu_search.dart';
 import 'package:cash_flow/ui/parts.dart';
 import 'package:cash_flow/ui/invoices/invoice_form.dart' show InvoiceFormPage;
 import 'package:cash_flow/ui/rent/collect_form.dart';
+import 'package:cash_flow/ui/rent/rent_dialogs.dart' as rent_dialogs show openCostForm;
 import 'package:cash_flow/ui/rent/tenant_form.dart';
 import 'package:cash_flow/ui/rent/unit_pane.dart';
 import 'package:cash_flow/ui/reports/insights_page.dart';
@@ -4739,6 +4747,177 @@ void main() {
         go(tester, '/today');
         await tester.runAsync(() => s.setHideAmounts(true));
         await shot('hidden');
+        debugDisableShadows = true;
+      }, skip: _out.isEmpty);
+
+      testWidgets('search $tag', (tester) async {
+        await _loadFonts();
+        debugDisableShadows = false;
+        tester.view.physicalSize = entry.value;
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        final (s, l) = (await tester.runAsync(
+          () => _seed(dark: dark, debts: true, shop: true, rent: true, invoices: true, bookings: true, tailor: true, todo: true, instalments: true),
+        ))!;
+        final flat = l.accounts.firstWhere((a) => a.name == 'Flat Expenditures');
+        final shop = l.accounts.firstWhere((a) => a.type == AccountType.shop);
+        await tester.runAsync(() => l.repo.addEntry(accountId: shop.id, type: EntryType.cashOut, amount: 4200, note: 'Shelves for the shop', occurredAt: DateTime.now()));
+        await tester.runAsync(() => l.selectAccount(flat));
+        await tester.pumpWidget(_app(s, l));
+        Future<void> shot(String name) => _shot(tester, 'search_${tag}_$name');
+        await tester.pumpAndSettle();
+        final phone = entry.key == 'phone';
+
+        Future<void> search(String typed) async {
+          showMenuSearch(tester.element(find.byType(Scaffold).last));
+          await tester.pumpAndSettle();
+          await tester.enterText(find.byType(EditableText).last, typed);
+          for (var i = 0; i < 5; i++) {
+            await tester.pump(const Duration(milliseconds: 100));
+            await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 60)));
+          }
+          await tester.pumpAndSettle();
+        }
+
+        Future<void> open(String typed, String title, String under, String name) async {
+          await search(typed);
+          await shot('${name}_found');
+          final row = find.ancestor(of: find.textContaining(title), matching: find.byType(InkWell));
+          await tester.tap(find.ancestor(of: find.textContaining(under), matching: row).first);
+          await shot(name);
+          if (phone && Navigator.of(tester.element(find.byType(Scaffold).last)).canPop()) {
+            await _pageBack(tester);
+            await tester.pumpAndSettle();
+          }
+        }
+
+        await open('shelves', 'Shelves', shop.name, 'shop_entry');
+        await open('bill', 'bill', flat.name, 'entry');
+        await open('inv-', 'INV-', 'INV-', 'invoice');
+        for (final a in l.accounts.where((a) => a.type != AccountType.shop)) {
+          final people = (await tester.runAsync(() => l.repo.people(accountId: a.id)))!;
+          if (people.isNotEmpty) await open(people.first.name, people.first.name, a.name, a.type!.name);
+        }
+        await search('3,15');
+        await shot('amount');
+        await tester.runAsync(() => s.setHideAmounts(true));
+        await shot('hidden');
+        await tester.enterText(find.byType(EditableText).last, 'zzzz');
+        await shot('none');
+        debugDisableShadows = true;
+      }, skip: _out.isEmpty);
+
+      testWidgets('ticks $tag', (tester) async {
+        await _loadFonts();
+        debugDisableShadows = false;
+        tester.view.physicalSize = entry.value;
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        final (s, l) = (await tester.runAsync(() => _seed(dark: dark, rent: true, fees: true, bookings: true, clinic: true)))!;
+        await tester.pumpWidget(_app(s, l));
+        Future<void> shot(String name) => _shot(tester, 'ticks_${tag}_$name');
+
+        Future<void> settle() async {
+          for (var i = 0; i < 6; i++) {
+            await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+            await tester.pump(const Duration(milliseconds: 100));
+          }
+          await tester.pumpAndSettle();
+        }
+
+        /// A context under the screen of the type.
+        Future<BuildContext> home(AccountType type) async {
+          await settle();
+          await tester.runAsync(() => l.selectAccount(l.accounts.firstWhere((a) => a.type == type)));
+          await settle();
+          return tester.element(find.byType(Scaffold).last);
+        }
+
+        Future<void> tick([int n = 0]) async {
+          final on = find.byType(CashBookChoice).at(n);
+          await tester.ensureVisible(on);
+          await tester.pumpAndSettle();
+          await tester.tap(find.descendant(of: on, matching: find.byType(Switch)));
+          await tester.pumpAndSettle();
+          await tester.ensureVisible(on);
+          await tester.pumpAndSettle();
+        }
+
+        Future<void> save() async {
+          await tester.tap(find.byType(DebtButton).last);
+          await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
+        }
+
+        void close() {
+          final at = tester.element(find.byType(Scaffold).last);
+          Navigator.of(at).popUntil((r) => r.isFirst);
+          Navigator.of(at, rootNavigator: true).popUntil((r) => r.isFirst);
+        }
+
+        var at = await home(AccountType.rent);
+        final rent = at.read<RentController>();
+        openCollectForm(at, tenancyId: rent.book.payers.first.id);
+        await settle();
+        await tick();
+        await shot('rent');
+        await save();
+        await shot('rent_receipt');
+        close();
+        await settle();
+        rent_dialogs.openCostForm(at, rent.book.units.first.unit);
+        await settle();
+        await tester.enterText(find.byType(TextField).at(1), '1500');
+        await tick();
+        await shot('rent_cost');
+        close();
+
+        at = await home(AccountType.fees);
+        final member = at.read<FeeController>().book.members.firstWhere((m) => m.dues.owed > 0);
+        openFeeCollect(at, memberId: member.id);
+        await settle();
+        await tick();
+        await shot('fee');
+        await save();
+        await shot('fee_receipt');
+        close();
+
+        at = await home(AccountType.clinic);
+        final clinic = at.read<ClinicController>();
+        openPayDoctor(at, clinic.book.activeDoctors.first, owed: 5000);
+        await settle();
+        await tick();
+        await shot('doctor');
+        close();
+        await settle();
+        openCostForm(at);
+        await settle();
+        await tick();
+        await shot('cost');
+        close();
+        await tester.runAsync(() => clinic.addCost(what: 'Gloves', amount: 800, at: DateTime.now(), cashBook: clinic.cashBooks.first));
+        openCostsPage(at);
+        await shot('costs');
+        close();
+
+        at = await home(AccountType.bookings);
+        final bookings = at.read<BookingController>();
+        final held = bookings.book.bookings.firstWhere((b) => b.live && b.depositDue > 0);
+        openReceiveForm(at, bookingId: held.id);
+        await settle();
+        for (var n = 0; n < find.byType(CashBookChoice).evaluate().length; n++) {
+          await tick(n);
+        }
+        await shot('deposit');
+        await save();
+        await shot('deposit_receipt');
+        close();
+        await settle();
+        await tester.runAsync(() => bookings.handOver(held.booking, DateTime.now()));
+        await settle();
+        openReturnForm(at, held.id);
+        await settle();
+        await tester.ensureVisible(find.byType(CashBookChoice).last);
+        await shot('return');
         debugDisableShadows = true;
       }, skip: _out.isEmpty);
 

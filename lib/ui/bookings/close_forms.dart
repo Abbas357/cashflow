@@ -12,6 +12,7 @@ import '../../data/models/models.dart';
 import '../../l10n/bookings_texts.dart';
 import '../../l10n/shared_texts.dart';
 import '../../state/booking_controller.dart';
+import '../dues/cash_book_choice.dart';
 import '../widgets/common.dart';
 import 'booking_widgets.dart';
 
@@ -67,6 +68,12 @@ Widget _methods(BuildContext context, PayMethod method, ValueChanged<PayMethod> 
   ],
 );
 
+/// On when the deposit was itself written in a cash book, with that one.
+Widget _depositChoice(CashBookMemory form) => form.cashBookChoice(
+  none: bookingsWords.receiveNoCashBook,
+  words: (bookingsWords.depositAlsoOut, bookingsWords.depositAlsoOutText),
+);
+
 class _ReturnForm extends StatefulWidget {
   final String bookingId;
 
@@ -76,7 +83,7 @@ class _ReturnForm extends StatefulWidget {
   State<_ReturnForm> createState() => _ReturnFormState();
 }
 
-class _ReturnFormState extends State<_ReturnForm> {
+class _ReturnFormState extends State<_ReturnForm> with CashBookMemory {
   final _late = TextEditingController();
   final _damage = TextEditingController();
   final _damageNote = TextEditingController();
@@ -98,7 +105,11 @@ class _ReturnFormState extends State<_ReturnForm> {
     final b = _b;
     _at = b != null && !b.timed ? DateTime(now.year, now.month, now.day, now.hour, now.minute) : now;
     _suggest();
+    if (b != null) rememberBook(Future.value(_c.depositBook(b)));
   }
+
+  @override
+  List<Account> get cashBooks => _c.cashBooks;
 
   @override
   void dispose() {
@@ -166,6 +177,7 @@ class _ReturnFormState extends State<_ReturnForm> {
         damageNote: _damageNote.text,
         depositBack: back,
         method: _method,
+        cashBook: cashBook,
       );
       if (mounted) Navigator.pop(context, true);
     } on BookingLocked catch (e) {
@@ -277,6 +289,7 @@ class _ReturnFormState extends State<_ReturnForm> {
             Text(bookingsWords.givenBackBy, style: t.labelLarge),
             const SizedBox(height: 8),
             _methods(context, _method, (m) => setState(() => _method = m)),
+            if (_value(_back) >= 0.005) ...[const SizedBox(height: 14), _depositChoice(this)],
           ],
           const SizedBox(height: 18),
           Card(
@@ -321,13 +334,23 @@ class _CancelForm extends StatefulWidget {
   State<_CancelForm> createState() => _CancelFormState();
 }
 
-class _CancelFormState extends State<_CancelForm> {
+class _CancelFormState extends State<_CancelForm> with CashBookMemory {
   final _keep = TextEditingController();
   PayMethod _method = PayMethod.cash;
   String? _error;
   bool _saving = false;
 
   BookingController get _c => context.read<BookingController>();
+
+  @override
+  List<Account> get cashBooks => _c.cashBooks;
+
+  @override
+  void initState() {
+    super.initState();
+    final b = _c.booking(widget.bookingId);
+    if (b != null) rememberBook(Future.value(_c.depositBook(b)));
+  }
 
   double get _paid {
     final b = _c.booking(widget.bookingId);
@@ -348,7 +371,7 @@ class _CancelFormState extends State<_CancelForm> {
     if (_error != null) return;
     setState(() => _saving = true);
     try {
-      await _c.cancel(b.booking, at: DateTime.now(), keep: keep, method: _method);
+      await _c.cancel(b.booking, at: DateTime.now(), keep: keep, method: _method, depositBook: cashBook);
       if (mounted) Navigator.pop(context, true);
     } on BookingLocked catch (e) {
       if (mounted) toast(context, e.message);
@@ -422,6 +445,7 @@ class _CancelFormState extends State<_CancelForm> {
             const SizedBox(height: 8),
             _methods(context, _method, (m) => setState(() => _method = m)),
           ],
+          if (b.depositHeld >= 0.005) ...[const SizedBox(height: 14), _depositChoice(this)],
         ],
       ),
       bottomNavigationBar: SafeArea(

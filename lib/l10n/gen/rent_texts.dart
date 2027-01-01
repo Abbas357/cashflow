@@ -780,6 +780,12 @@ abstract class RentTexts {
   /// **'No tenant'**
   String get noTenant;
 
+  /// The note of a line in a cash book. The months that were paid come after it, such as "Rent: Bilal Ahmed, December 2026".
+  ///
+  /// In en, this message translates to:
+  /// **'Rent: {tenant}'**
+  String noteRent(String tenant);
+
   /// Under an amount of zero.
   ///
   /// In en, this message translates to:

@@ -7,6 +7,7 @@ import '../../l10n/fees_texts.dart';
 import '../../services/receipt.dart';
 import '../../state/fee_controller.dart';
 import '../../state/settings_controller.dart';
+import '../dues/cash_book_choice.dart';
 import '../dues/receipt_card.dart';
 import '../widgets/common.dart';
 import 'fee_widgets.dart';
@@ -54,7 +55,10 @@ class _ReceiptSheet extends StatelessWidget {
     final ok = await confirm(
       context,
       title: feesWords.receiptDeleteTitle,
-      message: feesWords.receiptDeleteText(Fmt.money(r.amount), Fmt.dayShort(r.date)),
+      message: [
+        feesWords.receiptDeleteText(Fmt.money(r.amount), Fmt.dayShort(r.date)),
+        ?cashLineAfter(fees.lineOf(receiptId), goes: fees.canTakeLine(fees.lineIdOf(receiptId)), cashIn: true),
+      ].join(' '),
     );
     if (!ok || !context.mounted) return;
     Navigator.pop(context);
@@ -92,6 +96,8 @@ class _ReceiptSheet extends StatelessWidget {
                 ),
               ),
             ReceiptCard(receipt: r),
+            if (fees.lineOf(receiptId) case final line?)
+              Padding(padding: const EdgeInsets.only(top: 8), child: CashLineText(line, cashIn: true)),
             const SizedBox(height: 14),
             ReceiptButtons(
               receipt: r,

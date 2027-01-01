@@ -240,6 +240,12 @@ abstract class ClinicTexts {
   /// **'Edit cost'**
   String get costEdit;
 
+  /// On the form that changes a cost. The value is the name of a cash book.
+  ///
+  /// In en, this message translates to:
+  /// **'Its Cash Out line in {book} changes with it.'**
+  String costLineFollows(String book);
+
   /// A cost of the clinic: electricity.
   ///
   /// In en, this message translates to:
@@ -786,6 +792,12 @@ abstract class ClinicTexts {
   /// **'None'**
   String get none;
 
+  /// The note of a line in a cash book: what the clinic paid for, such as "Rent".
+  ///
+  /// In en, this message translates to:
+  /// **'Clinic: {what}'**
+  String noteCost(String what);
+
   /// No description provided for @noteOptional.
   ///
   /// In en, this message translates to:
@@ -803,6 +815,12 @@ abstract class ClinicTexts {
   /// In en, this message translates to:
   /// **'Clinic: {patient}, {note}'**
   String notePaymentWith(String patient, String note);
+
+  /// The note of a line in a cash book: a doctor was paid their share.
+  ///
+  /// In en, this message translates to:
+  /// **'Clinic: paid to {doctor}'**
+  String notePayout(String doctor);
 
   /// A note written in a cash book when a patient pays at a visit.
   ///

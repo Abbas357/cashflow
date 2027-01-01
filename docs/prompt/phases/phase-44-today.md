@@ -185,10 +185,10 @@ Each part is one conversation and ends with its own hand-over. The line that sta
       With the reminder times left alone, every reminder comes when it came before.
 - [x] `main.dart.js` grows only by the menu row and the address, and the hand-over says by how
       much. Opening the app on a cash book reads nothing it did not read before.
-- [ ] Part b: search finds an entry of a cash book that is not open, a person and an invoice,
+- [x] Part b: search finds an entry of a cash book that is not open, a person and an invoice,
       and a tap opens each.
-- [ ] Part b: rent of 25,000 collected with the tick is one Cash In line of 25,000, taken away
+- [x] Part b: rent of 25,000 collected with the tick is one Cash In line of 25,000, taken away
       when the payment is taken back. Without the tick the cash book is not written. A database
       from before the phase upgrades, and a backup from before it restores.
-- [ ] The cash book's screen, entry form and reports, and every type's own screens and
+- [x] The cash book's screen, entry form and reports, and every type's own screens and
       reminders, are unchanged but for what this file names (rule 1).

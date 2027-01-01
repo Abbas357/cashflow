@@ -109,7 +109,7 @@ class RestoreRepository {
   static const _currencies = 'account_currencies';
 
   /// What an account can have beside its records. These tables came late: a file without one says nothing about it.
-  static const _later = {_currencies, ...AppDatabase.cashTables};
+  static const _later = {_currencies, ...AppDatabase.cashTables, AppDatabase.linkTable};
 
   /// All but the account itself, who shares it, its type and its history, which follow rules of their own.
   static final _rowTables = [
@@ -175,7 +175,7 @@ class RestoreRepository {
           leavesLines:
               plan.here != null &&
               !(type?.cashBook ?? false) &&
-              plan.steps.any((s) => !s.quiet && _linkColumns.any((c) => s.row[c] != null)),
+              plan.steps.any((s) => !s.quiet && (_linkColumns.any((c) => s.row[c] != null) || plan.linked.contains(s.row['id']))),
         ),
       );
     }
@@ -317,6 +317,10 @@ class RestoreRepository {
     plan.currency = told(_currencies)
         ? _currency(rows[_currencies]?.firstOrNull)
         : _currency(plan.steps.where((s) => s.table == _currencies).firstOrNull?.then ?? own);
+    if (!told(AppDatabase.linkTable)) {
+      final links = await txn.query(AppDatabase.linkTable, columns: ['source_id'], where: 'account_id = ?', whereArgs: [id]);
+      plan.linked.addAll([for (final r in links) r['source_id'] as String]);
+    }
     for (final t in _rowTables) {
       if (_later.contains(t) && !told(t)) continue;
       final then = {for (final r in rows[t] ?? const <_Row>[]) r['id'] as String: r};
@@ -583,6 +587,9 @@ class _Plan {
 
   BookCurrency? currency;
   BookCurrency? currencyHere;
+
+  /// The payments here that have a line in a cash book, when the backup cannot say which of its own have.
+  final linked = <String>{};
 
   /// It was renamed after the restore that is undone.
   bool keepsName = false;

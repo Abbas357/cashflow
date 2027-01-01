@@ -104,6 +104,11 @@ class ClinicTextsEn extends ClinicTexts {
   String get costEdit => 'Edit cost';
 
   @override
+  String costLineFollows(String book) {
+    return 'Its Cash Out line in $book changes with it.';
+  }
+
+  @override
   String get costPower => 'Power';
 
   @override
@@ -426,6 +431,11 @@ class ClinicTextsEn extends ClinicTexts {
   String get none => 'None';
 
   @override
+  String noteCost(String what) {
+    return 'Clinic: $what';
+  }
+
+  @override
   String get noteOptional => 'Note (optional)';
 
   @override
@@ -436,6 +446,11 @@ class ClinicTextsEn extends ClinicTexts {
   @override
   String notePaymentWith(String patient, String note) {
     return 'Clinic: $patient, $note';
+  }
+
+  @override
+  String notePayout(String doctor) {
+    return 'Clinic: paid to $doctor';
   }
 
   @override

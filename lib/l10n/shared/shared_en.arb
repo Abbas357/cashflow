@@ -417,6 +417,10 @@
   "@cashBookIn": {
     "description": "The label of a choice between cash books."
   },
+  "cashBookNone": "Add an Expense Tracker or a Shop to keep this money in a cash book too.",
+  "@cashBookNone": {
+    "description": "Under a switch that cannot be used: there is no cash book."
+  },
   "cashBookOtherCurrency": "Your cash books are in another currency than this account.",
   "cashBookViewOnlyNow": "You can only view this cash book now. {outcome}",
   "@cashBookViewOnlyNow": {
@@ -430,6 +434,82 @@
   "cashIn": "Cash In",
   "@cashIn": {
     "description": "Money that comes in. The big green button."
+  },
+  "cashLineIn": "Also a Cash In line in {book}.",
+  "@cashLineIn": {
+    "description": "Under a receipt of money that came in. The value is the name of a cash book.",
+    "placeholders": {
+      "book": {
+        "type": "String"
+      }
+    }
+  },
+  "cashLineInGoes": "Its Cash In line in {book} goes too.",
+  "@cashLineInGoes": {
+    "description": "After the question whether to delete a payment or take it back. The value is the name of a cash book.",
+    "placeholders": {
+      "book": {
+        "type": "String"
+      }
+    }
+  },
+  "cashLineInGone": "Its Cash In line was deleted in {book}.",
+  "@cashLineInGone": {
+    "description": "Under a receipt of money that came in. The value is the name of a cash book.",
+    "placeholders": {
+      "book": {
+        "type": "String"
+      }
+    }
+  },
+  "cashLineInStays": "Its Cash In line in {book} stays: you cannot change that cash book.",
+  "@cashLineInStays": {
+    "description": "After the question whether to delete a payment or take it back. The value is the name of a cash book.",
+    "placeholders": {
+      "book": {
+        "type": "String"
+      }
+    }
+  },
+  "cashLineOut": "Also a Cash Out line in {book}.",
+  "@cashLineOut": {
+    "description": "Under a cost or a payment that went out. The value is the name of a cash book.",
+    "placeholders": {
+      "book": {
+        "type": "String"
+      }
+    }
+  },
+  "cashLineOutGoes": "Its Cash Out line in {book} goes too.",
+  "@cashLineOutGoes": {
+    "description": "After the question whether to delete a cost or take a payment back. The value is the name of a cash book.",
+    "placeholders": {
+      "book": {
+        "type": "String"
+      }
+    }
+  },
+  "cashLineOutGone": "Its Cash Out line was deleted in {book}.",
+  "@cashLineOutGone": {
+    "description": "Under a cost or a payment that went out. The value is the name of a cash book.",
+    "placeholders": {
+      "book": {
+        "type": "String"
+      }
+    }
+  },
+  "cashLineOutStays": "Its Cash Out line in {book} stays: you cannot change that cash book.",
+  "@cashLineOutStays": {
+    "description": "After the question whether to delete a cost or take a payment back. The value is the name of a cash book.",
+    "placeholders": {
+      "book": {
+        "type": "String"
+      }
+    }
+  },
+  "cashLinesStay": "Lines already recorded in a cash book stay there.",
+  "@cashLinesStay": {
+    "description": "After the question whether to delete a tenant, a house or a member, with every payment of theirs."
   },
   "cashOut": "Cash Out",
   "@cashOut": {
@@ -2199,6 +2279,14 @@
   "@menuKindAction": {
     "description": "Beside a result of the search: something to do, such as Cash In."
   },
+  "menuKindEstimate": "Estimate",
+  "@menuKindEstimate": {
+    "description": "Beside a result of the search: an invoice that is still an estimate, without a number."
+  },
+  "menuKindInvoice": "Invoice",
+  "@menuKindInvoice": {
+    "description": "Beside a result of the search: an invoice."
+  },
   "menuKindPage": "Page",
   "@menuKindPage": {
     "description": "Beside a result of the search: a page of the app."
@@ -2232,8 +2320,8 @@
   "@menuSavingsProgressKeywords": {
     "description": "Never shown: words somebody may type to find this page, in small letters."
   },
-  "menuSearch": "Search menu",
-  "menuSearchHint": "Search pages, accounts and actions",
+  "menuSearch": "Search everything",
+  "menuSearchHint": "Entries, people, invoices, pages",
   "menuSearchKeys": "Search (Ctrl+K)",
   "menuSearchKeysHint": "Up and down to choose, Enter to open, Esc to close",
   "@menuSearchKeysHint": {

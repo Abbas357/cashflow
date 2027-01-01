@@ -11,6 +11,16 @@
 - [ ] Add a cost of 1,500, "Repair". What it earns this year: 28,500 (30,000 less 1,500) if the payment is of this year.
 - [ ] Tenant leaving, today, then take it back: the tenant is there again and owes 30,000.
 
+## In a cash book too
+
+Run `0032_cash_book_links.sql` in Supabase first.
+
+- [ ] Collect rent 5,000 with Also record as Cash In on, in Test two. The receipt says "Also a Cash In line in Test two.", and the cash book has Cash In 5,000 with the tenant and the month.
+- [ ] Delete that payment: the question says the line goes too, and it is gone from the cash book.
+- [ ] Add a cost of 700 with Also record as Cash Out on. The cash book has Cash Out 700. Delete the cost: the line is gone.
+- [ ] Collect 1,000 with it on, and delete the line in the cash book. The payment stays, and says that the line was deleted there.
+- [ ] Collect 1,000 with it off: nothing is written in the cash book.
+
 ## Paper
 
 - [ ] Reports, Arrears: PDF sent.
@@ -31,5 +41,5 @@
 
 ## Known
 
-- [ ] Known: rent collected is not written in a cash book.
+- [ ] Known: deleting a tenancy or a unit leaves its lines in the cash book, and the question says so.
 - [ ] Known: the reminder comes three days before, with no setting for it.

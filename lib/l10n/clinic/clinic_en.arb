@@ -159,6 +159,15 @@
   "@costEdit": {
     "description": "A title."
   },
+  "costLineFollows": "Its Cash Out line in {book} changes with it.",
+  "@costLineFollows": {
+    "description": "On the form that changes a cost. The value is the name of a cash book.",
+    "placeholders": {
+      "book": {
+        "type": "String"
+      }
+    }
+  },
   "costPower": "Power",
   "@costPower": {
     "description": "A cost of the clinic: electricity."
@@ -591,6 +600,15 @@
   "@none": {
     "description": "A choice: the patient is not told to come again. In a report: no service was given."
   },
+  "noteCost": "Clinic: {what}",
+  "@noteCost": {
+    "description": "The note of a line in a cash book: what the clinic paid for, such as \"Rent\".",
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
   "noteOptional": "Note (optional)",
   "notePayment": "Clinic: {patient}",
   "@notePayment": {
@@ -609,6 +627,15 @@
         "type": "String"
       },
       "note": {
+        "type": "String"
+      }
+    }
+  },
+  "notePayout": "Clinic: paid to {doctor}",
+  "@notePayout": {
+    "description": "The note of a line in a cash book: a doctor was paid their share.",
+    "placeholders": {
+      "doctor": {
         "type": "String"
       }
     }

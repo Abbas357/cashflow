@@ -61,9 +61,10 @@ void main() {
 
   test('a database from before categories upgrades with every row as it was', () async {
     await add(120, 'Milk');
+    const later = [...AppDatabase.cashTables, AppDatabase.linkTable];
     final before = await repo.dump()
-      ..removeWhere((t, _) => AppDatabase.cashTables.contains(t));
-    for (final t in AppDatabase.cashTables) {
+      ..removeWhere((t, _) => later.contains(t));
+    for (final t in later) {
       await repo.db.execute('DROP TABLE $t');
     }
     await repo.db.delete('sync_outbox');
@@ -72,7 +73,7 @@ void main() {
 
     await open();
     expect(await repo.db.getVersion(), AppDatabase.version);
-    expect(await repo.dump(), {...before, for (final t in AppDatabase.cashTables) t: isEmpty});
+    expect(await repo.dump(), {...before, for (final t in later) t: isEmpty});
     expect(await repo.db.query('sync_outbox'), isEmpty, reason: 'nothing new to upload for old data');
   });
 

@@ -240,6 +240,12 @@ abstract class FeesTexts {
   /// **'Delete this charge'**
   String get chargeDelete;
 
+  /// Before a charge that was paid is deleted, when the payment is also a line in a cash book. It follows chargeDeletePaid.
+  ///
+  /// In en, this message translates to:
+  /// **'That money comes off its Cash In line too.'**
+  String get chargeDeleteLine;
+
   /// Before a charge that is paid in part or in full is deleted. The first value is such as "Exam fee".
   ///
   /// In en, this message translates to:
@@ -1247,6 +1253,12 @@ abstract class FeesTexts {
   /// In en, this message translates to:
   /// **'{amount} from {month}'**
   String nextFee(String amount, String month);
+
+  /// The note of a line in a cash book. The months and charges that were paid come after it, such as "Fee: Sara Khan, December 2026, Exam fee".
+  ///
+  /// In en, this message translates to:
+  /// **'Fee: {member}'**
+  String noteFee(String member);
 
   /// Under an amount of zero.
   ///

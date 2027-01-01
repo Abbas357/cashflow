@@ -67,6 +67,15 @@
 - [ ] Turn on the note at the end of the day, a few minutes ahead, and write an entry after it: the note has that entry in it. A tap opens the app. The next evening it comes without the app being opened.
 - [ ] With amounts hidden the note reads "Your totals for today are ready".
 
+## Search everything
+
+- [ ] Menu, the magnifier, on a phone with accounts of several types: a word of a note in a cash book that is not open finds the entry. A tap opens that book with the note in its search, on All.
+- [ ] A name and a phone number each find the person, with the account under the name. A tap opens the person in a loan, a tenancy, an invoice, a booking, a tailor's, a plan's or a bill's account; in the others it opens the account.
+- [ ] An invoice number finds the invoice, and a tap opens it. Back leads back to the account.
+- [ ] An entry of a Shop opens its Cash book tab.
+- [ ] In a book of many entries the results are there as soon as the typing stops.
+- [ ] On a computer: Ctrl+K, type, the arrow keys and Enter.
+
 ## Shortcuts on the icon
 
 - [ ] App closed, a long press on its icon shows Cash In and Cash Out with their pictures. Cash Out opens that form in a cash book.

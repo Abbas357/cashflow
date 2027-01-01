@@ -136,12 +136,23 @@ class BookingController extends ChangeNotifier {
     String damageNote = '',
     double depositBack = 0,
     PayMethod method = PayMethod.cash,
+    Account? cashBook,
   }) => _write(
-    () => repo.returned(b, at: at, late: late, damage: damage, damageNote: damageNote, depositBack: depositBack, method: method),
+    () => repo.returned(
+      b,
+      at: at,
+      late: late,
+      damage: damage,
+      damageNote: damageNote,
+      depositBack: depositBack,
+      method: method,
+      cashBook: cashBook?.id,
+    ),
   );
 
-  Future<void> cancel(Booking b, {required DateTime at, double keep = 0, PayMethod method = PayMethod.cash}) =>
-      _write(() => repo.cancel(b, at: at, keep: keep, method: method, cashBooks: ledger.writableIds));
+  Future<void> cancel(Booking b, {required DateTime at, double keep = 0, PayMethod method = PayMethod.cash, Account? depositBook}) => _write(
+    () => repo.cancel(b, at: at, keep: keep, method: method, cashBooks: ledger.writableIds, depositBook: depositBook?.id),
+  );
 
   Future<void> updatePerson(Person p) => _write(() => ledger.repo.updatePerson(p));
 
@@ -154,6 +165,7 @@ class BookingController extends ChangeNotifier {
     PayMethod method = PayMethod.cash,
     String note = '',
     Account? cashBook,
+    Account? depositBook,
   }) => _write(() {
     final b = book.booking(bookingId);
     if (b == null || !b.live) throw StateError(bookingsWords.refusePayment);
@@ -169,6 +181,7 @@ class BookingController extends ChangeNotifier {
       method: method,
       note: note,
       cashBook: cashBook?.id,
+      depositBook: depositBook?.id,
     );
   });
 
@@ -182,6 +195,21 @@ class BookingController extends ChangeNotifier {
   Future<Account?> lastCashBook() async {
     final id = await repo.lastCashBook(accountId);
     return cashBooks.where((a) => a.id == id).firstOrNull;
+  }
+
+  Future<Account?> lastDepositBook() async {
+    final id = await repo.lastCashBook(accountId, kind: BookingPayKind.deposit);
+    return cashBooks.where((a) => a.id == id).firstOrNull;
+  }
+
+  /// The cash book the deposit of a booking was written in, when its line is still there and it can take the one that goes back.
+  Account? depositBook(BookingState b) {
+    final books = {
+      for (final p in b.payments)
+        if (p.kind == BookingPayKind.deposit)
+          if (lines[p.entryId] case (_, false, final id)) id,
+    };
+    return cashBooks.where((a) => books.contains(a.id)).firstOrNull;
   }
 
   Future<List<String>> places() => repo.places(accountId);

@@ -76,12 +76,13 @@ class _RentViewState extends State<_RentView> with OpensThing {
     );
   }
 
-  /// A tenancy: in its unit while it lives there, else on its own page.
+  /// A tenancy, or the one of this person: in its unit while it lives there, else on its own page.
   @override
   void showThing(String id) {
-    final unit = _rent.book.unitOf(id);
-    if (_rent.tenancy(id) == null) return toast(context, texts.thingGone);
-    unit != null && unit.tenant?.id == id ? _open(unit) : openTenancyPage(context, id);
+    final t = _rent.tenancy(id) ?? _rent.book.ofPerson(id);
+    if (t == null) return toast(context, texts.thingGone);
+    final unit = _rent.book.unitOf(t.id);
+    unit != null && unit.tenant?.id == t.id ? _open(unit) : openTenancyPage(context, t.id);
   }
 
   bool _writable() {

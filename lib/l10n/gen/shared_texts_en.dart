@@ -436,6 +436,9 @@ class SharedTextsEn extends SharedTexts {
   String get cashBookIn => 'In the cash book';
 
   @override
+  String get cashBookNone => 'Add an Expense Tracker or a Shop to keep this money in a cash book too.';
+
+  @override
   String get cashBookOtherCurrency => 'Your cash books are in another currency than this account.';
 
   @override
@@ -445,6 +448,49 @@ class SharedTextsEn extends SharedTexts {
 
   @override
   String get cashIn => 'Cash In';
+
+  @override
+  String cashLineIn(String book) {
+    return 'Also a Cash In line in $book.';
+  }
+
+  @override
+  String cashLineInGoes(String book) {
+    return 'Its Cash In line in $book goes too.';
+  }
+
+  @override
+  String cashLineInGone(String book) {
+    return 'Its Cash In line was deleted in $book.';
+  }
+
+  @override
+  String cashLineInStays(String book) {
+    return 'Its Cash In line in $book stays: you cannot change that cash book.';
+  }
+
+  @override
+  String cashLineOut(String book) {
+    return 'Also a Cash Out line in $book.';
+  }
+
+  @override
+  String cashLineOutGoes(String book) {
+    return 'Its Cash Out line in $book goes too.';
+  }
+
+  @override
+  String cashLineOutGone(String book) {
+    return 'Its Cash Out line was deleted in $book.';
+  }
+
+  @override
+  String cashLineOutStays(String book) {
+    return 'Its Cash Out line in $book stays: you cannot change that cash book.';
+  }
+
+  @override
+  String get cashLinesStay => 'Lines already recorded in a cash book stay there.';
 
   @override
   String get cashOut => 'Cash Out';
@@ -2125,6 +2171,12 @@ class SharedTextsEn extends SharedTexts {
   String get menuKindAction => 'Action';
 
   @override
+  String get menuKindEstimate => 'Estimate';
+
+  @override
+  String get menuKindInvoice => 'Invoice';
+
+  @override
   String get menuKindPage => 'Page';
 
   @override
@@ -2152,10 +2204,10 @@ class SharedTextsEn extends SharedTexts {
   String get menuSavingsProgressKeywords => 'reports goals target pace';
 
   @override
-  String get menuSearch => 'Search menu';
+  String get menuSearch => 'Search everything';
 
   @override
-  String get menuSearchHint => 'Search pages, accounts and actions';
+  String get menuSearchHint => 'Entries, people, invoices, pages';
 
   @override
   String get menuSearchKeys => 'Search (Ctrl+K)';

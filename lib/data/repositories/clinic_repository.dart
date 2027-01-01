@@ -3,8 +3,10 @@ import 'package:uuid/uuid.dart';
 
 import '../../core/utils/formatters.dart';
 import '../../l10n/clinic_texts.dart';
+import '../../l10n/shared_texts.dart';
 import '../../state/clinic.dart';
 import '../models/models.dart';
+import 'cash_links.dart';
 import 'ledger_repository.dart';
 
 /// Refused: money that does not add up, or a row that others depend on.
@@ -22,11 +24,12 @@ typedef DoctorDraft = ({String name, ShareKind kind, double value});
 
 typedef ServiceSetup = ({String name, double fee, bool shareApplies, ServiceKind kind});
 
-/// Nothing here writes to `entries`, except the Cash In line a payment is asked to write.
+/// Nothing here writes to `entries`, except the line a payment or a cost is asked to write.
 class ClinicRepository {
   final LedgerRepository ledger;
+  final CashLinks _links;
 
-  ClinicRepository(this.ledger);
+  ClinicRepository(this.ledger) : _links = CashLinks(ledger);
 
   Database get db => ledger.db;
 
@@ -414,7 +417,19 @@ class ClinicRepository {
     await ledger.deleteEntry(Entry.fromRow(line.first), txn: txn);
   });
 
-  Future<ClinicCost> addCost({required String accountId, String? id, required String what, required double amount, required DateTime at, bool fromCash = true}) async {
+  static CashLine _costLine(ClinicCost c) => (amount: c.amount, note: clinicWords.noteCost(c.what), at: c.occurredAt);
+
+  /// A new cost, and one Cash Out line with a [cashBook]. Or [id] changed: the line it has follows, in one of [cashBooks].
+  Future<ClinicCost> addCost({
+    required String accountId,
+    String? id,
+    required String what,
+    required double amount,
+    required DateTime at,
+    bool fromCash = true,
+    String? cashBook,
+    Set<String> cashBooks = const {},
+  }) => db.transaction((txn) async {
     if (cents(amount) < 0.01) throw ArgumentError('Enter the amount');
     final now = DateTime.now();
     final c = ClinicCost(
@@ -429,26 +444,47 @@ class ClinicRepository {
       updatedAt: now,
     );
     if (id == null) {
-      await db.insert('clinic_costs', c.toRow());
+      await txn.insert('clinic_costs', c.toRow());
+      await _links.write(
+        txn,
+        accountId: accountId,
+        source: 'clinic_costs',
+        sourceId: c.id,
+        cashBook: cashBook,
+        type: EntryType.cashOut,
+        line: _costLine(c),
+      );
     } else {
+      final old = await txn.query('clinic_costs', where: 'id = ? AND account_id = ?', whereArgs: [id, accountId]);
       final row = c.toRow()
         ..remove('created_at')
         ..remove('created_by');
-      await db.update('clinic_costs', row, where: 'id = ? AND account_id = ?', whereArgs: [id, accountId]);
+      await txn.update('clinic_costs', row, where: 'id = ? AND account_id = ?', whereArgs: [id, accountId]);
+      if (old.isNotEmpty) {
+        await _links.follow(txn, 'clinic_costs', id, was: _costLine(ClinicCost.fromRow(old.first)), now: _costLine(c), cashBooks: cashBooks);
+      }
     }
     return c;
-  }
+  });
 
-  Future<void> deleteCost(ClinicCost c) => db.update('clinic_costs', _gone, where: 'id = ? AND account_id = ?', whereArgs: [c.id, c.accountId]);
+  Future<void> deleteCost(ClinicCost c, {required Set<String> cashBooks}) => _takeBack('clinic_costs', c.id, c.accountId, cashBooks);
 
+  Future<void> _takeBack(String table, String id, String accountId, Set<String> cashBooks) => db.transaction((txn) async {
+    await txn.update(table, _gone, where: 'id = ? AND account_id = ?', whereArgs: [id, accountId]);
+    await _links.takeBack(txn, table, id, cashBooks: cashBooks);
+  });
+
+  /// With a [cashBook], also one Cash Out line that names the [doctor].
   Future<ClinicPayout> payDoctor({
     required String accountId,
     required String doctorId,
+    String doctor = '',
     required double amount,
     required DateTime at,
     bool fromCash = true,
     String note = '',
-  }) async {
+    String? cashBook,
+  }) => db.transaction((txn) async {
     if (cents(amount) < 0.01) throw ArgumentError('Enter the amount');
     final now = DateTime.now();
     final p = ClinicPayout(
@@ -463,11 +499,25 @@ class ClinicRepository {
       createdAt: now,
       updatedAt: now,
     );
-    await db.insert('clinic_payouts', p.toRow());
+    await txn.insert('clinic_payouts', p.toRow());
+    final what = clinicWords.notePayout(doctor.trim().isEmpty ? clinicWords.doctor : doctor.trim());
+    await _links.write(
+      txn,
+      accountId: accountId,
+      source: 'clinic_payouts',
+      sourceId: p.id,
+      cashBook: cashBook,
+      type: EntryType.cashOut,
+      line: (amount: p.amount, note: [what, if (p.note.isNotEmpty) p.note].join(texts.comma), at: at),
+    );
     return p;
-  }
+  });
 
-  Future<void> deletePayout(ClinicPayout p) => db.update('clinic_payouts', _gone, where: 'id = ? AND account_id = ?', whereArgs: [p.id, p.accountId]);
+  Future<void> deletePayout(ClinicPayout p, {required Set<String> cashBooks}) => _takeBack('clinic_payouts', p.id, p.accountId, cashBooks);
+
+  Future<String?> lastCostBook(String accountId) => _links.lastBook(accountId, 'clinic_costs');
+
+  Future<String?> lastPayoutBook(String accountId) => _links.lastBook(accountId, 'clinic_payouts');
 
   Future<String?> lastCashBook(String accountId) async {
     final last = await db.rawQuery(

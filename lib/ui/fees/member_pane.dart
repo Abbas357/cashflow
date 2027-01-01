@@ -11,6 +11,7 @@ import '../../l10n/fees_texts.dart';
 import '../../l10n/shared_texts.dart';
 import '../../state/fee_controller.dart';
 import '../debt/debt_widgets.dart' show DebtButton;
+import '../dues/cash_book_choice.dart';
 import '../dues/month_grid.dart';
 import '../people/send_reminder.dart';
 import '../widgets/common.dart';
@@ -95,7 +96,10 @@ class _MemberCard extends StatelessWidget {
         final ok = await confirm(
           context,
           title: texts.deleteTitle(s.name),
-          message: n == 0 ? feesWords.memberDeleteText : feesWords.memberDeleteReceipts(n),
+          message: [
+            n == 0 ? feesWords.memberDeleteText : feesWords.memberDeleteReceipts(n),
+            if (fees.anyLine(s.receipts)) texts.cashLinesStay,
+          ].join(' '),
         );
         if (!ok) return;
         await fees.deleteMember(s.member);
@@ -247,6 +251,13 @@ class _ChargesCard extends StatelessWidget {
 
   const _ChargesCard({required this.member});
 
+  /// What becomes of the line of a receipt that paid the charge.
+  String? _lineAfter(FeeController fees, ChargeState x) {
+    final receipt = member.payments.where((p) => p.chargeId == x.id && fees.lineOf(p.receiptId)?.$2 == false).firstOrNull?.receiptId;
+    if (receipt == null) return null;
+    return fees.canTakeLine(fees.lineIdOf(receipt)) ? feesWords.chargeDeleteLine : cashLineAfter(fees.lineOf(receipt), goes: false, cashIn: true);
+  }
+
   @override
   Widget build(BuildContext context) {
     final fees = context.watch<FeeController>();
@@ -312,9 +323,12 @@ class _ChargesCard extends StatelessWidget {
                         final ok = await confirm(
                           context,
                           title: feesWords.chargeDeleteTitle,
-                          message: x.paid >= 0.005
-                              ? feesWords.chargeDeletePaid(x.charge.what, Fmt.money(x.charge.amount), Fmt.money(x.paid))
-                              : feesWords.chargeDeleteText(x.charge.what, Fmt.money(x.charge.amount)),
+                          message: [
+                            x.paid >= 0.005
+                                ? feesWords.chargeDeletePaid(x.charge.what, Fmt.money(x.charge.amount), Fmt.money(x.paid))
+                                : feesWords.chargeDeleteText(x.charge.what, Fmt.money(x.charge.amount)),
+                            ?_lineAfter(fees, x),
+                          ].join(' '),
                         );
                         if (ok) await fees.deleteCharge(x.charge);
                       },

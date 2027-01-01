@@ -136,7 +136,7 @@ class HelpTextsEn extends HelpTexts {
   String get bookingsPapers => 'Every booking has a booking slip, and once returned a final bill, to print, open as a PDF or send. Send a reminder writes the customer a message with what is owed.';
 
   @override
-  String get bookingsPay => 'Receive payment takes an advance, more later, or the balance, and a security deposit apart from it. Each gets a receipt to print, open as a PDF or send. Tick Also record in a cash book to write the payment, not the deposit, as Cash In.';
+  String get bookingsPay => 'Receive payment takes an advance, more later, or the balance, and a security deposit apart from it. Each gets a receipt to print, open as a PDF or send. Turn on Also record as Cash In to write the payment in a cash book too; the deposit has a switch and a line of its own.';
 
   @override
   String get bookingsRemind => 'You are reminded the day before a booking starts, on the day things are due back and while they are not, and while a balance is unpaid after the return.';
@@ -145,7 +145,7 @@ class HelpTextsEn extends HelpTexts {
   String get bookingsReports => 'Reports in the menu has Bookings, month by month, Use, how much each thing was booked, Dues, the customers who owe and since when, and Deposits, held now and given back or kept.';
 
   @override
-  String get bookingsReturn => 'Hand over marks the things as out. Returned asks when they came back: a late return is charged at the booking\'s rate, damage or missing things can be charged, and the deposit is given back less what is still owed. A deposit is never counted as income unless it is kept.';
+  String get bookingsReturn => 'Hand over marks the things as out. Returned asks when they came back: a late return is charged at the booking\'s rate, damage or missing things can be charged, and the deposit is given back less what is still owed, in a cash book as Cash Out too if you turn that on. A deposit is never counted as income unless it is kept.';
 
   @override
   String get bookingsScreen => 'The main screen shows today: what goes out, what comes back and what is still to collect, then the bookings coming up. The calendar shows booked days and red days where something is overbooked. On a wide screen the calendar is on the left and the chosen day and booking on the right.';
@@ -196,7 +196,7 @@ class HelpTextsEn extends HelpTexts {
   String get busWhat => 'Add account, then Bus Fare, sells the seats of your buses one by one: each day\'s trips, a picture of every bus with its free and booked seats, and a ticket for each passenger. A bus hired out whole for a day belongs in Bookings and Rentals. A driver\'s monthly pay belongs in Staff and Salary; what the driver is given for one trip is a cost of that trip, here.';
 
   @override
-  String get clinicCosts => 'Costs keeps rent, staff and supplies. Close the day adds up what was collected by cash, card, bank and wallet, takes off costs and doctor payments paid from the cash, and gives the cash that should be in the drawer.';
+  String get clinicCosts => 'Costs keeps rent, staff and supplies. Close the day adds up what was collected by cash, card, bank and wallet, takes off costs and doctor payments paid from the cash, and gives the cash that should be in the drawer. A cost, and a payment to a doctor, can be written in a cash book as Cash Out too.';
 
   @override
   String get clinicDoctors => 'Doctors and shares, in the three dot menu, shows each doctor\'s patients, what they were charged after discount, their share, what was paid to them and what is still owed to them. Pay doctor records a payment.';
@@ -354,7 +354,7 @@ class HelpTextsEn extends HelpTexts {
   String get feesCharge => 'Add a charge for one-time fees such as admission, an exam fee or a uniform, for one member or a whole group. It stays owed until it is paid.';
 
   @override
-  String get feesCollect => 'Collect fee starts from what is owed. Choose one month or several; the oldest month not paid is paid first. Tick a charge to include it. The screen shows what it pays before you save, and the receipt can be printed, opened as a PDF or sent.';
+  String get feesCollect => 'Collect fee starts from what is owed. Choose one month or several; the oldest month not paid is paid first. Tick a charge to include it. The screen shows what it pays before you save, and the receipt can be printed, opened as a PDF or sent. Turn on Also record as Cash In to write it in a cash book too; deleting the receipt takes that line away.';
 
   @override
   String get feesGroup => 'A group has a monthly fee and a due day: a day of the month, or the day each member joined.';
@@ -379,6 +379,9 @@ class HelpTextsEn extends HelpTexts {
 
   @override
   String get feesWhat => 'Add account, then Fee Collection, keeps the monthly fees of an academy, tuition centre or gym: the groups (classes, batches or plans) and the members in each.';
+
+  @override
+  String get findingEverywhere => 'To search all your accounts at once, tap the magnifier in the menu, or press Ctrl+K on a computer. It finds entries by note or amount, people by name or phone, and invoices by number or customer, and a tap opens what you found.';
 
   @override
   String get findingJump => 'Tap the period name to jump to a date. The three dot menu has Select date range.';
@@ -668,10 +671,10 @@ class HelpTextsEn extends HelpTexts {
   String get rentChange => 'Change the rent from a chosen month. The months before it keep the old amount.';
 
   @override
-  String get rentCollect => 'Collect rent starts from what is owed. A part payment leaves the rest outstanding, and a payment always pays the oldest unpaid month first, so the screen shows which months it covers before you save.';
+  String get rentCollect => 'Collect rent starts from what is owed. A part payment leaves the rest outstanding, and a payment always pays the oldest unpaid month first, so the screen shows which months it covers before you save. Turn on Also record as Cash In to write it in a cash book too; deleting the payment takes that line away.';
 
   @override
-  String get rentCost => 'Add a cost to a unit, such as repairs or tax. What it earns shows a year\'s rent collected less its costs.';
+  String get rentCost => 'Add a cost to a unit, such as repairs or tax. What it earns shows a year\'s rent collected less its costs. A cost can be written in a cash book as Cash Out too.';
 
   @override
   String get rentFirst => 'The first month is owed in full. When the tenant moves in after the due day, that month is due on the day they move in.';

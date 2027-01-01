@@ -306,6 +306,30 @@ abstract class BookingsTexts {
   /// **'Security deposit'**
   String get deposit;
 
+  /// A switch, below the same switch for the payment.
+  ///
+  /// In en, this message translates to:
+  /// **'Also record the deposit as Cash In'**
+  String get depositAlsoIn;
+
+  /// Under the switch for the deposit.
+  ///
+  /// In en, this message translates to:
+  /// **'A line of its own in a cash book. Taking it back here takes the line away too.'**
+  String get depositAlsoInText;
+
+  /// A switch: the security deposit goes back to the customer.
+  ///
+  /// In en, this message translates to:
+  /// **'Also record the deposit as Cash Out'**
+  String get depositAlsoOut;
+
+  /// Under the switch for the deposit.
+  ///
+  /// In en, this message translates to:
+  /// **'What goes back to the customer, as an ordinary line in a cash book.'**
+  String get depositAlsoOutText;
+
   /// The label of an amount, on a paper, and in a list of payments.
   ///
   /// In en, this message translates to:
@@ -780,6 +804,18 @@ abstract class BookingsTexts {
   /// **'Booking {number} cancelled: given back'**
   String noteCancelled(String number);
 
+  /// The note of a line in a cash book: the number of the booking, and who paid a security deposit.
+  ///
+  /// In en, this message translates to:
+  /// **'Booking {number}: deposit, {name}'**
+  String noteDeposit(String number, String name);
+
+  /// The note of a line in a cash book: the number of the booking, and who got the security deposit back.
+  ///
+  /// In en, this message translates to:
+  /// **'Booking {number}: deposit given back, {name}'**
+  String noteDepositBack(String number, String name);
+
   /// The note of a line in a cash book: the number of the booking, and who paid.
   ///
   /// In en, this message translates to:
@@ -1074,6 +1110,24 @@ abstract class BookingsTexts {
   /// **'Security deposit, given back on return'**
   String get receiptDeposit;
 
+  /// Under a receipt. The value is the name of a cash book.
+  ///
+  /// In en, this message translates to:
+  /// **'The deposit is also a Cash In line in {book}.'**
+  String receiptDepositLine(String book);
+
+  /// Under a receipt. The value is the name of a cash book.
+  ///
+  /// In en, this message translates to:
+  /// **'The deposit\'s Cash In line was deleted in {book}.'**
+  String receiptDepositLineDeleted(String book);
+
+  /// After the question "Take back this payment?". The value is the name of a cash book.
+  ///
+  /// In en, this message translates to:
+  /// **'The deposit\'s Cash In line in {book} goes too.'**
+  String receiptDepositLineGoes(String book);
+
   /// A title in place of a receipt.
   ///
   /// In en, this message translates to:
@@ -1187,12 +1241,6 @@ abstract class BookingsTexts {
   /// In en, this message translates to:
   /// **'Kept apart from income and given back on return, less any damage.'**
   String get receiveDepositHelp;
-
-  /// Under the cash book that the payment is written in.
-  ///
-  /// In en, this message translates to:
-  /// **'Only the payment is written there: the deposit is not income.'**
-  String get receiveDepositNotIncome;
 
   /// A heading above bookings to choose from: which one is paid.
   ///

@@ -5,15 +5,18 @@ import 'package:flutter/foundation.dart';
 import '../data/models/models.dart';
 import '../data/repositories/clinic_repository.dart';
 import '../l10n/shared_texts.dart';
+import 'cash_lines.dart';
 import 'clinic.dart';
 import 'ledger_controller.dart';
 
 export '../data/repositories/clinic_repository.dart' show ClinicLocked, DoctorDraft, NewPerson, ServiceSetup;
 export 'clinic.dart';
 
-class ClinicController extends ChangeNotifier {
+class ClinicController extends ChangeNotifier with CashLines {
+  @override
   final LedgerController ledger;
   final ClinicRepository repo;
+  @override
   final String accountId;
 
   ClinicController(this.ledger) : repo = ClinicRepository(ledger.repo), accountId = ledger.current!.id {
@@ -25,11 +28,6 @@ class ClinicController extends ChangeNotifier {
   int _seen = -1;
 
   ClinicBook book = ClinicBook.empty;
-
-  List<Account> get cashBooks => ledger.cashBooksFor(accountId);
-
-  /// Each Cash In line a payment wrote: the cash book's name, whether it was deleted there, and its id.
-  Map<String, (String, bool, String)> lines = const {};
 
   bool get canEdit => ledger.current?.id == accountId && (ledger.current?.canEdit ?? false);
 
@@ -60,15 +58,10 @@ class ClinicController extends ChangeNotifier {
   Future<void> _reload() async {
     _seen = ledger.revision;
     book = await repo.book(accountId);
-    final accounts = ledger.accounts;
-    final names = {for (final a in accounts) a.id: a.name};
-    lines = {
-      for (final MapEntry(key: id, value: (account, gone)) in (await ledger.repo.entryAccounts([
-        for (final v in book.visits)
-          for (final p in v.payments) ?p.entryId,
-      ])).entries)
-        if (names[account] != null) id: (names[account]!, gone, account),
-    };
+    await readLines([
+      for (final v in book.visits)
+        for (final p in v.payments) ?p.entryId,
+    ]);
     notifyListeners();
   }
 
@@ -161,25 +154,55 @@ class ClinicController extends ChangeNotifier {
 
   Future<void> deleteReceipt(String receiptId) => _write(() => repo.deleteReceipt(accountId, receiptId, cashBooks: ledger.writableIds));
 
-  bool canTakeLine(String? entryId) {
-    final line = entryId == null ? null : lines[entryId];
-    return line != null && !line.$2 && ledger.writableIds.contains(line.$3);
-  }
+  Future<ClinicCost> addCost({
+    String? id,
+    required String what,
+    required double amount,
+    required DateTime at,
+    bool fromCash = true,
+    Account? cashBook,
+  }) => _write(
+    () => repo.addCost(
+      accountId: accountId,
+      id: id,
+      what: what,
+      amount: amount,
+      at: at,
+      fromCash: fromCash,
+      cashBook: cashBook?.id,
+      cashBooks: ledger.writableIds,
+    ),
+  );
 
-  Future<ClinicCost> addCost({String? id, required String what, required double amount, required DateTime at, bool fromCash = true}) =>
-      _write(() => repo.addCost(accountId: accountId, id: id, what: what, amount: amount, at: at, fromCash: fromCash));
+  Future<void> deleteCost(ClinicCost c) => _write(() => repo.deleteCost(c, cashBooks: ledger.writableIds));
 
-  Future<void> deleteCost(ClinicCost c) => _write(() => repo.deleteCost(c));
+  Future<ClinicPayout> payDoctor({
+    required String doctorId,
+    required double amount,
+    required DateTime at,
+    bool fromCash = true,
+    String note = '',
+    Account? cashBook,
+  }) => _write(
+    () => repo.payDoctor(
+      accountId: accountId,
+      doctorId: doctorId,
+      doctor: book.doctor(doctorId)?.name ?? '',
+      amount: amount,
+      at: at,
+      fromCash: fromCash,
+      note: note,
+      cashBook: cashBook?.id,
+    ),
+  );
 
-  Future<ClinicPayout> payDoctor({required String doctorId, required double amount, required DateTime at, bool fromCash = true, String note = ''}) =>
-      _write(() => repo.payDoctor(accountId: accountId, doctorId: doctorId, amount: amount, at: at, fromCash: fromCash, note: note));
+  Future<void> deletePayout(ClinicPayout p) => _write(() => repo.deletePayout(p, cashBooks: ledger.writableIds));
 
-  Future<void> deletePayout(ClinicPayout p) => _write(() => repo.deletePayout(p));
+  Future<Account?> lastCashBook() async => bookOf(await repo.lastCashBook(accountId));
 
-  Future<Account?> lastCashBook() async {
-    final id = await repo.lastCashBook(accountId);
-    return cashBooks.where((a) => a.id == id).firstOrNull;
-  }
+  Future<Account?> lastCostBook() async => bookOf(await repo.lastCostBook(accountId));
+
+  Future<Account?> lastPayoutBook() async => bookOf(await repo.lastPayoutBook(accountId));
 
   Future<List<String>> costNames() => repo.costNames(accountId);
 

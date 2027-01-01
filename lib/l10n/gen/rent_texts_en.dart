@@ -467,6 +467,11 @@ class RentTextsEn extends RentTexts {
   String get noTenant => 'No tenant';
 
   @override
+  String noteRent(String tenant) {
+    return 'Rent: $tenant';
+  }
+
+  @override
   String get nothingOwedYet => 'nothing owed yet';
 
   @override

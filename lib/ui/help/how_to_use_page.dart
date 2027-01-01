@@ -55,6 +55,7 @@ List<HelpTopic> get _topics => [
     helpWords.findingPeriod,
     helpWords.findingJump,
     helpWords.findingSearch,
+    helpWords.findingEverywhere,
     helpWords.findingSort,
     helpWords.findingNarrow,
   ], {AccountType.expense}),

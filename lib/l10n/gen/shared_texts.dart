@@ -798,6 +798,12 @@ abstract class SharedTexts {
   /// **'In the cash book'**
   String get cashBookIn;
 
+  /// Under a switch that cannot be used: there is no cash book.
+  ///
+  /// In en, this message translates to:
+  /// **'Add an Expense Tracker or a Shop to keep this money in a cash book too.'**
+  String get cashBookNone;
+
   /// No description provided for @cashBookOtherCurrency.
   ///
   /// In en, this message translates to:
@@ -815,6 +821,60 @@ abstract class SharedTexts {
   /// In en, this message translates to:
   /// **'Cash In'**
   String get cashIn;
+
+  /// Under a receipt of money that came in. The value is the name of a cash book.
+  ///
+  /// In en, this message translates to:
+  /// **'Also a Cash In line in {book}.'**
+  String cashLineIn(String book);
+
+  /// After the question whether to delete a payment or take it back. The value is the name of a cash book.
+  ///
+  /// In en, this message translates to:
+  /// **'Its Cash In line in {book} goes too.'**
+  String cashLineInGoes(String book);
+
+  /// Under a receipt of money that came in. The value is the name of a cash book.
+  ///
+  /// In en, this message translates to:
+  /// **'Its Cash In line was deleted in {book}.'**
+  String cashLineInGone(String book);
+
+  /// After the question whether to delete a payment or take it back. The value is the name of a cash book.
+  ///
+  /// In en, this message translates to:
+  /// **'Its Cash In line in {book} stays: you cannot change that cash book.'**
+  String cashLineInStays(String book);
+
+  /// Under a cost or a payment that went out. The value is the name of a cash book.
+  ///
+  /// In en, this message translates to:
+  /// **'Also a Cash Out line in {book}.'**
+  String cashLineOut(String book);
+
+  /// After the question whether to delete a cost or take a payment back. The value is the name of a cash book.
+  ///
+  /// In en, this message translates to:
+  /// **'Its Cash Out line in {book} goes too.'**
+  String cashLineOutGoes(String book);
+
+  /// Under a cost or a payment that went out. The value is the name of a cash book.
+  ///
+  /// In en, this message translates to:
+  /// **'Its Cash Out line was deleted in {book}.'**
+  String cashLineOutGone(String book);
+
+  /// After the question whether to delete a cost or take a payment back. The value is the name of a cash book.
+  ///
+  /// In en, this message translates to:
+  /// **'Its Cash Out line in {book} stays: you cannot change that cash book.'**
+  String cashLineOutStays(String book);
+
+  /// After the question whether to delete a tenant, a house or a member, with every payment of theirs.
+  ///
+  /// In en, this message translates to:
+  /// **'Lines already recorded in a cash book stay there.'**
+  String get cashLinesStay;
 
   /// Money that goes out. The big red button.
   ///
@@ -3384,6 +3444,18 @@ abstract class SharedTexts {
   /// **'Action'**
   String get menuKindAction;
 
+  /// Beside a result of the search: an invoice that is still an estimate, without a number.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimate'**
+  String get menuKindEstimate;
+
+  /// Beside a result of the search: an invoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoice'**
+  String get menuKindInvoice;
+
   /// Beside a result of the search: a page of the app.
   ///
   /// In en, this message translates to:
@@ -3441,13 +3513,13 @@ abstract class SharedTexts {
   /// No description provided for @menuSearch.
   ///
   /// In en, this message translates to:
-  /// **'Search menu'**
+  /// **'Search everything'**
   String get menuSearch;
 
   /// No description provided for @menuSearchHint.
   ///
   /// In en, this message translates to:
-  /// **'Search pages, accounts and actions'**
+  /// **'Entries, people, invoices, pages'**
   String get menuSearchHint;
 
   /// No description provided for @menuSearchKeys.

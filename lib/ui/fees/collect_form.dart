@@ -8,10 +8,12 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/calculator.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/responsive.dart';
+import '../../data/models/models.dart';
 import '../../l10n/fees_texts.dart';
 import '../../l10n/shared_texts.dart';
 import '../../state/fee_controller.dart';
 import '../debt/debt_widgets.dart' show DebtButton;
+import '../dues/cash_book_choice.dart';
 import '../entry/calculator_sheet.dart';
 import '../widgets/common.dart';
 import '../widgets/note_field.dart';
@@ -46,7 +48,7 @@ class FeeCollectPage extends StatefulWidget {
   State<FeeCollectPage> createState() => _FeeCollectPageState();
 }
 
-class _FeeCollectPageState extends State<FeeCollectPage> {
+class _FeeCollectPageState extends State<FeeCollectPage> with CashBookMemory {
   String? _memberId;
   final _amount = TextEditingController();
   final _note = TextEditingController();
@@ -71,7 +73,11 @@ class _FeeCollectPageState extends State<FeeCollectPage> {
     _fees.noteSuggestions().then((n) {
       if (mounted) setState(() => _notes = n);
     });
+    rememberBook(_fees.lastCashBook());
   }
+
+  @override
+  List<Account> get cashBooks => _fees.cashBooks;
 
   @override
   void dispose() {
@@ -151,7 +157,14 @@ class _FeeCollectPageState extends State<FeeCollectPage> {
     setState(() => _saving = true);
     try {
       final split = feeSplit(s, amount, _charges);
-      final receipt = await _fees.collect(s.member, months: split.months, charges: split.charges, at: _date, note: _note.text);
+      final receipt = await _fees.collect(
+        s.member,
+        months: split.months,
+        charges: split.charges,
+        at: _date,
+        note: _note.text,
+        cashBook: cashBook,
+      );
       if (mounted) Navigator.pop(context, receipt == null ? null : (s.id, receipt));
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -283,6 +296,8 @@ class _FeeCollectPageState extends State<FeeCollectPage> {
             ),
             const SizedBox(height: 14),
             NoteField(controller: _note, focusNode: _noteFocus, notes: _notes, label: texts.notesOptional),
+            const SizedBox(height: 14),
+            cashBookChoice(cashIn: true),
           ],
         ],
       ),

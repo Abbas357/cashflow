@@ -5,7 +5,7 @@ import 'db_factory_io.dart' if (dart.library.js_interop) 'db_factory_web.dart';
 /// The tables mirror `supabase/migrations` column for column, and a later version only ever adds tables.
 class AppDatabase {
   static const fileName = 'cash_flow.db';
-  static const version = 23;
+  static const version = 24;
 
   static const baseTables = ['accounts', 'account_members', 'entries', 'entry_changes'];
 
@@ -33,6 +33,7 @@ class AppDatabase {
     ...todoTables,
     ...instalmentTables,
     ...cashTables,
+    linkTable,
   ];
 
   static const shopTables = [
@@ -129,6 +130,8 @@ class AppDatabase {
 
   static const cashTables = ['cash_categories', 'cash_entry_categories', 'cash_limits'];
 
+  static const linkTable = 'cash_book_links';
+
   static Future<Database> open({Future<void> Function(Database old)? beforeUpgrade}) async {
     final (factory, path) = await openFactory(fileName);
     return openWith(factory, path, beforeUpgrade: beforeUpgrade);
@@ -170,6 +173,7 @@ class AppDatabase {
           await _createInstalments(db);
           await _createCurrencies(db);
           await _createCash(db);
+          await _createLinks(db);
         },
         onUpgrade: (db, from, _) async {
           await beforeUpgrade?.call(db);
@@ -203,6 +207,7 @@ class AppDatabase {
           if (from < 21) await _createInstalments(db);
           if (from < 22) await _createCurrencies(db);
           if (from < 23) await _createCash(db);
+          if (from < 24) await _createLinks(db);
         },
       ),
     );
@@ -984,6 +989,25 @@ class AppDatabase {
       batch.execute('CREATE INDEX idx_${t}_account ON $t(account_id)');
       _outboxTriggers(batch, t);
     }
+    await batch.commit(noResult: true);
+  }
+
+  /// The cash book line of a payment whose own table has no `entry_id`. The row is in the account of the payment.
+  static Future<void> _createLinks(Database db) async {
+    final batch = db.batch();
+    batch.execute('''
+      CREATE TABLE $linkTable (
+        id TEXT PRIMARY KEY,
+        account_id TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+        source TEXT NOT NULL,
+        source_id TEXT NOT NULL,
+        entry_id TEXT NOT NULL,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL,
+        deleted_at TEXT
+      )''');
+    batch.execute('CREATE INDEX idx_${linkTable}_account ON $linkTable(account_id)');
+    _outboxTriggers(batch, linkTable);
     await batch.commit(noResult: true);
   }
 }

@@ -3,6 +3,7 @@ import '../data/models/models.dart';
 import '../data/repositories/ledger_repository.dart';
 import '../data/repositories/rent_repository.dart';
 import '../l10n/rent_texts.dart';
+import '../l10n/shared_texts.dart';
 import '../services/notifier.dart' show thingAddress;
 import '../services/receipt.dart';
 import '../services/reminders.dart';
@@ -147,6 +148,13 @@ class RentBook {
 
   TenancyState? tenancy(String id) => tenancies.where((t) => t.id == id).firstOrNull;
 
+  /// Where this person lives now, or lived last.
+  TenancyState? ofPerson(String personId) {
+    final own = tenancies.where((t) => t.tenancy.personId == personId).toList()
+      ..sort((a, b) => a.left == b.left ? b.tenancy.startOn.compareTo(a.tenancy.startOn) : (a.left ? 1 : -1));
+    return own.firstOrNull;
+  }
+
   UnitState? unitOf(String tenancyId) => units.where((u) => u.all.any((t) => t.id == tenancyId)).firstOrNull;
 
   DateTime get _month => DateTime(today.year, today.month);
@@ -277,6 +285,14 @@ String rentAskText(TenancyState t, String unit) {
   final next = t.dues.next;
   if (next == null) return rentWords.askPaid(first, unit);
   return rentWords.askNext(first, unit, Fmt.money(next.left), Fmt.month(next.month), Fmt.yearDay(next.dueOn));
+}
+
+/// What the Cash In line of a payment says: the tenant, the months it pays, and the note of the payment.
+String rentLineNote(TenancyState? t, {required double amount, required DateTime at, String note = ''}) {
+  if (t == null) return note.trim();
+  final after = MonthlyDues.of(t.plan, [for (final p in t.payments) (p.id, p.occurredAt, p.amount), ('new', at, amount)], now: t.today);
+  final months = monthsText([for (final (m, _) in after.covers['new'] ?? const <(DateTime, double)>[]) m]);
+  return [rentWords.noteRent(t.name), if (months.isNotEmpty) months, if (note.trim().isNotEmpty) note.trim()].join(texts.comma);
 }
 
 MoneyReceipt rentReceipt(

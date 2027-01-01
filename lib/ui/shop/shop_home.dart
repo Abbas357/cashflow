@@ -7,6 +7,7 @@ import '../../core/routing/app_router.dart';
 import '../../state/ledger_controller.dart';
 import '../../state/shop_controller.dart';
 import '../home/home_page.dart';
+import '../widgets/opens_thing.dart';
 import 'customers_view.dart';
 import 'overview_view.dart';
 import 'products_view.dart';
@@ -51,7 +52,7 @@ class _ShopTabs extends StatefulWidget {
   State<_ShopTabs> createState() => _ShopTabsState();
 }
 
-class _ShopTabsState extends State<_ShopTabs> with SingleTickerProviderStateMixin {
+class _ShopTabsState extends State<_ShopTabs> with SingleTickerProviderStateMixin, OpensThing {
   static final _last = <String, int>{};
 
   // The shop may still be open under the page that asks, so it is told as well as remembered; the count makes a repeat ask a change.
@@ -76,6 +77,10 @@ class _ShopTabsState extends State<_ShopTabs> with SingleTickerProviderStateMixi
     if (w != null && w.$1 == widget.accountId && w.$2 != _tabs.index) _tabs.animateTo(w.$2);
   }
 
+  /// Only an entry that the search of the menu found is asked for here: the cash book on that tab shows it.
+  @override
+  void showThing(String id) => _tabs.animateTo(ShopTab.cashBook.index);
+
   void _changed() {
     _last[widget.accountId] = _tabs.index;
     setState(() {});
@@ -95,6 +100,7 @@ class _ShopTabsState extends State<_ShopTabs> with SingleTickerProviderStateMixi
 
   @override
   Widget build(BuildContext context) {
+    watchThing(widget.accountId);
     final bar = ShopTabBar(controller: _tabs);
     return switch (ShopTab.values[_tabs.index]) {
       ShopTab.sell => SellView(tabs: bar, onLowStock: _showLowStock),

@@ -1,15 +1,17 @@
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import '../models/models.dart';
+import 'cash_links.dart';
 import 'ledger_repository.dart';
 
 typedef MemberPerson = ({String? personId, String name, String phone});
 
-/// Nothing here writes to `entries`.
+/// Writes to `entries` only through [CashLinks], for a receipt that is recorded in a cash book too.
 class FeeRepository {
   final LedgerRepository ledger;
+  final CashLinks _links;
 
-  FeeRepository(this.ledger);
+  FeeRepository(this.ledger) : _links = CashLinks(ledger);
 
   Database get db => ledger.db;
 
@@ -179,7 +181,7 @@ class FeeRepository {
   Future<void> updateMember(FeeMember m) =>
       db.update('fee_members', {...m.toRow(), 'updated_at': isoNow()}, where: 'id = ?', whereArgs: [m.id]);
 
-  /// Also removes the person when no other membership names them.
+  /// Also removes the person when no other membership names them. The Cash In lines they wrote stay: that money was paid.
   Future<void> deleteMember(FeeMember m) => db.transaction((txn) async {
     await txn.update('fee_members', _gone, where: 'id = ?', whereArgs: [m.id]);
     for (final table in ['fee_changes', 'fee_charges', 'fee_payments']) {
@@ -229,18 +231,38 @@ class FeeRepository {
     return out;
   });
 
-  Future<void> deleteCharge(FeeCharge c) => db.transaction((txn) async {
+  /// What was paid on it no longer counts: the line of a receipt that paid other things too is that much less.
+  Future<void> deleteCharge(FeeCharge c, {required Set<String> cashBooks}) => db.transaction((txn) async {
+    final paid = await txn.query('fee_payments', columns: ['receipt_id'], where: 'charge_id = ? AND deleted_at IS NULL', whereArgs: [c.id]);
+    final before = {for (final r in paid) r['receipt_id'] as String: await _sum(txn, r['receipt_id'] as String)};
     await txn.update('fee_charges', _gone, where: 'id = ?', whereArgs: [c.id]);
     await txn.update('fee_payments', _gone, where: 'charge_id = ? AND deleted_at IS NULL', whereArgs: [c.id]);
+    for (final MapEntry(key: receipt, value: was) in before.entries) {
+      final left = await _sum(txn, receipt);
+      if (left < 0.005) {
+        await _links.takeBack(txn, 'fee_payments', receipt, cashBooks: cashBooks);
+      } else {
+        await _links.lower(txn, 'fee_payments', receipt, was: was, now: left, cashBooks: cashBooks);
+      }
+    }
   });
 
-  /// The first row's id is the receipt's.
+  static Future<double> _sum(Transaction txn, String receiptId) async {
+    final rows = await txn.query('fee_payments', columns: ['amount'], where: 'receipt_id = ? AND deleted_at IS NULL', whereArgs: [receiptId]);
+    return _total([for (final r in rows) (r['amount'] as num).toDouble()]);
+  }
+
+  static double _total(Iterable<double> amounts) => amounts.fold(0, (s, a) => s + (a * 100).round()) / 100;
+
+  /// The first row's id is the receipt's. With a [cashBook], also one Cash In line for the whole receipt that says [lineNote].
   Future<List<FeePayment>> collect(
     FeeMember m, {
     required double months,
     List<(String, double)> charges = const [],
     required DateTime at,
     String note = '',
+    String? cashBook,
+    String lineNote = '',
   }) => db.transaction((txn) async {
     final now = DateTime.now();
     final parts = [if (months >= 0.005) (null, months), for (final (id, a) in charges) if (a >= 0.005) (id, a)];
@@ -265,11 +287,26 @@ class FeeRepository {
       await txn.insert('fee_payments', p.toRow());
       out.add(p);
     }
+    if (receipt != null) {
+      await _links.write(
+        txn,
+        accountId: m.accountId,
+        source: 'fee_payments',
+        sourceId: receipt,
+        cashBook: cashBook,
+        type: EntryType.cashIn,
+        line: (amount: _total([for (final p in out) p.amount]), note: lineNote, at: at),
+      );
+    }
     return out;
   });
 
-  Future<void> deleteReceipt(String receiptId) =>
-      db.update('fee_payments', _gone, where: 'receipt_id = ? AND deleted_at IS NULL', whereArgs: [receiptId]);
+  Future<void> deleteReceipt(String receiptId, {required Set<String> cashBooks}) => db.transaction((txn) async {
+    await txn.update('fee_payments', _gone, where: 'receipt_id = ? AND deleted_at IS NULL', whereArgs: [receiptId]);
+    await _links.takeBack(txn, 'fee_payments', receiptId, cashBooks: cashBooks);
+  });
+
+  Future<String?> lastCashBook(String accountId) => _links.lastBook(accountId, 'fee_payments', id: 'receipt_id');
 
   Future<List<String>> noteSuggestions(String accountId) => _used('fee_payments', 'note', 'occurred_at', accountId);
 

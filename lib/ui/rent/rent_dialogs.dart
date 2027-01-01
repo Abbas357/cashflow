@@ -9,6 +9,7 @@ import '../../data/models/models.dart';
 import '../../l10n/rent_texts.dart';
 import '../../l10n/shared_texts.dart';
 import '../../state/rent_controller.dart';
+import '../dues/cash_book_choice.dart';
 import '../widgets/note_field.dart';
 import 'rent_widgets.dart';
 
@@ -374,7 +375,7 @@ class _CostDialog extends StatefulWidget {
   State<_CostDialog> createState() => _CostDialogState();
 }
 
-class _CostDialogState extends State<_CostDialog> {
+class _CostDialogState extends State<_CostDialog> with CashBookMemory {
   final _what = TextEditingController();
   final _whatFocus = FocusNode();
   final _amount = TextEditingController();
@@ -399,7 +400,11 @@ class _CostDialogState extends State<_CostDialog> {
     widget.rent.costSuggestions().then((n) {
       if (mounted) setState(() => _used = [...n, for (final u in _usual) if (!n.contains(u)) u]);
     });
+    rememberBook(widget.rent.lastCashBook(cost: true));
   }
+
+  @override
+  List<Account> get cashBooks => widget.rent.cashBooks;
 
   @override
   void dispose() {
@@ -421,13 +426,15 @@ class _CostDialogState extends State<_CostDialog> {
       _amountError = v == null || v <= 0 ? rentWords.costAmountMissing : null;
     });
     if (_whatError != null || _amountError != null) return;
+    final book = cashBook;
     Navigator.pop(context);
-    await widget.rent.addCost(widget.unit, what: _what.text, amount: v!, at: _date);
+    await widget.rent.addCost(widget.unit, what: _what.text, amount: v!, at: _date, cashBook: book);
   }
 
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
+      scrollable: true,
       title: Text(rentWords.costTitle(widget.unit.name)),
       content: SizedBox(
         width: 420,
@@ -458,6 +465,8 @@ class _CostDialogState extends State<_CostDialog> {
                 child: Text(Fmt.day(_date)),
               ),
             ),
+            const SizedBox(height: 14),
+            cashBookChoice(),
           ],
         ),
       ),

@@ -11,6 +11,7 @@ import '../../l10n/clinic_texts.dart';
 import '../../l10n/shared_texts.dart';
 import '../../state/clinic_controller.dart';
 import '../../state/settings_controller.dart';
+import '../dues/cash_book_choice.dart';
 import '../people/send_reminder.dart';
 import '../reports/type_report.dart';
 import '../widgets/common.dart';
@@ -80,7 +81,10 @@ class _DoctorsPageState extends State<DoctorsPage> {
     final ok = await confirm(
       context,
       title: clinicWords.takeBackTitle,
-      message: clinicWords.payTakeText(Fmt.money(p.amount), name, Fmt.dayShort(p.occurredAt)),
+      message: [
+        clinicWords.payTakeText(Fmt.money(p.amount), name, Fmt.dayShort(p.occurredAt)),
+        ?cashLineAfter(c.lineOf(p.id), goes: c.canTakeLine(c.lineIdOf(p.id))),
+      ].join(' '),
       confirmLabel: clinicWords.takeBack,
     );
     if (ok) await c.deletePayout(p);
@@ -192,7 +196,12 @@ class _DoctorsPageState extends State<DoctorsPage> {
                   for (final p in paid)
                     ListTile(
                       title: Text(c.book.doctor(p.doctorId)?.name ?? clinicWords.doctor),
-                      subtitle: Text([Fmt.dayShort(p.occurredAt), if (p.fromCash) clinicWords.fromCash, if (p.note.isNotEmpty) p.note].join(texts.comma)),
+                      subtitle: Text(
+                        [
+                          [Fmt.dayShort(p.occurredAt), if (p.fromCash) clinicWords.fromCash, if (p.note.isNotEmpty) p.note].join(texts.comma),
+                          if (c.lineOf(p.id) case final line?) CashLineText.of(line),
+                        ].join('\n'),
+                      ),
                       trailing: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
@@ -232,13 +241,24 @@ class _PayForm extends StatefulWidget {
   State<_PayForm> createState() => _PayFormState();
 }
 
-class _PayFormState extends State<_PayForm> {
+class _PayFormState extends State<_PayForm> with CashBookMemory {
   late final _amount = TextEditingController(text: widget.owed >= 0.005 ? _plain(widget.owed) : '');
   final _note = TextEditingController();
   DateTime _date = DateTime.now();
   bool _fromCash = true;
   String? _error;
   bool _saving = false;
+
+  ClinicController get _c => context.read<ClinicController>();
+
+  @override
+  List<Account> get cashBooks => _c.cashBooks;
+
+  @override
+  void initState() {
+    super.initState();
+    rememberBook(_c.lastPayoutBook());
+  }
 
   @override
   void dispose() {
@@ -254,7 +274,14 @@ class _PayFormState extends State<_PayForm> {
     if (_error != null) return;
     setState(() => _saving = true);
     try {
-      await context.read<ClinicController>().payDoctor(doctorId: widget.doctor.id, amount: amount, at: _date, fromCash: _fromCash, note: _note.text.trim());
+      await _c.payDoctor(
+        doctorId: widget.doctor.id,
+        amount: amount,
+        at: _date,
+        fromCash: _fromCash,
+        note: _note.text.trim(),
+        cashBook: cashBook,
+      );
       if (mounted) Navigator.pop(context);
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -304,6 +331,8 @@ class _PayFormState extends State<_PayForm> {
             textCapitalization: TextCapitalization.sentences,
             decoration: InputDecoration(labelText: clinicWords.noteOptional, hintText: clinicWords.payNoteHint),
           ),
+          const SizedBox(height: 14),
+          cashBookChoice(none: clinicWords.cashBookNone),
         ],
       ),
       bottomNavigationBar: clinicSaveBar(context, label: clinicWords.pay, icon: Icons.payments_outlined, onTap: _saving ? null : _save),
@@ -390,7 +419,12 @@ class _CostsPageState extends State<CostsPage> {
                   for (final x in costs)
                     ListTile(
                       title: Text(x.what),
-                      subtitle: Text([Fmt.dayShort(x.occurredAt), if (x.fromCash) clinicWords.fromCash].join(texts.comma)),
+                      subtitle: Text(
+                        [
+                          [Fmt.dayShort(x.occurredAt), if (x.fromCash) clinicWords.fromCash].join(texts.comma),
+                          if (c.lineOf(x.id) case final line?) CashLineText.of(line),
+                        ].join('\n'),
+                      ),
                       trailing: Text(Fmt.money(x.amount), style: moneyStyle(t.titleSmall, color: cash.outText)),
                       onTap: c.canEdit ? () => openCostForm(context, cost: x) : null,
                     ),
@@ -418,7 +452,7 @@ class _CostForm extends StatefulWidget {
   State<_CostForm> createState() => _CostFormState();
 }
 
-class _CostFormState extends State<_CostForm> {
+class _CostFormState extends State<_CostForm> with CashBookMemory {
   late final _what = TextEditingController(text: widget.cost?.what ?? '');
   late final _amount = TextEditingController(text: widget.cost == null ? '' : _plain(widget.cost!.amount));
   late DateTime _date = widget.cost?.occurredAt ?? DateTime.now();
@@ -427,12 +461,18 @@ class _CostFormState extends State<_CostForm> {
   String? _whatError, _amountError;
   bool _saving = false;
 
+  ClinicController get _c => context.read<ClinicController>();
+
+  @override
+  List<Account> get cashBooks => _c.cashBooks;
+
   @override
   void initState() {
     super.initState();
-    context.read<ClinicController>().costNames().then((n) {
+    _c.costNames().then((n) {
       if (mounted && n.isNotEmpty) setState(() => _names = {...n, ..._names}.toList());
     });
+    if (widget.cost == null) rememberBook(_c.lastCostBook());
   }
 
   @override
@@ -452,7 +492,7 @@ class _CostFormState extends State<_CostForm> {
     if (_whatError != null || _amountError != null) return;
     setState(() => _saving = true);
     try {
-      await context.read<ClinicController>().addCost(id: widget.cost?.id, what: _what.text.trim(), amount: amount, at: _date, fromCash: _fromCash);
+      await _c.addCost(id: widget.cost?.id, what: _what.text.trim(), amount: amount, at: _date, fromCash: _fromCash, cashBook: cashBook);
       if (mounted) Navigator.pop(context);
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -465,16 +505,32 @@ class _CostFormState extends State<_CostForm> {
     final ok = await confirm(
       context,
       title: clinicWords.costDeleteTitle,
-      message: clinicWords.costDeleteText(x.what, Fmt.money(x.amount), Fmt.dayShort(x.occurredAt)),
+      message: [
+        clinicWords.costDeleteText(x.what, Fmt.money(x.amount), Fmt.dayShort(x.occurredAt)),
+        ?cashLineAfter(c.lineOf(x.id), goes: c.canTakeLine(c.lineIdOf(x.id))),
+      ].join(' '),
     );
     if (!ok) return;
     await c.deleteCost(x);
     if (mounted) Navigator.pop(context);
   }
 
+  /// What a change does to the line the cost wrote.
+  Widget? _line(ClinicController c) {
+    final id = widget.cost!.id;
+    final line = c.lineOf(id);
+    if (line == null) return null;
+    if (line.$2) return CashLineText(line);
+    return Text(
+      c.canTakeLine(c.lineIdOf(id)) ? clinicWords.costLineFollows(line.$1) : texts.cashLineOutStays(line.$1),
+      style: Theme.of(context).textTheme.bodySmall?.copyWith(color: context.cash.muted),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final side = context.isPhone ? 16.0 : 24.0;
+    final line = widget.cost == null ? cashBookChoice(none: clinicWords.cashBookNone) : _line(context.watch<ClinicController>());
     return Scaffold(
       appBar: AppBar(
         title: Text(widget.cost == null ? clinicWords.costAdd : clinicWords.costEdit),
@@ -523,6 +579,7 @@ class _CostFormState extends State<_CostForm> {
             title: Text(clinicWords.paidFromCash),
             subtitle: Text(clinicWords.paidFromCashText),
           ),
+          if (line != null) ...[const SizedBox(height: 8), line],
         ],
       ),
       bottomNavigationBar: clinicSaveBar(context, label: texts.save, onTap: _saving ? null : _save),

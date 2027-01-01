@@ -11,6 +11,7 @@ import '../../l10n/rent_texts.dart';
 import '../../l10n/shared_texts.dart';
 import '../../state/rent_controller.dart';
 import '../debt/debt_widgets.dart' show DebtButton;
+import '../dues/cash_book_choice.dart';
 import '../dues/month_grid.dart';
 import '../people/person_fields.dart';
 import '../people/send_reminder.dart';
@@ -94,9 +95,10 @@ class UnitPane extends StatelessWidget {
         final ok = await confirm(
           context,
           title: texts.deleteTitle(u.unit.name),
-          message: n == 0
-              ? rentWords.unitDeleteText
-              : rentWords.unitDeleteAll(n),
+          message: [
+            n == 0 ? rentWords.unitDeleteText : rentWords.unitDeleteAll(n),
+            if (rent.anyLine([for (final x in u.costs) x.id, for (final s in u.all) ...s.payments.map((p) => p.id)])) texts.cashLinesStay,
+          ].join(' '),
         );
         if (!ok) return;
         await rent.deleteUnit(u.unit);
@@ -256,8 +258,10 @@ class TenancyCard extends StatelessWidget {
         final ok = await confirm(
           context,
           title: texts.deleteTitle(s.name),
-          message:
-              n == 0 ? rentWords.tenantDeleteText : rentWords.tenantDeletePayments(n),
+          message: [
+            n == 0 ? rentWords.tenantDeleteText : rentWords.tenantDeletePayments(n),
+            if (rent.anyLine(s.payments.map((p) => p.id))) texts.cashLinesStay,
+          ].join(' '),
         );
         if (!ok) return;
         await rent.deleteTenancy(s.tenancy);
@@ -636,7 +640,7 @@ class _EarnsCardState extends State<_EarnsCard> {
               dense: true,
               leading: Icon(Icons.build_outlined, color: c.muted, size: 20),
               title: Text(x.what, maxLines: 1, overflow: TextOverflow.ellipsis),
-              subtitle: Text(Fmt.dayShort(x.occurredAt)),
+              subtitle: Text([Fmt.dayShort(x.occurredAt), if (rent.lineOf(x.id) case final line?) CashLineText.of(line)].join('\n')),
               trailing: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -649,7 +653,10 @@ class _EarnsCardState extends State<_EarnsCard> {
                         final ok = await confirm(
                           context,
                           title: rentWords.costDeleteTitle,
-                          message: rentWords.costDeleteText(x.what, Fmt.money(x.amount), Fmt.dayShort(x.occurredAt)),
+                          message: [
+                            rentWords.costDeleteText(x.what, Fmt.money(x.amount), Fmt.dayShort(x.occurredAt)),
+                            ?cashLineAfter(rent.lineOf(x.id), goes: rent.canTakeLine(rent.lineIdOf(x.id))),
+                          ].join(' '),
                         );
                         if (ok) await rent.deleteCost(x);
                       },

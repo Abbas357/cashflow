@@ -698,6 +698,15 @@
   "@noTenant": {
     "description": "On a house or flat."
   },
+  "noteRent": "Rent: {tenant}",
+  "@noteRent": {
+    "description": "The note of a line in a cash book. The months that were paid come after it, such as \"Rent: Bilal Ahmed, December 2026\".",
+    "placeholders": {
+      "tenant": {
+        "type": "String"
+      }
+    }
+  },
   "nothingOwedYet": "nothing owed yet",
   "@nothingOwedYet": {
     "description": "Under an amount of zero."
