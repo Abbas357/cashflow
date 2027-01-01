@@ -5,6 +5,8 @@ import 'package:provider/provider.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/responsive.dart';
+import '../../l10n/invoices_texts.dart';
+import '../../l10n/shared_texts.dart';
 import '../../services/ads/ads.dart';
 import '../../state/invoice_controller.dart';
 import '../../state/ledger_controller.dart';
@@ -23,7 +25,8 @@ import 'invoice_settings_form.dart';
 import 'invoice_widgets.dart';
 import 'receive_form.dart';
 
-// Its reports come in the same download as the type (lib/ui/parts.dart).
+// Its reports and its texts come in the same download as the type (lib/ui/parts.dart).
+export '../../l10n/invoices_texts.dart' show invoicesTexts;
 export 'invoices_guide.dart' show invoicesGuide;
 export 'invoice_reports.dart' show invoiceReport;
 
@@ -62,7 +65,7 @@ class _InvoicesViewState extends State<_InvoicesView> {
 
   bool _writable() {
     if (_c.canEdit) return true;
-    toast(context, 'You can only view this account.');
+    toast(context, texts.viewOnlyAccount);
     return false;
   }
 
@@ -84,7 +87,7 @@ class _InvoicesViewState extends State<_InvoicesView> {
     if (!_writable()) return;
     final chosen = _wide && _selected != null ? _c.invoice(_selected!) : null;
     if (_c.book.outstanding < 0.005) {
-      toast(context, 'No invoice is owed.');
+      toast(context, invoicesWords.homeNothingOwed);
       return;
     }
     openReceiveForm(context, invoiceId: chosen != null && chosen.owing ? chosen.id : null);
@@ -124,23 +127,23 @@ class _InvoicesViewState extends State<_InvoicesView> {
         AccountActions(
           children: [
             PopupMenuButton<String>(
-              tooltip: 'More',
+              tooltip: texts.more,
               onSelected: _menu,
-              itemBuilder: (_) => const [
+              itemBuilder: (_) => [
                 PopupMenuItem(
                   value: 'customers',
                   height: menuRowHeight,
-                  child: MoreRow(leading: Icon(Icons.people_alt_outlined), title: Text('Customers')),
+                  child: MoreRow(leading: const Icon(Icons.people_alt_outlined), title: Text(invoicesWords.customers)),
                 ),
                 PopupMenuItem(
                   value: 'details',
                   height: menuRowHeight,
-                  child: MoreRow(leading: Icon(Icons.storefront_outlined), title: Text('Business details')),
+                  child: MoreRow(leading: const Icon(Icons.storefront_outlined), title: Text(invoicesWords.settings)),
                 ),
                 PopupMenuItem(
                   value: 'items',
                   height: menuRowHeight,
-                  child: MoreRow(leading: Icon(Icons.sell_outlined), title: Text('Saved items')),
+                  child: MoreRow(leading: const Icon(Icons.sell_outlined), title: Text(invoicesWords.items)),
                 ),
               ],
             ),
@@ -166,15 +169,13 @@ class _InvoicesViewState extends State<_InvoicesView> {
                     if (book.invoices.isEmpty) {
                       return EmptyState(
                         icon: Icons.receipt_long_outlined,
-                        title: 'Bill your customers',
-                        message:
-                            'Make an invoice with its lines, discount and tax, and send it as a PDF. See who has paid, '
-                            'who is late, and receive part or all of it.',
+                        title: invoicesWords.homeStart,
+                        message: invoicesWords.homeStartText,
                         help: true,
                         action: c.canEdit
                             ? Spot(
                                 'add',
-                                child: FilledButton.icon(onPressed: _new, icon: const Icon(newInvoiceIcon), label: const Text('Make an invoice')),
+                                child: FilledButton.icon(onPressed: _new, icon: const Icon(newInvoiceIcon), label: Text(invoicesWords.homeMake)),
                               )
                             : null,
                       );
@@ -202,7 +203,7 @@ class _InvoicesViewState extends State<_InvoicesView> {
                             child: ConstrainedBox(
                               constraints: const BoxConstraints(maxWidth: 760),
                               child: selected == null
-                                  ? const EmptyState(icon: Icons.filter_alt_off_outlined, title: 'Nothing here', message: 'No invoice matches.')
+                                  ? EmptyState(icon: Icons.filter_alt_off_outlined, title: invoicesWords.homeNothing, message: invoicesWords.homeNoMatch)
                                   : BesideList(
                                       id: selected,
                                       picked: _selected == selected,
@@ -224,21 +225,21 @@ class _InvoicesViewState extends State<_InvoicesView> {
                 canEdit: c.canEdit,
                 collect: (
                   spot: 'receive',
-                  label: 'Receive payment',
-                  tip: 'Record money received (Ctrl+I)',
+                  label: invoicesWords.receive,
+                  tip: invoicesWords.homeReceiveHint,
                   icon: collectIcon,
                   color: invoiceColors(context).collect,
                   onTap: _receive,
                 ),
                 add: (
                   spot: 'add',
-                  label: 'New invoice',
-                  tip: 'Make an invoice or estimate (Ctrl+N)',
+                  label: invoicesWords.invoiceNew,
+                  tip: invoicesWords.homeAddHint,
                   icon: newInvoiceIcon,
                   color: invoiceColors(context).add,
                   onTap: _new,
                 ),
-                labels: const ('Invoiced', 'Received', 'Outstanding', 'Overdue'),
+                labels: (invoicesWords.invoiced, invoicesWords.received, texts.outstanding, texts.overdue),
                 expected: book.invoicedThisMonth,
                 collected: book.receivedThisMonth,
                 outstanding: book.outstanding,
@@ -289,11 +290,11 @@ class _InvoiceList extends StatelessWidget {
     final unpaid = count((i) => i.owing), overdue = count((i) => i.lateDays > 0);
     final paid = count((i) => i.status == InvoiceStatus.paid), estimates = count((i) => i.invoice.estimate);
     final filters = [
-      (_Show.all, 'All ${book.invoices.length}'),
-      if (unpaid > 0) (_Show.unpaid, 'Unpaid $unpaid'),
-      if (overdue > 0) (_Show.overdue, 'Overdue $overdue'),
-      if (paid > 0) (_Show.paid, 'Paid $paid'),
-      if (estimates > 0) (_Show.estimates, 'Estimates $estimates'),
+      (_Show.all, invoicesWords.homeAll(book.invoices.length)),
+      if (unpaid > 0) (_Show.unpaid, invoicesWords.homeUnpaid(unpaid)),
+      if (overdue > 0) (_Show.overdue, invoicesWords.homeOverdue(overdue)),
+      if (paid > 0) (_Show.paid, invoicesWords.homePaid(paid)),
+      if (estimates > 0) (_Show.estimates, invoicesWords.homeEstimates(estimates)),
     ];
 
     return LazyList(
@@ -303,9 +304,9 @@ class _InvoiceList extends StatelessWidget {
         const SizedBox(height: 12),
         TextField(
           onChanged: onQuery,
-          decoration: const InputDecoration(
-            hintText: 'Search by customer or number',
-            prefixIcon: Icon(Icons.search_rounded),
+          decoration: InputDecoration(
+            hintText: invoicesWords.homeSearch,
+            prefixIcon: const Icon(Icons.search_rounded),
             isDense: true,
           ),
         ),
@@ -326,7 +327,7 @@ class _InvoiceList extends StatelessWidget {
         if (shown.isEmpty)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 24),
-            child: Text('No invoices here.', style: t.bodyMedium?.copyWith(color: c.muted), textAlign: TextAlign.center),
+            child: Text(invoicesWords.homeEmpty, style: t.bodyMedium?.copyWith(color: c.muted), textAlign: TextAlign.center),
           ),
       ],
       count: shown.length,
@@ -366,7 +367,7 @@ class _MonthCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Owed to you', style: t.labelLarge?.copyWith(color: c.muted)),
+            Text(invoicesWords.homeOwed, style: t.labelLarge?.copyWith(color: c.muted)),
             const SizedBox(height: 6),
             Wrap(
               crossAxisAlignment: WrapCrossAlignment.end,
@@ -376,7 +377,7 @@ class _MonthCard extends StatelessWidget {
                 if (late >= 0.005)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 3),
-                    child: Text('${veiled(context, Fmt.money(late))} overdue', style: t.bodyMedium?.copyWith(color: c.outText, fontWeight: FontWeight.w600)),
+                    child: Text(invoicesWords.homeLate(veiled(context, Fmt.money(late))), style: t.bodyMedium?.copyWith(color: c.outText, fontWeight: FontWeight.w600)),
                   ),
               ],
             ),
@@ -388,9 +389,13 @@ class _MonthCard extends StatelessWidget {
             const SizedBox(height: 8),
             Text(
               owing == 0
-                  ? 'Every invoice is paid.'
-                  : '$owing ${owing == 1 ? 'customer owes' : 'customers owe'}. In ${Fmt.month(book.today)}: '
-                        '${veiled(context, Fmt.money(book.invoicedThisMonth))} invoiced, ${veiled(context, Fmt.money(book.receivedThisMonth))} received.',
+                  ? invoicesWords.homePaidUp
+                  : invoicesWords.homeOwing(
+                      owing,
+                      Fmt.month(book.today),
+                      veiled(context, Fmt.money(book.invoicedThisMonth)),
+                      veiled(context, Fmt.money(book.receivedThisMonth)),
+                    ),
               style: t.bodySmall,
             ),
           ],
@@ -415,10 +420,10 @@ class _InvoiceTile extends StatelessWidget {
     final i = invoice;
     final cancelled = i.invoice.cancelled;
     final (amount, under) = switch (i.status) {
-      InvoiceStatus.partPaid || InvoiceStatus.overdue || InvoiceStatus.unpaid => (veiled(context, Fmt.money(i.balance)), 'due ${dayMonth(i.invoice.dueOn)}'),
-      InvoiceStatus.paid => (veiled(context, Fmt.money(i.total)), 'paid'),
-      InvoiceStatus.estimate => (veiled(context, Fmt.money(i.total)), 'estimate'),
-      InvoiceStatus.cancelled => (veiled(context, Fmt.money(i.total)), 'cancelled'),
+      InvoiceStatus.partPaid || InvoiceStatus.overdue || InvoiceStatus.unpaid => (veiled(context, Fmt.money(i.balance)), invoicesWords.dueOn(dayMonth(i.invoice.dueOn))),
+      InvoiceStatus.paid => (veiled(context, Fmt.money(i.total)), invoicesWords.tilePaid),
+      InvoiceStatus.estimate => (veiled(context, Fmt.money(i.total)), invoicesWords.tileEstimate),
+      InvoiceStatus.cancelled => (veiled(context, Fmt.money(i.total)), invoicesWords.tileCancelled),
     };
     return Material(
       color: selected ? scheme.primary.withValues(alpha: 0.08) : Colors.transparent,
@@ -441,7 +446,7 @@ class _InvoiceTile extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                     ),
                     Text(
-                      '${i.invoice.estimate ? 'Estimate' : i.number}  ·  ${dayMonth(i.invoice.issuedOn)}',
+                      '${i.invoice.estimate ? invoicesWords.estimate : i.number}  ·  ${dayMonth(i.invoice.issuedOn)}',
                       style: t.bodySmall?.copyWith(color: c.muted),
                     ),
                     const SizedBox(height: 4),
@@ -451,7 +456,7 @@ class _InvoiceTile extends StatelessWidget {
                         if (i.clash) ...[
                           const SizedBox(width: 6),
                           Tooltip(
-                            message: 'Same number as another invoice',
+                            message: invoicesWords.clash,
                             child: Icon(Icons.warning_amber_rounded, size: 16, color: warnColor(context)),
                           ),
                         ],

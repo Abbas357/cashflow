@@ -5,6 +5,8 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/responsive.dart';
 import '../../data/models/models.dart';
+import '../../l10n/fees_texts.dart';
+import '../../l10n/shared_texts.dart';
 import '../../services/contact_picker.dart';
 import '../../state/fee_controller.dart';
 import '../debt/debt_widgets.dart' show DebtButton;
@@ -113,7 +115,7 @@ class _MemberFormPageState extends State<MemberFormPage> {
       initialDate: _joined,
       firstDate: DateTime(2000),
       lastDate: DateTime.now().add(const Duration(days: 366)),
-      helpText: 'Joined on',
+      helpText: feesWords.memberJoinedOn,
     );
     if (d != null) {
       setState(() {
@@ -148,16 +150,16 @@ class _MemberFormPageState extends State<MemberFormPage> {
     final people = editing == null ? _people : const <MemberPerson>[];
     setState(() {
       _groupError = newGroup && _groupName.text.trim().isEmpty
-          ? 'Name the group, such as Class 5 or Morning batch'
+          ? feesWords.groupMissing
           : newGroup && (groupFee == null || groupFee < 0)
-          ? 'Enter the monthly fee of the group'
+          ? feesWords.feeOfGroupMissing
           : null;
       _nameError = editing != null
-          ? (_name.text.trim().isEmpty ? 'Enter the member\'s name' : null)
+          ? (_name.text.trim().isEmpty ? feesWords.memberMissing : null)
           : people.isEmpty || people.any((p) => p.name.isEmpty)
-          ? (_list ? 'Paste or type one name on each line' : 'Enter the member\'s name')
+          ? (_list ? feesWords.memberNamesMissing : feesWords.memberMissing)
           : null;
-      _feeError = editing == null && (fee == null || fee < 0) ? 'Enter the monthly fee' : null;
+      _feeError = editing == null && (fee == null || fee < 0) ? feesWords.feeMissing : null;
     });
     if (_groupError != null || _nameError != null || _feeError != null) return;
     setState(() => _saving = true);
@@ -208,34 +210,35 @@ class _MemberFormPageState extends State<MemberFormPage> {
     final listed = _list ? _people : const <MemberPerson>[];
     final moved = editing != null && editing.changes.any((x) => x.groupId != null);
 
+    final first = listed.take(6).map((p) => p.phone.isEmpty ? p.name : '${p.name} (${p.phone})').join(texts.comma);
     Widget section(String title) => Padding(
       padding: const EdgeInsets.only(top: 18, bottom: 10),
       child: Text(title, style: t.titleSmall?.copyWith(color: c.muted)),
     );
 
     return Scaffold(
-      appBar: AppBar(title: Text(editing == null ? (_list ? 'Add members' : 'Add member') : 'Edit member')),
+      appBar: AppBar(title: Text(editing == null ? (_list ? feesWords.addMembers : feesWords.addMember) : feesWords.memberEdit)),
       body: ListView(
         padding: EdgeInsets.fromLTRB(side, 8, side, 16),
         children: [
           if (editing == null)
             SegmentedButton<bool>(
-              segments: const [
-                ButtonSegment(value: false, label: Text('One member'), icon: Icon(Icons.person_outline)),
-                ButtonSegment(value: true, label: Text('Paste a list'), icon: Icon(Icons.format_list_bulleted_rounded)),
+              segments: [
+                ButtonSegment(value: false, label: Text(feesWords.memberOne), icon: const Icon(Icons.person_outline)),
+                ButtonSegment(value: true, label: Text(feesWords.memberPasteList), icon: const Icon(Icons.format_list_bulleted_rounded)),
               ],
               selected: {_list},
               onSelectionChanged: (v) => _setList(v.first),
             ),
-          section('Group'),
+          section(feesWords.group),
           if (editing != null)
             DropdownButtonFormField<String>(
               initialValue: _groupId,
               isExpanded: true,
               decoration: InputDecoration(
-                labelText: moved ? 'Joined in' : 'Group',
+                labelText: moved ? feesWords.memberJoinedIn : feesWords.group,
                 prefixIcon: const Icon(groupIcon),
-                helperText: 'From the start. To move them from a month on, use Move to another group.',
+                helperText: feesWords.memberGroupHelp,
                 helperMaxLines: 2,
               ),
               items: [for (final g in groups) DropdownMenuItem(value: g.id, child: Text(g.name))],
@@ -256,7 +259,7 @@ class _MemberFormPageState extends State<MemberFormPage> {
                     ),
                   ChoiceChip(
                     avatar: const Icon(Icons.add_rounded, size: 18),
-                    label: const Text('New group'),
+                    label: Text(feesWords.groupNew),
                     selected: _groupId == null,
                     showCheckmark: false,
                     onSelected: (_) => _pickGroup(null),
@@ -280,8 +283,8 @@ class _MemberFormPageState extends State<MemberFormPage> {
                   textInputAction: TextInputAction.next,
                   onChanged: (_) => setState(() => _groupError = null),
                   decoration: InputDecoration(
-                    labelText: 'Group',
-                    hintText: 'Class 5, Morning batch, Gold plan',
+                    labelText: feesWords.group,
+                    hintText: feesWords.groupHint,
                     counterText: '',
                     errorText: _groupError,
                     prefixIcon: const Icon(groupIcon),
@@ -293,7 +296,7 @@ class _MemberFormPageState extends State<MemberFormPage> {
                 'fee',
                 child: feeAmountField(
                   _groupFee,
-                  label: 'Monthly fee of the group',
+                  label: feesWords.feeOfGroup,
                   onChanged: (_) => setState(() {
                     _groupError = null;
                     _feeError = null;
@@ -305,7 +308,7 @@ class _MemberFormPageState extends State<MemberFormPage> {
               DueDayField(value: _dueDay, onChanged: (v) => setState(() => _dueDay = v)),
             ],
           ],
-          section(_list ? 'Members' : 'Member'),
+          section(_list ? feesWords.members : feesWords.member),
           if (_list) ...[
             TextField(
               controller: _names,
@@ -315,10 +318,10 @@ class _MemberFormPageState extends State<MemberFormPage> {
               textCapitalization: TextCapitalization.words,
               onChanged: (_) => setState(() => _nameError = null),
               decoration: InputDecoration(
-                labelText: 'Names',
-                hintText: 'Ali Raza 0300 1234567\nHina Malik\nUsman Tariq',
+                labelText: feesWords.memberNames,
+                hintText: feesWords.memberNamesHint,
                 alignLabelWithHint: true,
-                helperText: 'One name on each line. A phone number after a name is kept too.',
+                helperText: feesWords.memberNamesText,
                 helperMaxLines: 2,
                 errorText: _nameError,
               ),
@@ -327,9 +330,7 @@ class _MemberFormPageState extends State<MemberFormPage> {
               Padding(
                 padding: const EdgeInsets.fromLTRB(4, 10, 4, 0),
                 child: Text(
-                  '${listed.length} ${listed.length == 1 ? 'member' : 'members'}: '
-                  '${listed.take(6).map((p) => p.phone.isEmpty ? p.name : '${p.name} (${p.phone})').join(', ')}'
-                  '${listed.length > 6 ? ' and ${listed.length - 6} more' : ''}',
+                  feesWords.memberNamesCount(listed.length, listed.length > 6 ? texts.listMore(first, listed.length - 6) : first),
                   style: t.bodySmall?.copyWith(color: c.inText, fontWeight: FontWeight.w600),
                 ),
               ),
@@ -360,30 +361,29 @@ class _MemberFormPageState extends State<MemberFormPage> {
               keyboardType: TextInputType.phone,
               maxLength: 30,
               textInputAction: TextInputAction.next,
-              decoration: const InputDecoration(
-                labelText: 'Phone (optional)',
-                helperText: "Theirs or a parent's, for reminders and receipts on WhatsApp or by text message",
+              decoration: InputDecoration(
+                labelText: texts.phoneOptional,
+                helperText: feesWords.memberPhoneText,
                 helperMaxLines: 2,
                 counterText: '',
-                prefixIcon: Icon(Icons.phone_outlined),
+                prefixIcon: const Icon(Icons.phone_outlined),
               ),
             ),
           ],
-          section('Fee'),
+          section(feesWords.fee),
           if (editing == null)
             feeAmountField(
               _fee,
-              label: _list ? 'Monthly fee for each' : 'Monthly fee',
+              label: _list ? feesWords.memberFeeEach : feesWords.monthlyFee,
               error: _feeError,
               helper: _groupFeeNow != null && (feeMoney(_fee.text) ?? -1) != _groupFeeNow
-                  ? 'A fee of their own. Changes to the group fee will not count for them.'
-                  : "The group's fee. When it changes, theirs changes too.",
+                  ? feesWords.memberFeeOwnText
+                  : feesWords.memberFeeGroupText,
               onChanged: (_) => setState(() => _feeError = null),
             )
           else
             Text(
-              '${Fmt.money(editing.feeNow)} a month, ${editing.onGroupFeeNow ? "the group's fee" : 'a fee of their own'}. '
-              'For a discount or a new fee from a month, use Change the fee.',
+              editing.onGroupFeeNow ? feesWords.memberFeeGroupNow(Fmt.money(editing.feeNow)) : feesWords.memberFeeOwnNow(Fmt.money(editing.feeNow)),
               style: t.bodySmall?.copyWith(color: c.muted),
             ),
           const SizedBox(height: 14),
@@ -391,14 +391,14 @@ class _MemberFormPageState extends State<MemberFormPage> {
             onTap: _pickJoined,
             borderRadius: BorderRadius.circular(AppTheme.radius),
             child: InputDecorator(
-              decoration: const InputDecoration(labelText: 'Joined on', prefixIcon: Icon(Icons.how_to_reg_outlined)),
+              decoration: InputDecoration(labelText: feesWords.memberJoinedOn, prefixIcon: const Icon(Icons.how_to_reg_outlined)),
               child: Text(Fmt.day(_joined)),
             ),
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(12, 6, 12, 0),
             child: Text(
-              'The fee is owed for every month from ${Fmt.month(_joined)}, the first one in full, and nothing before.',
+              feesWords.memberJoinedText(Fmt.month(_joined)),
               style: t.bodySmall?.copyWith(color: c.muted),
             ),
           ),
@@ -409,7 +409,7 @@ class _MemberFormPageState extends State<MemberFormPage> {
             minLines: 1,
             maxLines: 3,
             textCapitalization: TextCapitalization.sentences,
-            decoration: const InputDecoration(labelText: 'Notes (optional)', counterText: ''),
+            decoration: InputDecoration(labelText: texts.notesOptional, counterText: ''),
           ),
         ],
       ),
@@ -420,10 +420,10 @@ class _MemberFormPageState extends State<MemberFormPage> {
             'save',
             child: DebtButton(
               label: editing != null
-                  ? 'Save'
+                  ? texts.save
                   : _list
-                  ? (listed.length > 1 ? 'Add ${listed.length} members' : 'Add members')
-                  : 'Add member',
+                  ? (listed.length > 1 ? feesWords.addMembersCount(listed.length) : feesWords.addMembers)
+                  : feesWords.addMember,
               icon: editing == null ? addMemberIcon : Icons.check_rounded,
               color: dueColors(context).add,
               onTap: _saving || !fees.canEdit ? null : _save,

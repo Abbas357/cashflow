@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
+import '../../l10n/staff_texts.dart';
 import '../../state/settings_controller.dart';
 import '../../state/staff_controller.dart';
 import '../dues/receipt_card.dart';
@@ -43,9 +44,9 @@ class _SlipSheet extends StatelessWidget {
     final who = slipIssuer(context);
     final slip = s == null ? null : salarySlip(s, month, issuer: who.issuer, issuerLines: who.lines);
     if (s == null || slip == null) {
-      return const Padding(
-        padding: EdgeInsets.all(24),
-        child: EmptyState(icon: Icons.receipt_outlined, title: 'No slip', message: 'This employee is no longer in the account.'),
+      return Padding(
+        padding: const EdgeInsets.all(24),
+        child: EmptyState(icon: Icons.receipt_outlined, title: staffWords.slipNone, message: staffWords.slipNoneText),
       );
     }
     return SafeArea(
@@ -62,7 +63,7 @@ class _SlipSheet extends StatelessWidget {
                   children: [
                     Icon(Icons.check_circle_rounded, color: c.inText),
                     const SizedBox(width: 8),
-                    Expanded(child: Text('Salary paid: ${Fmt.money(paid!)}', style: t.titleMedium)),
+                    Expanded(child: Text(staffWords.slipPaidTitle(Fmt.money(paid!)), style: t.titleMedium)),
                   ],
                 ),
               ),

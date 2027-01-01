@@ -1,0 +1,1333 @@
+{
+  "@@locale": "en",
+  "addGroup": "Add group",
+  "addMember": "Add member",
+  "addMembers": "Add members",
+  "addMembersCount": "{count, plural, other{Add {count} members}}",
+  "@addMembersCount": {
+    "description": "A button: saves a pasted list of members.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "aMonth": "{amount} a month",
+  "@aMonth": {
+    "description": "What a member pays.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "amountForEach": "Amount for each member",
+  "@amountForEach": {
+    "description": "The label of a field: a charge that every member of a group owes."
+  },
+  "amountMissing": "Enter the amount",
+  "amountReceived": "Amount received",
+  "askDueNow": "A reminder that {amount} for {name}, {what}, is due now. Thank you.",
+  "@askDueNow": {
+    "description": "A message to a member or a parent, after \"Hello.\". What is owed is such as \"the fee for March 2027\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "askDueOn": "A reminder that {amount} for {name}, {what}, is due on {day}. Thank you.",
+  "@askDueOn": {
+    "description": "A message to a member or a parent, after \"Hello.\". What is owed is such as \"the fee for March 2027\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "what": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "askHello": "Hello.",
+  "@askHello": {
+    "description": "The start of a message to a member or a parent."
+  },
+  "askHelloFrom": "Hello, this is {from}.",
+  "@askHelloFrom": {
+    "description": "The start of a message to a member or a parent, with the name of the academy or club.",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      }
+    }
+  },
+  "askLate": "A reminder that {amount} is overdue for {name}: {what}. Please pay it at your earliest. Thank you.",
+  "@askLate": {
+    "description": "A message to a member or a parent, after \"Hello.\". What is owed is such as \"the fee for March 2027\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "askNext": "A reminder that {amount} for {name}, the fee for {month}, is due on {day}. Thank you.",
+  "@askNext": {
+    "description": "A message to a member or a parent, after \"Hello.\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "askPaid": "Thank you: the fees for {name} are paid in full.",
+  "@askPaid": {
+    "description": "A message to a member or a parent, after \"Hello.\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "changeBackText": "Back to {amount} a month, the fee of {group}, and any change to it from then on.",
+  "@changeBackText": {
+    "description": "A member who had a fee of their own pays that of the group again.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "changeBackTextNoGroup": "Back to {amount} a month, the fee of their group, and any change to it from then on.",
+  "@changeBackTextNoGroup": {
+    "description": "A member who had a fee of their own pays that of the group again.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "changeEarlier": "{month} and earlier stay at {amount}.",
+  "@changeEarlier": {
+    "description": "Under a new fee: what the months before it cost.",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "changeFee": "Change the fee",
+  "changeFeeDo": "Change fee",
+  "@changeFeeDo": {
+    "description": "A button: saves a new fee."
+  },
+  "changeFeeOf": "Change the fee of {name}",
+  "@changeFeeOf": {
+    "description": "A title, with the name of a group.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "changeFirstMonth": "From the first month.",
+  "@changeFirstMonth": {
+    "description": "Under a new fee: there are no months before it."
+  },
+  "changeFrom": "From",
+  "@changeFrom": {
+    "description": "The label of a month: the first one with the new fee, or in the new group."
+  },
+  "changeGroupNow": "The fee is {amount} a month now.",
+  "@changeGroupNow": {
+    "description": "The fee of a group.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "changeKeepOwn": "{count, plural, =1{1 with a fee of their own keeps it.} other{{count} with a fee of their own keep theirs.}}",
+  "@changeKeepOwn": {
+    "description": "Members of a group whose fee changes, after how many pay the new one.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "changeMemberGroup": "{name} pays {amount} a month now, the fee of {group}.",
+  "@changeMemberGroup": {
+    "description": "What a member pays before a change.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "changeMemberNoGroup": "{name} pays {amount} a month now, the fee of their group.",
+  "@changeMemberNoGroup": {
+    "description": "What a member pays before a change.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "changeMemberOwn": "{name} pays {amount} a month now, a fee of their own.",
+  "@changeMemberOwn": {
+    "description": "What a member pays before a change.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "changeMissing": "Enter the new monthly fee",
+  "changeNew": "New monthly fee",
+  "changePaidAhead": "Money already paid for those months counts towards the new fee.",
+  "changePays": "{count, plural, =1{1 member pays the new fee.} other{{count} members pay the new fee.}}",
+  "@changePays": {
+    "description": "Under a new fee of a group.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "changes": "Changes",
+  "@changes": {
+    "description": "A heading: the changes of a member's fee and group."
+  },
+  "changeSince": "From {month}",
+  "@changeSince": {
+    "description": "Under a change of a fee or a group.",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "changeTakeBack": "Take back this change",
+  "changeTakeBackDo": "Take back",
+  "@changeTakeBackDo": {
+    "description": "A button: removes a change of a fee or a group."
+  },
+  "changeTakeBackText": "From {month} it goes back to what it was before.",
+  "@changeTakeBackText": {
+    "description": "Before a change of a fee or a group is removed.",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "changeTakeBackTitle": "Take back this change?",
+  "changeTheirGroup": "The group's fee",
+  "@changeTheirGroup": {
+    "description": "A choice: the member pays what the group pays."
+  },
+  "changeTheirNew": "Their monthly fee",
+  "changeTheirNewHelp": "A discount, a scholarship or a different fee. Changes to the group fee no longer count for them.",
+  "changeTheirOwn": "Their own fee",
+  "@changeTheirOwn": {
+    "description": "A choice: the member pays something else than the group."
+  },
+  "changeTheirsMissing": "Enter their monthly fee",
+  "charge": "A charge",
+  "@charge": {
+    "description": "A charge that was deleted, so its name is not known."
+  },
+  "chargeAdd": "Add charge",
+  "@chargeAdd": {
+    "description": "A button: saves a charge."
+  },
+  "chargeAddMore": "Add a charge, such as admission or an exam fee",
+  "chargeAddTo": "Add a charge",
+  "@chargeAddTo": {
+    "description": "In the menu of a member."
+  },
+  "chargeAdmission": "Admission",
+  "@chargeAdmission": {
+    "description": "A charge offered to choose, later the user's own text."
+  },
+  "chargeAnnual": "Annual charges",
+  "@chargeAnnual": {
+    "description": "A charge offered to choose, later the user's own text."
+  },
+  "chargeBooks": "Books",
+  "@chargeBooks": {
+    "description": "A charge offered to choose, later the user's own text: the price of books."
+  },
+  "chargeDelete": "Delete this charge",
+  "chargeDeleteText": "{what}, {amount}.",
+  "@chargeDeleteText": {
+    "description": "Before a charge is deleted.",
+    "placeholders": {
+      "what": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "chargeDeleteTextPaid": "{what}, {amount}, and the {paid} paid towards it.",
+  "@chargeDeleteTextPaid": {
+    "description": "Before a charge is deleted that is paid in part or in full.",
+    "placeholders": {
+      "what": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "paid": {
+        "type": "String"
+      }
+    }
+  },
+  "chargeDeleteTitle": "Delete this charge?",
+  "chargeEach": "{count, plural, =1{Each of the 1 member in {group} owes it once, until it is paid.} other{Each of the {count} members in {group} owes it once, until it is paid.}}",
+  "@chargeEach": {
+    "description": "Under a charge for a group.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "chargeEveryone": "A charge for everyone",
+  "@chargeEveryone": {
+    "description": "In the menu of a group."
+  },
+  "chargeExam": "Exam fee",
+  "@chargeExam": {
+    "description": "A charge offered to choose, later the user's own text."
+  },
+  "chargeFor": "A charge for {name}",
+  "@chargeFor": {
+    "description": "A title, with the name of a member or a group.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "chargeLate": "Late fee",
+  "@chargeLate": {
+    "description": "A charge offered to choose, later the user's own text: for paying late."
+  },
+  "chargeLeft": "{amount} left",
+  "@chargeLeft": {
+    "description": "Beside a charge that is paid in part: what is still to pay.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "chargeNobody": "Nobody is in {group} now.",
+  "@chargeNobody": {
+    "description": "Under a charge for a group.",
+    "placeholders": {
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "chargeOnce": "Owed once, on top of the monthly fee, until it is paid.",
+  "chargeOwedFrom": "Owed from",
+  "@chargeOwedFrom": {
+    "description": "The label of a day."
+  },
+  "chargeOwedFromDay": "Owed from {date}",
+  "@chargeOwedFromDay": {
+    "description": "Beside a charge that is not owed yet.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "chargeRegistration": "Registration",
+  "@chargeRegistration": {
+    "description": "A charge offered to choose, later the user's own text."
+  },
+  "charges": "Charges",
+  "@charges": {
+    "description": "A heading: what a member owes once, on top of the monthly fee."
+  },
+  "chargesNone": "One-time charges, such as admission or an exam fee, are owed on top of the monthly fee.",
+  "chargesOwed": "{amount} owed",
+  "@chargesOwed": {
+    "description": "Beside the heading of the charges.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "chargeTrip": "Trip",
+  "@chargeTrip": {
+    "description": "A charge offered to choose, later the user's own text: a journey of the class."
+  },
+  "chargeUniform": "Uniform",
+  "@chargeUniform": {
+    "description": "A charge offered to choose, later the user's own text."
+  },
+  "chargeWhat": "What for",
+  "@chargeWhat": {
+    "description": "The label of a field: what a charge is for."
+  },
+  "chargeWhatHint": "Admission, exam fee",
+  "@chargeWhatHint": {
+    "description": "An example in an empty field."
+  },
+  "chargeWhatMissing": "Say what it is for",
+  "collect": "Collect fee",
+  "collectAfterNothing": "Nothing owed after this.",
+  "collectAfterOwed": "Still owed after this: {amount}",
+  "@collectAfterOwed": {
+    "description": "Under an amount that is being collected.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "collectAfterUpTo": "Paid up to {month} after this.",
+  "@collectAfterUpTo": {
+    "description": "Under an amount that is being collected.",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "collectBeyond": "{amount} is more than the fees owed.",
+  "@collectBeyond": {
+    "description": "Under an amount that is being collected.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "collectChargeDue": "due {date}",
+  "@collectChargeDue": {
+    "description": "Under a charge that is not owed yet.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "collectChargePaid": "{amount} paid",
+  "@collectChargePaid": {
+    "description": "Under a charge: what was paid of it so far.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "collectChargePart": "{what}, part",
+  "@collectChargePart": {
+    "description": "In a list of what a payment pays: a part of this charge.",
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "collectChargeSince": "since {date}",
+  "@collectChargeSince": {
+    "description": "Under a charge: the day from which it is owed.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "collectChoose": "Choose a member",
+  "collectMissing": "Enter the fee received",
+  "collectMonths": "Months",
+  "@collectMonths": {
+    "description": "A heading over a choice of how many months are paid."
+  },
+  "collectMonthsCount": "{count, plural, =1{1 month} other{{count} months}}",
+  "@collectMonthsCount": {
+    "description": "A choice: how many months are paid.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "collectNextDue": "Paid up. {month} is due on {date}.",
+  "@collectNextDue": {
+    "description": "About a member who owes nothing.",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "collectNoMember": "Add a member first.",
+  "collectNotFound": "No member found.",
+  "collectNothing": "Nothing is owed.",
+  "collectOn": "Received on",
+  "@collectOn": {
+    "description": "The label of a day."
+  },
+  "collectOwedFor": "{amount} owed for {what}.",
+  "@collectOwedFor": {
+    "description": "About a member. What is owed is such as \"the fee for March 2027\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "collectPart": "{month}, part",
+  "@collectPart": {
+    "description": "In a list of months that a payment pays: a part of this one.",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "collectPays": "This pays",
+  "@collectPays": {
+    "description": "A heading over the months and charges that an amount pays."
+  },
+  "collectRest": "{month}, the rest",
+  "@collectRest": {
+    "description": "In a list of months that a payment pays: what was still owed for this one.",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "dayChoice": "{day, select, 1{The 1st} 2{The 2nd} 3{The 3rd} 21{The 21st} 22{The 22nd} 23{The 23rd} other{The {day}th}}",
+  "@dayChoice": {
+    "description": "A choice in a list of the days of a month.",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "dayChoiceJoining": "The day each member joined",
+  "@dayChoiceJoining": {
+    "description": "A choice beside the days of a month: when the fee is due."
+  },
+  "dayChoiceLast": "The last day",
+  "@dayChoiceLast": {
+    "description": "A choice in a list of the days of a month."
+  },
+  "dayToDay": "{from} to {to}",
+  "@dayToDay": {
+    "description": "The days a member was there.",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "dueDay": "Due each month on",
+  "@dueDay": {
+    "description": "The label of a choice of a day."
+  },
+  "fee": "Fee",
+  "@fee": {
+    "description": "A heading."
+  },
+  "feeFrom": "{amount} from {month}",
+  "@feeFrom": {
+    "description": "A new fee that starts later.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "feeMissing": "Enter the monthly fee",
+  "feeOfGroup": "Monthly fee of the group",
+  "feeOfGroupMissing": "Enter the monthly fee of the group",
+  "feeOwn": "Own fee",
+  "@feeOwn": {
+    "description": "About a member who does not pay what the group pays."
+  },
+  "feesOf": "the fee for {months}",
+  "@feesOf": {
+    "description": "What is owed, inside a sentence such as \"Rs 500 owed for the fee for March 2027.\".",
+    "placeholders": {
+      "months": {
+        "type": "String"
+      }
+    }
+  },
+  "group": "Group",
+  "groupDelete": "Delete group",
+  "groupDeleteHasMembers": "Delete group (it has members)",
+  "groupDeleteText": "The group has no members, so nothing else is removed.",
+  "groupEdit": "Edit group",
+  "groupFeeFixed": "The fee is {amount} a month now. To set a new fee from a month, use Change the fee.",
+  "@groupFeeFixed": {
+    "description": "In the form of a group. \"Change the fee\" is in its menu.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "groupHint": "Class 5, Morning batch, Gold plan",
+  "@groupHint": {
+    "description": "Examples in an empty field: names of groups."
+  },
+  "groupLate": "{count} overdue",
+  "@groupLate": {
+    "description": "Under a group: how many members are late.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "groupMembers": "{count, plural, =1{1 member} other{{count} members}}",
+  "@groupMembers": {
+    "description": "Under a group.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "groupMissing": "Name the group, such as Class 5 or Morning batch",
+  "groupNew": "New group",
+  "groupOptions": "Group options",
+  "groupPaid": "{count} paid",
+  "@groupPaid": {
+    "description": "Under a group: how many members have paid this month.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "groups": "Groups",
+  "groupsAll": "All groups",
+  "groupsCount": "{count, plural, =1{1 group} other{{count} groups}}",
+  "@groupsCount": {
+    "description": "Under \"All members\".",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "groupsNone": "No groups yet.",
+  "groupTerms": "{fee} a month, due on {day}",
+  "@groupTerms": {
+    "description": "Under the name of a group or a member. The day is such as \"the 3rd\".",
+    "placeholders": {
+      "fee": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "groupTermsJoining": "{fee} a month, due on the day each joined",
+  "@groupTermsJoining": {
+    "description": "Under the name of a group.",
+    "placeholders": {
+      "fee": {
+        "type": "String"
+      }
+    }
+  },
+  "guideAdd": "Press here to add your first member or student.",
+  "guideCollect": "When someone pays, press here. You can take one month or several.",
+  "guideFee": "Type what each member of it pays a month.",
+  "guideGroup": "Type the class, batch or plan they are in, such as Class 5 or Morning.",
+  "guideMonth": "This month at a glance: how much came in, and who has not paid yet.",
+  "guideName": "Type the name of the member.",
+  "guideSave": "Press to save the member.",
+  "historyBack": "Back to the group's fee",
+  "@historyBack": {
+    "description": "A change of a member's fee."
+  },
+  "historyJoined": "Joined {group} on {date}.",
+  "@historyJoined": {
+    "description": "About a member.",
+    "placeholders": {
+      "group": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "historyJoinedNoGroup": "Joined a group on {date}.",
+  "@historyJoinedNoGroup": {
+    "description": "About a member whose first group was deleted.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "historyJoinedNoGroupOwn": "Joined a group on {date} with a fee of their own of {amount}.",
+  "@historyJoinedNoGroupOwn": {
+    "description": "About a member whose first group was deleted.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "historyJoinedOwn": "Joined {group} on {date} with a fee of their own of {amount}.",
+  "@historyJoinedOwn": {
+    "description": "About a member.",
+    "placeholders": {
+      "group": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "historyMoved": "Moved to {group}",
+  "@historyMoved": {
+    "description": "A change of a member's group.",
+    "placeholders": {
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "historyMovedAway": "Moved to another group",
+  "@historyMovedAway": {
+    "description": "A change to a group that was deleted."
+  },
+  "historyOwn": "{amount} a month, their own fee",
+  "@historyOwn": {
+    "description": "A change of a member's fee.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "homeAddFirst": "Add a member",
+  "homeAddHint": "Add a member or student (Ctrl+M)",
+  "@homeAddHint": {
+    "description": "A tip on a button."
+  },
+  "homeAll": "All {count}",
+  "@homeAll": {
+    "description": "A choice above the list of members, with their number.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeChargesOwed": "{charges} owed",
+  "@homeChargesOwed": {
+    "description": "Under a member: the names of charges that are not paid.",
+    "placeholders": {
+      "charges": {
+        "type": "String"
+      }
+    }
+  },
+  "homeCollectHint": "Record a fee received (Ctrl+I)",
+  "@homeCollectHint": {
+    "description": "A tip on a button."
+  },
+  "homeEmpty": "Every fee, month by month",
+  "homeEmptyText": "Add your classes, batches or plans and the members in each. See at a glance who has paid this month and who has not, collect one month or several, give a receipt, and remind everyone who is late in a few taps.",
+  "homeLeft": "Left {count}",
+  "@homeLeft": {
+    "description": "A choice above the list of members: those who are members no longer.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeMembersPaid": "{members, plural, =1{{paid} of 1 member has paid this month.} other{{paid} of {members} members have paid this month.}}",
+  "@homeMembersPaid": {
+    "description": "Under the fees of this month.",
+    "placeholders": {
+      "members": {
+        "type": "int"
+      },
+      "paid": {
+        "type": "int"
+      }
+    }
+  },
+  "homeNobodyPays": "No member pays this month yet.",
+  "homeNoMembers": "No members here.",
+  "homeNoMembersYet": "No members yet. Add one, or paste a list of names.",
+  "homeNotChosen": "No member chosen",
+  "homeNotChosenText": "Choose a member on the list to see their months and payments.",
+  "homeNotPaid": "Not paid {count}",
+  "@homeNotPaid": {
+    "description": "A choice above the list of members, with their number.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeOfIn": "of {amount} in",
+  "@homeOfIn": {
+    "description": "After the fees that came in this month: what is expected.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "homeOverdue": "Overdue {count}",
+  "@homeOverdue": {
+    "description": "A choice above the list of members, with their number.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homePaid": "Paid {count}",
+  "@homePaid": {
+    "description": "A choice above the list of members, with their number.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homePartPaid": "Part paid {count}",
+  "@homePartPaid": {
+    "description": "A choice above the list of members, with their number.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeRemindAll": "{count, plural, =1{Send a reminder to the 1 who owes} other{Send a reminder to all {count} who owe}}",
+  "@homeRemindAll": {
+    "description": "A button.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "joins": "Joins {date}",
+  "@joins": {
+    "description": "About a member who has not started yet.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "leavingLastDay": "Last day",
+  "@leavingLastDay": {
+    "description": "The label of a day: the last one of a member."
+  },
+  "leavingNothing": "Nothing will be owed.",
+  "leavingOn": "Leaving {date}",
+  "@leavingOn": {
+    "description": "About a member.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "leavingOwed": "Still owed then: {amount}.",
+  "@leavingOwed": {
+    "description": "When a member leaves.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "leavingText": "The fee is owed up to the end of {month} and not after. Their history stays.",
+  "@leavingText": {
+    "description": "When a member leaves.",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "leavingTitle": "{name} is leaving",
+  "@leavingTitle": {
+    "description": "A title.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "left": "Left",
+  "@left": {
+    "description": "About a person who is a member no longer."
+  },
+  "member": "Member",
+  "memberDelete": "Delete member",
+  "memberDeleteReceipts": "{count, plural, =1{The member and 1 receipt will be removed, as if never entered. When a member leaves, use Member leaving instead to keep the history.} other{The member and {count} receipts will be removed, as if never entered. When a member leaves, use Member leaving instead to keep the history.}}",
+  "@memberDeleteReceipts": {
+    "description": "Before a member is deleted. \"Member leaving\" is in the same menu.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "memberDeleteText": "The member will be removed, as if never entered. When a member leaves, use Member leaving instead to keep the history.",
+  "@memberDeleteText": {
+    "description": "Before a member is deleted. \"Member leaving\" is in the same menu."
+  },
+  "memberEdit": "Edit member",
+  "memberFeeEach": "Monthly fee for each",
+  "@memberFeeEach": {
+    "description": "The label of a field: the fee of every member in a list."
+  },
+  "memberFeeGroupNow": "{amount} a month, the group's fee. For a discount or a new fee from a month, use Change the fee.",
+  "@memberFeeGroupNow": {
+    "description": "In the form of a member. \"Change the fee\" is in the menu of the member.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "memberFeeGroupText": "The group's fee. When it changes, theirs changes too.",
+  "memberFeeOwnNow": "{amount} a month, a fee of their own. For a discount or a new fee from a month, use Change the fee.",
+  "@memberFeeOwnNow": {
+    "description": "In the form of a member. \"Change the fee\" is in the menu of the member.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "memberFeeOwnText": "A fee of their own. Changes to the group fee will not count for them.",
+  "memberGone": "This member was deleted from the account.",
+  "memberGroupHelp": "From the start. To move them from a month on, use Move to another group.",
+  "@memberGroupHelp": {
+    "description": "Under the group of a member. \"Move to another group\" is in the menu of the member."
+  },
+  "memberJoinedIn": "Joined in",
+  "@memberJoinedIn": {
+    "description": "The label of a choice: the first group of a member who moved since."
+  },
+  "memberJoinedOn": "Joined on",
+  "@memberJoinedOn": {
+    "description": "The label of a day."
+  },
+  "memberJoinedText": "The fee is owed for every month from {month}, the first one in full, and nothing before.",
+  "@memberJoinedText": {
+    "description": "Under the day a member joined.",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "memberLeaving": "Member leaving",
+  "@memberLeaving": {
+    "description": "In the menu of a member, and a button: the member goes away."
+  },
+  "memberMissing": "Enter the member's name",
+  "memberNames": "Names",
+  "memberNamesCount": "{count, plural, =1{1 member: {names}} other{{count} members: {names}}}",
+  "@memberNamesCount": {
+    "description": "Under a pasted list.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "memberNamesHint": "Ali Raza 0300 1234567\nHina Malik\nUsman Tariq",
+  "@memberNamesHint": {
+    "description": "Examples in an empty field: a name on each line, the first with a phone number."
+  },
+  "memberNamesMissing": "Paste or type one name on each line",
+  "memberNamesText": "One name on each line. A phone number after a name is kept too.",
+  "memberNotLeaving": "Not leaving after all",
+  "@memberNotLeaving": {
+    "description": "In the menu of a member."
+  },
+  "memberOne": "One member",
+  "@memberOne": {
+    "description": "A choice: add one member, not a list."
+  },
+  "memberOptions": "Member options",
+  "memberPasteList": "Paste a list",
+  "@memberPasteList": {
+    "description": "A choice: add many members at once."
+  },
+  "memberPhoneText": "Theirs or a parent's, for reminders and receipts on WhatsApp or by text message",
+  "@memberPhoneText": {
+    "description": "Under a phone number."
+  },
+  "members": "Members",
+  "membersAll": "All members",
+  "monthByMonth": "Month by month",
+  "monthlyFee": "Monthly fee",
+  "monthsLate": "{count, plural, =1{1 month late} other{{count} months late}}",
+  "@monthsLate": {
+    "description": "Beside a heading.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "move": "Move",
+  "@move": {
+    "description": "A button: a member goes to another group."
+  },
+  "moveDueJoining": "Fees in {group} are due on the day each joined.",
+  "@moveDueJoining": {
+    "description": "When a member moves to a group.",
+    "placeholders": {
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "moveDueOn": "Fees in {group} are due on {day}.",
+  "@moveDueOn": {
+    "description": "When a member moves to a group. The day is such as \"the 3rd\".",
+    "placeholders": {
+      "group": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "moveKeepsOwn": "They keep their own fee of {amount}.",
+  "@moveKeepsOwn": {
+    "description": "When a member moves to a group.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "moveMember": "Move {name}",
+  "@moveMember": {
+    "description": "A title: the member goes to another group.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "moveNoGroup": "There is no other group yet. Add one first.",
+  "moveNow": "{name} is in {group} now.",
+  "@moveNow": {
+    "description": "Before a member moves to another group.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "moveNowNoGroup": "{name} is in a group now.",
+  "@moveNowNoGroup": {
+    "description": "Before a member moves to another group.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "movePays": "From {month} they pay {amount} a month, the fee of {group}. Earlier months stay as they were.",
+  "@movePays": {
+    "description": "When a member moves to a group.",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "moveTo": "To",
+  "@moveTo": {
+    "description": "The label of a choice: the group a member goes to."
+  },
+  "moveToAnother": "Move to another group",
+  "notPaidMany": "{count, plural, other{{count} members have not paid the {month} fee, {amount} in all}}",
+  "@notPaidMany": {
+    "description": "A reminder on the day a fee is due. The month is its name only, such as March. There are always two or more.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "month": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "notPaidOne": "{name} has not paid the {month} fee, {amount}",
+  "@notPaidOne": {
+    "description": "A reminder on the day a fee is due. The month is its name only, such as March.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "owedFirst": "the first fee is due on {date}",
+  "@owedFirst": {
+    "description": "Under an amount.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "owedFor": "owed for {what}",
+  "@owedFor": {
+    "description": "Under an amount. What is owed is such as \"the fee for March 2027\".",
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "owedNothing": "nothing owed yet",
+  "@owedNothing": {
+    "description": "Under an amount."
+  },
+  "owedUpTo": "to the end of {month}",
+  "@owedUpTo": {
+    "description": "Under \"Paid up\".",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "paidAhead": "Paid ahead",
+  "@paidAhead": {
+    "description": "A payment for months to come."
+  },
+  "paidUp": "Paid up",
+  "@paidUp": {
+    "description": "In place of an amount: nothing is owed."
+  },
+  "payments": "Payments",
+  "paymentsNone": "No fee collected yet.",
+  "receipt": "Fee receipt",
+  "receiptCollected": "Fee collected: {amount}",
+  "@receiptCollected": {
+    "description": "After a fee was saved.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "receiptDelete": "Delete receipt",
+  "receiptDeletedText": "This payment no longer counts.",
+  "receiptDeletedTitle": "Receipt deleted",
+  "receiptDeleteText": "{amount} on {date} no longer counts, and the months and charges it paid are owed again.",
+  "@receiptDeleteText": {
+    "description": "Before a receipt is deleted.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "receiptDeleteTitle": "Delete this receipt?",
+  "receiptMonth": "Fee for {month}",
+  "@receiptMonth": {
+    "description": "A line of a receipt.",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "receiptMore": "More than the fees owed",
+  "@receiptMore": {
+    "description": "A line of a receipt."
+  },
+  "receiptPart": "{what} (part)",
+  "@receiptPart": {
+    "description": "A line of a receipt: a part of this month or charge.",
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "receiptRest": "{what} (rest)",
+  "@receiptRest": {
+    "description": "A line of a receipt: what was still owed for this month or charge.",
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "remindSubject": "Fee reminder",
+  "reportFor": "For",
+  "@reportFor": {
+    "description": "The head of a column: the months and charges that are owed."
+  },
+  "reportLeft": "left",
+  "@reportLeft": {
+    "description": "After the name of a group: the person is a member no longer."
+  },
+  "reportMembersOwing": "Members owing",
+  "reportNobodyOwes": "No member owes a fee.",
+  "reportNoGroup": "No group",
+  "reportNotLate": "Not late",
+  "reportOwed": "Owed",
+  "reportOwedInAll": "Owed in all",
+  "searchHint": "Search by name or phone",
+  "since": "Since {date}",
+  "@since": {
+    "description": "About a member.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "tileAMonth": "a month",
+  "@tileAMonth": {
+    "description": "Under an amount: the fee for a month."
+  },
+  "tileDue": "due {date}",
+  "@tileDue": {
+    "description": "Under an amount.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "tileLeft": "left",
+  "@tileLeft": {
+    "description": "Under an amount: what is still to pay."
+  },
+  "tileOwed": "owed",
+  "@tileOwed": {
+    "description": "Under an amount: the fee that is late."
+  }
+}

@@ -1,6 +1,8 @@
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import '../../core/utils/formatters.dart';
+import '../../l10n/instalments_texts.dart';
+import '../../l10n/shared_texts.dart';
 import '../../state/dues.dart';
 import '../../state/instalment_lines.dart';
 import '../models/models.dart';
@@ -100,13 +102,13 @@ class InstalmentRepository {
 
   static Future<InstalmentPlan> _plan(DatabaseExecutor txn, String id) async {
     final rows = await txn.query('instalment_plans', where: 'id = ? AND deleted_at IS NULL', whereArgs: [id]);
-    if (rows.isEmpty) throw const InstalmentRefused('This plan is no longer here.');
+    if (rows.isEmpty) throw InstalmentRefused(instalmentsWords.missingPlan);
     return InstalmentPlan.fromRow(rows.first);
   }
 
   static Future<InstalmentPlan> _open(DatabaseExecutor txn, String id) async {
     final p = await _plan(txn, id);
-    if (p.stopped) throw const InstalmentRefused('This plan is stopped.');
+    if (p.stopped) throw InstalmentRefused(instalmentsWords.refusedStopped);
     return p;
   }
 
@@ -196,23 +198,23 @@ class InstalmentRepository {
   }
 
   static String _terms(double price, double advance, List<DayAmount> lines) => [
-    'price ${Fmt.money(price)}',
-    if (advance >= 0.005) 'advance ${Fmt.money(advance)}',
-    '${lines.length} ${lines.length == 1 ? 'instalment' : 'instalments'} from ${Fmt.dayShort(lines.first.day)}',
-  ].join(', ');
+    instalmentsWords.termsPrice(Fmt.money(price)),
+    if (advance >= 0.005) instalmentsWords.termsAdvance(Fmt.money(advance)),
+    instalmentsWords.instalmentsFromDay(lines.length, Fmt.dayShort(lines.first.day)),
+  ].join(texts.comma);
 
   static bool _sameLines(List<DayAmount> a, List<DayAmount> b) =>
       a.length == b.length && a.indexed.every((e) => dayOf(e.$2.day) == dayOf(b[e.$1].day) && planCents(e.$2.amount) == planCents(b[e.$1].amount));
 
   /// A new plan, or [id] changed. [money] says how the advance was paid; on a plan being changed it is only read when the advance changes.
   Future<String> savePlan(String accountId, PlanDraft d, {String? id, required PlanMoney money, Set<String> cashBooks = const {}}) => db.transaction((txn) async {
-    if (d.person.name.trim().isEmpty || d.guarantors.any((g) => g.name.trim().isEmpty)) throw const InstalmentRefused('Everyone in a plan needs a name.');
+    if (d.person.name.trim().isEmpty || d.guarantors.any((g) => g.name.trim().isEmpty)) throw InstalmentRefused(instalmentsWords.namesMissing);
     final price = _round(d.price), advance = _round(d.advance < 0 ? 0 : d.advance);
-    if (price <= 0) throw const InstalmentRefused('Write the instalment price.');
-    if (advance >= price) throw const InstalmentRefused('The advance is the whole price, so nothing is left to pay by instalments.');
+    if (price <= 0) throw InstalmentRefused(instalmentsWords.priceZero);
+    if (advance >= price) throw InstalmentRefused(instalmentsWords.priceWholeAdvance);
     final lines = [...d.lines]..sort((a, b) => a.day.compareTo(b.day));
-    if (lines.isEmpty || lines.any((l) => planCents(l.amount) <= 0)) throw const InstalmentRefused('Every instalment needs an amount.');
-    if (planCents(amountOf(lines)) != planCents(price) - planCents(advance)) throw const InstalmentRefused('The instalments do not add up to the price.');
+    if (lines.isEmpty || lines.any((l) => planCents(l.amount) <= 0)) throw InstalmentRefused(instalmentsWords.scheduleNoAmount);
+    if (planCents(amountOf(lines)) != planCents(price) - planCents(advance)) throw InstalmentRefused(instalmentsWords.scheduleWrongPrice);
 
     final now = DateTime.now();
     final old = id == null ? null : await _open(txn, id);
@@ -220,7 +222,7 @@ class InstalmentRepository {
     final had = old == null ? const <DayAmount>[] : [for (final l in (await _lines(txn, old.id)).lines) if (!l.charge) (day: l.day, amount: l.amount)];
     final newTerms = old == null || planCents(old.price) != planCents(price) || planCents(old.advance) != planCents(advance) || !_sameLines(had, lines);
     if (old != null && (newTerms || old.side != d.side) && paid.any((p) => p.kind != PlanMoneyKind.advance)) {
-      throw const InstalmentRefused('Payments have been written on this plan, so its price stays. To change the days, use Move the days.');
+      throw InstalmentRefused(instalmentsWords.priceStays);
     }
 
     final before = old == null
@@ -267,7 +269,7 @@ class InstalmentRepository {
     if (newTerms) {
       final change = old == null
           ? null
-          : await _change(txn, plan, PlanChangeKind.edited, now, what: 'Now ${_terms(price, advance, lines)}. Before: ${_terms(old.price, old.advance, had)}.');
+          : await _change(txn, plan, PlanChangeKind.edited, now, what: instalmentsWords.changeTerms(_terms(price, advance, lines), _terms(old.price, old.advance, had)));
       await _putLines(txn, plan, change, lines, now);
     }
 
@@ -309,10 +311,10 @@ class InstalmentRepository {
         type: plan.side.collecting == (kind != PlanMoneyKind.back) ? EntryType.cashIn : EntryType.cashOut,
         amount: _round(amount),
         note: [
-          '${kind == PlanMoneyKind.payment ? 'Instalment' : kind.label}: ${'$who'.trim()}',
+          instalmentsWords.cashNote(kind.name, '$who'.trim()),
           if (plan.item.trim().isNotEmpty) plan.item.trim(),
           if (m.note.trim().isNotEmpty) m.note.trim(),
-        ].join(', '),
+        ].join(texts.comma),
         occurredAt: m.at,
         txn: txn,
       );
@@ -345,8 +347,8 @@ class InstalmentRepository {
 
   Future<String> pay(String planId, double amount, PlanMoney m) => db.transaction((txn) async {
     final plan = await _open(txn, planId);
-    if (planCents(amount) <= 0) throw const InstalmentRefused('Write how much it was.');
-    if (planCents(amount) > planCents((await _lines(txn, planId)).left)) throw const InstalmentRefused('That is more than what is left of this plan.');
+    if (planCents(amount) <= 0) throw InstalmentRefused(instalmentsWords.payZero);
+    if (planCents(amount) > planCents((await _lines(txn, planId)).left)) throw InstalmentRefused(instalmentsWords.payEnough);
     return _pay(txn, plan, m, {PlanMoneyKind.payment: amount});
   });
 
@@ -354,14 +356,14 @@ class InstalmentRepository {
   Future<String> finish(String planId, double discount, PlanMoney m) => db.transaction((txn) async {
     final plan = await _open(txn, planId);
     final left = planCents((await _lines(txn, planId)).left), off = planCents(discount < 0 ? 0 : discount);
-    if (left <= 0) throw const InstalmentRefused('Nothing is left to pay on this plan.');
-    if (off > left) throw const InstalmentRefused('The discount is more than what is left.');
+    if (left <= 0) throw InstalmentRefused(instalmentsWords.finishNothing);
+    if (off > left) throw InstalmentRefused(instalmentsWords.finishTooMuch);
     return _pay(txn, plan, m, {PlanMoneyKind.payment: (left - off) / 100, PlanMoneyKind.discount: off / 100});
   });
 
   Future<String> charge(String planId, double amount, PlanMoney m) => db.transaction((txn) async {
     final plan = await _open(txn, planId);
-    if (planCents(amount) <= 0) throw const InstalmentRefused('Write how much the late charge is.');
+    if (planCents(amount) <= 0) throw InstalmentRefused(instalmentsWords.chargeZero);
     return _pay(txn, plan, m, {PlanMoneyKind.charge: amount});
   });
 
@@ -369,8 +371,8 @@ class InstalmentRepository {
   Future<void> move(String planId, List<DayAmount> open, {PlanEvery? every, required String what, String note = ''}) => db.transaction((txn) async {
     final plan = await _open(txn, planId);
     final now = await _lines(txn, planId);
-    if (open.isEmpty || open.any((l) => planCents(l.amount) <= 0)) throw const InstalmentRefused('Every instalment needs an amount.');
-    if (planCents(amountOf(open)) != planCents(now.instalmentsLeft)) throw const InstalmentRefused('The instalments do not add up to what is left.');
+    if (open.isEmpty || open.any((l) => planCents(l.amount) <= 0)) throw InstalmentRefused(instalmentsWords.scheduleNoAmount);
+    if (planCents(amountOf(open)) != planCents(now.instalmentsLeft)) throw InstalmentRefused(instalmentsWords.scheduleWrongLeft);
     final at = DateTime.now();
     final change = await _change(txn, plan, PlanChangeKind.moved, at, what: what, note: note);
     await _putLines(txn, plan, change, [...now.kept, ...[...open]..sort((a, b) => a.day.compareTo(b.day))], at);
@@ -384,10 +386,10 @@ class InstalmentRepository {
       0,
       (s, p) => p.kind == PlanMoneyKind.payment || p.kind == PlanMoneyKind.advance ? s + planCents(p.amount) : s,
     );
-    if (back > got) throw InstalmentRefused('Only ${Fmt.money(got / 100)} was ${plan.side.done.toLowerCase()}, so no more than that can be given back.');
+    if (back > got) throw InstalmentRefused(instalmentsWords.onlyGiveBack(plan.side.name, Fmt.money(got / 100)));
     final now = DateTime.now();
     await _patch(txn, 'instalment_plans', planId, {'stopped_on': dayCode(day)});
-    await _change(txn, plan, PlanChangeKind.stopped, now, day: day, what: back == 0 ? '' : '${Fmt.money(back / 100)} given back', note: money.note);
+    await _change(txn, plan, PlanChangeKind.stopped, now, day: day, what: back == 0 ? '' : instalmentsWords.stopBackSaved(Fmt.money(back / 100)), note: money.note);
     if (back > 0) await _pay(txn, plan, money, {PlanMoneyKind.back: back / 100});
   });
 
@@ -402,9 +404,9 @@ class InstalmentRepository {
 
   /// Takes back every row of one act, and its cash book line when it is in a cash book this person can change.
   Future<void> takeBack(String planId, String receiptId, {required Set<String> cashBooks}) => db.transaction((txn) async {
-    if ((await _plan(txn, planId)).stopped) throw const InstalmentRefused('This plan is stopped. Press Start again first.');
+    if ((await _plan(txn, planId)).stopped) throw InstalmentRefused(instalmentsWords.refusedStoppedFirst);
     final rows = [for (final p in await _payments(txn, planId)) if (p.receiptId == receiptId) p];
-    if (rows.any((p) => p.kind == PlanMoneyKind.advance)) throw const InstalmentRefused('The advance is part of the plan. Change it with Edit the plan.');
+    if (rows.any((p) => p.kind == PlanMoneyKind.advance)) throw InstalmentRefused(instalmentsWords.refusedAdvance);
     await _takeBack(txn, rows, cashBooks);
   });
 
@@ -422,7 +424,7 @@ class InstalmentRepository {
     final plan = await _plan(txn, planId);
     final paid = await _payments(txn, planId);
     if (paid.any((p) => p.kind == PlanMoneyKind.payment)) {
-      throw const InstalmentRefused('Payments have been written on this plan. Take them back first, or stop the plan.');
+      throw InstalmentRefused(instalmentsWords.deleteHasPayments);
     }
     await _takeBack(txn, paid, cashBooks);
     final named = [for (final r in await _rows(txn, 'instalment_people', 'plan_id', planId)) r['person_id'] as String];

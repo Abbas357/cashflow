@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import '../core/utils/formatters.dart';
 import '../data/models/models.dart';
+import '../l10n/invoices_texts.dart';
+import '../l10n/shared_texts.dart';
 
 int _cents(num v) => (v * 100).round();
 
@@ -56,7 +58,11 @@ class InvoicePaper {
   final String footer;
   final String status;
 
-  const InvoicePaper({
+  /// The language it is written in. It goes along, since a PDF is drawn apart from the app.
+  final InvoicesTexts texts;
+  final SharedTexts say;
+
+  InvoicePaper({
     required this.issuer,
     required this.issuerLines,
     required this.estimate,
@@ -74,9 +80,15 @@ class InvoicePaper {
     required this.note,
     required this.footer,
     required this.status,
-  });
+    InvoicesTexts? texts,
+    SharedTexts? say,
+  }) : texts = texts ?? invoicesWords,
+       say = say ?? sharedTexts.now;
 
-  String get title => estimate ? 'Estimate' : 'Invoice';
+  String get title => estimate ? texts.estimate : texts.invoice;
+
+  /// With its number.
+  String get heading => estimate ? texts.estimate : texts.invoiceOf(number);
 }
 
 /// A customer's invoices and payments in date order, with what they owe after each.
@@ -92,7 +104,11 @@ class CustomerStatement {
 
   final double owed;
 
-  const CustomerStatement({
+  /// As on an invoice.
+  final InvoicesTexts texts;
+  final SharedTexts say;
+
+  CustomerStatement({
     required this.issuer,
     required this.issuerLines,
     required this.customer,
@@ -100,19 +116,22 @@ class CustomerStatement {
     required this.date,
     required this.rows,
     required this.owed,
-  });
+    InvoicesTexts? texts,
+    SharedTexts? say,
+  }) : texts = texts ?? invoicesWords,
+       say = say ?? sharedTexts.now;
 
   String get text {
     final b = StringBuffer()
       ..writeln(issuer)
-      ..writeln('Statement for $customer, ${Fmt.yearDay(date)}')
+      ..writeln(texts.statementHead(customer, Fmt.yearDay(date)))
       ..writeln();
     for (final (day, what, charged, paid, _) in rows) {
-      b.writeln('${Fmt.dayShort(day)}  $what: ${charged >= 0.005 ? Fmt.money(charged) : '-${Fmt.money(paid)}'}');
+      b.writeln('${Fmt.dayShort(day)}  ${say.labelled(what, charged >= 0.005 ? Fmt.money(charged) : '-${Fmt.money(paid)}')}');
     }
     b
       ..writeln()
-      ..write('Owed now: ${Fmt.money(owed)}');
+      ..write(say.labelled(texts.owedNow, Fmt.money(owed)));
     return b.toString();
   }
 }

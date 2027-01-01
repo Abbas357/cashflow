@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/utils/formatters.dart';
+import '../../l10n/bookings_texts.dart';
+import '../../l10n/shared_texts.dart';
 import '../../state/booking_controller.dart';
 import '../../state/ledger_controller.dart';
 import '../../state/settings_controller.dart';
@@ -51,8 +53,8 @@ class _ByMonthState extends State<_ByMonth> {
   @override
   Widget build(BuildContext context) {
     final c = context.watch<BookingController>();
-    const title = 'Bookings';
-    if (c.loading) return const ReportView(title: title, doc: null);
+    final title = texts.reportBookings;
+    if (c.loading) return ReportView(title: title, doc: null);
     final book = c.book;
     final now = DateTime.now();
     final first = book.firstMonth;
@@ -74,19 +76,19 @@ class _ByMonthState extends State<_ByMonth> {
         account: _account(context),
         period: _period.label,
         totals: [
-          ReportTotal('Bookings', '$count'),
-          ReportTotal('Value', Fmt.money(value)),
-          ReportTotal('Received', Fmt.money(received), ReportTone.good),
-          ReportTotal('Still to collect', Fmt.money(owed), _owedTone(owed)),
+          ReportTotal(bookingsWords.bookings, '$count'),
+          ReportTotal(bookingsWords.reportValue, Fmt.money(value)),
+          ReportTotal(bookingsWords.received, Fmt.money(received), ReportTone.good),
+          ReportTotal(bookingsWords.reportStillToCollect, Fmt.money(owed), _owedTone(owed)),
         ],
         tables: [
           ReportTable(
-            columns: const [
-              ReportColumn('Month'),
-              ReportColumn('Bookings', number: true),
-              ReportColumn('Value', number: true),
-              ReportColumn('Received', number: true),
-              ReportColumn('To collect', number: true),
+            columns: [
+              ReportColumn(texts.month),
+              ReportColumn(bookingsWords.bookings, number: true),
+              ReportColumn(bookingsWords.reportValue, number: true),
+              ReportColumn(bookingsWords.received, number: true),
+              ReportColumn(bookingsWords.toCollect, number: true),
             ],
             rows: [
               for (final m in months.reversed)
@@ -99,13 +101,13 @@ class _ByMonthState extends State<_ByMonth> {
                 ],
             ],
             total: [
-              const ReportCell('Total'),
+              ReportCell(texts.total),
               ReportCell('$count'),
               ReportCell(Fmt.money(value)),
               ReportCell(Fmt.money(received), ReportTone.good),
               ReportCell(Fmt.money(owed), _owedTone(owed)),
             ],
-            empty: 'No bookings in ${_period.label}.',
+            empty: bookingsWords.reportNoneIn(_period.label),
           ),
         ],
       ),
@@ -127,8 +129,8 @@ class _UseState extends State<_Use> {
   @override
   Widget build(BuildContext context) {
     final c = context.watch<BookingController>();
-    const title = 'Use';
-    if (c.loading) return const ReportView(title: title, doc: null);
+    final title = texts.reportUse;
+    if (c.loading) return ReportView(title: title, doc: null);
     final book = c.book;
     final (from, to) = _period.bounds!;
     final days = (to.difference(from).inHours / 24).round();
@@ -147,19 +149,19 @@ class _UseState extends State<_Use> {
         account: _account(context),
         period: _period.label,
         totals: [
-          ReportTotal('Earned', Fmt.money(earned), ReportTone.good),
-          ReportTotal('Things', '${use.length}'),
-          ReportTotal('Most booked', busiest.isEmpty || busiest.first.days == 0 ? 'None' : busiest.first.item.name),
+          ReportTotal(bookingsWords.reportEarned, Fmt.money(earned), ReportTone.good),
+          ReportTotal(bookingsWords.reportThings, '${use.length}'),
+          ReportTotal(bookingsWords.reportBooked, busiest.isEmpty || busiest.first.days == 0 ? texts.none : busiest.first.item.name),
         ],
         tables: [
           ReportTable(
-            columns: const [
-              ReportColumn('Thing'),
-              ReportColumn('Have', number: true),
-              ReportColumn('Bookings', number: true),
-              ReportColumn('Days booked', number: true),
-              ReportColumn('Use', number: true),
-              ReportColumn('Earned', number: true),
+            columns: [
+              ReportColumn(bookingsWords.reportThing),
+              ReportColumn(bookingsWords.reportHave, number: true),
+              ReportColumn(bookingsWords.bookings, number: true),
+              ReportColumn(bookingsWords.reportDaysBooked, number: true),
+              ReportColumn(texts.reportUse, number: true),
+              ReportColumn(bookingsWords.reportEarned, number: true),
             ],
             rows: [
               for (final u in use)
@@ -167,20 +169,20 @@ class _UseState extends State<_Use> {
                   ReportCell(u.item.name),
                   ReportCell('${u.item.quantity}'),
                   ReportCell(u.bookings == 0 ? '' : '${u.bookings}'),
-                  ReportCell(u.days == 0 ? '' : '${u.days} of $days'),
+                  ReportCell(u.days == 0 ? '' : bookingsWords.reportDaysOf('${u.days}', '$days')),
                   ReportCell(u.days == 0 ? '' : '${(u.days * 100 / days).round()}%'),
                   ReportCell(_money(u.earned), ReportTone.good),
                 ],
             ],
             total: [
-              const ReportCell('Total'),
+              ReportCell(texts.total),
               ReportCell.blank,
               ReportCell.blank,
               ReportCell.blank,
               ReportCell.blank,
               ReportCell(Fmt.money(earned), ReportTone.good),
             ],
-            empty: 'Nothing to hire out yet.',
+            empty: bookingsWords.reportNothing,
           ),
         ],
       ),
@@ -195,8 +197,8 @@ class _Dues extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.watch<BookingController>();
-    const title = 'Dues';
-    if (c.loading) return const ReportView(title: title, doc: null);
+    final title = texts.reportDues;
+    if (c.loading) return ReportView(title: title, doc: null);
     final book = c.book;
     final dues = book.dues;
     final owed = dues.fold(0.0, (s, d) => s + d.owed);
@@ -207,21 +209,21 @@ class _Dues extends StatelessWidget {
       doc: ReportDoc(
         title: title,
         account: _account(context),
-        period: 'As of ${Fmt.dayShort(book.today)}',
+        period: texts.asOf(Fmt.dayShort(book.today)),
         totals: [
-          ReportTotal('Owed', Fmt.money(owed), _owedTone(owed)),
-          ReportTotal('Customers owing', '${dues.length}'),
-          ReportTotal('Already started', Fmt.money(started), _owedTone(started)),
-          ReportTotal('Not started yet', Fmt.money(owed - started)),
+          ReportTotal(bookingsWords.reportOwed, Fmt.money(owed), _owedTone(owed)),
+          ReportTotal(bookingsWords.reportCustomersOwing, '${dues.length}'),
+          ReportTotal(bookingsWords.reportStarted, Fmt.money(started), _owedTone(started)),
+          ReportTotal(bookingsWords.reportNotStarted, Fmt.money(owed - started)),
         ],
         tables: [
           ReportTable(
-            title: 'By customer',
-            columns: const [
-              ReportColumn('Customer'),
-              ReportColumn('Bookings', number: true),
-              ReportColumn('Since'),
-              ReportColumn('Owed', number: true),
+            title: texts.reportByCustomer,
+            columns: [
+              ReportColumn(bookingsWords.customer),
+              ReportColumn(bookingsWords.bookings, number: true),
+              ReportColumn(bookingsWords.reportSince),
+              ReportColumn(bookingsWords.reportOwed, number: true),
             ],
             rows: [
               for (final d in dues)
@@ -235,21 +237,21 @@ class _Dues extends StatelessWidget {
             total: dues.isEmpty
                 ? null
                 : [
-                    const ReportCell('Total'),
+                    ReportCell(texts.total),
                     ReportCell('${unpaid.length}'),
                     ReportCell.blank,
                     ReportCell(Fmt.money(owed), ReportTone.bad),
                   ],
-            empty: 'Nobody owes anything.',
+            empty: bookingsWords.reportNobodyOwes,
             onTap: (r) => openBookingPage(context, dues[r].bookings.first.id),
           ),
           ReportTable(
-            title: 'Each booking',
-            columns: const [
-              ReportColumn('Customer'),
-              ReportColumn('When'),
-              ReportColumn('Total', number: true),
-              ReportColumn('Owed', number: true),
+            title: bookingsWords.reportEach,
+            columns: [
+              ReportColumn(bookingsWords.customer),
+              ReportColumn(bookingsWords.formWhen),
+              ReportColumn(texts.total, number: true),
+              ReportColumn(bookingsWords.reportOwed, number: true),
             ],
             rows: [
               for (final b in unpaid)
@@ -260,7 +262,7 @@ class _Dues extends StatelessWidget {
                   ReportCell(Fmt.money(b.balance), ReportTone.bad),
                 ],
             ],
-            empty: 'None.',
+            empty: bookingsWords.reportNone,
             onTap: (r) => openBookingPage(context, unpaid[r].id),
           ),
         ],
@@ -283,8 +285,8 @@ class _DepositsState extends State<_Deposits> {
   @override
   Widget build(BuildContext context) {
     final c = context.watch<BookingController>();
-    const title = 'Deposits';
-    if (c.loading) return const ReportView(title: title, doc: null);
+    final title = texts.reportDeposits;
+    if (c.loading) return ReportView(title: title, doc: null);
     final book = c.book;
     final (from, to) = _period.bounds!;
     final held = [for (final b in book.bookings) if (b.depositHeld >= 0.005) b];
@@ -302,19 +304,19 @@ class _DepositsState extends State<_Deposits> {
         account: _account(context),
         period: _period.label,
         totals: [
-          ReportTotal('Held now', Fmt.money(book.depositsHeld)),
-          ReportTotal('Given back', Fmt.money(back)),
-          ReportTotal('Kept', Fmt.money(kept), ReportTone.good),
-          ReportTotal('Held for', '${held.length} ${held.length == 1 ? 'booking' : 'bookings'}'),
+          ReportTotal(bookingsWords.depositHeldNow, Fmt.money(book.depositsHeld)),
+          ReportTotal(bookingsWords.depositGivenBack, Fmt.money(back)),
+          ReportTotal(bookingsWords.reportKept, Fmt.money(kept), ReportTone.good),
+          ReportTotal(bookingsWords.reportHeldFor, bookingsWords.bookingsCount(held.length)),
         ],
         tables: [
           ReportTable(
-            title: 'Held now',
-            columns: const [
-              ReportColumn('Customer'),
-              ReportColumn('When'),
-              ReportColumn('Status'),
-              ReportColumn('Held', number: true),
+            title: bookingsWords.depositHeldNow,
+            columns: [
+              ReportColumn(bookingsWords.customer),
+              ReportColumn(bookingsWords.formWhen),
+              ReportColumn(bookingsWords.reportStatus),
+              ReportColumn(bookingsWords.reportHeld, number: true),
             ],
             rows: [
               for (final b in held)
@@ -327,18 +329,18 @@ class _DepositsState extends State<_Deposits> {
             ],
             total: held.isEmpty
                 ? null
-                : [const ReportCell('Total'), ReportCell.blank, ReportCell.blank, ReportCell(Fmt.money(book.depositsHeld))],
-            empty: 'No deposit held.',
+                : [ReportCell(texts.total), ReportCell.blank, ReportCell.blank, ReportCell(Fmt.money(book.depositsHeld))],
+            empty: bookingsWords.reportDepositsNone,
             onTap: (r) => openBookingPage(context, held[r].id),
           ),
           ReportTable(
-            title: 'Settled in ${_period.label}',
-            columns: const [
-              ReportColumn('Customer'),
-              ReportColumn('Date'),
-              ReportColumn('Taken', number: true),
-              ReportColumn('Given back', number: true),
-              ReportColumn('Kept', number: true),
+            title: bookingsWords.reportSettled(_period.label),
+            columns: [
+              ReportColumn(bookingsWords.customer),
+              ReportColumn(texts.date),
+              ReportColumn(bookingsWords.depositTaken, number: true),
+              ReportColumn(bookingsWords.depositGivenBack, number: true),
+              ReportColumn(bookingsWords.reportKept, number: true),
             ],
             rows: [
               for (final (b, given, keep, on) in settled)
@@ -353,13 +355,13 @@ class _DepositsState extends State<_Deposits> {
             total: settled.isEmpty
                 ? null
                 : [
-                    const ReportCell('Total'),
+                    ReportCell(texts.total),
                     ReportCell.blank,
                     ReportCell(Fmt.money(settled.fold(0.0, (s, e) => s + e.$1.depositTaken))),
                     ReportCell(Fmt.money(back)),
                     ReportCell(Fmt.money(kept), ReportTone.good),
                   ],
-            empty: 'No deposit given back or kept in ${_period.label}.',
+            empty: bookingsWords.reportSettledNone(_period.label),
             onTap: (r) => openBookingPage(context, settled[r].$1.id),
           ),
         ],

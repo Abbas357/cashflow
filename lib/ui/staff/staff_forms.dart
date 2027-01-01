@@ -6,6 +6,8 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/responsive.dart';
 import '../../data/models/models.dart';
+import '../../l10n/shared_texts.dart';
+import '../../l10n/staff_texts.dart';
 import '../../state/staff_controller.dart';
 import '../debt/debt_widgets.dart' show DebtButton;
 import '../widgets/common.dart';
@@ -14,7 +16,7 @@ import 'salary_slip.dart';
 import 'staff_widgets.dart';
 
 List<Widget> _actions(BuildContext context, String label, VoidCallback? onSave) => [
-  TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+  TextButton(onPressed: () => Navigator.pop(context), child: Text(texts.cancel)),
   FilledButton(style: FilledButton.styleFrom(minimumSize: const Size(88, 44)), onPressed: onSave, child: Text(label)),
 ];
 
@@ -97,7 +99,7 @@ class _Who extends StatelessWidget {
                   ),
                   if (onChange != null) ...[
                     const SizedBox(width: 8),
-                    Text('Change', style: t.labelLarge?.copyWith(color: scheme.primary)),
+                    Text(texts.change, style: t.labelLarge?.copyWith(color: scheme.primary)),
                   ],
                 ],
               ),
@@ -173,9 +175,9 @@ class _StaffPickerState extends State<_StaffPicker> {
                 controller: _search,
                 autofocus: !context.isPhone,
                 onChanged: (_) => setState(() {}),
-                decoration: const InputDecoration(
-                  hintText: 'Search by name, role or phone',
-                  prefixIcon: Icon(Icons.search_rounded),
+                decoration: InputDecoration(
+                  hintText: staffWords.searchHint,
+                  prefixIcon: const Icon(Icons.search_rounded),
                   isDense: true,
                 ),
               ),
@@ -184,7 +186,7 @@ class _StaffPickerState extends State<_StaffPicker> {
               child: shown.isEmpty
                   ? Padding(
                       padding: const EdgeInsets.all(24),
-                      child: Text('No employee found.', style: t.bodyMedium?.copyWith(color: c.muted)),
+                      child: Text(staffWords.notFound, style: t.bodyMedium?.copyWith(color: c.muted)),
                     )
                   : ListView.builder(
                       shrinkWrap: true,
@@ -213,7 +215,7 @@ class _StaffPickerState extends State<_StaffPicker> {
               alignment: Alignment.centerRight,
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
-                child: TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+                child: TextButton(onPressed: () => Navigator.pop(context), child: Text(texts.cancel)),
               ),
             ),
           ],
@@ -299,8 +301,8 @@ class _PaySalaryPageState extends State<PaySalaryPage> with CashOutMemory {
     final s = _member;
     final amount = feeMoney(_amount.text) ?? 0;
     setState(() {
-      _whoError = s == null ? 'Choose an employee' : null;
-      _amountError = amount <= 0 ? 'Enter the salary paid' : null;
+      _whoError = s == null ? staffWords.choose : null;
+      _amountError = amount <= 0 ? staffWords.payMissing : null;
     });
     if (s == null || _amountError != null) return;
     setState(() => _saving = true);
@@ -327,7 +329,7 @@ class _PaySalaryPageState extends State<PaySalaryPage> with CashOutMemory {
       appBar: AppBar(
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          children: [const Text('Pay salary'), Text(staff.ledger.current?.name ?? '', style: t.labelSmall)],
+          children: [Text(staffWords.pay), Text(staff.ledger.current?.name ?? '', style: t.labelSmall)],
         ),
       ),
       body: ListView(
@@ -336,7 +338,7 @@ class _PaySalaryPageState extends State<PaySalaryPage> with CashOutMemory {
           if (s == null || mo == null)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 24),
-              child: Text('Add an employee first.', style: t.bodyMedium, textAlign: TextAlign.center),
+              child: Text(staffWords.addEmployeeFirst, style: t.bodyMedium, textAlign: TextAlign.center),
             )
           else ...[
             _Who(
@@ -347,7 +349,7 @@ class _PaySalaryPageState extends State<PaySalaryPage> with CashOutMemory {
             ),
             const SizedBox(height: 14),
             MonthField(
-              label: 'Salary for',
+              label: staffWords.payFor,
               value: _month,
               months: monthsFor(s),
               onChanged: (m) => setState(() {
@@ -361,7 +363,7 @@ class _PaySalaryPageState extends State<PaySalaryPage> with CashOutMemory {
             _amountBox(
               context,
               _amount,
-              label: 'Amount paid',
+              label: staffWords.payAmount,
               color: color,
               error: _amountError,
               onChanged: (_) => setState(() => _amountError = null),
@@ -369,13 +371,13 @@ class _PaySalaryPageState extends State<PaySalaryPage> with CashOutMemory {
             ),
             if (amount > 0) _After(month: mo, paying: amount),
             const SizedBox(height: 16),
-            DayField(label: 'Paid on', value: _date, last: DateTime.now(), onChanged: (d) => setState(() => _date = d)),
+            DayField(label: staffWords.paidOn, value: _date, last: DateTime.now(), onChanged: (d) => setState(() => _date = d)),
             const SizedBox(height: 14),
             TextField(
               controller: _note,
               maxLength: 200,
               textCapitalization: TextCapitalization.sentences,
-              decoration: const InputDecoration(labelText: 'Notes (optional)', hintText: 'Cash, bank transfer', counterText: ''),
+              decoration: InputDecoration(labelText: texts.notesOptional, hintText: staffWords.payNoteHint, counterText: ''),
             ),
             const SizedBox(height: 14),
             cashOutChoice(),
@@ -386,7 +388,7 @@ class _PaySalaryPageState extends State<PaySalaryPage> with CashOutMemory {
         child: Padding(
           padding: EdgeInsets.fromLTRB(side, 8, side, 12 + MediaQuery.viewInsetsOf(context).bottom),
           child: DebtButton(
-            label: 'Pay salary',
+            label: staffWords.pay,
             icon: paySalaryIcon,
             color: color,
             onTap: _saving || s == null || !staff.canEdit ? null : _save,
@@ -416,10 +418,10 @@ class _Lines extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          for (final (what, v) in payLines(mo)) PayLine(what, v, signed: what != baseLabel(mo)),
+          for (final (i, (what, v)) in payLines(mo).indexed) PayLine(what, v, signed: i > 0),
           Divider(height: 14, color: c.hairline),
-          PayLine('Net payable', mo.due, signed: false, style: t.titleSmall),
-          if (mo.paid >= 0.005) PayLine('Paid already', -mo.paid),
+          PayLine(staffWords.netPayable, mo.due, signed: false, style: t.titleSmall),
+          if (mo.paid >= 0.005) PayLine(staffWords.paidAlready, -mo.paid),
         ],
       ),
     );
@@ -439,10 +441,10 @@ class _After extends StatelessWidget {
     final left = ((month.left * 100).round() - (paying * 100).round()) / 100;
     final next = Fmt.month(monthAfter(month.month, 1));
     final (text, color) = left.abs() < 0.005
-        ? ('Paid in full for ${Fmt.month(month.month)}.', c.inText)
+        ? (staffWords.payAfterFull(Fmt.month(month.month)), c.inText)
         : left > 0
-        ? ('${Fmt.money(left)} still owed, carried to $next.', warnColor(context))
-        : ('${Fmt.money(-left)} paid ahead, taken off $next.', c.muted);
+        ? (staffWords.payAfterOwed(Fmt.money(left), next), warnColor(context))
+        : (staffWords.payAfterAhead(Fmt.money(-left), next), c.muted);
     return Padding(
       padding: const EdgeInsets.only(top: 8, left: 4),
       child: Text(text, style: t.bodySmall?.copyWith(color: color, fontWeight: FontWeight.w600)),
@@ -460,7 +462,7 @@ Future<void> openPayAll(BuildContext context, DateTime month) async {
     ),
     height: 820,
   );
-  if (n != null && n > 0 && context.mounted) toast(context, n == 1 ? 'Salary paid' : 'Paid $n salaries');
+  if (n != null && n > 0 && context.mounted) toast(context, staffWords.toastPaid(n));
 }
 
 class PayAllPage extends StatefulWidget {
@@ -518,7 +520,7 @@ class _PayAllPageState extends State<PayAllPage> with CashOutMemory {
       appBar: AppBar(
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          children: [const Text('Pay everyone'), Text(Fmt.month(m), style: t.labelSmall)],
+          children: [Text(staffWords.payAll), Text(Fmt.month(m), style: t.labelSmall)],
         ),
       ),
       body: LazyList(
@@ -526,8 +528,8 @@ class _PayAllPageState extends State<PayAllPage> with CashOutMemory {
         head: [
           Text(
             _all.isEmpty
-                ? 'Everyone is paid for ${Fmt.month(m)}.'
-                : 'Each is paid what is still owed. Untick anyone to pay them on their own later.',
+                ? staffWords.payAllDone(Fmt.month(m))
+                : staffWords.payAllText,
             style: t.bodyMedium?.copyWith(color: c.muted),
           ),
           const SizedBox(height: 10),
@@ -555,13 +557,13 @@ class _PayAllPageState extends State<PayAllPage> with CashOutMemory {
         },
         tail: [
           const SizedBox(height: 16),
-          DayField(label: 'Paid on', value: _date, last: DateTime.now(), onChanged: (d) => setState(() => _date = d)),
+          DayField(label: staffWords.paidOn, value: _date, last: DateTime.now(), onChanged: (d) => setState(() => _date = d)),
           const SizedBox(height: 14),
           cashOutChoice(),
           if (record && staff.cashBooks.isNotEmpty)
             Padding(
               padding: const EdgeInsets.only(top: 6, left: 4),
-              child: Text('One Cash Out line for each salary.', style: t.bodySmall?.copyWith(color: c.muted)),
+              child: Text(staffWords.payAllLines, style: t.bodySmall?.copyWith(color: c.muted)),
             ),
         ],
       ),
@@ -569,7 +571,7 @@ class _PayAllPageState extends State<PayAllPage> with CashOutMemory {
         child: Padding(
           padding: EdgeInsets.fromLTRB(side, 8, side, 12 + MediaQuery.viewInsetsOf(context).bottom),
           child: DebtButton(
-            label: n == 0 ? 'Pay everyone' : 'Pay $n, ${Fmt.money(_total)}',
+            label: n == 0 ? staffWords.payAll : staffWords.payAllChosen(n, Fmt.money(_total)),
             icon: paySalaryIcon,
             color: staffColors(context).pay,
             onTap: _saving || n == 0 || !staff.canEdit ? null : _save,
@@ -670,11 +672,11 @@ class _AdvancePageState extends State<AdvancePage> with CashOutMemory {
     final amount = feeMoney(_amount.text) ?? 0;
     final each = _spread ? feeMoney(_each.text) : null;
     setState(() {
-      _whoError = s == null ? 'Choose an employee' : null;
-      _amountError = amount <= 0 ? 'Enter the advance given' : null;
+      _whoError = s == null ? staffWords.choose : null;
+      _amountError = amount <= 0 ? staffWords.advanceMissing : null;
       _eachError = _spread && (each == null || each <= 0)
-          ? 'Enter what comes off each month'
-          : (_spread && each! >= amount ? 'Less than the advance, or take it all at once' : null);
+          ? staffWords.advanceEachMissing
+          : (_spread && each! >= amount ? staffWords.advanceEachTooMuch : null);
     });
     if (s == null || _amountError != null || _eachError != null) return;
     setState(() => _saving = true);
@@ -714,7 +716,7 @@ class _AdvancePageState extends State<AdvancePage> with CashOutMemory {
       appBar: AppBar(
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          children: [const Text('Give advance'), Text(staff.ledger.current?.name ?? '', style: t.labelSmall)],
+          children: [Text(staffWords.advanceGive), Text(staff.ledger.current?.name ?? '', style: t.labelSmall)],
         ),
       ),
       body: ListView(
@@ -723,7 +725,7 @@ class _AdvancePageState extends State<AdvancePage> with CashOutMemory {
           if (s == null)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 24),
-              child: Text('Add an employee first.', style: t.bodyMedium, textAlign: TextAlign.center),
+              child: Text(staffWords.addEmployeeFirst, style: t.bodyMedium, textAlign: TextAlign.center),
             )
           else ...[
             _Who(
@@ -738,7 +740,7 @@ class _AdvancePageState extends State<AdvancePage> with CashOutMemory {
               Padding(
                 padding: const EdgeInsets.only(top: 6, left: 12),
                 child: Text(
-                  '${Fmt.money(out)} of earlier advances is still to come off their pay.',
+                  staffWords.advanceEarlier(Fmt.money(out)),
                   style: t.bodySmall?.copyWith(color: warnColor(context)),
                 ),
               ),
@@ -746,20 +748,20 @@ class _AdvancePageState extends State<AdvancePage> with CashOutMemory {
             _amountBox(
               context,
               _amount,
-              label: 'Advance given',
+              label: staffWords.advanceGiven,
               color: color,
               error: _amountError,
               onChanged: (_) => setState(() => _amountError = null),
             ),
             const SizedBox(height: 16),
-            DayField(label: 'Given on', value: _date, last: DateTime.now(), onChanged: (d) => setState(() => _date = d)),
+            DayField(label: staffWords.advanceGivenOnDay, value: _date, last: DateTime.now(), onChanged: (d) => setState(() => _date = d)),
             const SizedBox(height: 16),
-            Text('Take it off their pay', style: t.labelLarge),
+            Text(staffWords.advanceTake, style: t.labelLarge),
             const SizedBox(height: 8),
             SegmentedButton<bool>(
-              segments: const [
-                ButtonSegment(value: false, label: Text('All at once'), icon: Icon(Icons.looks_one_outlined)),
-                ButtonSegment(value: true, label: Text('Over months'), icon: Icon(Icons.date_range_outlined)),
+              segments: [
+                ButtonSegment(value: false, label: Text(staffWords.advanceAtOnce), icon: const Icon(Icons.looks_one_outlined)),
+                ButtonSegment(value: true, label: Text(staffWords.advanceOverMonths), icon: const Icon(Icons.date_range_outlined)),
               ],
               selected: {_spread},
               onSelectionChanged: (v) => setState(() {
@@ -769,7 +771,7 @@ class _AdvancePageState extends State<AdvancePage> with CashOutMemory {
             ),
             const SizedBox(height: 14),
             MonthField(
-              label: 'From the pay of',
+              label: staffWords.advanceFrom,
               value: _from,
               months: monthsFor(s),
               onChanged: (m) => setState(() => _from = m),
@@ -778,7 +780,7 @@ class _AdvancePageState extends State<AdvancePage> with CashOutMemory {
               const SizedBox(height: 14),
               feeAmountField(
                 _each,
-                label: 'Taken off each month',
+                label: staffWords.advanceEach,
                 error: _eachError,
                 onChanged: (_) => setState(() => _eachError = null),
               ),
@@ -789,7 +791,7 @@ class _AdvancePageState extends State<AdvancePage> with CashOutMemory {
                 child: Text(_spreadText(parts), style: t.bodySmall?.copyWith(color: c.muted)),
               ),
             const SizedBox(height: 14),
-            ReasonField(controller: _reason, kind: StaffKind.advance, hint: 'Medical, a wedding, school fees'),
+            ReasonField(controller: _reason, kind: StaffKind.advance, hint: staffWords.advanceReasonHint),
             const SizedBox(height: 14),
             cashOutChoice(),
           ],
@@ -799,7 +801,7 @@ class _AdvancePageState extends State<AdvancePage> with CashOutMemory {
         child: Padding(
           padding: EdgeInsets.fromLTRB(side, 8, side, 12 + MediaQuery.viewInsetsOf(context).bottom),
           child: DebtButton(
-            label: 'Give advance',
+            label: staffWords.advanceGive,
             icon: advanceIcon,
             color: color,
             onTap: _saving || s == null || !staff.canEdit ? null : _save,
@@ -811,11 +813,12 @@ class _AdvancePageState extends State<AdvancePage> with CashOutMemory {
 }
 
 String _spreadText(List<(DateTime, int)> parts) {
-  if (parts.length == 1) return 'Taken off the pay of ${Fmt.month(parts.single.$1)}.';
+  if (parts.length == 1) return staffWords.takenOff(Fmt.month(parts.single.$1));
   final first = parts.first, last = parts.last;
-  final odd = last.$2 != first.$2;
-  return '${Fmt.money(first.$2 / 100)} a month from ${Fmt.month(first.$1)} to ${Fmt.month(last.$1)}, '
-      '${parts.length} months${odd ? ', the last ${Fmt.money(last.$2 / 100)}' : ''}.';
+  final amount = Fmt.money(first.$2 / 100), from = Fmt.month(first.$1), to = Fmt.month(last.$1);
+  return last.$2 == first.$2
+      ? staffWords.advanceSpread(parts.length, amount, from, to)
+      : staffWords.advanceSpreadLast(parts.length, amount, from, to, Fmt.money(last.$2 / 100));
 }
 
 Future<void> openAdjust(BuildContext context, StaffState staff, StaffKind kind, DateTime month) {
@@ -857,11 +860,11 @@ class _AdjustDialogState extends State<_AdjustDialog> {
   }
 
   (String title, String label, String hint, String button) get _words => switch (widget.kind) {
-    StaffKind.bonus => ('Add a bonus', 'Bonus', 'Eid, Diwali, overtime, good work', 'Add bonus'),
-    StaffKind.deduction => ('Add a deduction', 'Deduction', 'Damage, a loss, a fine', 'Add deduction'),
-    StaffKind.absence => ('Days absent', 'Days absent', 'Sick, leave without pay', 'Cut pay'),
-    StaffKind.days => ('Days worked', 'Days worked', 'Week 1, the wedding season', 'Add days'),
-    StaffKind.advance => ('Give advance', 'Advance', '', 'Give advance'),
+    StaffKind.bonus => (staffWords.bonusAdd, staffWords.bonus, staffWords.bonusHint, staffWords.addBonus),
+    StaffKind.deduction => (staffWords.deductionAdd, staffWords.deduction, staffWords.deductionHint, staffWords.addDeduction),
+    StaffKind.absence => (staffWords.daysAbsent, staffWords.daysAbsent, staffWords.daysAbsentHint, staffWords.daysAbsentDo),
+    StaffKind.days => (staffWords.daysWorked, staffWords.daysWorked, staffWords.daysWorkedHint, staffWords.daysWorkedDo),
+    StaffKind.advance => (staffWords.advanceGive, staffWords.advance, '', staffWords.advanceGive),
   };
 
   Future<void> _save() async {
@@ -870,9 +873,9 @@ class _AdjustDialogState extends State<_AdjustDialog> {
     final dim = daysInMonth(_month);
     setState(() {
       _error = v <= 0
-          ? (_days ? 'Enter the number of days' : 'Enter the amount')
+          ? (_days ? staffWords.daysMissing : staffWords.amountMissing)
           : _days && v > dim
-          ? '${Fmt.month(_month)} has $dim days'
+          ? staffWords.daysTooMany(Fmt.month(_month), dim)
           : null;
     });
     if (_error != null) return;
@@ -910,12 +913,13 @@ class _AdjustDialogState extends State<_AdjustDialog> {
     final say = switch (widget.kind) {
       StaffKind.absence =>
         s.daily
-            ? 'Cuts ${Fmt.money(rate)} a day.'
-            : 'Cuts ${Fmt.money(rate)} ÷ $dim days = ${Fmt.money((rate / dim * 100).round() / 100)} a day.',
-      StaffKind.days => 'Paid ${Fmt.money(rate)} a day.',
-      StaffKind.bonus => 'Added to the pay of ${Fmt.month(_month)}.',
-      _ => 'Taken off the pay of ${Fmt.month(_month)}.',
+            ? staffWords.cutsDaily(Fmt.money(rate))
+            : staffWords.cutsMonthly(Fmt.money(rate), dim, Fmt.money((rate / dim * 100).round() / 100)),
+      StaffKind.days => staffWords.paidADay(Fmt.money(rate)),
+      StaffKind.bonus => staffWords.addedTo(Fmt.month(_month)),
+      _ => staffWords.takenOff(Fmt.month(_month)),
     };
+    final sum = Fmt.money((money * 100).round() / 100);
     return AlertDialog(
       title: Text(title),
       content: SizedBox(
@@ -935,7 +939,7 @@ class _AdjustDialogState extends State<_AdjustDialog> {
                   inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))],
                   onChanged: (_) => setState(() => _error = null),
                   onSubmitted: (_) => _save(),
-                  decoration: InputDecoration(labelText: label, errorText: _error, suffixText: 'days'),
+                  decoration: InputDecoration(labelText: label, errorText: _error, suffixText: staffWords.daysAfter),
                 )
               else
                 feeAmountField(
@@ -947,11 +951,11 @@ class _AdjustDialogState extends State<_AdjustDialog> {
                   onSubmitted: (_) => _save(),
                 ),
               const SizedBox(height: 14),
-              MonthField(label: 'In the pay of', value: _month, months: monthsFor(s), onChanged: (m) => setState(() => _month = m)),
+              MonthField(label: staffWords.inPayOf, value: _month, months: monthsFor(s), onChanged: (m) => setState(() => _month = m)),
               const SizedBox(height: 8),
               Text(
                 v > 0 && _days
-                    ? '$say ${widget.kind == StaffKind.days ? 'Adds' : 'Takes off'} ${Fmt.money((money * 100).round() / 100)}.'
+                    ? '$say ${widget.kind == StaffKind.days ? staffWords.addsToPay(sum) : staffWords.takesOff(sum)}'
                     : say,
                 style: t.bodySmall?.copyWith(color: c.muted),
               ),
@@ -1009,7 +1013,7 @@ class _RaiseDialogState extends State<_RaiseDialog> {
   Future<void> _save() async {
     final v = feeMoney(_amount.text);
     if (v == null || v < 0) {
-      setState(() => _error = widget.staff.daily ? 'Enter the new pay for one day' : 'Enter the new monthly salary');
+      setState(() => _error = widget.staff.daily ? staffWords.raiseDailyMissing : staffWords.raiseMissing);
       return;
     }
     Navigator.pop(context);
@@ -1024,7 +1028,7 @@ class _RaiseDialogState extends State<_RaiseDialog> {
     final before = monthAfter(_from, -1);
     final paid = s.months.where((m) => !m.month.isBefore(_from) && m.paid >= 0.005).length;
     return AlertDialog(
-      title: Text(s.daily ? 'Change the daily wage' : 'Raise salary'),
+      title: Text(s.daily ? staffWords.raiseDaily : staffWords.raise),
       content: SizedBox(
         width: 440,
         child: SingleChildScrollView(
@@ -1032,30 +1036,30 @@ class _RaiseDialogState extends State<_RaiseDialog> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text('${s.name} is paid ${payText(s.daily, s.salaryNow)} now.', style: t.bodyMedium),
+              Text(staffWords.raiseNow(s.member.per, s.name, Fmt.money(s.salaryNow)), style: t.bodyMedium),
               const SizedBox(height: 14),
               feeAmountField(
                 _amount,
-                label: s.daily ? 'New pay for one day' : 'New monthly salary',
+                label: s.daily ? staffWords.raiseDailyNew : staffWords.raiseNew,
                 error: _error,
                 autofocus: true,
                 onChanged: (_) => setState(() => _error = null),
                 onSubmitted: (_) => _save(),
               ),
               const SizedBox(height: 14),
-              MonthField(label: 'From', value: _from, months: _months, onChanged: (m) => setState(() => _from = m)),
+              MonthField(label: staffWords.raiseFrom, value: _from, months: _months, onChanged: (m) => setState(() => _from = m)),
               const SizedBox(height: 8),
               Text(
                 before.isBefore(s.firstMonth)
-                    ? 'From the first month.'
-                    : '${Fmt.month(before)} and earlier stay at ${payText(s.daily, s.salaryIn(before))}.',
+                    ? staffWords.raiseFirstMonth
+                    : staffWords.raiseEarlier(s.member.per, Fmt.month(before), Fmt.money(s.salaryIn(before))),
                 style: t.bodySmall?.copyWith(color: c.muted),
               ),
               if (paid > 0)
                 Padding(
                   padding: const EdgeInsets.only(top: 4),
                   child: Text(
-                    'Salary already paid for those months counts towards the new amount.',
+                    staffWords.raiseAlreadyPaid,
                     style: t.bodySmall?.copyWith(color: warnColor(context)),
                   ),
                 ),
@@ -1063,7 +1067,7 @@ class _RaiseDialogState extends State<_RaiseDialog> {
           ),
         ),
       ),
-      actions: _actions(context, 'Save', _save),
+      actions: _actions(context, texts.save, _save),
     );
   }
 }
@@ -1112,7 +1116,7 @@ class _LeaveDialogState extends State<_LeaveDialog> {
     final s = widget.staff;
     final owed = _owed;
     return AlertDialog(
-      title: Text('${s.name} is leaving'),
+      title: Text(staffWords.leavingTitle(s.name)),
       content: SizedBox(
         width: 440,
         child: Column(
@@ -1120,7 +1124,7 @@ class _LeaveDialogState extends State<_LeaveDialog> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             DayField(
-              label: 'Last day',
+              label: staffWords.leavingLastDay,
               value: _end,
               icon: Icons.logout_rounded,
               first: s.member.joinedOn,
@@ -1130,17 +1134,17 @@ class _LeaveDialogState extends State<_LeaveDialog> {
             const SizedBox(height: 8),
             Text(
               s.daily
-                  ? 'Paid for the days worked up to then. Their history stays.'
-                  : 'Paid up to that day and not after. Any advance still to come off is taken from the last pay. Their history stays.',
+                  ? staffWords.leavingDaily
+                  : staffWords.leavingMonthly,
               style: t.bodySmall?.copyWith(color: c.muted),
             ),
             const SizedBox(height: 10),
             Text(
               owed >= 0.005
-                  ? 'Still to pay them then: ${Fmt.money(owed)}.'
+                  ? staffWords.leavingOwed(Fmt.money(owed))
                   : owed <= -0.005
-                  ? 'They will owe you ${Fmt.money(-owed)}.'
-                  : 'Nothing will be owed either way.',
+                  ? staffWords.leavingOwes(Fmt.money(-owed))
+                  : staffWords.leavingNothing,
               style: t.bodyMedium?.copyWith(
                 fontWeight: FontWeight.w600,
                 color: owed.abs() < 0.005 ? c.inText : (owed > 0 ? c.outText : warnColor(context)),
@@ -1149,7 +1153,7 @@ class _LeaveDialogState extends State<_LeaveDialog> {
           ],
         ),
       ),
-      actions: _actions(context, 'Employee leaving', _save),
+      actions: _actions(context, staffWords.leaving, _save),
     );
   }
 }
@@ -1181,7 +1185,7 @@ class _PayDayDialogState extends State<_PayDayDialog> {
     final t = Theme.of(context).textTheme;
     final c = context.cash;
     return AlertDialog(
-      title: const Text('Pay day'),
+      title: Text(staffWords.payDay),
       content: SizedBox(
         width: 400,
         child: Column(
@@ -1192,24 +1196,22 @@ class _PayDayDialogState extends State<_PayDayDialog> {
               initialValue: _day,
               isExpanded: true,
               menuMaxHeight: 360,
-              decoration: const InputDecoration(labelText: "A month's salary is paid on", prefixIcon: Icon(Icons.event_outlined)),
+              decoration: InputDecoration(labelText: staffWords.payDayLabel, prefixIcon: const Icon(Icons.event_outlined)),
               items: [
                 for (final d in [StaffSettings.lastDay, for (var i = 1; i <= 28; i++) i])
-                  DropdownMenuItem(value: d, child: Text(_capital(payDayText(d)))),
+                  DropdownMenuItem(value: d, child: Text(d == StaffSettings.lastDay ? staffWords.payDayChoiceLast : staffWords.payDayChoice('$d'))),
               ],
               onChanged: (d) => setState(() => _day = d ?? _day),
             ),
             const SizedBox(height: 10),
             Text(
-              'Until then the main screen shows the month being paid, and a reminder comes on the day for anyone not paid.',
+              staffWords.payDayText,
               style: t.bodySmall?.copyWith(color: c.muted),
             ),
           ],
         ),
       ),
-      actions: _actions(context, 'Save', _save),
+      actions: _actions(context, texts.save, _save),
     );
   }
 }
-
-String _capital(String s) => s.isEmpty ? s : '${s[0].toUpperCase()}${s.substring(1)}';

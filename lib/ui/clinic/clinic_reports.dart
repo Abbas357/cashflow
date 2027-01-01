@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/utils/formatters.dart';
+import '../../l10n/clinic_texts.dart';
+import '../../l10n/shared_texts.dart';
 import '../../state/clinic_controller.dart';
 import '../../state/ledger_controller.dart';
 import '../../state/settings_controller.dart';
@@ -51,8 +53,8 @@ class _DailyState extends State<_Daily> {
   @override
   Widget build(BuildContext context) {
     final c = context.watch<ClinicController>();
-    const title = 'Daily summary';
-    if (c.loading) return const ReportView(title: title, doc: null);
+    final title = texts.reportDailySummary;
+    if (c.loading) return ReportView(title: title, doc: null);
     final book = c.book;
     final days = book.daily(_period.bounds!.$1);
     double sum(double Function(ClinicDay) f) => days.fold(0.0, (s, d) => s + f(d));
@@ -66,20 +68,20 @@ class _DailyState extends State<_Daily> {
         account: _account(context),
         period: _period.label,
         totals: [
-          ReportTotal('Patients', '$patients'),
-          ReportTotal('Charged', Fmt.money(charged)),
-          ReportTotal('Collected', Fmt.money(collected), ReportTone.good),
-          ReportTotal('Still owed', Fmt.money(owed), _owedTone(owed)),
+          ReportTotal(clinicWords.patients, '$patients'),
+          ReportTotal(clinicWords.charged, Fmt.money(charged)),
+          ReportTotal(texts.collected, Fmt.money(collected), ReportTone.good),
+          ReportTotal(texts.stillOwed, Fmt.money(owed), _owedTone(owed)),
         ],
         tables: [
           ReportTable(
-            columns: const [
-              ReportColumn('Day'),
-              ReportColumn('Patients', number: true),
-              ReportColumn('Charged', number: true),
-              ReportColumn('Discounts', number: true),
-              ReportColumn('Collected', number: true),
-              ReportColumn('Owed', number: true),
+            columns: [
+              ReportColumn(clinicWords.reportByDay),
+              ReportColumn(clinicWords.patients, number: true),
+              ReportColumn(clinicWords.charged, number: true),
+              ReportColumn(clinicWords.reportDiscounts, number: true),
+              ReportColumn(texts.collected, number: true),
+              ReportColumn(clinicWords.owed, number: true),
             ],
             rows: [
               for (final d in days.reversed)
@@ -93,14 +95,14 @@ class _DailyState extends State<_Daily> {
                 ],
             ],
             total: [
-              const ReportCell('Total'),
+              ReportCell(texts.total),
               ReportCell('$patients'),
               ReportCell(Fmt.money(charged)),
               ReportCell(_money(off)),
               ReportCell(Fmt.money(collected), ReportTone.good),
               ReportCell(Fmt.money(owed), _owedTone(owed)),
             ],
-            empty: 'No visits in ${_period.label}.',
+            empty: clinicWords.reportVisitsNone(_period.label),
           ),
         ],
       ),
@@ -122,8 +124,8 @@ class _ByDoctorState extends State<_ByDoctor> {
   @override
   Widget build(BuildContext context) {
     final c = context.watch<ClinicController>();
-    const title = 'By doctor';
-    if (c.loading) return const ReportView(title: title, doc: null);
+    final title = texts.reportByDoctor;
+    if (c.loading) return ReportView(title: title, doc: null);
     final (from, to) = _period.bounds!;
     final rows = [
       for (final s in c.book.shares(from, to))
@@ -144,26 +146,26 @@ class _ByDoctorState extends State<_ByDoctor> {
         account: _account(context),
         period: _period.label,
         totals: [
-          ReportTotal('Patients', '$patients'),
-          ReportTotal('Charged', Fmt.money(charged)),
-          ReportTotal('Doctors\' share', Fmt.money(share)),
-          ReportTotal('Owed to doctors now', Fmt.money(owed), _owedTone(owed)),
+          ReportTotal(clinicWords.patients, '$patients'),
+          ReportTotal(clinicWords.charged, Fmt.money(charged)),
+          ReportTotal(clinicWords.reportDoctorsShare, Fmt.money(share)),
+          ReportTotal(clinicWords.reportDoctorsOwed, Fmt.money(owed), _owedTone(owed)),
         ],
         tables: [
           ReportTable(
-            columns: const [
-              ReportColumn('Doctor'),
-              ReportColumn('Share rule'),
-              ReportColumn('Patients', number: true),
-              ReportColumn('Charged', number: true),
-              ReportColumn('Share', number: true),
-              ReportColumn('Paid to them', number: true),
-              ReportColumn('Owed to them now', number: true),
+            columns: [
+              ReportColumn(clinicWords.doctor),
+              ReportColumn(clinicWords.reportShareRule),
+              ReportColumn(clinicWords.patients, number: true),
+              ReportColumn(clinicWords.charged, number: true),
+              ReportColumn(clinicWords.reportShare, number: true),
+              ReportColumn(clinicWords.reportPaid, number: true),
+              ReportColumn(clinicWords.reportOwedNow, number: true),
             ],
             rows: [
               for (final r in rows)
                 [
-                  ReportCell(r.doctor.active ? r.doctor.name : '${r.doctor.name} (left)'),
+                  ReportCell(r.doctor.active ? r.doctor.name : clinicWords.doctorLeft(r.doctor.name)),
                   ReportCell(shareText(r.doctor.rule)),
                   ReportCell(r.patients == 0 ? '' : '${r.patients}'),
                   ReportCell(_money(r.charged)),
@@ -173,7 +175,7 @@ class _ByDoctorState extends State<_ByDoctor> {
                 ],
             ],
             total: [
-              const ReportCell('Total'),
+              ReportCell(texts.total),
               ReportCell.blank,
               ReportCell('$patients'),
               ReportCell(Fmt.money(charged)),
@@ -181,7 +183,7 @@ class _ByDoctorState extends State<_ByDoctor> {
               ReportCell(Fmt.money(paid), ReportTone.good),
               ReportCell(Fmt.money(owed), _owedTone(owed)),
             ],
-            empty: 'No doctors yet.',
+            empty: clinicWords.reportDoctorsNone,
           ),
         ],
       ),
@@ -203,8 +205,8 @@ class _ByServiceState extends State<_ByService> {
   @override
   Widget build(BuildContext context) {
     final c = context.watch<ClinicController>();
-    const title = 'By service';
-    if (c.loading) return const ReportView(title: title, doc: null);
+    final title = texts.reportByService;
+    if (c.loading) return ReportView(title: title, doc: null);
     final (from, to) = _period.bounds!;
     final use = c.book.serviceUse(from, to);
     final times = use.fold(0, (s, u) => s + u.times);
@@ -222,18 +224,18 @@ class _ByServiceState extends State<_ByService> {
         account: _account(context),
         period: _period.label,
         totals: [
-          ReportTotal('Services given', '$times'),
-          ReportTotal('Fees', Fmt.money(amount)),
-          ReportTotal('Most given', top.isEmpty ? 'None' : top.first.name),
+          ReportTotal(clinicWords.reportGiven, '$times'),
+          ReportTotal(clinicWords.fees, Fmt.money(amount)),
+          ReportTotal(clinicWords.reportMost, top.isEmpty ? clinicWords.reportMostNone : top.first.name),
         ],
         tables: [
           ReportTable(
-            columns: const [ReportColumn('Service'), ReportColumn('Times', number: true), ReportColumn('Amount', number: true)],
+            columns: [ReportColumn(clinicWords.service), ReportColumn(clinicWords.reportTimes, number: true), ReportColumn(texts.amount, number: true)],
             rows: [
               for (final u in use) [ReportCell(u.name), ReportCell('${u.times}'), ReportCell(Fmt.money(u.amount))],
             ],
-            total: [const ReportCell('Total'), ReportCell('$times'), ReportCell(Fmt.money(amount))],
-            empty: 'No services given in ${_period.label}.',
+            total: [ReportCell(texts.total), ReportCell('$times'), ReportCell(Fmt.money(amount))],
+            empty: clinicWords.reportGivenNone(_period.label),
           ),
         ],
       ),
@@ -248,8 +250,8 @@ class _Dues extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.watch<ClinicController>();
-    const title = 'Patient dues';
-    if (c.loading) return const ReportView(title: title, doc: null);
+    final title = texts.reportPatientDues;
+    if (c.loading) return ReportView(title: title, doc: null);
     final book = c.book;
     final dues = book.dues;
     final owed = dues.fold(0.0, (s, d) => s + d.owed);
@@ -261,20 +263,20 @@ class _Dues extends StatelessWidget {
       doc: ReportDoc(
         title: title,
         account: _account(context),
-        period: 'As of ${Fmt.dayShort(book.today)}',
+        period: texts.asOf(Fmt.dayShort(book.today)),
         totals: [
-          ReportTotal('Owed', Fmt.money(owed), _owedTone(owed)),
-          ReportTotal('Patients owing', '${dues.length}'),
-          ReportTotal('Owing over 30 days', Fmt.money(old), _owedTone(old)),
+          ReportTotal(clinicWords.owed, Fmt.money(owed), _owedTone(owed)),
+          ReportTotal(clinicWords.reportOwing, '${dues.length}'),
+          ReportTotal(clinicWords.reportOldOwed, Fmt.money(old), _owedTone(old)),
         ],
         tables: [
           ReportTable(
-            columns: const [
-              ReportColumn('Patient'),
-              ReportColumn('Phone'),
-              ReportColumn('Visits', number: true),
-              ReportColumn('Since'),
-              ReportColumn('Owed', number: true),
+            columns: [
+              ReportColumn(clinicWords.patient),
+              ReportColumn(texts.phone),
+              ReportColumn(clinicWords.reportVisits, number: true),
+              ReportColumn(clinicWords.reportSince),
+              ReportColumn(clinicWords.owed, number: true),
             ],
             rows: [
               for (final d in dues)
@@ -288,8 +290,8 @@ class _Dues extends StatelessWidget {
             ],
             total: dues.isEmpty
                 ? null
-                : [const ReportCell('Total'), ReportCell.blank, ReportCell('$visits'), ReportCell.blank, ReportCell(Fmt.money(owed), ReportTone.bad)],
-            empty: 'Nobody owes anything.',
+                : [ReportCell(texts.total), ReportCell.blank, ReportCell('$visits'), ReportCell.blank, ReportCell(Fmt.money(owed), ReportTone.bad)],
+            empty: clinicWords.nobodyOwes,
             onTap: (r) => openVisitPage(context, dues[r].visits.first.id),
           ),
         ],

@@ -5,6 +5,8 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/responsive.dart';
 import '../../data/models/models.dart';
+import '../../l10n/instalments_texts.dart';
+import '../../l10n/shared_texts.dart';
 import '../../services/contact_picker.dart';
 import '../../state/instalment_controller.dart';
 import '../debt/debt_widgets.dart' show DebtButton;
@@ -97,9 +99,9 @@ class _Party {
       p.phone.trim() != phone.text.trim() || (p.email.isNotEmpty && email.text.trim().isEmpty) || (book.lastDetails(p.id) != null && card.text.trim().isEmpty && address.text.trim().isEmpty);
 
   bool check() {
-    nameError = name.text.trim().isEmpty ? 'Enter a name' : null;
+    nameError = name.text.trim().isEmpty ? texts.nameMissing : null;
     final e = email.text.trim();
-    emailError = e.isNotEmpty && !looksLikeEmail(e) ? 'That does not look like an email address' : null;
+    emailError = e.isNotEmpty && !looksLikeEmail(e) ? texts.emailWrong : null;
     if (emailError != null) more = true;
     return nameError == null && emailError == null;
   }
@@ -229,12 +231,12 @@ class _PlanFormState extends State<_PlanForm> {
     setState(() {
       _tried = true;
       final ok = [for (final p in people) p.check()];
-      _priceError = price <= 0 ? 'Enter the instalment price' : null;
-      _advanceError = price > 0 && planCents(advance) >= planCents(price) ? 'Nothing is left to pay by instalments' : null;
+      _priceError = price <= 0 ? instalmentsWords.priceMissing : null;
+      _advanceError = price > 0 && planCents(advance) >= planCents(price) ? instalmentsWords.priceNothingLeft : null;
       if (ok.contains(false)) people[ok.indexOf(false)].focus.requestFocus();
     });
     if (people.any((p) => p.nameError != null || p.emailError != null) || _priceError != null || _advanceError != null) {
-      toast(context, people.any((p) => p.nameError != null) ? 'A name is needed.' : 'Look at what is marked in red.');
+      toast(context, people.any((p) => p.nameError != null) ? instalmentsWords.planNamesNeeded : instalmentsWords.planRed);
       return;
     }
     if (_schedule.problem case final problem?) {
@@ -295,16 +297,16 @@ class _PlanFormState extends State<_PlanForm> {
     );
 
     return Scaffold(
-      appBar: AppBar(title: Text(_old == null ? 'New plan' : 'Edit the plan')),
+      appBar: AppBar(title: Text(_old == null ? instalmentsWords.newPlan : instalmentsWords.editPlan)),
       body: ListView(
         padding: EdgeInsets.fromLTRB(side, 12, side, 24),
         children: [
           if (!_fixed)
             SegmentedButton<PlanSide>(
               showSelectedIcon: false,
-              segments: const [
-                ButtonSegment(value: PlanSide.collect, icon: Icon(collectIcon, size: 18), label: Text('I collect')),
-                ButtonSegment(value: PlanSide.pay, icon: Icon(payIcon, size: 18), label: Text('I pay')),
+              segments: [
+                ButtonSegment(value: PlanSide.collect, icon: Icon(collectIcon, size: 18), label: Text(PlanSide.collect.label)),
+                ButtonSegment(value: PlanSide.pay, icon: Icon(payIcon, size: 18), label: Text(PlanSide.pay.label)),
               ],
               selected: {_side},
               onSelectionChanged: (s) => setState(() => _side = s.first),
@@ -313,20 +315,20 @@ class _PlanFormState extends State<_PlanForm> {
             Padding(
               padding: const EdgeInsets.only(top: 6),
               child: Text(
-                collecting ? 'I sold something and receive the instalments.' : 'I bought something and pay the instalments.',
+                collecting ? instalmentsWords.sideCollectText : instalmentsWords.sidePayText,
                 style: t.bodySmall?.copyWith(color: cash.muted),
               ),
             ),
-          section(collecting ? 'Who pays me' : 'Who I pay'),
+          section(collecting ? instalmentsWords.sideWhoCollect : instalmentsWords.sideWhoPay),
           _party(c, _other, first: true),
           for (final (i, g) in _guarantors.indexed) ...[
             Padding(
               padding: const EdgeInsets.only(top: 14, bottom: 4),
               child: Row(
                 children: [
-                  Expanded(child: Text(_guarantors.length == 1 ? 'Guarantor' : 'Guarantor ${i + 1}', style: t.titleSmall?.copyWith(color: cash.muted))),
+                  Expanded(child: Text(_guarantors.length == 1 ? instalmentsWords.guarantor : instalmentsWords.guarantorNumbered('${i + 1}'), style: t.titleSmall?.copyWith(color: cash.muted))),
                   IconButton(
-                    tooltip: 'Remove this guarantor',
+                    tooltip: instalmentsWords.guarantorRemove,
                     icon: const Icon(Icons.close_rounded, size: 20),
                     onPressed: () => setState(() => _guarantors.removeAt(i).dispose()),
                   ),
@@ -341,16 +343,16 @@ class _PlanFormState extends State<_PlanForm> {
               child: TextButton.icon(
                 onPressed: () => setState(() => _guarantors.add(_Party()..more = true)),
                 icon: const Icon(Icons.person_add_alt_1_rounded, size: 18),
-                label: Text(_guarantors.isEmpty ? 'Add a guarantor' : 'Add another guarantor'),
+                label: Text(_guarantors.isEmpty ? instalmentsWords.addGuarantor : instalmentsWords.addGuarantorMore),
               ),
             ),
-          section('What it is for'),
+          section(instalmentsWords.planFor),
           TextField(
             controller: _item,
             maxLength: 120,
             textCapitalization: TextCapitalization.sentences,
             textInputAction: TextInputAction.next,
-            decoration: const InputDecoration(labelText: 'Thing (optional)', hintText: 'A phone, a motorbike, a plot', counterText: '', prefixIcon: Icon(Icons.sell_outlined)),
+            decoration: InputDecoration(labelText: instalmentsWords.planItem, hintText: instalmentsWords.planItemHint, counterText: '', prefixIcon: const Icon(Icons.sell_outlined)),
           ),
           gap,
           TextField(
@@ -360,43 +362,43 @@ class _PlanFormState extends State<_PlanForm> {
             enableSuggestions: false,
             textCapitalization: TextCapitalization.characters,
             textInputAction: TextInputAction.next,
-            decoration: const InputDecoration(labelText: 'Serial number (optional)', hintText: 'An IMEI, an engine or a chassis number', counterText: '', prefixIcon: Icon(Icons.qr_code_2_rounded)),
+            decoration: InputDecoration(labelText: instalmentsWords.planSerial, hintText: instalmentsWords.planSerialHint, counterText: '', prefixIcon: const Icon(Icons.qr_code_2_rounded)),
           ),
-          section('Price'),
+          section(instalmentsWords.price),
           if (_fixed)
             PlanNotice(
-              'Payments have been written, so the price of ${Fmt.money(_old!.plan.price)} and its days stay as agreed. To change the days, use Move the days on the plan.',
+              instalmentsWords.fixedText(Fmt.money(_old!.plan.price)),
               icon: Icons.lock_outline_rounded,
             )
           else ...[
             Spot(
               'price',
-              child: PlanMoneyField(_price, 'Instalment price', error: _priceError, helper: 'The whole price by instalments, with the advance', onChanged: (_) => _priced()),
+              child: PlanMoneyField(_price, instalmentsWords.instalmentPrice, error: _priceError, helper: instalmentsWords.instalmentPriceHelp, onChanged: (_) => _priced()),
             ),
             gap,
-            PlanMoneyField(_advance, 'Advance paid now (optional)', error: _advanceError, onChanged: (_) => _priced()),
+            PlanMoneyField(_advance, instalmentsWords.priceAdvanceOptional, error: _advanceError, onChanged: (_) => _priced()),
           ],
           gap,
           PlanMoneyField(
             _cash,
-            'Cash price (optional)',
+            instalmentsWords.cashPriceOptional,
             onChanged: (_) => setState(() {}),
             helper: profit == null
-                ? 'What it costs when paid at once'
+                ? instalmentsWords.cashPriceHelp
                 : collecting
-                ? 'Profit of this plan: ${Fmt.money(profit)}'
-                : '${Fmt.money(profit)} more than the cash price',
+                ? instalmentsWords.cashPriceProfit(Fmt.money(profit))
+                : instalmentsWords.cashPriceMore(Fmt.money(profit)),
           ),
           if (!_fixed) ...[
-            section('Instalments'),
+            section(instalmentsWords.instalments),
             if (price > 0 && advance > 0 && _schedule.total > 0)
               Padding(
                 padding: const EdgeInsets.only(bottom: 12),
-                child: PlanSum('Left for the instalments', Fmt.money(_schedule.total), strong: true),
+                child: PlanSum(instalmentsWords.leftForInstalments, Fmt.money(_schedule.total), strong: true),
               ),
             ScheduleEditor(_schedule, showProblem: _tried),
             if (advance > 0 && _advanceChanged) ...[
-              section(collecting ? 'The advance received' : 'The advance paid'),
+              section(collecting ? instalmentsWords.priceAdvanceReceived : instalmentsWords.priceAdvancePaid),
               MethodChips(_method, (m) => setState(() => _method = m)),
               gap,
               CashBookChoice(
@@ -404,17 +406,17 @@ class _PlanFormState extends State<_PlanForm> {
                 book: _book,
                 books: c.cashBooks,
                 cashIn: collecting,
-                none: 'Add an Expense Tracker or a Shop to keep this money in a cash book too.',
+                none: instalmentsWords.cashBookNone,
                 onRecord: (v) => setState(() => _record = v),
                 onBook: (a) => setState(() => _book = a),
               ),
             ],
           ],
-          section('More'),
-          DayField('Agreed on', _start, (d) => setState(() => _start = d)),
+          section(instalmentsWords.more),
+          DayField(instalmentsWords.agreedOn, _start, (d) => setState(() => _start = d)),
           if (!collecting) ...[
             gap,
-            Text('Remind me', style: t.labelLarge),
+            Text(instalmentsWords.remindMe, style: t.labelLarge),
             const SizedBox(height: 8),
             Wrap(
               spacing: 8,
@@ -422,7 +424,7 @@ class _PlanFormState extends State<_PlanForm> {
               children: [
                 for (final d in const [1, 3, 7])
                   ChoiceChip(
-                    label: Text(d == 1 ? 'The day before' : '$d days before'),
+                    label: Text(instalmentsWords.remindDays(d)),
                     selected: _remind == d,
                     showCheckmark: false,
                     onSelected: (_) => setState(() => _remind = d),
@@ -437,11 +439,11 @@ class _PlanFormState extends State<_PlanForm> {
             maxLines: 5,
             maxLength: 1000,
             textCapitalization: TextCapitalization.sentences,
-            decoration: const InputDecoration(
-              labelText: 'Terms or a note (optional)',
-              helperText: 'Printed on the agreement',
+            decoration: InputDecoration(
+              labelText: instalmentsWords.planNote,
+              helperText: instalmentsWords.planNoteHelp,
               counterText: '',
-              prefixIcon: Icon(Icons.notes_rounded),
+              prefixIcon: const Icon(Icons.notes_rounded),
             ),
           ),
         ],
@@ -452,7 +454,7 @@ class _PlanFormState extends State<_PlanForm> {
           child: Spot(
             'save',
             child: DebtButton(
-              label: _old == null ? 'Save the plan' : 'Save',
+              label: _old == null ? instalmentsWords.planSave : texts.save,
               icon: Icons.check_rounded,
               color: planColors(context).add,
               onTap: _saving || !c.canEdit ? null : _save,
@@ -488,14 +490,14 @@ class _PlanFormState extends State<_PlanForm> {
         if (same != null) ...[
           const SizedBox(height: 10),
           PlanNotice(
-            'There is already a ${same.name}${same.phone.isEmpty ? '' : ', ${same.phone}'}.',
-            action: TextButton(onPressed: () => setState(() => p.pick(same, c.book)), child: const Text('It is them')),
+            same.phone.isEmpty ? instalmentsWords.partyExists(same.name) : instalmentsWords.partyExistsPhone(same.name, same.phone),
+            action: TextButton(onPressed: () => setState(() => p.pick(same, c.book)), child: Text(instalmentsWords.partyIsThem)),
           ),
         ] else if (before != null && typed.isNotEmpty) ...[
           const SizedBox(height: 10),
           PlanNotice(
-            'This is no longer ${before.$1.name}, so their details are cleared.',
-            action: TextButton(onPressed: () => setState(p.restore), child: const Text('Still them')),
+            instalmentsWords.partyNotThem(before.$1.name),
+            action: TextButton(onPressed: () => setState(p.restore), child: Text(instalmentsWords.partyStillThem)),
           ),
         ],
         gap,
@@ -505,7 +507,7 @@ class _PlanFormState extends State<_PlanForm> {
           maxLength: 30,
           textInputAction: TextInputAction.next,
           onChanged: (_) => setState(() {}),
-          decoration: const InputDecoration(labelText: 'Phone (optional)', counterText: '', prefixIcon: Icon(Icons.phone_outlined)),
+          decoration: InputDecoration(labelText: texts.phoneOptional, counterText: '', prefixIcon: const Icon(Icons.phone_outlined)),
         ),
         if (!p.more)
           Align(
@@ -513,12 +515,12 @@ class _PlanFormState extends State<_PlanForm> {
             child: TextButton.icon(
               onPressed: () => setState(() => p.more = true),
               icon: const Icon(Icons.badge_outlined, size: 18),
-              label: const Text('Identity card, address, email'),
+              label: Text(instalmentsWords.partyMore),
             ),
           )
         else ...[
           gap,
-          IdCardField(controller: p.card, helper: 'Printed only on the agreement you both sign.'),
+          IdCardField(controller: p.card, helper: instalmentsWords.partyIdCard),
           gap,
           TextField(
             controller: p.address,
@@ -526,7 +528,7 @@ class _PlanFormState extends State<_PlanForm> {
             minLines: 1,
             maxLines: 3,
             textCapitalization: TextCapitalization.words,
-            decoration: const InputDecoration(labelText: 'Address (optional)', counterText: '', prefixIcon: Icon(Icons.place_outlined)),
+            decoration: InputDecoration(labelText: instalmentsWords.addressOptional, counterText: '', prefixIcon: const Icon(Icons.place_outlined)),
           ),
           gap,
           TextField(
@@ -535,7 +537,7 @@ class _PlanFormState extends State<_PlanForm> {
             autocorrect: false,
             maxLength: 200,
             onChanged: (_) => p.emailError == null ? null : setState(() => p.emailError = null),
-            decoration: InputDecoration(labelText: 'Email (optional)', counterText: '', errorText: p.emailError, prefixIcon: const Icon(Icons.mail_outline_rounded)),
+            decoration: InputDecoration(labelText: texts.emailOptional, counterText: '', errorText: p.emailError, prefixIcon: const Icon(Icons.mail_outline_rounded)),
           ),
         ],
       ],

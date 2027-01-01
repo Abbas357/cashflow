@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
+import '../../l10n/fees_texts.dart';
 import '../../services/receipt.dart';
 import '../../state/fee_controller.dart';
 import '../../state/settings_controller.dart';
@@ -18,7 +19,7 @@ MoneyReceipt? feeReceiptOf(BuildContext context, String memberId, String receipt
   return feeReceipt(
     s,
     receiptId,
-    issuer: fees.ledger.current?.name ?? 'Fee receipt',
+    issuer: fees.ledger.current?.name ?? feesWords.receipt,
     issuerLines: [settings.name, settings.address, settings.phone],
   );
 }
@@ -52,9 +53,9 @@ class _ReceiptSheet extends StatelessWidget {
     final fees = context.read<FeeController>();
     final ok = await confirm(
       context,
-      title: 'Delete this receipt?',
+      title: feesWords.receiptDeleteTitle,
       message:
-          '${Fmt.money(r.amount)} on ${Fmt.dayShort(r.date)} no longer counts, and the months and charges it paid are owed again.',
+          feesWords.receiptDeleteText(Fmt.money(r.amount), Fmt.dayShort(r.date)),
     );
     if (!ok || !context.mounted) return;
     Navigator.pop(context);
@@ -68,9 +69,9 @@ class _ReceiptSheet extends StatelessWidget {
     final c = context.cash;
     final r = feeReceiptOf(context, memberId, receiptId);
     if (r == null) {
-      return const Padding(
-        padding: EdgeInsets.all(24),
-        child: EmptyState(icon: Icons.receipt_outlined, title: 'Receipt deleted', message: 'This payment no longer counts.'),
+      return Padding(
+        padding: const EdgeInsets.all(24),
+        child: EmptyState(icon: Icons.receipt_outlined, title: feesWords.receiptDeletedTitle, message: feesWords.receiptDeletedText),
       );
     }
     return SafeArea(
@@ -87,7 +88,7 @@ class _ReceiptSheet extends StatelessWidget {
                   children: [
                     Icon(Icons.check_circle_rounded, color: c.inText),
                     const SizedBox(width: 8),
-                    Expanded(child: Text('Fee collected: ${Fmt.money(r.amount)}', style: t.titleMedium)),
+                    Expanded(child: Text(feesWords.receiptCollected(Fmt.money(r.amount)), style: t.titleMedium)),
                   ],
                 ),
               ),
@@ -105,7 +106,7 @@ class _ReceiptSheet extends StatelessWidget {
                   onPressed: () => _delete(context, r),
                   style: TextButton.styleFrom(foregroundColor: AppTheme.errorColor),
                   icon: const Icon(Icons.delete_outline_rounded, size: 18),
-                  label: const Text('Delete receipt'),
+                  label: Text(feesWords.receiptDelete),
                 ),
               ),
           ],

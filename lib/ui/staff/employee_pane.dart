@@ -5,6 +5,8 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/responsive.dart';
 import '../../data/models/models.dart';
+import '../../l10n/shared_texts.dart';
+import '../../l10n/staff_texts.dart';
 import '../../state/staff_controller.dart';
 import '../debt/debt_widgets.dart' show DebtButton;
 import '../widgets/common.dart';
@@ -30,7 +32,7 @@ class _EmployeePageState extends State<EmployeePage> {
   Widget build(BuildContext context) {
     final name = context.select<StaffController, String?>((s) => s.member(widget.memberId)?.name);
     return Scaffold(
-      appBar: AppBar(title: Text(name ?? 'Employee')),
+      appBar: AppBar(title: Text(name ?? staffWords.employee)),
       body: EmployeePane(
         memberId: widget.memberId,
         month: _month,
@@ -55,10 +57,10 @@ class EmployeePane extends StatelessWidget {
     final staff = context.watch<StaffController>();
     final s = staff.member(memberId);
     if (s == null) {
-      return const EmptyState(
+      return EmptyState(
         icon: Icons.person_off_outlined,
-        title: 'Not here any more',
-        message: 'This employee was deleted from the account.',
+        title: texts.notHereNow,
+        message: staffWords.gone,
       );
     }
     final side = context.isPhone ? 16.0 : 24.0;
@@ -99,11 +101,8 @@ class _Header extends StatelessWidget {
         final n = s.payments.length + s.adjustments.length;
         final ok = await confirm(
           context,
-          title: 'Delete ${s.name}?',
-          message:
-              'The employee${n == 0 ? '' : ', their payments, advances and changes'} will be removed, as if never entered. '
-              'Lines already recorded in a cash book stay there. When someone leaves, use Employee leaving instead '
-              'to keep the history.',
+          title: staffWords.deleteTitle(s.name),
+          message: n == 0 ? staffWords.deleteText : staffWords.deleteTextAll,
         );
         if (!ok) return;
         await controller.deleteMember(s.member);
@@ -127,23 +126,23 @@ class _Header extends StatelessWidget {
     final out = s.advanceOutIn(s.thisMonth);
     final facts = [
       payText(s.daily, s.salaryIn(month)),
-      if (next != null) '${Fmt.money(next.$2)} from ${Fmt.month(next.$1)}',
+      if (next != null) staffWords.salaryFrom(Fmt.money(next.$2), Fmt.month(next.$1)),
       s.left
-          ? '${Fmt.dayShort(m.joinedOn)} to ${Fmt.dayShort(m.leftOn!)}'
+          ? staffWords.worked(Fmt.dayShort(m.joinedOn), Fmt.dayShort(m.leftOn!))
           : s.started
-          ? 'Since ${Fmt.dayShort(m.joinedOn)}'
-          : 'Joins ${Fmt.dayShort(m.joinedOn)}',
-      if (s.leaving) 'Leaving ${Fmt.dayShort(m.leftOn!)}',
-      if (out >= 0.005) '${Fmt.money(out)} advance to take off',
+          ? staffWords.since(Fmt.dayShort(m.joinedOn))
+          : staffWords.joins(Fmt.dayShort(m.joinedOn)),
+      if (s.leaving) staffWords.leavingOn(Fmt.dayShort(m.leftOn!)),
+      if (out >= 0.005) staffWords.advanceToTakeOff(Fmt.money(out)),
       if (m.note.isNotEmpty) m.note,
     ];
     final (figure, under, color) = balance >= 0.005
-        ? (Fmt.money(balance), s.after(month) ? 'still owed to them' : 'to pay for ${Fmt.month(shown)}', dueStatusColor(context, status))
+        ? (Fmt.money(balance), s.after(month) ? staffWords.stillOwedThemUnder : staffWords.toPayFor(Fmt.month(shown)), dueStatusColor(context, status))
         : balance <= -0.005
-        ? (Fmt.money(-balance), 'they owe, taken off their next pay', warnColor(context))
+        ? (Fmt.money(-balance), staffWords.theyOweNext, warnColor(context))
         : s.at(month) == null
-        ? (Fmt.money(0), 'nothing for ${Fmt.month(month)}: joins ${Fmt.dayShort(m.joinedOn)}', c.muted)
-        : (status == DueStatus.paid ? 'Paid' : Fmt.money(0), 'for ${Fmt.month(shown)}', c.inText);
+        ? (Fmt.money(0), staffWords.nothingFor(Fmt.month(month), Fmt.dayShort(m.joinedOn)), c.muted)
+        : (status == DueStatus.paid ? texts.paid : Fmt.money(0), staffWords.forMonth(Fmt.month(shown)), c.inText);
     final canPay = controller.canEdit && (!s.left || balance >= 0.005);
 
     return Card(
@@ -174,18 +173,18 @@ class _Header extends StatelessWidget {
                 ),
                 if (controller.canEdit)
                   PopupMenuButton<String>(
-                    tooltip: 'Employee options',
+                    tooltip: staffWords.options,
                     onSelected: (v) => _menu(context, v),
                     itemBuilder: (_) => [
-                      const PopupMenuItem(value: 'edit', child: Text('Edit employee')),
-                      if (!s.left) PopupMenuItem(value: 'raise', child: Text(s.daily ? 'Change the daily wage' : 'Raise salary')),
+                      PopupMenuItem(value: 'edit', child: Text(staffWords.edit)),
+                      if (!s.left) PopupMenuItem(value: 'raise', child: Text(s.daily ? staffWords.raiseDaily : staffWords.raise)),
                       if (m.leftOn == null)
-                        const PopupMenuItem(value: 'leave', child: Text('Employee leaving'))
+                        PopupMenuItem(value: 'leave', child: Text(staffWords.leaving))
                       else
-                        const PopupMenuItem(value: 'stay', child: Text('Not leaving after all')),
-                      const PopupMenuItem(
+                        PopupMenuItem(value: 'stay', child: Text(staffWords.leavingNot)),
+                      PopupMenuItem(
                         value: 'delete',
-                        child: Text('Delete employee', style: TextStyle(color: AppTheme.errorColor)),
+                        child: Text(staffWords.delete, style: const TextStyle(color: AppTheme.errorColor)),
                       ),
                     ],
                   ),
@@ -206,7 +205,7 @@ class _Header extends StatelessWidget {
                 children: [
                   Expanded(
                     child: DebtButton(
-                      label: 'Pay salary',
+                      label: staffWords.pay,
                       icon: paySalaryIcon,
                       color: colors.pay,
                       height: 46,
@@ -217,7 +216,7 @@ class _Header extends StatelessWidget {
                     const SizedBox(width: 10),
                     Expanded(
                       child: DebtButton(
-                        label: 'Give advance',
+                        label: staffWords.advanceGive,
                         icon: advanceIcon,
                         color: colors.advance,
                         height: 46,
@@ -235,23 +234,22 @@ class _Header extends StatelessWidget {
   }
 }
 
+/// [what] is a whole sentence.
 Future<void> _takeBack(BuildContext context, StaffAdjustment a, String what) async {
   final controller = context.read<StaffController>();
   final ok = await confirm(
     context,
-    title: 'Take this back?',
-    message: '$what.${_lineNote(controller, a.entryId)}',
-    confirmLabel: 'Take back',
+    title: staffWords.takeBackTitle,
+    message: [what, ?_lineNote(controller, a.entryId)].join(' '),
+    confirmLabel: staffWords.takeBack,
   );
   if (ok) await controller.deleteAdjustment(a);
 }
 
-String _lineNote(StaffController controller, String? entryId) {
+String? _lineNote(StaffController controller, String? entryId) {
   final line = entryId == null ? null : controller.lines[entryId];
-  if (line == null || line.$2) return '';
-  return controller.canTakeLine(entryId)
-      ? ' Its Cash Out line in ${line.$1} is taken away too.'
-      : ' Its Cash Out line in ${line.$1} stays: you cannot change that cash book.';
+  if (line == null || line.$2) return null;
+  return controller.canTakeLine(entryId) ? staffWords.cashOutTaken(line.$1) : staffWords.cashOutStays(line.$1);
 }
 
 class _MonthCard extends StatelessWidget {
@@ -277,7 +275,9 @@ class _MonthCard extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Text(
-            'Pay starts in ${Fmt.month(s.firstMonth)}${s.started ? '' : ', when they join on ${Fmt.dayShort(s.member.joinedOn)}'}.',
+            s.started
+                ? staffWords.payStarts(Fmt.month(s.firstMonth))
+                : staffWords.payStartsJoining(Fmt.month(s.firstMonth), Fmt.dayShort(s.member.joinedOn)),
             style: t.bodyMedium?.copyWith(color: c.muted),
           ),
         ),
@@ -287,13 +287,13 @@ class _MonthCard extends StatelessWidget {
     final lines = payLines(mo);
     final removes = <VoidCallback?>[
       null,
-      for (final b in mo.bonuses) () => _takeBack(context, b, 'A bonus of ${Fmt.money(b.amount)} in ${Fmt.month(mo.month)}'),
+      for (final b in mo.bonuses) () => _takeBack(context, b, staffWords.bonusDelete(Fmt.money(b.amount), Fmt.month(mo.month))),
       for (final (a, cut) in mo.absences)
-        () => _takeBack(context, a, '${Fmt.number(a.days)} days absent in ${Fmt.month(mo.month)}, ${Fmt.money(cut)} off'),
+        () => _takeBack(context, a, staffWords.daysAbsentDelete(Fmt.number(a.days), Fmt.month(mo.month), Fmt.money(cut))),
       for (final d in mo.deductions)
-        () => _takeBack(context, d, 'A deduction of ${Fmt.money(d.amount)} in ${Fmt.month(mo.month)}'),
+        () => _takeBack(context, d, staffWords.deductionDelete(Fmt.money(d.amount), Fmt.month(mo.month))),
       for (final x in mo.advances)
-        () => _takeBack(context, x.advance, 'The whole advance of ${Fmt.money(x.advance.amount)}, every month it comes off'),
+        () => _takeBack(context, x.advance, staffWords.advanceDeleteWhole(Fmt.money(x.advance.amount))),
       if (mo.carried.abs() >= 0.005) null,
     ];
     final last = s.lastMonth != null && mo.month == s.lastMonth;
@@ -318,37 +318,38 @@ class _MonthCard extends StatelessWidget {
                   if (s.daily && mo.worked.isNotEmpty)
                     for (final w in mo.worked)
                       PayLine(
-                        [
-                          '${Fmt.number(w.days)} ${w.days == 1 ? 'day' : 'days'} at ${Fmt.money(mo.rate)}',
-                          if (w.reason.isNotEmpty) w.reason,
-                        ].join(': '),
+                        switch (staffWords.lineDays(daysCount(w.days), Fmt.number(w.days), Fmt.money(mo.rate))) {
+                          final days when w.reason.isEmpty => days,
+                          final days => texts.labelled(days, w.reason),
+                        },
                         (w.days * mo.rate * 100).round() / 100,
                         signed: false,
-                        onRemove: edit ? () => _takeBack(context, w, '${Fmt.number(w.days)} days worked in ${Fmt.month(mo.month)}') : null,
+                        onRemove: edit ? () => _takeBack(context, w, staffWords.daysWorkedDelete(Fmt.number(w.days), Fmt.month(mo.month))) : null,
                       )
                   else
                     PayLine(lines.first.$1, lines.first.$2, signed: false),
                   for (final (i, (what, v)) in lines.indexed.skip(1))
                     PayLine(what, v, onRemove: edit ? removes[i] : null),
                   Divider(height: 18, color: c.hairline),
-                  PayLine('Net payable', mo.due, signed: false, style: t.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+                  PayLine(staffWords.netPayable, mo.due, signed: false, style: t.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
                   for (final p in mo.payments)
                     PayLine(
                       [
-                        'Paid ${Fmt.dayShort(p.occurredAt)}',
+                        staffWords.paidDate(Fmt.dayShort(p.occurredAt)),
                         if (p.note.isNotEmpty) p.note,
-                        if (controller.lines[p.entryId] case final line? when !line.$2) 'in ${line.$1}',
-                      ].join(', '),
+                        if (controller.lines[p.entryId] case final line? when !line.$2) staffWords.paidIn(line.$1),
+                      ].join(texts.comma),
                       -p.amount,
                       onRemove: edit
                           ? () async {
                               final ok = await confirm(
                                 context,
-                                title: 'Take back this payment?',
-                                message:
-                                    '${Fmt.money(p.amount)} paid on ${Fmt.dayShort(p.occurredAt)} for ${Fmt.month(mo.month)}.'
-                                    '${_lineNote(controller, p.entryId)}',
-                                confirmLabel: 'Take back',
+                                title: staffWords.paymentDeleteTitle,
+                                message: [
+                                  staffWords.paymentDelete(Fmt.money(p.amount), Fmt.dayShort(p.occurredAt), Fmt.month(mo.month)),
+                                  ?_lineNote(controller, p.entryId),
+                                ].join(' '),
+                                confirmLabel: staffWords.takeBack,
                               );
                               if (ok) await controller.deletePayment(p);
                             }
@@ -358,10 +359,10 @@ class _MonthCard extends StatelessWidget {
                     Divider(height: 18, color: c.hairline),
                     PayLine(
                       left.abs() < 0.005
-                          ? 'Paid in full'
+                          ? staffWords.paidInFull
                           : left > 0
-                          ? (last ? 'Still owed to them' : 'Still owed, carried to $next')
-                          : (last ? 'They owe' : 'Paid ahead, taken off $next'),
+                          ? (last ? staffWords.stillOwedThem : staffWords.carriedTo(next))
+                          : (last ? staffWords.theyOwe : staffWords.paidAheadOff(next)),
                       left.abs(),
                       signed: false,
                       style: t.titleSmall?.copyWith(
@@ -378,23 +379,23 @@ class _MonthCard extends StatelessWidget {
                         TextButton.icon(
                           onPressed: () => openAdjust(context, s, StaffKind.bonus, mo.month),
                           icon: const Icon(Icons.add_circle_outline_rounded, size: 18),
-                          label: const Text('Add bonus'),
+                          label: Text(staffWords.addBonus),
                         ),
                         TextButton.icon(
                           onPressed: () => openAdjust(context, s, StaffKind.deduction, mo.month),
                           icon: const Icon(Icons.remove_circle_outline_rounded, size: 18),
-                          label: const Text('Add deduction'),
+                          label: Text(staffWords.addDeduction),
                         ),
                         TextButton.icon(
                           onPressed: () => openAdjust(context, s, s.daily ? StaffKind.days : StaffKind.absence, mo.month),
                           icon: Icon(s.daily ? Icons.event_available_outlined : Icons.event_busy_outlined, size: 18),
-                          label: Text(s.daily ? 'Days worked' : 'Days absent'),
+                          label: Text(s.daily ? staffWords.daysWorked : staffWords.daysAbsent),
                         ),
                       ],
                       TextButton.icon(
                         onPressed: () => showSalarySlip(context, memberId: s.id, month: mo.month),
                         icon: const Icon(Icons.receipt_long_outlined, size: 18),
-                        label: const Text('Salary slip'),
+                        label: Text(staffWords.slip),
                       ),
                     ],
                   ),
@@ -430,8 +431,8 @@ class _Advances extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(16, 14, 16, 6),
             child: Row(
               children: [
-                Expanded(child: Text('Advances', style: t.titleSmall)),
-                if (out >= 0.005) Text('${Fmt.money(out)} to take off', style: moneyStyle(t.titleSmall, color: warnColor(context))),
+                Expanded(child: Text(staffWords.advances, style: t.titleSmall)),
+                if (out >= 0.005) Text(staffWords.advancesToTakeOff(Fmt.money(out)), style: moneyStyle(t.titleSmall, color: warnColor(context))),
               ],
             ),
           ),
@@ -443,8 +444,8 @@ class _Advances extends StatelessWidget {
                 final how = parts.isEmpty
                     ? ''
                     : parts.length == 1
-                    ? 'Off the pay of ${Fmt.month(parts.single.$1)}'
-                    : '${Fmt.money(parts.first.$2 / 100)} a month, ${Fmt.month(parts.first.$1)} to ${Fmt.month(parts.last.$1)}';
+                    ? staffWords.advanceOff(Fmt.month(parts.single.$1))
+                    : staffWords.advanceMonths(Fmt.money(parts.first.$2 / 100), Fmt.month(parts.first.$1), Fmt.month(parts.last.$1));
                 final line = a.entryId == null ? null : controller.lines[a.entryId];
                 return ListTile(
                   dense: true,
@@ -454,24 +455,26 @@ class _Advances extends StatelessWidget {
                     child: Icon(advanceIcon, size: 16, color: c.outText),
                   ),
                   title: Text(
-                    '${Fmt.money(a.amount)} given ${Fmt.dayShort(a.occurredAt)}${a.reason.isEmpty ? '' : ', ${a.reason}'}',
+                    a.reason.isEmpty
+                        ? staffWords.advanceGivenOn(Fmt.money(a.amount), Fmt.dayShort(a.occurredAt))
+                        : staffWords.advanceGivenReason(Fmt.money(a.amount), Fmt.dayShort(a.occurredAt), a.reason),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
                   subtitle: Text(
                     [
                       how,
-                      still >= 0.005 ? '${Fmt.money(still)} still to come' : 'All taken off',
-                      if (line != null && !line.$2) 'Cash Out in ${line.$1}',
+                      still >= 0.005 ? staffWords.advanceStill(Fmt.money(still)) : staffWords.advanceAllOff,
+                      if (line != null && !line.$2) staffWords.cashOutIn(line.$1),
                     ].where((x) => x.isNotEmpty).join('  ·  '),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
                   trailing: controller.canEdit
                       ? IconButton(
-                          tooltip: 'Take back this advance',
+                          tooltip: staffWords.advanceTakeBack,
                           icon: const Icon(Icons.close_rounded, size: 18),
-                          onPressed: () => _takeBack(context, a, 'The advance of ${Fmt.money(a.amount)} given on ${Fmt.dayShort(a.occurredAt)}'),
+                          onPressed: () => _takeBack(context, a, staffWords.advanceDelete(Fmt.money(a.amount), Fmt.dayShort(a.occurredAt))),
                         )
                       : null,
                 );
@@ -512,8 +515,8 @@ class _History extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(16, 14, 16, 6),
             child: Row(
               children: [
-                Expanded(child: Text('Month by month', style: t.titleSmall)),
-                Text('${Fmt.money(s.paidTotal)} paid', style: moneyStyle(t.titleSmall, color: c.inText)),
+                Expanded(child: Text(staffWords.monthByMonth, style: t.titleSmall)),
+                Text(staffWords.amountPaid(Fmt.money(s.paidTotal)), style: moneyStyle(t.titleSmall, color: c.inText)),
               ],
             ),
           ),
@@ -534,8 +537,8 @@ class _History extends StatelessWidget {
                             Text(Fmt.month(mo.month), style: t.bodyLarge?.copyWith(fontWeight: FontWeight.w600)),
                             Text(
                               [
-                                '${Fmt.money(mo.due)} payable',
-                                if (mo.paid >= 0.005) '${Fmt.money(mo.paid)} paid',
+                                staffWords.amountPayable(Fmt.money(mo.due)),
+                                if (mo.paid >= 0.005) staffWords.amountPaid(Fmt.money(mo.paid)),
                                 if (mo.hasChanges) _changes(mo),
                               ].join('  ·  '),
                               style: t.bodySmall?.copyWith(color: c.muted),
@@ -557,24 +560,24 @@ class _History extends StatelessWidget {
             Divider(height: 1, color: c.hairline),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-              child: Text(s.daily ? 'Changes to the daily wage' : 'Raises', style: t.titleSmall),
+              child: Text(s.daily ? staffWords.changesDaily : staffWords.raises, style: t.titleSmall),
             ),
             for (final ch in changes)
               ListTile(
                 dense: true,
                 leading: Icon(Icons.trending_up_rounded, color: c.muted),
                 title: Text(payText(s.daily, ch.salary)),
-                subtitle: Text('From ${Fmt.month(ch.fromMonth)}'),
+                subtitle: Text(staffWords.fromMonth(Fmt.month(ch.fromMonth))),
                 trailing: controller.canEdit
                     ? IconButton(
-                        tooltip: 'Take back this change',
+                        tooltip: staffWords.changeTakeBack,
                         icon: const Icon(Icons.close_rounded, size: 18),
                         onPressed: () async {
                           final ok = await confirm(
                             context,
-                            title: 'Take back this change?',
-                            message: 'From ${Fmt.month(ch.fromMonth)} the pay goes back to what it was before.',
-                            confirmLabel: 'Take back',
+                            title: staffWords.changeTakeBackTitle,
+                            message: staffWords.changeTakeBackText(Fmt.month(ch.fromMonth)),
+                            confirmLabel: staffWords.takeBack,
                           );
                           if (ok) await controller.deleteChange(ch);
                         },
@@ -586,9 +589,9 @@ class _History extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
             child: Text(
               [
-                'Joined on ${Fmt.dayShort(m.joinedOn)} at ${payText(s.daily, m.salary)}.',
-                if (m.payStart.isAfter(m.joinedOn)) 'Pay is counted from ${Fmt.month(m.firstPayMonth)}.',
-                if (m.leftOn != null) '${s.left ? 'Left' : 'Leaving'} on ${Fmt.dayShort(m.leftOn!)}.',
+                staffWords.historyJoined(m.per, Fmt.dayShort(m.joinedOn), Fmt.money(m.salary)),
+                if (m.payStart.isAfter(m.joinedOn)) staffWords.historyCounted(Fmt.month(m.firstPayMonth)),
+                if (m.leftOn != null) s.left ? staffWords.historyLeft(Fmt.dayShort(m.leftOn!)) : staffWords.historyLeaving(Fmt.dayShort(m.leftOn!)),
               ].join(' '),
               style: t.bodySmall?.copyWith(color: c.muted),
             ),
@@ -599,13 +602,12 @@ class _History extends StatelessWidget {
   }
 
   static String _changes(StaffMonth mo) {
-    final parts = [
-      if (mo.bonuses.isNotEmpty) 'bonus',
-      if (mo.absences.isNotEmpty) '${Fmt.number(mo.absentDays)} days absent',
-      if (mo.deductions.isNotEmpty) 'deduction',
-      if (mo.advances.isNotEmpty) 'advance off',
-    ];
-    final text = parts.join(', ');
-    return text.isEmpty ? text : '${text[0].toUpperCase()}${text.substring(1)}';
+    final parts = <String>[];
+    String place() => parts.isEmpty ? 'first' : 'next';
+    if (mo.bonuses.isNotEmpty) parts.add(staffWords.monthBonus(place()));
+    if (mo.absences.isNotEmpty) parts.add(staffWords.monthDaysAbsent(Fmt.number(mo.absentDays)));
+    if (mo.deductions.isNotEmpty) parts.add(staffWords.monthDeduction(place()));
+    if (mo.advances.isNotEmpty) parts.add(staffWords.monthAdvance(place()));
+    return parts.join(texts.comma);
   }
 }

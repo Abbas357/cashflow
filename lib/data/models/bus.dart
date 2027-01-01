@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import '../../core/utils/days.dart';
 import '../../l10n/bus_texts.dart';
+import '../../l10n/shared_texts.dart';
 import 'models.dart';
 
 export 'bus_seats.dart';
@@ -84,9 +85,9 @@ class BusLook {
   const BusLook({required this.name, this.plate = '', this.className = '', this.onBoard = '', this.seats = const SeatPlan()});
 
   /// "Daewoo 7, LEA 1234".
-  String get title => [name, plate].where((s) => s.isNotEmpty).join(', ');
+  String get title => [name, plate].where((s) => s.isNotEmpty).join(texts.comma);
 
-  String get extras => [className, onBoard].where((s) => s.isNotEmpty).join(', ');
+  String get extras => [className, onBoard].where((s) => s.isNotEmpty).join(texts.comma);
 }
 
 class BusVehicle {

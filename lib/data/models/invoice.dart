@@ -1,3 +1,4 @@
+import '../../l10n/invoices_texts.dart';
 import 'models.dart';
 
 double _num(Object? v) => (v as num? ?? 0).toDouble();
@@ -180,8 +181,6 @@ class Invoice {
   bool get cancelled => cancelledAt != null;
   bool get estimate => !issued;
 
-  String get numberText => number == null ? 'Estimate' : '$prefix$number';
-
   Invoice copyWith({
     String? personId,
     DateTime? issuedOn,
@@ -246,6 +245,11 @@ class Invoice {
     'created_at': toIso(createdAt),
     'updated_at': toIso(updatedAt),
   };
+}
+
+// An extension: a label inside the class would bring the texts of Invoices along wherever an invoice is used.
+extension InvoiceText on Invoice {
+  String get numberText => number == null ? invoicesWords.estimate : '$prefix$number';
 }
 
 class InvoiceLine {

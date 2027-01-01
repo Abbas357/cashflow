@@ -4,6 +4,7 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../core/utils/formatters.dart';
+import '../../l10n/bookings_texts.dart';
 import '../../state/bookings.dart';
 import '../models/models.dart';
 import 'ledger_repository.dart';
@@ -17,9 +18,8 @@ class BookingFull implements Exception {
 
   const BookingFull(this.itemId, this.what, this.free, this.asked);
 
-  String get message => free == 0
-      ? 'No $what ${what.endsWith('s') ? 'are' : 'is'} free on those dates.'
-      : 'Only $free of $what ${free == 1 ? 'is' : 'are'} free on those dates, not $asked.';
+  String get message =>
+      free == 0 ? bookingsWords.refuseNone(what.endsWith('s') ? 'yes' : 'no', what) : bookingsWords.refuseFew(free, what, '$asked');
 
   @override
   String toString() => message;
@@ -110,13 +110,13 @@ class BookingRepository {
       createdAt: now,
       updatedAt: now,
     );
-    if (item.name.isEmpty) throw ArgumentError('A thing needs a name');
+    if (item.name.isEmpty) throw ArgumentError(bookingsWords.refuseNoItemName);
     if (id != null) {
       final book = await _book(db, accountId, now: now);
       final ahead = [for (final h in book.holds) if (h.itemId == id && h.span.to.isAfter(now)) h];
       final most = ahead.fold(0, (m, h) => math.max(m, heldAt(ahead, id, h.span)));
       if (item.quantity < most) {
-        throw BookingLocked('$most of these are booked at one time, so you need at least $most. Change or cancel a booking first.');
+        throw BookingLocked(bookingsWords.refuseItemMost('$most'));
       }
     }
     if (id == null) {
@@ -136,7 +136,7 @@ class BookingRepository {
            AND b.cancelled_at IS NULL AND b.returned_at IS NULL LIMIT 1''',
       [item.id],
     );
-    if (using.isNotEmpty) throw const BookingLocked('A booking that is not back yet has this. Change or cancel it first.');
+    if (using.isNotEmpty) throw BookingLocked(bookingsWords.refuseItemUsed);
     await txn.update('booking_items', _gone, where: 'id = ? AND account_id = ?', whereArgs: [item.id, item.accountId]);
   });
 
@@ -162,14 +162,14 @@ class BookingRepository {
     String note = '',
   }) => db.transaction((txn) async {
     final kept = [for (final l in lines) if (l.quantity >= 1) l];
-    if (kept.isEmpty) throw ArgumentError('A booking needs at least one thing');
+    if (kept.isEmpty) throw ArgumentError(bookingsWords.refuseNoItem);
     final from = timed ? starts : dayOf(starts);
     final to = timed ? ends : dayOf(ends);
-    if (to.isBefore(from)) throw ArgumentError('A booking ends after it starts');
+    if (to.isBefore(from)) throw ArgumentError(bookingsWords.refuseEnd);
     final old = id == null ? null : await _booking(txn, id);
-    if (id != null && old == null) throw StateError('This booking is no longer here');
-    if (old != null && old.cancelled) throw const BookingLocked('A cancelled booking cannot be changed.');
-    if (old != null && old.returned) throw const BookingLocked('This booking is back, so it can no longer be changed.');
+    if (id != null && old == null) throw StateError(bookingsWords.goneText);
+    if (old != null && old.cancelled) throw BookingLocked(bookingsWords.refuseCancelled);
+    if (old != null && old.returned) throw BookingLocked(bookingsWords.refuseReturned);
 
     final book = await _book(txn, accountId);
     final span = bookingSpan(from, to, timed: timed);
@@ -179,7 +179,7 @@ class BookingRepository {
     }
     for (final MapEntry(key: itemId, value: n) in asked.entries) {
       final item = book.item(itemId);
-      if (item == null) throw StateError('A thing in this booking is no longer here');
+      if (item == null) throw StateError(bookingsWords.refuseThingGone);
       final free = book.free(itemId, span, except: id);
       if (n > free) throw BookingFull(itemId, item.name, free, n);
     }
@@ -199,7 +199,7 @@ class BookingRepository {
       await txn.insert('people', p.toRow());
       person = p.id;
     }
-    if (person == null) throw ArgumentError('A booking needs a customer');
+    if (person == null) throw ArgumentError(bookingsWords.refuseNoCustomer);
     final booking = Booking(
       id: old?.id ?? LedgerRepository.newId(),
       accountId: accountId,
@@ -335,11 +335,11 @@ class BookingRepository {
   }
 
   Future<BookingState> _state(DatabaseExecutor txn, Booking b) async =>
-      (await _book(txn, b.accountId)).booking(b.id) ?? (throw StateError('This booking is no longer here'));
+      (await _book(txn, b.accountId)).booking(b.id) ?? (throw StateError(bookingsWords.goneText));
 
   Future<void> handOver(Booking booking, DateTime at) => db.transaction((txn) async {
     final b = await _booking(txn, booking.id);
-    if (b == null || b.cancelled || b.returned) throw const BookingLocked('This booking can no longer be handed over.');
+    if (b == null || b.cancelled || b.returned) throw BookingLocked(bookingsWords.refuseHandOver);
     await txn.update('bookings', {'out_at': toIso(at), 'updated_at': isoNow()}, where: 'id = ?', whereArgs: [b.id]);
   });
 
@@ -354,10 +354,10 @@ class BookingRepository {
     PayMethod method = PayMethod.cash,
   }) => db.transaction((txn) async {
     final b = await _booking(txn, booking.id);
-    if (b == null || b.cancelled || b.returned) throw const BookingLocked('This booking can no longer be returned.');
+    if (b == null || b.cancelled || b.returned) throw BookingLocked(bookingsWords.refuseReturn);
     final s = await _state(txn, b);
     if (cents(depositBack) > cents(s.depositHeld)) {
-      throw BookingLocked('Only ${Fmt.money(s.depositHeld)} of the deposit is held, so no more can be given back.');
+      throw BookingLocked(bookingsWords.refuseDepositBack(Fmt.money(s.depositHeld)));
     }
     final now = DateTime.now();
     await _charge(txn, b, ChargeKind.late, late, '', now);
@@ -383,10 +383,10 @@ class BookingRepository {
       db.transaction((txn) async {
         final b = await _booking(txn, booking.id);
         if (b == null || b.cancelled) return;
-        if (b.out || b.returned) throw const BookingLocked('This booking has been handed over: take it back instead.');
+        if (b.out || b.returned) throw BookingLocked(bookingsWords.refuseHandedOver);
         final s = await _state(txn, b);
         final paid = cents(s.paymentsIn - s.refunded);
-        if (keep < 0 || cents(keep) > paid) throw BookingLocked('${Fmt.money(paid)} was paid, so no more can be kept.');
+        if (keep < 0 || cents(keep) > paid) throw BookingLocked(bookingsWords.refuseKeep(Fmt.money(paid)));
         final back = cents(paid - cents(keep));
         if (back >= 0.01) {
           final lines = await txn.rawQuery(
@@ -404,7 +404,7 @@ class BookingRepository {
                   accountId: book!,
                   type: EntryType.cashOut,
                   amount: out,
-                  note: 'Booking ${bookingNumber(b.id)} cancelled: given back',
+                  note: bookingsWords.noteCancelled(bookingNumber(b.id)),
                   occurredAt: at,
                   txn: txn,
                 );
@@ -426,9 +426,9 @@ class BookingRepository {
     String? cashBook,
   }) => db.transaction((txn) async {
     final b = await _booking(txn, booking.id);
-    if (b == null || b.cancelled) throw const BookingLocked('This booking can no longer take a payment.');
-    if (cents(payment) < 0.01 && cents(deposit) < 0.01) throw ArgumentError('Nothing to receive');
-    if (cents(deposit) >= 0.01 && b.returned) throw const BookingLocked('This booking is back: a deposit is no longer taken.');
+    if (b == null || b.cancelled) throw BookingLocked(bookingsWords.refusePayment);
+    if (cents(payment) < 0.01 && cents(deposit) < 0.01) throw ArgumentError(bookingsWords.refuseNothing);
+    if (cents(deposit) >= 0.01 && b.returned) throw BookingLocked(bookingsWords.refuseDeposit);
     final receiptId = LedgerRepository.newId();
     final entry = cashBook == null || cents(payment) < 0.01
         ? null
@@ -436,7 +436,9 @@ class BookingRepository {
             accountId: cashBook,
             type: EntryType.cashIn,
             amount: cents(payment),
-            note: 'Booking ${bookingNumber(b.id)}: ${customer.trim()}${note.trim().isEmpty ? '' : ', ${note.trim()}'}',
+            note: note.trim().isEmpty
+                ? bookingsWords.noteBooking(bookingNumber(b.id), customer.trim())
+                : bookingsWords.noteBookingNote(bookingNumber(b.id), customer.trim(), note.trim()),
             occurredAt: at,
             txn: txn,
           );
@@ -458,9 +460,9 @@ class BookingRepository {
     );
     if (rows.isEmpty) return;
     final b = await _booking(txn, rows.first['booking_id'] as String);
-    if (b != null && b.cancelled) throw const BookingLocked('This booking was cancelled and its money settled, so its payments stay.');
+    if (b != null && b.cancelled) throw BookingLocked(bookingsWords.refuseCancelledPayments);
     if (b != null && b.returned && rows.any((r) => r['kind'] == BookingPayKind.deposit.code)) {
-      throw const BookingLocked('The deposit on this receipt was settled when the booking closed, so it stays.');
+      throw BookingLocked(bookingsWords.refuseDepositSettled);
     }
     await txn.update('booking_payments', _gone, where: 'receipt_id = ? AND account_id = ? AND deleted_at IS NULL', whereArgs: [receiptId, accountId]);
     final entryId = rows.map((r) => r['entry_id'] as String?).whereType<String>().firstOrNull;

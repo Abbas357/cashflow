@@ -7,6 +7,8 @@ import '../../core/utils/calculator.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/responsive.dart';
 import '../../data/models/models.dart';
+import '../../l10n/invoices_texts.dart';
+import '../../l10n/shared_texts.dart';
 import '../../services/contact_picker.dart';
 import '../../state/invoice_controller.dart';
 import '../guide/spot.dart';
@@ -172,11 +174,11 @@ class _InvoiceFormPageState extends State<InvoiceFormPage> {
     final name = _name.text.trim();
     final drafts = _drafts;
     setState(() {
-      _nameError = name.isEmpty ? 'Enter the customer\'s name' : null;
+      _nameError = name.isEmpty ? invoicesWords.formCustomerMissing : null;
       _linesError = drafts.isEmpty
-          ? 'Add at least one line'
+          ? invoicesWords.formLineMissing
           : drafts.any((d) => d.quantity <= 0)
-          ? 'Each line needs a quantity above zero'
+          ? invoicesWords.formLineNoQuantity
           : null;
     });
     if (_nameError != null || _linesError != null) return;
@@ -202,9 +204,9 @@ class _InvoiceFormPageState extends State<InvoiceFormPage> {
     } on InvoiceLocked catch (e) {
       if (mounted) toast(context, e.message);
     } on ArgumentError catch (e) {
-      if (mounted) toast(context, '${e.message}.');
+      if (mounted) toast(context, '${e.message}');
     } on StateError catch (e) {
-      if (mounted) toast(context, '${e.message}.');
+      if (mounted) toast(context, e.message);
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -250,7 +252,7 @@ class _InvoiceFormPageState extends State<InvoiceFormPage> {
                       focusNode: focus,
                       textCapitalization: TextCapitalization.sentences,
                       onChanged: (_) => setState(() => _linesError = null),
-                      decoration: InputDecoration(labelText: 'Line ${index + 1}: what', isDense: true),
+                      decoration: InputDecoration(labelText: invoicesWords.formLine('${index + 1}'), isDense: true),
                     ),
                     optionsViewBuilder: (context, select, options) => Align(
                       alignment: Alignment.topLeft,
@@ -278,7 +280,7 @@ class _InvoiceFormPageState extends State<InvoiceFormPage> {
                   ),
                 ),
                 IconButton(
-                  tooltip: 'Remove this line',
+                  tooltip: invoicesWords.formLineRemove,
                   onPressed: _lines.length == 1
                       ? null
                       : () => setState(() {
@@ -301,10 +303,10 @@ class _InvoiceFormPageState extends State<InvoiceFormPage> {
                   );
                   final fields = Row(
                     children: [
-                      SizedBox(width: 108, child: _moneyField(l.quantity, 'Quantity')),
+                      SizedBox(width: 108, child: _moneyField(l.quantity, invoicesWords.quantity)),
                       const SizedBox(width: 10),
                       Expanded(
-                        child: _moneyField(l.price, 'Unit price', prefix: Fmt.currency.isEmpty ? null : '${Fmt.currency} '),
+                        child: _moneyField(l.price, invoicesWords.unitPrice, prefix: Fmt.currency.isEmpty ? null : '${Fmt.currency} '),
                       ),
                       if (!narrow) ...[
                         const SizedBox(width: 12),
@@ -359,9 +361,9 @@ class _InvoiceFormPageState extends State<InvoiceFormPage> {
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(editing == null ? 'New invoice' : (estimate ? 'Edit estimate' : 'Edit invoice ${editing.number}')),
+            Text(editing == null ? invoicesWords.invoiceNew : (estimate ? invoicesWords.formEditEstimate : invoicesWords.formEdit(editing.number))),
             Text(
-              estimate ? 'Next number ${ic.book.nextNumberText}' : ic.business,
+              estimate ? invoicesWords.formNext(ic.book.nextNumberText) : ic.business,
               style: t.labelSmall,
             ),
           ],
@@ -370,7 +372,7 @@ class _InvoiceFormPageState extends State<InvoiceFormPage> {
       body: ListView(
         padding: EdgeInsets.fromLTRB(side, 4, side, 24),
         children: [
-          section('Customer'),
+          section(invoicesWords.customer),
           Spot(
             'customer',
             child: PersonNameField(
@@ -395,18 +397,18 @@ class _InvoiceFormPageState extends State<InvoiceFormPage> {
             const SizedBox(height: 14),
             PersonContactFields(email: _email, phone: _phone, onEmailChanged: () {}, onEmailContacts: _contacts),
           ],
-          section('Dates'),
+          section(texts.dates),
           Row(
             children: [
               Expanded(
-                child: _dateBox('Date', _date, (d) => setState(() {
+                child: _dateBox(texts.date, _date, (d) => setState(() {
                   final keep = daysBetween(_date, _due);
                   _date = d;
                   _due = dayAfter(d, keep < 0 ? 0 : keep);
                 })),
               ),
               const SizedBox(width: 12),
-              Expanded(child: _dateBox('Due', _due, (d) => setState(() => _due = d.isBefore(_date) ? _date : d), ahead: true)),
+              Expanded(child: _dateBox(texts.due, _due, (d) => setState(() => _due = d.isBefore(_date) ? _date : d), ahead: true)),
             ],
           ),
           const SizedBox(height: 10),
@@ -414,7 +416,7 @@ class _InvoiceFormPageState extends State<InvoiceFormPage> {
             spacing: 8,
             runSpacing: 8,
             children: [
-              for (final (n, label) in const [(0, 'On receipt'), (7, '7 days'), (15, '15 days'), (30, '30 days')])
+              for (final (n, label) in [(0, invoicesWords.formOnReceipt), for (final n in const [7, 15, 30]) (n, invoicesWords.formDays(n))])
                 ChoiceChip(
                   label: Text(label),
                   selected: days == n,
@@ -423,7 +425,7 @@ class _InvoiceFormPageState extends State<InvoiceFormPage> {
                 ),
             ],
           ),
-          section('Lines'),
+          section(invoicesWords.formLines),
           for (final (i, l) in _lines.indexed)
             Spot(
               'line',
@@ -444,17 +446,17 @@ class _InvoiceFormPageState extends State<InvoiceFormPage> {
                 WidgetsBinding.instance.addPostFrameCallback((_) => l.focus.requestFocus());
               }),
               icon: const Icon(Icons.add_rounded),
-              label: const Text('Add a line'),
+              label: Text(invoicesWords.formLineAdd),
             ),
           ),
-          section('Discount and tax'),
+          section(invoicesWords.formSums),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
                 child: _moneyField(
                   _discount,
-                  'Discount',
+                  invoicesWords.discount,
                   prefix: _kind == DiscountKind.amount && Fmt.currency.isNotEmpty ? '${Fmt.currency} ' : null,
                   suffix: _kind == DiscountKind.percent ? '%' : null,
                 ),
@@ -463,7 +465,7 @@ class _InvoiceFormPageState extends State<InvoiceFormPage> {
               SegmentedButton<DiscountKind>(
                 showSelectedIcon: false,
                 segments: [
-                  ButtonSegment(value: DiscountKind.amount, label: Text(Fmt.currency.isEmpty ? 'Amount' : Fmt.currency)),
+                  ButtonSegment(value: DiscountKind.amount, label: Text(Fmt.currency.isEmpty ? texts.amount : Fmt.currency)),
                   const ButtonSegment(value: DiscountKind.percent, label: Text('%')),
                 ],
                 selected: {_kind},
@@ -472,15 +474,15 @@ class _InvoiceFormPageState extends State<InvoiceFormPage> {
             ],
           ),
           const SizedBox(height: 12),
-          _moneyField(_tax, 'Tax percent (worked out after the discount)', suffix: '%'),
-          section('Note for the customer'),
+          _moneyField(_tax, invoicesWords.formTax, suffix: '%'),
+          section(invoicesWords.formNote),
           TextField(
             controller: _note,
             minLines: 2,
             maxLines: 5,
             maxLength: 1000,
             textCapitalization: TextCapitalization.sentences,
-            decoration: const InputDecoration(hintText: 'Thank you for your business', counterText: ''),
+            decoration: InputDecoration(hintText: invoicesWords.formNoteHint, counterText: ''),
           ),
           const SizedBox(height: 16),
           Card(
@@ -489,14 +491,14 @@ class _InvoiceFormPageState extends State<InvoiceFormPage> {
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
               child: Column(
                 children: [
-                  if (sums.discount > 0 || sums.tax > 0) SumLine('Subtotal', Fmt.money(sums.subtotalAmount)),
+                  if (sums.discount > 0 || sums.tax > 0) SumLine(invoicesWords.subtotal, Fmt.money(sums.subtotalAmount)),
                   if (sums.discount > 0)
                     SumLine(
-                      _kind == DiscountKind.percent ? 'Discount ${qtyText(_num(_discount))}%' : 'Discount',
+                      _kind == DiscountKind.percent ? invoicesWords.discountOf(qtyText(_num(_discount))) : invoicesWords.discount,
                       '-${Fmt.money(sums.discountAmount)}',
                     ),
-                  if (sums.tax > 0) SumLine('Tax ${qtyText(_num(_tax))}%', Fmt.money(sums.taxAmount)),
-                  SumLine('Total', Fmt.money(sums.total), strong: true),
+                  if (sums.tax > 0) SumLine(invoicesWords.taxOf(qtyText(_num(_tax))), Fmt.money(sums.taxAmount)),
+                  SumLine(texts.total, Fmt.money(sums.total), strong: true),
                 ],
               ),
             ),
@@ -513,7 +515,7 @@ class _InvoiceFormPageState extends State<InvoiceFormPage> {
                   child: OutlinedButton(
                     style: OutlinedButton.styleFrom(minimumSize: const Size(0, 52)),
                     onPressed: _saving || !ic.canEdit ? null : () => _save(issue: false),
-                    child: const Text('Save as estimate'),
+                    child: Text(invoicesWords.formSaveEstimate),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -525,7 +527,7 @@ class _InvoiceFormPageState extends State<InvoiceFormPage> {
                     style: FilledButton.styleFrom(minimumSize: const Size(0, 52), backgroundColor: invoiceColors(context).add),
                     onPressed: _saving || !ic.canEdit ? null : () => _save(issue: true),
                     icon: Icon(estimate ? Icons.send_rounded : Icons.check_rounded),
-                    label: Text(estimate ? 'Issue invoice' : 'Save changes'),
+                    label: Text(estimate ? invoicesWords.formIssue : texts.saveChanges),
                   ),
                 ),
               ),

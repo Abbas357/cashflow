@@ -4,6 +4,8 @@ import 'package:flutter/services.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../data/models/models.dart';
+import '../../l10n/instalments_texts.dart';
+import '../../l10n/shared_texts.dart';
 import '../../state/instalment_controller.dart';
 import '../guide/spot.dart';
 import 'instalment_widgets.dart';
@@ -98,11 +100,11 @@ class Schedule extends ChangeNotifier {
   String? get problem {
     if (lines.isEmpty) {
       return (_byEach ? each : count).text.isEmpty
-          ? 'Write how many instalments, or how much each one is.'
-          : 'This amount cannot be split like that. At most $mostInstalments instalments.';
+          ? instalmentsWords.scheduleEmpty
+          : instalmentsWords.scheduleImpossible(mostInstalments);
     }
     if (missing.abs() < 0.005) return null;
-    return missing > 0 ? 'The instalments are ${Fmt.money(missing)} short.' : 'The instalments are ${Fmt.money(-missing)} too much.';
+    return missing > 0 ? instalmentsWords.scheduleShort(Fmt.money(missing)) : instalmentsWords.scheduleTooMuch(Fmt.money(-missing));
   }
 
   @override
@@ -174,19 +176,19 @@ class _ScheduleEditorState extends State<ScheduleEditor> {
                     textInputAction: TextInputAction.next,
                     onChanged: (_) => _s.typedCount(),
                     decoration: InputDecoration(
-                      labelText: 'How many',
+                      labelText: instalmentsWords.scheduleCount,
                       suffixText: _s.every.many,
-                      errorText: widget.showProblem && lines.isEmpty ? 'How many?' : null,
+                      errorText: widget.showProblem && lines.isEmpty ? instalmentsWords.scheduleCountMissing : null,
                     ),
                   ),
                 ),
               ),
               const SizedBox(width: 10),
-              Expanded(child: PlanMoneyField(_s.each, 'or each one', onChanged: (_) => _s.typedEach())),
+              Expanded(child: PlanMoneyField(_s.each, instalmentsWords.scheduleEach, onChanged: (_) => _s.typedEach())),
             ],
           ),
           const SizedBox(height: 14),
-          DayField('First due day', _s.first, (d) => _s.first = d, first: widget.earliest),
+          DayField(instalmentsWords.scheduleFirst, _s.first, (d) => _s.first = d, first: widget.earliest),
           if (lines.isNotEmpty) ...[
             const SizedBox(height: 14),
             Card(
@@ -211,7 +213,7 @@ class _ScheduleEditorState extends State<ScheduleEditor> {
                         padding: const EdgeInsets.symmetric(vertical: 11),
                         child: Center(
                           child: Text(
-                            'Show ${lines.length - shown - 1} more',
+                            instalmentsWords.scheduleShowMore(lines.length - shown - 1),
                             style: t.labelLarge?.copyWith(color: Theme.of(context).colorScheme.primary),
                           ),
                         ),
@@ -223,7 +225,7 @@ class _ScheduleEditorState extends State<ScheduleEditor> {
               ),
             ),
             const SizedBox(height: 6),
-            Text('Press a line to change its day or amount.', style: t.bodySmall?.copyWith(color: cash.muted)),
+            Text(instalmentsWords.scheduleHelp, style: t.bodySmall?.copyWith(color: cash.muted)),
           ],
           if (problem != null && (lines.isNotEmpty || widget.showProblem)) ...[
             const SizedBox(height: 10),
@@ -231,7 +233,7 @@ class _ScheduleEditorState extends State<ScheduleEditor> {
               problem,
               icon: Icons.warning_amber_rounded,
               color: warnColor(context),
-              action: _s.canMend ? TextButton(onPressed: _s.mend, child: const Text('Fix the last one')) : null,
+              action: _s.canMend ? TextButton(onPressed: _s.mend, child: Text(instalmentsWords.scheduleFix)) : null,
             ),
           ],
         ],
@@ -286,28 +288,28 @@ class _LineDialogState extends State<_LineDialog> {
 
   void _save() {
     final amount = typedMoney(_amount);
-    if (amount <= 0) return setState(() => _error = 'Enter an amount');
+    if (amount <= 0) return setState(() => _error = instalmentsWords.scheduleAmountMissing);
     Navigator.pop<DayAmount>(context, (day: _day, amount: amount));
   }
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-    title: Text('Instalment ${widget.number}'),
+    title: Text(instalmentsWords.instalmentNumbered('${widget.number}')),
     content: SizedBox(
       width: 340,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           const SizedBox(height: 6),
-          PlanMoneyField(_amount, 'Amount', error: _error, onChanged: (_) => setState(() => _error = null)),
+          PlanMoneyField(_amount, texts.amount, error: _error, onChanged: (_) => setState(() => _error = null)),
           const SizedBox(height: 14),
-          DayField('Due day', _day, (d) => setState(() => _day = d), first: widget.earliest),
+          DayField(instalmentsWords.dueDay, _day, (d) => setState(() => _day = d), first: widget.earliest),
         ],
       ),
     ),
     actions: [
-      TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
-      FilledButton(onPressed: _save, child: const Text('Change')),
+      TextButton(onPressed: () => Navigator.pop(context), child: Text(texts.cancel)),
+      FilledButton(onPressed: _save, child: Text(texts.change)),
     ],
   );
 }

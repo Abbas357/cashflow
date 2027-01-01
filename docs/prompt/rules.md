@@ -115,6 +115,11 @@ https://abbas357.github.io/cashflow/. Real people have real data in it.
     and after, measured with `tool/android_size.sh`. A phase asks first before it adds more
     than 0.5 MB. No font file and no model is added without the user's yes: text in other
     scripts uses the phone's own fonts.
+15. **No text for people in the code.** Every word someone can read, on a screen, a paper, a
+    report, a reminder or a refusal, goes into the translation files in `lib/l10n/`, in English
+    and with a note for the translator, and the code asks for it by name ("Texts and languages"
+    in `README.md`). One sentence is one text with its values inside. Only codes, keys and lines
+    for the developer stay in quotes in the code. A phase lists its new texts in its hand-over.
 
 ## A phase that adds an account type
 
@@ -142,6 +147,9 @@ this, following the types already built (Rent and Tenants is the closest model):
   written against it.
 - **Its screen**: loaded as its own part (`lib/ui/parts.dart`,
   `AccountScreen`), so the first download does not grow by it.
+- **Its texts** (rule 15): a set of its own, `lib/l10n/<code>/<code>_en.arb` with
+  `lib/l10n/<code>_texts.dart`, which its line in `lib/ui/parts.dart` waits for. Code that runs
+  before the type is opened, such as its reminders, calls `follow()` on the set first.
 - **Its reports**: in the same phase, under Reports in the menu, built from `ReportView`,
   `ReportDoc` and `PdfReport.doc`, each at `/report/<name>` (Phases 17 and 18).
 - **Its three dot menu**: only its own actions, as `MoreRow` rows.

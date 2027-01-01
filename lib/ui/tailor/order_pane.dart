@@ -457,7 +457,7 @@ class _ItemCard extends StatelessWidget {
                 onTap: () => _measurements(context, set),
               ),
             line(Icons.texture_rounded, clothText(i)),
-            if (i.style.isNotEmpty) line(Icons.checkroom_rounded, i.style.join(', ')),
+            if (i.style.isNotEmpty) line(Icons.checkroom_rounded, i.style.join(texts.comma)),
             if (i.note.trim().isNotEmpty) line(Icons.notes_rounded, i.note.trim()),
             if (i.photo != null && Attachments.supported) ...[const SizedBox(height: 6), ClothPhoto(i.photo!)],
           ],

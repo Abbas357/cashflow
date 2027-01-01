@@ -5,6 +5,8 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/responsive.dart';
 import '../../data/models/models.dart';
+import '../../l10n/shared_texts.dart';
+import '../../l10n/staff_texts.dart';
 import '../../services/contact_picker.dart';
 import '../../state/staff_controller.dart';
 import '../debt/debt_widgets.dart' show DebtButton;
@@ -103,9 +105,9 @@ class _EmployeeFormPageState extends State<EmployeeFormPage> {
     final name = _name.text.trim();
     final salary = feeMoney(_salary.text);
     setState(() {
-      _nameError = name.isEmpty ? "Enter the employee's name" : null;
+      _nameError = name.isEmpty ? staffWords.formNameMissing : null;
       _salaryError = editing == null && (salary == null || salary <= 0)
-          ? (_daily ? 'Enter the pay for one day' : 'Enter the monthly salary')
+          ? (_daily ? staffWords.formDailyMissing : staffWords.formMonthlyMissing)
           : null;
     });
     if (_nameError != null || _salaryError != null) return;
@@ -161,6 +163,7 @@ class _EmployeeFormPageState extends State<EmployeeFormPage> {
     final first = _firstPay;
     final salary = feeMoney(_salary.text);
     final dim = DateTime(_joined.year, _joined.month + 1, 0).day;
+    final paidDays = dim - _joined.day + 1;
     final partFirst = !_daily && first == _joinMonth && _joined.day > 1;
 
     Widget section(String title) => Padding(
@@ -171,11 +174,11 @@ class _EmployeeFormPageState extends State<EmployeeFormPage> {
     final roles = [for (final r in _roles) if (r.toLowerCase() != _role.text.trim().toLowerCase()) r].take(6).toList();
 
     return Scaffold(
-      appBar: AppBar(title: Text(editing == null ? 'Add employee' : 'Edit employee')),
+      appBar: AppBar(title: Text(editing == null ? staffWords.addEmployee : staffWords.edit)),
       body: ListView(
         padding: EdgeInsets.fromLTRB(side, 8, side, 16),
         children: [
-          section('Employee'),
+          section(staffWords.employee),
           Spot(
             'name',
             child: PersonNameField(
@@ -202,11 +205,11 @@ class _EmployeeFormPageState extends State<EmployeeFormPage> {
             keyboardType: TextInputType.phone,
             maxLength: 30,
             textInputAction: TextInputAction.next,
-            decoration: const InputDecoration(
-              labelText: 'Phone (optional)',
-              helperText: 'For sending salary slips on WhatsApp or by text message',
+            decoration: InputDecoration(
+              labelText: texts.phoneOptional,
+              helperText: staffWords.formPhoneText,
               counterText: '',
-              prefixIcon: Icon(Icons.phone_outlined),
+              prefixIcon: const Icon(Icons.phone_outlined),
             ),
           ),
           const SizedBox(height: 14),
@@ -216,11 +219,11 @@ class _EmployeeFormPageState extends State<EmployeeFormPage> {
             textCapitalization: TextCapitalization.words,
             textInputAction: TextInputAction.next,
             onChanged: (_) => setState(() {}),
-            decoration: const InputDecoration(
-              labelText: 'Role (optional)',
-              hintText: 'Cashier, Driver, Cook, Teacher',
+            decoration: InputDecoration(
+              labelText: staffWords.formRole,
+              hintText: staffWords.formRoleHint,
               counterText: '',
-              prefixIcon: Icon(Icons.badge_outlined),
+              prefixIcon: const Icon(Icons.badge_outlined),
             ),
           ),
           if (roles.isNotEmpty)
@@ -235,7 +238,7 @@ class _EmployeeFormPageState extends State<EmployeeFormPage> {
                 ],
               ),
             ),
-          section('Pay'),
+          section(staffWords.formPay),
           if (editing == null) ...[
             Spot(
               'salary',
@@ -244,9 +247,9 @@ class _EmployeeFormPageState extends State<EmployeeFormPage> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   SegmentedButton<bool>(
-                    segments: const [
-                      ButtonSegment(value: false, label: Text('Monthly salary'), icon: Icon(Icons.calendar_month_outlined)),
-                      ButtonSegment(value: true, label: Text('Daily wage'), icon: Icon(Icons.today_outlined)),
+                    segments: [
+                      ButtonSegment(value: false, label: Text(staffWords.monthlySalary), icon: const Icon(Icons.calendar_month_outlined)),
+                      ButtonSegment(value: true, label: Text(staffWords.dailyWage), icon: const Icon(Icons.today_outlined)),
                     ],
                     selected: {_daily},
                     onSelectionChanged: (v) => setState(() {
@@ -257,11 +260,11 @@ class _EmployeeFormPageState extends State<EmployeeFormPage> {
                   const SizedBox(height: 14),
                   feeAmountField(
                     _salary,
-                    label: _daily ? 'Pay for one day' : 'Monthly salary',
+                    label: _daily ? staffWords.formPerDay : staffWords.monthlySalary,
                     error: _salaryError,
                     helper: _daily
-                        ? 'Paid for the days worked. Add the days worked each month.'
-                        : 'Advances, deductions, bonuses and days absent change what each month pays.',
+                        ? staffWords.formDailyText
+                        : staffWords.formMonthlyText,
                     onChanged: (_) => setState(() => _salaryError = null),
                   ),
                 ],
@@ -269,12 +272,12 @@ class _EmployeeFormPageState extends State<EmployeeFormPage> {
             ),
           ] else
             Text(
-              '${payText(editing.daily, editing.salaryNow)}. To change it from a month, use Raise salary.',
+              staffWords.formPayNow(editing.member.per, Fmt.money(editing.salaryNow)),
               style: t.bodySmall?.copyWith(color: c.muted),
             ),
           const SizedBox(height: 14),
           DayField(
-            label: 'Joined on',
+            label: staffWords.joinedOn,
             value: _joined,
             icon: Icons.how_to_reg_outlined,
             last: DateTime.now().add(const Duration(days: 366)),
@@ -286,12 +289,12 @@ class _EmployeeFormPageState extends State<EmployeeFormPage> {
           if (months.length > 1) ...[
             const SizedBox(height: 14),
             MonthField(
-              label: 'Count pay from',
+              label: staffWords.formFrom,
               value: first,
               months: months,
               helper: first == months.first
-                  ? 'Every month from joining is counted, and what was not paid is owed.'
-                  : 'Months before ${Fmt.month(first)} are not counted: they were settled before this account.',
+                  ? staffWords.formFromFirst
+                  : staffWords.formFromLater(Fmt.month(first)),
               onChanged: (m) => setState(() {
                 _from = m;
                 _fromSet = true;
@@ -301,10 +304,17 @@ class _EmployeeFormPageState extends State<EmployeeFormPage> {
           Padding(
             padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
             child: Text(
-              partFirst
-                  ? 'Joining on the ${_joined.day}: ${Fmt.month(_joined)} pays ${dim - _joined.day + 1} of its $dim days'
-                        '${salary == null || salary <= 0 ? '' : ', ${Fmt.money((salary * (dim - _joined.day + 1) / dim * 100).round() / 100)}'}.'
-                  : 'Pay is counted from ${Fmt.month(first)}${_daily ? ', for the days worked' : ', the whole month'}.',
+              !partFirst
+                  ? (_daily ? staffWords.formFromDaily(Fmt.month(first)) : staffWords.formFromWhole(Fmt.month(first)))
+                  : salary == null || salary <= 0
+                  ? staffWords.formJoining(_joined.day, Fmt.month(_joined), paidDays, dim)
+                  : staffWords.formJoiningAmount(
+                      _joined.day,
+                      Fmt.month(_joined),
+                      paidDays,
+                      dim,
+                      Fmt.money((salary * paidDays / dim * 100).round() / 100),
+                    ),
               style: t.bodySmall?.copyWith(color: c.muted),
             ),
           ),
@@ -315,7 +325,7 @@ class _EmployeeFormPageState extends State<EmployeeFormPage> {
             minLines: 1,
             maxLines: 3,
             textCapitalization: TextCapitalization.sentences,
-            decoration: const InputDecoration(labelText: 'Notes (optional)', counterText: ''),
+            decoration: InputDecoration(labelText: texts.notesOptional, counterText: ''),
           ),
         ],
       ),
@@ -325,7 +335,7 @@ class _EmployeeFormPageState extends State<EmployeeFormPage> {
           child: Spot(
             'save',
             child: DebtButton(
-              label: editing == null ? 'Add employee' : 'Save',
+              label: editing == null ? staffWords.addEmployee : texts.save,
               icon: editing == null ? addStaffIcon : Icons.check_rounded,
               color: staffColors(context).advance,
               onTap: _saving || !staff.canEdit ? null : _save,

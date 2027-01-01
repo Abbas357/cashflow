@@ -3,6 +3,42 @@
 One short section per finished phase: what later phases can rely on, and what was left open. It
 records only what still stands; the full story is in `git log`. Phase status is in `Prompt.md`.
 
+## Phase 40, part d: The words of the last six types out of the code, and the last sweep (2027-01-01)
+
+40.3 to 40.5 for Fee Collection, Staff and Salary, Invoices, Bookings and Rentals, Clinic and Instalment Plans: 1,662 texts
+in 6 sets (248, 261, 211, 298, 307 and 337) and one more in the shared one; then 40.6. Phase 40 is finished. No table, no
+migration, no package, no new local version. All that parts a to c wrote still stands; what is new:
+
+- **The sets are `feesWords`, `staffWords`, `invoicesWords`, `bookingsWords`, `clinicWords` and `instalmentsWords`.**
+- **Papers that carry their language** (`texts` and `say`): `InvoicePaper`, `CustomerStatement`, `BookingPaper`, the sheets of
+  an instalment plan, the salary slip and the receipts of all six. What a paper takes from a book has a form that is given
+  the texts: `statusIn`, `labelIn`, `nameIn`, `paidIn`, `doneIn`. `InvoicePaper.heading` and `BookingPaper.heading` name the PDF.
+- **Ids made from a name**: the clinic's starter services keep theirs through `clinicStarterKey`, like Grocery's.
+- **Real flags in place of words that were compared**: `late` for a heading of the Instalment Plans' list. The number of a
+  salary slip is built from the year and the month, without `DateFormat`.
+- **A refusal people see holds its own full stop**, and the toast no longer adds one.
+- **A list is joined with `texts.comma`**, in the types of parts b and c too: Urdu has another comma.
+- **Kept as it was in English**: "Ali, joins 1 may", "1 days absent", "1 invoices", and "use Raise salary" for a daily wage.
+- **What stays in quotes in `lib/`** (40.6): codes and keys (SQL, ids, reminder keys, addresses, file names, `Ctrl+I`, date
+  patterns in `Fmt`); names (Cash Flow, WhatsApp, Android); lines for the developer (`debugPrint`, the stages of the start,
+  `StateError` and `ArgumentError` no screen shows); words matched with what people typed (the kinds of a rent unit,
+  Netflix, the small Pakistani words of a measurement); the privacy policy (decision 67); the names of currencies, and those of
+  the countries in the phone number setting, which stand in a table like them (the phases after this one name only the
+  currencies); "Cash Flow could not start" in `lib/boot.dart`, shown when no texts could load; and the saved words `You` and
+  "From the advance".
+- **How the sweep was done** (worth doing for a new type): a search for quotes misses single words in small letters. The
+  try-out language showed four of them on the clinic's card of the day. Draw a new type's screens in it before it is finished.
+- **Android download**: 22.12 MB (22,122,941 bytes) after 22.06 MB (22,064,077 bytes), 59 KB more; 45.42 MB on the phone
+  after 45.22 MB.
+- **Web**: `main.dart.js` 5,024,555 bytes after 5,024,641 (1,459,649 packed after 1,460,223), `main.dart.wasm` 5,031,535
+  after 5,029,762. No text of the six types is in `main.dart.js`.
+- **Checked**: all 2,644 pictures and 55 PDFs before and after: the same to the pixel, but for the random ID in Settings.
+  Scripted walks through the six types on the old code and the new, and every reminder, receipt, slip, report and saved row of
+  their seeded accounts: the same words. The release web build in Chromium, JavaScript and WebAssembly, 390 and 1440 wide,
+  light and dark: six accounts made by the build before read the same after the update and with the server gone; a new
+  install with an account of each type does too.
+- **Not tried**: a real phone, so also not a reminder that waited there before the update. Its key and its words are the same.
+
 ## Phase 40, part c: The words of Shop, Bus Fare, Tailor and Rent out of the code (2027-01-01)
 
 40.3 to 40.5 for the four types: 1,583 texts in 4 sets (Shop 406, Bus Fare 507, Tailor 476, Rent 194) and 16 more in the

@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 
 import '../data/models/models.dart';
 import '../data/repositories/clinic_repository.dart';
+import '../l10n/shared_texts.dart';
 import 'clinic.dart';
 import 'ledger_controller.dart';
 
@@ -32,7 +33,7 @@ class ClinicController extends ChangeNotifier {
 
   bool get canEdit => ledger.current?.id == accountId && (ledger.current?.canEdit ?? false);
 
-  String get name => ledger.accounts.where((a) => a.id == accountId).firstOrNull?.name ?? 'Clinic';
+  String get name => ledger.accounts.where((a) => a.id == accountId).firstOrNull?.name ?? texts.typeClinic;
 
   /// What a receipt is headed with: the clinic's own name, or the account's.
   String get issuer => clinicName(book.details, name);

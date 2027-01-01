@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 
 import '../data/models/models.dart';
 import '../data/repositories/booking_repository.dart';
+import '../l10n/bookings_texts.dart';
 import 'bookings.dart';
 import 'ledger_controller.dart';
 
@@ -32,7 +33,7 @@ class BookingController extends ChangeNotifier {
 
   bool get canEdit => ledger.current?.id == accountId && (ledger.current?.canEdit ?? false);
 
-  String get name => ledger.accounts.where((a) => a.id == accountId).firstOrNull?.name ?? 'Bookings';
+  String get name => ledger.accounts.where((a) => a.id == accountId).firstOrNull?.name ?? bookingsWords.bookings;
 
   @override
   void dispose() {
@@ -155,9 +156,9 @@ class BookingController extends ChangeNotifier {
     Account? cashBook,
   }) => _write(() {
     final b = book.booking(bookingId);
-    if (b == null || !b.live) throw StateError('This booking can no longer take a payment');
+    if (b == null || !b.live) throw StateError(bookingsWords.refusePayment);
     if ((payment * 100).round() > (b.balance * 100).round()) {
-      throw ArgumentError.value(payment, 'payment', 'More than the booking still owes');
+      throw ArgumentError.value(payment, 'payment', bookingsWords.refuseTooMuch);
     }
     return repo.receive(
       booking: b.booking,

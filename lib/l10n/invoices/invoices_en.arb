@@ -1,0 +1,1152 @@
+{
+  "@@locale": "en",
+  "age30": "1 to 30 days late",
+  "@age30": {
+    "description": "The head of a group of invoices: how long ago they were due."
+  },
+  "age60": "31 to 60 days late",
+  "@age60": {
+    "description": "The head of a group of invoices: how long ago they were due."
+  },
+  "age90": "61 to 90 days late",
+  "@age90": {
+    "description": "The head of a group of invoices: how long ago they were due."
+  },
+  "ageMore": "More than 90 days late",
+  "@ageMore": {
+    "description": "The head of a group of invoices: how long ago they were due."
+  },
+  "ageNotDue": "Not yet due",
+  "@ageNotDue": {
+    "description": "The head of a group of invoices, and the money of them: their day has not come."
+  },
+  "askAll": "{count, plural, other{Hello {name}, a reminder that {amount} is still owed to {business} on {count} invoices ({numbers}). Thank you.}}",
+  "@askAll": {
+    "description": "A message to a customer who owes on more than one invoice. The numbers are such as \"INV-1, INV-2\".",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "business": {
+        "type": "String"
+      },
+      "numbers": {
+        "type": "String"
+      }
+    }
+  },
+  "askDue": "Hello {name}, a reminder that invoice {number}, {amount}, is due on {day}. Thank you.",
+  "@askDue": {
+    "description": "A message to a customer, when the business has no name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "number": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "askDueFrom": "Hello {name}, a reminder that invoice {number} from {business}, {amount}, is due on {day}. Thank you.",
+  "@askDueFrom": {
+    "description": "A message to a customer.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "number": {
+        "type": "String"
+      },
+      "business": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "askLate": "Hello {name}, a reminder that invoice {number}, {amount}, was due on {day} and is still unpaid. Please pay it at your earliest. Thank you.",
+  "@askLate": {
+    "description": "A message to a customer, when the business has no name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "number": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "askLateFrom": "Hello {name}, a reminder that invoice {number} from {business}, {amount}, was due on {day} and is still unpaid. Please pay it at your earliest. Thank you.",
+  "@askLateFrom": {
+    "description": "A message to a customer.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "number": {
+        "type": "String"
+      },
+      "business": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "balanceDue": "Balance due",
+  "@balanceDue": {
+    "description": "A line of an invoice: what is left of the total after what was paid."
+  },
+  "billed": "Billed",
+  "@billed": {
+    "description": "The label of an amount: all invoices of a customer."
+  },
+  "cancelInvoice": "Cancel invoice",
+  "@cancelInvoice": {
+    "description": "A button: the invoice no longer counts."
+  },
+  "cancelled": "Cancelled",
+  "@cancelled": {
+    "description": "How an invoice stands: it no longer counts."
+  },
+  "cancelledOn": "cancelled {day}",
+  "@cancelledOn": {
+    "description": "One of the facts of an invoice, after \"Dated 1 March\" and \"due 15 March\".",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "cancelText": "It stays in the list with its number, and leaves every total. The number is not given again.",
+  "@cancelText": {
+    "description": "Asked before an invoice is cancelled."
+  },
+  "cancelTitle": "Cancel invoice {number}?",
+  "@cancelTitle": {
+    "description": "A question, before an invoice is cancelled.",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "cashNote": "{count, plural, =1{Invoice {numbers}: {customer}} other{Invoices {numbers}: {customer}}}",
+  "@cashNote": {
+    "description": "Saved as the note of a Cash In in a cash book: the invoices that a payment was for. The numbers are such as \"INV-1, INV-2\".",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "numbers": {
+        "type": "String"
+      },
+      "customer": {
+        "type": "String"
+      }
+    }
+  },
+  "cashNoteMore": "{count, plural, =1{Invoice {numbers}: {customer}, {note}} other{Invoices {numbers}: {customer}, {note}}}",
+  "@cashNoteMore": {
+    "description": "As cashNote, with the note of the payment after it.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "numbers": {
+        "type": "String"
+      },
+      "customer": {
+        "type": "String"
+      },
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "clash": "Same number as another invoice",
+  "@clash": {
+    "description": "A warning about an invoice."
+  },
+  "clashText": "Same number as another invoice: both were issued on different devices while offline.",
+  "customer": "Customer",
+  "@customer": {
+    "description": "Who an invoice is for."
+  },
+  "customerBilled": "{count, plural, other{{count} invoices, {amount} billed}}",
+  "@customerBilled": {
+    "description": "Under the name of a customer: how many invoices they were sent, and what they come to.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "customerEdit": "Edit name, phone and email",
+  "@customerEdit": {
+    "description": "A button: what is known of a customer."
+  },
+  "customerGone": "This customer is no longer here.",
+  "customers": "Customers",
+  "customersNone": "No customers yet",
+  "customersNoneText": "A customer is added with their first invoice.",
+  "datedOn": "Dated {day}",
+  "@datedOn": {
+    "description": "The first of the facts of an invoice: its own day.",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteEstimate": "Delete estimate",
+  "deleteEstimateText": "It goes altogether. It never had a number.",
+  "@deleteEstimateText": {
+    "description": "Asked before an estimate is deleted."
+  },
+  "deleteEstimateTitle": "Delete this estimate?",
+  "discount": "Discount",
+  "@discount": {
+    "description": "A line of an invoice, and the label of a field: what is taken off the price."
+  },
+  "discountOf": "Discount {percent}%",
+  "@discountOf": {
+    "description": "A line of an invoice: what is taken off the price.",
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "dueOn": "due {day}",
+  "@dueOn": {
+    "description": "One of the facts of an invoice, after its own day or under its amount: the day by which it is to be paid.",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "estimate": "Estimate",
+  "@estimate": {
+    "description": "A paper that says what a job would cost, before there is an invoice."
+  },
+  "formCustomerMissing": "Enter the customer's name",
+  "formDays": "{count, plural, other{{count} days}}",
+  "@formDays": {
+    "description": "A choice: how long after its own day an invoice is due.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "formEdit": "Edit invoice {number}",
+  "@formEdit": {
+    "description": "The title of a form.",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "formEditEstimate": "Edit estimate",
+  "@formEditEstimate": {
+    "description": "The title of a form."
+  },
+  "formIssue": "Issue invoice",
+  "@formIssue": {
+    "description": "A button: saves an invoice and gives it its number."
+  },
+  "formLine": "Line {line}: what",
+  "@formLine": {
+    "description": "The label of a field: what was sold or done. The value is the number of the line, such as 1.",
+    "placeholders": {
+      "line": {
+        "type": "String"
+      }
+    }
+  },
+  "formLineAdd": "Add a line",
+  "formLineMissing": "Add at least one line",
+  "formLineNoQuantity": "Each line needs a quantity above zero",
+  "formLineRemove": "Remove this line",
+  "formLines": "Lines",
+  "@formLines": {
+    "description": "A heading: what an invoice is for."
+  },
+  "formNext": "Next number {number}",
+  "@formNext": {
+    "description": "Under the title of a form: the number that the next invoice will have.",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "formNote": "Note for the customer",
+  "@formNote": {
+    "description": "A heading."
+  },
+  "formNoteHint": "Thank you for your business",
+  "@formNoteHint": {
+    "description": "An example of a note on an invoice."
+  },
+  "formOnReceipt": "On receipt",
+  "@formOnReceipt": {
+    "description": "A choice: an invoice is due on its own day."
+  },
+  "formSaveEstimate": "Save as estimate",
+  "formSums": "Discount and tax",
+  "@formSums": {
+    "description": "A heading."
+  },
+  "formTax": "Tax percent (worked out after the discount)",
+  "@formTax": {
+    "description": "The label of a field."
+  },
+  "goneTitle": "Not here",
+  "@goneTitle": {
+    "description": "A title, when an invoice or a customer was deleted."
+  },
+  "guideAdd": "Press here to make your first invoice.",
+  "guideCustomer": "Type who the invoice is for.",
+  "guideInvoice": "Here is your invoice, with what is owed. Press it to send it as a PDF.",
+  "guideIssue": "Press to give the invoice its number and save it.",
+  "guideLine": "Type what you sold or did, how many, and the price of one. The total is worked out for you.",
+  "guideReceive": "When the customer pays, press here. It can be a part or all of it.",
+  "homeAddHint": "Make an invoice or estimate (Ctrl+N)",
+  "@homeAddHint": {
+    "description": "Shown when the mouse rests on New invoice. Ctrl+N is a key and stays."
+  },
+  "homeAll": "All {count}",
+  "@homeAll": {
+    "description": "A choice above the list: all invoices, and how many there are.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeEmpty": "No invoices here.",
+  "@homeEmpty": {
+    "description": "Under a choice that fits no invoice."
+  },
+  "homeEstimates": "Estimates {count}",
+  "@homeEstimates": {
+    "description": "A choice above the list, with how many there are.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeLate": "{amount} overdue",
+  "@homeLate": {
+    "description": "After what is owed in all: what of it is late.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "homeMake": "Make an invoice",
+  "@homeMake": {
+    "description": "A button, when there is no invoice yet."
+  },
+  "homeNoMatch": "No invoice matches.",
+  "homeNothing": "Nothing here",
+  "@homeNothing": {
+    "description": "A title: no invoice fits what was typed or chosen."
+  },
+  "homeNothingOwed": "No invoice is owed.",
+  "homeOverdue": "Overdue {count}",
+  "@homeOverdue": {
+    "description": "A choice above the list, with how many there are.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeOwed": "Owed to you",
+  "@homeOwed": {
+    "description": "A heading: what all customers still have to pay."
+  },
+  "homeOwing": "{count, plural, =1{1 customer owes. In {month}: {invoiced} invoiced, {received} received.} other{{count} customers owe. In {month}: {invoiced} invoiced, {received} received.}}",
+  "@homeOwing": {
+    "description": "Under what is owed in all. The month is such as \"March 2027\", the other two are amounts.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "month": {
+        "type": "String"
+      },
+      "invoiced": {
+        "type": "String"
+      },
+      "received": {
+        "type": "String"
+      }
+    }
+  },
+  "homePaid": "Paid {count}",
+  "@homePaid": {
+    "description": "A choice above the list, with how many there are.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homePaidUp": "Every invoice is paid.",
+  "homeReceiveHint": "Record money received (Ctrl+I)",
+  "@homeReceiveHint": {
+    "description": "Shown when the mouse rests on Receive payment. Ctrl+I is a key and stays."
+  },
+  "homeSearch": "Search by customer or number",
+  "homeStart": "Bill your customers",
+  "@homeStart": {
+    "description": "A title, when there is no invoice yet."
+  },
+  "homeStartText": "Make an invoice with its lines, discount and tax, and send it as a PDF. See who has paid, who is late, and receive part or all of it.",
+  "homeUnpaid": "Unpaid {count}",
+  "@homeUnpaid": {
+    "description": "A choice above the list, with how many there are.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "invoice": "Invoice",
+  "@invoice": {
+    "description": "A paper that asks a customer for money."
+  },
+  "invoiced": "Invoiced",
+  "@invoiced": {
+    "description": "The label of an amount, and the head of a column: what the invoices come to."
+  },
+  "invoiceGone": "This invoice is no longer here.",
+  "invoiceNew": "New invoice",
+  "@invoiceNew": {
+    "description": "A button, and the title of a form."
+  },
+  "invoiceOf": "Invoice {number}",
+  "@invoiceOf": {
+    "description": "The name of one invoice, such as \"Invoice INV-12\".",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "invoices": "Invoices",
+  "@invoices": {
+    "description": "A heading, and the head of a column: how many."
+  },
+  "invoicesNone": "No invoices yet.",
+  "issue": "Issue",
+  "@issue": {
+    "description": "A button: an estimate becomes an invoice and gets its number."
+  },
+  "issueText": "It becomes invoice {number}, counts in the totals and is due on {day}.",
+  "@issueText": {
+    "description": "Asked before an estimate becomes an invoice.",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "issueTitle": "Issue this invoice?",
+  "itemEdit": "Edit item",
+  "itemNameHint": "Logo design",
+  "@itemNameHint": {
+    "description": "An example of something that is billed often."
+  },
+  "itemNew": "New item",
+  "items": "Saved items",
+  "@items": {
+    "description": "Things that are billed often, with their price."
+  },
+  "itemsNone": "Things you bill often",
+  "@itemsNone": {
+    "description": "A title, when nothing is saved yet."
+  },
+  "itemsNoneText": "Save an item with its price, and it is offered as you type a line on an invoice.",
+  "left": "{amount} left",
+  "@left": {
+    "description": "Under the total of an invoice: what is still to be paid.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "lineTotal": "{what}: {times} = {amount}",
+  "@lineTotal": {
+    "description": "A line of an invoice in a message, such as \"Logo design: 2 x Rs 500 = Rs 1,000\".",
+    "placeholders": {
+      "what": {
+        "type": "String"
+      },
+      "times": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "numberNext": "Next number",
+  "@numberNext": {
+    "description": "A button: gives an invoice the next free number. Also the label of that number."
+  },
+  "owed": "Owed",
+  "@owed": {
+    "description": "The label of an amount, and the head of a column: what is still to be paid."
+  },
+  "owedNow": "Owed now",
+  "@owedNow": {
+    "description": "The last line of a statement: what the customer owes today."
+  },
+  "owes": "Owes {amount}",
+  "@owes": {
+    "description": "Above the invoices of a customer.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "paidInFull": "Paid in full",
+  "@paidInFull": {
+    "description": "Under the total of an invoice."
+  },
+  "paidMore": "Paid {amount} more than the total. It was probably changed on another device after a payment; check the lines, or take a payment back.",
+  "@paidMore": {
+    "description": "A warning about an invoice. The amount is what was paid too much.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "paidUp": "Paid up",
+  "@paidUp": {
+    "description": "This customer owes nothing."
+  },
+  "payments": "Payments",
+  "@payments": {
+    "description": "A heading: the money that came in."
+  },
+  "paymentShared": "{count, plural, other{one payment for {count} invoices}}",
+  "@paymentShared": {
+    "description": "One of the facts of a payment, after how it was paid.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pdfBillTo": "Bill to",
+  "@pdfBillTo": {
+    "description": "On an invoice, above the name of the customer."
+  },
+  "pdfDated": "Date {day}",
+  "@pdfDated": {
+    "description": "On an invoice, under its number.",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "pdfDue": "Due {day}",
+  "@pdfDue": {
+    "description": "On an invoice, under its date.",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "pdfNotBill": "This is an estimate, not a bill.",
+  "pdfNumber": "No. {number}",
+  "@pdfNumber": {
+    "description": "On an invoice: its number.",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "pdfPage": "Page {page} of {pages}",
+  "@pdfPage": {
+    "description": "At the foot of a page.",
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "pages": {
+        "type": "int"
+      }
+    }
+  },
+  "pdfPrice": "Price",
+  "@pdfPrice": {
+    "description": "The head of a column: what one costs."
+  },
+  "pdfStatementTo": "To",
+  "@pdfStatementTo": {
+    "description": "On a statement, above the name of the customer."
+  },
+  "quantity": "Quantity",
+  "@quantity": {
+    "description": "The label of a field, and the head of a column: how many."
+  },
+  "receipt": "Payment receipt",
+  "@receipt": {
+    "description": "The title of a receipt."
+  },
+  "receiptAbout": "{count, plural, =1{Invoice {numbers}} other{Invoices {numbers}}}",
+  "@receiptAbout": {
+    "description": "On a receipt, after \"For\": the invoices that a payment was for, such as \"INV-1, INV-2\".",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "numbers": {
+        "type": "String"
+      }
+    }
+  },
+  "receiptCashIn": "Also a Cash In line in {book}.",
+  "@receiptCashIn": {
+    "description": "Under a receipt, with the name of the cash book.",
+    "placeholders": {
+      "book": {
+        "type": "String"
+      }
+    }
+  },
+  "receiptCashInGone": "Its Cash In line was deleted in {book}.",
+  "@receiptCashInGone": {
+    "description": "Under a receipt, with the name of the cash book.",
+    "placeholders": {
+      "book": {
+        "type": "String"
+      }
+    }
+  },
+  "receiptGone": "This payment no longer counts.",
+  "receiptGoneTitle": "Payment taken back",
+  "receiptOwed": "all their unpaid invoices",
+  "@receiptOwed": {
+    "description": "On a receipt, after an amount and \"for\": what is still owed."
+  },
+  "receiptReceived": "Payment received: {amount}",
+  "@receiptReceived": {
+    "description": "Above a new receipt.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "receive": "Receive payment",
+  "@receive": {
+    "description": "A button, and the title of a form."
+  },
+  "receiveAmount": "Amount received",
+  "@receiveAmount": {
+    "description": "The label of a field."
+  },
+  "receiveBy": "Paid by",
+  "@receiveBy": {
+    "description": "A heading, above cash, card, bank and so on."
+  },
+  "received": "Received",
+  "@received": {
+    "description": "The label of an amount, and the head of a column: the money that came in."
+  },
+  "receiveFor": "Invoice {number}, {name}",
+  "@receiveFor": {
+    "description": "Under the title of a form: the invoice that is paid, and its customer.",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "receiveFrom": "From",
+  "@receiveFrom": {
+    "description": "A heading, above the customers: who pays."
+  },
+  "receiveFull": "Invoice {number}, in full",
+  "@receiveFull": {
+    "description": "Under \"This pays\": the payment pays all that is left of this invoice.",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "receiveMissing": "Enter the amount received",
+  "receiveMostCustomer": "More than the customer owes: at most {amount}",
+  "@receiveMostCustomer": {
+    "description": "Under a field: the amount is too high.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "receiveMostInvoice": "More than the invoice owes: at most {amount}",
+  "@receiveMostInvoice": {
+    "description": "Under a field: the amount is too high.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "receiveNobody": "No customer owes anything.",
+  "receiveNoBook": "Add an Expense Tracker or a Shop to keep this money in a cash book too.",
+  "@receiveNoBook": {
+    "description": "When there is no cash book yet. Expense Tracker and Shop are types of account."
+  },
+  "receiveNoteHint": "A cheque number or a reference",
+  "@receiveNoteHint": {
+    "description": "An example of a note on a payment."
+  },
+  "receiveOn": "Received on",
+  "@receiveOn": {
+    "description": "The label of a day."
+  },
+  "receivePart": "Invoice {number}, part",
+  "@receivePart": {
+    "description": "Under \"This pays\": the payment pays a part of what is left of this invoice.",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "receivePays": "This pays",
+  "@receivePays": {
+    "description": "A heading, above the invoices that a payment pays."
+  },
+  "receiveRetry": "Check the amount and try again.",
+  "@receiveRetry": {
+    "description": "After why a payment was refused."
+  },
+  "refuseCancelEstimate": "An estimate is deleted, not cancelled.",
+  "refuseCancelled": "A cancelled invoice cannot be changed.",
+  "refuseCancelPaid": "Money has been received on this invoice. Take the payment back before cancelling it.",
+  "refuseCustomerMost": "More than the customer owes.",
+  "refuseDeleteIssued": "An issued invoice keeps its number: cancel it instead.",
+  "refuseInvoiceMost": "More than the invoice still owes.",
+  "refuseNoCustomer": "An invoice needs a customer.",
+  "refuseNoLine": "An invoice needs at least one line with a quantity.",
+  "refuseNothing": "Nothing to receive.",
+  "refusePaid": "Money has been received on this invoice, so it cannot be changed. Take the payment back first.",
+  "refusePayment": "This invoice can no longer take a payment.",
+  "refusePaymentOn": "Invoice {number} can no longer take a payment.",
+  "@refusePaymentOn": {
+    "description": "A payment for several invoices was refused because of this one.",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "remind": "{when}: invoice {number} to {name}, {amount}",
+  "@remind": {
+    "description": "A reminder on the phone. When is such as \"Due tomorrow\", the name is that of the customer.",
+    "placeholders": {
+      "when": {
+        "type": "String"
+      },
+      "number": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "renumberDo": "Give it {number}",
+  "@renumberDo": {
+    "description": "A button: the invoice gets this number.",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "renumberText": "Invoice {number} becomes invoice {next}. The other invoice keeps {number}.",
+  "@renumberText": {
+    "description": "Asked when two invoices have one number.",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      },
+      "next": {
+        "type": "String"
+      }
+    }
+  },
+  "renumberTitle": "Give it the next number?",
+  "@renumberTitle": {
+    "description": "Asked when two invoices have one number."
+  },
+  "reportAgeNone": "None.",
+  "@reportAgeNone": {
+    "description": "In place of a table: there are no such invoices."
+  },
+  "reportAllTime": "All time, as of {date}",
+  "@reportAllTime": {
+    "description": "Under the title of a report.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "reportBeforeTax": "Before tax",
+  "@reportBeforeTax": {
+    "description": "The head of a column: what the invoices come to without the tax."
+  },
+  "reportCustomersOwing": "Customers owing",
+  "@reportCustomersOwing": {
+    "description": "The label of a number: how many customers owe money."
+  },
+  "reportNone": "No invoices in {period}.",
+  "@reportNone": {
+    "description": "In place of a table. The period is a year.",
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "reportNoTax": "No invoice has tax yet. Set a tax percent on an invoice, or for every new one in Business details.",
+  "reportOwedToday": "Owed today, all time",
+  "@reportOwedToday": {
+    "description": "The label of an amount, in a report of one year."
+  },
+  "reportTaxCharged": "Tax charged",
+  "@reportTaxCharged": {
+    "description": "The label of an amount."
+  },
+  "reportUnpaid": "Unpaid invoices",
+  "@reportUnpaid": {
+    "description": "The label of a number."
+  },
+  "sendDated": "Date: {day}",
+  "@sendDated": {
+    "description": "In a message with an estimate.",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "sendDatedDue": "Date: {day}, due {due}",
+  "@sendDatedDue": {
+    "description": "In a message with an invoice. Both values are days.",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "due": {
+        "type": "String"
+      }
+    }
+  },
+  "sendEstimate": "Send the estimate",
+  "@sendEstimate": {
+    "description": "The title of a sheet."
+  },
+  "sendInvoice": "Send invoice {number}",
+  "@sendInvoice": {
+    "description": "The title of a sheet.",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "sendSubject": "Invoice {number} from {business}",
+  "@sendSubject": {
+    "description": "The subject of an email.",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      },
+      "business": {
+        "type": "String"
+      }
+    }
+  },
+  "sendSubjectEstimate": "Estimate from {business}",
+  "@sendSubjectEstimate": {
+    "description": "The subject of an email.",
+    "placeholders": {
+      "business": {
+        "type": "String"
+      }
+    }
+  },
+  "sendTo": "To: {name}",
+  "@sendTo": {
+    "description": "In a message with an invoice: the customer.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "settings": "Business details",
+  "settingsDays": "days",
+  "@settingsDays": {
+    "description": "After a number in a field: an invoice is due so many days after its own day."
+  },
+  "settingsDueAfter": "Due after",
+  "@settingsDueAfter": {
+    "description": "The label of a field: how many days after its own day an invoice is due."
+  },
+  "settingsFooter": "Footer",
+  "@settingsFooter": {
+    "description": "The label of a field: what stands at the foot of every invoice."
+  },
+  "settingsFooterHint": "Bank details, or how to pay",
+  "settingsName": "Business name",
+  "settingsNameHelp": "Left empty, the account name is used.",
+  "settingsNew": "For a new invoice",
+  "@settingsNew": {
+    "description": "A heading."
+  },
+  "settingsNext": "The next invoice is {number}. A number already given is never given again.",
+  "@settingsNext": {
+    "description": "Under the fields for the number.",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsNumberMissing": "Enter a number, such as 1001",
+  "settingsNumbers": "Numbers",
+  "@settingsNumbers": {
+    "description": "A heading: how invoices are numbered."
+  },
+  "settingsNumberUsed": "Numbers up to {number} are already given",
+  "@settingsNumberUsed": {
+    "description": "Under a field: the number is too low.",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsPrefix": "Prefix",
+  "@settingsPrefix": {
+    "description": "The label of a field: what stands before the number of an invoice."
+  },
+  "settingsPrefixHint": "INV-",
+  "@settingsPrefixHint": {
+    "description": "An example of what stands before the number of an invoice."
+  },
+  "settingsTax": "Tax number (optional)",
+  "@settingsTax": {
+    "description": "The label of a field."
+  },
+  "settingsTop": "At the top of every invoice",
+  "@settingsTop": {
+    "description": "A heading."
+  },
+  "statement": "Statement",
+  "@statement": {
+    "description": "A paper with all invoices and payments of one customer."
+  },
+  "statementCharged": "Charged",
+  "@statementCharged": {
+    "description": "The head of a column: what an invoice added to what is owed."
+  },
+  "statementHead": "Statement for {name}, {day}",
+  "@statementHead": {
+    "description": "The first line of a statement in a message.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "statementOf": "Statement for {name}",
+  "@statementOf": {
+    "description": "The name of a paper.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "statementPaid": "Paid on {number}",
+  "@statementPaid": {
+    "description": "A line of a statement: a payment for this invoice.",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "statementPaidNote": "Paid on {number}, {note}",
+  "@statementPaidNote": {
+    "description": "A line of a statement: a payment for this invoice, with its note.",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      },
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "subtotal": "Subtotal",
+  "@subtotal": {
+    "description": "A line of an invoice: before the discount and the tax."
+  },
+  "takeBack": "Take back this payment",
+  "@takeBack": {
+    "description": "A button."
+  },
+  "takeBackCashIn": "Its Cash In line in {book} goes too.",
+  "@takeBackCashIn": {
+    "description": "After takeBackText, with the name of the cash book.",
+    "placeholders": {
+      "book": {
+        "type": "String"
+      }
+    }
+  },
+  "takeBackDo": "Take back",
+  "@takeBackDo": {
+    "description": "A button: the payment no longer counts."
+  },
+  "takeBackText": "{amount} on {day} no longer counts, and the invoices it paid are owed again.",
+  "@takeBackText": {
+    "description": "Asked before a payment is taken back.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "takeBackTitle": "Take back this payment?",
+  "tax": "Tax",
+  "@tax": {
+    "description": "The label of a field, and the head of a column."
+  },
+  "taxNumber": "Tax number {number}",
+  "@taxNumber": {
+    "description": "At the top of an invoice: the number of the business.",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "taxOf": "Tax {percent}%",
+  "@taxOf": {
+    "description": "A line of an invoice.",
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "tileCancelled": "cancelled",
+  "@tileCancelled": {
+    "description": "Under the amount of an invoice in a list."
+  },
+  "tileEstimate": "estimate",
+  "@tileEstimate": {
+    "description": "Under the amount of an invoice in a list."
+  },
+  "tilePaid": "paid",
+  "@tilePaid": {
+    "description": "Under the amount of an invoice in a list."
+  },
+  "times": "{quantity} x {price}",
+  "@times": {
+    "description": "How many, and what one costs.",
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "unitPrice": "Unit price",
+  "@unitPrice": {
+    "description": "The label of a field: what one costs."
+  },
+  "unpaid": "Unpaid",
+  "@unpaid": {
+    "description": "How an invoice stands: nothing was paid and it is not late."
+  },
+  "what": "What",
+  "@what": {
+    "description": "The head of a column: what was sold or done, or what happened."
+  }
+}

@@ -8,6 +8,8 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/calculator.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/responsive.dart';
+import '../../l10n/fees_texts.dart';
+import '../../l10n/shared_texts.dart';
 import '../../state/fee_controller.dart';
 import '../debt/debt_widgets.dart' show DebtButton;
 import '../entry/calculator_sheet.dart';
@@ -142,8 +144,8 @@ class _FeeCollectPageState extends State<FeeCollectPage> {
     final s = _member;
     final amount = _value ?? 0;
     setState(() {
-      _whoError = s == null ? 'Choose a member' : null;
-      _amountError = amount <= 0 ? 'Enter the fee received' : null;
+      _whoError = s == null ? feesWords.collectChoose : null;
+      _amountError = amount <= 0 ? feesWords.collectMissing : null;
     });
     if (s == null || _amountError != null) return;
     setState(() => _saving = true);
@@ -179,7 +181,7 @@ class _FeeCollectPageState extends State<FeeCollectPage> {
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Collect fee'),
+            Text(feesWords.collect),
             Text(fees.ledger.current?.name ?? '', style: t.labelSmall),
           ],
         ),
@@ -190,7 +192,7 @@ class _FeeCollectPageState extends State<FeeCollectPage> {
           if (s == null)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 24),
-              child: Text('Add a member first.', style: t.bodyMedium, textAlign: TextAlign.center),
+              child: Text(feesWords.collectNoMember, style: t.bodyMedium, textAlign: TextAlign.center),
             )
           else ...[
             _OwedLine(member: s, onChange: widget.memberId == null && fees.book.active.length > 1 ? _pickMember : null),
@@ -201,7 +203,7 @@ class _FeeCollectPageState extends State<FeeCollectPage> {
               ),
             if (choices.isNotEmpty) ...[
               const SizedBox(height: 18),
-              Text('Months', style: t.labelLarge),
+              Text(feesWords.collectMonths, style: t.labelLarge),
               const SizedBox(height: 8),
               Wrap(
                 spacing: 8,
@@ -209,7 +211,7 @@ class _FeeCollectPageState extends State<FeeCollectPage> {
                 children: [
                   for (final n in choices)
                     ChoiceChip(
-                      label: Text(n == 1 ? '1 month' : '$n months'),
+                      label: Text(feesWords.collectMonthsCount(n)),
                       selected: chosen == n,
                       showCheckmark: false,
                       onSelected: (_) => _setMonths(s, n),
@@ -227,7 +229,7 @@ class _FeeCollectPageState extends State<FeeCollectPage> {
             ],
             if (unsettled.isNotEmpty) ...[
               const SizedBox(height: 14),
-              Text('Charges', style: t.labelLarge),
+              Text(feesWords.charges, style: t.labelLarge),
               const SizedBox(height: 4),
               for (final x in unsettled)
                 CheckboxListTile(
@@ -239,8 +241,8 @@ class _FeeCollectPageState extends State<FeeCollectPage> {
                   title: Text(x.charge.what, maxLines: 1, overflow: TextOverflow.ellipsis),
                   subtitle: Text(
                     [
-                      if (x.partPaid) '${Fmt.money(x.paid)} paid',
-                      x.owedBy(s.today) ? 'since ${Fmt.dayShort(x.charge.dueOn)}' : 'due ${Fmt.dayShort(x.charge.dueOn)}',
+                      if (x.partPaid) feesWords.collectChargePaid(Fmt.money(x.paid)),
+                      x.owedBy(s.today) ? feesWords.collectChargeSince(Fmt.dayShort(x.charge.dueOn)) : feesWords.collectChargeDue(Fmt.dayShort(x.charge.dueOn)),
                     ].join('  ·  '),
                   ),
                   secondary: Text(Fmt.money(x.left), style: moneyStyle(t.bodyMedium, weight: FontWeight.w600)),
@@ -255,7 +257,7 @@ class _FeeCollectPageState extends State<FeeCollectPage> {
               onChanged: (_) => setState(() => _amountError = null),
               onSubmitted: (_) => _save(),
               decoration: InputDecoration(
-                labelText: 'Amount received',
+                labelText: feesWords.amountReceived,
                 labelStyle: TextStyle(color: c.inText, fontWeight: FontWeight.w600),
                 floatingLabelStyle: TextStyle(color: c.inText, fontWeight: FontWeight.w600),
                 prefixText: Fmt.currency.isEmpty ? null : '${Fmt.currency}  ',
@@ -265,7 +267,7 @@ class _FeeCollectPageState extends State<FeeCollectPage> {
                   borderRadius: BorderRadius.circular(AppTheme.radius),
                   borderSide: BorderSide(color: c.inText, width: 1.5),
                 ),
-                suffixIcon: IconButton(tooltip: 'Calculator', icon: const Icon(Icons.calculate_outlined), onPressed: _calculator),
+                suffixIcon: IconButton(tooltip: texts.calculator, icon: const Icon(Icons.calculate_outlined), onPressed: _calculator),
               ),
             ),
             const SizedBox(height: 10),
@@ -275,12 +277,12 @@ class _FeeCollectPageState extends State<FeeCollectPage> {
               onTap: _pickDate,
               borderRadius: BorderRadius.circular(AppTheme.radius),
               child: InputDecorator(
-                decoration: const InputDecoration(labelText: 'Received on', prefixIcon: Icon(Icons.calendar_today_outlined)),
+                decoration: InputDecoration(labelText: feesWords.collectOn, prefixIcon: const Icon(Icons.calendar_today_outlined)),
                 child: Text(Fmt.day(_date)),
               ),
             ),
             const SizedBox(height: 14),
-            NoteField(controller: _note, focusNode: _noteFocus, notes: _notes, label: 'Notes (optional)'),
+            NoteField(controller: _note, focusNode: _noteFocus, notes: _notes, label: texts.notesOptional),
           ],
         ],
       ),
@@ -288,7 +290,7 @@ class _FeeCollectPageState extends State<FeeCollectPage> {
         child: Padding(
           padding: EdgeInsets.fromLTRB(side, 8, side, 12 + MediaQuery.viewInsetsOf(context).bottom),
           child: DebtButton(
-            label: 'Collect fee',
+            label: feesWords.collect,
             icon: collectIcon,
             color: dueColors(context).collect,
             onTap: _saving || s == null || !fees.canEdit ? null : _save,
@@ -314,10 +316,10 @@ class _OwedLine extends StatelessWidget {
     final charges = s.chargesOwing;
     final next = s.dues.next;
     final say = s.owing
-        ? '${Fmt.money(s.owed)} owed for ${owedFor(unpaid, charges)}.'
+        ? feesWords.collectOwedFor(Fmt.money(s.owed), owedFor(unpaid, charges))
         : next == null
-        ? 'Nothing is owed.'
-        : 'Paid up. ${Fmt.month(next.month)} is due on ${Fmt.dayShort(next.dueOn)}.';
+        ? feesWords.collectNothing
+        : feesWords.collectNextDue(Fmt.month(next.month), Fmt.dayShort(next.dueOn));
     return Material(
       color: dueStatusColor(context, s.status).withValues(alpha: 0.08),
       borderRadius: BorderRadius.circular(AppTheme.radius),
@@ -339,7 +341,7 @@ class _OwedLine extends StatelessWidget {
                       children: [
                         Text(s.name, style: t.titleMedium, overflow: TextOverflow.ellipsis),
                         Text(
-                          [?s.group?.name, '${Fmt.money(s.feeNow)} a month'].join('  ·  '),
+                          [?s.group?.name, feesWords.aMonth(Fmt.money(s.feeNow))].join('  ·  '),
                           style: t.bodySmall,
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -350,7 +352,7 @@ class _OwedLine extends StatelessWidget {
                   ),
                   if (onChange != null) ...[
                     const SizedBox(width: 8),
-                    Text('Change', style: t.labelLarge?.copyWith(color: Theme.of(context).colorScheme.primary)),
+                    Text(texts.change, style: t.labelLarge?.copyWith(color: Theme.of(context).colorScheme.primary)),
                   ],
                 ],
               ),
@@ -414,25 +416,28 @@ class _Pays extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('This pays', style: t.labelMedium?.copyWith(color: c.muted)),
+          Text(feesWords.collectPays, style: t.labelMedium?.copyWith(color: c.muted)),
           const SizedBox(height: 4),
           for (final (month, part) in covers)
             line(
-              '${Fmt.month(month)}'
-              '${(part - (after.month(month)?.amount ?? part)).abs() < 0.005 ? '' : (after.month(month)?.settled ?? false) ? ', the rest' : ', part'}',
+              switch (after.month(month)) {
+                final m when (part - (m?.amount ?? part)).abs() < 0.005 => Fmt.month(month),
+                final m when m?.settled ?? false => feesWords.collectRest(Fmt.month(month)),
+                _ => feesWords.collectPart(Fmt.month(month)),
+              },
               part,
             ),
           for (final (id, part) in split.charges)
-            if (s.charge(id) case final x?) line('${x.charge.what}${(part - x.left).abs() < 0.005 ? '' : ', part'}', part),
+            if (s.charge(id) case final x?) line((part - x.left).abs() < 0.005 ? x.charge.what : feesWords.collectChargePart(x.charge.what), part),
           if (beyond >= 0.005)
-            Text('${Fmt.money(beyond)} is more than the fees owed.', style: t.bodySmall?.copyWith(color: warnColor(context))),
+            Text(feesWords.collectBeyond(Fmt.money(beyond)), style: t.bodySmall?.copyWith(color: warnColor(context))),
           const SizedBox(height: 4),
           Text(
             still >= 0.005
-                ? 'Still owed after this: ${Fmt.money(still)}'
+                ? feesWords.collectAfterOwed(Fmt.money(still))
                 : after.paidUpTo == null
-                ? 'Nothing owed after this.'
-                : 'Paid up to ${Fmt.month(after.paidUpTo!)} after this.',
+                ? feesWords.collectAfterNothing
+                : feesWords.collectAfterUpTo(Fmt.month(after.paidUpTo!)),
             style: t.bodySmall?.copyWith(color: still >= 0.005 ? c.outText : c.inText, fontWeight: FontWeight.w600),
           ),
         ],
@@ -483,9 +488,9 @@ class _MemberPickerState extends State<_MemberPicker> {
                 controller: _search,
                 autofocus: !context.isPhone,
                 onChanged: (_) => setState(() {}),
-                decoration: const InputDecoration(
-                  hintText: 'Search by name or phone',
-                  prefixIcon: Icon(Icons.search_rounded),
+                decoration: InputDecoration(
+                  hintText: feesWords.searchHint,
+                  prefixIcon: const Icon(Icons.search_rounded),
                   isDense: true,
                 ),
               ),
@@ -494,7 +499,7 @@ class _MemberPickerState extends State<_MemberPicker> {
               child: shown.isEmpty
                   ? Padding(
                       padding: const EdgeInsets.all(24),
-                      child: Text('No member found.', style: t.bodyMedium?.copyWith(color: c.muted)),
+                      child: Text(feesWords.collectNotFound, style: t.bodyMedium?.copyWith(color: c.muted)),
                     )
                   : ListView.builder(
                       shrinkWrap: true,
@@ -522,7 +527,7 @@ class _MemberPickerState extends State<_MemberPicker> {
               alignment: Alignment.centerRight,
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
-                child: TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+                child: TextButton(onPressed: () => Navigator.pop(context), child: Text(texts.cancel)),
               ),
             ),
           ],

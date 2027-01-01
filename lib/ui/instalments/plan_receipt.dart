@@ -4,6 +4,8 @@ import 'package:provider/provider.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../data/models/models.dart';
+import '../../l10n/instalments_texts.dart';
+import '../../l10n/shared_texts.dart';
 import '../../state/instalment_controller.dart';
 import '../../state/instalment_paper.dart' show receiptWho;
 import '../../state/settings_controller.dart';
@@ -36,9 +38,9 @@ class ReceiptRows extends StatelessWidget {
                 [
                   Fmt.dayShort(r.at),
                   if (r.kind != PlanMoneyKind.charge && r.amount >= 0.005) r.first.method.label,
-                  if (r.discount >= 0.005) 'discount ${Fmt.money(r.discount)}',
+                  if (r.discount >= 0.005) instalmentsWords.receiptDiscount(Fmt.money(r.discount)),
                   if (r.first.note.trim().isNotEmpty) r.first.note.trim(),
-                ].join(', '),
+                ].join(texts.comma),
               ),
               trailing: Text(Fmt.money(r.amount), style: moneyStyle(t.titleSmall, color: _color(context, r))),
               onTap: () => showPlanReceipt(context, plan.id, r.id),
@@ -85,15 +87,15 @@ class _ReceiptSheet extends StatelessWidget {
 
   Future<void> _takeBack(BuildContext context, PlanReceipt r) async {
     final c = context.read<InstalmentController>();
-    final line = c.canTakeLine(r.entryId) ? ' Its line in ${c.lines[r.entryId]!.$1} goes too.' : '';
+    final line = c.canTakeLine(r.entryId) ? ' ${instalmentsWords.takeBackLine(c.lines[r.entryId]!.$1)}' : '';
     final charge = r.kind == PlanMoneyKind.charge;
     final ok = await confirm(
       context,
-      title: charge ? 'Take off this late charge?' : 'Take back this payment?',
+      title: charge ? instalmentsWords.takeOffTitle : instalmentsWords.takeBackTitle,
       message: charge
-          ? '${Fmt.money(r.amount)} is no longer owed.'
-          : '${Fmt.money(r.amount + r.discount)} on ${Fmt.dayShort(r.at)} no longer counts, and it is left to pay again.$line',
-      confirmLabel: charge ? 'Take off' : 'Take back',
+          ? instalmentsWords.takeOffText(Fmt.money(r.amount))
+          : '${instalmentsWords.takeBackText(Fmt.money(r.amount + r.discount), Fmt.dayShort(r.at))}$line',
+      confirmLabel: charge ? instalmentsWords.takeOff : instalmentsWords.takeBack,
     );
     if (!ok || !context.mounted) return;
     if (await planTry(context, () => c.takeBack(planId, receiptId)) && context.mounted) Navigator.pop(context);
@@ -106,15 +108,15 @@ class _ReceiptSheet extends StatelessWidget {
     final cash = context.cash;
     final r = c.book.plan(planId)?.receipt(receiptId);
     if (r == null) {
-      return const Padding(
-        padding: EdgeInsets.all(24),
-        child: EmptyState(icon: Icons.receipt_outlined, title: 'Taken back', message: 'This payment no longer counts.'),
+      return Padding(
+        padding: const EdgeInsets.all(24),
+        child: EmptyState(icon: Icons.receipt_outlined, title: instalmentsWords.receiptGoneTitle, message: instalmentsWords.receiptGone),
       );
     }
     final p = r.plan;
     final line = r.entryId == null ? null : c.lines[r.entryId];
     final charge = r.kind == PlanMoneyKind.charge;
-    final word = _isIn(r) ? 'Cash In' : 'Cash Out';
+    final way = _isIn(r) ? 'cashIn' : 'cashOut';
     return SafeArea(
       child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
@@ -131,11 +133,11 @@ class _ReceiptSheet extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(Fmt.money(r.amount), style: moneyStyle(t.headlineSmall, weight: FontWeight.w800, color: _color(context, r))),
-                      Text(charge ? 'Late charge, ${p.name}' : receiptWho(r), style: t.bodyMedium?.copyWith(color: cash.muted)),
+                      Text(charge ? instalmentsWords.receiptCharge(p.name) : receiptWho(r), style: t.bodyMedium?.copyWith(color: cash.muted)),
                     ],
                   ),
                 ),
-                if (fresh && p.finished) PlanPill('All paid', cash.inText, icon: Icons.done_all_rounded),
+                if (fresh && p.finished) PlanPill(instalmentsWords.allPaid, cash.inText, icon: Icons.done_all_rounded),
               ],
             ),
             const SizedBox(height: 14),
@@ -146,14 +148,14 @@ class _ReceiptSheet extends StatelessWidget {
                 child: Column(
                   children: [
                     PlanSum(p.title, Fmt.day(r.at)),
-                    if (!charge && r.amount >= 0.005) PlanSum('Paid by', r.first.method.label),
-                    if (!charge && r.kind != PlanMoneyKind.back) PlanSum('Pays', r.paidText),
-                    if (r.discount >= 0.005) PlanSum('Discount', Fmt.money(r.discount)),
-                    if (r.first.note.trim().isNotEmpty) PlanSum('Note', r.first.note.trim()),
+                    if (!charge && r.amount >= 0.005) PlanSum(instalmentsWords.methodTitle, r.first.method.label),
+                    if (!charge && r.kind != PlanMoneyKind.back) PlanSum(instalmentsWords.pays, r.paidText),
+                    if (r.discount >= 0.005) PlanSum(instalmentsWords.discount, Fmt.money(r.discount)),
+                    if (r.first.note.trim().isNotEmpty) PlanSum(instalmentsWords.noteTitle, r.first.note.trim()),
                     if (r.kind != PlanMoneyKind.back) ...[
                       const Divider(height: 14),
-                      PlanSum('Left after this', r.leftAfter >= 0.005 ? Fmt.money(r.leftAfter) : 'Nothing', strong: true),
-                      if (r.nextAfter case final next?) PlanSum('Next due', '${Fmt.dayShort(next.day)}, ${Fmt.money(next.left)}'),
+                      PlanSum(instalmentsWords.leftAfter, r.leftAfter >= 0.005 ? Fmt.money(r.leftAfter) : instalmentsWords.nothing, strong: true),
+                      if (r.nextAfter case final next?) PlanSum(instalmentsWords.nextDue, [Fmt.dayShort(next.day), Fmt.money(next.left)].join(texts.comma)),
                     ],
                   ],
                 ),
@@ -163,14 +165,14 @@ class _ReceiptSheet extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.only(top: 8),
                 child: Text(
-                  line.$2 ? 'Its $word line was deleted in ${line.$1}.' : 'Also a $word line in ${line.$1}.',
+                  line.$2 ? instalmentsWords.receiptLineGone(way, line.$1) : instalmentsWords.receiptLine(way, line.$1),
                   style: t.bodySmall?.copyWith(color: cash.muted),
                 ),
               ),
             if (!charge) ...[
               const SizedBox(height: 14),
               DebtButton(
-                label: 'Receipt: send, print or save',
+                label: instalmentsWords.receiptSend,
                 icon: Icons.receipt_long_outlined,
                 color: planColors(context).add,
                 height: 48,
@@ -180,7 +182,7 @@ class _ReceiptSheet extends StatelessWidget {
             if (r.kind == PlanMoneyKind.advance)
               Padding(
                 padding: const EdgeInsets.only(top: 10),
-                child: Text('The advance is part of the plan. Change it with Edit.', style: t.bodySmall?.copyWith(color: cash.muted)),
+                child: Text(instalmentsWords.receiptAdvanceFixed, style: t.bodySmall?.copyWith(color: cash.muted)),
               )
             else if (c.canEdit && !fresh && !p.plan.stopped)
               Align(
@@ -189,7 +191,7 @@ class _ReceiptSheet extends StatelessWidget {
                   onPressed: () => _takeBack(context, r),
                   style: TextButton.styleFrom(foregroundColor: AppTheme.errorColor),
                   icon: const Icon(Icons.undo_rounded, size: 18),
-                  label: Text(charge ? 'Take off this late charge' : 'Take back this payment'),
+                  label: Text(charge ? instalmentsWords.takeOffThis : instalmentsWords.takeBackThis),
                 ),
               ),
           ],

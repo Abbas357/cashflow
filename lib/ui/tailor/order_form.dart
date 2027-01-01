@@ -607,7 +607,7 @@ class _OrderFormState extends State<OrderForm> {
     final given = l.old?.stage == TailorStage.delivered;
     final whose = set == null || set.personId == _personId ? null : book.customer(set.personId)?.name ?? tailorWords.customerAnother;
     final about = [
-      if (l.style.isNotEmpty) l.style.join(', '),
+      if (l.style.isNotEmpty) l.style.join(texts.comma),
       [l.from.label, l.cloth.text.trim(), l.colour.text.trim()].where((s) => s.isNotEmpty).join(texts.comma),
       if (l.note.text.trim().isNotEmpty) l.note.text.trim(),
       if (l.photo != null) tailorWords.photoInside,

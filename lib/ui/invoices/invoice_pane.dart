@@ -4,6 +4,8 @@ import 'package:provider/provider.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../data/models/models.dart';
+import '../../l10n/invoices_texts.dart';
+import '../../l10n/shared_texts.dart';
 import '../../state/invoice_controller.dart';
 import '../people/send_reminder.dart';
 import '../reports/pdf_door.dart';
@@ -31,7 +33,7 @@ class InvoicePage extends StatelessWidget {
   Widget build(BuildContext context) {
     final i = context.watch<InvoiceController>().invoice(invoiceId);
     return Scaffold(
-      appBar: AppBar(title: Text(i == null ? 'Invoice' : (i.invoice.estimate ? 'Estimate' : 'Invoice ${i.number}'))),
+      appBar: AppBar(title: Text(i == null ? invoicesWords.invoice : (i.invoice.estimate ? invoicesWords.estimate : invoicesWords.invoiceOf(i.number)))),
       body: InvoicePane(invoiceId: invoiceId, onGone: () => Navigator.of(context).maybePop()),
     );
   }
@@ -41,7 +43,7 @@ InvoicePaper paperOf(InvoiceController c, InvoiceState i) => invoicePaper(i, c.b
 
 Future<void> previewInvoice(BuildContext context, InvoiceState i) {
   final p = paperOf(context.read<InvoiceController>(), i);
-  return Pdf.preview(context, '${p.title} ${p.number}'.trim(), Pdf.invoice(p));
+  return Pdf.preview(context, p.heading, Pdf.invoice(p));
 }
 
 class InvoicePane extends StatelessWidget {
@@ -54,9 +56,9 @@ class InvoicePane extends StatelessWidget {
     final c = context.read<InvoiceController>();
     final ok = await confirm(
       context,
-      title: 'Issue this invoice?',
-      message: 'It becomes invoice ${c.book.nextNumberText}, counts in the totals and is due on ${Fmt.dayShort(i.invoice.dueOn)}.',
-      confirmLabel: 'Issue',
+      title: invoicesWords.issueTitle,
+      message: invoicesWords.issueText(c.book.nextNumberText, Fmt.dayShort(i.invoice.dueOn)),
+      confirmLabel: invoicesWords.issue,
       destructive: false,
     );
     if (ok) await c.issue(i.invoice);
@@ -67,9 +69,9 @@ class InvoicePane extends StatelessWidget {
     final next = c.book.nextNumberText;
     final ok = await confirm(
       context,
-      title: 'Give it the next number?',
-      message: 'Invoice ${i.number} becomes invoice $next. The other invoice keeps ${i.number}.',
-      confirmLabel: 'Give it $next',
+      title: invoicesWords.renumberTitle,
+      message: invoicesWords.renumberText(i.number, next),
+      confirmLabel: invoicesWords.renumberDo(next),
       destructive: false,
     );
     if (ok) await c.renumber(i.invoice);
@@ -79,9 +81,9 @@ class InvoicePane extends StatelessWidget {
     final c = context.read<InvoiceController>();
     final ok = await confirm(
       context,
-      title: 'Cancel invoice ${i.number}?',
-      message: 'It stays in the list with its number, and leaves every total. The number is not given again.',
-      confirmLabel: 'Cancel invoice',
+      title: invoicesWords.cancelTitle(i.number),
+      message: invoicesWords.cancelText,
+      confirmLabel: invoicesWords.cancelInvoice,
     );
     if (!ok || !context.mounted) return;
     try {
@@ -93,7 +95,7 @@ class InvoicePane extends StatelessWidget {
 
   Future<void> _delete(BuildContext context, InvoiceState i) async {
     final c = context.read<InvoiceController>();
-    final ok = await confirm(context, title: 'Delete this estimate?', message: 'It goes altogether. It never had a number.');
+    final ok = await confirm(context, title: invoicesWords.deleteEstimateTitle, message: invoicesWords.deleteEstimateText);
     if (!ok) return;
     await c.deleteEstimate(i.invoice);
     onGone();
@@ -104,8 +106,8 @@ class InvoicePane extends StatelessWidget {
     showSendReminder(
       context,
       person: i.person,
-      title: 'Send ${i.invoice.estimate ? 'the estimate' : 'invoice ${i.number}'}',
-      subject: '${i.invoice.estimate ? 'Estimate' : 'Invoice ${i.number}'} from ${c.business}',
+      title: i.invoice.estimate ? invoicesWords.sendEstimate : invoicesWords.sendInvoice(i.number),
+      subject: i.invoice.estimate ? invoicesWords.sendSubjectEstimate(c.business) : invoicesWords.sendSubject(i.number, c.business),
       message: invoiceText(i, c.book.settings, c.name),
     );
   }
@@ -115,7 +117,7 @@ class InvoicePane extends StatelessWidget {
     showSendReminder(
       context,
       person: i.person,
-      subject: 'Invoice ${i.number}',
+      subject: invoicesWords.invoiceOf(i.number),
       message: invoiceAskText(i, c.business),
     );
   }
@@ -127,7 +129,7 @@ class InvoicePane extends StatelessWidget {
     final t = Theme.of(context).textTheme;
     final cash = context.cash;
     if (i == null) {
-      return const EmptyState(icon: Icons.receipt_long_outlined, title: 'Not here', message: 'This invoice is no longer here.');
+      return EmptyState(icon: Icons.receipt_long_outlined, title: invoicesWords.goneTitle, message: invoicesWords.invoiceGone);
     }
     final inv = i.invoice;
     final edit = c.canEdit;
@@ -154,7 +156,7 @@ class InvoicePane extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(inv.estimate ? 'Estimate' : 'Invoice ${i.number}', style: t.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
+                  Text(inv.estimate ? invoicesWords.estimate : invoicesWords.invoiceOf(i.number), style: t.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
                   const SizedBox(height: 2),
                   InkWell(
                     onTap: i.person == null ? null : () => openCustomerPage(context, inv.personId),
@@ -171,7 +173,7 @@ class InvoicePane extends StatelessWidget {
                 Text(Fmt.money(i.total), style: moneyStyle(t.titleLarge, weight: FontWeight.w800)),
                 if (i.counts && i.paid >= 0.005)
                   Text(
-                    i.owing ? '${Fmt.money(i.balance)} left' : 'Paid in full',
+                    i.owing ? invoicesWords.left(Fmt.money(i.balance)) : invoicesWords.paidInFull,
                     style: t.bodySmall?.copyWith(color: i.owing ? cash.outText : cash.inText, fontWeight: FontWeight.w600),
                   ),
               ],
@@ -181,10 +183,10 @@ class InvoicePane extends StatelessWidget {
         const SizedBox(height: 12),
         Text(
           [
-            'Dated ${Fmt.dayShort(inv.issuedOn)}',
-            if (inv.issued) 'due ${Fmt.dayShort(inv.dueOn)}',
-            if (inv.cancelled) 'cancelled ${Fmt.dayShort(inv.cancelledAt!)}',
-          ].join(', '),
+            invoicesWords.datedOn(Fmt.dayShort(inv.issuedOn)),
+            if (inv.issued) invoicesWords.dueOn(Fmt.dayShort(inv.dueOn)),
+            if (inv.cancelled) invoicesWords.cancelledOn(Fmt.dayShort(inv.cancelledAt!)),
+          ].join(texts.comma),
           style: t.bodySmall?.copyWith(color: cash.muted),
         ),
         if (i.overpaid >= 0.005) ...[
@@ -201,8 +203,7 @@ class InvoicePane extends StatelessWidget {
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
-                    'Paid ${Fmt.money(i.overpaid)} more than the total. It was probably changed on another device after a payment; '
-                    'check the lines, or take a payment back.',
+                    invoicesWords.paidMore(Fmt.money(i.overpaid)),
                     style: t.bodySmall,
                   ),
                 ),
@@ -224,11 +225,11 @@ class InvoicePane extends StatelessWidget {
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
-                    'Same number as another invoice: both were issued on different devices while offline.',
+                    invoicesWords.clashText,
                     style: t.bodySmall,
                   ),
                 ),
-                if (edit) TextButton(onPressed: () => _renumber(context, i), child: const Text('Next number')),
+                if (edit) TextButton(onPressed: () => _renumber(context, i), child: Text(invoicesWords.numberNext)),
               ],
             ),
           ),
@@ -239,16 +240,16 @@ class InvoicePane extends StatelessWidget {
           runSpacing: 8,
           children: [
             if (edit && i.owing)
-              action(collectIcon, 'Receive payment', () => openReceiveForm(context, invoiceId: i.id), filled: true, color: invoiceColors(context).collect),
-            if (edit && inv.estimate) action(Icons.send_rounded, 'Issue', () => _issue(context, i), filled: true, color: invoiceColors(context).add),
-            if (edit && !i.locked) action(Icons.edit_outlined, 'Edit', () => openInvoiceForm(context, invoiceId: i.id)),
-            action(Icons.picture_as_pdf_outlined, 'PDF', () => previewInvoice(context, i)),
-            action(Icons.print_outlined, 'Print', () {
+              action(collectIcon, invoicesWords.receive, () => openReceiveForm(context, invoiceId: i.id), filled: true, color: invoiceColors(context).collect),
+            if (edit && inv.estimate) action(Icons.send_rounded, invoicesWords.issue, () => _issue(context, i), filled: true, color: invoiceColors(context).add),
+            if (edit && !i.locked) action(Icons.edit_outlined, texts.edit, () => openInvoiceForm(context, invoiceId: i.id)),
+            action(Icons.picture_as_pdf_outlined, texts.pdf, () => previewInvoice(context, i)),
+            action(Icons.print_outlined, texts.print, () {
               final p = paperOf(c, i);
-              Pdf.print(context, '${p.title} ${p.number}'.trim(), Pdf.invoice(p));
+              Pdf.print(context, p.heading, Pdf.invoice(p));
             }),
-            action(Icons.share_outlined, 'Send', () => _send(context, i)),
-            if (i.owing) action(Icons.notifications_active_outlined, 'Send a reminder', () => _remind(context, i)),
+            action(Icons.share_outlined, texts.send, () => _send(context, i)),
+            if (i.owing) action(Icons.notifications_active_outlined, texts.reminderSend, () => _remind(context, i)),
           ],
         ),
         const SizedBox(height: 16),
@@ -270,7 +271,7 @@ class InvoicePane extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(l.what, style: t.bodyLarge),
-                              Text('${qtyText(l.quantity)} x ${Fmt.money(l.price)}', style: t.bodySmall?.copyWith(color: cash.muted)),
+                              Text(invoicesWords.times(qtyText(l.quantity), Fmt.money(l.price)), style: t.bodySmall?.copyWith(color: cash.muted)),
                             ],
                           ),
                         ),
@@ -279,17 +280,17 @@ class InvoicePane extends StatelessWidget {
                     ),
                   ),
                 Divider(height: 18, color: cash.hairline),
-                if (i.sums.discount > 0 || i.sums.tax > 0) SumLine('Subtotal', Fmt.money(i.sums.subtotalAmount)),
+                if (i.sums.discount > 0 || i.sums.tax > 0) SumLine(invoicesWords.subtotal, Fmt.money(i.sums.subtotalAmount)),
                 if (i.sums.discount > 0)
                   SumLine(
-                    inv.discountKind == DiscountKind.percent ? 'Discount ${qtyText(inv.discount)}%' : 'Discount',
+                    inv.discountKind == DiscountKind.percent ? invoicesWords.discountOf(qtyText(inv.discount)) : invoicesWords.discount,
                     '-${Fmt.money(i.sums.discountAmount)}',
                   ),
-                if (i.sums.tax > 0) SumLine('Tax ${qtyText(inv.taxPercent)}%', Fmt.money(i.sums.taxAmount)),
-                SumLine('Total', Fmt.money(i.total), strong: true),
+                if (i.sums.tax > 0) SumLine(invoicesWords.taxOf(qtyText(inv.taxPercent)), Fmt.money(i.sums.taxAmount)),
+                SumLine(texts.total, Fmt.money(i.total), strong: true),
                 if (i.counts && i.paid >= 0.005) ...[
-                  SumLine('Paid', '-${Fmt.money(i.paid)}', color: cash.inText),
-                  SumLine('Balance due', Fmt.money(i.balance), strong: true, color: i.owing ? cash.outText : null),
+                  SumLine(texts.paid, '-${Fmt.money(i.paid)}', color: cash.inText),
+                  SumLine(invoicesWords.balanceDue, Fmt.money(i.balance), strong: true, color: i.owing ? cash.outText : null),
                 ],
               ],
             ),
@@ -301,7 +302,7 @@ class InvoicePane extends StatelessWidget {
         ],
         if (receipts.isNotEmpty) ...[
           const SizedBox(height: 20),
-          Text('Payments', style: t.titleSmall?.copyWith(color: cash.muted)),
+          Text(invoicesWords.payments, style: t.titleSmall?.copyWith(color: cash.muted)),
           const SizedBox(height: 6),
           Card(
             margin: EdgeInsets.zero,
@@ -312,7 +313,7 @@ class InvoicePane extends StatelessWidget {
                     leading: Icon(Icons.south_west_rounded, color: cash.inText),
                     title: Text(Fmt.dayShort(r.at)),
                     subtitle: Text(
-                      [r.method.label, if (r.rows.length > 1) 'one payment for ${r.rows.length} invoices', if (r.note.isNotEmpty) r.note].join(', '),
+                      [r.method.label, if (r.rows.length > 1) invoicesWords.paymentShared(r.rows.length), if (r.note.isNotEmpty) r.note].join(texts.comma),
                     ),
                     trailing: Text(
                       Fmt.money(r.rows.firstWhere((x) => x.$1.id == i.id).$2.amount),
@@ -332,7 +333,7 @@ class InvoicePane extends StatelessWidget {
               style: TextButton.styleFrom(foregroundColor: AppTheme.errorColor),
               onPressed: () => inv.estimate ? _delete(context, i) : _cancel(context, i),
               icon: Icon(inv.estimate ? Icons.delete_outline_rounded : Icons.block_rounded, size: 18),
-              label: Text(inv.estimate ? 'Delete estimate' : 'Cancel invoice'),
+              label: Text(inv.estimate ? invoicesWords.deleteEstimate : invoicesWords.cancelInvoice),
             ),
           ),
         ],

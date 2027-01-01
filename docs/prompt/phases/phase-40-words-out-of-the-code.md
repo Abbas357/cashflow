@@ -26,11 +26,8 @@ Four parts, each one conversation with its own hand-over; the app works after ea
 | d | `lib/ui/fees/`, `staff/`, `invoices/`, `bookings/`, `clinic/`, `instalments/` | 2,400 |
 
 A type moves whole: its folder, guide and reports, and the files that carry its name in
-`lib/state/`, `lib/data/` and `lib/services/`. Parts a and b were built on 2026-12-31 and part c on
-2027-01-01: the criterion about the try-out language is ticked, and the others are met for their
-folders and wait for part d.
-The line that starts part d:
-`Implement docs/prompt/phases/phase-40-words-out-of-the-code.md, part d`
+`lib/state/`, `lib/data/` and `lib/services/`. Parts a and b were built on 2026-12-31, parts c and d on
+2027-01-01: the phase is finished, and `CHANGELOG.md` says what each part left behind.
 
 ### 40.1 Where it stands
 
@@ -178,17 +175,17 @@ Counted by searching the code on 2026-12-28, before Phases 30 to 39, so rough. C
 
 ### Acceptance criteria
 
-- [ ] Part a's hand-over gives what the frame and one more language cost, on Android and on
+- [x] Part a's hand-over gives what the frame and one more language cost, on Android and on
       the web, and `main.dart.js` stays under 5.11 MB with each type's texts in its own part.
-- [ ] After each part every picture of `test/screenshots_test.dart` is the same to the pixel
+- [x] After each part every picture of `test/screenshots_test.dart` is the same to the pixel
       as before it. After part d no text for people stands in the code but the list of 40.6.
 - [x] With the try-out language of 40.2, choosing it changes the cash book at once, the choice
       is kept over a restart, and it works with the network off and without signing in.
 - [x] "1 seat" and "3 seats", "the 3rd", and "Its 3 tickets are listed then" each come from
       one text with a number in it.
-- [ ] A line with the note "Salary: Ali, December 2026" written before this phase shows that
+- [x] A line with the note "Salary: Ali, December 2026" written before this phase shows that
       note unchanged, and a member saved as `You` is still shown as You.
-- [ ] A reminder of 4,500 due from Ali that waited on the phone before the update still comes,
+- [x] A reminder of 4,500 due from Ali that waited on the phone before the update still comes,
       with the same words. The check fails when a language has a value that English lacks.
-- [ ] Nothing else changes: the Expense Tracker and every type look, sync, print and back up
+- [x] Nothing else changes: the Expense Tracker and every type look, sync, print and back up
       exactly as before (rule 1).

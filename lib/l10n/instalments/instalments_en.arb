@@ -1,0 +1,1590 @@
+{
+  "@@locale": "en",
+  "addGuarantor": "Add a guarantor",
+  "addGuarantorMore": "Add another guarantor",
+  "addressOptional": "Address (optional)",
+  "advance": "Advance",
+  "@advance": {
+    "description": "The part of the price that is paid at once."
+  },
+  "advanceNone": "None",
+  "@advanceNone": {
+    "description": "On an agreement, beside the advance: nothing is paid at once."
+  },
+  "agreedBefore": "Agreed before",
+  "@agreedBefore": {
+    "description": "A heading: the days that counted before a change."
+  },
+  "agreedOn": "Agreed on",
+  "@agreedOn": {
+    "description": "The label of a day: the one of the agreement."
+  },
+  "agreement": "Agreement",
+  "@agreement": {
+    "description": "A button, and the name of a paper: what both people sign."
+  },
+  "agreementNumber": "No. {number}",
+  "@agreementNumber": {
+    "description": "In the corner of an agreement.",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "agreementTitle": "Instalment agreement",
+  "@agreementTitle": {
+    "description": "The name of a paper that both people sign."
+  },
+  "allPaid": "All paid",
+  "@allPaid": {
+    "description": "Nothing is left to pay on a plan."
+  },
+  "allPaidOn": "All paid on {day}",
+  "@allPaidOn": {
+    "description": "Under a finished plan.",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "askAnother": "Another {amount} is due today.",
+  "@askAnother": {
+    "description": "In a message to a customer who is late, after what is late.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "askDue": "{when, select, today{A reminder that {amount} is due today, {day}.} tomorrow{A reminder that {amount} is due tomorrow, {day}.} other{A reminder that {amount} is due on {day}.}}",
+  "@askDue": {
+    "description": "A message to a customer, after \"Hello Ali.\".",
+    "placeholders": {
+      "when": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "askDueFor": "{when, select, today{A reminder that {amount} for {item} is due today, {day}.} tomorrow{A reminder that {amount} for {item} is due tomorrow, {day}.} other{A reminder that {amount} for {item} is due on {day}.}}",
+  "@askDueFor": {
+    "description": "A message to a customer, after \"Hello Ali.\". The item is what was sold, such as \"Honda 125\".",
+    "placeholders": {
+      "when": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "item": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "askGuarantor": "Please ask them to pay.",
+  "@askGuarantor": {
+    "description": "A message to a guarantor, after what the customer owes."
+  },
+  "askHello": "Hello {name}.",
+  "@askHello": {
+    "description": "The start of a message, with the first name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "askHelloFrom": "Hello {name}, this is {shop}.",
+  "@askHelloFrom": {
+    "description": "The start of a message, with the first name and who sends it.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "shop": {
+        "type": "String"
+      }
+    }
+  },
+  "askLate": "{count, plural, =0{A late charge, {amount}, is late since {day}.} =1{1 instalment, {amount}, is late since {day}.} other{{count} instalments, {amount}, are late since {day}.}}",
+  "@askLate": {
+    "description": "A message to a customer, after \"Hello Ali.\". With 0 only a late charge is unpaid.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "askLateFor": "{count, plural, =0{A late charge for {item}, {amount}, is late since {day}.} =1{1 instalment for {item}, {amount}, is late since {day}.} other{{count} instalments for {item}, {amount}, are late since {day}.}}",
+  "@askLateFor": {
+    "description": "A message to a customer, after \"Hello Ali.\". The item is what was sold. With 0 only a late charge is unpaid.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "item": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "askLeft": "{amount} is left in all. Thank you.",
+  "@askLeft": {
+    "description": "The end of a message to a customer or a guarantor.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "askPaid": "Everything is paid. Thank you.",
+  "@askPaid": {
+    "description": "A message to a customer, after \"Hello Ali.\"."
+  },
+  "askPaidFor": "Everything for {item} is paid. Thank you.",
+  "@askPaidFor": {
+    "description": "A message to a customer, after \"Hello Ali.\". The item is what was sold.",
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "askPay": "Please pay it at your earliest.",
+  "@askPay": {
+    "description": "A message to a customer, after what is late."
+  },
+  "askSubject": "Instalment reminder",
+  "@askSubject": {
+    "description": "The subject of an email."
+  },
+  "barAdd": "Write a new plan (Ctrl+N)",
+  "barPaidToday": "Paid today",
+  "@barPaidToday": {
+    "description": "Under the list, over a sum."
+  },
+  "barPay": "Record money paid (Ctrl+I)",
+  "barReceive": "Record money received (Ctrl+I)",
+  "buyer": "Buyer",
+  "byInstalments": "{count, plural, =1{By 1 instalment} other{By {count} instalments}}",
+  "@byInstalments": {
+    "description": "On an agreement, beside the sum that is paid that way.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cashBookNone": "Add an Expense Tracker or a Shop to keep this money in a cash book too.",
+  "cashNote": "{kind, select, advance{Advance: {name}} back{Given back: {name}} other{Instalment: {name}}}",
+  "@cashNote": {
+    "description": "The note of a line in a cash book: what was paid, and by whom or to whom.",
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "cashPrice": "Cash price",
+  "@cashPrice": {
+    "description": "What the thing costs when it is paid at once."
+  },
+  "cashPriceHelp": "What it costs when paid at once",
+  "cashPriceMore": "{amount} more than the cash price",
+  "@cashPriceMore": {
+    "description": "Under the cash price of a thing I pay for by instalments.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "cashPriceOptional": "Cash price (optional)",
+  "cashPriceProfit": "Profit of this plan: {amount}",
+  "@cashPriceProfit": {
+    "description": "Under the cash price of a thing I sell by instalments.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "changeEdited": "Plan changed",
+  "@changeEdited": {
+    "description": "In the history of a plan: what was done."
+  },
+  "changeMoved": "Days moved",
+  "@changeMoved": {
+    "description": "In the history of a plan: what was done."
+  },
+  "changeResumed": "Started again",
+  "@changeResumed": {
+    "description": "In the history of a plan: what was done."
+  },
+  "changeStopped": "Stopped",
+  "@changeStopped": {
+    "description": "In the history of a plan: what was done."
+  },
+  "changeTerms": "Now {now}. Before: {before}.",
+  "@changeTerms": {
+    "description": "In the history of a plan. Each is such as \"price Rs 50,000, advance Rs 10,000, 10 instalments from 5 Dec 2026\".",
+    "placeholders": {
+      "now": {
+        "type": "String"
+      },
+      "before": {
+        "type": "String"
+      }
+    }
+  },
+  "chargeAdd": "Add a late charge",
+  "chargeAdded": "The late charge is added to what is left.",
+  "chargeMissing": "Enter the late charge",
+  "chargeText": "You decide the amount: Cash Flow never adds a charge by itself. It is added to what is left, due on the day you choose.",
+  "chargeZero": "Write how much the late charge is.",
+  "chooseText": "Choose a plan to see it here.",
+  "chooseTitle": "No plan chosen",
+  "columnDay": "Day",
+  "@columnDay": {
+    "description": "The head of a column: when something was paid."
+  },
+  "columnNumber": "No.",
+  "@columnNumber": {
+    "description": "The head of a column: the number of an instalment."
+  },
+  "daysCount": "{days, plural, =1{1 day} other{{days} days}}",
+  "@daysCount": {
+    "description": "How long something is late.",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "deleteHasPayments": "Payments have been written on this plan. Take them back first, or stop the plan.",
+  "deletePlan": "Delete the plan",
+  "deleteText": "{item} with {name}. Only for one written by mistake.",
+  "@deleteText": {
+    "description": "Asked before a plan is deleted. The item is what was sold or bought.",
+    "placeholders": {
+      "item": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteTitle": "Delete this plan?",
+  "detailsFirst": "The agreement names both of you. Write yours once: the same details go on every paper.",
+  "detailsFooter": "Last line of every paper (optional)",
+  "detailsFooterHint": "Thank you for paying on time",
+  "@detailsFooterHint": {
+    "description": "An example in an empty field: the last line of every paper."
+  },
+  "detailsIdCard": "Printed only on the agreement.",
+  "@detailsIdCard": {
+    "description": "Under the field of an identity card number."
+  },
+  "detailsName": "My name or shop",
+  "detailsNameMissing": "Enter your name or your shop",
+  "detailsSaveFirst": "Save and make the agreement",
+  "detailsTitle": "My details for papers",
+  "discount": "Discount",
+  "discountOptional": "Discount (optional)",
+  "dueDay": "Due day",
+  "@dueDay": {
+    "description": "The head of a column, and the label of a field."
+  },
+  "editPlan": "Edit the plan",
+  "emptyText": "Write what you sold or bought and how it is paid. Cash Flow works out every due day, shows who is due and who is late, and makes the agreement and the receipts.",
+  "emptyTitle": "Goods or money on instalments",
+  "everyFortnight": "Every two weeks",
+  "everyMonth": "Every month",
+  "everyWeek": "Every week",
+  "filterLate": "Late {count}",
+  "@filterLate": {
+    "description": "A filter: how many plans are late.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "finish": "Finish early",
+  "@finish": {
+    "description": "All that is left of a plan is paid at once."
+  },
+  "finished": "Finished",
+  "@finished": {
+    "description": "The state of a plan, and a heading over such plans."
+  },
+  "finishNothing": "Nothing is left to pay on this plan.",
+  "finishText": "All that is left is paid now, and the plan is finished. Write a discount if you agreed one.",
+  "finishTooMuch": "The discount is more than what is left.",
+  "fixedText": "Payments have been written, so the price of {amount} and its days stay as agreed. To change the days, use Move the days on the plan.",
+  "@fixedText": {
+    "description": "In the form of a plan. \"Move the days\" is in its menu.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "givenBack": "Given back",
+  "@givenBack": {
+    "description": "Money of a stopped plan that went back."
+  },
+  "gridCharge": "Charge",
+  "@gridCharge": {
+    "description": "In a small box among the instalments: a late charge."
+  },
+  "guarantor": "Guarantor",
+  "guarantorLate": "{count, plural, =0{{name}, whose guarantor you are, is late with a late charge: {amount} since {day}.} =1{{name}, whose guarantor you are, is late with 1 instalment: {amount} since {day}.} other{{name}, whose guarantor you are, is late with {count} instalments: {amount} since {day}.}}",
+  "@guarantorLate": {
+    "description": "A message to a guarantor, after \"Hello Ali.\". The name is that of the customer. With 0 only a late charge is unpaid.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "guarantorLateFor": "{count, plural, =0{{name}, whose guarantor you are, is late with a late charge for {item}: {amount} since {day}.} =1{{name}, whose guarantor you are, is late with 1 instalment for {item}: {amount} since {day}.} other{{name}, whose guarantor you are, is late with {count} instalments for {item}: {amount} since {day}.}}",
+  "@guarantorLateFor": {
+    "description": "A message to a guarantor, after \"Hello Ali.\". The name is that of the customer, the item what was sold. With 0 only a late charge is unpaid.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      },
+      "item": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "guarantorNumbered": "Guarantor {number}",
+  "@guarantorNumbered": {
+    "description": "A heading in the form of a plan with two guarantors.",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "guarantorRemove": "Remove this guarantor",
+  "guarantors": "Guarantors",
+  "guideCount": "Type how many instalments. Every due day and its amount is shown below, and any of them can be changed.",
+  "guideMonth": "What is due this month, what has come in and who is late. From here you can remind them one after another.",
+  "guideName": "Type the name of the other person. The rest about them can wait.",
+  "guidePlan": "Press here to write your first plan: one you collect, or one you pay.",
+  "guidePrice": "Type the whole price by instalments.",
+  "guideReceive": "When money comes, press here. What is due is already filled in, and a receipt is made.",
+  "guideSave": "Press to save the plan.",
+  "headLater": "Later",
+  "@headLater": {
+    "description": "A heading over the plans whose next instalment is more than a week away."
+  },
+  "homeNone": "No plans here.",
+  "@homeNone": {
+    "description": "In place of a list, after a search or a filter."
+  },
+  "homeSaved": "The plan is saved.",
+  "homeStillToCome": "Still to come",
+  "@homeStillToCome": {
+    "description": "Over a sum: what is left and not late."
+  },
+  "idCard": "Identity card",
+  "@idCard": {
+    "description": "On an agreement, beside the number."
+  },
+  "instalment": "Instalment",
+  "@instalment": {
+    "description": "The head of a column."
+  },
+  "instalmentNumbered": "Instalment {number}",
+  "@instalmentNumbered": {
+    "description": "One payment of a plan, by its place.",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "instalmentPrice": "Instalment price",
+  "instalmentPriceHelp": "The whole price by instalments, with the advance",
+  "instalments": "Instalments",
+  "instalmentsCount": "{count, plural, =1{1 instalment} other{{count} instalments}}",
+  "@instalmentsCount": {
+    "description": "How many payments a plan has, or are late.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "instalmentsFromDay": "{count, plural, =1{1 instalment from {day}} other{{count} instalments from {day}}}",
+  "@instalmentsFromDay": {
+    "description": "In the history of a plan, among \"price Rs 50,000, advance Rs 10,000\".",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "instalmentsListed": "Instalments {numbers}",
+  "@instalmentsListed": {
+    "description": "Which instalments a payment paid. The numbers are such as \"3 and 4\".",
+    "placeholders": {
+      "numbers": {
+        "type": "String"
+      }
+    }
+  },
+  "instalmentsRange": "Instalments {first} to {last}",
+  "@instalmentsRange": {
+    "description": "Which instalments a payment paid: all from one number to another.",
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
+  },
+  "instalmentsSpan": "{count, plural, =1{1 instalment, {from} to {to}} other{{count} instalments, {from} to {to}}}",
+  "@instalmentsSpan": {
+    "description": "How many are left to pay, from which day to which day.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "kindBack": "Money given back",
+  "@kindBack": {
+    "description": "The name of a receipt: money of a stopped plan that went back."
+  },
+  "kindPayment": "Payment",
+  "@kindPayment": {
+    "description": "The name of a receipt for money I paid, and what was written on a plan."
+  },
+  "kindReceipt": "Receipt",
+  "@kindReceipt": {
+    "description": "The name of a paper: money I received."
+  },
+  "lateCharge": "Late charge",
+  "@lateCharge": {
+    "description": "An amount added because a payment came late."
+  },
+  "lateChargeInside": "late charge",
+  "@lateChargeInside": {
+    "description": "In a list after another thing that was paid, such as \"Instalment 3, late charge\"."
+  },
+  "lateChargeOne": "a late charge",
+  "@lateChargeOne": {
+    "description": "After \"Late:\", in the place of how many instalments are late."
+  },
+  "lateCharges": "Late charges",
+  "left": "Left",
+  "@left": {
+    "description": "Before a sum, and the head of a column: what is still to be paid."
+  },
+  "leftAfter": "Left after this",
+  "@leftAfter": {
+    "description": "Before a sum: what is still to be paid after this payment."
+  },
+  "leftForInstalments": "Left for the instalments",
+  "@leftForInstalments": {
+    "description": "Before a sum: the price without the advance."
+  },
+  "leftInAll": "Left in all",
+  "@leftInAll": {
+    "description": "Under the list, over a sum."
+  },
+  "leftInInstalments": "Left in instalments",
+  "@leftInInstalments": {
+    "description": "Before a sum."
+  },
+  "leftInside": "left",
+  "@leftInside": {
+    "description": "Under a sum: what is still to be paid on a plan."
+  },
+  "leftToPay": "Left to pay",
+  "@leftToPay": {
+    "description": "On a paper, before a sum."
+  },
+  "methodTitle": "Paid by",
+  "@methodTitle": {
+    "description": "How the money was paid, such as cash or a bank transfer."
+  },
+  "missingPlan": "This plan is no longer here.",
+  "more": "More",
+  "@more": {
+    "description": "A heading in the form of a plan, over the day, the reminder and the note."
+  },
+  "moveBefore": "Before: {count}, from {from} to {to}.",
+  "@moveBefore": {
+    "description": "In the history of a plan, after the new days: how many instalments there were, and their first and last day.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "moveDays": "Move the days",
+  "movedInside": "{side, select, collect{received} other{paid}}",
+  "@movedInside": {
+    "description": "Under a sum: what came in, or went out, on a stopped plan.",
+    "placeholders": {
+      "side": {
+        "type": "String"
+      }
+    }
+  },
+  "movedOf": "{side, select, collect{Received {moved} of {total}} other{Paid {moved} of {total}}}",
+  "@movedOf": {
+    "description": "How far a plan is paid.",
+    "placeholders": {
+      "side": {
+        "type": "String"
+      },
+      "moved": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "moveDone": "The days are moved. What was agreed before is in the history.",
+  "moveNow": "Now",
+  "@moveNow": {
+    "description": "Before how many instalments are left, and their first and last day."
+  },
+  "moveSaved": "{count, plural, =1{{amount} left, now in 1 instalment from {from} to {to}.} other{{amount} left, now in {count} instalments from {from} to {to}.}}",
+  "@moveSaved": {
+    "description": "In the history of a plan: the new days.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "moveText": "Payments stay as they were, and the days agreed before stay in the history of the plan.",
+  "namesMissing": "Everyone in a plan needs a name.",
+  "newPlan": "New plan",
+  "newPlanAnother": "Another plan",
+  "nextAmount": "Next {amount} on {day}",
+  "@nextAmount": {
+    "description": "Under a plan that is late: the next instalment.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "nextDays": "Next 7 days",
+  "nextDue": "Next due",
+  "@nextDue": {
+    "description": "On a receipt, before a day and an amount."
+  },
+  "nobodyHere": "This person is on no plan any more.",
+  "noteOptional": "Note (optional)",
+  "noteTitle": "Note",
+  "@noteTitle": {
+    "description": "On a receipt, before what was written."
+  },
+  "notHere": "Not here",
+  "@notHere": {
+    "description": "The title of a page: the plan or the person is not in the account any more."
+  },
+  "nothing": "Nothing",
+  "@nothing": {
+    "description": "On a paper, after \"Left to pay\"."
+  },
+  "nothingAllPaid": "Nothing, all paid",
+  "@nothingAllPaid": {
+    "description": "On a receipt, after \"Left to pay\"."
+  },
+  "nothingAllPaidInside": "nothing, all paid",
+  "@nothingAllPaidInside": {
+    "description": "In a message, after \"Left to pay:\"."
+  },
+  "onlyGiveBack": "{side, select, collect{Only {amount} was received, so no more than that can be given back.} other{Only {amount} was paid, so no more than that can be given back.}}",
+  "@onlyGiveBack": {
+    "description": "Refused when a plan is stopped.",
+    "placeholders": {
+      "side": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "onlyMoved": "{side, select, collect{Only {amount} was received} other{Only {amount} was paid}}",
+  "@onlyMoved": {
+    "description": "Under a field: more than that was to be given back.",
+    "placeholders": {
+      "side": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "openTheirPage": "Open their page",
+  "@openTheirPage": {
+    "description": "Read aloud on an arrow beside the name of a person."
+  },
+  "overText": "{amount} more than the plan was written, probably on two devices. Check the payments, and take one back if it is there twice.",
+  "@overText": {
+    "description": "A warning on a plan.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "pageOf": "{what}, page {page} of {pages}",
+  "@pageOf": {
+    "description": "In the corner of a paper with more than one page, after its number or day.",
+    "placeholders": {
+      "what": {
+        "type": "String"
+      },
+      "page": {
+        "type": "int"
+      },
+      "pages": {
+        "type": "int"
+      }
+    }
+  },
+  "paneLate": "Late: {what}, since {day}",
+  "@paneLate": {
+    "description": "On a plan. What is late is such as \"2 instalments, Rs 5,000, 12 days\".",
+    "placeholders": {
+      "what": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "paneMore": "More for this plan",
+  "paneNext": "{amount} on {day}. {when}",
+  "@paneNext": {
+    "description": "On a plan: the next instalment. When is such as \"Due in 3 days\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "partInside": "part of instalment {number}",
+  "@partInside": {
+    "description": "In a list after another thing that was paid, such as \"Instalment 3, part of instalment 4\".",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "partStart": "Part of instalment {number}",
+  "@partStart": {
+    "description": "What a payment paid.",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "partyExists": "There is already a {name}.",
+  "@partyExists": {
+    "description": "Someone in the account has the name that was typed.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "partyExistsPhone": "There is already a {name}, {phone}.",
+  "@partyExistsPhone": {
+    "description": "Someone in the account has the name that was typed.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "partyIdCard": "Printed only on the agreement you both sign.",
+  "@partyIdCard": {
+    "description": "Under the field of an identity card number."
+  },
+  "partyIsThem": "It is them",
+  "@partyIsThem": {
+    "description": "A button: the person of that name is meant."
+  },
+  "partyMore": "Identity card, address, email",
+  "@partyMore": {
+    "description": "A button: opens the fields for these."
+  },
+  "partyNotThem": "This is no longer {name}, so their details are cleared.",
+  "@partyNotThem": {
+    "description": "Another name was typed over the one of a person.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "partyStillThem": "Still them",
+  "@partyStillThem": {
+    "description": "A button: only the spelling of the name was changed."
+  },
+  "payAmountPaid": "Amount paid",
+  "payAmountReceived": "Amount received",
+  "payDueNow": "{amount} is due now",
+  "@payDueNow": {
+    "description": "Under the amount of a payment.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "payEnough": "That is more than what is left of this plan.",
+  "payEverything": "Everything",
+  "@payEverything": {
+    "description": "A button with an amount: all that is left of the plan."
+  },
+  "payKeep": "I keep",
+  "@payKeep": {
+    "description": "Before a sum, when a plan is stopped."
+  },
+  "payLeftInAll": "{amount} left in all",
+  "@payLeftInAll": {
+    "description": "Under the amount of a payment.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "payments": "Payments",
+  "@payments": {
+    "description": "A heading on a statement."
+  },
+  "paymentsMade": "Payments made",
+  "@paymentsMade": {
+    "description": "A heading on a plan: money I paid."
+  },
+  "paymentsReceived": "Payments received",
+  "@paymentsReceived": {
+    "description": "A heading on a plan: money that came in."
+  },
+  "payMissingPaid": "Enter the amount paid",
+  "payMissingReceived": "Enter the amount received",
+  "payMore": "{count} more",
+  "@payMore": {
+    "description": "Under the first instalments a payment pays: how many others.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "payNextInstalment": "Next instalment",
+  "@payNextInstalment": {
+    "description": "A button with an amount."
+  },
+  "payNoLongerOwed": "No longer owed",
+  "@payNoLongerOwed": {
+    "description": "Before a sum, when a plan is stopped."
+  },
+  "payNone": "No plan has anything left to pay.",
+  "payNoteHint": "A reference",
+  "@payNoteHint": {
+    "description": "An example in an empty field: a note of a payment."
+  },
+  "payNotFound": "No running plan is found.",
+  "payOldest": "The oldest first",
+  "@payOldest": {
+    "description": "Over the instalments a payment pays."
+  },
+  "payOn": "Paid on",
+  "@payOn": {
+    "description": "The label of a day."
+  },
+  "payOne": "Pay an instalment",
+  "payOneInstalment": "One instalment",
+  "@payOneInstalment": {
+    "description": "A button with an amount."
+  },
+  "payPaidUntilNow": "I have paid",
+  "@payPaidUntilNow": {
+    "description": "Before a sum, when a plan is stopped."
+  },
+  "payPart": "{instalment}, {day} (part)",
+  "@payPart": {
+    "description": "An instalment of which a payment pays a part. The first is such as \"Instalment 3\".",
+    "placeholders": {
+      "instalment": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "payReceive": "Receive payment",
+  "payReceivedOn": "Received on",
+  "@payReceivedOn": {
+    "description": "The label of a day."
+  },
+  "pays": "Pays",
+  "@pays": {
+    "description": "On a receipt, before the instalments the money is for."
+  },
+  "payTooMuch": "More than is left: at most {amount}",
+  "@payTooMuch": {
+    "description": "Under a field with an amount.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "payToPay": "To pay now",
+  "@payToPay": {
+    "description": "Before a sum."
+  },
+  "payToReceive": "To receive now",
+  "@payToReceive": {
+    "description": "Before a sum."
+  },
+  "payUntilNow": "{side, select, collect{{amount} was received until now} other{{amount} was paid until now}}",
+  "@payUntilNow": {
+    "description": "Under the money that is given back when a plan is stopped.",
+    "placeholders": {
+      "side": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "payWhatIsDue": "All that is due",
+  "@payWhatIsDue": {
+    "description": "A button with an amount."
+  },
+  "payZero": "Write how much it was.",
+  "personGuarantorOf": "guarantor of {count}",
+  "@personGuarantorOf": {
+    "description": "Under the name of a person, after how many plans they have: for how many plans of others they stand.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "personPlans": "{count, plural, =1{1 plan} other{{count} plans}}",
+  "@personPlans": {
+    "description": "Under the name of a person.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "personStandsFor": "Guarantor of",
+  "@personStandsFor": {
+    "description": "A heading over the plans of others this person is a guarantor of."
+  },
+  "personTheirs": "Their plans",
+  "personToPay": "left to pay",
+  "@personToPay": {
+    "description": "Under a sum: what I still pay this person."
+  },
+  "personToReceive": "left to receive",
+  "@personToReceive": {
+    "description": "Under a sum: what this person still pays me."
+  },
+  "plan": "Plan",
+  "@plan": {
+    "description": "The title of a page when the plan is not known."
+  },
+  "planFor": "What it is for",
+  "@planFor": {
+    "description": "A heading in the form of a plan."
+  },
+  "planItem": "Thing (optional)",
+  "@planItem": {
+    "description": "The label of a field: what is sold or bought."
+  },
+  "planItemHint": "A phone, a motorbike, a plot",
+  "@planItemHint": {
+    "description": "Examples in an empty field: what is sold or bought."
+  },
+  "planNamesNeeded": "A name is needed.",
+  "planNote": "Terms or a note (optional)",
+  "planNoteHelp": "Printed on the agreement",
+  "planRed": "Look at what is marked in red.",
+  "plans": "Plans",
+  "@plans": {
+    "description": "Before a number: how many plans."
+  },
+  "planSave": "Save the plan",
+  "planSerial": "Serial number (optional)",
+  "planSerialHint": "An IMEI, an engine or a chassis number",
+  "@planSerialHint": {
+    "description": "Examples in an empty field: the serial number of a thing."
+  },
+  "planTitle": "Instalment plan",
+  "@planTitle": {
+    "description": "In place of what was sold or bought, when it was not written."
+  },
+  "planWhole": "The plan",
+  "@planWhole": {
+    "description": "A heading over what was agreed."
+  },
+  "price": "Price",
+  "priceAdvanceOptional": "Advance paid now (optional)",
+  "priceAdvancePaid": "The advance paid",
+  "@priceAdvancePaid": {
+    "description": "A heading in the form of a plan."
+  },
+  "priceAdvanceReceived": "The advance received",
+  "@priceAdvanceReceived": {
+    "description": "A heading in the form of a plan."
+  },
+  "priceMissing": "Enter the instalment price",
+  "priceMoreThanCash": "More than the cash price",
+  "@priceMoreThanCash": {
+    "description": "Before a sum: what instalments cost me more."
+  },
+  "priceNothingLeft": "Nothing is left to pay by instalments",
+  "@priceNothingLeft": {
+    "description": "Under the advance: it is as much as the price."
+  },
+  "priceProfit": "Profit of this plan",
+  "@priceProfit": {
+    "description": "Before a sum."
+  },
+  "priceStays": "Payments have been written on this plan, so its price stays. To change the days, use Move the days.",
+  "priceWholeAdvance": "The advance is the whole price, so nothing is left to pay by instalments.",
+  "priceZero": "Write the instalment price.",
+  "receiptAdvanceFixed": "The advance is part of the plan. Change it with Edit.",
+  "receiptCharge": "Late charge, {name}",
+  "@receiptCharge": {
+    "description": "Over a late charge that was written, with the name of the person.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "receiptDiscount": "discount {amount}",
+  "@receiptDiscount": {
+    "description": "In a list under a payment, after its day and how it was paid.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "receiptGone": "This payment no longer counts.",
+  "receiptGoneTitle": "Taken back",
+  "@receiptGoneTitle": {
+    "description": "The title in place of a receipt whose payment was taken back."
+  },
+  "receiptLine": "{way, select, cashIn{Also a Cash In line in {book}.} other{Also a Cash Out line in {book}.}}",
+  "@receiptLine": {
+    "description": "Under a receipt: the payment is in a cash book too.",
+    "placeholders": {
+      "way": {
+        "type": "String"
+      },
+      "book": {
+        "type": "String"
+      }
+    }
+  },
+  "receiptLineGone": "{way, select, cashIn{Its Cash In line was deleted in {book}.} other{Its Cash Out line was deleted in {book}.}}",
+  "@receiptLineGone": {
+    "description": "Under a receipt: the payment was in a cash book too.",
+    "placeholders": {
+      "way": {
+        "type": "String"
+      },
+      "book": {
+        "type": "String"
+      }
+    }
+  },
+  "receiptSend": "Receipt: send, print or save",
+  "received": "Received",
+  "@received": {
+    "description": "Money that came in, before a sum and as the head of a column."
+  },
+  "refusedAdvance": "The advance is part of the plan. Change it with Edit the plan.",
+  "refusedStopped": "This plan is stopped.",
+  "refusedStoppedFirst": "This plan is stopped. Press Start again first.",
+  "remindBoth": "{today}. {late}",
+  "@remindBoth": {
+    "description": "A reminder: what is due today, then what is late.",
+    "placeholders": {
+      "today": {
+        "type": "String"
+      },
+      "late": {
+        "type": "String"
+      }
+    }
+  },
+  "remindDays": "{days, plural, =1{The day before} other{{days} days before}}",
+  "@remindDays": {
+    "description": "A choice: when I am reminded of an instalment I pay.",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "remindDueToday": "Remind due today",
+  "@remindDueToday": {
+    "description": "A button, before how many: sends a message to all with an instalment today."
+  },
+  "remindLate": "Remind late",
+  "@remindLate": {
+    "description": "A button, before how many: sends a message to all who are late."
+  },
+  "remindLateCharges": "{count, plural, =1{1 late charge late, {amount}} other{{count} late charges late, {amount}}}",
+  "@remindLateCharges": {
+    "description": "A reminder: late charges whose day has passed.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "remindLateInstalments": "{count, plural, =1{1 instalment late, {amount}} other{{count} instalments late, {amount}}}",
+  "@remindLateInstalments": {
+    "description": "A reminder: instalments whose day has passed.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "remindMe": "Remind me",
+  "@remindMe": {
+    "description": "Over the choices when I am reminded."
+  },
+  "remindPay": "{when}: {amount} to {name}",
+  "@remindPay": {
+    "description": "A reminder of an instalment I pay. When is such as \"Due in 3 days\".",
+    "placeholders": {
+      "when": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "remindPayFor": "{when}: {amount} to {name} for {item}",
+  "@remindPayFor": {
+    "description": "A reminder of an instalment I pay. When is such as \"Due in 3 days\", the item what was bought.",
+    "placeholders": {
+      "when": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "remindTodayCharges": "{count, plural, =1{1 late charge due today, {amount}} other{{count} late charges due today, {amount}}}",
+  "@remindTodayCharges": {
+    "description": "A reminder: late charges that are due today.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "remindTodayInstalments": "{count, plural, =1{1 instalment due today, {amount}} other{{count} instalments due today, {amount}}}",
+  "@remindTodayInstalments": {
+    "description": "A reminder: instalments that are due today.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "reportComingNone": "Nothing is still to come.",
+  "reportDueFromMe": "Due from me",
+  "@reportDueFromMe": {
+    "description": "Over a table: what I still pay, by month."
+  },
+  "reportDueToMe": "Due to me",
+  "@reportDueToMe": {
+    "description": "Over a table: what others still pay me, by month."
+  },
+  "reportFrom": "From {day}",
+  "@reportFrom": {
+    "description": "Under the title of a report: the first day it shows.",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "reportFromMe": "From me",
+  "@reportFromMe": {
+    "description": "Before a sum: what I still pay."
+  },
+  "reportKnownProfit": "Known profit",
+  "@reportKnownProfit": {
+    "description": "Before a sum: the profit of the plans with a cash price."
+  },
+  "reportLateNone": "Nobody is late.",
+  "reportLateNoneMine": "You are not late with anything.",
+  "reportLateNotHere": "Late, not in here",
+  "@reportLateNotHere": {
+    "description": "Before a sum: what is late is not counted in the months to come."
+  },
+  "reportNothingIn": "Nothing in {period}.",
+  "@reportNothingIn": {
+    "description": "In place of a table: no money was due or came in then.",
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "reportPlansNone": "No plans yet.",
+  "reportProfit": "Profit",
+  "reportSince": "Since",
+  "@reportSince": {
+    "description": "The head of a column: the day someone is late from."
+  },
+  "reportStillLate": "Still late",
+  "@reportStillLate": {
+    "description": "Before a sum, and the head of a column: what was due and is not paid."
+  },
+  "reportToMe": "To me",
+  "@reportToMe": {
+    "description": "Before a sum: what others still pay me."
+  },
+  "reportToWhom": "To whom",
+  "@reportToWhom": {
+    "description": "The head of a column: the person I pay."
+  },
+  "reportWho": "Who",
+  "@reportWho": {
+    "description": "The head of a column: the person who pays me."
+  },
+  "resume": "Start again",
+  "@resume": {
+    "description": "A button: a stopped plan counts again."
+  },
+  "resumeBack": "The {amount} given back is taken off, with its cash book line.",
+  "@resumeBack": {
+    "description": "Asked before a stopped plan is started again, after what is owed.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "resumeText": "{amount} is owed again on the days agreed.",
+  "@resumeText": {
+    "description": "Asked before a stopped plan is started again.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "resumeTitle": "Start this plan again?",
+  "running": "Running",
+  "@running": {
+    "description": "The state of a plan: it is being paid and nothing is late."
+  },
+  "scheduleAmountMissing": "Enter an amount",
+  "scheduleCount": "How many",
+  "@scheduleCount": {
+    "description": "The label of a field: the number of instalments."
+  },
+  "scheduleCountMissing": "How many?",
+  "scheduleEach": "or each one",
+  "@scheduleEach": {
+    "description": "The label of a field, after the one for how many: the amount of each instalment."
+  },
+  "scheduleEmpty": "Write how many instalments, or how much each one is.",
+  "scheduleFirst": "First due day",
+  "scheduleFix": "Fix the last one",
+  "@scheduleFix": {
+    "description": "A button: the last instalment takes what is short or too much."
+  },
+  "scheduleHelp": "Press a line to change its day or amount.",
+  "scheduleImpossible": "This amount cannot be split like that. At most {count} instalments.",
+  "@scheduleImpossible": {
+    "description": "Under the number of instalments, or the amount of each.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "scheduleInstalments": "instalments",
+  "@scheduleInstalments": {
+    "description": "After a number in a field: how many, when there is one every two weeks."
+  },
+  "scheduleMonths": "months",
+  "@scheduleMonths": {
+    "description": "After a number in a field: how many, when there is one every month."
+  },
+  "scheduleNoAmount": "Every instalment needs an amount.",
+  "scheduleShort": "The instalments are {amount} short.",
+  "@scheduleShort": {
+    "description": "They come to less than the price.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "scheduleShowMore": "Show {count} more",
+  "@scheduleShowMore": {
+    "description": "A button under a list that is cut short.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "scheduleTooMuch": "The instalments are {amount} too much.",
+  "@scheduleTooMuch": {
+    "description": "They come to more than the price.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "scheduleWeeks": "weeks",
+  "@scheduleWeeks": {
+    "description": "After a number in a field: how many, when there is one every week."
+  },
+  "scheduleWrongLeft": "The instalments do not add up to what is left.",
+  "scheduleWrongPrice": "The instalments do not add up to the price.",
+  "searchHint": "Name, phone, thing or serial number",
+  "@searchHint": {
+    "description": "In an empty search field. The thing is what was sold or bought."
+  },
+  "seller": "Seller",
+  "serialNumber": "Serial number",
+  "@serialNumber": {
+    "description": "On a paper, before the number."
+  },
+  "sideCollect": "I collect",
+  "@sideCollect": {
+    "description": "A plan whose instalments come to me."
+  },
+  "sideCollectText": "I sold something and receive the instalments.",
+  "sidePay": "I pay",
+  "@sidePay": {
+    "description": "A plan whose instalments I pay."
+  },
+  "sidePayText": "I bought something and pay the instalments.",
+  "sideWhoCollect": "Who pays me",
+  "@sideWhoCollect": {
+    "description": "A heading in the form of a plan."
+  },
+  "sideWhoPay": "Who I pay",
+  "@sideWhoPay": {
+    "description": "A heading in the form of a plan."
+  },
+  "signText": "The buyer pays each instalment on or before its due day.",
+  "@signText": {
+    "description": "On the agreement, over where both sign."
+  },
+  "state": "State",
+  "@state": {
+    "description": "How far a plan is, such as Running or Finished."
+  },
+  "statement": "Statement",
+  "@statement": {
+    "description": "A button, and the name of a paper: every due day and every payment."
+  },
+  "stop": "Stop the plan",
+  "stopBack": "Money given back (optional)",
+  "stopBackSaved": "{amount} given back",
+  "@stopBackSaved": {
+    "description": "In the history of a plan that was stopped.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "stopDone": "The plan is stopped.",
+  "stopDueOn": "Due on",
+  "@stopDueOn": {
+    "description": "The label of a day: the one of a late charge."
+  },
+  "stopNoteHint": "The phone was brought back",
+  "@stopNoteHint": {
+    "description": "An example in an empty field: why a plan was stopped."
+  },
+  "stopOn": "Stopped on",
+  "@stopOn": {
+    "description": "The label of a day."
+  },
+  "stopped": "Stopped",
+  "@stopped": {
+    "description": "The state of a plan, and a heading over such plans: it ended before it was paid."
+  },
+  "stoppedOn": "Stopped on {day}",
+  "@stoppedOn": {
+    "description": "Under a plan that was stopped.",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "stopText": "For goods brought back, or a plan both of you ended. The rest is no longer owed, and nothing more is reminded. You can start it again.",
+  "takeBack": "Take back",
+  "@takeBack": {
+    "description": "A button: a payment no longer counts."
+  },
+  "takeBackLine": "Its line in {book} goes too.",
+  "@takeBackLine": {
+    "description": "Asked before a payment is taken back, after what happens to the plan. The book is a cash book.",
+    "placeholders": {
+      "book": {
+        "type": "String"
+      }
+    }
+  },
+  "takeBackText": "{amount} on {day} no longer counts, and it is left to pay again.",
+  "@takeBackText": {
+    "description": "Asked before a payment is taken back.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "takeBackThis": "Take back this payment",
+  "takeBackTitle": "Take back this payment?",
+  "takeOff": "Take off",
+  "@takeOff": {
+    "description": "A button: a late charge no longer counts."
+  },
+  "takeOffText": "{amount} is no longer owed.",
+  "@takeOffText": {
+    "description": "Asked before a late charge is taken off.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "takeOffThis": "Take off this late charge",
+  "takeOffTitle": "Take off this late charge?",
+  "tellGuarantors": "{count, plural, =1{Tell the guarantor} other{Tell the guarantors}}",
+  "@tellGuarantors": {
+    "description": "A button: sends a message to those who stand for the customer. The number is not shown in English.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "termsAdvance": "advance {amount}",
+  "@termsAdvance": {
+    "description": "In the history of a plan, between the price and the instalments.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "termsPrice": "price {amount}",
+  "@termsPrice": {
+    "description": "In the history of a plan, after \"Now\" or \"Before:\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "theAdvance": "The advance",
+  "@theAdvance": {
+    "description": "What a payment was for."
+  },
+  "theCharge": "Added to what is left",
+  "@theCharge": {
+    "description": "What a late charge did."
+  },
+  "theStop": "The plan was stopped",
+  "@theStop": {
+    "description": "Why money was given back."
+  },
+  "thisWeek": "This week",
+  "@thisWeek": {
+    "description": "A filter: plans with an instalment in the next 7 days."
+  },
+  "tileLate": "{count} late",
+  "@tileLate": {
+    "description": "In a list, before how many days: how many instalments of a plan are late.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "whatTitle": "What",
+  "@whatTitle": {
+    "description": "The head of a column: what was written on a plan."
+  },
+  "whoPaid": "Paid to {name}",
+  "@whoPaid": {
+    "description": "On a receipt for money that went out.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "whoReceived": "Received from {name}",
+  "@whoReceived": {
+    "description": "On a receipt for money that came in.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "whyOptional": "Why (optional)",
+  "withAdvance": "with an advance of {amount}",
+  "@withAdvance": {
+    "description": "On a statement, under the money that was received or paid.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  }
+}

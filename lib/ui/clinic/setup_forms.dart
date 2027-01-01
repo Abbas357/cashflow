@@ -7,6 +7,8 @@ import '../../core/utils/calculator.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/responsive.dart';
 import '../../data/models/models.dart';
+import '../../l10n/clinic_texts.dart';
+import '../../l10n/shared_texts.dart';
 import '../../state/clinic_controller.dart';
 import '../guide/spot.dart';
 import '../widgets/common.dart';
@@ -39,12 +41,12 @@ Widget clinicSaveBar(BuildContext context, {required String label, required Void
 }
 
 /// The services a new clinic starts with; every fee is typed by the person.
-const clinicStarter = <ServiceSetup>[
-  (name: 'Consultation', fee: 0, shareApplies: true, kind: ServiceKind.consultation),
-  (name: 'Follow up', fee: 0, shareApplies: true, kind: ServiceKind.followUp),
-  (name: 'Dressing', fee: 0, shareApplies: false, kind: ServiceKind.other),
-  (name: 'Injection', fee: 0, shareApplies: false, kind: ServiceKind.other),
-  (name: 'Test', fee: 0, shareApplies: false, kind: ServiceKind.other),
+List<ServiceSetup> get clinicStarter => [
+  (name: clinicWords.consultation, fee: 0, shareApplies: true, kind: ServiceKind.consultation),
+  (name: clinicWords.followUp, fee: 0, shareApplies: true, kind: ServiceKind.followUp),
+  (name: clinicWords.starterDressing, fee: 0, shareApplies: false, kind: ServiceKind.other),
+  (name: clinicWords.starterInjection, fee: 0, shareApplies: false, kind: ServiceKind.other),
+  (name: clinicWords.starterTest, fee: 0, shareApplies: false, kind: ServiceKind.other),
 ];
 
 Future<void> openClinicSetup(BuildContext context) {
@@ -107,7 +109,7 @@ class _ClinicSetupPageState extends State<ClinicSetupPage> {
     super.initState();
     final c = context.read<ClinicController>();
     _name.text = c.name;
-    _doctors.first.name.text = 'Me';
+    _doctors.first.name.text = clinicWords.starterMe;
   }
 
   @override
@@ -128,7 +130,7 @@ class _ClinicSetupPageState extends State<ClinicSetupPage> {
     if (_saving) return;
     final c = context.read<ClinicController>();
     final doctors = [for (final d in _doctors) if (d.name.text.trim().isNotEmpty) d];
-    setState(() => _error = doctors.isEmpty ? 'Add at least one doctor' : null);
+    setState(() => _error = doctors.isEmpty ? clinicWords.setupNoDoctor : null);
     if (_error != null) return;
     setState(() => _saving = true);
     try {
@@ -166,13 +168,13 @@ class _ClinicSetupPageState extends State<ClinicSetupPage> {
     );
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Set up the clinic')),
+      appBar: AppBar(title: Text(clinicWords.setupTitle)),
       body: ListView(
         padding: EdgeInsets.fromLTRB(side, 4, side, 24),
         children: [
-          section('The clinic', 'Printed at the top of every receipt.'),
+          section(clinicWords.setupClinic, clinicWords.detailsOnReceipt),
           DetailsFields(name: _name, address: _address, phone: _phone, days: _days),
-          section('Doctors', 'How each doctor\'s share is worked out. The owner usually takes no share.'),
+          section(clinicWords.doctors, clinicWords.setupDoctorsText),
           for (final (i, d) in _doctors.indexed)
             Card(
               margin: const EdgeInsets.only(bottom: 10),
@@ -190,12 +192,12 @@ class _ClinicSetupPageState extends State<ClinicSetupPage> {
                               controller: d.name,
                               textCapitalization: TextCapitalization.words,
                               onChanged: (_) => setState(() => _error = null),
-                              decoration: const InputDecoration(labelText: 'Doctor\'s name', isDense: true),
+                              decoration: InputDecoration(labelText: clinicWords.setupDoctorName, isDense: true),
                             ),
                           ),
                         ),
                         IconButton(
-                          tooltip: 'Remove',
+                          tooltip: texts.remove,
                           onPressed: _doctors.length == 1 ? null : () => setState(() => _doctors.removeAt(i).dispose()),
                           icon: const Icon(Icons.close_rounded),
                         ),
@@ -215,11 +217,11 @@ class _ClinicSetupPageState extends State<ClinicSetupPage> {
             child: TextButton.icon(
               onPressed: () => setState(() => _doctors.add(_DoctorRow())),
               icon: const Icon(Icons.add_rounded),
-              label: const Text('Add a doctor'),
+              label: Text(clinicWords.addDoctor),
             ),
           ),
           if (_error != null) Text(_error!, style: t.bodySmall?.copyWith(color: Theme.of(context).colorScheme.error)),
-          section('Services and fees', 'Change the names and fees, or clear a name to leave it out. More can be added later.'),
+          section(clinicWords.servicesAndFees, clinicWords.setupServicesText),
           for (final s in _services)
             Card(
               margin: const EdgeInsets.only(bottom: 8),
@@ -234,7 +236,7 @@ class _ClinicSetupPageState extends State<ClinicSetupPage> {
                           child: TextField(
                             controller: s.name,
                             textCapitalization: TextCapitalization.sentences,
-                            decoration: InputDecoration(labelText: s.kind == ServiceKind.other ? 'Service' : s.kind.label, isDense: true),
+                            decoration: InputDecoration(labelText: s.kind.label, isDense: true),
                           ),
                         ),
                         const SizedBox(width: 10),
@@ -246,7 +248,7 @@ class _ClinicSetupPageState extends State<ClinicSetupPage> {
                               controller: s.fee,
                               keyboardType: const TextInputType.numberWithOptions(decimal: true),
                               inputFormatters: clinicMoneyInput,
-                              decoration: InputDecoration(labelText: 'Fee', prefixText: clinicMoneyPrefix, isDense: true),
+                              decoration: InputDecoration(labelText: clinicWords.fee, prefixText: clinicMoneyPrefix, isDense: true),
                             ),
                           ),
                         ),
@@ -258,7 +260,7 @@ class _ClinicSetupPageState extends State<ClinicSetupPage> {
                       controlAffinity: ListTileControlAffinity.leading,
                       value: s.share,
                       onChanged: (v) => setState(() => s.share = v ?? false),
-                      title: const Text('The doctor\'s share applies'),
+                      title: Text(clinicWords.shareApplies),
                     ),
                   ],
                 ),
@@ -266,13 +268,12 @@ class _ClinicSetupPageState extends State<ClinicSetupPage> {
             ),
           const SizedBox(height: 8),
           Text(
-            'This account keeps money only: patients\' names, phone numbers, ages and visits. It has no place for a diagnosis, '
-            'a prescription or a test result.',
+            clinicWords.setupMoneyOnly,
             style: t.bodySmall?.copyWith(color: c.muted),
           ),
         ],
       ),
-      bottomNavigationBar: clinicSaveBar(context, label: 'Start', onTap: _saving ? null : _save),
+      bottomNavigationBar: clinicSaveBar(context, label: clinicWords.setupStart, onTap: _saving ? null : _save),
     );
   }
 }
@@ -292,29 +293,29 @@ class DetailsFields extends StatelessWidget {
       TextField(
         controller: name,
         textCapitalization: TextCapitalization.words,
-        decoration: const InputDecoration(labelText: 'Clinic name', prefixIcon: Icon(Icons.local_hospital_outlined)),
+        decoration: InputDecoration(labelText: clinicWords.detailsName, prefixIcon: const Icon(Icons.local_hospital_outlined)),
       ),
       const SizedBox(height: 12),
       TextField(
         controller: address,
         textCapitalization: TextCapitalization.sentences,
-        decoration: const InputDecoration(labelText: 'Address', prefixIcon: Icon(Icons.place_outlined)),
+        decoration: InputDecoration(labelText: texts.address, prefixIcon: const Icon(Icons.place_outlined)),
       ),
       const SizedBox(height: 12),
       TextField(
         controller: phone,
         keyboardType: TextInputType.phone,
-        decoration: const InputDecoration(labelText: 'Phone', prefixIcon: Icon(Icons.phone_outlined)),
+        decoration: InputDecoration(labelText: texts.phone, prefixIcon: const Icon(Icons.phone_outlined)),
       ),
       const SizedBox(height: 12),
       TextField(
         controller: days,
         keyboardType: TextInputType.number,
         inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(3)],
-        decoration: const InputDecoration(
-          labelText: 'Follow up days',
-          prefixIcon: Icon(Icons.update_rounded),
-          helperText: 'A patient seen again within these days is offered the follow up fee. 0 for never.',
+        decoration: InputDecoration(
+          labelText: clinicWords.detailsDays,
+          prefixIcon: const Icon(Icons.update_rounded),
+          helperText: clinicWords.detailsDaysHelp,
           helperMaxLines: 2,
         ),
       ),
@@ -337,10 +338,10 @@ class ShareFields extends StatelessWidget {
     children: [
       SegmentedButton<ShareKind>(
         showSelectedIcon: false,
-        segments: const [
-          ButtonSegment(value: ShareKind.percent, label: Text('Percent')),
-          ButtonSegment(value: ShareKind.fixed, label: Text('Per patient')),
-          ButtonSegment(value: ShareKind.none, label: Text('No share')),
+        segments: [
+          ButtonSegment(value: ShareKind.percent, label: Text(clinicWords.sharePercentShort)),
+          ButtonSegment(value: ShareKind.fixed, label: Text(clinicWords.sharePerPatient)),
+          ButtonSegment(value: ShareKind.none, label: Text(clinicWords.shareNone)),
         ],
         selected: {kind},
         onSelectionChanged: (s) => onKind(s.first),
@@ -352,12 +353,12 @@ class ShareFields extends StatelessWidget {
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           inputFormatters: clinicMoneyInput,
           decoration: InputDecoration(
-            labelText: kind == ShareKind.percent ? 'Percent of the fees' : 'Amount per patient',
+            labelText: kind == ShareKind.percent ? clinicWords.sharePercent : clinicWords.shareAmount,
             suffixText: kind == ShareKind.percent ? '%' : null,
             prefixText: kind == ShareKind.fixed ? clinicMoneyPrefix : null,
             helperText: kind == ShareKind.percent
-                ? 'Of what each patient is charged after the discount, on the services the share applies to.'
-                : 'For each patient charged anything, never more than was charged.',
+                ? clinicWords.sharePercentHelp
+                : clinicWords.shareAmountHelp,
             helperMaxLines: 2,
             errorText: error,
             isDense: true,
@@ -420,12 +421,12 @@ class _DetailsFormState extends State<_DetailsForm> {
   Widget build(BuildContext context) {
     final side = context.isPhone ? 16.0 : 24.0;
     return Scaffold(
-      appBar: AppBar(title: const Text('Clinic details')),
+      appBar: AppBar(title: Text(clinicWords.detailsTitle)),
       body: ListView(
         padding: EdgeInsets.fromLTRB(side, 12, side, 24),
         children: [DetailsFields(name: _name, address: _address, phone: _phone, days: _days)],
       ),
-      bottomNavigationBar: clinicSaveBar(context, label: 'Save', onTap: _saving || !context.watch<ClinicController>().canEdit ? null : _save),
+      bottomNavigationBar: clinicSaveBar(context, label: texts.save, onTap: _saving || !context.watch<ClinicController>().canEdit ? null : _save),
     );
   }
 }
@@ -468,12 +469,12 @@ class _DoctorFormState extends State<_DoctorForm> {
     if (_saving) return;
     final v = _num(_value);
     setState(() {
-      _nameError = _name.text.trim().isEmpty ? 'Enter the doctor\'s name' : null;
+      _nameError = _name.text.trim().isEmpty ? clinicWords.doctorMissing : null;
       _valueError = _kind == ShareKind.none
           ? null
           : v <= 0
-          ? 'Enter the share'
-          : (_kind == ShareKind.percent && v > 100 ? 'At most 100%' : null);
+          ? clinicWords.shareMissing
+          : (_kind == ShareKind.percent && v > 100 ? clinicWords.shareTooMuch : null);
     });
     if (_nameError != null || _valueError != null) return;
     setState(() => _saving = true);
@@ -481,7 +482,7 @@ class _DoctorFormState extends State<_DoctorForm> {
       final saved = await context.read<ClinicController>().saveDoctor(id: widget.doctor?.id, name: _name.text, kind: _kind, value: v);
       if (mounted) Navigator.pop(context, saved);
     } on ArgumentError catch (e) {
-      if (mounted) toast(context, '${e.message}.');
+      if (mounted) toast(context, '${e.message}');
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -490,7 +491,7 @@ class _DoctorFormState extends State<_DoctorForm> {
   Future<void> _remove() async {
     final c = context.read<ClinicController>();
     final d = widget.doctor!;
-    final ok = await confirm(context, title: 'Remove ${d.name}?', message: 'They are no longer offered for a visit.', confirmLabel: 'Remove');
+    final ok = await confirm(context, title: clinicWords.removeTitle(d.name), message: clinicWords.doctorRemoveText, confirmLabel: texts.remove);
     if (!ok || !mounted) return;
     try {
       await c.deleteDoctor(d);
@@ -507,8 +508,8 @@ class _DoctorFormState extends State<_DoctorForm> {
     final d = widget.doctor;
     return Scaffold(
       appBar: AppBar(
-        title: Text(d == null ? 'Add a doctor' : 'Edit ${d.name}'),
-        actions: [if (d != null) IconButton(tooltip: 'Remove', icon: const Icon(Icons.delete_outline_rounded), onPressed: _remove)],
+        title: Text(d == null ? clinicWords.addDoctor : clinicWords.editTitle(d.name)),
+        actions: [if (d != null) IconButton(tooltip: texts.remove, icon: const Icon(Icons.delete_outline_rounded), onPressed: _remove)],
       ),
       body: ListView(
         padding: EdgeInsets.fromLTRB(side, 12, side, 24),
@@ -518,10 +519,10 @@ class _DoctorFormState extends State<_DoctorForm> {
             autofocus: d == null,
             textCapitalization: TextCapitalization.words,
             onChanged: (_) => setState(() => _nameError = null),
-            decoration: InputDecoration(labelText: 'Name', hintText: 'Dr Ayesha Khan', errorText: _nameError),
+            decoration: InputDecoration(labelText: texts.name, hintText: clinicWords.doctorNameHint, errorText: _nameError),
           ),
           const SizedBox(height: 18),
-          Text('Their share', style: t.labelLarge),
+          Text(clinicWords.doctorShare, style: t.labelLarge),
           const SizedBox(height: 8),
           ShareFields(kind: _kind, value: _value, error: _valueError, onKind: (k) => setState(() {
             _kind = k;
@@ -530,7 +531,7 @@ class _DoctorFormState extends State<_DoctorForm> {
           if (d != null) ...[
             const SizedBox(height: 18),
             Text(
-              'A new share counts for visits from now on. Visits already taken keep the share they were taken with.',
+              clinicWords.doctorShareLater,
               style: t.bodySmall?.copyWith(color: context.cash.muted),
             ),
             const SizedBox(height: 8),
@@ -541,13 +542,13 @@ class _DoctorFormState extends State<_DoctorForm> {
                 await context.read<ClinicController>().setDoctorLeft(d, left: left);
                 if (context.mounted) Navigator.pop(context);
               },
-              title: const Text('No longer here'),
-              subtitle: const Text('Not offered for new visits. Their visits and share stay.'),
+              title: Text(clinicWords.doctorGone),
+              subtitle: Text(clinicWords.doctorGoneText),
             ),
           ],
         ],
       ),
-      bottomNavigationBar: clinicSaveBar(context, label: d == null ? 'Add' : 'Save', onTap: _saving ? null : _save),
+      bottomNavigationBar: clinicSaveBar(context, label: d == null ? texts.add : texts.save, onTap: _saving ? null : _save),
     );
   }
 }
@@ -567,12 +568,12 @@ class ServicesPage extends StatelessWidget {
     final cash = context.cash;
     final services = c.book.services;
     return Scaffold(
-      appBar: AppBar(title: const Text('Services and fees')),
+      appBar: AppBar(title: Text(clinicWords.servicesAndFees)),
       floatingActionButton: c.canEdit
-          ? FloatingActionButton.extended(onPressed: () => openServiceForm(context), icon: const Icon(Icons.add_rounded), label: const Text('Add a service'))
+          ? FloatingActionButton.extended(onPressed: () => openServiceForm(context), icon: const Icon(Icons.add_rounded), label: Text(clinicWords.addService))
           : null,
       body: services.isEmpty
-          ? const EmptyState(icon: Icons.medical_services_outlined, title: 'No services', message: 'Add each service you charge for, with its fee.')
+          ? EmptyState(icon: Icons.medical_services_outlined, title: clinicWords.servicesNone, message: clinicWords.servicesNoneText)
           : PageBody(
               maxWidth: 720,
               children: [
@@ -583,7 +584,7 @@ class ServicesPage extends StatelessWidget {
                       contentPadding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
                       title: Text(s.name, style: t.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
                       subtitle: Text(
-                        [if (s.kind != ServiceKind.other) s.kind.label, s.shareApplies ? 'doctor\'s share applies' : 'no doctor\'s share'].join('  ·  '),
+                        [if (s.kind != ServiceKind.other) s.kind.label, s.shareApplies ? clinicWords.serviceShareOn : clinicWords.serviceShareOff].join('  ·  '),
                         style: t.bodySmall?.copyWith(color: cash.muted),
                       ),
                       trailing: Text(Fmt.money(s.fee), style: moneyStyle(t.titleMedium)),
@@ -632,7 +633,7 @@ class _ServiceFormState extends State<_ServiceForm> {
 
   Future<void> _save() async {
     if (_saving) return;
-    setState(() => _nameError = _name.text.trim().isEmpty ? 'Enter its name' : null);
+    setState(() => _nameError = _name.text.trim().isEmpty ? clinicWords.serviceMissing : null);
     if (_nameError != null) return;
     setState(() => _saving = true);
     try {
@@ -653,9 +654,9 @@ class _ServiceFormState extends State<_ServiceForm> {
     final c = context.read<ClinicController>();
     final ok = await confirm(
       context,
-      title: 'Remove ${widget.service!.name}?',
-      message: 'It is no longer offered. Earlier visits keep it with its fee.',
-      confirmLabel: 'Remove',
+      title: clinicWords.removeTitle(widget.service!.name),
+      message: clinicWords.serviceRemoveText,
+      confirmLabel: texts.remove,
     );
     if (!ok || !mounted) return;
     await c.deleteService(widget.service!);
@@ -669,8 +670,8 @@ class _ServiceFormState extends State<_ServiceForm> {
     final s = widget.service;
     return Scaffold(
       appBar: AppBar(
-        title: Text(s == null ? 'Add a service' : 'Edit ${s.name}'),
-        actions: [if (s != null) IconButton(tooltip: 'Remove', icon: const Icon(Icons.delete_outline_rounded), onPressed: _remove)],
+        title: Text(s == null ? clinicWords.addService : clinicWords.editTitle(s.name)),
+        actions: [if (s != null) IconButton(tooltip: texts.remove, icon: const Icon(Icons.delete_outline_rounded), onPressed: _remove)],
       ),
       body: ListView(
         padding: EdgeInsets.fromLTRB(side, 12, side, 24),
@@ -680,40 +681,40 @@ class _ServiceFormState extends State<_ServiceForm> {
             autofocus: s == null,
             textCapitalization: TextCapitalization.sentences,
             onChanged: (_) => setState(() => _nameError = null),
-            decoration: InputDecoration(labelText: 'Name', hintText: 'Consultation, dressing, ECG', errorText: _nameError),
+            decoration: InputDecoration(labelText: texts.name, hintText: clinicWords.serviceNameHint, errorText: _nameError),
           ),
           const SizedBox(height: 14),
           TextField(
             controller: _fee,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             inputFormatters: clinicMoneyInput,
-            decoration: InputDecoration(labelText: 'Fee', prefixText: clinicMoneyPrefix, helperText: 'It can be changed on each visit'),
+            decoration: InputDecoration(labelText: clinicWords.fee, prefixText: clinicMoneyPrefix, helperText: clinicWords.serviceFeeHelp),
           ),
           const SizedBox(height: 8),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
             value: _share,
             onChanged: (v) => setState(() => _share = v),
-            title: const Text('The doctor\'s share applies'),
-            subtitle: const Text('Off for a test or supplies the clinic keeps whole'),
+            title: Text(clinicWords.shareApplies),
+            subtitle: Text(clinicWords.serviceShareText),
           ),
           const SizedBox(height: 12),
-          Text('Offered', style: t.labelLarge),
+          Text(clinicWords.serviceOffered, style: t.labelLarge),
           const SizedBox(height: 8),
           SegmentedButton<ServiceKind>(
             showSelectedIcon: false,
-            segments: [for (final k in ServiceKind.values) ButtonSegment(value: k, label: Text(k == ServiceKind.other ? 'When chosen' : k.label))],
+            segments: [for (final k in ServiceKind.values) ButtonSegment(value: k, label: Text(k == ServiceKind.other ? clinicWords.serviceWhenChosen : k.label))],
             selected: {_kind},
             onSelectionChanged: (v) => setState(() => _kind = v.first),
           ),
           const SizedBox(height: 6),
           Text(
-            'The consultation is filled in on every new visit, and the follow up in its place for a patient seen within the follow up days.',
+            clinicWords.serviceOfferedText,
             style: t.bodySmall?.copyWith(color: context.cash.muted),
           ),
         ],
       ),
-      bottomNavigationBar: clinicSaveBar(context, label: s == null ? 'Add' : 'Save', onTap: _saving ? null : _save),
+      bottomNavigationBar: clinicSaveBar(context, label: s == null ? texts.add : texts.save, onTap: _saving ? null : _save),
     );
   }
 }

@@ -44,15 +44,15 @@ final typeParts = <AccountType, Part>{
   // Its customers are shown with the screens of the Debt Tracker.
   AccountType.shop: Part(shop.loadLibrary, () => shop.shopTexts, () => shop.debtTexts),
   AccountType.rent: Part(rent.loadLibrary, () => rent.rentTexts),
-  AccountType.fees: Part(fees.loadLibrary),
-  AccountType.staff: Part(staff.loadLibrary),
-  AccountType.invoices: Part(invoices.loadLibrary),
+  AccountType.fees: Part(fees.loadLibrary, () => fees.feesTexts),
+  AccountType.staff: Part(staff.loadLibrary, () => staff.staffTexts),
+  AccountType.invoices: Part(invoices.loadLibrary, () => invoices.invoicesTexts),
   AccountType.grocery: Part(grocery.loadLibrary, () => grocery.groceryTexts),
-  AccountType.bookings: Part(bookings.loadLibrary),
-  AccountType.clinic: Part(clinic.loadLibrary),
+  AccountType.bookings: Part(bookings.loadLibrary, () => bookings.bookingsTexts),
+  AccountType.clinic: Part(clinic.loadLibrary, () => clinic.clinicTexts),
   AccountType.bus: Part(bus.loadLibrary, () => bus.busTexts),
   AccountType.tailor: Part(tailor.loadLibrary, () => tailor.tailorTexts),
-  AccountType.instalments: Part(instalments.loadLibrary),
+  AccountType.instalments: Part(instalments.loadLibrary, () => instalments.instalmentsTexts),
 };
 
 /// The Expense Tracker is not here: it opens with the app.

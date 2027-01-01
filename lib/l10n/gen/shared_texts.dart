@@ -5628,6 +5628,12 @@ abstract class SharedTexts {
   /// **'Cloud sign-in is not set up in this build yet'**
   String get signInNotSetUp;
 
+  /// In the small window of the web app, until Google's page comes.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening Google…'**
+  String get signInOpening;
+
   /// No description provided for @signInWithGoogle.
   ///
   /// In en, this message translates to:

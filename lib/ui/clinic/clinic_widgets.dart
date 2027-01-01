@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
+import '../../l10n/clinic_texts.dart';
+import '../../l10n/shared_texts.dart';
 import '../../state/clinic.dart';
 import '../dues/due_widgets.dart';
 import '../widgets/common.dart';
@@ -37,7 +39,7 @@ class TokenBadge extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Text(
-            'TOKEN',
+            clinicWords.tokenMark,
             style: t.labelSmall?.copyWith(color: color, fontSize: size * 0.17, height: 1, fontWeight: FontWeight.w700, letterSpacing: 0.4),
           ),
           Text(
@@ -90,8 +92,8 @@ class VisitTile extends StatelessWidget {
     final v = visit;
     final scheme = Theme.of(context).colorScheme;
     final money = v.owing
-        ? (veiled(context, Fmt.money(v.owed)), v.payText.toLowerCase(), c.outText)
-        : (veiled(context, Fmt.money(v.charged)), v.payText.toLowerCase(), v.visit.free ? c.muted : null);
+        ? (veiled(context, Fmt.money(v.owed)), v.tileText, c.outText)
+        : (veiled(context, Fmt.money(v.charged)), v.tileText, v.visit.free ? c.muted : null);
     return Material(
       color: selected ? scheme.primary.withValues(alpha: 0.08) : Colors.transparent,
       child: InkWell(
@@ -107,7 +109,7 @@ class VisitTile extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      v.visit.age == null ? v.name : '${v.name}, ${v.visit.age}',
+                      v.visit.age == null ? v.name : [v.name, '${v.visit.age}'].join(texts.comma),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: t.titleSmall?.copyWith(
@@ -134,7 +136,7 @@ class VisitTile extends StatelessWidget {
               ),
               if (onSeen != null)
                 IconButton(
-                  tooltip: v.seen ? 'Seen. Tap to mark waiting' : 'Mark seen',
+                  tooltip: v.seen ? clinicWords.markWaiting : clinicWords.markSeen,
                   onPressed: onSeen,
                   icon: Icon(
                     v.seen ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
@@ -205,9 +207,9 @@ class ClinicNotice extends StatelessWidget {
 /// "Today", "Yesterday" or the day.
 String dayTitle(DateTime day, DateTime today) {
   final d = daysBetween(day, today);
-  if (d == 0) return 'Today';
-  if (d == 1) return 'Yesterday';
-  if (d == -1) return 'Tomorrow';
+  if (d == 0) return texts.today;
+  if (d == 1) return texts.yesterday;
+  if (d == -1) return texts.tomorrow;
   return Fmt.day(day);
 }
 
@@ -231,7 +233,7 @@ class DayBar extends StatelessWidget {
     final isToday = day == today;
     return Row(
       children: [
-        IconButton(tooltip: 'Day before', onPressed: () => onDay(dayAfter(day, -1)), icon: const Icon(Icons.chevron_left_rounded)),
+        IconButton(tooltip: clinicWords.dayBefore, onPressed: () => onDay(dayAfter(day, -1)), icon: const Icon(Icons.chevron_left_rounded)),
         Expanded(
           child: InkWell(
             borderRadius: BorderRadius.circular(AppTheme.radius),
@@ -241,18 +243,18 @@ class DayBar extends StatelessWidget {
               child: Column(
                 children: [
                   Text(dayTitle(day, today), style: t.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
-                  Text(isToday ? Fmt.day(day) : 'Tap to choose a day', style: t.labelSmall?.copyWith(color: c.muted)),
+                  Text(isToday ? Fmt.day(day) : clinicWords.dayChoose, style: t.labelSmall?.copyWith(color: c.muted)),
                 ],
               ),
             ),
           ),
         ),
         IconButton(
-          tooltip: 'Day after',
+          tooltip: clinicWords.dayAfter,
           onPressed: isToday ? null : () => onDay(dayAfter(day, 1)),
           icon: const Icon(Icons.chevron_right_rounded),
         ),
-        if (!isToday) TextButton(onPressed: () => onDay(today), child: const Text('Today')),
+        if (!isToday) TextButton(onPressed: () => onDay(today), child: Text(texts.today)),
       ],
     );
   }

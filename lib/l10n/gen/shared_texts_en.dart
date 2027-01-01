@@ -3569,6 +3569,9 @@ class SharedTextsEn extends SharedTexts {
   String get signInNotSetUp => 'Cloud sign-in is not set up in this build yet';
 
   @override
+  String get signInOpening => 'Opening Google…';
+
+  @override
   String get signInWithGoogle => 'Sign in with Google';
 
   @override

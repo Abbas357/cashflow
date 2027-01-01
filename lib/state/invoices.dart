@@ -4,6 +4,8 @@ import '../core/utils/formatters.dart';
 import '../data/models/models.dart';
 import '../data/repositories/invoice_repository.dart';
 import '../data/repositories/ledger_repository.dart';
+import '../l10n/invoices_texts.dart';
+import '../l10n/shared_texts.dart';
 import '../services/receipt.dart';
 import '../services/reminders.dart';
 import 'dues.dart';
@@ -17,27 +19,39 @@ int _cents(num v) => (v * 100).round();
 double _money(int cents) => cents / 100;
 
 enum InvoiceStatus {
-  estimate('Estimate'),
-  unpaid('Unpaid'),
-  partPaid('Part paid'),
-  paid('Paid'),
-  overdue('Overdue'),
-  cancelled('Cancelled');
+  estimate,
+  unpaid,
+  partPaid,
+  paid,
+  overdue,
+  cancelled;
 
-  final String label;
-  const InvoiceStatus(this.label);
+  String get label => labelIn(invoicesWords, texts);
+  String labelIn(InvoicesTexts words, SharedTexts say) => switch (this) {
+    estimate => words.estimate,
+    unpaid => words.unpaid,
+    partPaid => say.partPaid,
+    paid => say.paid,
+    overdue => say.overdue,
+    cancelled => words.cancelled,
+  };
 }
 
 /// How long an unpaid invoice has been late; [notDue] is not late yet.
 enum InvoiceAge {
-  notDue('Not yet due'),
-  upTo30('1 to 30 days late'),
-  upTo60('31 to 60 days late'),
-  upTo90('61 to 90 days late'),
-  more('More than 90 days late');
+  notDue,
+  upTo30,
+  upTo60,
+  upTo90,
+  more;
 
-  final String label;
-  const InvoiceAge(this.label);
+  String get label => switch (this) {
+    notDue => invoicesWords.ageNotDue,
+    upTo30 => invoicesWords.age30,
+    upTo60 => invoicesWords.age60,
+    upTo90 => invoicesWords.age90,
+    more => invoicesWords.ageMore,
+  };
 
   static InvoiceAge of(int lateDays) => switch (lateDays) {
     <= 0 => notDue,
@@ -71,7 +85,7 @@ class InvoiceState {
   InvoiceState(this.invoice, this.person, this.lines, this.payments, this.today, {this.clash = false});
 
   String get id => invoice.id;
-  String get name => person?.name ?? 'Customer';
+  String get name => person?.name ?? invoicesWords.customer;
   String get number => invoice.numberText;
 
   /// Issued and not cancelled: only these are in any total.
@@ -100,7 +114,8 @@ class InvoiceState {
     return paid >= 0.005 ? InvoiceStatus.partPaid : InvoiceStatus.unpaid;
   }
 
-  String get statusLabel => status == InvoiceStatus.overdue ? dueIn(-lateDays) : status.label;
+  String get statusLabel => statusIn(invoicesWords, texts);
+  String statusIn(InvoicesTexts words, SharedTexts say) => status == InvoiceStatus.overdue ? say.overdueBy(lateDays) : status.labelIn(words, say);
 
   /// Paid already, so its lines and money can no longer change.
   bool get locked => invoice.cancelled || payments.isNotEmpty;
@@ -219,7 +234,7 @@ class InvoiceBook {
     ]..sort(_oldestFirst);
     var left = _cents(amount);
     final owed = open.fold(0, (s, i) => s + _cents(i.balance));
-    if (left > owed) throw ArgumentError.value(amount, 'amount', 'More than the customer owes');
+    if (left > owed) throw ArgumentError.value(amount, 'amount', invoicesWords.refuseCustomerMost);
     final out = <(InvoiceState, double)>[];
     for (final i in open) {
       if (left <= 0) break;
@@ -346,37 +361,38 @@ class InvoiceBook {
 
 String invoiceAskText(InvoiceState i, String business) {
   final first = i.name.trim().split(RegExp(r'\s+')).first;
-  final from = business.trim().isEmpty ? '' : ' from ${business.trim()}';
+  final from = business.trim(), amount = Fmt.money(i.balance), day = Fmt.yearDay(i.invoice.dueOn);
   if (i.lateDays > 0) {
-    return 'Hello $first, a reminder that invoice ${i.number}$from, ${Fmt.money(i.balance)}, was due on '
-        '${Fmt.yearDay(i.invoice.dueOn)} and is still unpaid. Please pay it at your earliest. Thank you.';
+    return from.isEmpty ? invoicesWords.askLate(first, i.number, amount, day) : invoicesWords.askLateFrom(first, i.number, from, amount, day);
   }
-  return 'Hello $first, a reminder that invoice ${i.number}$from, ${Fmt.money(i.balance)}, is due on '
-      '${Fmt.yearDay(i.invoice.dueOn)}. Thank you.';
+  return from.isEmpty ? invoicesWords.askDue(first, i.number, amount, day) : invoicesWords.askDueFrom(first, i.number, from, amount, day);
 }
 
-String invoiceReminderText(InvoiceState i, int days) => '${dueIn(days)}: invoice ${i.number} to ${i.name}, ${Fmt.money(i.balance)}';
+String invoiceReminderText(InvoiceState i, int days) => invoicesWords.remind(dueIn(days), i.number, i.name, Fmt.money(i.balance));
 
 /// A short text of the invoice, for WhatsApp or a text message.
-String invoiceText(InvoiceState i, InvoiceSettings s, String account) {
+String invoiceText(InvoiceState i, InvoiceSettings s, String account, {InvoicesTexts? texts, SharedTexts? say}) {
+  final words = texts ?? invoicesWords;
+  final shared = say ?? sharedTexts.now;
+  final day = Fmt.yearDay(i.invoice.issuedOn);
   final b = StringBuffer()
     ..writeln(s.name.trim().isEmpty ? account : s.name.trim())
-    ..writeln('${i.invoice.issued ? 'Invoice' : 'Estimate'} ${i.invoice.issued ? i.number : ''}'.trim())
-    ..writeln('Date: ${Fmt.yearDay(i.invoice.issuedOn)}${i.invoice.issued ? ', due ${Fmt.yearDay(i.invoice.dueOn)}' : ''}')
-    ..writeln('To: ${i.name}')
+    ..writeln(i.invoice.issued ? words.invoiceOf(i.number) : words.estimate)
+    ..writeln(i.invoice.issued ? words.sendDatedDue(day, Fmt.yearDay(i.invoice.dueOn)) : words.sendDated(day))
+    ..writeln(words.sendTo(i.name))
     ..writeln();
   for (final l in i.lines) {
-    b.writeln('${l.what}: ${qtyText(l.quantity)} x ${Fmt.money(l.price)} = ${Fmt.money(l.quantity * l.price)}');
+    b.writeln(words.lineTotal(l.what, words.times(qtyText(l.quantity), Fmt.money(l.price)), Fmt.money(l.quantity * l.price)));
   }
   b.writeln();
-  if (i.sums.discount > 0 || i.sums.tax > 0) b.writeln('Subtotal: ${Fmt.money(i.sums.subtotalAmount)}');
-  if (i.sums.discount > 0) b.writeln('Discount: -${Fmt.money(i.sums.discountAmount)}');
-  if (i.sums.tax > 0) b.writeln('Tax ${qtyText(i.invoice.taxPercent)}%: ${Fmt.money(i.sums.taxAmount)}');
-  b.writeln('Total: ${Fmt.money(i.total)}');
+  if (i.sums.discount > 0 || i.sums.tax > 0) b.writeln(shared.labelled(words.subtotal, Fmt.money(i.sums.subtotalAmount)));
+  if (i.sums.discount > 0) b.writeln(shared.labelled(words.discount, '-${Fmt.money(i.sums.discountAmount)}'));
+  if (i.sums.tax > 0) b.writeln(shared.labelled(words.taxOf(qtyText(i.invoice.taxPercent)), Fmt.money(i.sums.taxAmount)));
+  b.writeln(shared.labelled(shared.total, Fmt.money(i.total)));
   if (i.paid >= 0.005) {
     b
-      ..writeln('Paid: ${Fmt.money(i.paid)}')
-      ..writeln('Balance due: ${Fmt.money(i.balance)}');
+      ..writeln(shared.labelled(shared.paid, Fmt.money(i.paid)))
+      ..writeln(shared.labelled(words.balanceDue, Fmt.money(i.balance)));
   }
   if (s.footer.trim().isNotEmpty) {
     b
@@ -386,12 +402,13 @@ String invoiceText(InvoiceState i, InvoiceSettings s, String account) {
   return b.toString().trimRight();
 }
 
-InvoicePaper invoicePaper(InvoiceState i, InvoiceSettings s, {required String business}) {
+InvoicePaper invoicePaper(InvoiceState i, InvoiceSettings s, {required String business, InvoicesTexts? texts, SharedTexts? say}) {
+  final words = texts ?? invoicesWords;
   final inv = i.invoice;
   final pct = inv.discountKind == DiscountKind.percent;
   return InvoicePaper(
     issuer: business,
-    issuerLines: [s.address, s.phone, if (s.taxNumber.trim().isNotEmpty) 'Tax number ${s.taxNumber.trim()}'],
+    issuerLines: [s.address, s.phone, if (s.taxNumber.trim().isNotEmpty) words.taxNumber(s.taxNumber.trim())],
     estimate: inv.estimate,
     number: inv.estimate ? '' : i.number,
     date: inv.issuedOn,
@@ -400,23 +417,34 @@ InvoicePaper invoicePaper(InvoiceState i, InvoiceSettings s, {required String bu
     customerLines: [?i.person?.phone, ?i.person?.email],
     lines: [for (final l in i.lines) (l.what, l.quantity, l.price, _money(_cents(l.quantity * l.price)))],
     sums: i.sums,
-    discountLabel: pct ? 'Discount ${qtyText(inv.discount)}%' : 'Discount',
-    taxLabel: 'Tax ${qtyText(inv.taxPercent)}%',
+    discountLabel: pct ? words.discountOf(qtyText(inv.discount)) : words.discount,
+    taxLabel: words.taxOf(qtyText(inv.taxPercent)),
     paid: i.paid,
     balance: i.balance,
     note: inv.note,
     footer: s.footer,
-    status: i.statusLabel,
+    status: i.statusIn(words, say ?? sharedTexts.now),
+    texts: texts,
+    say: say,
   );
 }
 
-CustomerStatement customerStatement(CustomerState c, {required String issuer, List<String> issuerLines = const [], DateTime? date}) {
+CustomerStatement customerStatement(
+  CustomerState c, {
+  required String issuer,
+  List<String> issuerLines = const [],
+  DateTime? date,
+  InvoicesTexts? texts,
+  SharedTexts? say,
+}) {
+  final words = texts ?? invoicesWords;
   final events = <(DateTime, int, String, int, int)>[];
   for (final i in c.invoices) {
     if (!i.counts) continue;
-    events.add((i.invoice.issuedOn, 0, 'Invoice ${i.number}', _cents(i.total), 0));
+    events.add((i.invoice.issuedOn, 0, words.invoiceOf(i.number), _cents(i.total), 0));
     for (final p in i.payments) {
-      events.add((dayOf(p.occurredAt), 1, 'Paid on ${i.number}${p.note.trim().isEmpty ? '' : ', ${p.note.trim()}'}', 0, _cents(p.amount)));
+      final note = p.note.trim();
+      events.add((dayOf(p.occurredAt), 1, note.isEmpty ? words.statementPaid(i.number) : words.statementPaidNote(i.number, note), 0, _cents(p.amount)));
     }
   }
   events.sort((a, b) {
@@ -437,6 +465,8 @@ CustomerStatement customerStatement(CustomerState c, {required String issuer, Li
     date: date ?? DateTime.now(),
     rows: rows,
     owed: c.owed,
+    texts: texts,
+    say: say,
   );
 }
 
@@ -445,27 +475,33 @@ MoneyReceipt invoiceReceipt(
   CustomerState? customer, {
   required String issuer,
   List<String> issuerLines = const [],
+  InvoicesTexts? texts,
+  SharedTexts? say,
 }) {
+  final words = texts ?? invoicesWords;
+  final shared = say ?? sharedTexts.now;
   final person = r.rows.first.$1.person;
   final owed = customer?.owed ?? 0;
   return MoneyReceipt(
-    title: 'Payment receipt',
+    texts: shared,
+    title: words.receipt,
     number: receiptNumber(r.id),
     date: r.at,
     issuer: issuer,
     issuerLines: issuerLines,
     payer: r.rows.first.$1.name,
     payerPhone: person?.phone ?? '',
-    about: '${r.rows.length == 1 ? 'Invoice' : 'Invoices'} ${[for (final (i, _) in r.rows) i.number].join(', ')}',
-    lines: [for (final (i, p) in r.rows) ('Invoice ${i.number}', p.amount)],
+    about: words.receiptAbout(r.rows.length, [for (final (i, _) in r.rows) i.number].join(shared.comma)),
+    lines: [for (final (i, p) in r.rows) (words.invoiceOf(i.number), p.amount)],
     amount: r.amount,
     outstanding: owed,
-    outstandingFor: owed >= 0.005 ? 'all their unpaid invoices' : '',
-    note: [r.method.label, if (r.note.trim().isNotEmpty) r.note.trim()].join(', '),
+    outstandingFor: owed >= 0.005 ? words.receiptOwed : '',
+    note: [r.method.label, if (r.note.trim().isNotEmpty) r.note.trim()].join(shared.comma),
   );
 }
 
 Future<List<DueItem>> invoicesDue(LedgerRepository repo) async {
+  await invoicesTexts.follow();
   final accounts = {
     for (final a in await repo.accounts())
       if (a.type == AccountType.invoices && a.canEdit) a.id: a.name,

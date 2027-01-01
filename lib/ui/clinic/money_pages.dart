@@ -7,6 +7,8 @@ import '../../core/utils/calculator.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/responsive.dart';
 import '../../data/models/models.dart';
+import '../../l10n/clinic_texts.dart';
+import '../../l10n/shared_texts.dart';
 import '../../state/clinic_controller.dart';
 import '../../state/settings_controller.dart';
 import '../people/send_reminder.dart';
@@ -73,13 +75,15 @@ class DoctorsPage extends StatefulWidget {
 class _DoctorsPageState extends State<DoctorsPage> {
   late Period _period = context.read<SettingsController>().period(PeriodKind.monthly);
 
-  Future<void> _takeBack(ClinicPayout p, String name) async {
+  Future<void> _takeBack(ClinicPayout p, String? name) async {
     final c = context.read<ClinicController>();
     final ok = await confirm(
       context,
-      title: 'Take back this payment?',
-      message: '${Fmt.money(p.amount)} paid to $name on ${Fmt.dayShort(p.occurredAt)}. What is owed to them goes up again.',
-      confirmLabel: 'Take back',
+      title: clinicWords.takeBackTitle,
+      message: name == null
+          ? clinicWords.payTakeBackTextNoName(Fmt.money(p.amount), Fmt.dayShort(p.occurredAt))
+          : clinicWords.payTakeBackText(Fmt.money(p.amount), name, Fmt.dayShort(p.occurredAt)),
+      confirmLabel: clinicWords.takeBack,
     );
     if (ok) await c.deletePayout(p);
   }
@@ -96,12 +100,12 @@ class _DoctorsPageState extends State<DoctorsPage> {
     ];
     final paid = [for (final p in c.book.payouts) if (!p.occurredAt.isBefore(from) && p.occurredAt.isBefore(to)) p];
     return Scaffold(
-      appBar: AppBar(title: const Text('Doctors and shares')),
+      appBar: AppBar(title: Text(clinicWords.doctorsAndShares)),
       floatingActionButton: c.canEdit
           ? FloatingActionButton.extended(
               onPressed: () => openDoctorForm(context),
               icon: const Icon(Icons.add_rounded),
-              label: const Text('Add a doctor'),
+              label: Text(clinicWords.addDoctor),
             )
           : null,
       body: PageBody(
@@ -114,7 +118,7 @@ class _DoctorsPageState extends State<DoctorsPage> {
           ),
           const SizedBox(height: 8),
           if (shares.isEmpty)
-            const EmptyState(icon: Icons.medical_services_outlined, title: 'No doctors yet', message: 'Add each doctor who sees patients, with their share.'),
+            EmptyState(icon: Icons.medical_services_outlined, title: clinicWords.doctorsNone, message: clinicWords.doctorsNoneText),
           for (final s in shares)
             Card(
               margin: const EdgeInsets.only(bottom: 10),
@@ -129,13 +133,13 @@ class _DoctorsPageState extends State<DoctorsPage> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(s.doctor.active ? s.doctor.name : '${s.doctor.name} (left)', style: t.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+                              Text(s.doctor.active ? s.doctor.name : clinicWords.doctorLeft(s.doctor.name), style: t.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
                               Text(shareText(s.doctor.rule), style: t.bodySmall?.copyWith(color: cash.muted)),
                             ],
                           ),
                         ),
                         if (c.canEdit)
-                          IconButton(tooltip: 'Edit', icon: const Icon(Icons.edit_outlined), onPressed: () => openDoctorForm(context, doctor: s.doctor)),
+                          IconButton(tooltip: texts.edit, icon: const Icon(Icons.edit_outlined), onPressed: () => openDoctorForm(context, doctor: s.doctor)),
                       ],
                     ),
                     const SizedBox(height: 10),
@@ -143,10 +147,10 @@ class _DoctorsPageState extends State<DoctorsPage> {
                       spacing: 22,
                       runSpacing: 10,
                       children: [
-                        _figure(context, '${s.patients}', 'patients'),
-                        _figure(context, Fmt.money(s.charged), 'charged'),
-                        _figure(context, Fmt.money(s.share), 'their share'),
-                        _figure(context, Fmt.money(s.paidInPeriod), 'paid to them', color: cash.inText),
+                        _figure(context, '${s.patients}', clinicWords.doctorsPatients),
+                        _figure(context, Fmt.money(s.charged), clinicWords.doctorsCharged),
+                        _figure(context, Fmt.money(s.share), clinicWords.doctorsShare),
+                        _figure(context, Fmt.money(s.paidInPeriod), clinicWords.doctorsPaid, color: cash.inText),
                       ],
                     ),
                     Divider(height: 22, color: cash.hairline),
@@ -155,10 +159,10 @@ class _DoctorsPageState extends State<DoctorsPage> {
                         Expanded(
                           child: Text(
                             s.owed >= 0.005
-                                ? 'Owed to them now: ${Fmt.money(s.owed)}'
+                                ? clinicWords.doctorsOwed(Fmt.money(s.owed))
                                 : s.owed <= -0.005
-                                ? 'Paid ahead by ${Fmt.money(-s.owed)}'
-                                : 'Nothing owed to them',
+                                ? clinicWords.doctorsAhead(Fmt.money(-s.owed))
+                                : clinicWords.doctorsOwedNothing,
                             style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w600, color: s.owed >= 0.005 ? cash.outText : null),
                           ),
                         ),
@@ -167,7 +171,7 @@ class _DoctorsPageState extends State<DoctorsPage> {
                             onPressed: c.canEdit ? () => openPayDoctor(context, s.doctor, owed: s.owed) : null,
                             style: FilledButton.styleFrom(backgroundColor: cash.outButton),
                             icon: const Icon(Icons.payments_outlined, size: 18),
-                            label: const Text('Pay doctor'),
+                            label: Text(clinicWords.payDoctor),
                           ),
                       ],
                     ),
@@ -178,7 +182,7 @@ class _DoctorsPageState extends State<DoctorsPage> {
           if (paid.isNotEmpty) ...[
             Padding(
               padding: const EdgeInsets.fromLTRB(4, 14, 4, 8),
-              child: Text('Paid to doctors in ${_period.label}', style: t.titleSmall?.copyWith(color: cash.muted)),
+              child: Text(clinicWords.doctorsPaidIn(_period.label), style: t.titleSmall?.copyWith(color: cash.muted)),
             ),
             Card(
               margin: EdgeInsets.zero,
@@ -186,17 +190,17 @@ class _DoctorsPageState extends State<DoctorsPage> {
                 children: [
                   for (final p in paid)
                     ListTile(
-                      title: Text(c.book.doctor(p.doctorId)?.name ?? 'Doctor'),
-                      subtitle: Text([Fmt.dayShort(p.occurredAt), if (p.fromCash) 'from the cash', if (p.note.isNotEmpty) p.note].join(', ')),
+                      title: Text(c.book.doctor(p.doctorId)?.name ?? clinicWords.doctor),
+                      subtitle: Text([Fmt.dayShort(p.occurredAt), if (p.fromCash) clinicWords.fromCash, if (p.note.isNotEmpty) p.note].join(texts.comma)),
                       trailing: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(Fmt.money(p.amount), style: moneyStyle(t.titleSmall, color: cash.outText)),
                           if (c.canEdit)
                             IconButton(
-                              tooltip: 'Take back',
+                              tooltip: clinicWords.takeBack,
                               icon: const Icon(Icons.undo_rounded),
-                              onPressed: () => _takeBack(p, c.book.doctor(p.doctorId)?.name ?? 'the doctor'),
+                              onPressed: () => _takeBack(p, c.book.doctor(p.doctorId)?.name),
                             ),
                         ],
                       ),
@@ -245,7 +249,7 @@ class _PayFormState extends State<_PayForm> {
   Future<void> _save() async {
     if (_saving) return;
     final amount = _num(_amount);
-    setState(() => _error = amount <= 0 ? 'Enter the amount paid' : null);
+    setState(() => _error = amount <= 0 ? clinicWords.payMissing : null);
     if (_error != null) return;
     setState(() => _saving = true);
     try {
@@ -262,12 +266,12 @@ class _PayFormState extends State<_PayForm> {
     final side = context.isPhone ? 16.0 : 24.0;
     final over = _num(_amount) - widget.owed;
     return Scaffold(
-      appBar: AppBar(title: Text('Pay ${widget.doctor.name}')),
+      appBar: AppBar(title: Text(clinicWords.payTitle(widget.doctor.name))),
       body: ListView(
         padding: EdgeInsets.fromLTRB(side, 12, side, 24),
         children: [
           Text(
-            widget.owed >= 0.005 ? 'Owed to them now: ${Fmt.money(widget.owed)}' : 'Nothing is owed to them now.',
+            widget.owed >= 0.005 ? clinicWords.doctorsOwed(Fmt.money(widget.owed)) : clinicWords.payNothingOwed,
             style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 14),
@@ -278,30 +282,30 @@ class _PayFormState extends State<_PayForm> {
             inputFormatters: clinicMoneyInput,
             onChanged: (_) => setState(() => _error = null),
             decoration: InputDecoration(
-              labelText: 'Amount paid',
+              labelText: clinicWords.payPaid,
               prefixText: clinicMoneyPrefix,
               errorText: _error,
-              helperText: over >= 0.005 && widget.owed > -0.005 ? '${Fmt.money(over)} more than owed: it counts ahead.' : null,
+              helperText: over >= 0.005 && widget.owed > -0.005 ? clinicWords.payMore(Fmt.money(over)) : null,
             ),
           ),
           const SizedBox(height: 14),
-          _DateBox(label: 'Paid on', date: _date, onDate: (d) => setState(() => _date = d)),
+          _DateBox(label: clinicWords.paidOn, date: _date, onDate: (d) => setState(() => _date = d)),
           const SizedBox(height: 6),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
             value: _fromCash,
             onChanged: (v) => setState(() => _fromCash = v),
-            title: const Text('Paid from the cash drawer'),
-            subtitle: const Text('Taken off the cash when the day is closed.'),
+            title: Text(clinicWords.payFromCash),
+            subtitle: Text(clinicWords.payFromCashText),
           ),
           TextField(
             controller: _note,
             textCapitalization: TextCapitalization.sentences,
-            decoration: const InputDecoration(labelText: 'Note (optional)', hintText: 'For the first half of the month'),
+            decoration: InputDecoration(labelText: clinicWords.noteOptional, hintText: clinicWords.payNoteHint),
           ),
         ],
       ),
-      bottomNavigationBar: clinicSaveBar(context, label: 'Pay', icon: Icons.payments_outlined, onTap: _saving ? null : _save),
+      bottomNavigationBar: clinicSaveBar(context, label: clinicWords.payDo, icon: Icons.payments_outlined, onTap: _saving ? null : _save),
     );
   }
 }
@@ -331,14 +335,14 @@ class _CostsPageState extends State<CostsPage> {
     final collected = book.collectedIn(from, to), spent = book.costsIn(from, to), doctors = book.payoutsIn(from, to);
     final left = collected - spent - doctors;
     return Scaffold(
-      appBar: AppBar(title: const Text('Costs')),
+      appBar: AppBar(title: Text(clinicWords.costs)),
       floatingActionButton: c.canEdit
           ? FloatingActionButton.extended(
               onPressed: () => openCostForm(context),
               backgroundColor: cash.outButton,
               foregroundColor: Colors.white,
               icon: const Icon(Icons.remove_rounded),
-              label: const Text('Add a cost'),
+              label: Text(clinicWords.costAdd),
             )
           : null,
       body: PageBody(
@@ -356,18 +360,18 @@ class _CostsPageState extends State<CostsPage> {
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
               child: Column(
                 children: [
-                  ClinicSum('Collected from patients', Fmt.money(collected), color: cash.inText),
-                  ClinicSum('Costs', '-${Fmt.money(spent)}', color: cash.outText),
-                  ClinicSum('Paid to doctors', '-${Fmt.money(doctors)}', color: cash.outText),
+                  ClinicSum(clinicWords.costsCollected, Fmt.money(collected), color: cash.inText),
+                  ClinicSum(clinicWords.costs, '-${Fmt.money(spent)}', color: cash.outText),
+                  ClinicSum(clinicWords.costsToDoctors, '-${Fmt.money(doctors)}', color: cash.outText),
                   Divider(height: 18, color: cash.hairline),
-                  ClinicSum(left < 0 ? 'Short by' : 'Left for the clinic', Fmt.money(left.abs()), strong: true, color: left < 0 ? cash.outText : null),
+                  ClinicSum(left < 0 ? clinicWords.costsShort : clinicWords.costsLeft, Fmt.money(left.abs()), strong: true, color: left < 0 ? cash.outText : null),
                 ],
               ),
             ),
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(4, 16, 4, 8),
-            child: Text(costs.isEmpty ? 'No costs in ${_period.label}' : 'Costs  ${costs.length}', style: t.titleSmall?.copyWith(color: cash.muted)),
+            child: Text(costs.isEmpty ? clinicWords.costsNone(_period.label) : clinicWords.costsCount(costs.length), style: t.titleSmall?.copyWith(color: cash.muted)),
           ),
           if (costs.isNotEmpty)
             Card(
@@ -377,7 +381,7 @@ class _CostsPageState extends State<CostsPage> {
                   for (final x in costs)
                     ListTile(
                       title: Text(x.what),
-                      subtitle: Text([Fmt.dayShort(x.occurredAt), if (x.fromCash) 'from the cash'].join(', ')),
+                      subtitle: Text([Fmt.dayShort(x.occurredAt), if (x.fromCash) clinicWords.fromCash].join(texts.comma)),
                       trailing: Text(Fmt.money(x.amount), style: moneyStyle(t.titleSmall, color: cash.outText)),
                       onTap: c.canEdit ? () => openCostForm(context, cost: x) : null,
                     ),
@@ -410,7 +414,7 @@ class _CostFormState extends State<_CostForm> {
   late final _amount = TextEditingController(text: widget.cost == null ? '' : _plain(widget.cost!.amount));
   late DateTime _date = widget.cost?.occurredAt ?? DateTime.now();
   late bool _fromCash = widget.cost?.fromCash ?? true;
-  List<String> _names = const ['Rent', 'Staff', 'Supplies', 'Power'];
+  List<String> _names = [texts.categoryRent, clinicWords.costStaff, clinicWords.costSupplies, clinicWords.costPower];
   String? _whatError, _amountError;
   bool _saving = false;
 
@@ -433,8 +437,8 @@ class _CostFormState extends State<_CostForm> {
     if (_saving) return;
     final amount = _num(_amount);
     setState(() {
-      _whatError = _what.text.trim().isEmpty ? 'Say what it was for' : null;
-      _amountError = amount <= 0 ? 'Enter the amount' : null;
+      _whatError = _what.text.trim().isEmpty ? clinicWords.costMissing : null;
+      _amountError = amount <= 0 ? clinicWords.amountMissing : null;
     });
     if (_whatError != null || _amountError != null) return;
     setState(() => _saving = true);
@@ -449,7 +453,7 @@ class _CostFormState extends State<_CostForm> {
   Future<void> _delete() async {
     final c = context.read<ClinicController>();
     final x = widget.cost!;
-    final ok = await confirm(context, title: 'Delete this cost?', message: '${x.what}, ${Fmt.money(x.amount)} on ${Fmt.dayShort(x.occurredAt)}.');
+    final ok = await confirm(context, title: clinicWords.costDeleteTitle, message: clinicWords.costDeleteText(x.what, Fmt.money(x.amount), Fmt.dayShort(x.occurredAt)));
     if (!ok) return;
     await c.deleteCost(x);
     if (mounted) Navigator.pop(context);
@@ -460,8 +464,8 @@ class _CostFormState extends State<_CostForm> {
     final side = context.isPhone ? 16.0 : 24.0;
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.cost == null ? 'Add a cost' : 'Edit cost'),
-        actions: [if (widget.cost != null) IconButton(tooltip: 'Delete', icon: const Icon(Icons.delete_outline_rounded), onPressed: _delete)],
+        title: Text(widget.cost == null ? clinicWords.costAdd : clinicWords.costEdit),
+        actions: [if (widget.cost != null) IconButton(tooltip: texts.delete, icon: const Icon(Icons.delete_outline_rounded), onPressed: _delete)],
       ),
       body: ListView(
         padding: EdgeInsets.fromLTRB(side, 12, side, 24),
@@ -471,7 +475,7 @@ class _CostFormState extends State<_CostForm> {
             autofocus: widget.cost == null,
             textCapitalization: TextCapitalization.sentences,
             onChanged: (_) => setState(() => _whatError = null),
-            decoration: InputDecoration(labelText: 'What for', hintText: 'Rent', errorText: _whatError),
+            decoration: InputDecoration(labelText: clinicWords.costWhat, hintText: texts.categoryRent, errorText: _whatError),
           ),
           const SizedBox(height: 8),
           Wrap(
@@ -494,21 +498,21 @@ class _CostFormState extends State<_CostForm> {
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             inputFormatters: clinicMoneyInput,
             onChanged: (_) => setState(() => _amountError = null),
-            decoration: InputDecoration(labelText: 'Amount', prefixText: clinicMoneyPrefix, errorText: _amountError),
+            decoration: InputDecoration(labelText: texts.amount, prefixText: clinicMoneyPrefix, errorText: _amountError),
           ),
           const SizedBox(height: 14),
-          _DateBox(label: 'Paid on', date: _date, onDate: (d) => setState(() => _date = d)),
+          _DateBox(label: clinicWords.paidOn, date: _date, onDate: (d) => setState(() => _date = d)),
           const SizedBox(height: 6),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
             value: _fromCash,
             onChanged: (v) => setState(() => _fromCash = v),
-            title: const Text('Paid from the cash drawer'),
-            subtitle: const Text('Taken off the cash when the day is closed.'),
+            title: Text(clinicWords.payFromCash),
+            subtitle: Text(clinicWords.payFromCashText),
           ),
         ],
       ),
-      bottomNavigationBar: clinicSaveBar(context, label: 'Save', onTap: _saving ? null : _save),
+      bottomNavigationBar: clinicSaveBar(context, label: texts.save, onTap: _saving ? null : _save),
     );
   }
 }
@@ -558,23 +562,23 @@ class _CloseDayState extends State<_CloseDay> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('Close the day', style: t.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
+            Text(clinicWords.closeDay, style: t.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
             Text(
-              '${Fmt.day(widget.day)}  ·  ${d.patients} ${d.patients == 1 ? 'patient' : 'patients'}',
+              '${Fmt.day(widget.day)}  ·  ${clinicWords.closePatients(d.patients)}',
               style: t.bodySmall?.copyWith(color: cash.muted),
             ),
             const SizedBox(height: 16),
-            Text('Collected', style: t.labelLarge?.copyWith(color: cash.muted)),
+            Text(texts.collected, style: t.labelLarge?.copyWith(color: cash.muted)),
             const SizedBox(height: 4),
-            if (d.byMethod.isEmpty) ClinicSum('Nothing collected', Fmt.money(0)),
+            if (d.byMethod.isEmpty) ClinicSum(clinicWords.closeNone, Fmt.money(0)),
             for (final MapEntry(key: m, value: v) in d.byMethod.entries) ClinicSum(m.label, Fmt.money(v)),
-            if (d.byMethod.length > 1) ClinicSum('All collected', Fmt.money(d.collected), strong: true),
+            if (d.byMethod.length > 1) ClinicSum(clinicWords.closeAll, Fmt.money(d.collected), strong: true),
             Divider(height: 24, color: cash.hairline),
-            ClinicSum('Cash collected', Fmt.money(d.cashIn), color: cash.inText),
-            ClinicSum('Less costs paid from the cash', '-${Fmt.money(d.cashCosts)}', color: cash.outText),
-            if (d.cashPayouts >= 0.005) ClinicSum('Less paid to doctors from the cash', '-${Fmt.money(d.cashPayouts)}', color: cash.outText),
+            ClinicSum(clinicWords.closeCash, Fmt.money(d.cashIn), color: cash.inText),
+            ClinicSum(clinicWords.closeCosts, '-${Fmt.money(d.cashCosts)}', color: cash.outText),
+            if (d.cashPayouts >= 0.005) ClinicSum(clinicWords.closePayouts, '-${Fmt.money(d.cashPayouts)}', color: cash.outText),
             Divider(height: 18, color: cash.hairline),
-            ClinicSum('Cash in the drawer', Fmt.money(d.drawer), strong: true),
+            ClinicSum(clinicWords.closeDrawer, Fmt.money(d.drawer), strong: true),
             const SizedBox(height: 18),
             TextField(
               controller: _counted,
@@ -582,20 +586,20 @@ class _CloseDayState extends State<_CloseDay> {
               inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.+\-*/×÷−]'))],
               onChanged: (_) => setState(() {}),
               decoration: InputDecoration(
-                labelText: 'Counted in the drawer (optional)',
+                labelText: clinicWords.closeCounted,
                 prefixText: clinicMoneyPrefix,
                 helperText: counted == null
-                    ? 'Count the cash to check it.'
+                    ? clinicWords.closeCountHelp
                     : diff.abs() < 0.005
-                    ? 'It matches.'
+                    ? clinicWords.closeMatches
                     : diff > 0
-                    ? '${Fmt.money(diff)} more than it should be.'
-                    : '${Fmt.money(-diff)} short.',
+                    ? clinicWords.closeMore(Fmt.money(diff))
+                    : clinicWords.closeShort(Fmt.money(-diff)),
               ),
             ),
             const SizedBox(height: 10),
             Text(
-              'Owed for this day\'s visits: ${Fmt.money(d.owed)}. Discounts given: ${Fmt.money(d.discounts)}.',
+              clinicWords.closeOwed(Fmt.money(d.owed), Fmt.money(d.discounts)),
               style: t.bodySmall?.copyWith(color: cash.muted),
             ),
           ],
@@ -619,16 +623,16 @@ class DuesPage extends StatelessWidget {
     final cash = context.cash;
     final dues = c.book.dues;
     return Scaffold(
-      appBar: AppBar(title: const Text('Patients who owe')),
+      appBar: AppBar(title: Text(clinicWords.patientsWhoOwe)),
       body: dues.isEmpty
-          ? const EmptyState(icon: Icons.check_circle_outline_rounded, title: 'Nobody owes', message: 'Every visit is paid for.')
+          ? EmptyState(icon: Icons.check_circle_outline_rounded, title: clinicWords.duesNone, message: clinicWords.duesNoneText)
           : PageBody(
               maxWidth: 720,
               children: [
                 Padding(
                   padding: const EdgeInsets.fromLTRB(4, 0, 4, 10),
                   child: Text(
-                    '${dues.length} ${dues.length == 1 ? 'patient owes' : 'patients owe'} ${Fmt.money(c.book.owedTotal)}. The longest owing first.',
+                    clinicWords.duesTotal(dues.length, Fmt.money(c.book.owedTotal)),
                     style: t.bodyMedium?.copyWith(color: cash.muted),
                   ),
                 ),
@@ -652,8 +656,8 @@ class DuesPage extends StatelessWidget {
                                       Text(
                                         [
                                           if (d.person.phone.isNotEmpty) d.person.phone,
-                                          '${d.visits.length} ${d.visits.length == 1 ? 'visit' : 'visits'}',
-                                          'since ${Fmt.dayShort(d.since)}',
+                                          clinicWords.duesVisits(d.visits.length),
+                                          clinicWords.duesSince(Fmt.dayShort(d.since)),
                                         ].join('  ·  '),
                                         style: t.bodySmall?.copyWith(color: cash.muted),
                                       ),
@@ -679,13 +683,13 @@ class DuesPage extends StatelessWidget {
                                   message: duesAskText(d, c.issuer),
                                 ),
                                 icon: const Icon(Icons.notifications_active_outlined, size: 18),
-                                label: const Text('Send a reminder'),
+                                label: Text(texts.reminderSend),
                               ),
                               if (c.canEdit)
                                 TextButton.icon(
                                   onPressed: () => openReceiveForm(context, personId: d.person.id),
                                   icon: const Icon(collectIcon, size: 18),
-                                  label: const Text('Receive payment'),
+                                  label: Text(clinicWords.receive),
                                 ),
                             ],
                           ),

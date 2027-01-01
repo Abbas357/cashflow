@@ -7,6 +7,8 @@ import '../../core/utils/calculator.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/responsive.dart';
 import '../../data/models/models.dart';
+import '../../l10n/bookings_texts.dart';
+import '../../l10n/shared_texts.dart';
 import '../../state/booking_controller.dart';
 import '../guide/spot.dart';
 import '../widgets/common.dart';
@@ -29,7 +31,7 @@ Future<BookingItem?> openBookingItemForm(BuildContext context, {BookingItem? ite
   );
 }
 
-String itemRateText(BookingItem i) => '${Fmt.money(i.rate)} ${i.charge.each}';
+String itemRateText(BookingItem i) => bookingsWords.rateEach(i.charge.name, Fmt.money(i.rate));
 
 class BookingItemsPage extends StatelessWidget {
   const BookingItemsPage({super.key});
@@ -42,19 +44,19 @@ class BookingItemsPage extends StatelessWidget {
     final items = c.book.items;
     final today = c.book.today;
     return Scaffold(
-      appBar: AppBar(title: const Text('Things you hire out')),
+      appBar: AppBar(title: Text(bookingsWords.menuThings)),
       floatingActionButton: c.canEdit
           ? FloatingActionButton.extended(
               onPressed: () => openBookingItemForm(context),
               icon: const Icon(Icons.add_rounded),
-              label: const Text('Add a thing'),
+              label: Text(bookingsWords.thingAdd),
             )
           : null,
       body: items.isEmpty
-          ? const EmptyState(
+          ? EmptyState(
               icon: Icons.inventory_2_outlined,
-              title: 'Nothing yet',
-              message: 'Add each thing you hire out: a hall, chairs, tents, a generator or a car, with its rate.',
+              title: bookingsWords.thingsNone,
+              message: bookingsWords.thingsNoneText,
             )
           : PageBody(
               maxWidth: 720,
@@ -68,8 +70,8 @@ class BookingItemsPage extends StatelessWidget {
                       subtitle: Text(
                         [
                           itemRateText(i),
-                          i.quantity == 1 ? 'one' : '${i.quantity} of them',
-                          if (i.deposit >= 0.005) 'deposit ${Fmt.money(i.deposit)}',
+                          i.quantity == 1 ? bookingsWords.thingOne : bookingsWords.thingMany(i.quantity),
+                          if (i.deposit >= 0.005) bookingsWords.thingDepositOf(Fmt.money(i.deposit)),
                         ].join('  ·  '),
                         style: t.bodySmall?.copyWith(color: cash.muted),
                       ),
@@ -77,8 +79,8 @@ class BookingItemsPage extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.center,
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
-                          Text('${c.book.free(i.id, (from: today, to: dayAfter(today, 1)))} free', style: t.labelLarge),
-                          Text('today', style: t.labelSmall?.copyWith(color: cash.muted)),
+                          Text(bookingsWords.thingFree(c.book.free(i.id, (from: today, to: dayAfter(today, 1)))), style: t.labelLarge),
+                          Text(texts.todayInside, style: t.labelSmall?.copyWith(color: cash.muted)),
                         ],
                       ),
                       onTap: c.canEdit ? () => openBookingItemForm(context, item: i) : null,
@@ -137,8 +139,8 @@ class _ItemFormState extends State<_ItemForm> {
   Future<void> _save() async {
     if (_saving) return;
     setState(() {
-      _nameError = _name.text.trim().isEmpty ? 'Enter its name' : null;
-      _rateError = _num(_rate) <= 0 ? 'Enter its rate' : null;
+      _nameError = _name.text.trim().isEmpty ? bookingsWords.thingMissing : null;
+      _rateError = _num(_rate) <= 0 ? bookingsWords.thingRateMissing : null;
     });
     if (_nameError != null || _rateError != null) return;
     setState(() => _saving = true);
@@ -163,9 +165,9 @@ class _ItemFormState extends State<_ItemForm> {
     final c = context.read<BookingController>();
     final ok = await confirm(
       context,
-      title: 'Remove ${widget.item!.name}?',
-      message: 'It can no longer be booked. Past bookings keep it with their lines.',
-      confirmLabel: 'Remove',
+      title: bookingsWords.thingRemove(widget.item!.name),
+      message: bookingsWords.thingRemoveText,
+      confirmLabel: texts.remove,
     );
     if (!ok || !mounted) return;
     try {
@@ -193,10 +195,10 @@ class _ItemFormState extends State<_ItemForm> {
     final money = Fmt.currency.isEmpty ? null : '${Fmt.currency} ';
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.item == null ? 'Add a thing' : 'Edit ${widget.item!.name}'),
+        title: Text(widget.item == null ? bookingsWords.thingAdd : bookingsWords.thingEdit(widget.item!.name)),
         actions: [
           if (widget.item != null)
-            IconButton(tooltip: 'Remove', icon: const Icon(Icons.delete_outline_rounded), onPressed: _delete),
+            IconButton(tooltip: texts.remove, icon: const Icon(Icons.delete_outline_rounded), onPressed: _delete),
         ],
       ),
       body: ListView(
@@ -209,11 +211,11 @@ class _ItemFormState extends State<_ItemForm> {
               autofocus: widget.item == null,
               textCapitalization: TextCapitalization.sentences,
               onChanged: (_) => setState(() => _nameError = null),
-              decoration: InputDecoration(labelText: 'Name', hintText: 'Hall, chairs, tent, generator or car', errorText: _nameError),
+              decoration: InputDecoration(labelText: texts.name, hintText: bookingsWords.thingNameHint, errorText: _nameError),
             ),
           ),
           const SizedBox(height: 18),
-          Text('Charged', style: t.labelLarge),
+          Text(bookingsWords.thingCharged, style: t.labelLarge),
           const SizedBox(height: 8),
           Spot(
             'rate',
@@ -231,19 +233,19 @@ class _ItemFormState extends State<_ItemForm> {
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Expanded(child: _number(_rate, 'Rate ${_by.each}', prefix: money, error: _rateError)),
+                    Expanded(child: _number(_rate, bookingsWords.rate(_by.name), prefix: money, error: _rateError)),
                     const SizedBox(width: 12),
-                    SizedBox(width: 130, child: _number(_quantity, 'How many', whole: true, helper: 'You have')),
+                    SizedBox(width: 130, child: _number(_quantity, bookingsWords.thingHowMany, whole: true, helper: bookingsWords.thingHowManyHelp)),
                   ],
                 ),
               ],
             ),
           ),
           const SizedBox(height: 14),
-          _number(_deposit, 'Security deposit (optional)', prefix: money, helper: 'Asked for once per booking, given back on return'),
+          _number(_deposit, bookingsWords.thingDeposit, prefix: money, helper: bookingsWords.thingDepositHelp),
           const SizedBox(height: 18),
           Text(
-            'A booking can never take more than you have on the same dates.',
+            bookingsWords.thingLimit,
             style: t.bodySmall?.copyWith(color: context.cash.muted),
           ),
         ],
@@ -257,7 +259,7 @@ class _ItemFormState extends State<_ItemForm> {
               style: FilledButton.styleFrom(minimumSize: const Size(0, 52), backgroundColor: bookingColors(context).add),
               onPressed: _saving ? null : _save,
               icon: const Icon(Icons.check_rounded),
-              label: Text(widget.item == null ? 'Add' : 'Save'),
+              label: Text(widget.item == null ? texts.add : texts.save),
             ),
           ),
         ),

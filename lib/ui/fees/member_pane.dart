@@ -7,6 +7,8 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/responsive.dart';
 import '../../data/models/models.dart';
+import '../../l10n/fees_texts.dart';
+import '../../l10n/shared_texts.dart';
 import '../../state/fee_controller.dart';
 import '../debt/debt_widgets.dart' show DebtButton;
 import '../dues/month_grid.dart';
@@ -27,7 +29,7 @@ class MemberPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final name = context.select<FeeController, String?>((f) => f.member(memberId)?.name);
     return Scaffold(
-      appBar: AppBar(title: Text(name ?? 'Member')),
+      appBar: AppBar(title: Text(name ?? feesWords.member)),
       body: MemberPane(memberId: memberId, onGone: () => Navigator.maybePop(context)),
     );
   }
@@ -45,10 +47,10 @@ class MemberPane extends StatelessWidget {
     final fees = context.watch<FeeController>();
     final s = fees.member(memberId);
     if (s == null) {
-      return const EmptyState(
+      return EmptyState(
         icon: Icons.person_off_outlined,
-        title: 'Not here any more',
-        message: 'This member was deleted from the account.',
+        title: texts.notHereNow,
+        message: feesWords.memberGone,
       );
     }
     final side = context.isPhone ? 16.0 : 24.0;
@@ -92,10 +94,8 @@ class _MemberCard extends StatelessWidget {
         final n = s.receipts.length;
         final ok = await confirm(
           context,
-          title: 'Delete ${s.name}?',
-          message:
-              'The member${n == 0 ? '' : ' and $n ${n == 1 ? 'receipt' : 'receipts'}'} will be removed, as if never entered. '
-              'When a member leaves, use Member leaving instead to keep the history.',
+          title: texts.deleteTitle(s.name),
+          message: n == 0 ? feesWords.memberDeleteText : feesWords.memberDeleteReceipts(n),
         );
         if (!ok) return;
         await fees.deleteMember(s.member);
@@ -110,7 +110,7 @@ class _MemberCard extends StatelessWidget {
         context,
         person: member.person,
         message: feeAskText(member, from: fees.ledger.current?.name ?? ''),
-        subject: 'Fee reminder',
+        subject: feesWords.remindSubject,
       ),
     );
   }
@@ -128,15 +128,15 @@ class _MemberCard extends StatelessWidget {
     final next = s.nextFee;
     final dueDay = s.plan.dueDay;
     final facts = [
-      '${Fmt.money(s.feeNow)} a month, due on ${dueDayText(dueDay)}',
-      if (!s.onGroupFeeNow) 'Own fee',
+      feesWords.groupTerms(Fmt.money(s.feeNow), dueDayText(dueDay)),
+      if (!s.onGroupFeeNow) feesWords.feeOwn,
       s.left
-          ? '${Fmt.dayShort(m.joinedOn)} to ${Fmt.dayShort(m.leftOn!)}'
+          ? feesWords.dayToDay(Fmt.dayShort(m.joinedOn), Fmt.dayShort(m.leftOn!))
           : s.started
-          ? 'Since ${Fmt.dayShort(m.joinedOn)}'
-          : 'Joins ${Fmt.dayShort(m.joinedOn)}',
-      if (s.leaving) 'Leaving ${Fmt.dayShort(m.leftOn!)}',
-      if (next != null) '${Fmt.money(next.$2)} from ${Fmt.month(next.$1)}',
+          ? feesWords.since(Fmt.dayShort(m.joinedOn))
+          : feesWords.joins(Fmt.dayShort(m.joinedOn)),
+      if (s.leaving) feesWords.leavingOn(Fmt.dayShort(m.leftOn!)),
+      if (next != null) feesWords.feeFrom(Fmt.money(next.$2), Fmt.month(next.$1)),
       if (m.note.isNotEmpty) m.note,
     ];
     final canPay = fees.canEdit && (!s.left || s.owing);
@@ -170,20 +170,20 @@ class _MemberCard extends StatelessWidget {
                 ),
                 if (fees.canEdit)
                   PopupMenuButton<String>(
-                    tooltip: 'Member options',
+                    tooltip: feesWords.memberOptions,
                     onSelected: (v) => _menu(context, v),
                     itemBuilder: (_) => [
-                      const PopupMenuItem(value: 'edit', child: Text('Edit member')),
-                      if (!s.left) const PopupMenuItem(value: 'fee', child: Text('Change the fee')),
-                      if (moveTo) const PopupMenuItem(value: 'move', child: Text('Move to another group')),
-                      const PopupMenuItem(value: 'charge', child: Text('Add a charge')),
+                      PopupMenuItem(value: 'edit', child: Text(feesWords.memberEdit)),
+                      if (!s.left) PopupMenuItem(value: 'fee', child: Text(feesWords.changeFee)),
+                      if (moveTo) PopupMenuItem(value: 'move', child: Text(feesWords.moveToAnother)),
+                      PopupMenuItem(value: 'charge', child: Text(feesWords.chargeAddTo)),
                       if (m.leftOn == null)
-                        const PopupMenuItem(value: 'leave', child: Text('Member leaving'))
+                        PopupMenuItem(value: 'leave', child: Text(feesWords.memberLeaving))
                       else
-                        const PopupMenuItem(value: 'stay', child: Text('Not leaving after all')),
-                      const PopupMenuItem(
+                        PopupMenuItem(value: 'stay', child: Text(feesWords.memberNotLeaving)),
+                      PopupMenuItem(
                         value: 'delete',
-                        child: Text('Delete member', style: TextStyle(color: AppTheme.errorColor)),
+                        child: Text(feesWords.memberDelete, style: const TextStyle(color: AppTheme.errorColor)),
                       ),
                     ],
                   ),
@@ -194,18 +194,18 @@ class _MemberCard extends StatelessWidget {
               fit: BoxFit.scaleDown,
               alignment: Alignment.centerLeft,
               child: Text(
-                s.owing ? Fmt.money(s.owed) : (upTo == null ? Fmt.money(0) : 'Paid up'),
+                s.owing ? Fmt.money(s.owed) : (upTo == null ? Fmt.money(0) : feesWords.paidUp),
                 style: moneyStyle(t.headlineMedium, weight: FontWeight.w800, color: s.owing ? statusColor : c.inText),
               ),
             ),
             Text(
               s.owing
-                  ? 'owed for ${owedFor(s.dues.unpaid, s.chargesOwing)}'
+                  ? feesWords.owedFor(owedFor(s.dues.unpaid, s.chargesOwing))
                   : upTo != null
-                  ? 'to the end of ${Fmt.month(upTo)}'
+                  ? feesWords.owedUpTo(Fmt.month(upTo))
                   : s.started
-                  ? 'nothing owed yet'
-                  : 'the first fee is due on ${Fmt.dayShort(s.plan.dueOnIn(s.plan.firstMonth))}',
+                  ? feesWords.owedNothing
+                  : feesWords.owedFirst(Fmt.dayShort(s.plan.dueOnIn(s.plan.firstMonth))),
               style: t.bodyMedium?.copyWith(color: c.muted),
             ),
             const SizedBox(height: 12),
@@ -216,7 +216,7 @@ class _MemberCard extends StatelessWidget {
                 children: [
                   Expanded(
                     child: DebtButton(
-                      label: 'Collect fee',
+                      label: feesWords.collect,
                       icon: collectIcon,
                       color: dueColors(context).collect,
                       height: 46,
@@ -229,7 +229,7 @@ class _MemberCard extends StatelessWidget {
                       style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(46)),
                       onPressed: () => _remind(context),
                       icon: const Icon(Icons.send_outlined, size: 18),
-                      label: const FittedBox(fit: BoxFit.scaleDown, child: Text('Send a reminder')),
+                      label: FittedBox(fit: BoxFit.scaleDown, child: Text(texts.reminderSend)),
                     ),
                   ),
                 ],
@@ -264,8 +264,8 @@ class _ChargesCard extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(16, 14, 16, 6),
             child: Row(
               children: [
-                Expanded(child: Text('Charges', style: t.titleSmall)),
-                if (owed >= 0.005) Text('${Fmt.money(owed)} owed', style: moneyStyle(t.titleSmall, color: warnColor(context))),
+                Expanded(child: Text(feesWords.charges, style: t.titleSmall)),
+                if (owed >= 0.005) Text(feesWords.chargesOwed(Fmt.money(owed)), style: moneyStyle(t.titleSmall, color: warnColor(context))),
               ],
             ),
           ),
@@ -273,7 +273,7 @@ class _ChargesCard extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
               child: Text(
-                'One-time charges, such as admission or an exam fee, are owed on top of the monthly fee.',
+                feesWords.chargesNone,
                 style: t.bodySmall?.copyWith(color: c.muted),
               ),
             ),
@@ -293,8 +293,8 @@ class _ChargesCard extends StatelessWidget {
               title: Text(x.charge.what, maxLines: 1, overflow: TextOverflow.ellipsis),
               subtitle: Text(
                 [
-                  x.owedBy(s.today) ? Fmt.dayShort(x.charge.dueOn) : 'Owed from ${Fmt.dayShort(x.charge.dueOn)}',
-                  x.settled ? 'Paid' : (x.partPaid ? '${Fmt.money(x.left)} left' : 'Not paid'),
+                  x.owedBy(s.today) ? Fmt.dayShort(x.charge.dueOn) : feesWords.chargeOwedFromDay(Fmt.dayShort(x.charge.dueOn)),
+                  x.settled ? texts.paid : (x.partPaid ? feesWords.chargeLeft(Fmt.money(x.left)) : texts.notPaid),
                 ].join('  ·  '),
               ),
               trailing: Row(
@@ -306,14 +306,15 @@ class _ChargesCard extends StatelessWidget {
                   ),
                   if (fees.canEdit)
                     IconButton(
-                      tooltip: 'Delete this charge',
+                      tooltip: feesWords.chargeDelete,
                       icon: const Icon(Icons.close_rounded, size: 18),
                       onPressed: () async {
                         final ok = await confirm(
                           context,
-                          title: 'Delete this charge?',
-                          message:
-                              '${x.charge.what}, ${Fmt.money(x.charge.amount)}${x.paid >= 0.005 ? ', and the ${Fmt.money(x.paid)} paid towards it' : ''}.',
+                          title: feesWords.chargeDeleteTitle,
+                          message: x.paid >= 0.005
+                              ? feesWords.chargeDeleteTextPaid(x.charge.what, Fmt.money(x.charge.amount), Fmt.money(x.paid))
+                              : feesWords.chargeDeleteText(x.charge.what, Fmt.money(x.charge.amount)),
                         );
                         if (ok) await fees.deleteCharge(x.charge);
                       },
@@ -328,7 +329,7 @@ class _ChargesCard extends StatelessWidget {
               style: TextButton.styleFrom(minimumSize: const Size.fromHeight(44)),
               onPressed: () => openChargeForm(context, member: s),
               icon: const Icon(Icons.add_rounded, size: 18),
-              label: const Text('Add a charge, such as admission or an exam fee'),
+              label: Text(feesWords.chargeAddMore),
             ),
           ],
         ],
@@ -356,10 +357,10 @@ class _GridCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                Expanded(child: Text('Month by month', style: t.titleSmall)),
+                Expanded(child: Text(feesWords.monthByMonth, style: t.titleSmall)),
                 if (late > 0)
                   Text(
-                    '$late ${late == 1 ? 'month' : 'months'} late',
+                    feesWords.monthsLate(late),
                     style: t.labelMedium?.copyWith(color: c.outText, fontWeight: FontWeight.w700),
                   ),
               ],
@@ -379,9 +380,12 @@ class _History extends StatelessWidget {
   const _History({required this.member});
 
   String _what(FeeChange ch, FeeBook book) {
-    if (ch.groupId != null) return 'Moved to ${book.group(ch.groupId!)?.name ?? 'another group'}';
-    if (ch.amount == null) return "Back to the group's fee";
-    return '${Fmt.money(ch.amount!)} a month, their own fee';
+    if (ch.groupId != null) {
+      final group = book.group(ch.groupId!);
+      return group == null ? feesWords.historyMovedAway : feesWords.historyMoved(group.name);
+    }
+    if (ch.amount == null) return feesWords.historyBack;
+    return feesWords.historyOwn(Fmt.money(ch.amount!));
   }
 
   @override
@@ -402,7 +406,7 @@ class _History extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(16, 14, 16, 6),
             child: Row(
               children: [
-                Expanded(child: Text('Payments', style: t.titleSmall)),
+                Expanded(child: Text(feesWords.payments, style: t.titleSmall)),
                 Text(Fmt.money(s.paidTotal), style: moneyStyle(t.titleSmall, color: c.inText)),
               ],
             ),
@@ -410,7 +414,7 @@ class _History extends StatelessWidget {
           if (receipts.isEmpty)
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
-              child: Text('No fee collected yet.', style: t.bodySmall?.copyWith(color: c.muted)),
+              child: Text(feesWords.paymentsNone, style: t.bodySmall?.copyWith(color: c.muted)),
             ),
           for (final (i, id) in receipts.indexed) ...[
             if (i > 0) Divider(height: 1, indent: 16, color: c.hairline),
@@ -425,8 +429,8 @@ class _History extends StatelessWidget {
                 final what = [
                   if (months.isNotEmpty) monthsText(months),
                   for (final p in rows)
-                    if (p.chargeId != null) s.charge(p.chargeId!)?.charge.what ?? 'A charge',
-                ].join(', ');
+                    if (p.chargeId != null) s.charge(p.chargeId!)?.charge.what ?? feesWords.charge,
+                ].join(texts.comma);
                 final note = rows.first.note;
                 return ListTile(
                   dense: true,
@@ -435,7 +439,7 @@ class _History extends StatelessWidget {
                     backgroundColor: c.inSoft,
                     child: Icon(Icons.receipt_long_outlined, size: 16, color: c.inText),
                   ),
-                  title: Text(what.isEmpty ? 'Paid ahead' : what, maxLines: 1, overflow: TextOverflow.ellipsis),
+                  title: Text(what.isEmpty ? feesWords.paidAhead : what, maxLines: 1, overflow: TextOverflow.ellipsis),
                   subtitle: Text(
                     [Fmt.dayShort(rows.first.occurredAt), if (note.isNotEmpty) note].join('  ·  '),
                     maxLines: 1,
@@ -454,24 +458,24 @@ class _History extends StatelessWidget {
             Divider(height: 1, color: c.hairline),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-              child: Text('Changes', style: t.titleSmall),
+              child: Text(feesWords.changes, style: t.titleSmall),
             ),
             for (final ch in changes)
               ListTile(
                 dense: true,
                 leading: Icon(ch.groupId != null ? Icons.swap_horiz_rounded : Icons.sell_outlined, color: c.muted),
                 title: Text(_what(ch, fees.book)),
-                subtitle: Text('From ${Fmt.month(ch.fromMonth)}'),
+                subtitle: Text(feesWords.changeSince(Fmt.month(ch.fromMonth))),
                 trailing: fees.canEdit
                     ? IconButton(
-                        tooltip: 'Take back this change',
+                        tooltip: feesWords.changeTakeBack,
                         icon: const Icon(Icons.close_rounded, size: 18),
                         onPressed: () async {
                           final ok = await confirm(
                             context,
-                            title: 'Take back this change?',
-                            message: 'From ${Fmt.month(ch.fromMonth)} it goes back to what it was before.',
-                            confirmLabel: 'Take back',
+                            title: feesWords.changeTakeBackTitle,
+                            message: feesWords.changeTakeBackText(Fmt.month(ch.fromMonth)),
+                            confirmLabel: feesWords.changeTakeBackDo,
                           );
                           if (ok) await fees.deleteChange(ch);
                         },
@@ -482,8 +486,12 @@ class _History extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
             child: Text(
-              'Joined ${fees.book.group(s.member.groupId)?.name ?? 'a group'} on ${Fmt.dayShort(s.member.joinedOn)}'
-              '${s.member.fee == null ? '' : ' with a fee of their own of ${Fmt.money(s.member.fee!)}'}.',
+              switch ((fees.book.group(s.member.groupId)?.name, s.member.fee)) {
+                (final name?, null) => feesWords.historyJoined(name, Fmt.dayShort(s.member.joinedOn)),
+                (final name?, final fee?) => feesWords.historyJoinedOwn(name, Fmt.dayShort(s.member.joinedOn), Fmt.money(fee)),
+                (null, null) => feesWords.historyJoinedNoGroup(Fmt.dayShort(s.member.joinedOn)),
+                (null, final fee?) => feesWords.historyJoinedNoGroupOwn(Fmt.dayShort(s.member.joinedOn), Fmt.money(fee)),
+              },
               style: t.bodySmall?.copyWith(color: c.muted),
             ),
           ),

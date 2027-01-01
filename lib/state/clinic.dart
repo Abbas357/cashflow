@@ -4,6 +4,8 @@ import '../core/utils/formatters.dart';
 import '../data/models/models.dart';
 import '../data/repositories/clinic_repository.dart';
 import '../data/repositories/ledger_repository.dart';
+import '../l10n/clinic_texts.dart';
+import '../l10n/shared_texts.dart';
 import '../services/receipt.dart';
 import '../services/reminders.dart';
 import 'dues.dart';
@@ -53,19 +55,30 @@ int shareCents(ShareRule rule, int base) {
 }
 
 String shareText(ShareRule rule) => switch (rule.kind) {
-  ShareKind.percent => '${_plain(rule.value)}% of what is charged',
-  ShareKind.fixed => '${Fmt.money(rule.value)} a patient',
-  ShareKind.none => 'No share',
+  ShareKind.percent => clinicWords.shareRulePercent(_plain(rule.value)),
+  ShareKind.fixed => clinicWords.shareRuleFixed(Fmt.money(rule.value)),
+  ShareKind.none => clinicWords.shareNone,
 };
 
 String _plain(double v) => v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toStringAsFixed(2).replaceAll(RegExp(r'0$'), '');
 
-enum VisitStatus {
-  waiting('Waiting'),
-  seen('Seen');
+/// The English name a starter was offered under, whatever the language: a row's id is made from it. A name the person typed is its own key.
+String clinicStarterKey(String name) =>
+    {
+      clinicWords.starterMe: 'Me',
+      clinicWords.consultation: 'Consultation',
+      clinicWords.followUp: 'Follow up',
+      clinicWords.starterDressing: 'Dressing',
+      clinicWords.starterInjection: 'Injection',
+      clinicWords.starterTest: 'Test',
+    }[name.trim()] ??
+    name;
 
-  final String label;
-  const VisitStatus(this.label);
+enum VisitStatus {
+  waiting,
+  seen;
+
+  String get label => this == waiting ? clinicWords.waiting : clinicWords.seen;
 }
 
 class VisitState {
@@ -84,8 +97,8 @@ class VisitState {
   const VisitState(this.visit, this.person, this.doctor, this.lines, this.payments, this.token);
 
   String get id => visit.id;
-  String get name => person?.name ?? 'Patient';
-  String get doctorName => doctor?.name ?? 'Doctor';
+  String get name => person?.name ?? clinicWords.patient;
+  String get doctorName => doctor?.name ?? clinicWords.doctor;
   DateTime get at => visit.occurredAt;
   DateTime get day => dayOf(visit.occurredAt);
   bool get seen => visit.seen;
@@ -113,20 +126,30 @@ class VisitState {
   double get share => _money(shareCentsOf);
 
   /// "Consultation, Injection".
-  String get services {
+  String get services => servicesIn(clinicWords, texts);
+
+  String servicesIn(ClinicTexts words, SharedTexts say) {
     final names = [for (final l in lines) l.name];
-    if (names.isEmpty) return visit.free ? 'Free visit' : 'No service';
-    if (names.length <= 3) return names.join(', ');
-    return '${names.take(2).join(', ')} and ${names.length - 2} more';
+    if (names.isEmpty) return visit.free ? words.freeVisit : words.noService;
+    if (names.length <= 3) return names.join(say.comma);
+    return say.listMore(names.take(2).join(say.comma), names.length - 2);
   }
 
-  String get tokenText => 'Token $token';
+  String get tokenText => clinicWords.token('$token');
 
   String get payText {
-    if (visit.free) return 'Free';
-    if (charged < 0.005) return 'Nothing charged';
-    if (!owing) return 'Paid';
-    return paid >= 0.005 ? 'Part paid' : 'Owed';
+    if (visit.free) return clinicWords.payFree;
+    if (charged < 0.005) return clinicWords.payNothing;
+    if (!owing) return texts.paid;
+    return paid >= 0.005 ? texts.partPaid : clinicWords.owed;
+  }
+
+  /// [payText] under an amount on the list.
+  String get tileText {
+    if (visit.free) return clinicWords.tileFree;
+    if (charged < 0.005) return clinicWords.tileNothing;
+    if (!owing) return clinicWords.tilePaid;
+    return paid >= 0.005 ? clinicWords.tilePartPaid : clinicWords.tileOwed;
   }
 }
 
@@ -158,7 +181,7 @@ class ClinicDay {
     final known = {for (final d in doctors) d.id: d};
     return [
       for (final MapEntry(key: id, value: n) in counts.entries)
-        (doctor: known[id], name: known[id]?.name ?? 'Doctor', patients: n),
+        (doctor: known[id], name: known[id]?.name ?? clinicWords.doctor, patients: n),
     ]..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
   }
 
@@ -338,8 +361,8 @@ class ClinicBook {
   List<(VisitState, double)> allocate(String personId, double amount) {
     final due = dueOf(personId);
     var left = _cents(amount);
-    if (left <= 0) throw ArgumentError.value(amount, 'amount', 'Nothing to receive');
-    if (due == null || left > _cents(due.owed)) throw ArgumentError.value(amount, 'amount', 'More than the patient owes');
+    if (left <= 0) throw ArgumentError.value(amount, 'amount', clinicWords.refuseReceiveNothing);
+    if (due == null || left > _cents(due.owed)) throw ArgumentError.value(amount, 'amount', clinicWords.refuseReceiveMore);
     final out = <(VisitState, double)>[];
     for (final v in due.visits) {
       if (left <= 0) break;
@@ -507,65 +530,82 @@ String clinicName(ClinicDetails d, String account) => d.name.trim().isEmpty ? ac
 
 List<String> clinicLines(ClinicDetails d) => [d.address, d.phone];
 
-String nextVisitText(VisitState v, String clinic) =>
-    'Hello ${_first(v.name)}, a reminder from $clinic: your next visit is on ${Fmt.day(v.visit.nextOn!)}. Thank you.';
+String nextVisitText(VisitState v, String clinic) => clinicWords.askNext(_first(v.name), clinic, Fmt.day(v.visit.nextOn!));
 
 String duesAskText(PatientDue d, String clinic) =>
-    'Hello ${_first(d.person.name)}, a reminder from $clinic: ${Fmt.money(d.owed)} is still to pay for '
-    '${d.visits.length == 1 ? 'your visit of ${Fmt.dayShort(d.since)}' : '${d.visits.length} visits since ${Fmt.dayShort(d.since)}'}. Thank you.';
+    clinicWords.askDues(d.visits.length, _first(d.person.name), clinic, Fmt.money(d.owed), Fmt.dayShort(d.since));
 
-String nextDueText(VisitState v) => 'Due back today: ${v.name}, to see ${v.doctorName}';
+String nextDueText(VisitState v) => clinicWords.dueBack(v.name, v.doctorName);
 
-MoneyReceipt visitReceipt(VisitState v, {required String issuer, List<String> issuerLines = const []}) => MoneyReceipt(
-  title: 'Visit receipt',
-  number: v.tokenText,
-  date: v.at,
-  issuer: issuer,
-  issuerLines: issuerLines,
-  payerLabel: 'Patient',
-  payer: [v.name, if (v.visit.age case final age?) 'age $age'].join(', '),
-  payerPhone: v.person?.phone ?? '',
-  about: '${v.doctorName}, ${Fmt.dayShort(v.at)} at ${Fmt.time(v.at)}',
-  lines: [
-    for (final l in v.lines) (l.name, l.fee),
-    if (v.sums.discount > 0)
-      (
-        [v.visit.free ? 'Free visit' : 'Discount', if (v.visit.reason.trim().isNotEmpty) v.visit.reason.trim()].join(': '),
-        -v.discount,
-      ),
-  ],
-  net: ('Charged', v.charged),
-  amountLabel: 'Paid',
-  amount: v.paid,
-  outstandingLabel: 'Owed',
-  outstanding: v.owed,
-  note: [
-    if (v.payments.isNotEmpty) {for (final p in v.payments) p.method.label}.join(', '),
-    if (v.visit.nextOn case final next?) 'Next visit ${Fmt.dayShort(next)}',
-  ].join('. '),
-);
+MoneyReceipt visitReceipt(
+  VisitState v, {
+  required String issuer,
+  List<String> issuerLines = const [],
+  ClinicTexts? texts,
+  SharedTexts? say,
+}) {
+  final words = texts ?? clinicWords;
+  final shared = say ?? sharedTexts.now;
+  final off = v.visit.free ? words.freeVisit : words.discount;
+  final reason = v.visit.reason.trim();
+  final methods = {for (final p in v.payments) p.method.label}.join(shared.comma);
+  final next = v.visit.nextOn == null ? '' : Fmt.dayShort(v.visit.nextOn!);
+  return MoneyReceipt(
+    texts: shared,
+    title: words.receiptVisit,
+    number: words.token('${v.token}'),
+    date: v.at,
+    issuer: issuer,
+    issuerLines: issuerLines,
+    payerLabel: words.patient,
+    payer: v.visit.age == null ? v.name : words.receiptPatientAge(v.name, '${v.visit.age}'),
+    payerPhone: v.person?.phone ?? '',
+    about: words.receiptAbout(v.doctorName, Fmt.dayShort(v.at), Fmt.time(v.at)),
+    lines: [
+      for (final l in v.lines) (l.name, l.fee),
+      if (v.sums.discount > 0) (reason.isEmpty ? off : shared.labelled(off, reason), -v.discount),
+    ],
+    net: (words.charged, v.charged),
+    amountLabel: shared.paid,
+    amount: v.paid,
+    outstandingLabel: words.owed,
+    outstanding: v.owed,
+    note: next.isEmpty ? methods : (methods.isEmpty ? words.receiptNext(next) : words.receiptMethodsNext(methods, next)),
+  );
+}
 
-MoneyReceipt paymentReceipt(ClinicReceipt r, ClinicBook book, {required String issuer, List<String> issuerLines = const []}) {
+MoneyReceipt paymentReceipt(
+  ClinicReceipt r,
+  ClinicBook book, {
+  required String issuer,
+  List<String> issuerLines = const [],
+  ClinicTexts? texts,
+  SharedTexts? say,
+}) {
+  final words = texts ?? clinicWords;
+  final shared = say ?? sharedTexts.now;
   final left = r.rows.first.$1.visit.personId;
   return MoneyReceipt(
-    title: 'Payment receipt',
+    texts: shared,
+    title: words.receiptPayment,
     number: receiptNumber(r.id),
     date: r.at,
     issuer: issuer,
     issuerLines: issuerLines,
     payer: r.name,
     payerPhone: r.person?.phone ?? '',
-    about: r.rows.length == 1 ? 'Visit of ${Fmt.dayShort(r.rows.first.$1.at)}' : '${r.rows.length} visits',
-    lines: [for (final (v, p) in r.rows) ('Visit of ${Fmt.dayShort(v.at)}, ${v.services}', p.amount)],
+    about: r.rows.length == 1 ? words.receiptVisitOf(Fmt.dayShort(r.rows.first.$1.at)) : words.receiptVisits(r.rows.length),
+    lines: [for (final (v, p) in r.rows) (words.receiptLine(Fmt.dayShort(v.at), v.servicesIn(words, shared)), p.amount)],
     amount: r.amount,
     outstanding: book.dueOf(left)?.owed ?? 0,
-    outstandingFor: 'earlier visits',
-    note: [r.method.label, if (r.note.trim().isNotEmpty) r.note.trim()].join(', '),
+    outstandingFor: words.receiptEarlier,
+    note: [r.method.label, if (r.note.trim().isNotEmpty) r.note.trim()].join(shared.comma),
   );
 }
 
 /// The morning of a next visit, while the patient has not come back since.
 Future<List<DueItem>> clinicDue(LedgerRepository repo) async {
+  await clinicTexts.follow();
   final accounts = {
     for (final a in await repo.accounts())
       if (a.type == AccountType.clinic && a.canEdit) a.id: a.name,

@@ -100,7 +100,7 @@ class OrderState {
     return days.lastOrNull;
   }
 
-  String get garments => [for (final i in items) i.quantity == 1 ? i.name : '${i.quantity} ${i.name}'].join(', ');
+  String get garments => [for (final i in items) i.quantity == 1 ? i.name : '${i.quantity} ${i.name}'].join(texts.comma);
 }
 
 /// One payment as the customer made it: its rows may pay several orders.

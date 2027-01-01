@@ -3,6 +3,7 @@ import '../data/models/models.dart';
 import '../data/repositories/ledger_repository.dart';
 import '../data/repositories/rent_repository.dart';
 import '../l10n/rent_texts.dart';
+import '../l10n/shared_texts.dart';
 import '../services/receipt.dart';
 import '../services/reminders.dart';
 import 'dues.dart';
@@ -284,8 +285,10 @@ MoneyReceipt rentReceipt(
   required String issuer,
   List<String> issuerLines = const [],
   RentTexts? texts,
+  SharedTexts? say,
 }) {
   final words = texts ?? rentWords;
+  final shared = say ?? sharedTexts.now;
   final after = t.after(p);
   final lines = <(String, double)>[];
   var counted = 0.0;
@@ -301,6 +304,7 @@ MoneyReceipt rentReceipt(
   final upTo = after.paidUpTo;
   final address = unit?.unit.address ?? '';
   return MoneyReceipt(
+    texts: shared,
     title: words.receipt,
     number: receiptNumber(p.id),
     date: p.occurredAt,
@@ -308,7 +312,7 @@ MoneyReceipt rentReceipt(
     issuerLines: issuerLines,
     payer: t.name,
     payerPhone: t.person?.phone ?? '',
-    about: [?unit?.unit.name, if (address.isNotEmpty) address].join(', '),
+    about: [?unit?.unit.name, if (address.isNotEmpty) address].join(shared.comma),
     lines: lines,
     amount: p.amount,
     outstanding: after.owed,

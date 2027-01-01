@@ -90,7 +90,7 @@ class _Arrears extends StatelessWidget {
               for (final t in owing)
                 [
                   ReportCell(t.name, t.left ? ReportTone.muted : ReportTone.plain),
-                  ReportCell([book.unitOf(t.id)?.unit.name ?? '', if (t.left) rentWords.reportLeft].where((s) => s.isNotEmpty).join(', ')),
+                  ReportCell([book.unitOf(t.id)?.unit.name ?? '', if (t.left) rentWords.reportLeft].where((s) => s.isNotEmpty).join(texts.comma)),
                   ReportCell(monthsText([for (final m in t.dues.unpaid) m.month])),
                   ReportCell(t.dues.unpaid.isEmpty ? '' : Fmt.dayShort(t.dues.unpaid.first.dueOn)),
                   ReportCell(t.dues.lateDays > 0 ? dueIn(-t.dues.lateDays) : rentWords.reportNotLate, t.dues.lateDays > 0 ? ReportTone.bad : ReportTone.muted),

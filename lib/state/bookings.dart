@@ -4,6 +4,8 @@ import '../core/utils/formatters.dart';
 import '../data/models/models.dart';
 import '../data/repositories/booking_repository.dart';
 import '../data/repositories/ledger_repository.dart';
+import '../l10n/bookings_texts.dart';
+import '../l10n/shared_texts.dart';
 import '../services/receipt.dart';
 import '../services/reminders.dart';
 import 'booking_paper.dart';
@@ -56,20 +58,21 @@ int lineCents(LineDraft l, Length length) => switch (l.by) {
   ChargeBy.booking => _cents(l.quantity * l.rate),
 };
 
-String lengthText(Length length, {required bool timed}) => timed && length.hours < 24
-    ? '${length.hours} ${length.hours == 1 ? 'hour' : 'hours'}'
-    : '${length.days} ${length.days == 1 ? 'day' : 'days'}${timed && length.hours % 24 != 0 ? ' (${length.hours} hours)' : ''}';
-
-String _unitsText(ChargeBy by, Length length) => switch (by) {
-  ChargeBy.day => '${length.days} ${length.days == 1 ? 'day' : 'days'}',
-  ChargeBy.hour => '${length.hours} ${length.hours == 1 ? 'hour' : 'hours'}',
-  ChargeBy.booking => '',
-};
+String lengthText(Length length, {required bool timed, BookingsTexts? texts}) {
+  final words = texts ?? bookingsWords;
+  if (timed && length.hours < 24) return words.lengthHours(length.hours);
+  return timed && length.hours % 24 != 0 ? words.lengthDaysHours(length.days, length.hours) : words.lengthDays(length.days);
+}
 
 /// "100 x 20 a day x 2 days".
-String lineHow(LineDraft l, Length length) {
-  final units = _unitsText(l.by, length);
-  return '${l.quantity} x ${Fmt.money(l.rate)} ${l.by.each}${units.isEmpty ? '' : ' x $units'}';
+String lineHow(LineDraft l, Length length, [BookingsTexts? texts]) {
+  final words = texts ?? bookingsWords;
+  final rate = Fmt.money(l.rate);
+  return switch (l.by) {
+    ChargeBy.day => words.lineDay(length.days, '${l.quantity}', rate),
+    ChargeBy.hour => words.lineHour(length.hours, '${l.quantity}', rate),
+    ChargeBy.booking => words.lineBooking('${l.quantity}', rate),
+  };
 }
 
 /// A booking's money in whole cents: the things for how long, then the charges, less the discount.
@@ -125,15 +128,7 @@ int heldAt(Iterable<Hold> holds, String itemId, Span span, {String? except}) {
   return most;
 }
 
-enum BookingStatus {
-  booked('Booked'),
-  out('Out'),
-  returned('Returned'),
-  cancelled('Cancelled');
-
-  final String label;
-  const BookingStatus(this.label);
-}
+enum BookingStatus { booked, out, returned, cancelled }
 
 class BookingState {
   final Booking booking;
@@ -162,7 +157,7 @@ class BookingState {
   });
 
   String get id => booking.id;
-  String get name => person?.name ?? 'Customer';
+  String get name => person?.name ?? bookingsWords.customer;
   DateTime get starts => booking.startsAt;
   DateTime get ends => booking.endsAt;
   bool get timed => booking.timed;
@@ -263,26 +258,35 @@ class BookingState {
 
   /// "100 chairs, Hall".
   String get things {
-    final names = [for (final l in lines) l.quantity == 1 ? l.name : '${l.quantity} ${l.name}'];
-    if (names.length <= 3) return names.join(', ');
-    return '${names.take(2).join(', ')} and ${names.length - 2} more';
+    final names = [for (final l in lines) l.quantity == 1 ? l.name : bookingsWords.thingQuantity('${l.quantity}', l.name)];
+    if (names.length <= 3) return names.join(texts.comma);
+    return texts.listMore(names.take(2).join(texts.comma), names.length - 2);
   }
 
-  String get statusLabel {
-    if (late) return 'Late by ${lateDays == 1 ? '1 day' : '$lateDays days'}';
-    return status.label;
+  String get statusLabel => statusIn(bookingsWords);
+
+  String statusIn(BookingsTexts words) {
+    if (late) return words.lateBy(lateDays);
+    return switch (status) {
+      BookingStatus.booked => words.pillBooked,
+      BookingStatus.out => words.pillOut,
+      BookingStatus.returned => words.pillReturned,
+      BookingStatus.cancelled => words.pillCancelled,
+    };
   }
 
   String get when => whenText(starts, ends, timed: timed);
 }
 
-String whenText(DateTime starts, DateTime ends, {bool timed = false}) {
+String whenText(DateTime starts, DateTime ends, {bool timed = false, BookingsTexts? texts}) {
+  final words = texts ?? bookingsWords;
+  final from = Fmt.dayShort(starts), to = Fmt.dayShort(ends);
   if (timed) {
-    if (dayOf(starts) == dayOf(ends)) return '${Fmt.dayShort(starts)}, ${Fmt.time(starts)} to ${Fmt.time(ends)}';
-    return '${Fmt.dayShort(starts)} ${Fmt.time(starts)} to ${Fmt.dayShort(ends)} ${Fmt.time(ends)}';
+    if (dayOf(starts) == dayOf(ends)) return words.whenHours(from, Fmt.time(starts), Fmt.time(ends));
+    return words.whenTimes(from, Fmt.time(starts), to, Fmt.time(ends));
   }
-  if (dayOf(starts) == dayOf(ends)) return Fmt.dayShort(starts);
-  return '${Fmt.dayShort(starts)} to ${Fmt.dayShort(ends)}';
+  if (dayOf(starts) == dayOf(ends)) return from;
+  return words.whenDays(from, to);
 }
 
 /// One payment as the customer made it: the payment and the deposit taken with it.
@@ -589,20 +593,22 @@ String bookingNumber(String id) {
 String _first(String name) => name.trim().split(RegExp(r'\s+')).first;
 
 String bookingAskText(BookingState b, String business) {
-  final from = business.trim().isEmpty ? '' : ' with ${business.trim()}';
-  return 'Hello ${_first(b.name)}, a reminder about your booking$from for ${b.when}: '
-      '${Fmt.money(b.balance)} is still to pay${b.booking.returned ? '' : ' before or on the day'}. Thank you.';
+  final name = _first(b.name), from = business.trim(), amount = Fmt.money(b.balance);
+  if (b.booking.returned) {
+    return from.isEmpty ? bookingsWords.askAfter(name, b.when, amount) : bookingsWords.askAfterFrom(name, from, b.when, amount);
+  }
+  return from.isEmpty ? bookingsWords.ask(name, b.when, amount) : bookingsWords.askFrom(name, from, b.when, amount);
 }
 
-String bookingStartText(BookingState b) => 'Tomorrow: ${b.name}, ${b.things}${b.booking.place.trim().isEmpty ? '' : ' at ${b.booking.place.trim()}'}';
-
-String bookingBackText(BookingState b, int days) {
-  final what = '${b.things} from ${b.name}';
-  if (days >= 0) return 'Due back today: $what';
-  return 'Not back, ${-days} ${days == -1 ? 'day' : 'days'} late: $what';
+String bookingStartText(BookingState b) {
+  final place = b.booking.place.trim();
+  return place.isEmpty ? bookingsWords.remindStart(b.name, b.things) : bookingsWords.remindStartAt(b.name, b.things, place);
 }
 
-String bookingOwedText(BookingState b) => 'Unpaid: ${b.name} owes ${Fmt.money(b.balance)} for the booking of ${Fmt.dayShort(b.starts)}';
+String bookingBackText(BookingState b, int days) =>
+    days >= 0 ? bookingsWords.remindBack(b.things, b.name) : bookingsWords.remindLate(-days, b.things, b.name);
+
+String bookingOwedText(BookingState b) => bookingsWords.remindOwed(b.name, Fmt.money(b.balance), Fmt.dayShort(b.starts));
 
 BookingPaper bookingPaper(
   BookingState b, {
@@ -610,7 +616,10 @@ BookingPaper bookingPaper(
   List<String> issuerLines = const [],
   List<String> customerLines = const [],
   DateTime? date,
+  BookingsTexts? texts,
+  SharedTexts? say,
 }) {
+  final words = texts ?? bookingsWords;
   final finalBill = b.booking.returned;
   return BookingPaper(
     issuer: issuer,
@@ -620,13 +629,13 @@ BookingPaper bookingPaper(
     date: date ?? (finalBill ? b.booking.returnedAt! : b.booking.createdAt),
     customer: b.name,
     customerLines: [...customerLines, if (b.person?.phone case final phone? when phone.trim().isNotEmpty) phone],
-    when: b.when,
-    length: lengthText(b.length, timed: b.timed),
+    when: whenText(b.starts, b.ends, timed: b.timed, texts: words),
+    length: lengthText(b.length, timed: b.timed, texts: words),
     place: b.booking.place,
     lines: [
-      for (final d in b.drafts) (d.name, lineHow(d, b.length), _money(lineCents(d, b.length))),
+      for (final d in b.drafts) (d.name, lineHow(d, b.length, words), _money(lineCents(d, b.length))),
     ],
-    charges: [for (final c in b.charges) (c.label, c.amount)],
+    charges: [for (final c in b.charges) (c.labelIn(words), c.amount)],
     discount: b.sums.discountAmount,
     total: b.total,
     paid: b.paid,
@@ -636,34 +645,46 @@ BookingPaper bookingPaper(
     depositKept: finalBill ? b.depositKept : 0,
     depositDue: b.depositDue,
     note: b.booking.note,
-    status: b.statusLabel,
+    status: b.statusIn(words),
+    texts: words,
+    say: say,
   );
 }
 
-MoneyReceipt bookingReceipt(BookingReceipt r, {required String issuer, List<String> issuerLines = const []}) {
+MoneyReceipt bookingReceipt(
+  BookingReceipt r, {
+  required String issuer,
+  List<String> issuerLines = const [],
+  BookingsTexts? texts,
+  SharedTexts? say,
+}) {
+  final words = texts ?? bookingsWords;
+  final shared = say ?? sharedTexts.now;
   final b = r.booking;
   return MoneyReceipt(
-    title: 'Payment receipt',
+    texts: shared,
+    title: words.receipt,
     number: receiptNumber(r.id),
     date: r.at,
     issuer: issuer,
     issuerLines: issuerLines,
     payer: b.name,
     payerPhone: b.person?.phone ?? '',
-    about: 'Booking ${bookingNumber(b.id)}, ${b.when}',
+    about: words.receiptAbout(bookingNumber(b.id), whenText(b.starts, b.ends, timed: b.timed, texts: words)),
     lines: [
-      if (r.payment >= 0.005) ('Payment', r.payment),
-      if (r.deposit >= 0.005) ('Security deposit, given back on return', r.deposit),
+      if (r.payment >= 0.005) (words.payment, r.payment),
+      if (r.deposit >= 0.005) (words.receiptDeposit, r.deposit),
     ],
     amount: r.amount,
     outstanding: b.balance,
-    outstandingFor: b.balance >= 0.005 ? 'this booking' : '',
-    note: [r.method.label, if (r.note.trim().isNotEmpty) r.note.trim()].join(', '),
+    outstandingFor: b.balance >= 0.005 ? words.receiptFor : '',
+    note: [r.method.label, if (r.note.trim().isNotEmpty) r.note.trim()].join(shared.comma),
   );
 }
 
 /// The day before a booking, each day something is not back, and while money is owed after the return.
 Future<List<DueItem>> bookingsDue(LedgerRepository repo) async {
+  await bookingsTexts.follow();
   final accounts = {
     for (final a in await repo.accounts())
       if (a.type == AccountType.bookings && a.canEdit) a.id: a.name,

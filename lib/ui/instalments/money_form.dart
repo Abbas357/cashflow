@@ -5,6 +5,8 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/responsive.dart';
 import '../../data/models/models.dart';
+import '../../l10n/instalments_texts.dart';
+import '../../l10n/shared_texts.dart';
 import '../../state/instalment_controller.dart';
 import '../debt/debt_widgets.dart' show DebtButton;
 import '../dues/cash_book_choice.dart';
@@ -35,7 +37,7 @@ Future<void> _open(BuildContext context, _Act act, String? planId) async {
   );
   if (done == null || !context.mounted) return;
   if (done case (final plan, final receipt?)) return showPlanReceipt(context, plan, receipt, fresh: true);
-  toast(context, act == _Act.charge ? 'The late charge is added to what is left.' : 'The plan is stopped.');
+  toast(context, act == _Act.charge ? instalmentsWords.chargeAdded : instalmentsWords.stopDone);
 }
 
 class _MoneyForm extends StatefulWidget {
@@ -125,11 +127,11 @@ class _MoneyFormState extends State<_MoneyForm> {
   String? _wrong(PlanState p, double amount) {
     final cents = planCents(amount);
     return switch (_act) {
-      _Act.pay when cents <= 0 => p.collecting ? 'Enter the amount received' : 'Enter the amount paid',
-      _Act.pay when cents > planCents(p.left) => 'More than is left: at most ${Fmt.money(p.left)}',
-      _Act.finish when cents > planCents(p.left) => 'More than is left: at most ${Fmt.money(p.left)}',
-      _Act.charge when cents <= 0 => 'Enter the late charge',
-      _Act.stop when cents > planCents(_back(p)) => 'Only ${Fmt.money(_back(p))} was ${p.side.done.toLowerCase()}',
+      _Act.pay when cents <= 0 => p.collecting ? instalmentsWords.payMissingReceived : instalmentsWords.payMissingPaid,
+      _Act.pay when cents > planCents(p.left) => instalmentsWords.payTooMuch(Fmt.money(p.left)),
+      _Act.finish when cents > planCents(p.left) => instalmentsWords.payTooMuch(Fmt.money(p.left)),
+      _Act.charge when cents <= 0 => instalmentsWords.chargeMissing,
+      _Act.stop when cents > planCents(_back(p)) => instalmentsWords.onlyMoved(p.side.name, Fmt.money(_back(p))),
       _ => null,
     };
   }
@@ -169,17 +171,17 @@ class _MoneyFormState extends State<_MoneyForm> {
     final p = _plan;
     final collecting = p?.collecting ?? c.book.collect.plans.any((x) => x.open);
     final title = switch (_act) {
-      _Act.pay => collecting ? 'Receive payment' : 'Pay an instalment',
-      _Act.finish => 'Finish early',
-      _Act.charge => 'Add a late charge',
-      _Act.stop => 'Stop the plan',
+      _Act.pay => collecting ? instalmentsWords.payReceive : instalmentsWords.payOne,
+      _Act.finish => instalmentsWords.finish,
+      _Act.charge => instalmentsWords.chargeAdd,
+      _Act.stop => instalmentsWords.stop,
     };
     final colors = planColors(context);
     return Scaffold(
       appBar: AppBar(
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          children: [Text(title), Text(p == null ? c.shop : '${p.name}, ${p.title}', maxLines: 1, overflow: TextOverflow.ellipsis, style: t.labelSmall)],
+          children: [Text(title), Text(p == null ? c.shop : [p.name, p.title].join(texts.comma), maxLines: 1, overflow: TextOverflow.ellipsis, style: t.labelSmall)],
         ),
       ),
       body: p == null ? _chooser(c, side) : _fields(c, p, side),
@@ -219,13 +221,13 @@ class _MoneyFormState extends State<_MoneyForm> {
           controller: _search,
           autofocus: true,
           onChanged: (_) => setState(() {}),
-          decoration: const InputDecoration(hintText: 'Name, phone, thing or serial number', prefixIcon: Icon(Icons.search_rounded), isDense: true),
+          decoration: InputDecoration(hintText: instalmentsWords.searchHint, prefixIcon: const Icon(Icons.search_rounded), isDense: true),
         ),
         const SizedBox(height: 12),
         if (found.isEmpty)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 20),
-            child: Text('No running plan is found.', textAlign: TextAlign.center, style: TextStyle(color: cash.muted)),
+            child: Text(instalmentsWords.payNotFound, textAlign: TextAlign.center, style: TextStyle(color: cash.muted)),
           ),
       ],
       count: found.length,
@@ -275,13 +277,13 @@ class _MoneyFormState extends State<_MoneyForm> {
         if (_act == _Act.pay && widget.planId == null && c.book.open.length > 1)
           Align(
             alignment: Alignment.centerLeft,
-            child: TextButton.icon(onPressed: () => _choose(null), icon: const Icon(Icons.arrow_back_rounded, size: 18), label: const Text('Another plan')),
+            child: TextButton.icon(onPressed: () => _choose(null), icon: const Icon(Icons.arrow_back_rounded, size: 18), label: Text(instalmentsWords.newPlanAnother)),
           ),
         if (_act != _Act.pay) ...[
           PlanNotice(switch (_act) {
-            _Act.finish => 'All that is left is paid now, and the plan is finished. Write a discount if you agreed one.',
-            _Act.charge => 'You decide the amount: Cash Flow never adds a charge by itself. It is added to what is left, due on the day you choose.',
-            _ => 'For goods brought back, or a plan both of you ended. The rest is no longer owed, and nothing more is reminded. You can start it again.',
+            _Act.finish => instalmentsWords.finishText,
+            _Act.charge => instalmentsWords.chargeText,
+            _ => instalmentsWords.stopText,
           }),
           const SizedBox(height: 18),
         ],
@@ -295,10 +297,10 @@ class _MoneyFormState extends State<_MoneyForm> {
           onSubmitted: (_) => _save(),
           decoration: InputDecoration(
             labelText: switch (_act) {
-              _Act.pay => collecting ? 'Amount received' : 'Amount paid',
-              _Act.finish => 'Discount (optional)',
-              _Act.charge => 'Late charge',
-              _Act.stop => 'Money given back (optional)',
+              _Act.pay => collecting ? instalmentsWords.payAmountReceived : instalmentsWords.payAmountPaid,
+              _Act.finish => instalmentsWords.discountOptional,
+              _Act.charge => instalmentsWords.lateCharge,
+              _Act.stop => instalmentsWords.stopBack,
             },
             labelStyle: _act == _Act.pay ? TextStyle(color: tone, fontWeight: FontWeight.w600) : null,
             floatingLabelStyle: _act == _Act.pay ? TextStyle(color: tone, fontWeight: FontWeight.w600) : null,
@@ -306,15 +308,15 @@ class _MoneyFormState extends State<_MoneyForm> {
             errorText: _error,
             errorMaxLines: 2,
             helperText: _act == _Act.pay
-                ? [if (p.dueNow >= 0.005) '${Fmt.money(p.dueNow)} is due now', '${Fmt.money(p.left)} left in all'].join(', ')
+                ? [if (p.dueNow >= 0.005) instalmentsWords.payDueNow(Fmt.money(p.dueNow)), instalmentsWords.payLeftInAll(Fmt.money(p.left))].join(texts.comma)
                 : _act == _Act.stop
-                ? '${Fmt.money(_back(p))} was ${p.side.done.toLowerCase()} until now'
+                ? instalmentsWords.payUntilNow(p.side.name, Fmt.money(_back(p)))
                 : null,
             helperMaxLines: 2,
             focusedBorder: _act == _Act.pay
                 ? OutlineInputBorder(borderRadius: BorderRadius.circular(AppTheme.radius), borderSide: BorderSide(color: tone, width: 1.5))
                 : null,
-            suffixIcon: IconButton(tooltip: 'Calculator', icon: const Icon(Icons.calculate_outlined), onPressed: _calculator),
+            suffixIcon: IconButton(tooltip: texts.calculator, icon: const Icon(Icons.calculate_outlined), onPressed: _calculator),
           ),
         ),
         if (_act == _Act.pay && planCents(p.left) != planCents(p.suggested)) ...[
@@ -324,9 +326,9 @@ class _MoneyFormState extends State<_MoneyForm> {
             runSpacing: 8,
             children: [
               for (final (label, v) in [
-                if (p.next case final l? when planCents(l.left) != planCents(p.suggested)) ('One instalment', l.left),
-                (p.dueNow >= 0.005 ? 'All that is due' : 'Next instalment', p.suggested),
-                ('Everything', p.left),
+                if (p.next case final l? when planCents(l.left) != planCents(p.suggested)) (instalmentsWords.payOneInstalment, l.left),
+                (p.dueNow >= 0.005 ? instalmentsWords.payWhatIsDue : instalmentsWords.payNextInstalment, p.suggested),
+                (instalmentsWords.payEverything, p.left),
               ])
                 ActionChip(
                   label: Text('$label  ${Fmt.money(v)}'),
@@ -341,28 +343,33 @@ class _MoneyFormState extends State<_MoneyForm> {
         if (pays.isNotEmpty) ...[
           gap,
           _sums([
-            Text('The oldest first', style: t.labelMedium?.copyWith(color: cash.muted)),
+            Text(instalmentsWords.payOldest, style: t.labelMedium?.copyWith(color: cash.muted)),
             const SizedBox(height: 4),
             for (final (l, part) in pays.take(6))
-              PlanSum('${l.name}, ${Fmt.dayShort(l.day)}${planCents(part) < planCents(l.left) ? ' (part)' : ''}', Fmt.money(part)),
-            if (pays.length > 6) PlanSum('${pays.length - 6} more', Fmt.money(pays.skip(6).fold(0.0, (s, x) => s + x.$2))),
+              PlanSum(
+                planCents(part) < planCents(l.left)
+                    ? instalmentsWords.payPart(l.name, Fmt.dayShort(l.day))
+                    : [l.name, Fmt.dayShort(l.day)].join(texts.comma),
+                Fmt.money(part),
+              ),
+            if (pays.length > 6) PlanSum(instalmentsWords.payMore(pays.length - 6), Fmt.money(pays.skip(6).fold(0.0, (s, x) => s + x.$2))),
             const Divider(height: 14),
-            PlanSum('Left after this', Fmt.money((planCents(p.left) - planCents(amount)) / 100), strong: true),
+            PlanSum(instalmentsWords.leftAfter, Fmt.money((planCents(p.left) - planCents(amount)) / 100), strong: true),
           ]),
         ],
         if (_act == _Act.finish && fits) ...[
           gap,
           _sums([
-            PlanSum('Left', Fmt.money(p.left)),
-            if (amount > 0) PlanSum('Discount', '-${Fmt.money(amount)}'),
-            PlanSum(collecting ? 'To receive now' : 'To pay now', Fmt.money(toPay), strong: true, color: collecting ? cash.inText : cash.outText),
+            PlanSum(instalmentsWords.left, Fmt.money(p.left)),
+            if (amount > 0) PlanSum(instalmentsWords.discount, '-${Fmt.money(amount)}'),
+            PlanSum(collecting ? instalmentsWords.payToReceive : instalmentsWords.payToPay, Fmt.money(toPay), strong: true, color: collecting ? cash.inText : cash.outText),
           ]),
         ],
         if (_act == _Act.stop && fits) ...[
           gap,
           _sums([
-            PlanSum(collecting ? 'I keep' : 'I have paid', Fmt.money((planCents(_back(p)) - planCents(amount)) / 100)),
-            PlanSum('No longer owed', Fmt.money(p.left), strong: true),
+            PlanSum(collecting ? instalmentsWords.payKeep : instalmentsWords.payPaidUntilNow, Fmt.money((planCents(_back(p)) - planCents(amount)) / 100)),
+            PlanSum(instalmentsWords.payNoLongerOwed, Fmt.money(p.left), strong: true),
           ]),
         ],
         const SizedBox(height: 16),
@@ -372,9 +379,9 @@ class _MoneyFormState extends State<_MoneyForm> {
         ],
         DayField(
           switch (_act) {
-            _Act.charge => 'Due on',
-            _Act.stop => 'Stopped on',
-            _ => collecting ? 'Received on' : 'Paid on',
+            _Act.charge => instalmentsWords.stopDueOn,
+            _Act.stop => instalmentsWords.stopOn,
+            _ => collecting ? instalmentsWords.payReceivedOn : instalmentsWords.payOn,
           },
           _date,
           (d) => setState(() => _date = DateTime(d.year, d.month, d.day, now.hour, now.minute)),
@@ -385,8 +392,8 @@ class _MoneyFormState extends State<_MoneyForm> {
           controller: _note,
           focusNode: _noteFocus,
           notes: _notes,
-          label: _act == _Act.stop ? 'Why (optional)' : 'Note (optional)',
-          hint: _act == _Act.stop ? 'The phone was brought back' : 'A reference',
+          label: _act == _Act.stop ? instalmentsWords.whyOptional : instalmentsWords.noteOptional,
+          hint: _act == _Act.stop ? instalmentsWords.stopNoteHint : instalmentsWords.payNoteHint,
         ),
         if (moves) ...[
           gap,
@@ -395,7 +402,7 @@ class _MoneyFormState extends State<_MoneyForm> {
             book: _book,
             books: c.cashBooks,
             cashIn: cashIn,
-            none: 'Add an Expense Tracker or a Shop to keep this money in a cash book too.',
+            none: instalmentsWords.cashBookNone,
             onRecord: (v) => setState(() => _record = v),
             onBook: (a) => setState(() => _book = a),
           ),

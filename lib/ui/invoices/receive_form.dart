@@ -7,6 +7,8 @@ import '../../core/utils/calculator.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/responsive.dart';
 import '../../data/models/models.dart';
+import '../../l10n/invoices_texts.dart';
+import '../../l10n/shared_texts.dart';
 import '../../state/invoice_controller.dart';
 import '../../state/settings_controller.dart';
 import '../debt/debt_widgets.dart' show DebtButton;
@@ -118,9 +120,9 @@ class _ReceiveFormPageState extends State<ReceiveFormPage> {
     final amount = _value ?? 0;
     setState(() {
       _amountError = amount <= 0
-          ? 'Enter the amount received'
+          ? invoicesWords.receiveMissing
           : (amount * 100).round() > (_most * 100).round()
-          ? 'More than the ${_invoice == null ? 'customer owes' : 'invoice owes'}: at most ${Fmt.money(_most)}'
+          ? (_invoice == null ? invoicesWords.receiveMostCustomer(Fmt.money(_most)) : invoicesWords.receiveMostInvoice(Fmt.money(_most)))
           : null;
     });
     if (_amountError != null) return;
@@ -139,9 +141,9 @@ class _ReceiveFormPageState extends State<ReceiveFormPage> {
     } on InvoiceLocked catch (e) {
       if (mounted) toast(context, e.message);
     } on ArgumentError catch (e) {
-      if (mounted) toast(context, '${e.message}. Check the amount and try again.');
+      if (mounted) toast(context, '${e.message} ${invoicesWords.receiveRetry}');
     } on StateError catch (e) {
-      if (mounted) toast(context, '${e.message}.');
+      if (mounted) toast(context, e.message);
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -169,8 +171,8 @@ class _ReceiveFormPageState extends State<ReceiveFormPage> {
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Receive payment'),
-            Text(invoice == null ? ic.name : 'Invoice ${invoice.number}, ${invoice.name}', style: t.labelSmall),
+            Text(invoicesWords.receive),
+            Text(invoice == null ? ic.name : invoicesWords.receiveFor(invoice.number, invoice.name), style: t.labelSmall),
           ],
         ),
       ),
@@ -180,11 +182,11 @@ class _ReceiveFormPageState extends State<ReceiveFormPage> {
           if (invoice == null && owing.isEmpty)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 24),
-              child: Text('No customer owes anything.', style: t.bodyMedium, textAlign: TextAlign.center),
+              child: Text(invoicesWords.receiveNobody, style: t.bodyMedium, textAlign: TextAlign.center),
             )
           else ...[
             if (invoice == null) ...[
-              Text('From', style: t.labelLarge),
+              Text(invoicesWords.receiveFrom, style: t.labelLarge),
               const SizedBox(height: 8),
               Wrap(
                 spacing: 8,
@@ -212,18 +214,18 @@ class _ReceiveFormPageState extends State<ReceiveFormPage> {
               onChanged: (_) => setState(() => _amountError = null),
               onSubmitted: (_) => _save(),
               decoration: InputDecoration(
-                labelText: 'Amount received',
+                labelText: invoicesWords.receiveAmount,
                 labelStyle: TextStyle(color: c.inText, fontWeight: FontWeight.w600),
                 floatingLabelStyle: TextStyle(color: c.inText, fontWeight: FontWeight.w600),
                 prefixText: Fmt.currency.isEmpty ? null : '${Fmt.currency}  ',
                 errorText: _amountError,
                 errorMaxLines: 2,
-                helperText: 'Owed: ${Fmt.money(_most)}',
+                helperText: texts.labelled(invoicesWords.owed, Fmt.money(_most)),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(AppTheme.radius),
                   borderSide: BorderSide(color: c.inText, width: 1.5),
                 ),
-                suffixIcon: IconButton(tooltip: 'Calculator', icon: const Icon(Icons.calculate_outlined), onPressed: _calculator),
+                suffixIcon: IconButton(tooltip: texts.calculator, icon: const Icon(Icons.calculate_outlined), onPressed: _calculator),
               ),
             ),
             if (parts.isNotEmpty && amount > 0) ...[
@@ -234,7 +236,7 @@ class _ReceiveFormPageState extends State<ReceiveFormPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Text('This pays', style: t.labelMedium?.copyWith(color: c.muted)),
+                    Text(invoicesWords.receivePays, style: t.labelMedium?.copyWith(color: c.muted)),
                     const SizedBox(height: 4),
                     for (final (i, part) in parts)
                       Padding(
@@ -245,7 +247,7 @@ class _ReceiveFormPageState extends State<ReceiveFormPage> {
                             const SizedBox(width: 6),
                             Expanded(
                               child: Text(
-                                'Invoice ${i.number}${(part - i.balance).abs() < 0.005 ? ', in full' : ', part'}',
+                                (part - i.balance).abs() < 0.005 ? invoicesWords.receiveFull(i.number) : invoicesWords.receivePart(i.number),
                                 style: t.bodyMedium,
                               ),
                             ),
@@ -258,7 +260,7 @@ class _ReceiveFormPageState extends State<ReceiveFormPage> {
               ),
             ],
             const SizedBox(height: 16),
-            Text('Paid by', style: t.labelLarge),
+            Text(invoicesWords.receiveBy, style: t.labelLarge),
             const SizedBox(height: 8),
             Wrap(
               spacing: 8,
@@ -278,19 +280,19 @@ class _ReceiveFormPageState extends State<ReceiveFormPage> {
               onTap: _pickDate,
               borderRadius: BorderRadius.circular(AppTheme.radius),
               child: InputDecorator(
-                decoration: const InputDecoration(labelText: 'Received on', prefixIcon: Icon(Icons.calendar_today_outlined)),
+                decoration: InputDecoration(labelText: invoicesWords.receiveOn, prefixIcon: const Icon(Icons.calendar_today_outlined)),
                 child: Text(Fmt.day(_date)),
               ),
             ),
             const SizedBox(height: 14),
-            NoteField(controller: _note, focusNode: _noteFocus, notes: _notes, label: 'Notes', hint: 'A cheque number or a reference'),
+            NoteField(controller: _note, focusNode: _noteFocus, notes: _notes, label: texts.notes, hint: invoicesWords.receiveNoteHint),
             const SizedBox(height: 14),
             CashBookChoice(
               record: _record,
               book: _book,
               books: ic.cashBooks,
               cashIn: true,
-              none: 'Add an Expense Tracker or a Shop to keep this money in a cash book too.',
+              none: invoicesWords.receiveNoBook,
               onRecord: (v) => setState(() => _record = v),
               onBook: (a) => setState(() => _book = a),
             ),
@@ -301,7 +303,7 @@ class _ReceiveFormPageState extends State<ReceiveFormPage> {
         child: Padding(
           padding: EdgeInsets.fromLTRB(side, 8, side, 12 + MediaQuery.viewInsetsOf(context).bottom),
           child: DebtButton(
-            label: 'Receive payment',
+            label: invoicesWords.receive,
             icon: collectIcon,
             color: invoiceColors(context).collect,
             onTap: _saving || _personId == null || _most < 0.005 || !ic.canEdit ? null : _save,
@@ -340,12 +342,12 @@ class _ReceiptSheet extends StatelessWidget {
     final c = context.read<InvoiceController>();
     final r = c.book.receipt(receiptId);
     if (r == null) return;
-    final line = c.canTakeLine(r.entryId) ? ' Its Cash In line in ${c.lines[r.entryId]!.$1} goes too.' : '';
+    final line = c.canTakeLine(r.entryId) ? ' ${invoicesWords.takeBackCashIn(c.lines[r.entryId]!.$1)}' : '';
     final ok = await confirm(
       context,
-      title: 'Take back this payment?',
-      message: '${Fmt.money(r.amount)} on ${Fmt.dayShort(r.at)} no longer counts, and the invoices it paid are owed again.$line',
-      confirmLabel: 'Take back',
+      title: invoicesWords.takeBackTitle,
+      message: '${invoicesWords.takeBackText(Fmt.money(r.amount), Fmt.dayShort(r.at))}$line',
+      confirmLabel: invoicesWords.takeBackDo,
     );
     if (!ok || !context.mounted) return;
     Navigator.pop(context);
@@ -359,9 +361,9 @@ class _ReceiptSheet extends StatelessWidget {
     final cash = context.cash;
     final r = c.book.receipt(receiptId);
     if (r == null) {
-      return const Padding(
-        padding: EdgeInsets.all(24),
-        child: EmptyState(icon: Icons.receipt_outlined, title: 'Payment taken back', message: 'This payment no longer counts.'),
+      return Padding(
+        padding: const EdgeInsets.all(24),
+        child: EmptyState(icon: Icons.receipt_outlined, title: invoicesWords.receiptGoneTitle, message: invoicesWords.receiptGone),
       );
     }
     final receipt = invoiceReceipt(
@@ -385,7 +387,7 @@ class _ReceiptSheet extends StatelessWidget {
                   children: [
                     Icon(Icons.check_circle_rounded, color: cash.inText),
                     const SizedBox(width: 8),
-                    Expanded(child: Text('Payment received: ${Fmt.money(r.amount)}', style: t.titleMedium)),
+                    Expanded(child: Text(invoicesWords.receiptReceived(Fmt.money(r.amount)), style: t.titleMedium)),
                   ],
                 ),
               ),
@@ -394,7 +396,7 @@ class _ReceiptSheet extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.only(top: 8),
                 child: Text(
-                  line.$2 ? 'Its Cash In line was deleted in ${line.$1}.' : 'Also a Cash In line in ${line.$1}.',
+                  line.$2 ? invoicesWords.receiptCashInGone(line.$1) : invoicesWords.receiptCashIn(line.$1),
                   style: t.bodySmall?.copyWith(color: cash.muted),
                 ),
               ),
@@ -411,7 +413,7 @@ class _ReceiptSheet extends StatelessWidget {
                   onPressed: () => _delete(context),
                   style: TextButton.styleFrom(foregroundColor: AppTheme.errorColor),
                   icon: const Icon(Icons.undo_rounded, size: 18),
-                  label: const Text('Take back this payment'),
+                  label: Text(invoicesWords.takeBack),
                 ),
               ),
           ],

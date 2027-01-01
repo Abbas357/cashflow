@@ -1,6 +1,7 @@
-import 'package:intl/intl.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
+import '../../core/utils/formatters.dart';
+import '../../l10n/staff_texts.dart';
 import '../models/models.dart';
 import 'ledger_repository.dart';
 
@@ -180,7 +181,7 @@ class StaffRepository {
             accountId: cashBook,
             type: EntryType.cashOut,
             amount: amount,
-            note: 'Advance: ${name.trim()}${reason.trim().isEmpty ? '' : ', ${reason.trim()}'}',
+            note: reason.trim().isEmpty ? staffWords.noteAdvance(name.trim()) : staffWords.noteAdvanceReason(name.trim(), reason.trim()),
             occurredAt: at,
             txn: txn,
           );
@@ -224,8 +225,9 @@ class StaffRepository {
                   accountId: cashBook,
                   type: EntryType.cashOut,
                   amount: p.amount,
-                  note: 'Salary: ${p.name.trim()}, ${DateFormat('MMMM yyyy').format(month)}'
-                      '${note.trim().isEmpty ? '' : ', ${note.trim()}'}',
+                  note: note.trim().isEmpty
+                      ? staffWords.noteSalary(p.name.trim(), Fmt.month(month))
+                      : staffWords.noteSalaryWith(p.name.trim(), Fmt.month(month), note.trim()),
                   occurredAt: at,
                   txn: txn,
                 );
