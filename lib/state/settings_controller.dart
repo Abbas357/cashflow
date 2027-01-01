@@ -13,6 +13,11 @@ import '../services/lock_phone.dart';
 import 'lock_settings.dart';
 import 'period.dart';
 
+/// When reminders come, in minutes after midnight: on the day itself, where midday and evening can be off, and [rest] for the day before, the days late and what is said once.
+typedef ReminderHours = ({int morning, int? midday, int? evening, int rest});
+
+const ReminderHours usualHours = (morning: 9 * 60, midday: 13 * 60, evening: 18 * 60, rest: 10 * 60);
+
 class SettingsController extends ChangeNotifier {
   final SharedPreferences _prefs;
   final LockFile? _lockFile;
@@ -366,6 +371,24 @@ class SettingsController extends ChangeNotifier {
 
   bool get remindMe => _prefs.getBool(_kRemindMe) ?? true;
   Future<void> setRemindMe(bool v) => _set(_prefs.setBool(_kRemindMe, v));
+
+  static const _kReminderHours = 'reminder_hours';
+
+  ReminderHours get reminderHours => switch ([...?_prefs.getStringList(_kReminderHours)?.map(int.tryParse)]) {
+    [final int morning, final midday, final evening, final int rest] => (morning: morning, midday: midday, evening: evening, rest: rest),
+    _ => usualHours,
+  };
+  Future<void> setReminderHours(ReminderHours h) =>
+      _set(_prefs.setStringList(_kReminderHours, [for (final m in [h.morning, h.midday, h.evening, h.rest]) '${m ?? ''}']));
+
+  static const _kDayNote = 'day_note';
+  static const _kDayNoteAt = 'day_note_at';
+
+  /// The day's totals, said at [dayNoteAt] minutes after midnight.
+  bool get dayNote => _prefs.getBool(_kDayNote) ?? false;
+  Future<void> setDayNote(bool v) => _set(_prefs.setBool(_kDayNote, v));
+  int get dayNoteAt => _prefs.getInt(_kDayNoteAt) ?? 21 * 60;
+  Future<void> setDayNoteAt(int minutes) => _set(_prefs.setInt(_kDayNoteAt, minutes));
 
   static const _kTellOthers = 'tell_others';
 

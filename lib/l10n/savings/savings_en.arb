@@ -232,11 +232,14 @@
   "@formRemindShort": {
     "description": "After \"Every month on the 31st at 10 in the morning\"."
   },
-  "formRemindText": "{when} at 10 in the morning, until the goal is reached.",
+  "formRemindText": "{when} at {time}, until the goal is reached.",
   "@formRemindText": {
     "description": "The value is a text such as \"Every Monday\".",
     "placeholders": {
       "when": {
+        "type": "String"
+      },
+      "time": {
         "type": "String"
       }
     }

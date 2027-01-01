@@ -1242,6 +1242,21 @@
       }
     }
   },
+  "remindBackOn": "Due back {day}: {things} from {name}",
+  "@remindBackOn": {
+    "description": "What someone has on hire, on the page Today. The day is such as \"Mon, 4 Jan\".",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "things": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "remindOwed": "Unpaid: {name} owes {amount} for the booking of {day}",
   "@remindOwed": {
     "description": "A reminder on the phone.",
@@ -1269,9 +1284,84 @@
       }
     }
   },
+  "remindStartLate": "Not handed over: {name}, {things}, from {day}",
+  "@remindStartLate": {
+    "description": "A booking whose day has passed, on the page Today. The day is such as \"4 Jan\".",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "things": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
   "remindStartAt": "Tomorrow: {name}, {things} at {place}",
   "@remindStartAt": {
     "description": "A reminder on the phone, the day before a booking.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "things": {
+        "type": "String"
+      },
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "remindStartOn": "Starts {day}: {name}, {things}",
+  "@remindStartOn": {
+    "description": "A booking, on the page Today. The day is such as \"Mon, 4 Jan\".",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "things": {
+        "type": "String"
+      }
+    }
+  },
+  "remindStartOnAt": "Starts {day}: {name}, {things} at {place}",
+  "@remindStartOnAt": {
+    "description": "A booking, on the page Today. The day is such as \"Mon, 4 Jan\".",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "things": {
+        "type": "String"
+      },
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "remindStartToday": "Starts today: {name}, {things}",
+  "@remindStartToday": {
+    "description": "A booking, on the page Today.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "things": {
+        "type": "String"
+      }
+    }
+  },
+  "remindStartTodayAt": "Starts today: {name}, {things} at {place}",
+  "@remindStartTodayAt": {
+    "description": "A booking, on the page Today.",
     "placeholders": {
       "name": {
         "type": "String"

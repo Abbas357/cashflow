@@ -11,6 +11,7 @@ import '../debt/debt_widgets.dart' show DebtButton;
 import '../people/person_fields.dart' show PersonAvatar;
 import '../widgets/common.dart';
 import '../widgets/lazy_rows.dart';
+import '../widgets/opens_thing.dart';
 import 'instalment_widgets.dart';
 import 'plan_form.dart';
 import 'plan_pane.dart';
@@ -18,7 +19,7 @@ import 'plan_pane.dart';
 void openPersonPlans(BuildContext context, String personId) {
   final c = context.read<InstalmentController>();
   Navigator.of(context).push(
-    MaterialPageRoute<void>(builder: (_) => ChangeNotifierProvider.value(value: c, child: _PersonPage(personId: personId))),
+    MaterialPageRoute<void>(settings: thingPage, builder: (_) => ChangeNotifierProvider.value(value: c, child: _PersonPage(personId: personId))),
   );
 }
 

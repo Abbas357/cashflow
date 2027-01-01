@@ -590,6 +590,21 @@
       }
     }
   },
+  "dueTrialOn": "Trial {day}: order {number}, {name}",
+  "@dueTrialOn": {
+    "description": "On the page Today. The day is such as \"Mon, 4 Jan\".",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "number": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "fewer": "One fewer",
   "@fewer": {
     "description": "Shown when the mouse rests on a minus."

@@ -19,64 +19,64 @@ import 'reminders.dart';
 /// What can be due, by account type. On the web a type's code is fetched only when it is asked for a reminder.
 /// A type can have two, so that one that cannot be read does not silence the other.
 final dueSources = <(AccountType, DueSource)>[
-  (AccountType.debt, (repo) async {
+  (AccountType.debt, (repo, {forToday = false}) async {
     await debts.loadLibrary();
-    return debts.debtsDue(repo);
+    return debts.debtsDue(repo, forToday: forToday);
   }),
-  (AccountType.shop, (repo) async {
+  (AccountType.shop, (repo, {forToday = false}) async {
     await shop.loadLibrary();
-    return shop.shopDue(repo);
+    return shop.shopDue(repo, forToday: forToday);
   }),
-  (AccountType.savings, (repo) async {
+  (AccountType.savings, (repo, {forToday = false}) async {
     await savings.loadLibrary();
-    return savings.savingsDue(repo);
+    return savings.savingsDue(repo, forToday: forToday);
   }),
-  (AccountType.committee, (repo) async {
+  (AccountType.committee, (repo, {forToday = false}) async {
     await committee.loadLibrary();
-    return committee.committeeDue(repo);
+    return committee.committeeDue(repo, forToday: forToday);
   }),
-  (AccountType.bills, (repo) async {
+  (AccountType.bills, (repo, {forToday = false}) async {
     await bills.loadLibrary();
-    return bills.billsDue(repo);
+    return bills.billsDue(repo, forToday: forToday);
   }),
-  (AccountType.bills, (repo) async {
+  (AccountType.bills, (repo, {forToday = false}) async {
     await todo.loadLibrary();
-    return todo.todoDue(repo);
+    return todo.todoDue(repo, forToday: forToday);
   }),
-  (AccountType.rent, (repo) async {
+  (AccountType.rent, (repo, {forToday = false}) async {
     await rent.loadLibrary();
-    return rent.rentDue(repo);
+    return rent.rentDue(repo, forToday: forToday);
   }),
-  (AccountType.fees, (repo) async {
+  (AccountType.fees, (repo, {forToday = false}) async {
     await fees.loadLibrary();
-    return fees.feesDue(repo);
+    return fees.feesDue(repo, forToday: forToday);
   }),
-  (AccountType.staff, (repo) async {
+  (AccountType.staff, (repo, {forToday = false}) async {
     await staff.loadLibrary();
-    return staff.staffDue(repo);
+    return staff.staffDue(repo, forToday: forToday);
   }),
-  (AccountType.invoices, (repo) async {
+  (AccountType.invoices, (repo, {forToday = false}) async {
     await invoices.loadLibrary();
-    return invoices.invoicesDue(repo);
+    return invoices.invoicesDue(repo, forToday: forToday);
   }),
-  (AccountType.bookings, (repo) async {
+  (AccountType.bookings, (repo, {forToday = false}) async {
     await bookings.loadLibrary();
-    return bookings.bookingsDue(repo);
+    return bookings.bookingsDue(repo, forToday: forToday);
   }),
-  (AccountType.clinic, (repo) async {
+  (AccountType.clinic, (repo, {forToday = false}) async {
     await clinic.loadLibrary();
-    return clinic.clinicDue(repo);
+    return clinic.clinicDue(repo, forToday: forToday);
   }),
-  (AccountType.bus, (repo) async {
+  (AccountType.bus, (repo, {forToday = false}) async {
     await bus.loadLibrary();
-    return bus.busDue(repo);
+    return bus.busDue(repo, forToday: forToday);
   }),
-  (AccountType.tailor, (repo) async {
+  (AccountType.tailor, (repo, {forToday = false}) async {
     await tailor.loadLibrary();
-    return tailor.tailorDue(repo);
+    return tailor.tailorDue(repo, forToday: forToday);
   }),
-  (AccountType.instalments, (repo) async {
+  (AccountType.instalments, (repo, {forToday = false}) async {
     await instalments.loadLibrary();
-    return instalments.instalmentsDue(repo);
+    return instalments.instalmentsDue(repo, forToday: forToday);
   }),
 ];

@@ -21,7 +21,7 @@ the two were joined on `main` after that. Phase 37 was built the same day in two
 58), and so were Phase 38 (decisions 59 and 60) and Phase 39 (decisions 61 to 64). Parts a and b of
 Phase 40 were built on 2026-12-31 and parts c and d on 2027-01-01 (decisions 65 to 68). On that
 day the user also chose to keep the app in English only for now, so Phases 41 to 43, the other
-languages, are held. Phases 49 to 52 are held until what their files name has happened. A phase is
+languages, are held. Part a of Phase 44 was built the same day (decisions 81 and 82). Phases 49 to 52 are held until what their files name has happened. A phase is
 built when the start line below is pasted.
 
 The one main file. You use it to start a phase; the agent uses it to find the current phase and
@@ -124,7 +124,7 @@ part, with the line its file gives.
 | 41 Roman Urdu | `phase-41-roman-urdu.md` | Held | Until the user wants a second language: on 2027-01-01 they chose English only. Decisions 69 to 71 are answered, 72 and 73 are not. Needs a person who reads the language before it is offered |
 | 42 Urdu and Arabic script, right to left | `phase-42-urdu-arabic-right-to-left.md` | Held | As Phase 41. Decisions 74 to 77. Three parts. Needs Phase 41 |
 | 43 Hindi, Bengali and the next languages | `phase-43-more-languages.md` | Held | As Phase 41. Decisions 78 to 80. One conversation for each language, each with a named reader |
-| 44 Today, across all books | `phase-44-today.md` | Next | Decisions 81 and 82. Two parts; part b adds one table and one migration |
+| 44 Today, across all books | `phase-44-today.md` | In progress | Part a, the Today page, is done (2027-01-01, decisions 81 and 82). Part b, search and the cash book tick, is next: one table and one migration. Not tried on a phone: a reminder at a changed hour, the note, a tap on either |
 | 45 Payment details on papers and reminders | `phase-45-payment-details.md` | Not started | Decisions 83 to 86. One table and one migration. The privacy texts change |
 | 46 Data in and out | `phase-46-data-in-and-out.md` | Not started | Decisions 87 and 88. Needs Phases 35 and 37. No table |
 | 47 Screen reader, large text and colour | `phase-47-accessibility.md` | Not started | Decisions 89 to 91. Two parts. No table |

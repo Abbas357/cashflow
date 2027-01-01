@@ -13,7 +13,7 @@ by the user the same day, with its default. Decisions 33 to 35 were made by the 
 35 with its default. Decisions 36 to 99 belong to phases 31 to 52, which were written on
 2026-12-28. The user asked for 36 that day, answered 37, 38, 39 and 41 with their defaults on
 2026-12-29, and 40 with its other choice, 42 to 46 with their defaults the same day, 47 to 64 with
-theirs on 2026-12-30, 65 to 68 with theirs on 2026-12-31, and 69 to 71 with theirs on 2027-01-01; the others wait for an answer. Each has a default,
+theirs on 2026-12-30, 65 to 68 with theirs on 2026-12-31, and 69 to 71, 81 and 82 with theirs on 2027-01-01; the others wait for an answer. Each has a default,
 and it is enough to tick the decisions of one phase before that phase starts. A phase follows
 them as written, and one that needs a decision is not started until it is ticked. To change one, edit it here before starting the phase it belongs to.
 
@@ -684,7 +684,7 @@ them as written, and one that needs a decision is not started until it is ticked
   hosted with the web app, fetched only when needed, never in the Android app.
   Other choices: as today, fetched from Google's font server on first need.
 
-- [ ] **81. Where Today lives (Phase 44).**
+- [x] **81. Where Today lives (Phase 44).**
   Default: a page in the menu, the first row, for every account type, and found by the menu
   search. The app opens where it opens now, on the account it was left on, so nothing changes
   for people who keep only a cash book and the start is as fast as today.
@@ -692,7 +692,7 @@ them as written, and one that needs a decision is not started until it is ticked
   something due; people with cash books only still open the last cash book. It is seen more,
   and it changes what such people see first when they open the app.
 
-- [ ] **82. A note at the end of the day (Phase 44).**
+- [x] **82. A note at the end of the day (Phase 44).**
   Default: built, and off until the person turns it on in Settings. It says the day's totals at
   a time they pick, such as "Today: in 4,200, out 3,100". Nothing counts days in a row.
   Other choices: left out, which keeps the phase smaller; or on for everyone from the start,

@@ -13,7 +13,7 @@ import '../../state/settings_controller.dart';
 import '../help/videos.dart';
 
 /// What stands for an amount while Hide amounts is on, whatever the amount.
-const hiddenAmount = '••••';
+const hiddenAmount = Fmt.hidden;
 
 /// Marks a value for [marked], which finds it wherever a language puts it in the sentence.
 String mark(String value) => '\u0002$value\u0002';

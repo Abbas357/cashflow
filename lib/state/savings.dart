@@ -274,11 +274,11 @@ String saveReminderText(GoalProgress g) {
   return savingsWords.remindSavePace(g.goal.name, Fmt.money(g.left), Fmt.money(pace), Fmt.dayShort(g.goal.targetOn!));
 }
 
-Future<List<DueItem>> savingsDue(LedgerRepository repo) async {
+Future<List<DueItem>> savingsDue(LedgerRepository repo, {bool forToday = false}) async {
   await savingsTexts.follow();
   final accounts = {
     for (final a in await repo.accounts())
-      if (a.type == AccountType.savings && a.canEdit) a.id: a.name,
+      if (a.type == AccountType.savings && (forToday || a.canEdit)) a.id: a.name,
   };
   if (accounts.isEmpty) return const [];
   final savings = SavingsRepository(repo);

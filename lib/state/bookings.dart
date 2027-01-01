@@ -6,6 +6,7 @@ import '../data/repositories/booking_repository.dart';
 import '../data/repositories/ledger_repository.dart';
 import '../l10n/bookings_texts.dart';
 import '../l10n/shared_texts.dart';
+import '../services/notifier.dart' show thingAddress;
 import '../services/receipt.dart';
 import '../services/reminders.dart';
 import 'booking_paper.dart';
@@ -589,13 +590,24 @@ String bookingAskText(BookingState b, String business) {
   return ask(shop.isEmpty ? 'none' : 'shop', _first(b.name), shop, b.when, Fmt.money(b.balance));
 }
 
-String bookingStartText(BookingState b) {
+/// [days] are left until it starts.
+String bookingStartText(BookingState b, [int days = 1]) {
   final place = b.booking.place.trim();
-  return place.isEmpty ? bookingsWords.remindStart(b.name, b.things) : bookingsWords.remindStartAt(b.name, b.things, place);
+  final w = bookingsWords;
+  final day = Fmt.dayNoYear(b.starts);
+  return switch (days) {
+    < 0 => w.remindStartLate(b.name, b.things, day),
+    0 => place.isEmpty ? w.remindStartToday(b.name, b.things) : w.remindStartTodayAt(b.name, b.things, place),
+    1 => place.isEmpty ? w.remindStart(b.name, b.things) : w.remindStartAt(b.name, b.things, place),
+    _ => place.isEmpty ? w.remindStartOn(day, b.name, b.things) : w.remindStartOnAt(day, b.name, b.things, place),
+  };
 }
 
-String bookingBackText(BookingState b, int days) =>
-    days >= 0 ? bookingsWords.remindBack(b.things, b.name) : bookingsWords.remindBackLate(-days, b.things, b.name);
+String bookingBackText(BookingState b, int days) => switch (days) {
+  > 0 => bookingsWords.remindBackOn(Fmt.dayNoYear(b.ends), b.things, b.name),
+  0 => bookingsWords.remindBack(b.things, b.name),
+  _ => bookingsWords.remindBackLate(-days, b.things, b.name),
+};
 
 String bookingOwedText(BookingState b) => bookingsWords.remindOwed(b.name, Fmt.money(b.balance), Fmt.dayShort(b.starts));
 
@@ -672,34 +684,49 @@ MoneyReceipt bookingReceipt(
 }
 
 /// The day before a booking, each day something is not back, and while money is owed after the return.
-Future<List<DueItem>> bookingsDue(LedgerRepository repo) async {
+Future<List<DueItem>> bookingsDue(LedgerRepository repo, {bool forToday = false}) async {
   await bookingsTexts.follow();
   final accounts = {
     for (final a in await repo.accounts())
-      if (a.type == AccountType.bookings && a.canEdit) a.id: a.name,
+      if (a.type == AccountType.bookings && (forToday || a.canEdit)) a.id: a.name,
   };
   if (accounts.isEmpty) return const [];
   final store = BookingRepository(repo);
   final out = <DueItem>[];
   for (final MapEntry(key: id, value: name) in accounts.entries) {
     final book = await store.book(id);
+    String? address(BookingState b) => forToday ? thingAddress(id, b.id) : null;
     for (final b in book.bookings) {
       switch (b.status) {
         case BookingStatus.booked:
-          if (dayOf(b.starts).isAfter(book.today)) {
+          final starts = dayOf(b.starts);
+          // A reminder comes the day before; Today has the day itself, and after it what was not handed over.
+          final ahead = forToday ? 0 : 1;
+          if (forToday || starts.isAfter(book.today)) {
             out.add(
               DueItem(
                 key: 'bookings:start:${b.id}',
-                due: dayAfter(dayOf(b.starts), -1),
+                due: dayAfter(starts, -ahead),
                 title: name,
                 account: id,
-                say: (_) => bookingStartText(b),
+                say: (days) => bookingStartText(b, days + ahead),
                 nudge: true,
+                address: address(b),
               ),
             );
           }
         case BookingStatus.out:
-          out.add(DueItem(key: 'bookings:back:${b.id}', due: dayOf(b.ends), title: name, account: id, say: (days) => bookingBackText(b, days), before: 0));
+          out.add(
+            DueItem(
+              key: 'bookings:back:${b.id}',
+              due: dayOf(b.ends),
+              title: name,
+              account: id,
+              say: (days) => bookingBackText(b, days),
+              before: 0,
+              address: address(b),
+            ),
+          );
         case BookingStatus.returned:
           if (b.owing) {
             out.add(
@@ -710,6 +737,9 @@ Future<List<DueItem>> bookingsDue(LedgerRepository repo) async {
                 account: id,
                 say: (_) => bookingOwedText(b),
                 before: 0,
+                amount: b.balance,
+                collect: true,
+                address: address(b),
               ),
             );
           }

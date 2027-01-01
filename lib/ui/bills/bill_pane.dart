@@ -10,19 +10,18 @@ import '../../l10n/shared_texts.dart';
 import '../../state/bills_controller.dart';
 import '../debt/debt_widgets.dart' show DebtButton;
 import '../reports/charts.dart';
-import '../todo/todo_pane.dart' show todoPageRoute;
 import '../widgets/common.dart';
 import '../widgets/lazy_rows.dart';
+import '../widgets/opens_thing.dart';
 import 'bill_form.dart';
 import 'bills_widgets.dart';
 import 'pay_form.dart';
 
-/// Under the name a thing to do opens with, so a tapped reminder closes it too.
 void openBillPage(BuildContext context, String id) {
   final bills = context.read<BillsController>();
   Navigator.of(context).push(
     MaterialPageRoute<void>(
-      settings: const RouteSettings(name: todoPageRoute),
+      settings: thingPage,
       builder: (_) => ChangeNotifierProvider.value(value: bills, child: BillPage(billId: id)),
     ),
   );

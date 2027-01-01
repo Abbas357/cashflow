@@ -434,12 +434,12 @@ List<({String productId, DateTime expiry, double quantity})> expiringStock(
   return out;
 }
 
-Future<List<DueItem>> shopDue(LedgerRepository repo) async {
+Future<List<DueItem>> shopDue(LedgerRepository repo, {bool forToday = false}) async {
   await debtTexts.follow();
   await shopTexts.follow();
   final shops = [
     for (final a in await repo.accounts())
-      if (a.type == AccountType.shop && a.canEdit) a,
+      if (a.type == AccountType.shop && (forToday || a.canEdit)) a,
   ];
   final shop = ShopRepository(repo);
   return [
@@ -458,6 +458,8 @@ Future<List<DueItem>> shopDue(LedgerRepository repo) async {
                 theyOwe: p.theyOwe,
                 days: days,
               ),
+              amount: lot.remaining,
+              collect: p.theyOwe,
             ),
   ];
 }

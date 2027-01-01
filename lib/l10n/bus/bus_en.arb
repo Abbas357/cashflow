@@ -637,6 +637,24 @@
       }
     }
   },
+  "dueOn": "{count, plural, =1{{trip}, {day} at {time}: 1 seat is reserved and not paid} other{{trip}, {day} at {time}: {count} seats are reserved and not paid}}",
+  "@dueOn": {
+    "description": "On the page Today. The first value names the route; the day is such as \"Mon, 4 Jan\".",
+    "placeholders": {
+      "trip": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "everyDay": "Every day",
   "@everyDay": {
     "description": "A bus that leaves every day of the week."

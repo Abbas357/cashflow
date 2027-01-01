@@ -440,6 +440,14 @@ Run these from this folder, in any terminal.
   fold it to icons (`Ctrl+B`), search everything (`Ctrl+K`). Folded, the
   logo at its top turns into the button that opens it when the pointer is
   over it. Wide screens add an overview panel.
+* **Today**: the first row of the menu, for every type. It lists what is late, due
+  today, in the next 7 days and in the next 30, from all accounts, with the sums to
+  pay and to collect, and the cash in hand of all cash books beside it. When what is
+  to pay in 7 days is more than the cash, it says by how much; money to collect is
+  shown apart and never counted. A tap opens the thing itself or its account. Each
+  row is what the type's own book says (`lib/services/due_sources.dart`, the source of
+  the reminders too), put together in `lib/state/today.dart`. In Settings the hours of
+  the reminders can be changed, and a note at the end of the day can be turned on.
 * **One menu that knows the account**: its first section is named after the
   open account's type and holds that type's pages (Home, a Reports group,
   the Activity log for cash books); Manage and App are the same everywhere.
@@ -612,7 +620,7 @@ folder for each set, in English (`lib/l10n/shared/shared_en.arb`), and the code
 asks for one by its name: `texts.save`, or `texts.memberRemoveTitle(name)` for one with
 a value. The set `shared` is what the first screen and all account types
 share. Every other account type has a set of its own, asked for as `debtWords.<name>`,
-`feesWords.<name>` and so on, and so has Help. Bills and the things to do share one.
+`feesWords.<name>` and so on, and so have Help and Today. Bills and the things to do share one.
 
 To add or change a text, edit the `.arb` file and run:
 

@@ -650,6 +650,12 @@ class HelpTextsEn extends HelpTexts {
   String get remindersTailor => 'A tailor is reminded the day before a delivery or a trial, on the day, and while an order is late.';
 
   @override
+  String get remindersTimes => 'Reminder times in Settings changes the hours of your reminders. Midday and evening can be switched off.';
+
+  @override
+  String get remindersNote => 'A note at the end of the day, in Settings, tells you what came in and went out that day. It is off until you turn it on.';
+
+  @override
   String get remindersThings => 'A thing to do reminds you at the time you set, or that morning, and the days before if you choose. Tap the reminder to open it. Android can show it a few minutes after its time.';
 
   @override
@@ -858,6 +864,21 @@ class HelpTextsEn extends HelpTexts {
 
   @override
   String get tailorWhat => 'Add account, then Tailor, keeps your customers\' measurements, the orders with their delivery days, and who still owes. Cloth you sell from stock belongs in a Shop account beside it, the pay of helpers in Staff and Salary, and a formal invoice for other work in Invoices.';
+
+  @override
+  String get todayWhat => 'Today, the first row of the menu, shows what is late, due today, due in the next 7 days and due in the next 30 days, from all your accounts together. Red is to pay, green is to collect.';
+
+  @override
+  String get todayOpen => 'Tap a row to open it. A bill, a thing to do, a loan, a tenancy, an invoice, a booking, an order or a plan you pay opens itself; the others open their account.';
+
+  @override
+  String get todayCash => 'Cash in hand is the balance of all your cash books, with what came in and went out today. Accounts in different currencies are never added together.';
+
+  @override
+  String get todayShort => 'When you have less cash than you must pay in the next 7 days, Today says by how much. Money you are to collect is shown apart and not counted, because it may not come.';
+
+  @override
+  String get todayAfford => 'Can I afford it? opens your Bills, To-do and Subscriptions account, where you can check a price.';
 
   @override
   String get transfersBoth => 'It writes a Cash Out and a matching Cash In. Changing one side changes both.';

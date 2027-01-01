@@ -13,6 +13,7 @@ import '../dues/cash_book_choice.dart';
 import '../entry/attachments.dart';
 import '../people/send_reminder.dart';
 import '../widgets/common.dart';
+import '../widgets/opens_thing.dart';
 import 'customers.dart';
 import 'order_form.dart';
 import 'receive_form.dart';
@@ -22,7 +23,7 @@ import 'tailor_widgets.dart';
 void openOrderPage(BuildContext context, String orderId) {
   final c = context.read<TailorController>();
   Navigator.of(context).push(
-    MaterialPageRoute<void>(builder: (_) => ChangeNotifierProvider.value(value: c, child: _OrderPage(orderId: orderId))),
+    MaterialPageRoute<void>(settings: thingPage, builder: (_) => ChangeNotifierProvider.value(value: c, child: _OrderPage(orderId: orderId))),
   );
 }
 

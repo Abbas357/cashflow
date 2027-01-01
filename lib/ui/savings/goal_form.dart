@@ -14,6 +14,7 @@ import '../../services/notifier.dart';
 import '../../data/models/models.dart';
 import '../../state/savings_controller.dart';
 import '../../state/settings_controller.dart';
+import '../../state/todo.dart' show todoTime;
 import '../debt/debt_widgets.dart' show DebtButton;
 import '../entry/calculator_sheet.dart';
 import '../guide/spot.dart';
@@ -431,7 +432,7 @@ class _GoalFormPageState extends State<GoalFormPage> {
             const SizedBox(height: 6),
             Text(
               [
-                savingsWords.formRemindText(remindLabel(_remind, _remindDay)),
+                savingsWords.formRemindText(remindLabel(_remind, _remindDay), todoTime(context.read<SettingsController>().reminderHours.rest)),
                 if (_remind == RemindEvery.monthly && _remindDay > 28) savingsWords.formRemindShort,
               ].join(' '),
               style: t.bodySmall,

@@ -12,12 +12,13 @@ import '../../l10n/shared_texts.dart';
 import '../../state/booking_controller.dart';
 import '../guide/spot.dart';
 import '../widgets/common.dart';
+import '../widgets/opens_thing.dart';
 import 'booking_widgets.dart';
 
 void openBookingItems(BuildContext context) {
   final c = context.read<BookingController>();
   Navigator.of(context).push(
-    MaterialPageRoute<void>(builder: (_) => ChangeNotifierProvider.value(value: c, child: const BookingItemsPage())),
+    MaterialPageRoute<void>(settings: thingPage, builder: (_) => ChangeNotifierProvider.value(value: c, child: const BookingItemsPage())),
   );
 }
 

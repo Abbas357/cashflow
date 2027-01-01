@@ -402,6 +402,18 @@ abstract class InstalmentsTexts {
   /// **'{count, plural, =1{1 late charge due today, {amount}} other{{count} late charges due today, {amount}}}'**
   String dueItemDueCharges(int count, String amount);
 
+  /// On the page Today, to the one who collects. The day is such as "Mon, 4 Jan".
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 instalment due {day}, {amount}} other{{count} instalments due {day}, {amount}}}'**
+  String dueItemDueOn(int count, String amount, String day);
+
+  /// On the page Today, to the one who collects. The day is such as "Mon, 4 Jan".
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 late charge due {day}, {amount}} other{{count} late charges due {day}, {amount}}}'**
+  String dueItemDueOnCharges(int count, String amount, String day);
+
   /// A notification to the one who collects.
   ///
   /// In en, this message translates to:

@@ -59,6 +59,14 @@
 - [ ] With the lock on, a reminder reads "Something is due. Open the app to see it." and its tap opens the right thing after the lock.
 - [ ] The eye in the top bar: dots on the first screen of two kinds of account, and a report still shows the amounts.
 
+## Today and the reminder times
+
+- [ ] Menu, Today, on a phone with accounts of several types: every row opens the right thing or account, and Back leads back.
+- [ ] Settings, Reminder times: change Morning to a few minutes ahead with a bill due today. The reminder comes at that time, once, and its tap opens the app.
+- [ ] Switch Midday and Evening off: no second and third reminder that day. Switch them on again: they come at 1 and 6.
+- [ ] Turn on the note at the end of the day, a few minutes ahead, and write an entry after it: the note has that entry in it. A tap opens the app. The next evening it comes without the app being opened.
+- [ ] With amounts hidden the note reads "Your totals for today are ready".
+
 ## Shortcuts on the icon
 
 - [ ] App closed, a long press on its icon shows Cash In and Cash Out with their pictures. Cash Out opens that form in a cash book.

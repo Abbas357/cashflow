@@ -18,8 +18,10 @@ import '../../services/update_check.dart';
 import '../../services/usage_counts.dart';
 import '../../state/ledger_controller.dart';
 import '../../state/settings_controller.dart';
+import '../parts.dart';
 import '../widgets/common.dart';
 import '../widgets/currency_picker.dart';
+import '../widgets/part.dart';
 import '../widgets/phone_country_picker.dart';
 import 'app_lock_tiles.dart';
 import 'profile_page.dart';
@@ -270,6 +272,7 @@ class SettingsPage extends StatelessWidget {
                       }
                     },
                   ),
+                if (Notifier.supported) PartView(reminderTimesPart, reminderTimes),
                 if (signedIn)
                   SwitchListTile(
                     secondary: const Icon(Icons.forward_to_inbox_outlined),

@@ -357,8 +357,8 @@ abstract class SavingsTexts {
   /// The value is a text such as "Every Monday".
   ///
   /// In en, this message translates to:
-  /// **'{when} at 10 in the morning, until the goal is reached.'**
-  String formRemindText(String when);
+  /// **'{when} at {time}, until the goal is reached.'**
+  String formRemindText(String when, String time);
 
   /// A choice: a reminder every week.
   ///

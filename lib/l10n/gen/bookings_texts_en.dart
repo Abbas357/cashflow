@@ -908,6 +908,11 @@ class BookingsTextsEn extends BookingsTexts {
   }
 
   @override
+  String remindBackOn(String day, String things, String name) {
+    return 'Due back $day: $things from $name';
+  }
+
+  @override
   String remindOwed(String name, String amount, String day) {
     return 'Unpaid: $name owes $amount for the booking of $day';
   }
@@ -918,8 +923,33 @@ class BookingsTextsEn extends BookingsTexts {
   }
 
   @override
+  String remindStartLate(String name, String things, String day) {
+    return 'Not handed over: $name, $things, from $day';
+  }
+
+  @override
   String remindStartAt(String name, String things, String place) {
     return 'Tomorrow: $name, $things at $place';
+  }
+
+  @override
+  String remindStartOn(String day, String name, String things) {
+    return 'Starts $day: $name, $things';
+  }
+
+  @override
+  String remindStartOnAt(String day, String name, String things, String place) {
+    return 'Starts $day: $name, $things at $place';
+  }
+
+  @override
+  String remindStartToday(String name, String things) {
+    return 'Starts today: $name, $things';
+  }
+
+  @override
+  String remindStartTodayAt(String name, String things, String place) {
+    return 'Starts today: $name, $things at $place';
   }
 
   @override

@@ -409,6 +409,21 @@
       }
     }
   },
+  "dueNoticeOn": "Due back {day}: {patient}, to see {doctor}",
+  "@dueNoticeOn": {
+    "description": "A next visit, on the page Today. The day is such as \"Mon, 4 Jan\".",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "patient": {
+        "type": "String"
+      },
+      "doctor": {
+        "type": "String"
+      }
+    }
+  },
   "editNamed": "Edit {name}",
   "@editNamed": {
     "description": "A title. The name of a doctor or of a service.",
@@ -544,11 +559,14 @@
   "@nextRemind": {
     "description": "A title."
   },
-  "nextReminded": "You are reminded that morning: {date}.",
+  "nextReminded": "You are reminded on {date} at {time}.",
   "@nextReminded": {
     "description": "Under the day of the next visit.",
     "placeholders": {
       "date": {
+        "type": "String"
+      },
+      "time": {
         "type": "String"
       }
     }

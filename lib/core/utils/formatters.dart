@@ -25,6 +25,10 @@ class Fmt {
   static String _device = '';
   static String? _book;
   static String? _other;
+  static bool _covered = false;
+
+  /// What stands for an amount that is hidden, whatever the amount.
+  static const hidden = '••••';
 
   /// What stands beside an amount: the symbol of the open book, or the device's when that book has none of its own.
   static String get currency => _other ?? _book ?? _device;
@@ -51,6 +55,7 @@ class Fmt {
 
   /// [symbol] is for an amount of a book that need not be the open one.
   static String money(num value, {bool signed = false, String? symbol}) {
+    if (_covered) return hidden;
     final currency = symbol ?? Fmt.currency;
     final sign = value < 0 ? '-' : (signed && value > 0 ? '+' : '');
     final body = number(value.abs());
@@ -69,6 +74,17 @@ class Fmt {
       return write();
     } finally {
       _other = was;
+    }
+  }
+
+  /// [write], a text whose amounts may not be read over a shoulder.
+  static T covered<T>(T Function() write) {
+    final was = _covered;
+    _covered = true;
+    try {
+      return write();
+    } finally {
+      _covered = was;
     }
   }
 

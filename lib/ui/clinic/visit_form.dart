@@ -11,6 +11,8 @@ import '../../l10n/clinic_texts.dart';
 import '../../l10n/shared_texts.dart';
 import '../../services/contact_picker.dart';
 import '../../state/clinic_controller.dart';
+import '../../state/settings_controller.dart';
+import '../../state/todo.dart' show todoTime;
 import '../dues/cash_book_choice.dart';
 import '../people/person_fields.dart';
 import '../widgets/common.dart';
@@ -606,7 +608,10 @@ class _VisitFormPageState extends State<VisitFormPage> {
           if (_next != null)
             Padding(
               padding: const EdgeInsets.only(top: 6, left: 4),
-              child: Text(clinicWords.nextReminded(Fmt.day(_next!)), style: t.bodySmall?.copyWith(color: c.muted)),
+              child: Text(
+                clinicWords.nextReminded(Fmt.day(_next!), todoTime(context.read<SettingsController>().reminderHours.rest)),
+                style: t.bodySmall?.copyWith(color: c.muted),
+              ),
             ),
           if (editing == null) ...[
             section(clinicWords.visitPaidNow),

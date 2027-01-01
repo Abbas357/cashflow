@@ -25,6 +25,13 @@ List<HelpTopic> get _topics => [
     helpWords.accountsEdit,
     helpWords.accountsOrder,
   ]),
+  HelpTopic(Icons.today_outlined, texts.today, [
+    helpWords.todayWhat,
+    helpWords.todayOpen,
+    helpWords.todayCash,
+    helpWords.todayShort,
+    helpWords.todayAfford,
+  ]),
   HelpTopic(Icons.add_circle_outline_rounded, helpWords.entriesTitle, [
     helpWords.entriesButtons,
     helpWords.entriesAmount,
@@ -306,6 +313,8 @@ List<HelpTopic> get _topics => [
     helpWords.remindersTailor,
     helpWords.remindersThings,
     helpWords.remindersInstalments,
+    helpWords.remindersTimes,
+    helpWords.remindersNote,
     helpWords.remindersAndroid,
     helpWords.remindersWeb,
     helpWords.remindersChange,

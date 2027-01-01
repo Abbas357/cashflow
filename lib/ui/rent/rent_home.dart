@@ -18,6 +18,7 @@ import '../navigation/app_menu.dart';
 import '../sharing/invite_widgets.dart';
 import '../widgets/common.dart';
 import '../widgets/lazy_rows.dart';
+import '../widgets/opens_thing.dart';
 import 'collect_form.dart';
 import 'rent_dialogs.dart';
 import 'rent_widgets.dart';
@@ -52,7 +53,7 @@ class _RentView extends StatefulWidget {
   State<_RentView> createState() => _RentViewState();
 }
 
-class _RentViewState extends State<_RentView> {
+class _RentViewState extends State<_RentView> with OpensThing {
   static const _beside = 900.0;
 
   String? _selected;
@@ -69,9 +70,18 @@ class _RentViewState extends State<_RentView> {
     final rent = _rent;
     Navigator.of(context).push(
       MaterialPageRoute<void>(
+        settings: thingPage,
         builder: (_) => ChangeNotifierProvider.value(value: rent, child: UnitPage(unitId: u.unit.id)),
       ),
     );
+  }
+
+  /// A tenancy: in its unit while it lives there, else on its own page.
+  @override
+  void showThing(String id) {
+    final unit = _rent.book.unitOf(id);
+    if (_rent.tenancy(id) == null) return toast(context, texts.thingGone);
+    unit != null && unit.tenant?.id == id ? _open(unit) : openTenancyPage(context, id);
   }
 
   bool _writable() {
@@ -112,6 +122,7 @@ class _RentViewState extends State<_RentView> {
   @override
   Widget build(BuildContext context) {
     final rent = context.watch<RentController>();
+    watchThing(rent.loading ? null : rent.accountId);
     final menuButton = MediaQuery.sizeOf(context).width < Breakpoints.desktop;
     final book = rent.book;
 

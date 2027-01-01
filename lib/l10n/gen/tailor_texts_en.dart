@@ -406,6 +406,11 @@ class TailorTextsEn extends TailorTexts {
   }
 
   @override
+  String dueTrialOn(String day, String number, String name) {
+    return 'Trial $day: order $number, $name';
+  }
+
+  @override
   String get fewer => 'One fewer';
 
   @override

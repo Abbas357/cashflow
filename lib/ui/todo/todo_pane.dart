@@ -10,18 +10,16 @@ import '../../state/todo_controller.dart';
 import '../debt/debt_widgets.dart' show DebtButton;
 import '../people/send_reminder.dart';
 import '../widgets/common.dart';
+import '../widgets/opens_thing.dart';
 import 'finish_form.dart';
 import 'todo_form.dart';
 import 'todo_widgets.dart';
-
-/// The name of the route a thing opens in on a phone.
-const todoPageRoute = 'todo-page';
 
 void openTodoPage(BuildContext context, String id) {
   final c = context.read<TodoController>();
   Navigator.of(context).push(
     MaterialPageRoute<void>(
-      settings: const RouteSettings(name: todoPageRoute),
+      settings: thingPage,
       builder: (_) => ChangeNotifierProvider.value(value: c, child: _TodoPage(id: id)),
     ),
   );

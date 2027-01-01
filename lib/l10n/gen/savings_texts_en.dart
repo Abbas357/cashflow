@@ -198,8 +198,8 @@ class SavingsTextsEn extends SavingsTexts {
   String get formRemindShort => 'In shorter months, on the last day.';
 
   @override
-  String formRemindText(String when) {
-    return '$when at 10 in the morning, until the goal is reached.';
+  String formRemindText(String when, String time) {
+    return '$when at $time, until the goal is reached.';
   }
 
   @override

@@ -775,9 +775,6 @@ class BillsTextsEn extends BillsTexts {
   String get homeEmptyText => 'Add your bills and subscriptions, and what you plan to buy, must collect or have to pay. You are reminded before each one, see what it all comes to, and can keep the money in your cash book too.';
 
   @override
-  String get homeGone => 'That is no longer here.';
-
-  @override
   String get homeNothingChosen => 'Nothing chosen';
 
   @override

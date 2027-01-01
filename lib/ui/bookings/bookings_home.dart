@@ -18,6 +18,7 @@ import '../navigation/app_menu.dart';
 import '../sharing/invite_widgets.dart';
 import '../widgets/common.dart';
 import '../widgets/lazy_rows.dart';
+import '../widgets/opens_thing.dart';
 import 'booking_form.dart';
 import 'booking_pane.dart';
 import 'booking_widgets.dart';
@@ -50,7 +51,7 @@ class _BookingsView extends StatefulWidget {
   State<_BookingsView> createState() => _BookingsViewState();
 }
 
-class _BookingsViewState extends State<_BookingsView> {
+class _BookingsViewState extends State<_BookingsView> with OpensThing {
   static const _beside = 900.0;
 
   String? _selected;
@@ -78,6 +79,12 @@ class _BookingsViewState extends State<_BookingsView> {
       return;
     }
     openBookingPage(context, b.id);
+  }
+
+  @override
+  void showThing(String id) {
+    final b = _c.booking(id);
+    b == null ? toast(context, texts.thingGone) : _open(b);
   }
 
   Future<void> _new() async {
@@ -109,7 +116,7 @@ class _BookingsViewState extends State<_BookingsView> {
   void _calendar() {
     final c = _c;
     Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => ChangeNotifierProvider.value(value: c, child: const _CalendarPage())),
+      MaterialPageRoute<void>(settings: thingPage, builder: (_) => ChangeNotifierProvider.value(value: c, child: const _CalendarPage())),
     );
   }
 
@@ -122,6 +129,7 @@ class _BookingsViewState extends State<_BookingsView> {
   @override
   Widget build(BuildContext context) {
     final c = context.watch<BookingController>();
+    watchThing(c.loading ? null : c.accountId);
     final menuButton = MediaQuery.sizeOf(context).width < Breakpoints.desktop;
     final book = c.book;
 

@@ -3,6 +3,39 @@
 One short section per finished phase: what later phases can rely on, and what was left open. It
 records only what still stands; the full story is in `git log`. Phase status is in `Prompt.md`.
 
+## Phase 44, part a: The Today page, reminder times and the note of the day (2027-01-01)
+
+44.1 to 44.3, decisions 81 and 82 with their defaults. No table, no migration, no package, no new local version. What part b
+and later phases can rely on:
+
+- **`DueItem` carries an amount and a side** (`amount`, `collect`, both may be left out), and a source is asked with `forToday` for what
+  Today shows and a reminder does not: accounts that can only be viewed, things to do whose reminder is off, and the address of the
+  thing. A new type with a due day fills them in its own function in `lib/state/`; Today works out no day and no amount.
+- **With `forToday` nothing is missing and nothing is there twice**, so that "Short by" is right. Where the phase file named only the
+  next due day, this gives more: every unpaid day of a bill within 30 days, every coming instalment I pay, the fees of earlier
+  months, and the last pay day that has passed while somebody is still owed. Unpaid salary is carried to the next pay day in a reminder;
+  in Today each pay day has only what it adds. A booking stands on the day it starts, and stays as late until it is handed over.
+- **`TodayBook`** (`lib/state/today.dart`) is the groups, the sums by currency, the cash in hand and the shortfalls; `TodayPage` only draws it.
+- **`OpensThing`** (`lib/ui/widgets/opens_thing.dart`): a type's main screen opens the thing `openThing` names. Bills, Debt Tracker, Rent,
+  Invoices, Bookings, Tailor and Instalments have it. A page it may close is pushed with `settings: thingPage`. The taps on
+  reminders are as before: only a thing to do has an address there.
+- **Reminder times** are `SettingsController.reminderHours` (`usualHours` is what they were). They are shown only where reminders can be set ahead,
+  which is Android: a browser says what is due once the page is open. A bus trip's reminder comes the day before when the chosen
+  hour is after its seats are given up (`DueItem.until`).
+- **The note** (`lib/services/day_note.dart`) is set for 7 evenings ahead on a phone and written again when the books change. It is there
+  with reminders off too. It and the settings rows are parts of their own on the web.
+- **`addAccount(type:)`** opens the form of a new account with the type picked.
+- **Android download**: 22.20 MB (22,200,212 bytes) after 22.12 MB (22,123,657 bytes), 77 KB more; 45.16 MB on the phone after 45.42 MB.
+- **Web**: `main.dart.js` 5,029,888 bytes after 5,022,947 (1,461,569 packed after 1,459,449), `main.dart.wasm` 5,037,099 after
+  5,030,376. A start on a cash book fetches the same 3 files as before; Today is 24 KB more when it is opened.
+- Tests: `today_test.dart`, 5. Scenes `today <size>_<look>` and `today none <size>_<look>` in the picture run.
+- **Checked** on a release build in Chromium with the cloud blocked, 390 wide in light and 1440 wide in dark: a new install, Can I afford it? with
+  no account for it, a bill due today, the line "Short by", the tap that opens the bill, and the note switched on; Today in WebAssembly too.
+  281 pictures of the other types on a phone at the commit before and after: the same but for the menu, which has the row Today, and for
+  what is made up at each run (codes, draws, the order of two payers).
+- **Not tried**: a real phone with a changed hour, the note, and a tap on either. The steps are under "Today and the reminder times" in
+  `docs/checklists/whole-app.md`.
+
 ## Phase 40, part d: The words of Fees, Staff, Invoices, Bookings, Clinic and Instalments out of the code (2027-01-01)
 
 40.3 to 40.6 for the last six types: 1,671 texts in 6 sets (Fees 245, Staff 259, Invoices 214, Bookings 288, Clinic 305,

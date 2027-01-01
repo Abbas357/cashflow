@@ -1,0 +1,203 @@
+{
+  "@@locale": "en",
+  "afford": "Can I afford it?",
+  "@afford": {
+    "description": "A row that leads to an account of the type Bills, To-do and Subscriptions, where the answer is."
+  },
+  "affordAdd": "Add an account of {type} to see it",
+  "@affordAdd": {
+    "description": "Under \"Can I afford it?\", when there is no such account. The value is the name of an account type.",
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "affordChoose": "Choose the account to see it in",
+  "@affordChoose": {
+    "description": "Under \"Can I afford it?\" and above a list of accounts."
+  },
+  "affordOpen": "See it in {account}",
+  "@affordOpen": {
+    "description": "Under \"Can I afford it?\". The value is the name of an account.",
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "cash": "Cash in hand",
+  "@cash": {
+    "description": "Above the sum of all cash books."
+  },
+  "collectByThen": "To collect by then: {amount}",
+  "@collectByThen": {
+    "description": "Under what is to pay in the next 7 days.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "groupLate": "Late",
+  "@groupLate": {
+    "description": "Above what was due before today."
+  },
+  "groupMonth": "Next 30 days",
+  "@groupMonth": {
+    "description": "Above what is due after the next 7 days."
+  },
+  "groupWeek": "Next 7 days",
+  "@groupWeek": {
+    "description": "Above what is due from tomorrow on."
+  },
+  "inToday": "In today",
+  "@inToday": {
+    "description": "Beside an amount: the Cash In of today."
+  },
+  "leftOut": "Not counted, as no cash book is in that currency: {amounts} to pay.",
+  "@leftOut": {
+    "description": "Under what is to pay in the next 7 days. The value is one amount, or several with commas.",
+    "placeholders": {
+      "amounts": {
+        "type": "String"
+      }
+    }
+  },
+  "none": "Nothing is due in the next 30 days",
+  "noneText": "What you have to pay or collect shows here, from all your accounts.",
+  "note": "A note at the end of the day",
+  "@note": {
+    "description": "A switch in Settings."
+  },
+  "noteMore": "{first}; in {cashIn}, out {cashOut}",
+  "@noteMore": {
+    "description": "A notification. The first value says the same for another currency: \"Today: in Rs 4,200, out Rs 3,100\".",
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "cashIn": {
+        "type": "String"
+      },
+      "cashOut": {
+        "type": "String"
+      }
+    }
+  },
+  "noteNothing": "Nothing was written today",
+  "@noteNothing": {
+    "description": "A notification in the evening: no Cash In and no Cash Out."
+  },
+  "noteReady": "Your totals for today are ready",
+  "@noteReady": {
+    "description": "A notification in the evening, when amounts are hidden."
+  },
+  "noteText": "What came in and went out that day, over all your cash books",
+  "@noteText": {
+    "description": "Under \"A note at the end of the day\"."
+  },
+  "noteTextWeb": "What came in and went out that day, over all your cash books, while this page is open",
+  "@noteTextWeb": {
+    "description": "Under \"A note at the end of the day\", in a browser."
+  },
+  "noteTime": "Time of the note",
+  "@noteTime": {
+    "description": "Beside a time, in Settings."
+  },
+  "noteToday": "Today: in {cashIn}, out {cashOut}",
+  "@noteToday": {
+    "description": "A notification in the evening: the Cash In and the Cash Out of the day.",
+    "placeholders": {
+      "cashIn": {
+        "type": "String"
+      },
+      "cashOut": {
+        "type": "String"
+      }
+    }
+  },
+  "outToday": "Out today",
+  "@outToday": {
+    "description": "Beside an amount: the Cash Out of today."
+  },
+  "short": "To pay in the next 7 days: {pay}. Cash in hand: {cash}. Short by {short}.",
+  "@short": {
+    "description": "What is late counts too.",
+    "placeholders": {
+      "pay": {
+        "type": "String"
+      },
+      "cash": {
+        "type": "String"
+      },
+      "short": {
+        "type": "String"
+      }
+    }
+  },
+  "times": "Reminder times",
+  "@times": {
+    "description": "A row in Settings and the title of what it opens."
+  },
+  "timesDay": "On the day itself",
+  "@timesDay": {
+    "description": "Above the times Morning, Midday and Evening."
+  },
+  "timesEvening": "Evening",
+  "@timesEvening": {
+    "description": "A time at which reminders come."
+  },
+  "timesMidday": "Midday",
+  "@timesMidday": {
+    "description": "A time at which reminders come."
+  },
+  "timesMorning": "Morning",
+  "@timesMorning": {
+    "description": "A time at which reminders come."
+  },
+  "timesRest": "Other days",
+  "@timesRest": {
+    "description": "A time at which reminders come: the day before and the days after."
+  },
+  "timesRestText": "The day before, the days it is late, and what is said only once",
+  "@timesRestText": {
+    "description": "Under \"Other days\"."
+  },
+  "timesTodo": "A thing to do keeps its own time. One without a time reminds at {time}.",
+  "@timesTodo": {
+    "description": "Under the reminder times.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "toCollect": "To collect {amount}",
+  "@toCollect": {
+    "description": "Beside the name of a group, such as \"Next 7 days\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "toPay": "To pay {amount}",
+  "@toPay": {
+    "description": "Beside the name of a group, such as \"Next 7 days\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "unread": "What is due in {types} could not be read, so it is not here.",
+  "@unread": {
+    "description": "The value is the name of an account type, or several with commas.",
+    "placeholders": {
+      "types": {
+        "type": "String"
+      }
+    }
+  }
+}

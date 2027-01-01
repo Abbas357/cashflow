@@ -9,18 +9,21 @@ import '../../state/ledger_controller.dart';
 import '../widgets/common.dart';
 import 'type_icon.dart';
 
-Future<Account?> addAccount(BuildContext context) =>
-    openAdaptive<Account>(context, const NewAccountPage(), width: 720, height: 600);
+/// [type] is already picked, where only one will do.
+Future<Account?> addAccount(BuildContext context, {AccountType? type}) =>
+    openAdaptive<Account>(context, NewAccountPage(type: type), width: 720, height: 600);
 
 class NewAccountPage extends StatefulWidget {
-  const NewAccountPage({super.key});
+  final AccountType? type;
+
+  const NewAccountPage({super.key, this.type});
 
   @override
   State<NewAccountPage> createState() => _NewAccountPageState();
 }
 
 class _NewAccountPageState extends State<NewAccountPage> {
-  AccountType? _type;
+  late AccountType? _type = widget.type;
 
   String? _note;
 

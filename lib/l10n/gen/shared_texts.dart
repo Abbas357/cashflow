@@ -3528,6 +3528,12 @@ abstract class SharedTexts {
   /// **'reports tailor pieces to make cutting stitching ready late delivery day'**
   String get menuTailorWorkKeywords;
 
+  /// Never shown: words somebody may type to find this page, in small letters.
+  ///
+  /// In en, this message translates to:
+  /// **'due late overdue pay collect cash in hand short week reminders'**
+  String get menuTodayKeywords;
+
   /// No description provided for @menuToDark.
   ///
   /// In en, this message translates to:
@@ -5885,6 +5891,12 @@ abstract class SharedTexts {
   /// In en, this message translates to:
   /// **'System'**
   String get themeSystem;
+
+  /// After a tap on a reminder or on the page Today: what it was about, such as a bill or an invoice, was deleted.
+  ///
+  /// In en, this message translates to:
+  /// **'That is no longer here.'**
+  String get thingGone;
 
   /// A report, and the name of the month that is running.
   ///

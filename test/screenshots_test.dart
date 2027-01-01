@@ -55,6 +55,7 @@ import 'package:cash_flow/l10n/shared_texts.dart';
 import 'package:cash_flow/l10n/shop_texts.dart';
 import 'package:cash_flow/l10n/staff_texts.dart';
 import 'package:cash_flow/l10n/tailor_texts.dart';
+import 'package:cash_flow/l10n/today_texts.dart' show todayWords;
 import 'package:cash_flow/services/backups.dart';
 import 'package:cash_flow/services/cloud_sync.dart';
 import 'package:cash_flow/services/google_check.dart' show GoogleAnswer;
@@ -130,6 +131,7 @@ import 'package:cash_flow/ui/tailor/figure_picture.dart';
 import 'package:cash_flow/ui/tailor/measure_page.dart' show MeasurePage;
 import 'package:cash_flow/ui/tailor/order_form.dart' show OrderForm;
 import 'package:cash_flow/ui/tailor/order_pane.dart' show OrderPane;
+import 'package:cash_flow/ui/today/today_page.dart' show TodayPage;
 import 'package:cash_flow/ui/widgets/lazy_rows.dart' show LazyList;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
@@ -4679,6 +4681,91 @@ void main() {
             await look('_${tab.name}');
           }
         }
+      }, skip: _out.isEmpty);
+    }
+  }
+
+  // Today: everything due with the cash too short for it, hidden amounts, a tap on an invoice, nothing due, and its settings.
+  for (final dark in [false, true]) {
+    for (final entry in sizes.entries) {
+      final tag = '${entry.key}_${dark ? 'dark' : 'light'}';
+      void go(WidgetTester tester, String path) => GoRouter.of(tester.element(find.byType(Scaffold).first)).go(path);
+
+      testWidgets('today $tag', (tester) async {
+        await _loadFonts();
+        debugDisableShadows = false;
+        tester.view.physicalSize = entry.value;
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        final (s, l) = (await tester.runAsync(
+          () => _seed(
+            dark: dark,
+            debts: true,
+            shop: true,
+            savings: true,
+            committee: true,
+            bills: true,
+            rent: true,
+            fees: true,
+            staff: true,
+            invoices: true,
+            bookings: true,
+            clinic: true,
+            bus: true,
+            tailor: true,
+            todo: true,
+            instalments: true,
+          ),
+        ))!;
+        final flat = l.accounts.firstWhere((a) => a.name == 'Flat Expenditures');
+        await tester.runAsync(() => l.repo.addEntry(accountId: flat.id, type: EntryType.cashOut, amount: 480000, note: 'Car', occurredAt: DateTime.now()));
+        await tester.runAsync(() => l.selectAccount(flat));
+        await tester.pumpWidget(_app(s, l));
+        Future<void> shot(String name) => _shot(tester, 'today_${tag}_$name');
+        await tester.pumpAndSettle();
+        go(tester, '/today');
+        await shot('top');
+        final list = find.descendant(of: find.byType(TodayPage), matching: find.byType(Scrollable)).first;
+        for (final (i, by) in [700.0, 700.0, 700.0].indexed) {
+          await tester.drag(list, Offset(0, -by));
+          await shot('down${i + 1}');
+        }
+        await tester.drag(list, const Offset(0, 9000));
+        await tester.pumpAndSettle();
+        final invoice = find.descendant(of: find.byType(TodayPage), matching: find.textContaining('INV-'));
+        await tester.scrollUntilVisible(invoice.first, 300, scrollable: list);
+        await tester.tap(invoice.first);
+        await shot('invoice');
+        go(tester, '/today');
+        await tester.runAsync(() => s.setHideAmounts(true));
+        await shot('hidden');
+        debugDisableShadows = true;
+      }, skip: _out.isEmpty);
+
+      testWidgets('today none $tag', (tester) async {
+        await _loadFonts();
+        tester.view.physicalSize = entry.value;
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        final (s, l) = (await tester.runAsync(() => _seed(dark: dark)))!;
+        await tester.pumpWidget(_app(s, l));
+        await tester.pumpAndSettle();
+        if (entry.key == 'phone') {
+          await tester.tap(find.byTooltip(texts.menu));
+          await _shot(tester, 'today_${tag}_menu');
+          await tester.tap(find.text(texts.today).last);
+        } else {
+          go(tester, '/today');
+        }
+        await _shot(tester, 'today_${tag}_none');
+        await tester.runAsync(() => s.setDayNote(true));
+        go(tester, '/settings');
+        await tester.pumpAndSettle();
+        final times = find.text(todayWords.times);
+        await tester.ensureVisible(times);
+        await _shot(tester, 'today_${tag}_settings');
+        await tester.tap(times);
+        await _shot(tester, 'today_${tag}_times');
       }, skip: _out.isEmpty);
     }
   }

@@ -1356,6 +1356,18 @@ abstract class HelpTexts {
   /// **'A tailor is reminded the day before a delivery or a trial, on the day, and while an order is late.'**
   String get remindersTailor;
 
+  /// No description provided for @remindersTimes.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder times in Settings changes the hours of your reminders. Midday and evening can be switched off.'**
+  String get remindersTimes;
+
+  /// No description provided for @remindersNote.
+  ///
+  /// In en, this message translates to:
+  /// **'A note at the end of the day, in Settings, tells you what came in and went out that day. It is off until you turn it on.'**
+  String get remindersNote;
+
   /// No description provided for @remindersThings.
   ///
   /// In en, this message translates to:
@@ -1775,6 +1787,36 @@ abstract class HelpTexts {
   /// In en, this message translates to:
   /// **'Add account, then Tailor, keeps your customers\' measurements, the orders with their delivery days, and who still owes. Cloth you sell from stock belongs in a Shop account beside it, the pay of helpers in Staff and Salary, and a formal invoice for other work in Invoices.'**
   String get tailorWhat;
+
+  /// No description provided for @todayWhat.
+  ///
+  /// In en, this message translates to:
+  /// **'Today, the first row of the menu, shows what is late, due today, due in the next 7 days and due in the next 30 days, from all your accounts together. Red is to pay, green is to collect.'**
+  String get todayWhat;
+
+  /// No description provided for @todayOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a row to open it. A bill, a thing to do, a loan, a tenancy, an invoice, a booking, an order or a plan you pay opens itself; the others open their account.'**
+  String get todayOpen;
+
+  /// No description provided for @todayCash.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash in hand is the balance of all your cash books, with what came in and went out today. Accounts in different currencies are never added together.'**
+  String get todayCash;
+
+  /// No description provided for @todayShort.
+  ///
+  /// In en, this message translates to:
+  /// **'When you have less cash than you must pay in the next 7 days, Today says by how much. Money you are to collect is shown apart and not counted, because it may not come.'**
+  String get todayShort;
+
+  /// No description provided for @todayAfford.
+  ///
+  /// In en, this message translates to:
+  /// **'Can I afford it? opens your Bills, To-do and Subscriptions account, where you can check a price.'**
+  String get todayAfford;
 
   /// No description provided for @transfersBoth.
   ///

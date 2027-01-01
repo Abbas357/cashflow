@@ -7,6 +7,7 @@ import '../data/repositories/bills_repository.dart';
 import '../data/repositories/ledger_repository.dart';
 import '../l10n/bills_texts.dart';
 import '../l10n/shared_texts.dart';
+import '../services/notifier.dart' show thingAddress;
 import '../services/reminders.dart';
 import 'debts.dart' show dueIn;
 
@@ -294,11 +295,11 @@ String billReminderText(BillState s, int days) {
   return amount.isEmpty ? line : billsWords.lineAmount(line, amount);
 }
 
-Future<List<DueItem>> billsDue(LedgerRepository repo) async {
+Future<List<DueItem>> billsDue(LedgerRepository repo, {bool forToday = false}) async {
   await billsTexts.follow();
   final accounts = {
     for (final a in await repo.accounts())
-      if (a.type == AccountType.bills && a.canEdit) a.id: a.name,
+      if (a.type == AccountType.bills && (forToday || a.canEdit)) a.id: a.name,
   };
   if (accounts.isEmpty) return const [];
   final bills = BillsRepository(repo);
@@ -310,13 +311,18 @@ Future<List<DueItem>> billsDue(LedgerRepository repo) async {
   final book = BillsBook.of(mine, await bills.payments());
   return [
     for (final s in book.payable)
-      DueItem(
-        key: 'bill:${s.bill.id}:${dayCode(s.nextDue!)}',
-        due: s.nextDue!,
-        title: accounts[s.bill.accountId]!,
-        account: s.bill.accountId,
-        say: (days) => billReminderText(s, days),
-        before: s.bill.remindDays,
-      ),
+      // One reminder is enough; the sums of Today need every day that is not paid.
+      for (final day in forToday ? s.unpaid(until: dayAfter(s.today, 30)) : [s.nextDue!])
+        DueItem(
+          key: 'bill:${s.bill.id}:${dayCode(day)}',
+          due: day,
+          title: accounts[s.bill.accountId]!,
+          account: s.bill.accountId,
+          say: (days) => billReminderText(s, days),
+          before: s.bill.remindDays,
+          // A bill that varies and was never paid has no amount yet.
+          amount: s.expected < 0.005 ? null : s.expected,
+          address: forToday ? thingAddress(s.bill.accountId, s.bill.id) : null,
+        ),
   ];
 }

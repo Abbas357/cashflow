@@ -6,6 +6,7 @@ import '../data/repositories/invoice_repository.dart';
 import '../data/repositories/ledger_repository.dart';
 import '../l10n/invoices_texts.dart';
 import '../l10n/shared_texts.dart';
+import '../services/notifier.dart' show thingAddress;
 import '../services/receipt.dart';
 import '../services/reminders.dart';
 import 'dues.dart';
@@ -501,11 +502,11 @@ MoneyReceipt invoiceReceipt(
   );
 }
 
-Future<List<DueItem>> invoicesDue(LedgerRepository repo) async {
+Future<List<DueItem>> invoicesDue(LedgerRepository repo, {bool forToday = false}) async {
   await invoicesTexts.follow();
   final accounts = {
     for (final a in await repo.accounts())
-      if (a.type == AccountType.invoices && a.canEdit) a.id: a.name,
+      if (a.type == AccountType.invoices && (forToday || a.canEdit)) a.id: a.name,
   };
   if (accounts.isEmpty) return const [];
   final store = InvoiceRepository(repo);
@@ -528,6 +529,9 @@ Future<List<DueItem>> invoicesDue(LedgerRepository repo) async {
           account: id,
           say: (days) => invoiceReminderText(i, days),
           before: 0,
+          amount: i.balance,
+          collect: true,
+          address: forToday ? thingAddress(id, i.id) : null,
         ),
       );
     }

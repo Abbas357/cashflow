@@ -32,6 +32,8 @@ import 'shop/camera_scanner.dart' deferred as camera;
 import 'shop/shop_home.dart' deferred as shop;
 import 'staff/staff_home.dart' deferred as staff;
 import 'tailor/tailor_home.dart' deferred as tailor;
+import 'today/reminder_times.dart' deferred as reminder_times;
+import 'today/today_page.dart' deferred as today;
 import 'widgets/part.dart';
 
 /// Every piece the web fetches when first used. Show one with `PartView`, or wait for it with `loadPart`, before calling its builder here.
@@ -121,6 +123,12 @@ List<GuideStep> typeGuide(AccountType type) => switch (type) {
   AccountType.instalments => instalments.instalmentsGuide,
 };
 
+final todayPart = Part(today.loadLibrary, () => today.todayTexts);
+Widget todayPage() => today.TodayPage();
+
+final reminderTimesPart = Part(reminder_times.loadLibrary, () => reminder_times.todayTexts);
+Widget reminderTimes() => reminder_times.ReminderTimes();
+
 final typeReportPart = Part(type_report.loadLibrary);
 Widget typeReportPage(String name) => type_report.TypeReportPage(name: name);
 
@@ -160,6 +168,8 @@ Widget cameraScanner(Future<String?> Function(String code) onCode, {required Str
 Future<void> warmParts() => Future.wait([
   for (final part in [
     ...typeParts.values,
+    todayPart,
+    reminderTimesPart,
     reportsPart,
     typeReportPart,
     chartsPart,

@@ -7,6 +7,7 @@ import '../data/repositories/ledger_repository.dart';
 import '../data/repositories/tailor_repository.dart';
 import '../l10n/shared_texts.dart';
 import '../l10n/tailor_texts.dart';
+import '../services/notifier.dart' show thingAddress;
 import '../services/receipt.dart';
 import '../services/reminders.dart';
 import 'dues.dart';
@@ -514,28 +515,40 @@ MoneyReceipt tailorPayment(TailorReceipt r, TailorBook book, {required String sh
 }
 
 /// A delivery the day before, on the day, and while it is late; a trial the day before and on the day only.
-List<DueItem> tailorDueOf(TailorBook book, Account account) => [
+List<DueItem> tailorDueOf(TailorBook book, Account account, {bool forToday = false}) => [
   for (final o in book.open) ...[
-    DueItem(key: 'tailor:delivery:${o.id}', due: o.order.deliveryOn, title: account.name, account: account.id, say: (days) => deliverySay(o, days)),
-    if (o.order.trialOn case final trial?)
-      for (final ahead in [1, 0])
+    DueItem(
+      key: 'tailor:delivery:${o.id}',
+      due: o.order.deliveryOn,
+      title: account.name,
+      account: account.id,
+      say: (days) => deliverySay(o, days),
+      address: forToday ? thingAddress(account.id, o.id) : null,
+    ),
+    if (o.order.trialOn case final trial? when !forToday || !trial.isBefore(o.today))
+      for (final ahead in [if (!forToday) 1, 0])
         DueItem(
           key: 'tailor:trial$ahead:${o.id}',
           due: dayAfter(trial, -ahead),
           title: account.name,
           account: account.id,
-          say: (_) => ahead == 0 ? tailorWords.dueTrialToday(o.number, o.name) : tailorWords.dueTrialTomorrow(o.number, o.name),
+          say: (days) => switch (days + ahead) {
+            0 => tailorWords.dueTrialToday(o.number, o.name),
+            1 => tailorWords.dueTrialTomorrow(o.number, o.name),
+            _ => tailorWords.dueTrialOn(Fmt.dayNoYear(trial), o.number, o.name),
+          },
           nudge: true,
+          address: forToday ? thingAddress(account.id, o.id) : null,
         ),
   ],
 ];
 
-Future<List<DueItem>> tailorDue(LedgerRepository ledger) async {
+Future<List<DueItem>> tailorDue(LedgerRepository ledger, {bool forToday = false}) async {
   await tailorTexts.follow();
   final repo = TailorRepository(ledger);
   return [
     for (final a in await ledger.accounts())
-      if (a.type == AccountType.tailor && a.canEdit)
-        ...tailorDueOf(TailorBook.of(await repo.read(a.id), await ledger.people(accountId: a.id)), a),
+      if (a.type == AccountType.tailor && (forToday || a.canEdit))
+        ...tailorDueOf(TailorBook.of(await repo.read(a.id), await ledger.people(accountId: a.id)), a, forToday: forToday),
   ];
 }

@@ -357,6 +357,36 @@
       }
     }
   },
+  "dueItemDueOn": "{count, plural, =1{1 instalment due {day}, {amount}} other{{count} instalments due {day}, {amount}}}",
+  "@dueItemDueOn": {
+    "description": "On the page Today, to the one who collects. The day is such as \"Mon, 4 Jan\".",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "dueItemDueOnCharges": "{count, plural, =1{1 late charge due {day}, {amount}} other{{count} late charges due {day}, {amount}}}",
+  "@dueItemDueOnCharges": {
+    "description": "On the page Today, to the one who collects. The day is such as \"Mon, 4 Jan\".",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
   "dueItemLate": "{count, plural, =1{1 instalment late, {amount}} other{{count} instalments late, {amount}}}",
   "@dueItemLate": {
     "description": "A notification to the one who collects.",

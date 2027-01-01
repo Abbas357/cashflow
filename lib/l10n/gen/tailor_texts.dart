@@ -594,6 +594,12 @@ abstract class TailorTexts {
   /// **'Trial tomorrow: order {number}, {name}'**
   String dueTrialTomorrow(String number, String name);
 
+  /// On the page Today. The day is such as "Mon, 4 Jan".
+  ///
+  /// In en, this message translates to:
+  /// **'Trial {day}: order {number}, {name}'**
+  String dueTrialOn(String day, String number, String name);
+
   /// Shown when the mouse rests on a minus.
   ///
   /// In en, this message translates to:

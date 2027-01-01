@@ -2283,6 +2283,10 @@
   "@menuTailorWorkKeywords": {
     "description": "Never shown: words somebody may type to find this page, in small letters."
   },
+  "menuTodayKeywords": "due late overdue pay collect cash in hand short week reminders",
+  "@menuTodayKeywords": {
+    "description": "Never shown: words somebody may type to find this page, in small letters."
+  },
   "menuToDark": "Switch to dark mode",
   "menuToLight": "Switch to light mode",
   "menuTransactionsKeywords": "reports entries list all accounts",
@@ -3910,6 +3914,10 @@
   "themeSystem": "System",
   "@themeSystem": {
     "description": "A choice: light or dark, as the phone is."
+  },
+  "thingGone": "That is no longer here.",
+  "@thingGone": {
+    "description": "After a tap on a reminder or on the page Today: what it was about, such as a bill or an invoice, was deleted."
   },
   "thisMonth": "This month",
   "@thisMonth": {

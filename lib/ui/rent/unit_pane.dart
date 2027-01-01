@@ -15,6 +15,7 @@ import '../dues/month_grid.dart';
 import '../people/person_fields.dart';
 import '../people/send_reminder.dart';
 import '../widgets/common.dart';
+import '../widgets/opens_thing.dart';
 import 'collect_form.dart';
 import 'rent_dialogs.dart';
 import 'rent_receipt.dart';
@@ -34,6 +35,16 @@ class UnitPage extends StatelessWidget {
       body: UnitPane(unitId: unitId, onGone: () => Navigator.maybePop(context)),
     );
   }
+}
+
+void openTenancyPage(BuildContext context, String id) {
+  final rent = context.read<RentController>();
+  Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      settings: thingPage,
+      builder: (_) => ChangeNotifierProvider.value(value: rent, child: TenancyPage(tenancyId: id)),
+    ),
+  );
 }
 
 class TenancyPage extends StatelessWidget {
@@ -673,7 +684,6 @@ class _EarlierTile extends StatelessWidget {
     final c = context.cash;
     final s = tenancy;
     final ten = s.tenancy;
-    final rent = context.read<RentController>();
     final when = ten.endOn == null
         ? rentWords.since(Fmt.dayShort(ten.startOn))
         : rentWords.dayToDay(Fmt.dayShort(ten.startOn), Fmt.dayShort(ten.endOn!));
@@ -699,11 +709,7 @@ class _EarlierTile extends StatelessWidget {
           if (s.owing) Text(rentWords.earlierOwes, style: t.labelSmall?.copyWith(color: c.outText)),
         ],
       ),
-      onTap: () => Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) => ChangeNotifierProvider.value(value: rent, child: TenancyPage(tenancyId: s.id)),
-        ),
-      ),
+      onTap: () => openTenancyPage(context, s.id),
     );
   }
 }

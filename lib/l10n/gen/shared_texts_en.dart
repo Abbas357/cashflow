@@ -2197,6 +2197,9 @@ class SharedTextsEn extends SharedTexts {
   String get menuTailorWorkKeywords => 'reports tailor pieces to make cutting stitching ready late delivery day';
 
   @override
+  String get menuTodayKeywords => 'due late overdue pay collect cash in hand short week reminders';
+
+  @override
   String get menuToDark => 'Switch to dark mode';
 
   @override
@@ -3756,6 +3759,9 @@ class SharedTextsEn extends SharedTexts {
 
   @override
   String get themeSystem => 'System';
+
+  @override
+  String get thingGone => 'That is no longer here.';
 
   @override
   String get thisMonth => 'This month';

@@ -546,6 +546,12 @@ abstract class ClinicTexts {
   /// **'Due back today: {patient}, to see {doctor}'**
   String dueNotice(String patient, String doctor);
 
+  /// A next visit, on the page Today. The day is such as "Mon, 4 Jan".
+  ///
+  /// In en, this message translates to:
+  /// **'Due back {day}: {patient}, to see {doctor}'**
+  String dueNoticeOn(String day, String patient, String doctor);
+
   /// A title. The name of a doctor or of a service.
   ///
   /// In en, this message translates to:
@@ -747,8 +753,8 @@ abstract class ClinicTexts {
   /// Under the day of the next visit.
   ///
   /// In en, this message translates to:
-  /// **'You are reminded that morning: {date}.'**
-  String nextReminded(String date);
+  /// **'You are reminded on {date} at {time}.'**
+  String nextReminded(String date, String time);
 
   /// The subject of an email to a patient.
   ///

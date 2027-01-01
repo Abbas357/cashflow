@@ -1374,6 +1374,12 @@ abstract class BookingsTexts {
   /// **'{days, plural, =1{Not back, 1 day late: {things} from {name}} other{Not back, {days} days late: {things} from {name}}}'**
   String remindBackLate(int days, String things, String name);
 
+  /// What someone has on hire, on the page Today. The day is such as "Mon, 4 Jan".
+  ///
+  /// In en, this message translates to:
+  /// **'Due back {day}: {things} from {name}'**
+  String remindBackOn(String day, String things, String name);
+
   /// A reminder on the phone.
   ///
   /// In en, this message translates to:
@@ -1386,11 +1392,41 @@ abstract class BookingsTexts {
   /// **'Tomorrow: {name}, {things}'**
   String remindStart(String name, String things);
 
+  /// A booking whose day has passed, on the page Today. The day is such as "4 Jan".
+  ///
+  /// In en, this message translates to:
+  /// **'Not handed over: {name}, {things}, from {day}'**
+  String remindStartLate(String name, String things, String day);
+
   /// A reminder on the phone, the day before a booking.
   ///
   /// In en, this message translates to:
   /// **'Tomorrow: {name}, {things} at {place}'**
   String remindStartAt(String name, String things, String place);
+
+  /// A booking, on the page Today. The day is such as "Mon, 4 Jan".
+  ///
+  /// In en, this message translates to:
+  /// **'Starts {day}: {name}, {things}'**
+  String remindStartOn(String day, String name, String things);
+
+  /// A booking, on the page Today. The day is such as "Mon, 4 Jan".
+  ///
+  /// In en, this message translates to:
+  /// **'Starts {day}: {name}, {things} at {place}'**
+  String remindStartOnAt(String day, String name, String things, String place);
+
+  /// A booking, on the page Today.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts today: {name}, {things}'**
+  String remindStartToday(String name, String things);
+
+  /// A booking, on the page Today.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts today: {name}, {things} at {place}'**
+  String remindStartTodayAt(String name, String things, String place);
 
   /// The head of a column.
   ///

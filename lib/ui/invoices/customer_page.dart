@@ -10,6 +10,7 @@ import '../people/person_fields.dart';
 import '../people/send_reminder.dart';
 import '../reports/pdf_door.dart';
 import '../widgets/common.dart';
+import '../widgets/opens_thing.dart';
 import 'invoice_form.dart';
 import 'invoice_pane.dart';
 import 'invoice_widgets.dart';
@@ -19,6 +20,7 @@ void openCustomerPage(BuildContext context, String personId) {
   final c = context.read<InvoiceController>();
   Navigator.of(context).push(
     MaterialPageRoute<void>(
+      settings: thingPage,
       builder: (_) => ChangeNotifierProvider.value(value: c, child: CustomerPage(personId: personId)),
     ),
   );
@@ -27,7 +29,7 @@ void openCustomerPage(BuildContext context, String personId) {
 void openCustomers(BuildContext context) {
   final c = context.read<InvoiceController>();
   Navigator.of(context).push(
-    MaterialPageRoute<void>(builder: (_) => ChangeNotifierProvider.value(value: c, child: const CustomersPage())),
+    MaterialPageRoute<void>(settings: thingPage, builder: (_) => ChangeNotifierProvider.value(value: c, child: const CustomersPage())),
   );
 }
 

@@ -3,6 +3,7 @@ import '../data/models/models.dart';
 import '../data/repositories/ledger_repository.dart';
 import '../data/repositories/rent_repository.dart';
 import '../l10n/rent_texts.dart';
+import '../services/notifier.dart' show thingAddress;
 import '../services/receipt.dart';
 import '../services/reminders.dart';
 import 'dues.dart';
@@ -248,14 +249,15 @@ class RentBook {
 
 String unitWithTenant(UnitState? u, TenancyState t) => u == null ? t.name : '${u.unit.name}, ${t.name}';
 
+double rentToCollect(TenancyState t, int days) =>
+    days < 0 || t.owing ? t.dues.owed : ((t.dues.unpaid.firstOrNull ?? t.dues.next)?.left ?? 0);
+
 String rentReminderText(TenancyState t, String unit, int days) {
   final when = dueIn(days);
+  final amount = Fmt.money(rentToCollect(t, days));
   if (days < 0) {
-    final owed = Fmt.money(t.dues.owed);
-    return unit.isEmpty ? rentWords.remindLate(when, t.name, owed) : rentWords.remindLateUnit(when, t.name, owed, unit);
+    return unit.isEmpty ? rentWords.remindLate(when, t.name, amount) : rentWords.remindLateUnit(when, t.name, amount, unit);
   }
-  final m = t.dues.unpaid.firstOrNull ?? t.dues.next;
-  final amount = Fmt.money(t.owing ? t.dues.owed : (m?.left ?? 0));
   return unit.isEmpty ? rentWords.remindDue(when, amount, t.name) : rentWords.remindDueUnit(when, amount, t.name, unit);
 }
 
@@ -318,11 +320,11 @@ MoneyReceipt rentReceipt(
   );
 }
 
-Future<List<DueItem>> rentDue(LedgerRepository repo) async {
+Future<List<DueItem>> rentDue(LedgerRepository repo, {bool forToday = false}) async {
   await rentTexts.follow();
   final accounts = {
     for (final a in await repo.accounts())
-      if (a.type == AccountType.rent && a.canEdit) a.id: a.name,
+      if (a.type == AccountType.rent && (forToday || a.canEdit)) a.id: a.name,
   };
   if (accounts.isEmpty) return const [];
   final rent = RentRepository(repo);
@@ -345,6 +347,9 @@ Future<List<DueItem>> rentDue(LedgerRepository repo) async {
           account: t.tenancy.accountId,
           say: (days) => rentReminderText(t, book.unitOf(t.id)?.unit.name ?? '', days),
           before: rentRemindDays,
+          amount: rentToCollect(t, daysBetween(book.today, m.dueOn)),
+          collect: true,
+          address: forToday ? thingAddress(t.tenancy.accountId, t.id) : null,
         ),
   ];
 }

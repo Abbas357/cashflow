@@ -176,14 +176,14 @@ Each part is one conversation and ends with its own hand-over. The line that sta
 
 ### Acceptance criteria
 
-- [ ] Today lists what is late, due today, in 7 days and in 30 days from every type of 44.1,
+- [x] Today lists what is late, due today, in 7 days and in 30 days from every type of 44.1,
       with the type's own words, and a tap opens the account or the thing.
-- [ ] With 12,000 in the cash books and 18,500 to pay within 7 days, the line says "Short by
+- [x] With 12,000 in the cash books and 18,500 to pay within 7 days, the line says "Short by
       6,500"; 9,000 to collect is shown apart and not added. Can I afford it opens Bills, To-do
       and Subscriptions, and Today has no box of its own.
-- [ ] Someone who can only view an account sees its rows in Today and gets no reminder for it.
+- [x] Someone who can only view an account sees its rows in Today and gets no reminder for it.
       With the reminder times left alone, every reminder comes when it came before.
-- [ ] `main.dart.js` grows only by the menu row and the address, and the hand-over says by how
+- [x] `main.dart.js` grows only by the menu row and the address, and the hand-over says by how
       much. Opening the app on a cash book reads nothing it did not read before.
 - [ ] Part b: search finds an entry of a cash book that is not open, a person and an invoice,
       and a tap opens each.

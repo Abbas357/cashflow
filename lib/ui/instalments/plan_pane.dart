@@ -10,6 +10,7 @@ import '../../state/instalment_controller.dart';
 import '../debt/debt_widgets.dart' show DebtButton;
 import '../people/person_fields.dart' show PersonAvatar;
 import '../widgets/common.dart';
+import '../widgets/opens_thing.dart';
 import 'instalment_widgets.dart';
 import 'money_form.dart';
 import 'move_form.dart';
@@ -21,7 +22,7 @@ import 'plan_receipt.dart';
 void openPlanPage(BuildContext context, String planId) {
   final c = context.read<InstalmentController>();
   Navigator.of(context).push(
-    MaterialPageRoute<void>(builder: (_) => ChangeNotifierProvider.value(value: c, child: _PlanPage(planId: planId))),
+    MaterialPageRoute<void>(settings: thingPage, builder: (_) => ChangeNotifierProvider.value(value: c, child: _PlanPage(planId: planId))),
   );
 }
 

@@ -1236,12 +1236,6 @@ abstract class BillsTexts {
   /// **'Add your bills and subscriptions, and what you plan to buy, must collect or have to pay. You are reminded before each one, see what it all comes to, and can keep the money in your cash book too.'**
   String get homeEmptyText;
 
-  /// No description provided for @homeGone.
-  ///
-  /// In en, this message translates to:
-  /// **'That is no longer here.'**
-  String get homeGone;
-
   /// No description provided for @homeNothingChosen.
   ///
   /// In en, this message translates to:

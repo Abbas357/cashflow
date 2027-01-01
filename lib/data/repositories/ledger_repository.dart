@@ -152,13 +152,18 @@ class LedgerRepository {
     txn == null ? await db.transaction(write) : await write(txn);
   }
 
-  Future<Map<String, (double, double, int)>> accountTotals() async {
-    final rows = await db.rawQuery('''
+  /// Of each account, or only what is dated from [from] and before [to].
+  Future<Map<String, (double, double, int)>> accountTotals({DateTime? from, DateTime? to}) async {
+    final rows = await db.rawQuery(
+      '''
       SELECT account_id,
              SUM(CASE WHEN type = 'in' THEN amount ELSE 0 END) AS cash_in,
              SUM(CASE WHEN type = 'out' THEN amount ELSE 0 END) AS cash_out,
              COUNT(*) AS n
-      FROM entries WHERE deleted_at IS NULL GROUP BY account_id''');
+      FROM entries WHERE deleted_at IS NULL${from == null ? '' : ' AND occurred_at >= ?'}${to == null ? '' : ' AND occurred_at < ?'}
+      GROUP BY account_id''',
+      [?(from == null ? null : toIso(from)), ?(to == null ? null : toIso(to))],
+    );
     return {
       for (final r in rows)
         r['account_id'] as String: (

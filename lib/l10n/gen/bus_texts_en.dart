@@ -481,6 +481,17 @@ class BusTextsEn extends BusTexts {
   }
 
   @override
+  String dueOn(String trip, String day, String time, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$trip, $day at $time: $count seats are reserved and not paid',
+      one: '$trip, $day at $time: 1 seat is reserved and not paid',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get everyDay => 'Every day';
 
   @override

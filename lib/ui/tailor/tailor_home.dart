@@ -21,6 +21,7 @@ import '../navigation/app_menu.dart';
 import '../sharing/invite_widgets.dart';
 import '../widgets/common.dart';
 import '../widgets/lazy_rows.dart';
+import '../widgets/opens_thing.dart';
 import 'customers.dart';
 import 'garments_page.dart';
 import 'measure_page.dart';
@@ -56,7 +57,7 @@ class _TailorView extends StatefulWidget {
   State<_TailorView> createState() => _TailorViewState();
 }
 
-class _TailorViewState extends State<_TailorView> {
+class _TailorViewState extends State<_TailorView> with OpensThing {
   static const _beside = 900.0;
 
   /// What is beside the list on a wide screen: an order, or a customer.
@@ -93,6 +94,9 @@ class _TailorViewState extends State<_TailorView> {
       _client = null;
     });
   }
+
+  @override
+  void showThing(String id) => _c.book.order(id) == null ? toast(context, texts.thingGone) : _openOrder(id);
 
   void _openClient(String id) {
     if (!_wide) return openCustomerPage(context, id);
@@ -138,6 +142,7 @@ class _TailorViewState extends State<_TailorView> {
   @override
   Widget build(BuildContext context) {
     final c = context.watch<TailorController>();
+    watchThing(c.loading ? null : c.accountId);
     final menuButton = MediaQuery.sizeOf(context).width < Breakpoints.desktop;
     final book = c.book;
 

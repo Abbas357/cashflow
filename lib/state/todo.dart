@@ -298,9 +298,9 @@ String todoAskText(TodoState s) {
 /// Those with no time ring at nine.
 const todoMorning = 9 * 60;
 
-List<DueItem> todoDueOf(TodoBook book, String accountId, String account) => [
+List<DueItem> todoDueOf(TodoBook book, String accountId, String account, {bool forToday = false}) => [
   for (final s in book.open)
-    if (s.item.dueOn case final due? when s.item.remind)
+    if (s.item.dueOn case final due? when forToday || s.item.remind)
       DueItem(
         // With its day and time: one put off to this evening is told again.
         key: 'todo:${s.id}:${dayCode(due)}:${s.item.dueTime ?? ''}',
@@ -311,16 +311,19 @@ List<DueItem> todoDueOf(TodoBook book, String accountId, String account) => [
         before: s.item.remindBefore,
         at: s.item.dueTime ?? todoMorning,
         address: thingAddress(accountId, s.id),
+        // Other is in no total.
+        amount: s.item.kind == TodoKind.other || s.left < 0.005 ? null : s.left,
+        collect: s.item.kind == TodoKind.collect,
       ),
 ];
 
-Future<List<DueItem>> todoDue(LedgerRepository ledger) async {
+Future<List<DueItem>> todoDue(LedgerRepository ledger, {bool forToday = false}) async {
   await billsTexts.follow();
   final repo = TodoRepository(ledger);
   return [
     for (final a in await ledger.accounts())
-      if (a.type == AccountType.bills && a.canEdit)
-        ...todoDueOf(TodoBook.of(await repo.read(a.id), await ledger.people(accountId: a.id)), a.id, a.name),
+      if (a.type == AccountType.bills && (forToday || a.canEdit))
+        ...todoDueOf(TodoBook.of(await repo.read(a.id), await ledger.people(accountId: a.id)), a.id, a.name, forToday: forToday),
   ];
 }
 

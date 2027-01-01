@@ -582,18 +582,20 @@ MoneyReceipt? salarySlip(
   );
 }
 
+double _owedSum(List<(String, double)> owed) => _sum(owed.map((x) => _cents(x.$2)));
+
 String staffDayText(List<(String, double)> owed, DateTime month) {
-  final total = _sum(owed.map((x) => _cents(x.$2)));
+  final total = _owedSum(owed);
   final name = Fmt.monthName(month);
   if (owed.length == 1) return staffWords.remindOne(owed.single.$1, name, Fmt.money(total));
   return staffWords.remindMany(owed.length, name, Fmt.money(total));
 }
 
-Future<List<DueItem>> staffDue(LedgerRepository repo) async {
+Future<List<DueItem>> staffDue(LedgerRepository repo, {bool forToday = false}) async {
   await staffTexts.follow();
   final accounts = {
     for (final a in await repo.accounts())
-      if (a.type == AccountType.staff && a.canEdit) a.id: a.name,
+      if (a.type == AccountType.staff && (forToday || a.canEdit)) a.id: a.name,
   };
   if (accounts.isEmpty) return const [];
   final staff = StaffRepository(repo);
@@ -614,13 +616,20 @@ Future<List<DueItem>> staffDue(LedgerRepository repo) async {
       adjustments: [for (final a in adjustments) if (a.accountId == account) a],
       payments: [for (final p in payments) if (p.accountId == account) p],
     );
-    for (final month in [for (var k = -1; k <= 1; k++) monthAfter(book.thisMonth, k)]) {
+    final months = [for (var k = -2; k <= 1; k++) monthAfter(book.thisMonth, k)];
+    bool past(DateTime month) => book.settings.payDayOf(month).isBefore(book.today);
+    // What is not paid is carried on to the next pay day. Today has what is late, and then only what each day adds.
+    final late = forToday ? months.where(past).last : null;
+    final listed = <String, int>{};
+    for (final month in [?late, for (final m in months) if (!past(m)) m]) {
       final day = book.settings.payDayOf(month);
-      if (day.isBefore(book.today)) continue;
-      final owed = [
-        for (final s in book.members)
-          if (!s.after(month) && !month.isBefore(s.firstMonth) && s.toPayIn(month) >= 0.005) (s.name, s.toPayIn(month)),
-      ];
+      final owed = <(String, double)>[];
+      for (final s in book.members) {
+        if (month.isBefore(s.firstMonth) || s.after(month) && month != late) continue;
+        final all = _cents(s.toPayIn(month)), more = all - (listed[s.id] ?? 0);
+        if (more > 0) owed.add((s.name, more / 100));
+        if (forToday) listed[s.id] = all;
+      }
       if (owed.isEmpty) continue;
       out.add(
         DueItem(
@@ -630,6 +639,7 @@ Future<List<DueItem>> staffDue(LedgerRepository repo) async {
           account: account,
           say: (_) => staffDayText(owed, month),
           nudge: true,
+          amount: _owedSum(owed),
         ),
       );
     }

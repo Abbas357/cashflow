@@ -50,6 +50,8 @@ class MenuSection {
   const MenuSection(this.title, this.nodes);
 }
 
+MenuItem get _today => MenuItem(Icons.today_outlined, Icons.today_rounded, texts.today, Routes.today, keywords: texts.menuTodayKeywords);
+
 MenuItem get _home => MenuItem(Icons.home_outlined, Icons.home_rounded, texts.home, Routes.home, keywords: texts.menuHomeKeywords);
 
 MenuItem get _activity => MenuItem(
@@ -571,6 +573,7 @@ List<MenuSection> menuFor(AccountType? type) {
   final reports = typeReports[type] ?? const <MenuItem>[];
   return [
     MenuSection(type?.label ?? texts.account, [
+      _today,
       _home,
       if (reports.isNotEmpty) MenuGroup(Icons.assessment_outlined, Icons.assessment_rounded, texts.reports, reports),
       // The activity log lists changes to cash book lines, which no other type has.

@@ -12,6 +12,7 @@ import '../people/send_reminder.dart';
 import '../debt/debt_widgets.dart' show DebtButton;
 import '../widgets/common.dart';
 import '../widgets/lazy_rows.dart';
+import '../widgets/opens_thing.dart';
 import 'customer_form.dart';
 import 'measure_page.dart';
 import 'order_form.dart';
@@ -184,7 +185,7 @@ class ClientTile extends StatelessWidget {
 void openCustomerPage(BuildContext context, String personId) {
   final c = context.read<TailorController>();
   Navigator.of(context).push(
-    MaterialPageRoute<void>(builder: (_) => ChangeNotifierProvider.value(value: c, child: _CustomerPage(personId: personId))),
+    MaterialPageRoute<void>(settings: thingPage, builder: (_) => ChangeNotifierProvider.value(value: c, child: _CustomerPage(personId: personId))),
   );
 }
 

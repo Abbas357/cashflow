@@ -284,6 +284,11 @@ class ClinicTextsEn extends ClinicTexts {
   }
 
   @override
+  String dueNoticeOn(String day, String patient, String doctor) {
+    return 'Due back $day: $patient, to see $doctor';
+  }
+
+  @override
   String editNamed(String name) {
     return 'Edit $name';
   }
@@ -401,8 +406,8 @@ class ClinicTextsEn extends ClinicTexts {
   String get nextRemind => 'Remind about the next visit';
 
   @override
-  String nextReminded(String date) {
-    return 'You are reminded that morning: $date.';
+  String nextReminded(String date, String time) {
+    return 'You are reminded on $date at $time.';
   }
 
   @override
