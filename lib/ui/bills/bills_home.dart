@@ -12,7 +12,6 @@ import '../../services/ads/ads.dart';
 import '../../state/bills_and_todo.dart';
 import '../../state/bills_controller.dart';
 import '../../state/ledger_controller.dart';
-import '../../state/open_thing.dart';
 import '../../state/settings_controller.dart';
 import '../../state/todo_controller.dart';
 import '../dues/dues_bar.dart';
@@ -20,6 +19,7 @@ import '../guide/spot.dart';
 import '../home/widgets/account_actions.dart';
 import '../home/widgets/account_switcher.dart';
 import '../navigation/app_menu.dart';
+import '../navigation/opens_thing.dart';
 import '../pay/pay_menu.dart';
 import '../sharing/invite_widgets.dart';
 import '../todo/afford.dart';
@@ -67,7 +67,7 @@ class _BillsView extends StatefulWidget {
   State<_BillsView> createState() => _BillsViewState();
 }
 
-class _BillsViewState extends State<_BillsView> {
+class _BillsViewState extends State<_BillsView> with OpensThing {
   /// From here the chosen one is beside the list, and from [_three] the month too.
   static const _beside = 900.0;
   static const _three = 980.0;
@@ -95,7 +95,6 @@ class _BillsViewState extends State<_BillsView> {
   @override
   void initState() {
     super.initState();
-    openThing.addListener(_asked);
     _life = AppLifecycleListener(
       onResume: () {
         _bills.refreshDay();
@@ -106,35 +105,28 @@ class _BillsViewState extends State<_BillsView> {
 
   @override
   void dispose() {
-    openThing.removeListener(_asked);
     _life.dispose();
     _showing.dispose();
     super.dispose();
   }
 
-  void _asked() {
-    if (mounted) setState(() {});
-  }
+  @override
+  String? get thingAccount => _todo.loading || _bills.loading ? null : _todo.accountId;
 
-  /// A tapped reminder: shows its thing once the account is read and nothing else is open over it.
-  void _openAsked() {
-    final c = _todo;
-    if (!mounted || c.loading || _bills.loading || openThing.value?.$1 != c.accountId) return;
-    Navigator.of(context).popUntil((r) => r.settings.name != todoPageRoute);
-    if (!(ModalRoute.of(context)?.isCurrent ?? true)) return;
-    final id = openThing.value!.$2;
-    openThing.value = null;
-    final s = c.book.state(id);
-    if (s == null) {
+  /// A thing to do, or a bill.
+  @override
+  void showThing(String id) {
+    final s = _todo.book.state(id), bill = _bills.bill(id);
+    if (s == null && bill == null) {
       toast(context, billsWords.homeGone);
       return;
     }
     setState(() {
       _showing
         ..clear()
-        ..closed = !s.isOpen;
+        ..closed = !(s?.isOpen ?? true);
     });
-    _open(ListedThing(s));
+    _open(s == null ? ListedBill(bill!) : ListedThing(s));
   }
 
   bool _writable() {
@@ -202,7 +194,7 @@ class _BillsViewState extends State<_BillsView> {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         // Closed by a tapped reminder too, or its thing would wait behind this page.
-        settings: const RouteSettings(name: todoPageRoute),
+        settings: const RouteSettings(name: thingPageRoute),
         builder: (_) => MultiProvider(
           providers: [
             ChangeNotifierProvider.value(value: bills),
@@ -232,6 +224,7 @@ class _BillsViewState extends State<_BillsView> {
 
   @override
   Widget build(BuildContext context) {
+    lookForThing();
     final bills = context.watch<BillsController>();
     final todo = context.watch<TodoController>();
     final weekStart = context.select<SettingsController, int>((s) => s.weekStart);
@@ -239,11 +232,6 @@ class _BillsViewState extends State<_BillsView> {
     final loading = bills.loading || todo.loading;
     final book = _joined(bills, todo);
     final canEdit = bills.canEdit;
-    // Built again when a page over this one goes.
-    ModalRoute.of(context);
-    if (!loading && openThing.value?.$1 == todo.accountId) {
-      WidgetsBinding.instance.addPostFrameCallback((_) => _openAsked());
-    }
     // Someone filtered by may have gone since.
     if (_showing.person != null && !todo.book.named.any((p) => p.id == _showing.person)) _showing.person = null;
 

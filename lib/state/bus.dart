@@ -561,20 +561,29 @@ class BusSetup {
   }
 }
 
+String reservedText(TripState t, int days, int seats) {
+  final time = clock(t.trip.leaves);
+  return switch (days) {
+    0 => busWords.dueToday(t.title, time, seats),
+    1 => busWords.dueTomorrow(t.title, time, seats),
+    _ => busWords.dueOnDay(t.title, Fmt.dayNoYear(t.trip.day), time, seats),
+  };
+}
+
 /// On the morning of a trip with seats reserved and not paid; the day before for one whose reservations are over by then.
-Future<List<DueItem>> busDue(LedgerRepository ledger) async {
+Future<List<DueItem>> busDue(LedgerRepository ledger, {DueAsk ask = const DueAsk()}) async {
   await busTexts.follow();
   final repo = BusRepository(ledger);
   final out = <DueItem>[];
   for (final a in await ledger.accounts()) {
-    if (a.type != AccountType.bus || !a.canEdit) continue;
+    if (a.type != AccountType.bus || !ask.wants(a)) continue;
     final book = await repo.withReservations(a.id);
     for (final t in book.trips) {
       if (!t.canBook) continue;
       final held = [for (final k in t.tickets) if (k.status == TicketStatus.reserved) k];
       if (held.isEmpty) continue;
       final day = t.trip.day;
-      final early = !held.any((k) => k.heldUntil.isAfter(DateTime(day.year, day.month, day.day, 10)));
+      final early = !ask.today && !held.any((k) => k.heldUntil.isAfter(DateTime(day.year, day.month, day.day, 0, ask.nudgeAt)));
       final seats = held.fold(0, (n, k) => n + k.seats.length);
       out.add(
         DueItem(
@@ -582,8 +591,7 @@ Future<List<DueItem>> busDue(LedgerRepository ledger) async {
           due: early ? dayAfter(day, -1) : day,
           title: a.name,
           account: a.id,
-          say: (_) =>
-              early ? busWords.dueTomorrow(t.title, clock(t.trip.leaves), seats) : busWords.dueToday(t.title, clock(t.trip.leaves), seats),
+          say: (days) => reservedText(t, early ? 1 : days, seats),
           nudge: true,
         ),
       );

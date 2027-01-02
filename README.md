@@ -295,7 +295,7 @@ Run these from this folder, in any terminal.
   staff and supplies; Close the day gives the cash that should be in the
   drawer. The main screen shows a day's numbers and tokens; from 900 px the
   tokens are on the left and the chosen visit and the patient's earlier
-  visits on the right. A next visit date reminds you that morning.
+  visits on the right. A next visit date reminds you on that day.
 * **Bus Fare**: the seats of each day's trips, sold one by one. Set up once
   with a bus and its number of seats (the rows are worked out and drawn, up
   to 120, as 2 and 2, 2 and 1, 1 and 1 or a van, or a two level sleeper),
@@ -314,7 +314,7 @@ Run these from this folder, in any terminal.
   day that is over is final. Two phones that sold one seat offline both keep
   their ticket, and the seat shows as booked twice until one is moved. From
   780 px the trips are on the left and the bus beside them, from 1080 px
-  with the form or ticket on the right. You are reminded in the morning of a
+  with the form or ticket on the right. You are reminded on the day of a
   trip that has seats reserved and not paid.
 * **Tailor**: customers' measurements, orders and delivery days. Set up once
   with the garments you make and their prices; each garment has its own list
@@ -441,6 +441,17 @@ Run these from this folder, in any terminal.
   A reminder ends with the lines, and an invoice, a receipt or a statement prints both, only
   while something is left to pay. Everyone who shares the account sees them, only its owner
   changes them. The app checks nothing in them and never moves money.
+* **Today**: the first row of the menu in every type. One page with the cash in hand of every
+  cash book, what came in and went out today, and what is due from every account: late, today,
+  in 7 days and in 30 days, each line in the words of its own account. A tap opens the thing
+  itself or its account. When more is to pay within 7 days than there is cash, one line says how
+  much is short; money to collect is told apart and never added. Two currencies are never added
+  together. Nothing is written on this page.
+* **Reminder times and two notes** (Settings, Reminders; all set by the phone itself, with no
+  server): the times of the day's reminders, and one time for the others. A note at the end of
+  the day with what came in and went out, off until it is turned on. On Android a note to track
+  your expenses when the app was not opened for three days, then every three days up to ten
+  times, on until it is turned off.
 * **Responsive**: phone layout with a drawer and menu search. On desktop and
   web, a sidebar that stays beside every page: drag its edge to resize,
   fold it to icons (`Ctrl+B`), search everything (`Ctrl+K`). Folded, the

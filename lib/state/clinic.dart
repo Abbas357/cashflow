@@ -548,7 +548,8 @@ String nextVisitText(VisitState v, String clinic) =>
 String duesAskText(PatientDue d, String clinic, {PayDetails? pay}) =>
     withHowToPay(clinicWords.askDues(d.visits.length, _first(d.person.name), clinic, Fmt.money(d.owed), Fmt.dayShort(d.since)), pay);
 
-String nextDueText(VisitState v) => clinicWords.dueNotice(v.name, v.doctorName);
+String nextDueText(VisitState v, int days) =>
+    days > 0 ? clinicWords.dueNextIn(days, v.name, v.doctorName) : clinicWords.dueNotice(v.name, v.doctorName);
 
 MoneyReceipt visitReceipt(
   VisitState v, {
@@ -631,11 +632,11 @@ MoneyReceipt paymentReceipt(
 }
 
 /// The morning of a next visit, while the patient has not come back since.
-Future<List<DueItem>> clinicDue(LedgerRepository repo) async {
+Future<List<DueItem>> clinicDue(LedgerRepository repo, {DueAsk ask = const DueAsk()}) async {
   await clinicTexts.follow();
   final accounts = {
     for (final a in await repo.accounts())
-      if (a.type == AccountType.clinic && a.canEdit) a.id: a.name,
+      if (a.type == AccountType.clinic && ask.wants(a)) a.id: a.name,
   };
   if (accounts.isEmpty) return const [];
   final store = ClinicRepository(repo);
@@ -649,7 +650,7 @@ Future<List<DueItem>> clinicDue(LedgerRepository repo) async {
     for (final v in latest.values) {
       final next = v.visit.nextOn;
       if (next == null || next.isBefore(book.today)) continue;
-      out.add(DueItem(key: 'clinic:next:${v.id}', due: next, title: name, account: id, say: (_) => nextDueText(v), nudge: true));
+      out.add(DueItem(key: 'clinic:next:${v.id}', due: next, title: name, account: id, say: (days) => nextDueText(v, days), nudge: true));
     }
   }
   return out;

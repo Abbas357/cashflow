@@ -54,7 +54,9 @@ Each part is one conversation and ends with its own hand-over. The line that sta
 | Group Expenses, Grocery and Ration | Nothing: neither has a due day | |
 
 - 14 of the 17 types give something due, each only as far ahead as it looks today (Fee
-  Collection: this month and the next; Instalment Plans: 31 days). Today looks no further.
+  Collection: this month and the next; Instalment Plans: 31 days). Today looks no further. What
+  is late it shows in full, however old: unpaid fees of months before, a pay day gone by, every
+  unpaid day of a bill, a booking never handed over. Rent of this month is not late before its day.
 - Every source skips an account the person can only view, and a thing to do whose reminder is
   off. Each source gets one way to be asked "for Today", which gives those too. `Reminders`
   asks as before and does not read the new fields, so no reminder changes.
@@ -112,6 +114,11 @@ Each part is one conversation and ends with its own hand-over. The line that sta
   written again whenever the books change; in a browser it is said only while the page is open.
   With Phase 36's hidden amounts on it says "Your totals for today are ready". It is not a
   reminder to write entries, and nothing counts days in a row.
+- Asked for by the user on 2027-01-02, while part a was built: **Remind me to track my
+  expenses**, on Android, at 13:00 at first, when the app was not opened for three days, then
+  every three days, ten times at most. It is on for everyone and can be turned off. Opening the
+  app puts it off for three more days.
+- Both notes are set by the phone itself, as the reminders are. No server sends them.
 
 ### 44.4 Search across all books (part b)
 
@@ -176,15 +183,15 @@ Each part is one conversation and ends with its own hand-over. The line that sta
 
 ### Acceptance criteria
 
-- [ ] Today lists what is late, due today, in 7 days and in 30 days from every type of 44.1,
+- [x] Today lists what is late, due today, in 7 days and in 30 days from every type of 44.1,
       with the type's own words, and a tap opens the account or the thing.
-- [ ] With 12,000 in the cash books and 18,500 to pay within 7 days, the line says "Short by
+- [x] With 12,000 in the cash books and 18,500 to pay within 7 days, the line says "Short by
       6,500"; 9,000 to collect is shown apart and not added. Can I afford it opens Bills, To-do
       and Subscriptions, and Today has no box of its own.
-- [ ] Someone who can only view an account sees its rows in Today and gets no reminder for it.
+- [x] Someone who can only view an account sees its rows in Today and gets no reminder for it.
       With the reminder times left alone, every reminder comes when it came before.
-- [ ] `main.dart.js` grows only by the menu row and the address, and the hand-over says by how
-      much. Opening the app on a cash book reads nothing it did not read before.
+- [x] `main.dart.js` grows only by the menu row and the address (and the reminder times and the
+      two notes, which start with the app), and the hand-over says by how much. Opening the app on a cash book reads nothing it did not read before.
 - [ ] Part b: search finds an entry of a cash book that is not open, a person and an invoice,
       and a tap opens each.
 - [ ] Part b: rent of 25,000 collected with the tick is one Cash In line of 25,000, taken away

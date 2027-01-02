@@ -29,6 +29,7 @@ class Routes {
   static const home = '/';
   static const cashIn = 'cash-in';
   static const cashOut = 'cash-out';
+  static const today = '/today';
   static const insights = '/insights';
   static const accountSummary = '/account-summary';
   static const transactions = '/transactions';
@@ -206,6 +207,7 @@ GoRouter buildRouter(
             path: Routes.home,
             pageBuilder: (_, state) => ledgerPage(state),
             routes: [
+              later(Routes.today, todayPart, todayPage),
               later(Routes.insights, reportsPart, insightsPage),
               later(Routes.accountSummary, reportsPart, accountSummaryPage),
               later(Routes.transactions, reportsPart, allTransactionsPage),

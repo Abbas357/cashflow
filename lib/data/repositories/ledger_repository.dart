@@ -316,6 +316,12 @@ class LedgerRepository {
     return rows.map(Entry.fromRow).toList();
   }
 
+  /// Those of every account that are dated [day] or later.
+  Future<List<Entry>> entriesFrom(DateTime day) async {
+    final rows = await db.query('entries', where: 'deleted_at IS NULL AND occurred_at >= ?', whereArgs: [toIso(day)]);
+    return rows.map(Entry.fromRow).toList();
+  }
+
   Future<Entry?> entry(String id) async {
     final rows = await db.query('entries', where: 'id = ?', whereArgs: [id]);
     return rows.isEmpty ? null : Entry.fromRow(rows.first);

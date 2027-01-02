@@ -5,7 +5,12 @@ import 'dart:io';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import 'package:cash_flow/core/routing/app_router.dart';
+import 'package:cash_flow/core/utils/currencies.dart';
 import 'package:cash_flow/core/utils/formatters.dart' show Fmt;
+import 'package:cash_flow/l10n/today_texts.dart';
+import 'package:cash_flow/ui/clinic/clinic_home.dart';
+import 'package:cash_flow/ui/clinic/setup_forms.dart';
 import 'package:cash_flow/ui/entry/category_sheet.dart';
 import 'package:cash_flow/ui/entry/entry_form_page.dart' show EntryFormPage;
 import 'package:cash_flow/ui/backup/restore_page.dart';
@@ -67,6 +72,7 @@ import 'package:cash_flow/state/bills.dart';
 import 'package:cash_flow/state/committee_controller.dart';
 import 'package:cash_flow/state/group.dart' show splitExpense, toCents;
 import 'package:cash_flow/state/ledger_controller.dart';
+import 'package:cash_flow/ui/widgets/lazy_rows.dart';
 import 'package:cash_flow/ui/widgets/note_field.dart';
 import 'package:cash_flow/state/period.dart';
 import 'package:cash_flow/state/settings_controller.dart';
@@ -5391,6 +5397,129 @@ void main() {
       await tap(find.text(texts.openThe('My bills')));
       expect(l.current!.name, 'My bills');
       debugDisableShadows = true;
+    }, skip: _out.isEmpty);
+  }
+
+  // Phase 44: Today with and without anything due, its rows, hidden amounts, and the reminder times and notes in Settings.
+  for (final (size, at, dark) in [
+    ('phone', sizes['phone']!, false),
+    ('phone', sizes['phone']!, true),
+    ('narrow', const Size(320, 640), true),
+    ('tablet', const Size(1100, 900), false),
+    ('desktop', sizes['desktop']!, false),
+    ('desktop', sizes['desktop']!, true),
+  ]) {
+    final tag = '${size}_${dark ? 'dark' : 'light'}';
+    testWidgets('today $tag', (tester) async {
+      await _loadFonts();
+      debugDisableShadows = false;
+      tester.view.physicalSize = at;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final (s, l) = (await tester.runAsync(
+        () => _seed(
+          dark: dark,
+          debts: true,
+          bills: true,
+          todo: true,
+          rent: true,
+          fees: true,
+          staff: true,
+          invoices: true,
+          bookings: true,
+          tailor: true,
+          instalments: true,
+          committee: true,
+          savings: true,
+          bus: true,
+          clinic: true,
+          shop: true,
+        ),
+      ))!;
+      await tester.runAsync(() async {
+        await l.setCurrency(l.accounts.firstWhere((a) => a.type == AccountType.invoices), Currency.byCode('USD'));
+        if (size == 'desktop') await l.setCurrency(l.accounts.firstWhere((a) => a.name == 'Construction'), Currency.byCode('AED'));
+      });
+      await tester.pumpWidget(_app(s, l));
+      // The books are read on a real clock.
+      Future<void> read() async {
+        for (var i = 0; i < 8; i++) {
+          await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 60)));
+          await tester.pump(const Duration(milliseconds: 100));
+        }
+      }
+
+      await read();
+      Future<void> go(String path) async {
+        GoRouter.of(tester.element(find.byType(Scaffold).first)).go(path);
+        await read();
+      }
+
+      await go(Routes.today);
+      await _shot(tester, 'today_$tag');
+      await tester.runAsync(() => s.setHideAmounts(true));
+      await _shot(tester, 'today_${tag}_hidden');
+      await tester.runAsync(() => s.setHideAmounts(false));
+      final list = find.descendant(of: find.byType(LazyList), matching: find.byType(Scrollable)).first;
+      for (var i = 1; i < 4; i++) {
+        await tester.drag(list, Offset(0, -at.height * 0.7));
+        await _shot(tester, 'today_${tag}_$i');
+      }
+      // One thing of each type that opens it, by words of its row.
+      for (final (type, words) in size == 'narrow' ? const <(AccountType, Pattern)>[] : [
+        (AccountType.debt, 'Money lent, '),
+        (AccountType.rent, ' rent, '),
+        (AccountType.invoices, 'invoice INV'),
+        (AccountType.bills, 'Home bills, '),
+        (AccountType.bookings, 'Raza Tent Service, '),
+        (AccountType.tailor, ': order '),
+        (AccountType.instalments, RegExp(r': Rs.* to ')),
+      ]) {
+        await go(Routes.today);
+        final wanted = find.descendant(of: find.byType(LazyList), matching: find.textContaining(words)).hitTestable();
+        for (var i = 0; i < 60 && wanted.evaluate().isEmpty; i++) {
+          await tester.drag(list, const Offset(0, -250));
+          await tester.pumpAndSettle();
+        }
+        await tester.tap(wanted.first);
+        await _shot(tester, 'today_${tag}_open_${type.name}');
+      }
+      if (size == 'desktop') {
+        await tester.runAsync(() => l.selectAccount(l.accounts.firstWhere((a) => a.type == AccountType.clinic)));
+        await go(Routes.home);
+        openServices(tester.element(find.descendant(of: find.byType(ClinicHome), matching: find.byType(Text)).first));
+        await read();
+        expect(find.byType(ServicesPage), findsOneWidget);
+        await go(Routes.today);
+        await tester.tap(find.text('Home Expenses').hitTestable());
+        await read();
+        expect(find.byType(ServicesPage, skipOffstage: false), findsNothing);
+        await _shot(tester, 'today_${tag}_over');
+      }
+      await go(Routes.settings);
+      await tester.ensureVisible(find.text(texts.reminders));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(texts.dayNote));
+      await _shot(tester, 'today_${tag}_settings');
+      await tester.tap(find.text(texts.reminderTimes));
+      await _shot(tester, 'today_${tag}_times');
+      debugDisableShadows = true;
+    }, skip: _out.isEmpty);
+
+    testWidgets('today empty $tag', (tester) async {
+      await _loadFonts();
+      tester.view.physicalSize = at;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final (s, l) = (await tester.runAsync(() => _seed(dark: dark)))!;
+      await tester.pumpWidget(_app(s, l));
+      await tester.pumpAndSettle();
+      GoRouter.of(tester.element(find.byType(Scaffold).first)).go(Routes.today);
+      await _shot(tester, 'today_${tag}_empty');
+      await tester.tap(find.text(todayWords.afford));
+      await _shot(tester, 'today_${tag}_afford');
+      await tester.tap(find.text(todayWords.affordAdd));
+      await _shot(tester, 'today_${tag}_afford_add');
     }, skip: _out.isEmpty);
   }
 

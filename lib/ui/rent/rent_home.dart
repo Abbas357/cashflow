@@ -15,6 +15,7 @@ import '../guide/spot.dart';
 import '../home/widgets/account_actions.dart';
 import '../home/widgets/account_switcher.dart';
 import '../navigation/app_menu.dart';
+import '../navigation/opens_thing.dart';
 import '../pay/pay_menu.dart';
 import '../sharing/invite_widgets.dart';
 import '../widgets/common.dart';
@@ -53,7 +54,7 @@ class _RentView extends StatefulWidget {
   State<_RentView> createState() => _RentViewState();
 }
 
-class _RentViewState extends State<_RentView> {
+class _RentViewState extends State<_RentView> with OpensThing {
   static const _beside = 900.0;
 
   String? _selected;
@@ -70,9 +71,19 @@ class _RentViewState extends State<_RentView> {
     final rent = _rent;
     Navigator.of(context).push(
       MaterialPageRoute<void>(
+        settings: const RouteSettings(name: thingPageRoute),
         builder: (_) => ChangeNotifierProvider.value(value: rent, child: UnitPage(unitId: u.unit.id)),
       ),
     );
+  }
+
+  @override
+  String? get thingAccount => _rent.loading ? null : _rent.accountId;
+
+  /// A tenancy: its unit, with who lives there.
+  @override
+  void showThing(String id) {
+    if (_rent.book.unitOf(id) case final unit?) _open(unit);
   }
 
   bool _writable() {
@@ -112,6 +123,7 @@ class _RentViewState extends State<_RentView> {
 
   @override
   Widget build(BuildContext context) {
+    lookForThing();
     final rent = context.watch<RentController>();
     final menuButton = MediaQuery.sizeOf(context).width < Breakpoints.desktop;
     final book = rent.book;

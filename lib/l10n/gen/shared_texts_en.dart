@@ -924,6 +924,18 @@ class SharedTextsEn extends SharedTexts {
   String get dayNext => 'Next day';
 
   @override
+  String get dayNote => 'A note at the end of the day';
+
+  @override
+  String get dayNotePlain => 'Your totals for today are ready';
+
+  @override
+  String get dayNoteText => 'What came in and went out today, in all your cash books';
+
+  @override
+  String get dayNoteTextBrowser => 'What came in and went out today, in all your cash books. Here it comes only while this page is open.';
+
+  @override
   String get dayPrevious => 'Previous day';
 
   @override
@@ -2211,6 +2223,9 @@ class SharedTextsEn extends SharedTexts {
   String get menuToDark => 'Switch to dark mode';
 
   @override
+  String get menuTodayKeywords => 'due late owe pay collect cash hand short afford bills week';
+
+  @override
   String get menuToLight => 'Switch to light mode';
 
   @override
@@ -2740,6 +2755,11 @@ class SharedTextsEn extends SharedTexts {
   String get reloadApp => 'Reload the app';
 
   @override
+  String reminderAt(String time) {
+    return 'At $time';
+  }
+
+  @override
   String get reminderCopied => 'Reminder copied';
 
   @override
@@ -2749,7 +2769,22 @@ class SharedTextsEn extends SharedTexts {
   String get reminderEmailOpens => 'Opens your email app';
 
   @override
+  String get reminderEvening => 'Evening';
+
+  @override
+  String get reminderMidday => 'Midday';
+
+  @override
+  String get reminderMorning => 'Morning';
+
+  @override
   String get reminderNoApp => 'No app here can send that. Copy the message instead.';
+
+  @override
+  String get reminderOther => 'All other reminders';
+
+  @override
+  String get reminderOtherText => 'The day before, when something is late, on pay days and for savings goals';
 
   @override
   String get reminders => 'Reminders';
@@ -2784,6 +2819,20 @@ class SharedTextsEn extends SharedTexts {
 
   @override
   String get reminderTextWho => 'Choose who in your messages app';
+
+  @override
+  String get reminderTimes => 'Reminder times';
+
+  @override
+  String get reminderTimesDay => 'On the day itself';
+
+  @override
+  String reminderTimesText(String times, String other) {
+    return 'On the day at $times, all others at $other';
+  }
+
+  @override
+  String get reminderTimesTodo => 'A thing to do comes at its own time.';
 
   @override
   String reminderTo(String name) {
@@ -3805,6 +3854,23 @@ class SharedTextsEn extends SharedTexts {
 
   @override
   String get totalReceived => 'Total received';
+
+  @override
+  String get trackNote => 'Don\'t forget to track your expenses';
+
+  @override
+  String get trackNoteAsk => 'Remind me to track my expenses';
+
+  @override
+  String trackNoteText(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'When you have not opened the app for $days days',
+      one: 'When you have not opened the app for 1 day',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get transactions => 'Transactions';

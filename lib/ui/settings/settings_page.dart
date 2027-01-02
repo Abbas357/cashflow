@@ -23,6 +23,7 @@ import '../widgets/currency_picker.dart';
 import '../widgets/phone_country_picker.dart';
 import 'app_lock_tiles.dart';
 import 'profile_page.dart';
+import 'reminder_tiles.dart';
 
 class SettingsPage extends StatelessWidget {
   const SettingsPage({super.key});
@@ -270,6 +271,7 @@ class SettingsPage extends StatelessWidget {
                       }
                     },
                   ),
+                if (Notifier.supported && s.remindMe) ReminderTiles(settings: s),
                 if (signedIn)
                   SwitchListTile(
                     secondary: const Icon(Icons.forward_to_inbox_outlined),

@@ -11,6 +11,7 @@ import '../../services/report_table.dart';
 import '../../state/booking_paper.dart';
 import '../../state/bus_paper.dart';
 import '../../state/invoice_paper.dart';
+import '../../state/open_thing.dart';
 import '../../state/sheet.dart';
 import '../widgets/part.dart';
 import 'pdf_room.dart' deferred as room;
@@ -35,6 +36,7 @@ class Pdf {
     if (!context.mounted) return;
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
+        settings: const RouteSettings(name: thingPageRoute),
         builder: (_) => room.PdfPreviewPage(bytes: bytes, title: title, fileName: '${slug(title)}.pdf'),
       ),
     );

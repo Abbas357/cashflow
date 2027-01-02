@@ -955,6 +955,16 @@
     }
   },
   "dayNext": "Next day",
+  "dayNote": "A note at the end of the day",
+  "dayNotePlain": "Your totals for today are ready",
+  "@dayNotePlain": {
+    "description": "A notification. It says no amount, because amounts are hidden or the app is locked."
+  },
+  "dayNoteText": "What came in and went out today, in all your cash books",
+  "dayNoteTextBrowser": "What came in and went out today, in all your cash books. Here it comes only while this page is open.",
+  "@dayNoteTextBrowser": {
+    "description": "In Settings, in a browser."
+  },
   "dayPrevious": "Previous day",
   "daysAgo": "{days, plural, =1{1 day ago} other{{days} days ago}}",
   "@daysAgo": {
@@ -2301,6 +2311,10 @@
     "description": "Never shown: words somebody may type to find this page, in small letters."
   },
   "menuToDark": "Switch to dark mode",
+  "menuTodayKeywords": "due late owe pay collect cash hand short afford bills week",
+  "@menuTodayKeywords": {
+    "description": "What the menu search finds the page Today by, beside its name."
+  },
   "menuToLight": "Switch to light mode",
   "menuTransactionsKeywords": "reports entries list all accounts",
   "@menuTransactionsKeywords": {
@@ -2872,10 +2886,33 @@
     "description": "A button: loads the page again, with the new version of the app."
   },
   "reloadApp": "Reload the app",
+  "reminderAt": "At {time}",
+  "@reminderAt": {
+    "description": "In Settings, under a note of the app: when it comes. A tap changes it.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "reminderCopied": "Reminder copied",
   "reminderCopy": "Copy the message",
   "reminderEmailOpens": "Opens your email app",
+  "reminderEvening": "Evening",
+  "@reminderEvening": {
+    "description": "A time of the day."
+  },
+  "reminderMidday": "Midday",
+  "@reminderMidday": {
+    "description": "A time of the day."
+  },
+  "reminderMorning": "Morning",
+  "@reminderMorning": {
+    "description": "A time of the day."
+  },
   "reminderNoApp": "No app here can send that. Copy the message instead.",
+  "reminderOther": "All other reminders",
+  "reminderOtherText": "The day before, when something is late, on pay days and for savings goals",
   "reminders": "Reminders",
   "@reminders": {
     "description": "Notifications when money is due."
@@ -2917,6 +2954,24 @@
   "reminderText": "Sent from your own apps. You can change the message first.",
   "reminderTextNext": "Sent from your own apps. Once sent, the next one comes up.",
   "reminderTextWho": "Choose who in your messages app",
+  "reminderTimes": "Reminder times",
+  "reminderTimesDay": "On the day itself",
+  "@reminderTimesDay": {
+    "description": "Above the times of the reminders on the day something is due."
+  },
+  "reminderTimesText": "On the day at {times}, all others at {other}",
+  "@reminderTimesText": {
+    "description": "The first value is one time or up to three, as \"9:00 AM, 1:00 PM\".",
+    "placeholders": {
+      "times": {
+        "type": "String"
+      },
+      "other": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderTimesTodo": "A thing to do comes at its own time.",
   "reminderTo": "Remind {name}",
   "@reminderTo": {
     "description": "A title. The value is the name of a person.",
@@ -3971,6 +4026,20 @@
   "totalReceived": "Total received",
   "@totalReceived": {
     "description": "On a receipt."
+  },
+  "trackNote": "Don't forget to track your expenses",
+  "@trackNote": {
+    "description": "A notification, when the app was not opened for some days."
+  },
+  "trackNoteAsk": "Remind me to track my expenses",
+  "trackNoteText": "{days, plural, =1{When you have not opened the app for 1 day} other{When you have not opened the app for {days} days}}",
+  "@trackNoteText": {
+    "description": "In Settings, under \"Remind me to track my expenses\".",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
   },
   "transactions": "Transactions",
   "transactionsAll": "All transactions",

@@ -3,6 +3,42 @@
 One short section per finished phase: what later phases can rely on, and what was left open. It
 records only what still stands; the full story is in `git log`. Phase status is in `Prompt.md`.
 
+## Phase 44, part a: The page Today, reminder times and two notes (2027-01-02)
+
+44.1 to 44.3. No table, no migration, no package, no new local version. Decisions 81 and 82 with their defaults, and a second
+note the user asked for while this was built. Part b (search across all books, and the tick that writes the cash book) is
+open. What later phases can rely on:
+
+- **One question to each type's book.** A `DueSource` takes `ask`: `DueAsk(today: true)` is Today, the default is the
+  reminders. For Today a source also gives accounts that can only be viewed and things whose reminder is off, and fills
+  `DueItem.account`, `amount`, `side` and `address`. A new type that has due days fills them too. `Reminders` reads none of these.
+- **Today and the reminders may differ on purpose.** Today says a sum once: a salary carried into the next month, two late
+  instalments of one person, and rent of this month before its day are not counted twice or too early. It shows all that is
+  late, however old; the reminders say what they said before.
+- **`TodayBook.of`** (`lib/state/today.dart`) makes the groups, the sums, the cash in hand and the line that says short, from
+  plain values. Currencies are kept apart by `LedgerController.byCurrency`. `inAndOut` leaves out money moved between two of
+  the books it is given.
+- **`openAccount`** (`lib/ui/navigation/open_account.dart`) is the one way to an account or a thing in it, for a tap on a
+  notification and for Today. Seven types besides the things to do open a thing by its address, through the mixin
+  `OpensThing`. A page of a single thing that is pushed needs the route name `thingPageRoute`, or it stays on top of the next one.
+- **Times** are `SettingsController.reminderTimes`; the defaults are the hours from before.
+- **Notes of the app itself** go through `Reminders` and `Notifier.schedule(notes:)`, with ids after the 48 of the reminders.
+  The day note is planned for 7 evenings and written again whenever the books change. On a later evening a signed in phone
+  says only that the totals are ready, since another device may have written. The track note is planned from the last time
+  the app was opened, ten times, three days apart.
+- **No server sends them.** They are local notifications, as the reminders are. In a browser the day note comes only while the
+  page is open, and the track note does not exist there.
+- **Android 13 and later**: a person with only a cash book was never asked to allow notifications. They are asked once now,
+  after something was written.
+- **Android download**: 22.23 MB (22,226,075 bytes) after 22.15 MB (22,146,632 bytes), 79 KB more; 45.22 MB on the phone
+  after 45.48 MB.
+- **Web**: `main.dart.js` 5,036,274 bytes after 5,026,945 (1,462,832 packed after 1,460,011), `main.dart.wasm` 5,043,094
+  after 5,030,346. The page is a part of its own (`todayPart`), and the day note is fetched only once it is on.
+- **Tests**: `test/today_test.dart`, 7 tests. One test of the backups has a taller window, because Settings is longer.
+- **Checked**: pictures of Today at 320, 412, 1100 and 1500 wide, light and dark, empty, with something due in 14 types and with hidden amounts, a tap
+  on a row of seven types at phone and desktop width, Settings and its times; the release web build in Chromium.
+- **Not tried**: a real Android phone. The steps are in `docs/checklists/whole-app.md`.
+
 ## Phase 45: Payment details on papers and reminders (2027-01-01)
 
 Built before Phase 44, as the user asked. A business writes once how it wants to be paid, and its reminders, invoices, receipts

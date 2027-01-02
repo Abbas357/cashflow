@@ -230,13 +230,16 @@
   },
   "formRemindShort": "In shorter months, on the last day.",
   "@formRemindShort": {
-    "description": "After \"Every month on the 31st at 10 in the morning\"."
+    "description": "After \"Every month on the 31st at 10:00 AM\"."
   },
-  "formRemindText": "{when} at 10 in the morning, until the goal is reached.",
+  "formRemindText": "{when} at {time}, until the goal is reached.",
   "@formRemindText": {
-    "description": "The value is a text such as \"Every Monday\".",
+    "description": "The first value is a text such as \"Every Monday\".",
     "placeholders": {
       "when": {
+        "type": "String"
+      },
+      "time": {
         "type": "String"
       }
     }

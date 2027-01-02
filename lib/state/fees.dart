@@ -544,18 +544,20 @@ MoneyReceipt? feeReceipt(
   );
 }
 
+double _feeSum(List<(String, double)> unpaid) => unpaid.fold(0, (s, x) => s + _cents(x.$2)) / 100;
+
 String feeDayText(List<(String, double)> unpaid, DateTime month) {
-  final total = unpaid.fold(0, (s, x) => s + _cents(x.$2)) / 100;
+  final total = _feeSum(unpaid);
   final name = Fmt.monthName(month);
   if (unpaid.length == 1) return feesWords.remindOne(unpaid.single.$1, name, Fmt.money(total));
   return feesWords.remindMany(unpaid.length, name, Fmt.money(total));
 }
 
-Future<List<DueItem>> feesDue(LedgerRepository repo) async {
+Future<List<DueItem>> feesDue(LedgerRepository repo, {DueAsk ask = const DueAsk()}) async {
   await feesTexts.follow();
   final accounts = {
     for (final a in await repo.accounts())
-      if (a.type == AccountType.fees && a.canEdit) a.id: a.name,
+      if (a.type == AccountType.fees && ask.wants(a)) a.id: a.name,
   };
   if (accounts.isEmpty) return const [];
   final fees = FeeRepository(repo);
@@ -570,7 +572,9 @@ Future<List<DueItem>> feesDue(LedgerRepository repo) async {
   );
   final days = <(String, DateTime), (DateTime, List<(String, double)>)>{};
   for (final s in book.members) {
-    for (final month in [monthOf(book.today), monthAfter(monthOf(book.today), 1)]) {
+    final now = monthOf(book.today);
+    final behind = [if (ask.today) for (final m in s.dues.unpaid) if (m.month.isBefore(now)) m.month];
+    for (final month in [...behind, now, monthAfter(now, 1)]) {
       if (!s.plan.covers(month)) continue;
       final left = s.dues.month(month)?.left ?? s.plan.amountIn(month);
       if (left < 0.005) continue;
@@ -587,6 +591,8 @@ Future<List<DueItem>> feesDue(LedgerRepository repo) async {
         account: account,
         say: (_) => feeDayText(unpaid, month),
         nudge: true,
+        amount: _feeSum(unpaid),
+        side: EntryType.cashIn,
       ),
   ]..sort((a, b) => a.due.compareTo(b.due));
 }

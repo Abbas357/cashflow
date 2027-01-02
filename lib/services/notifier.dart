@@ -140,15 +140,16 @@ class Notifier {
 
   /// The lock is on or the amounts are hidden: no notification of the app's own names a thing or an amount.
   static bool Function() plain = () => false;
-  static const _plainTitle = 'Cash Flow';
+  static const appTitle = 'Cash Flow';
 
   /// All plain ones of a kind say the same, so a new one takes the place of the last.
   static const _plainReminderId = 600000, _plainChangeId = 600001;
 
-  static Future<void> show(String title, String body, {bool reminder = false, String? address}) async {
+  /// [asIs]: it names nothing that [plain] would hide.
+  static Future<void> show(String title, String body, {bool reminder = false, String? address, bool asIs = false}) async {
     if (!await _init()) return;
-    final plain = Notifier.plain();
-    if (plain) (title, body) = (_plainTitle, reminder ? texts.plainReminder : texts.plainChange);
+    final plain = !asIs && Notifier.plain();
+    if (plain) (title, body) = (appTitle, reminder ? texts.plainReminder : texts.plainChange);
     try {
       await _plugin.show(
         id: !plain ? _next++ : (reminder ? _plainReminderId : _plainChangeId),
@@ -165,21 +166,25 @@ class Notifier {
   /// Only the phone can set a reminder for later; a browser shows them while it is open.
   static bool get canSchedule => !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
 
-  /// Replaces every reminder set before with an id from [firstId] up; those below are [show]'s.
-  static Future<void> schedule(List<(int, DateTime, String, String, String?)> reminders, {required int firstId}) async {
+  /// Replaces every reminder set before with an id from [firstId] up; those below are [show]'s. The [notes] name nothing that [plain] would hide.
+  static Future<void> schedule(
+    List<(int, DateTime, String, String, String?)> reminders, {
+    required int firstId,
+    List<(int, DateTime, String)> notes = const [],
+  }) async {
     if (!canSchedule || !await _init()) return;
     if (plain()) {
       final moments = <DateTime>{};
       reminders = [
         for (final (id, time, _, _, address) in reminders)
-          if (moments.add(time)) (id, time, _plainTitle, texts.plainReminder, address),
+          if (moments.add(time)) (id, time, appTitle, texts.plainReminder, address),
       ];
     }
     try {
       for (final pending in await _plugin.pendingNotificationRequests()) {
         if (pending.id >= firstId) await _plugin.cancel(id: pending.id);
       }
-      for (final (id, time, title, body, address) in reminders) {
+      for (final (id, time, title, body, address) in [...reminders, for (final (id, time, body) in notes) (id, time, appTitle, body, null)]) {
         await _plugin.zonedSchedule(
           id: id,
           title: title,

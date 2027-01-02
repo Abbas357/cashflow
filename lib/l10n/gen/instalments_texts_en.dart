@@ -206,6 +206,28 @@ class InstalmentsTextsEn extends InstalmentsTexts {
   String get dueDay => 'Due day';
 
   @override
+  String dueItemAhead(String when, int count, String amount) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$when: $count instalments, $amount',
+      one: '$when: 1 instalment, $amount',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dueItemAheadCharges(String when, int count, String amount) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$when: $count late charges, $amount',
+      one: '$when: 1 late charge, $amount',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String dueItemBoth(String due, String late) {
     return '$due. $late';
   }

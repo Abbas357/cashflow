@@ -566,6 +566,21 @@
   "@dueTomorrow": {
     "description": "At the start of a reminder on the phone."
   },
+  "dueTrialIn": "{days, plural, other{Trial in {days} days: order {number}, {name}}}",
+  "@dueTrialIn": {
+    "description": "A line of the page Today.",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "number": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "dueTrialToday": "Trial today: order {number}, {name}",
   "@dueTrialToday": {
     "description": "A reminder on the phone.",

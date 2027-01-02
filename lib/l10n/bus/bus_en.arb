@@ -607,6 +607,24 @@
   "@driver": {
     "description": "The label of a name, and on a paper."
   },
+  "dueOnDay": "{count, plural, =1{{trip}, {day} at {time}: 1 seat is reserved and not paid} other{{trip}, {day} at {time}: {count} seats are reserved and not paid}}",
+  "@dueOnDay": {
+    "description": "A line of the page Today. The first value names the route.",
+    "placeholders": {
+      "trip": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "dueToday": "{count, plural, =1{{trip}, today at {time}: 1 seat is reserved and not paid} other{{trip}, today at {time}: {count} seats are reserved and not paid}}",
   "@dueToday": {
     "description": "A reminder on the phone. The first value names the route.",

@@ -1338,6 +1338,12 @@ abstract class BillsTexts {
   /// **'Cash Out in {cashBook}'**
   String lineIn(String cashBook);
 
+  /// A line of the page Today, for a bill with several due days unpaid. The first value is such as "Overdue by 63 days: Internet".
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, other{{line}, {count} payments, {amount} in all}}'**
+  String lineLate(int count, String line, String amount);
+
   /// A thing to do with its person, such as "Pay the repair to Ali".
   ///
   /// In en, this message translates to:

@@ -4,6 +4,7 @@ import '../data/repositories/ledger_repository.dart';
 import '../data/repositories/rent_repository.dart';
 import '../l10n/rent_texts.dart';
 import '../services/receipt.dart';
+import '../services/notifier.dart' show thingAddress;
 import '../services/reminders.dart';
 import 'dues.dart';
 import 'how_to_pay.dart';
@@ -249,15 +250,17 @@ class RentBook {
 
 String unitWithTenant(UnitState? u, TenancyState t) => u == null ? t.name : '${u.unit.name}, ${t.name}';
 
-String rentReminderText(TenancyState t, String unit, int days) {
+/// All that is owed, else the next month that is not paid.
+double rentAskedFor(TenancyState t) => t.owing ? t.dues.owed : ((t.dues.unpaid.firstOrNull ?? t.dues.next)?.left ?? 0);
+
+String rentReminderText(TenancyState t, String unit, int days, {double? amount}) {
   final when = dueIn(days);
   if (days < 0) {
-    final owed = Fmt.money(t.dues.owed);
+    final owed = Fmt.money(amount ?? t.dues.owed);
     return unit.isEmpty ? rentWords.remindLate(when, t.name, owed) : rentWords.remindLateUnit(when, t.name, owed, unit);
   }
-  final m = t.dues.unpaid.firstOrNull ?? t.dues.next;
-  final amount = Fmt.money(t.owing ? t.dues.owed : (m?.left ?? 0));
-  return unit.isEmpty ? rentWords.remindDue(when, amount, t.name) : rentWords.remindDueUnit(when, amount, t.name, unit);
+  final asked = Fmt.money(amount ?? rentAskedFor(t));
+  return unit.isEmpty ? rentWords.remindDue(when, asked, t.name) : rentWords.remindDueUnit(when, asked, t.name, unit);
 }
 
 /// With [pay] while there is something to pay.
@@ -327,11 +330,11 @@ MoneyReceipt rentReceipt(
   );
 }
 
-Future<List<DueItem>> rentDue(LedgerRepository repo) async {
+Future<List<DueItem>> rentDue(LedgerRepository repo, {DueAsk ask = const DueAsk()}) async {
   await rentTexts.follow();
   final accounts = {
     for (final a in await repo.accounts())
-      if (a.type == AccountType.rent && a.canEdit) a.id: a.name,
+      if (a.type == AccountType.rent && ask.wants(a)) a.id: a.name,
   };
   if (accounts.isEmpty) return const [];
   final rent = RentRepository(repo);
@@ -344,16 +347,30 @@ Future<List<DueItem>> rentDue(LedgerRepository repo) async {
     payments: [for (final p in await rent.payments()) if (mine(p.accountId)) p],
     costs: const [],
   );
+  /// What is late, and apart from it the rent of this month while its day is still to come.
+  List<(DueMonth, double)> asked(TenancyState t) {
+    final unpaid = t.dues.unpaid;
+    final m = unpaid.firstOrNull ?? (t.left ? null : t.dues.next);
+    if (m == null) return const [];
+    final late = [for (final u in unpaid) if (u.dueOn.isBefore(book.today)) u];
+    if (!ask.today || late.isEmpty) return [(m, rentAskedFor(t))];
+    return [(m, late.fold(0, (s, u) => s + u.left)), for (final u in unpaid) if (!late.contains(u)) (u, u.left)];
+  }
+
   return [
     for (final t in book.tenancies)
-      if ((t.dues.unpaid.firstOrNull ?? (t.left ? null : t.dues.next)) case final m?)
+      for (final (m, amount) in asked(t))
         DueItem(
           key: 'rent:${t.id}:${dayCode(m.month)}',
           due: m.dueOn,
           title: accounts[t.tenancy.accountId]!,
           account: t.tenancy.accountId,
-          say: (days) => rentReminderText(t, book.unitOf(t.id)?.unit.name ?? '', days),
+          say: (days) => rentReminderText(t, book.unitOf(t.id)?.unit.name ?? '', days, amount: amount),
           before: rentRemindDays,
+          // Who left the unit is not on the main screen.
+          address: ask.today && book.unitOf(t.id) != null ? thingAddress(t.tenancy.accountId, t.id) : null,
+          amount: amount,
+          side: EntryType.cashIn,
         ),
   ];
 }

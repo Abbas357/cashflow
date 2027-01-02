@@ -8,9 +8,9 @@ import '../../data/models/models.dart';
 import '../../l10n/bills_texts.dart';
 import '../../l10n/shared_texts.dart';
 import '../../state/bills_controller.dart';
+import '../../state/open_thing.dart';
 import '../debt/debt_widgets.dart' show DebtButton;
 import '../reports/charts.dart';
-import '../todo/todo_pane.dart' show todoPageRoute;
 import '../widgets/common.dart';
 import '../widgets/lazy_rows.dart';
 import 'bill_form.dart';
@@ -22,7 +22,7 @@ void openBillPage(BuildContext context, String id) {
   final bills = context.read<BillsController>();
   Navigator.of(context).push(
     MaterialPageRoute<void>(
-      settings: const RouteSettings(name: todoPageRoute),
+      settings: const RouteSettings(name: thingPageRoute),
       builder: (_) => ChangeNotifierProvider.value(value: bills, child: BillPage(billId: id)),
     ),
   );

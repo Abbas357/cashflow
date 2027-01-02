@@ -1084,6 +1084,21 @@
       }
     }
   },
+  "lineLate": "{count, plural, other{{line}, {count} payments, {amount} in all}}",
+  "@lineLate": {
+    "description": "A line of the page Today, for a bill with several due days unpaid. The first value is such as \"Overdue by 63 days: Internet\".",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "line": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "lineTo": "{thing} to {name}",
   "@lineTo": {
     "description": "A thing to do with its person, such as \"Pay the repair to Ali\".",

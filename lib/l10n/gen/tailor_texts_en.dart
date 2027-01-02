@@ -396,6 +396,16 @@ class TailorTextsEn extends TailorTexts {
   String get dueTomorrow => 'Deliver tomorrow';
 
   @override
+  String dueTrialIn(int days, String number, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Trial in $days days: order $number, $name',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String dueTrialToday(String number, String name) {
     return 'Trial today: order $number, $name';
   }

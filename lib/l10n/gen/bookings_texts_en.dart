@@ -170,6 +170,38 @@ class BookingsTextsEn extends BookingsTexts {
   String get discount => 'Discount';
 
   @override
+  String dueBackIn(int days, String things, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Due back in $days days: $things from $name',
+      one: 'Due back tomorrow: $things from $name',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dueStart(String when, String name, String things) {
+    return '$when: $name, $things';
+  }
+
+  @override
+  String dueStartAt(String when, String name, String things, String place) {
+    return '$when: $name, $things at $place';
+  }
+
+  @override
+  String dueStartLate(int days, String things, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Not handed over, $days days late: $things for $name',
+      one: 'Not handed over, 1 day late: $things for $name',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get endBeforeStart => 'The end comes after the start';
 
   @override

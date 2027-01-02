@@ -431,7 +431,7 @@ class _GoalFormPageState extends State<GoalFormPage> {
             const SizedBox(height: 6),
             Text(
               [
-                savingsWords.formRemindText(remindLabel(_remind, _remindDay)),
+                savingsWords.formRemindText(remindLabel(_remind, _remindDay), Fmt.timeOf(context.read<SettingsController>().reminderTimes.other)),
                 if (_remind == RemindEvery.monthly && _remindDay > 28) savingsWords.formRemindShort,
               ].join(' '),
               style: t.bodySmall,

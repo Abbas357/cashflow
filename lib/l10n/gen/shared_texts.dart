@@ -1506,6 +1506,30 @@ abstract class SharedTexts {
   /// **'Next day'**
   String get dayNext;
 
+  /// No description provided for @dayNote.
+  ///
+  /// In en, this message translates to:
+  /// **'A note at the end of the day'**
+  String get dayNote;
+
+  /// A notification. It says no amount, because amounts are hidden or the app is locked.
+  ///
+  /// In en, this message translates to:
+  /// **'Your totals for today are ready'**
+  String get dayNotePlain;
+
+  /// No description provided for @dayNoteText.
+  ///
+  /// In en, this message translates to:
+  /// **'What came in and went out today, in all your cash books'**
+  String get dayNoteText;
+
+  /// In Settings, in a browser.
+  ///
+  /// In en, this message translates to:
+  /// **'What came in and went out today, in all your cash books. Here it comes only while this page is open.'**
+  String get dayNoteTextBrowser;
+
   /// No description provided for @dayPrevious.
   ///
   /// In en, this message translates to:
@@ -3552,6 +3576,12 @@ abstract class SharedTexts {
   /// **'Switch to dark mode'**
   String get menuToDark;
 
+  /// What the menu search finds the page Today by, beside its name.
+  ///
+  /// In en, this message translates to:
+  /// **'due late owe pay collect cash hand short afford bills week'**
+  String get menuTodayKeywords;
+
   /// No description provided for @menuToLight.
   ///
   /// In en, this message translates to:
@@ -4464,6 +4494,12 @@ abstract class SharedTexts {
   /// **'Reload the app'**
   String get reloadApp;
 
+  /// In Settings, under a note of the app: when it comes. A tap changes it.
+  ///
+  /// In en, this message translates to:
+  /// **'At {time}'**
+  String reminderAt(String time);
+
   /// No description provided for @reminderCopied.
   ///
   /// In en, this message translates to:
@@ -4482,11 +4518,41 @@ abstract class SharedTexts {
   /// **'Opens your email app'**
   String get reminderEmailOpens;
 
+  /// A time of the day.
+  ///
+  /// In en, this message translates to:
+  /// **'Evening'**
+  String get reminderEvening;
+
+  /// A time of the day.
+  ///
+  /// In en, this message translates to:
+  /// **'Midday'**
+  String get reminderMidday;
+
+  /// A time of the day.
+  ///
+  /// In en, this message translates to:
+  /// **'Morning'**
+  String get reminderMorning;
+
   /// No description provided for @reminderNoApp.
   ///
   /// In en, this message translates to:
   /// **'No app here can send that. Copy the message instead.'**
   String get reminderNoApp;
+
+  /// No description provided for @reminderOther.
+  ///
+  /// In en, this message translates to:
+  /// **'All other reminders'**
+  String get reminderOther;
+
+  /// No description provided for @reminderOtherText.
+  ///
+  /// In en, this message translates to:
+  /// **'The day before, when something is late, on pay days and for savings goals'**
+  String get reminderOtherText;
 
   /// Notifications when money is due.
   ///
@@ -4547,6 +4613,30 @@ abstract class SharedTexts {
   /// In en, this message translates to:
   /// **'Choose who in your messages app'**
   String get reminderTextWho;
+
+  /// No description provided for @reminderTimes.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder times'**
+  String get reminderTimes;
+
+  /// Above the times of the reminders on the day something is due.
+  ///
+  /// In en, this message translates to:
+  /// **'On the day itself'**
+  String get reminderTimesDay;
+
+  /// The first value is one time or up to three, as "9:00 AM, 1:00 PM".
+  ///
+  /// In en, this message translates to:
+  /// **'On the day at {times}, all others at {other}'**
+  String reminderTimesText(String times, String other);
+
+  /// No description provided for @reminderTimesTodo.
+  ///
+  /// In en, this message translates to:
+  /// **'A thing to do comes at its own time.'**
+  String get reminderTimesTodo;
 
   /// A title. The value is the name of a person.
   ///
@@ -5975,6 +6065,24 @@ abstract class SharedTexts {
   /// In en, this message translates to:
   /// **'Total received'**
   String get totalReceived;
+
+  /// A notification, when the app was not opened for some days.
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t forget to track your expenses'**
+  String get trackNote;
+
+  /// No description provided for @trackNoteAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind me to track my expenses'**
+  String get trackNoteAsk;
+
+  /// In Settings, under "Remind me to track my expenses".
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =1{When you have not opened the app for 1 day} other{When you have not opened the app for {days} days}}'**
+  String trackNoteText(int days);
 
   /// No description provided for @transactions.
   ///

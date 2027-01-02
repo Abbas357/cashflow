@@ -381,11 +381,11 @@ String resultText(CommitteeBook book, int round, String committee) {
       : committeeWords.messageResult(committee, round, book.roundCount, m.person.name, Fmt.money(book.pot), Fmt.day(r.day));
 }
 
-Future<List<DueItem>> committeeDue(LedgerRepository repo) async {
+Future<List<DueItem>> committeeDue(LedgerRepository repo, {DueAsk ask = const DueAsk()}) async {
   await committeeTexts.follow();
   final accounts = {
     for (final a in await repo.accounts())
-      if (a.type == AccountType.committee && a.canEdit) a.id: a.name,
+      if (a.type == AccountType.committee && ask.wants(a)) a.id: a.name,
   };
   if (accounts.isEmpty) return const [];
   final c = CommitteeRepository(repo);
@@ -433,6 +433,8 @@ Future<List<DueItem>> committeeDue(LedgerRepository repo) async {
           title: accounts[id]!,
           account: id,
           say: (days) => roundReminderText(book, r, days),
+          amount: r.missing,
+          side: EntryType.cashIn,
         ),
       );
     }

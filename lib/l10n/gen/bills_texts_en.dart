@@ -838,6 +838,16 @@ class BillsTextsEn extends BillsTexts {
   }
 
   @override
+  String lineLate(int count, String line, String amount) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$line, $count payments, $amount in all',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String lineTo(String thing, String name) {
     return '$thing to $name';
   }

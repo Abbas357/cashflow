@@ -384,6 +384,18 @@ abstract class InstalmentsTexts {
   /// **'Due day'**
   String get dueDay;
 
+  /// A line of the page Today. The first value is "Due tomorrow" or "Due in 5 days".
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{when}: 1 instalment, {amount}} other{{when}: {count} instalments, {amount}}}'**
+  String dueItemAhead(String when, int count, String amount);
+
+  /// A line of the page Today. The first value is "Due tomorrow" or "Due in 5 days".
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{when}: 1 late charge, {amount}} other{{when}: {count} late charges, {amount}}}'**
+  String dueItemAheadCharges(String when, int count, String amount);
+
   /// A notification: dueItemDue and dueItemLate after each other.
   ///
   /// In en, this message translates to:

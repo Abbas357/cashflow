@@ -213,6 +213,69 @@
   "@discount": {
     "description": "The label of an amount, and on a paper."
   },
+  "dueBackIn": "{days, plural, =1{Due back tomorrow: {things} from {name}} other{Due back in {days} days: {things} from {name}}}",
+  "@dueBackIn": {
+    "description": "A line of the page Today.",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "things": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "dueStart": "{when}: {name}, {things}",
+  "@dueStart": {
+    "description": "A line of the page Today. The first value is \"Today\", \"Tomorrow\" or \"In 5 days\".",
+    "placeholders": {
+      "when": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "things": {
+        "type": "String"
+      }
+    }
+  },
+  "dueStartAt": "{when}: {name}, {things} at {place}",
+  "@dueStartAt": {
+    "description": "A line of the page Today. The first value is \"Today\", \"Tomorrow\" or \"In 5 days\".",
+    "placeholders": {
+      "when": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "things": {
+        "type": "String"
+      },
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "dueStartLate": "{days, plural, =1{Not handed over, 1 day late: {things} for {name}} other{Not handed over, {days} days late: {things} for {name}}}",
+  "@dueStartLate": {
+    "description": "A line of the page Today: the booking has started and was not marked as handed over.",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "things": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "endBeforeStart": "The end comes after the start",
   "@endBeforeStart": {
     "description": "Under a field: the end that was chosen is before the start."

@@ -16,12 +16,12 @@ import 'services/notifier.dart';
 import 'services/update_check.dart';
 import 'state/app_lock.dart';
 import 'state/ledger_controller.dart';
-import 'state/open_thing.dart';
 import 'state/settings_controller.dart';
 import 'ui/backup/send_backup.dart';
 import 'ui/guide/guide_controller.dart';
 import 'ui/guide/guide_host.dart';
 import 'ui/lock/lock_host.dart';
+import 'ui/navigation/open_account.dart';
 import 'ui/welcome/usage_notice.dart';
 import 'ui/welcome/welcome_dialog.dart';
 
@@ -203,17 +203,11 @@ class _CashFlowAppState extends State<CashFlowApp> {
     if (mounted) await _ledger.syncArrived();
   }
 
-  Future<void> _openAccount(String id) async {
-    final account = _ledger.accounts.where((a) => a.id == id).firstOrNull;
-    if (account != null) await _ledger.selectAccount(account);
-    _router.go(Routes.account(id));
-  }
+  Future<void> _openAccount(String id) => openAccount(_ledger, _router, id);
 
   Future<void> _openThing(String accountId, String id) async {
     // Its account may be gone since the reminder was set.
-    if (!_ledger.accounts.any((a) => a.id == accountId)) return;
-    await _openAccount(accountId);
-    openThing.value = (accountId, id);
+    if (_ledger.accounts.any((a) => a.id == accountId)) await openAccount(_ledger, _router, accountId, thing: id);
   }
 
   /// The form waits for the lock: under it, its keyboard would open over the PIN.

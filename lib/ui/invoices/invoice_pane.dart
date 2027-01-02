@@ -7,6 +7,7 @@ import '../../data/models/models.dart';
 import '../../l10n/invoices_texts.dart';
 import '../../l10n/shared_texts.dart';
 import '../../state/invoice_controller.dart';
+import '../../state/open_thing.dart';
 import '../people/send_reminder.dart';
 import '../reports/pdf_door.dart';
 import '../widgets/common.dart';
@@ -19,6 +20,7 @@ void openInvoicePage(BuildContext context, String invoiceId) {
   final c = context.read<InvoiceController>();
   Navigator.of(context).push(
     MaterialPageRoute<void>(
+      settings: const RouteSettings(name: thingPageRoute),
       builder: (_) => ChangeNotifierProvider.value(value: c, child: InvoicePage(invoiceId: invoiceId)),
     ),
   );

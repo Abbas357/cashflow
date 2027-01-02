@@ -7,6 +7,7 @@ import '../data/repositories/ledger_repository.dart';
 import '../l10n/bookings_texts.dart';
 import '../l10n/shared_texts.dart';
 import '../services/receipt.dart';
+import '../services/notifier.dart' show thingAddress;
 import '../services/reminders.dart';
 import 'booking_paper.dart';
 import 'dues.dart';
@@ -595,8 +596,21 @@ String bookingStartText(BookingState b) {
   return place.isEmpty ? bookingsWords.remindStart(b.name, b.things) : bookingsWords.remindStartAt(b.name, b.things, place);
 }
 
-String bookingBackText(BookingState b, int days) =>
-    days >= 0 ? bookingsWords.remindBack(b.things, b.name) : bookingsWords.remindBackLate(-days, b.things, b.name);
+/// The same on any day up to its own, where a list shows it beforehand.
+String bookingStartsText(BookingState b, int days) {
+  if (days < 0) return bookingsWords.dueStartLate(-days, b.things, b.name);
+  final place = b.booking.place.trim();
+  final when = switch (days) {
+    0 => texts.today,
+    1 => texts.tomorrow,
+    _ => texts.inDays(days),
+  };
+  return place.isEmpty ? bookingsWords.dueStart(when, b.name, b.things) : bookingsWords.dueStartAt(when, b.name, b.things, place);
+}
+
+String bookingBackText(BookingState b, int days) => days > 0
+    ? bookingsWords.dueBackIn(days, b.things, b.name)
+    : days == 0 ? bookingsWords.remindBack(b.things, b.name) : bookingsWords.remindBackLate(-days, b.things, b.name);
 
 String bookingOwedText(BookingState b) => bookingsWords.remindOwed(b.name, Fmt.money(b.balance), Fmt.dayShort(b.starts));
 
@@ -677,11 +691,11 @@ MoneyReceipt bookingReceipt(
 }
 
 /// The day before a booking, each day something is not back, and while money is owed after the return.
-Future<List<DueItem>> bookingsDue(LedgerRepository repo) async {
+Future<List<DueItem>> bookingsDue(LedgerRepository repo, {DueAsk ask = const DueAsk()}) async {
   await bookingsTexts.follow();
   final accounts = {
     for (final a in await repo.accounts())
-      if (a.type == AccountType.bookings && a.canEdit) a.id: a.name,
+      if (a.type == AccountType.bookings && ask.wants(a)) a.id: a.name,
   };
   if (accounts.isEmpty) return const [];
   final store = BookingRepository(repo);
@@ -689,13 +703,17 @@ Future<List<DueItem>> bookingsDue(LedgerRepository repo) async {
   for (final MapEntry(key: id, value: name) in accounts.entries) {
     final book = await store.book(id);
     for (final b in book.bookings) {
+      final address = ask.today ? thingAddress(id, b.id) : null;
       switch (b.status) {
         case BookingStatus.booked:
-          if (dayOf(b.starts).isAfter(book.today)) {
+          final start = dayOf(b.starts);
+          if (ask.today) {
+            out.add(DueItem(key: 'bookings:start:${b.id}', due: start, title: name, account: id, say: (days) => bookingStartsText(b, days), address: address));
+          } else if (start.isAfter(book.today)) {
             out.add(
               DueItem(
                 key: 'bookings:start:${b.id}',
-                due: dayAfter(dayOf(b.starts), -1),
+                due: dayAfter(start, -1),
                 title: name,
                 account: id,
                 say: (_) => bookingStartText(b),
@@ -704,7 +722,17 @@ Future<List<DueItem>> bookingsDue(LedgerRepository repo) async {
             );
           }
         case BookingStatus.out:
-          out.add(DueItem(key: 'bookings:back:${b.id}', due: dayOf(b.ends), title: name, account: id, say: (days) => bookingBackText(b, days), before: 0));
+          out.add(
+            DueItem(
+              key: 'bookings:back:${b.id}',
+              due: dayOf(b.ends),
+              title: name,
+              account: id,
+              say: (days) => bookingBackText(b, days),
+              before: 0,
+              address: address,
+            ),
+          );
         case BookingStatus.returned:
           if (b.owing) {
             out.add(
@@ -715,6 +743,9 @@ Future<List<DueItem>> bookingsDue(LedgerRepository repo) async {
                 account: id,
                 say: (_) => bookingOwedText(b),
                 before: 0,
+                address: address,
+                amount: b.balance,
+                side: EntryType.cashIn,
               ),
             );
           }

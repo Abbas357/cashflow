@@ -6,6 +6,7 @@ import '../../core/utils/formatters.dart';
 import '../../data/models/models.dart';
 import '../../l10n/shared_texts.dart';
 import '../../l10n/tailor_texts.dart';
+import '../../state/open_thing.dart';
 import '../../state/tailor_controller.dart';
 import '../../state/tailor_paper.dart' show clothText;
 import '../debt/debt_widgets.dart' show DebtButton;
@@ -22,7 +23,10 @@ import 'tailor_widgets.dart';
 void openOrderPage(BuildContext context, String orderId) {
   final c = context.read<TailorController>();
   Navigator.of(context).push(
-    MaterialPageRoute<void>(builder: (_) => ChangeNotifierProvider.value(value: c, child: _OrderPage(orderId: orderId))),
+    MaterialPageRoute<void>(
+      settings: const RouteSettings(name: thingPageRoute),
+      builder: (_) => ChangeNotifierProvider.value(value: c, child: _OrderPage(orderId: orderId)),
+    ),
   );
 }
 

@@ -810,6 +810,12 @@ abstract class BusTexts {
   /// **'Driver'**
   String get driver;
 
+  /// A line of the page Today. The first value names the route.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{trip}, {day} at {time}: 1 seat is reserved and not paid} other{{trip}, {day} at {time}: {count} seats are reserved and not paid}}'**
+  String dueOnDay(String trip, String day, String time, int count);
+
   /// A reminder on the phone. The first value names the route.
   ///
   /// In en, this message translates to:

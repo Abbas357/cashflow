@@ -13,6 +13,13 @@ import '../services/lock_phone.dart';
 import 'lock_settings.dart';
 import 'period.dart';
 
+/// When a phone tells what is due, in minutes after midnight: on the day itself, of which midday and evening can be off, and at all other times.
+typedef ReminderTimes = ({int morning, int? midday, int? evening, int other});
+
+const ReminderTimes usualTimes = (morning: 9 * 60, midday: 13 * 60, evening: 18 * 60, other: 10 * 60);
+
+enum ReminderTime { morning, midday, evening, other }
+
 class SettingsController extends ChangeNotifier {
   final SharedPreferences _prefs;
   final LockFile? _lockFile;
@@ -366,6 +373,44 @@ class SettingsController extends ChangeNotifier {
 
   bool get remindMe => _prefs.getBool(_kRemindMe) ?? true;
   Future<void> setRemindMe(bool v) => _set(_prefs.setBool(_kRemindMe, v));
+
+  static String _kRemindAt(ReminderTime t) => 'remind_at_${t.name}';
+  static String _kRemindOff(ReminderTime t) => 'remind_off_${t.name}';
+
+  int _remindAt(ReminderTime t, int usual) => _prefs.getInt(_kRemindAt(t)) ?? usual;
+  int? _remindAtOrOff(ReminderTime t, int usual) => _prefs.getBool(_kRemindOff(t)) ?? false ? null : _remindAt(t, usual);
+
+  ReminderTimes get reminderTimes => (
+    morning: _remindAt(ReminderTime.morning, usualTimes.morning),
+    midday: _remindAtOrOff(ReminderTime.midday, usualTimes.midday!),
+    evening: _remindAtOrOff(ReminderTime.evening, usualTimes.evening!),
+    other: _remindAt(ReminderTime.other, usualTimes.other),
+  );
+  Future<void> setReminderTime(ReminderTime t, int minutes) => _set(_prefs.setInt(_kRemindAt(t), minutes));
+
+  /// For midday and evening. Its time is kept for when it is on again.
+  Future<void> setReminderOff(ReminderTime t, bool off) => _set(_prefs.setBool(_kRemindOff(t), off));
+
+  static const _kDayNote = 'day_note';
+  static const _kDayNoteAt = 'day_note_at';
+  static const _kTrackNote = 'track_note';
+  static const _kTrackNoteAt = 'track_note_at';
+
+  /// The totals of the day, told at its end: when, in minutes after midnight, or null while it is off, as it is until they turn it on.
+  int? get dayNoteAt => _prefs.getBool(_kDayNote) ?? false ? _prefs.getInt(_kDayNoteAt) ?? 21 * 60 : null;
+  Future<void> setDayNote(bool on) => _set(_prefs.setBool(_kDayNote, on));
+  Future<void> setDayNoteAt(int minutes) => _set(_prefs.setInt(_kDayNoteAt, minutes));
+
+  /// "Don't forget to track your expenses", once the app was not opened for some days. On until they turn it off.
+  int? get trackNoteAt => _prefs.getBool(_kTrackNote) ?? true ? _prefs.getInt(_kTrackNoteAt) ?? 13 * 60 : null;
+  Future<void> setTrackNote(bool on) => _set(_prefs.setBool(_kTrackNote, on));
+  Future<void> setTrackNoteAt(int minutes) => _set(_prefs.setInt(_kTrackNoteAt, minutes));
+
+  static const _kNoticesAsked = 'notices_asked';
+
+  /// The phone was asked to let the app show notifications. Not a preference, so it does not notify listeners.
+  bool get noticesAsked => _prefs.getBool(_kNoticesAsked) ?? false;
+  Future<void> setNoticesAsked() => _prefs.setBool(_kNoticesAsked, true);
 
   static const _kTellOthers = 'tell_others';
 

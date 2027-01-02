@@ -10,6 +10,7 @@ import '../../data/models/models.dart';
 import '../../l10n/bookings_texts.dart';
 import '../../l10n/shared_texts.dart';
 import '../../state/booking_controller.dart';
+import '../../state/open_thing.dart';
 import '../guide/spot.dart';
 import '../widgets/common.dart';
 import 'booking_widgets.dart';
@@ -17,7 +18,10 @@ import 'booking_widgets.dart';
 void openBookingItems(BuildContext context) {
   final c = context.read<BookingController>();
   Navigator.of(context).push(
-    MaterialPageRoute<void>(builder: (_) => ChangeNotifierProvider.value(value: c, child: const BookingItemsPage())),
+    MaterialPageRoute<void>(
+      settings: const RouteSettings(name: thingPageRoute),
+      builder: (_) => ChangeNotifierProvider.value(value: c, child: const BookingItemsPage()),
+    ),
   );
 }
 

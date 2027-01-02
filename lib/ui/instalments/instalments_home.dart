@@ -16,6 +16,7 @@ import '../guide/spot.dart';
 import '../home/widgets/account_actions.dart';
 import '../home/widgets/account_switcher.dart';
 import '../navigation/app_menu.dart';
+import '../navigation/opens_thing.dart';
 import '../pay/pay_menu.dart';
 import '../sharing/invite_widgets.dart';
 import '../widgets/common.dart';
@@ -53,7 +54,7 @@ class _HomeView extends StatefulWidget {
   State<_HomeView> createState() => _HomeViewState();
 }
 
-class _HomeViewState extends State<_HomeView> {
+class _HomeViewState extends State<_HomeView> with OpensThing {
   static const _beside = 900.0;
 
   /// What is beside the list on a wide screen: a plan, or a person.
@@ -85,6 +86,14 @@ class _HomeViewState extends State<_HomeView> {
     });
   }
 
+  @override
+  String? get thingAccount => _c.loading ? null : _c.accountId;
+
+  @override
+  void showThing(String id) {
+    if (_c.book.plan(id) != null) _openPlan(id);
+  }
+
   Future<void> _new() async {
     if (_c.loading || !_writable()) return;
     final id = await openPlanForm(context);
@@ -102,6 +111,7 @@ class _HomeViewState extends State<_HomeView> {
 
   @override
   Widget build(BuildContext context) {
+    lookForThing();
     final c = context.watch<InstalmentController>();
     final menuButton = MediaQuery.sizeOf(context).width < Breakpoints.desktop;
     final book = c.book;

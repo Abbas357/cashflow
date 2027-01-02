@@ -279,6 +279,17 @@ class ClinicTextsEn extends ClinicTexts {
   }
 
   @override
+  String dueNextIn(int days, String patient, String doctor) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Due back in $days days: $patient, to see $doctor',
+      one: 'Due back tomorrow: $patient, to see $doctor',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String dueNotice(String patient, String doctor) {
     return 'Due back today: $patient, to see $doctor';
   }
@@ -402,7 +413,7 @@ class ClinicTextsEn extends ClinicTexts {
 
   @override
   String nextReminded(String date) {
-    return 'You are reminded that morning: $date.';
+    return 'You are reminded on that day: $date.';
   }
 
   @override

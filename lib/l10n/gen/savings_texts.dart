@@ -348,17 +348,17 @@ abstract class SavingsTexts {
   /// **'On the'**
   String get formRemindOn;
 
-  /// After "Every month on the 31st at 10 in the morning".
+  /// After "Every month on the 31st at 10:00 AM".
   ///
   /// In en, this message translates to:
   /// **'In shorter months, on the last day.'**
   String get formRemindShort;
 
-  /// The value is a text such as "Every Monday".
+  /// The first value is a text such as "Every Monday".
   ///
   /// In en, this message translates to:
-  /// **'{when} at 10 in the morning, until the goal is reached.'**
-  String formRemindText(String when);
+  /// **'{when} at {time}, until the goal is reached.'**
+  String formRemindText(String when, String time);
 
   /// A choice: a reminder every week.
   ///

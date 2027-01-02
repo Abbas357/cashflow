@@ -582,18 +582,20 @@ MoneyReceipt? salarySlip(
   );
 }
 
+double _paySum(List<(String, double)> owed) => _sum(owed.map((x) => _cents(x.$2)));
+
 String staffDayText(List<(String, double)> owed, DateTime month) {
-  final total = _sum(owed.map((x) => _cents(x.$2)));
+  final total = _paySum(owed);
   final name = Fmt.monthName(month);
   if (owed.length == 1) return staffWords.remindOne(owed.single.$1, name, Fmt.money(total));
   return staffWords.remindMany(owed.length, name, Fmt.money(total));
 }
 
-Future<List<DueItem>> staffDue(LedgerRepository repo) async {
+Future<List<DueItem>> staffDue(LedgerRepository repo, {DueAsk ask = const DueAsk()}) async {
   await staffTexts.follow();
   final accounts = {
     for (final a in await repo.accounts())
-      if (a.type == AccountType.staff && a.canEdit) a.id: a.name,
+      if (a.type == AccountType.staff && ask.wants(a)) a.id: a.name,
   };
   if (accounts.isEmpty) return const [];
   final staff = StaffRepository(repo);
@@ -614,13 +616,23 @@ Future<List<DueItem>> staffDue(LedgerRepository repo) async {
       adjustments: [for (final a in adjustments) if (a.accountId == account) a],
       payments: [for (final p in payments) if (p.accountId == account) p],
     );
-    for (final month in [for (var k = -1; k <= 1; k++) monthAfter(book.thisMonth, k)]) {
+    final listed = <StaffState, double>{};
+    for (final month in [for (var k = ask.today ? -2 : -1; k <= 1; k++) monthAfter(book.thisMonth, k)]) {
       final day = book.settings.payDayOf(month);
-      if (day.isBefore(book.today)) continue;
-      final owed = [
-        for (final s in book.members)
-          if (!s.after(month) && !month.isBefore(s.firstMonth) && s.toPayIn(month) >= 0.005) (s.name, s.toPayIn(month)),
-      ];
+      final gone = day.isBefore(book.today);
+      // Only the last pay day gone by: it carries what was unpaid before it.
+      if (gone && (!ask.today || book.settings.payDayOf(monthAfter(month, 1)).isBefore(book.today))) continue;
+      final owed = <(String, double)>[];
+      for (final s in book.members) {
+        if (s.after(month) && !gone || month.isBefore(s.firstMonth)) continue;
+        // What is unpaid is carried into the month after, and a list says it once. A payment of a later month pays the oldest first.
+        final said = ask.today ? listed[s] ?? 0 : 0;
+        final later = gone ? [for (var k = 1; k <= 3; k++) s.paidIn(monthAfter(month, k))].fold(0.0, (a, b) => a + b) : 0;
+        final left = _cents(s.toPayIn(month) - said - later) / 100;
+        if (left < 0.005) continue;
+        owed.add((s.name, left));
+        listed[s] = said + left;
+      }
       if (owed.isEmpty) continue;
       out.add(
         DueItem(
@@ -630,6 +642,8 @@ Future<List<DueItem>> staffDue(LedgerRepository repo) async {
           account: account,
           say: (_) => staffDayText(owed, month),
           nudge: true,
+          amount: _paySum(owed),
+          side: EntryType.cashOut,
         ),
       );
     }

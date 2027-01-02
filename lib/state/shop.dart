@@ -435,12 +435,12 @@ List<({String productId, DateTime expiry, double quantity})> expiringStock(
   return out;
 }
 
-Future<List<DueItem>> shopDue(LedgerRepository repo) async {
+Future<List<DueItem>> shopDue(LedgerRepository repo, {DueAsk ask = const DueAsk()}) async {
   await debtTexts.follow();
   await shopTexts.follow();
   final shops = [
     for (final a in await repo.accounts())
-      if (a.type == AccountType.shop && a.canEdit) a,
+      if (a.type == AccountType.shop && ask.wants(a)) a,
   ];
   final shop = ShopRepository(repo);
   return [
@@ -459,6 +459,8 @@ Future<List<DueItem>> shopDue(LedgerRepository repo) async {
                 theyOwe: p.theyOwe,
                 days: days,
               ),
+              amount: lot.remaining,
+              side: p.theyOwe ? EntryType.cashIn : EntryType.cashOut,
             ),
   ];
 }

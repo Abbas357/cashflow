@@ -1,0 +1,136 @@
+{
+  "@@locale": "en",
+  "afford": "Can I afford it?",
+  "@afford": {
+    "description": "Opens the account where this is answered."
+  },
+  "affordAdd": "Add the account",
+  "affordIn": "In {account}",
+  "@affordIn": {
+    "description": "Under \"Can I afford it?\": the account it opens.",
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "affordNone": "This is answered in an account of the type Bills, To-do and Subscriptions. Add one?",
+  "affordNoneShort": "Add a Bills, To-do and Subscriptions account to see it",
+  "affordWhich": "Choose an account",
+  "cashInHand": "Cash in hand",
+  "empty": "Nothing is due in the next 30 days",
+  "emptyText": "What is due in any of your accounts shows here.",
+  "failed": "Left out, because it could not be read: {types}",
+  "@failed": {
+    "description": "The value names one or more types of account.",
+    "placeholders": {
+      "types": {
+        "type": "String"
+      }
+    }
+  },
+  "inToday": "In today",
+  "@inToday": {
+    "description": "Money that came in today."
+  },
+  "late": "Late",
+  "@late": {
+    "description": "Above what should have been paid before today."
+  },
+  "month": "Next 30 days",
+  "@month": {
+    "description": "Above what is due then, after the next 7 days."
+  },
+  "noteNone": "Nothing was written today",
+  "@noteNone": {
+    "description": "A notification at the end of the day."
+  },
+  "noteTotals": "Today: in {cashIn}, out {cashOut}",
+  "@noteTotals": {
+    "description": "A notification at the end of the day.",
+    "placeholders": {
+      "cashIn": {
+        "type": "String"
+      },
+      "cashOut": {
+        "type": "String"
+      }
+    }
+  },
+  "noteTotalsIn": "Today in {code}: in {cashIn}, out {cashOut}",
+  "@noteTotalsIn": {
+    "description": "A notification at the end of the day, with one such sentence for each currency. The first value is the code of a currency, such as USD.",
+    "placeholders": {
+      "code": {
+        "type": "String"
+      },
+      "cashIn": {
+        "type": "String"
+      },
+      "cashOut": {
+        "type": "String"
+      }
+    }
+  },
+  "outToday": "Out today",
+  "@outToday": {
+    "description": "Money that went out today."
+  },
+  "row": "{account}, {day}",
+  "@row": {
+    "description": "Under what is due: in which account, and when.",
+    "placeholders": {
+      "account": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "short": "To pay in the next 7 days: {pay}. Cash in hand: {cash}. Short by {short}.",
+  "@short": {
+    "description": "What is late is in the first value too.",
+    "placeholders": {
+      "pay": {
+        "type": "String"
+      },
+      "cash": {
+        "type": "String"
+      },
+      "short": {
+        "type": "String"
+      }
+    }
+  },
+  "shortCollect": "To collect by then: {amount}",
+  "@shortCollect": {
+    "description": "Under \"short\". The money to collect is not counted as cash.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "shortOthers": "Not counted: what is to pay in {codes}, because you have no cash book in it.",
+  "@shortOthers": {
+    "description": "Under \"short\". The value is the code of a currency, or several.",
+    "placeholders": {
+      "codes": {
+        "type": "String"
+      }
+    }
+  },
+  "toCollect": "To collect",
+  "@toCollect": {
+    "description": "Beside an amount."
+  },
+  "toPay": "To pay",
+  "@toPay": {
+    "description": "Beside an amount."
+  },
+  "week": "Next 7 days",
+  "@week": {
+    "description": "Above what is due then, after today."
+  }
+}

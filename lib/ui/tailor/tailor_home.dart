@@ -18,6 +18,7 @@ import '../guide/spot.dart';
 import '../home/widgets/account_actions.dart';
 import '../home/widgets/account_switcher.dart';
 import '../navigation/app_menu.dart';
+import '../navigation/opens_thing.dart';
 import '../pay/pay_menu.dart';
 import '../sharing/invite_widgets.dart';
 import '../widgets/common.dart';
@@ -57,7 +58,7 @@ class _TailorView extends StatefulWidget {
   State<_TailorView> createState() => _TailorViewState();
 }
 
-class _TailorViewState extends State<_TailorView> {
+class _TailorViewState extends State<_TailorView> with OpensThing {
   static const _beside = 900.0;
 
   /// What is beside the list on a wide screen: an order, or a customer.
@@ -93,6 +94,14 @@ class _TailorViewState extends State<_TailorView> {
       _order = id;
       _client = null;
     });
+  }
+
+  @override
+  String? get thingAccount => _c.loading ? null : _c.accountId;
+
+  @override
+  void showThing(String id) {
+    if (_c.book.order(id) != null) _openOrder(id);
   }
 
   void _openClient(String id) {
@@ -138,6 +147,7 @@ class _TailorViewState extends State<_TailorView> {
 
   @override
   Widget build(BuildContext context) {
+    lookForThing();
     final c = context.watch<TailorController>();
     final menuButton = MediaQuery.sizeOf(context).width < Breakpoints.desktop;
     final book = c.book;

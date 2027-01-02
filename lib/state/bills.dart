@@ -7,6 +7,7 @@ import '../data/repositories/bills_repository.dart';
 import '../data/repositories/ledger_repository.dart';
 import '../l10n/bills_texts.dart';
 import '../l10n/shared_texts.dart';
+import '../services/notifier.dart' show thingAddress;
 import '../services/reminders.dart';
 import 'debts.dart' show dueIn;
 
@@ -288,17 +289,22 @@ String billAmountText(BillState s) {
   return v < 0.005 ? '' : billsWords.about(Fmt.money(v));
 }
 
-String billReminderText(BillState s, int days) {
+String billReminderText(BillState s, int days, {bool all = false}) {
   final amount = billAmountText(s);
   final line = texts.labelled(dueIn(days), s.bill.name);
+  final late = s.overdueDays.length;
+  if (all && late > 1 && amount.isNotEmpty) {
+    final sum = Fmt.money(s.overdueAmount);
+    return billsWords.lineLate(late, line, s.bill.varies ? billsWords.about(sum) : sum);
+  }
   return amount.isEmpty ? line : billsWords.lineAmount(line, amount);
 }
 
-Future<List<DueItem>> billsDue(LedgerRepository repo) async {
+Future<List<DueItem>> billsDue(LedgerRepository repo, {DueAsk ask = const DueAsk()}) async {
   await billsTexts.follow();
   final accounts = {
     for (final a in await repo.accounts())
-      if (a.type == AccountType.bills && a.canEdit) a.id: a.name,
+      if (a.type == AccountType.bills && ask.wants(a)) a.id: a.name,
   };
   if (accounts.isEmpty) return const [];
   final bills = BillsRepository(repo);
@@ -315,8 +321,11 @@ Future<List<DueItem>> billsDue(LedgerRepository repo) async {
         due: s.nextDue!,
         title: accounts[s.bill.accountId]!,
         account: s.bill.accountId,
-        say: (days) => billReminderText(s, days),
+        say: (days) => billReminderText(s, days, all: ask.today),
         before: s.bill.remindDays,
+        address: ask.today ? thingAddress(s.bill.accountId, s.bill.id) : null,
+        amount: s.expected < 0.005 ? null : math.max(s.expected, s.overdueAmount),
+        side: EntryType.cashOut,
       ),
   ];
 }

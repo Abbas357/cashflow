@@ -15,6 +15,7 @@ import '../guide/spot.dart';
 import '../home/widgets/account_actions.dart';
 import '../home/widgets/account_switcher.dart';
 import '../navigation/app_menu.dart';
+import '../navigation/opens_thing.dart';
 import '../pay/pay_menu.dart';
 import '../sharing/invite_widgets.dart';
 import '../widgets/common.dart';
@@ -61,7 +62,7 @@ class DebtHome extends StatefulWidget {
   State<DebtHome> createState() => _DebtHomeState();
 }
 
-class _DebtHomeState extends State<DebtHome> {
+class _DebtHomeState extends State<DebtHome> with OpensThing {
   static const _beside = 900.0;
 
   final _search = TextEditingController();
@@ -69,6 +70,7 @@ class _DebtHomeState extends State<DebtHome> {
   bool _searching = false;
   DebtFilter _filter = DebtFilter.all;
   String? _selected;
+  bool _wide = false;
 
   @override
   void dispose() {
@@ -77,11 +79,28 @@ class _DebtHomeState extends State<DebtHome> {
     super.dispose();
   }
 
-  void _open(PersonDebt p, {required bool beside}) {
-    if (beside) {
+  @override
+  String? get thingAccount {
+    final ledger = context.read<LedgerController>();
+    return ledger.loading ? null : ledger.current?.id;
+  }
+
+  /// A person.
+  @override
+  void showThing(String id) {
+    if (context.read<LedgerController>().debts.person(id) case final person?) _open(person);
+  }
+
+  void _open(PersonDebt p) {
+    if (_wide) {
       setState(() => _selected = p.person.id);
     } else {
-      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => PersonPage(personId: p.person.id)));
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          settings: const RouteSettings(name: thingPageRoute),
+          builder: (_) => PersonPage(personId: p.person.id),
+        ),
+      );
     }
   }
 
@@ -111,6 +130,7 @@ class _DebtHomeState extends State<DebtHome> {
 
   @override
   Widget build(BuildContext context) {
+    lookForThing();
     final (book, loading, canEdit) = context.select<LedgerController, (DebtBook, bool, bool)>(
       (l) => (l.debts, l.loading, l.canEditDebts),
     );
@@ -167,7 +187,7 @@ class _DebtHomeState extends State<DebtHome> {
               Expanded(
                 child: LayoutBuilder(
                   builder: (context, box) {
-                    final beside = box.maxWidth >= _beside;
+                    final beside = _wide = box.maxWidth >= _beside;
                     final chosen = beside
                         ? (_selected == null ? null : book.person(_selected!)) ?? people.firstOrNull
                         : null;
@@ -177,7 +197,7 @@ class _DebtHomeState extends State<DebtHome> {
                       filter: _filter,
                       onFilter: (f) => setState(() => _filter = f),
                       selected: chosen?.person.id,
-                      onOpen: (p) => _open(p, beside: beside),
+                      onOpen: _open,
                       searching: q.isNotEmpty,
                       canEdit: canEdit,
                       onGive: () => _add(DebtKind.give),

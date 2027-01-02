@@ -4,6 +4,7 @@ import '../data/models/models.dart';
 import '../data/repositories/ledger_repository.dart';
 import '../l10n/debt_texts.dart';
 import '../l10n/shared_texts.dart';
+import '../services/notifier.dart' show thingAddress;
 import '../services/reminders.dart';
 
 export '../core/utils/days.dart';
@@ -220,11 +221,11 @@ String debtReminderText({
   return debtWords.remindYouOwe(dueIn(days), person, amount);
 }
 
-Future<List<DueItem>> debtsDue(LedgerRepository repo) async {
+Future<List<DueItem>> debtsDue(LedgerRepository repo, {DueAsk ask = const DueAsk()}) async {
   await debtTexts.follow();
   final accounts = {
     for (final a in await repo.accounts())
-      if (a.type == AccountType.debt && a.canEdit) a.id: a.name,
+      if (a.type == AccountType.debt && ask.wants(a)) a.id: a.name,
   };
   if (accounts.isEmpty) return const [];
   final people = [for (final p in await repo.people()) if (accounts.containsKey(p.accountId)) p];
@@ -244,6 +245,9 @@ Future<List<DueItem>> debtsDue(LedgerRepository repo) async {
               theyOwe: p.theyOwe,
               days: days,
             ),
+            address: ask.today ? thingAddress(p.person.accountId, p.person.id) : null,
+            amount: lot.remaining,
+            side: p.theyOwe ? EntryType.cashIn : EntryType.cashOut,
           ),
   ];
 }

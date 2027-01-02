@@ -582,6 +582,12 @@ abstract class TailorTexts {
   /// **'Deliver tomorrow'**
   String get dueTomorrow;
 
+  /// A line of the page Today.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, other{Trial in {days} days: order {number}, {name}}}'**
+  String dueTrialIn(int days, String number, String name);
+
   /// A reminder on the phone.
   ///
   /// In en, this message translates to:

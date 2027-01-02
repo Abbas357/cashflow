@@ -684,19 +684,23 @@ them as written, and one that needs a decision is not started until it is ticked
   hosted with the web app, fetched only when needed, never in the Android app.
   Other choices: as today, fetched from Google's font server on first need.
 
-- [ ] **81. Where Today lives (Phase 44).**
+- [x] **81. Where Today lives (Phase 44).**
   Default: a page in the menu, the first row, for every account type, and found by the menu
   search. The app opens where it opens now, on the account it was left on, so nothing changes
   for people who keep only a cash book and the start is as fast as today.
   Other choices: Today is the first screen for people who have an account of a type that gives
   something due; people with cash books only still open the last cash book. It is seen more,
   and it changes what such people see first when they open the app.
+  Answered on 2027-01-02: the default.
 
-- [ ] **82. A note at the end of the day (Phase 44).**
+- [x] **82. A note at the end of the day (Phase 44).**
   Default: built, and off until the person turns it on in Settings. It says the day's totals at
   a time they pick, such as "Today: in 4,200, out 3,100". Nothing counts days in a row.
   Other choices: left out, which keeps the phase smaller; or on for everyone from the start,
   which sends a notification every evening to people who did not ask for one.
+  Answered on 2027-01-02: the default. The same day the user also asked for a second note, to
+  track your expenses: after three days without opening the app, on for everyone, and it can be
+  turned off in Settings. Both are set by the phone itself, not sent by a server.
 
 - [x] **83. Who sees and who changes an account's payment details (Phase 45).**
   Default: everyone the account is shared with sees them, because they are printed on its

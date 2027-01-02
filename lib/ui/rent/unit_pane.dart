@@ -9,6 +9,7 @@ import '../../core/utils/responsive.dart';
 import '../../data/models/models.dart';
 import '../../l10n/rent_texts.dart';
 import '../../l10n/shared_texts.dart';
+import '../../state/open_thing.dart';
 import '../../state/rent_controller.dart';
 import '../debt/debt_widgets.dart' show DebtButton;
 import '../dues/month_grid.dart';
@@ -701,6 +702,7 @@ class _EarlierTile extends StatelessWidget {
       ),
       onTap: () => Navigator.of(context).push(
         MaterialPageRoute<void>(
+          settings: const RouteSettings(name: thingPageRoute),
           builder: (_) => ChangeNotifierProvider.value(value: rent, child: TenancyPage(tenancyId: s.id)),
         ),
       ),

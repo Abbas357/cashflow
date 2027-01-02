@@ -4,10 +4,12 @@ import '../state/bookings.dart' deferred as bookings;
 import '../state/bus.dart' deferred as bus;
 import '../state/clinic.dart' deferred as clinic;
 import '../state/committee.dart' deferred as committee;
+import '../state/day_note.dart' deferred as note;
 import '../state/debts.dart' deferred as debts show debtsDue;
 import '../state/fees.dart' deferred as fees;
 import '../state/instalments.dart' deferred as instalments;
 import '../state/invoices.dart' deferred as invoices;
+import '../state/ledger_controller.dart';
 import '../state/rent.dart' deferred as rent;
 import '../state/savings.dart' deferred as savings;
 import '../state/shop.dart' deferred as shop;
@@ -19,64 +21,70 @@ import 'reminders.dart';
 /// What can be due, by account type. On the web a type's code is fetched only when it is asked for a reminder.
 /// A type can have two, so that one that cannot be read does not silence the other.
 final dueSources = <(AccountType, DueSource)>[
-  (AccountType.debt, (repo) async {
+  (AccountType.debt, (repo, {ask = const DueAsk()}) async {
     await debts.loadLibrary();
-    return debts.debtsDue(repo);
+    return debts.debtsDue(repo, ask: ask);
   }),
-  (AccountType.shop, (repo) async {
+  (AccountType.shop, (repo, {ask = const DueAsk()}) async {
     await shop.loadLibrary();
-    return shop.shopDue(repo);
+    return shop.shopDue(repo, ask: ask);
   }),
-  (AccountType.savings, (repo) async {
+  (AccountType.savings, (repo, {ask = const DueAsk()}) async {
     await savings.loadLibrary();
-    return savings.savingsDue(repo);
+    return savings.savingsDue(repo, ask: ask);
   }),
-  (AccountType.committee, (repo) async {
+  (AccountType.committee, (repo, {ask = const DueAsk()}) async {
     await committee.loadLibrary();
-    return committee.committeeDue(repo);
+    return committee.committeeDue(repo, ask: ask);
   }),
-  (AccountType.bills, (repo) async {
+  (AccountType.bills, (repo, {ask = const DueAsk()}) async {
     await bills.loadLibrary();
-    return bills.billsDue(repo);
+    return bills.billsDue(repo, ask: ask);
   }),
-  (AccountType.bills, (repo) async {
+  (AccountType.bills, (repo, {ask = const DueAsk()}) async {
     await todo.loadLibrary();
-    return todo.todoDue(repo);
+    return todo.todoDue(repo, ask: ask);
   }),
-  (AccountType.rent, (repo) async {
+  (AccountType.rent, (repo, {ask = const DueAsk()}) async {
     await rent.loadLibrary();
-    return rent.rentDue(repo);
+    return rent.rentDue(repo, ask: ask);
   }),
-  (AccountType.fees, (repo) async {
+  (AccountType.fees, (repo, {ask = const DueAsk()}) async {
     await fees.loadLibrary();
-    return fees.feesDue(repo);
+    return fees.feesDue(repo, ask: ask);
   }),
-  (AccountType.staff, (repo) async {
+  (AccountType.staff, (repo, {ask = const DueAsk()}) async {
     await staff.loadLibrary();
-    return staff.staffDue(repo);
+    return staff.staffDue(repo, ask: ask);
   }),
-  (AccountType.invoices, (repo) async {
+  (AccountType.invoices, (repo, {ask = const DueAsk()}) async {
     await invoices.loadLibrary();
-    return invoices.invoicesDue(repo);
+    return invoices.invoicesDue(repo, ask: ask);
   }),
-  (AccountType.bookings, (repo) async {
+  (AccountType.bookings, (repo, {ask = const DueAsk()}) async {
     await bookings.loadLibrary();
-    return bookings.bookingsDue(repo);
+    return bookings.bookingsDue(repo, ask: ask);
   }),
-  (AccountType.clinic, (repo) async {
+  (AccountType.clinic, (repo, {ask = const DueAsk()}) async {
     await clinic.loadLibrary();
-    return clinic.clinicDue(repo);
+    return clinic.clinicDue(repo, ask: ask);
   }),
-  (AccountType.bus, (repo) async {
+  (AccountType.bus, (repo, {ask = const DueAsk()}) async {
     await bus.loadLibrary();
-    return bus.busDue(repo);
+    return bus.busDue(repo, ask: ask);
   }),
-  (AccountType.tailor, (repo) async {
+  (AccountType.tailor, (repo, {ask = const DueAsk()}) async {
     await tailor.loadLibrary();
-    return tailor.tailorDue(repo);
+    return tailor.tailorDue(repo, ask: ask);
   }),
-  (AccountType.instalments, (repo) async {
+  (AccountType.instalments, (repo, {ask = const DueAsk()}) async {
     await instalments.loadLibrary();
-    return instalments.instalmentsDue(repo);
+    return instalments.instalmentsDue(repo, ask: ask);
   }),
 ];
+
+/// Fetched only once the note at the end of the day is on.
+Future<List<(DateTime, String?)>> dayNotes(LedgerController ledger, DateTime from) async {
+  await note.loadLibrary();
+  return note.dayNotesOf(ledger, from);
+}

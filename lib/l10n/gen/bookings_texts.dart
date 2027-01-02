@@ -330,6 +330,30 @@ abstract class BookingsTexts {
   /// **'Discount'**
   String get discount;
 
+  /// A line of the page Today.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =1{Due back tomorrow: {things} from {name}} other{Due back in {days} days: {things} from {name}}}'**
+  String dueBackIn(int days, String things, String name);
+
+  /// A line of the page Today. The first value is "Today", "Tomorrow" or "In 5 days".
+  ///
+  /// In en, this message translates to:
+  /// **'{when}: {name}, {things}'**
+  String dueStart(String when, String name, String things);
+
+  /// A line of the page Today. The first value is "Today", "Tomorrow" or "In 5 days".
+  ///
+  /// In en, this message translates to:
+  /// **'{when}: {name}, {things} at {place}'**
+  String dueStartAt(String when, String name, String things, String place);
+
+  /// A line of the page Today: the booking has started and was not marked as handed over.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =1{Not handed over, 1 day late: {things} for {name}} other{Not handed over, {days} days late: {things} for {name}}}'**
+  String dueStartLate(int days, String things, String name);
+
   /// Under a field: the end that was chosen is before the start.
   ///
   /// In en, this message translates to:

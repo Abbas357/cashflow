@@ -254,7 +254,7 @@ class TodoBook {
   ];
 }
 
-String todoTime(int minutes) => Fmt.time(DateTime(2000, 1, 1, minutes ~/ 60, minutes % 60));
+String todoTime(int minutes) => Fmt.timeOf(minutes);
 
 /// "Buy school shoes, 4,500", with who when the title does not name them.
 String todoLine(TodoState s, {double? amount}) {
@@ -299,9 +299,9 @@ String todoAskText(TodoState s, {PayDetails? pay}) {
 /// Those with no time ring at nine.
 const todoMorning = 9 * 60;
 
-List<DueItem> todoDueOf(TodoBook book, String accountId, String account) => [
+List<DueItem> todoDueOf(TodoBook book, String accountId, String account, {bool today = false}) => [
   for (final s in book.open)
-    if (s.item.dueOn case final due? when s.item.remind)
+    if (s.item.dueOn case final due? when today || s.item.remind)
       DueItem(
         // With its day and time: one put off to this evening is told again.
         key: 'todo:${s.id}:${dayCode(due)}:${s.item.dueTime ?? ''}',
@@ -312,16 +312,18 @@ List<DueItem> todoDueOf(TodoBook book, String accountId, String account) => [
         before: s.item.remindBefore,
         at: s.item.dueTime ?? todoMorning,
         address: thingAddress(accountId, s.id),
+        amount: s.left < 0.005 ? null : s.left,
+        side: s.item.kind.entry,
       ),
 ];
 
-Future<List<DueItem>> todoDue(LedgerRepository ledger) async {
+Future<List<DueItem>> todoDue(LedgerRepository ledger, {DueAsk ask = const DueAsk()}) async {
   await billsTexts.follow();
   final repo = TodoRepository(ledger);
   return [
     for (final a in await ledger.accounts())
-      if (a.type == AccountType.bills && a.canEdit)
-        ...todoDueOf(TodoBook.of(await repo.read(a.id), await ledger.people(accountId: a.id)), a.id, a.name),
+      if (a.type == AccountType.bills && ask.wants(a))
+        ...todoDueOf(TodoBook.of(await repo.read(a.id), await ledger.people(accountId: a.id)), a.id, a.name, today: ask.today),
   ];
 }
 

@@ -15,6 +15,7 @@ import '../guide/spot.dart';
 import '../home/widgets/account_actions.dart';
 import '../home/widgets/account_switcher.dart';
 import '../navigation/app_menu.dart';
+import '../navigation/opens_thing.dart';
 import '../pay/pay_menu.dart';
 import '../sharing/invite_widgets.dart';
 import '../widgets/common.dart';
@@ -54,7 +55,7 @@ class _InvoicesView extends StatefulWidget {
   State<_InvoicesView> createState() => _InvoicesViewState();
 }
 
-class _InvoicesViewState extends State<_InvoicesView> {
+class _InvoicesViewState extends State<_InvoicesView> with OpensThing {
   static const _beside = 900.0;
 
   String? _selected;
@@ -76,6 +77,14 @@ class _InvoicesViewState extends State<_InvoicesView> {
       return;
     }
     openInvoicePage(context, i.id);
+  }
+
+  @override
+  String? get thingAccount => _c.loading ? null : _c.accountId;
+
+  @override
+  void showThing(String id) {
+    if (_c.invoice(id) case final invoice?) _open(invoice);
   }
 
   Future<void> _new() async {
@@ -115,6 +124,7 @@ class _InvoicesViewState extends State<_InvoicesView> {
 
   @override
   Widget build(BuildContext context) {
+    lookForThing();
     final c = context.watch<InvoiceController>();
     final menuButton = MediaQuery.sizeOf(context).width < Breakpoints.desktop;
     final book = c.book;

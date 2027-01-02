@@ -8,6 +8,7 @@ import '../../l10n/bookings_texts.dart';
 import '../../l10n/shared_texts.dart';
 import '../../state/booking_controller.dart';
 import '../../state/ledger_controller.dart';
+import '../../state/open_thing.dart';
 import '../people/send_reminder.dart';
 import '../reports/pdf_door.dart';
 import '../widgets/common.dart';
@@ -19,7 +20,10 @@ import 'receive_form.dart';
 void openBookingPage(BuildContext context, String bookingId) {
   final c = context.read<BookingController>();
   Navigator.of(context).push(
-    MaterialPageRoute<void>(builder: (_) => ChangeNotifierProvider.value(value: c, child: BookingPage(bookingId: bookingId))),
+    MaterialPageRoute<void>(
+      settings: const RouteSettings(name: thingPageRoute),
+      builder: (_) => ChangeNotifierProvider.value(value: c, child: BookingPage(bookingId: bookingId)),
+    ),
   );
 }
 

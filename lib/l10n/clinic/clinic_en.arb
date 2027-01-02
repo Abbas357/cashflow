@@ -397,6 +397,21 @@
       }
     }
   },
+  "dueNextIn": "{days, plural, =1{Due back tomorrow: {patient}, to see {doctor}} other{Due back in {days} days: {patient}, to see {doctor}}}",
+  "@dueNextIn": {
+    "description": "A line of the page Today.",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "patient": {
+        "type": "String"
+      },
+      "doctor": {
+        "type": "String"
+      }
+    }
+  },
   "dueNotice": "Due back today: {patient}, to see {doctor}",
   "@dueNotice": {
     "description": "A notice on the phone.",
@@ -544,7 +559,7 @@
   "@nextRemind": {
     "description": "A title."
   },
-  "nextReminded": "You are reminded that morning: {date}.",
+  "nextReminded": "You are reminded on that day: {date}.",
   "@nextReminded": {
     "description": "Under the day of the next visit.",
     "placeholders": {

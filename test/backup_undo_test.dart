@@ -251,7 +251,7 @@ void main() {
   });
 
   testWidgets('Delete all data removes the backups with the books', (tester) async {
-    tester.view.physicalSize = const Size(400, 4200);
+    tester.view.physicalSize = const Size(400, 4700);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.runAsync(() async {

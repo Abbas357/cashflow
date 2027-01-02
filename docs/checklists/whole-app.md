@@ -59,6 +59,15 @@
 - [ ] With the lock on, a reminder reads "Something is due. Open the app to see it." and its tap opens the right thing after the lock.
 - [ ] The eye in the top bar: dots on the first screen of two kinds of account, and a report still shows the amounts.
 
+## Today, reminder times and the two notes
+
+- [ ] Menu, Today: the cash in hand is the sum of your cash books, and a few things due are right. Tap one: it opens itself, or its account.
+- [ ] The line that says you are short, if it shows: what is to pay within 7 days, less the cash in hand.
+- [ ] Settings, Reminder times: set Midday to a few minutes from now, with something due today, and close the app. The reminder comes at that time. Turn Midday off: none comes.
+- [ ] A note at the end of the day on, at a few minutes from now, app closed: it tells what came in and went out today. Its tap opens the app. Turn on Hide amounts: it says only that your totals are ready.
+- [ ] Android 13 or later, a new install: after the first entry Android asks once to allow notifications. If you refuse, it does not ask again.
+- [ ] Remind me to track my expenses: set the date of the phone four days ahead without opening the app, and wait for 1 PM. One note comes. Set the date back after it.
+
 ## Shortcuts on the icon
 
 - [ ] App closed, a long press on its icon shows Cash In and Cash Out with their pictures. Cash Out opens that form in a cash book.

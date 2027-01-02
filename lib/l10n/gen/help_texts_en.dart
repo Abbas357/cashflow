@@ -169,7 +169,7 @@ class HelpTextsEn extends HelpTexts {
   String get busIssue => 'Tap one green seat or several, then Issue ticket. Give the passenger\'s name; the mobile number, identity card and email are optional. Each seat has its own from, to and fare. Take the money in full, in part or not at all.';
 
   @override
-  String get busRemind => 'You are reminded on the morning of a trip that has seats reserved and not paid. Send a reminder writes the passenger their seat, the day, the time and what is still to pay.';
+  String get busRemind => 'You are reminded on the day of a trip that has seats reserved and not paid. Send a reminder writes the passenger their seat, the day, the time and what is still to pay.';
 
   @override
   String get busReports => 'Reports in the menu has Day, Destinations, By month, Routes and buses, Coming days and Dues.';
@@ -205,7 +205,7 @@ class HelpTextsEn extends HelpTexts {
   String get clinicPay => 'Receive payment takes money from a patient who owes and pays the oldest visit first. Every visit and every payment has a receipt to print, open as a PDF or send. Tick Also record in a cash book to write the money as Cash In.';
 
   @override
-  String get clinicRemind => 'Set a next visit date and you are reminded that morning. Send a reminder writes the patient a message about the visit or what they owe.';
+  String get clinicRemind => 'Set a next visit date and you are reminded on that day. Send a reminder writes the patient a message about the visit or what they owe.';
 
   @override
   String get clinicReports => 'Reports in the menu has Daily summary, each day of a month, By doctor, By service and Patient dues.';
@@ -560,7 +560,7 @@ class HelpTextsEn extends HelpTexts {
   String get lockDevice => 'It belongs to this device: it does not sync, and a backup file does not hold it.';
 
   @override
-  String get lockEye => 'Tap the eye at the top of an account to put dots in place of its amounts, and once more to show them. A page you open from there, a report and a paper still show them.';
+  String get lockEye => 'Tap the eye at the top of an account, or of the page Today, to put dots in place of its amounts, and once more to show them. A page you open from there, a report and a paper still show them.';
 
   @override
   String get lockFinger => 'On Android your fingerprint, face or the lock of the phone opens it too.';
@@ -641,25 +641,28 @@ class HelpTextsEn extends HelpTexts {
   String get remindersBills => 'A bill reminds you the days before you choose, on its due day and while it is overdue.';
 
   @override
-  String get remindersBus => 'Bus Fare reminds you on the morning of a trip that has seats reserved and not paid.';
+  String get remindersBus => 'Bus Fare reminds you on the day of a trip that has seats reserved and not paid.';
 
   @override
   String get remindersChange => 'Settling a debt or changing its date updates its reminders, and so does finishing or putting off a thing to do. Turn them all off in Settings.';
 
   @override
-  String get remindersClinic => 'A clinic reminds you on the morning of a patient\'s next visit date.';
+  String get remindersClinic => 'A clinic reminds you on the day of a patient\'s next visit.';
 
   @override
   String get remindersCommittee => 'A committee reminds you around each collection day while anyone has not paid.';
 
   @override
-  String get remindersDue => 'With a due date you are reminded the day before, three times on the day, and while it is overdue.';
+  String get remindersDue => 'With a due date you are reminded the day before, up to three times on the day, and while it is overdue.';
 
   @override
   String get remindersFees => 'Fee Collection reminds you on each due day how many members have not paid.';
 
   @override
   String get remindersInstalments => 'Instalment Plans tells you once on each due day how many instalments are due to you and what is late. What you pay reminds you before its day, on the day and while it is late.';
+
+  @override
+  String get remindersNight => 'A note at the end of the day, in Settings, tells you what came in and went out today. It is off until you turn it on.';
 
   @override
   String get remindersRent => 'Rent reminds you three days before each due day, on the day and while it is overdue.';
@@ -675,6 +678,12 @@ class HelpTextsEn extends HelpTexts {
 
   @override
   String get remindersThings => 'A thing to do reminds you at the time you set, or that morning, and the days before if you choose. Tap the reminder to open it. Android can show it a few minutes after its time.';
+
+  @override
+  String get remindersTimes => 'Choose the times under Reminder times in Settings. Midday and evening can be turned off. A thing to do keeps its own time.';
+
+  @override
+  String get remindersTrack => 'On Android the app reminds you to track your expenses when you have not opened it for three days. You can turn that off in Settings.';
 
   @override
   String get remindersWeb => 'On the web they show while the app is open, once a day for each.';
@@ -882,6 +891,24 @@ class HelpTextsEn extends HelpTexts {
 
   @override
   String get tailorWhat => 'Add account, then Tailor, keeps your customers\' measurements, the orders with their delivery days, and who still owes. Cloth you sell from stock belongs in a Shop account beside it, the pay of helpers in Staff and Salary, and a formal invoice for other work in Invoices.';
+
+  @override
+  String get todayAfford => 'Can I afford it opens your Bills, To-do and Subscriptions account, where the answer is.';
+
+  @override
+  String get todayCash => 'Cash in hand is the balance of all your cash books, with what came in and went out today. Each currency has its own sum.';
+
+  @override
+  String get todayDue => 'Under it is what is due in every account: late, today, in the next 7 days and in the next 30 days. Tap a row to open it.';
+
+  @override
+  String get todayShort => 'When you have less cash than there is to pay, late and in the next 7 days, a line says how much you are short. Money to collect is shown apart, because it may not come.';
+
+  @override
+  String get todayView => 'It also lists accounts that you can only view. Nothing is written on this page.';
+
+  @override
+  String get todayWhere => 'Today is the first row of the menu, in every account. It shows all your accounts on one page.';
 
   @override
   String get transfersBoth => 'It writes a Cash Out and a matching Cash In. Changing one side changes both.';

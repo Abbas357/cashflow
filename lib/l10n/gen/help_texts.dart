@@ -405,7 +405,7 @@ abstract class HelpTexts {
   /// No description provided for @busRemind.
   ///
   /// In en, this message translates to:
-  /// **'You are reminded on the morning of a trip that has seats reserved and not paid. Send a reminder writes the passenger their seat, the day, the time and what is still to pay.'**
+  /// **'You are reminded on the day of a trip that has seats reserved and not paid. Send a reminder writes the passenger their seat, the day, the time and what is still to pay.'**
   String get busRemind;
 
   /// No description provided for @busReports.
@@ -477,7 +477,7 @@ abstract class HelpTexts {
   /// No description provided for @clinicRemind.
   ///
   /// In en, this message translates to:
-  /// **'Set a next visit date and you are reminded that morning. Send a reminder writes the patient a message about the visit or what they owe.'**
+  /// **'Set a next visit date and you are reminded on that day. Send a reminder writes the patient a message about the visit or what they owe.'**
   String get clinicRemind;
 
   /// No description provided for @clinicReports.
@@ -1179,7 +1179,7 @@ abstract class HelpTexts {
   /// No description provided for @lockEye.
   ///
   /// In en, this message translates to:
-  /// **'Tap the eye at the top of an account to put dots in place of its amounts, and once more to show them. A page you open from there, a report and a paper still show them.'**
+  /// **'Tap the eye at the top of an account, or of the page Today, to put dots in place of its amounts, and once more to show them. A page you open from there, a report and a paper still show them.'**
   String get lockEye;
 
   /// No description provided for @lockFinger.
@@ -1341,7 +1341,7 @@ abstract class HelpTexts {
   /// No description provided for @remindersBus.
   ///
   /// In en, this message translates to:
-  /// **'Bus Fare reminds you on the morning of a trip that has seats reserved and not paid.'**
+  /// **'Bus Fare reminds you on the day of a trip that has seats reserved and not paid.'**
   String get remindersBus;
 
   /// No description provided for @remindersChange.
@@ -1353,7 +1353,7 @@ abstract class HelpTexts {
   /// No description provided for @remindersClinic.
   ///
   /// In en, this message translates to:
-  /// **'A clinic reminds you on the morning of a patient\'s next visit date.'**
+  /// **'A clinic reminds you on the day of a patient\'s next visit.'**
   String get remindersClinic;
 
   /// No description provided for @remindersCommittee.
@@ -1365,7 +1365,7 @@ abstract class HelpTexts {
   /// No description provided for @remindersDue.
   ///
   /// In en, this message translates to:
-  /// **'With a due date you are reminded the day before, three times on the day, and while it is overdue.'**
+  /// **'With a due date you are reminded the day before, up to three times on the day, and while it is overdue.'**
   String get remindersDue;
 
   /// No description provided for @remindersFees.
@@ -1379,6 +1379,12 @@ abstract class HelpTexts {
   /// In en, this message translates to:
   /// **'Instalment Plans tells you once on each due day how many instalments are due to you and what is late. What you pay reminds you before its day, on the day and while it is late.'**
   String get remindersInstalments;
+
+  /// No description provided for @remindersNight.
+  ///
+  /// In en, this message translates to:
+  /// **'A note at the end of the day, in Settings, tells you what came in and went out today. It is off until you turn it on.'**
+  String get remindersNight;
 
   /// No description provided for @remindersRent.
   ///
@@ -1409,6 +1415,18 @@ abstract class HelpTexts {
   /// In en, this message translates to:
   /// **'A thing to do reminds you at the time you set, or that morning, and the days before if you choose. Tap the reminder to open it. Android can show it a few minutes after its time.'**
   String get remindersThings;
+
+  /// No description provided for @remindersTimes.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the times under Reminder times in Settings. Midday and evening can be turned off. A thing to do keeps its own time.'**
+  String get remindersTimes;
+
+  /// No description provided for @remindersTrack.
+  ///
+  /// In en, this message translates to:
+  /// **'On Android the app reminds you to track your expenses when you have not opened it for three days. You can turn that off in Settings.'**
+  String get remindersTrack;
 
   /// No description provided for @remindersWeb.
   ///
@@ -1823,6 +1841,42 @@ abstract class HelpTexts {
   /// In en, this message translates to:
   /// **'Add account, then Tailor, keeps your customers\' measurements, the orders with their delivery days, and who still owes. Cloth you sell from stock belongs in a Shop account beside it, the pay of helpers in Staff and Salary, and a formal invoice for other work in Invoices.'**
   String get tailorWhat;
+
+  /// No description provided for @todayAfford.
+  ///
+  /// In en, this message translates to:
+  /// **'Can I afford it opens your Bills, To-do and Subscriptions account, where the answer is.'**
+  String get todayAfford;
+
+  /// No description provided for @todayCash.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash in hand is the balance of all your cash books, with what came in and went out today. Each currency has its own sum.'**
+  String get todayCash;
+
+  /// No description provided for @todayDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Under it is what is due in every account: late, today, in the next 7 days and in the next 30 days. Tap a row to open it.'**
+  String get todayDue;
+
+  /// No description provided for @todayShort.
+  ///
+  /// In en, this message translates to:
+  /// **'When you have less cash than there is to pay, late and in the next 7 days, a line says how much you are short. Money to collect is shown apart, because it may not come.'**
+  String get todayShort;
+
+  /// No description provided for @todayView.
+  ///
+  /// In en, this message translates to:
+  /// **'It also lists accounts that you can only view. Nothing is written on this page.'**
+  String get todayView;
+
+  /// No description provided for @todayWhere.
+  ///
+  /// In en, this message translates to:
+  /// **'Today is the first row of the menu, in every account. It shows all your accounts on one page.'**
+  String get todayWhere;
 
   /// No description provided for @transfersBoth.
   ///

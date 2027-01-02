@@ -5,7 +5,8 @@ import '../data/repositories/instalment_repository.dart';
 import '../data/repositories/ledger_repository.dart';
 import '../l10n/instalments_texts.dart';
 import '../l10n/shared_texts.dart';
-import '../services/reminders.dart' show DueItem;
+import '../services/notifier.dart' show thingAddress;
+import '../services/reminders.dart' show DueAsk, DueItem;
 import 'dues.dart';
 import 'how_to_pay.dart';
 import 'instalment_lines.dart';
@@ -501,10 +502,31 @@ const _planned = 31;
 
 /// For what I collect, one a day at most: what is due that day, and while any is late, how many and how much.
 /// For what I pay, each plan before its day, on it, and while it is late.
-List<DueItem> instalmentsDueOf(InstalmentBook book, String accountId, String account) {
+/// For the page [today], what I collect is one line of all that is late and one for each day to come, so that no sum is in two of them.
+List<DueItem> instalmentsDueOf(InstalmentBook book, String accountId, String account, {bool today = false}) {
   final unpaid = [for (final p in book.collect.plans) for (final l in p.unpaid) l];
   final out = <DueItem>[];
-  for (var i = 0; i < _planned; i++) {
+  if (today) {
+    final days = <DateTime, List<PlanLine>>{};
+    for (final l in unpaid) {
+      days.putIfAbsent(l.day.isBefore(book.today) ? DateTime(0) : l.day, () => []).add(l);
+    }
+    for (final MapEntry(key: day, value: lines) in days.entries) {
+      final late = day == DateTime(0);
+      out.add(
+        DueItem(
+          key: 'instalments:collect:$accountId:${late ? 'late' : dayCode(day)}',
+          due: late ? lines.map((l) => l.day).reduce((a, b) => a.isBefore(b) ? a : b) : day,
+          title: account,
+          account: accountId,
+          say: (days) => days < 0 ? _collectText(const [], lines) : _collectText(lines, const [], days: days),
+          amount: _sum(lines.map((l) => l.left)),
+          side: EntryType.cashIn,
+        ),
+      );
+    }
+  }
+  for (var i = 0; i < _planned && !today; i++) {
     final day = dayAfter(book.today, i);
     final due = [for (final l in unpaid) if (l.day == day) l], late = [for (final l in unpaid) if (l.day.isBefore(day)) l];
     if (due.isEmpty && late.isEmpty) continue;
@@ -518,6 +540,7 @@ List<DueItem> instalmentsDueOf(InstalmentBook book, String accountId, String acc
   }
   for (final p in book.pay.plans) {
     for (final l in {?p.lateLines.firstOrNull, ?p.ahead}) {
+      double owed(int days) => days < 0 && l == p.next ? _owedBefore(p, dayAfter(l.day, -days)) : l.left;
       out.add(
         DueItem(
           key: 'instalments:pay:${p.id}:${dayCode(l.day)}',
@@ -525,7 +548,10 @@ List<DueItem> instalmentsDueOf(InstalmentBook book, String accountId, String acc
           title: account,
           account: accountId,
           before: p.plan.remindDays,
-          say: (days) => _payText(p, days, days < 0 && l == p.next ? _owedBefore(p, dayAfter(l.day, -days)) : l.left),
+          say: (days) => _payText(p, days, owed(days)),
+          address: today ? thingAddress(accountId, p.id) : null,
+          amount: owed(daysBetween(book.today, l.day)),
+          side: EntryType.cashOut,
         ),
       );
     }
@@ -536,14 +562,16 @@ List<DueItem> instalmentsDueOf(InstalmentBook book, String accountId, String acc
 /// As the reminders of the other types: every day for a week, then less often.
 final _lateDays = {1, 2, 3, 4, 5, 6, 7, 10, 14, 21, for (var d = 30; d <= 720; d += 30) d};
 
-String _collectText(List<PlanLine> due, List<PlanLine> late) {
+String _collectText(List<PlanLine> due, List<PlanLine> late, {int days = 0}) {
   final w = instalmentsWords;
   String text(List<PlanLine> lines, String Function(int, String) instalments, String Function(int, String) charges) {
     final n = lines.where((l) => !l.charge).length, amount = Fmt.money(_sum(lines.map((l) => l.left)));
     return n > 0 ? instalments(n, amount) : charges(lines.length, amount);
   }
 
-  String today() => text(due, w.dueItemDue, w.dueItemDueCharges);
+  String today() => days == 0
+      ? text(due, w.dueItemDue, w.dueItemDueCharges)
+      : text(due, (n, amount) => w.dueItemAhead(dueIn(days), n, amount), (n, amount) => w.dueItemAheadCharges(dueIn(days), n, amount));
   String before() => text(late, w.dueItemLate, w.dueItemLateCharges);
   return late.isEmpty ? today() : (due.isEmpty ? before() : w.dueItemBoth(today(), before()));
 }
@@ -555,11 +583,12 @@ String _payText(PlanState p, int days, double amount) {
 
 double _owedBefore(PlanState p, DateTime day) => _sum([for (final l in p.unpaid) if (l.day.isBefore(day)) l.left]);
 
-Future<List<DueItem>> instalmentsDue(LedgerRepository ledger) async {
+Future<List<DueItem>> instalmentsDue(LedgerRepository ledger, {DueAsk ask = const DueAsk()}) async {
   await instalmentsTexts.follow();
   final repo = InstalmentRepository(ledger);
   return [
     for (final a in await ledger.accounts())
-      if (a.type == AccountType.instalments && a.canEdit) ...instalmentsDueOf(InstalmentBook.of(await repo.read(a.id)), a.id, a.name),
+      if (a.type == AccountType.instalments && ask.wants(a))
+        ...instalmentsDueOf(InstalmentBook.of(await repo.read(a.id)), a.id, a.name, today: ask.today),
   ];
 }

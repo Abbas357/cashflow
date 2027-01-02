@@ -283,7 +283,7 @@ class _BootAppState extends State<BootApp> {
       InstallReport(settings, ledger: ledger, signedIn: () => cloud.signedIn).start();
       HowToVideos(settings).start();
     }
-    Reminders(ledger, settings, dueSources).start();
+    Reminders(ledger, settings, dueSources, dayNotes).start();
     _watch(ledger, (a) => a.type == AccountType.savings, () async {
       await goal_notices.loadLibrary();
       goal_notices.GoalNotices(ledger, settings).start();

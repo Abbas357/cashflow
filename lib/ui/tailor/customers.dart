@@ -7,6 +7,7 @@ import '../../core/utils/responsive.dart';
 import '../../data/models/models.dart';
 import '../../l10n/shared_texts.dart';
 import '../../l10n/tailor_texts.dart';
+import '../../state/open_thing.dart';
 import '../../state/tailor_controller.dart';
 import '../people/send_reminder.dart';
 import '../debt/debt_widgets.dart' show DebtButton;
@@ -184,7 +185,10 @@ class ClientTile extends StatelessWidget {
 void openCustomerPage(BuildContext context, String personId) {
   final c = context.read<TailorController>();
   Navigator.of(context).push(
-    MaterialPageRoute<void>(builder: (_) => ChangeNotifierProvider.value(value: c, child: _CustomerPage(personId: personId))),
+    MaterialPageRoute<void>(
+      settings: const RouteSettings(name: thingPageRoute),
+      builder: (_) => ChangeNotifierProvider.value(value: c, child: _CustomerPage(personId: personId)),
+    ),
   );
 }
 

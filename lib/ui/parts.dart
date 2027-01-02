@@ -33,6 +33,7 @@ import 'shop/camera_scanner.dart' deferred as camera;
 import 'shop/shop_home.dart' deferred as shop;
 import 'staff/staff_home.dart' deferred as staff;
 import 'tailor/tailor_home.dart' deferred as tailor;
+import 'today/today_page.dart' deferred as today;
 import 'widgets/part.dart';
 
 /// Every piece the web fetches when first used. Show one with `PartView`, or wait for it with `loadPart`, before calling its builder here.
@@ -125,6 +126,9 @@ List<GuideStep> typeGuide(AccountType type) => switch (type) {
 final typeReportPart = Part(type_report.loadLibrary);
 Widget typeReportPage(String name) => type_report.TypeReportPage(name: name);
 
+final todayPart = Part(today.loadLibrary, () => today.todayTexts);
+Widget todayPage() => today.TodayPage();
+
 final reportsPart = Part(reports.loadLibrary);
 Widget insightsPage() => reports.InsightsPage();
 Widget accountSummaryPage() => reports.AccountSummaryPage();
@@ -169,6 +173,7 @@ Widget howToPayPage(Account account) => pay.HowToPayPage(account: account);
 Future<void> warmParts() => Future.wait([
   for (final part in [
     ...typeParts.values,
+    todayPart,
     reportsPart,
     typeReportPart,
     chartsPart,

@@ -25,6 +25,7 @@ class Fmt {
   static String _device = '';
   static String? _book;
   static String? _other;
+  static String? _dots;
 
   /// What stands beside an amount: the symbol of the open book, or the device's when that book has none of its own.
   static String get currency => _other ?? _book ?? _device;
@@ -51,6 +52,7 @@ class Fmt {
 
   /// [symbol] is for an amount of a book that need not be the open one.
   static String money(num value, {bool signed = false, String? symbol}) {
+    if (_dots != null) return _dots!;
     final currency = symbol ?? Fmt.currency;
     final sign = value < 0 ? '-' : (signed && value > 0 ? '+' : '');
     final body = number(value.abs());
@@ -61,14 +63,16 @@ class Fmt {
   /// [money] inside a sentence, where a line must not break between the symbol and the number.
   static String moneyInText(num value) => money(value).replaceAll(' ', '\u00A0');
 
-  /// [write], a text with amounts of a book that need not be the open one.
-  static T inBook<T>(String symbol, T Function() write) {
-    final was = _other;
+  /// [write], a text with amounts of a book that need not be the open one. With [dots] they stand in place of each amount.
+  static T inBook<T>(String symbol, T Function() write, {String? dots}) {
+    final was = _other, wereDots = _dots;
     _other = symbol;
+    _dots = dots;
     try {
       return write();
     } finally {
       _other = was;
+      _dots = wereDots;
     }
   }
 
@@ -106,6 +110,8 @@ class Fmt {
   static String dayMonth(DateTime d) => _date('d MMM', d);
   static String dayNoYear(DateTime d) => _date('EEE, d MMM', d);
   static String time(DateTime d) => _date(clock24 ? 'HH:mm' : 'hh:mm a', d);
+  /// A time of the day, in minutes after midnight.
+  static String timeOf(int minutes) => time(DateTime(2000, 1, 1, minutes ~/ 60, minutes % 60));
   static String formDate(DateTime d) => _date('dd-MMM-yyyy', d);
   static String month(DateTime d) => _date('MMMM yyyy', d);
   static String monthShort(DateTime d) => _date('MMM yy', d);
