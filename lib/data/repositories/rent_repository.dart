@@ -1,9 +1,10 @@
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import '../models/models.dart';
+import 'cash_book_links.dart';
 import 'ledger_repository.dart';
 
-/// Nothing here writes to `entries`.
+/// Nothing here writes to `entries`, except the cash book line that rent or a cost is asked to write.
 class RentRepository {
   final LedgerRepository ledger;
 
@@ -11,6 +12,7 @@ class RentRepository {
 
   Database get db => ledger.db;
 
+  CashBookLinks get _links => CashBookLinks(ledger);
 
   static const _liveAccount = 'account_id IN (SELECT id FROM accounts WHERE deleted_at IS NULL)';
 
@@ -72,6 +74,7 @@ class RentRepository {
   Future<void> updateUnit(RentUnit unit) =>
       db.update('rent_units', {...unit.toRow(), 'updated_at': isoNow()}, where: 'id = ?', whereArgs: [unit.id]);
 
+  /// The cash book lines of its rent and costs stay: that money was paid.
   Future<void> deleteUnit(RentUnit unit) => db.transaction((txn) async {
     await txn.update('rent_units', _gone, where: 'id = ?', whereArgs: [unit.id]);
     await txn.update('rent_costs', _gone, where: 'unit_id = ? AND deleted_at IS NULL', whereArgs: [unit.id]);
@@ -200,11 +203,30 @@ class RentRepository {
 
   Future<void> deleteChange(RentChange c) => db.update('rent_changes', _gone, where: 'id = ?', whereArgs: [c.id]);
 
-  Future<RentPayment> collect(Tenancy t, {required double amount, required DateTime at, String note = ''}) async {
+  /// With a [cashBook] the money is one Cash In line there too, with [line] as its note.
+  Future<RentPayment> collect(
+    Tenancy t, {
+    required double amount,
+    required DateTime at,
+    String note = '',
+    String? cashBook,
+    String line = '',
+  }) => db.transaction((txn) async {
     final payment = _payment(t, amount, at, note);
-    await db.insert('rent_payments', payment.toRow());
+    await txn.insert('rent_payments', payment.toRow());
+    await _links.write(
+      txn,
+      account: t.accountId,
+      source: 'rent_payments',
+      sourceId: payment.id,
+      cashBook: cashBook,
+      type: EntryType.cashIn,
+      amount: amount,
+      note: line,
+      at: at,
+    );
     return payment;
-  }
+  });
 
   RentPayment _payment(Tenancy t, double amount, DateTime at, String note) {
     final now = DateTime.now();
@@ -221,9 +243,20 @@ class RentRepository {
     );
   }
 
-  Future<void> deletePayment(RentPayment p) => db.update('rent_payments', _gone, where: 'id = ?', whereArgs: [p.id]);
+  Future<void> deletePayment(RentPayment p, {required Set<String> cashBooks}) => db.transaction((txn) async {
+    await txn.update('rent_payments', _gone, where: 'id = ?', whereArgs: [p.id]);
+    await _links.takeBack(txn, 'rent_payments', p.id, cashBooks: cashBooks);
+  });
 
-  Future<RentCost> addCost(RentUnit unit, {required String what, required double amount, required DateTime at}) async {
+  /// With a [cashBook] the cost is one Cash Out line there too, with [line] as its note.
+  Future<RentCost> addCost(
+    RentUnit unit, {
+    required String what,
+    required double amount,
+    required DateTime at,
+    String? cashBook,
+    String line = '',
+  }) => db.transaction((txn) async {
     final now = DateTime.now();
     final cost = RentCost(
       id: LedgerRepository.newId(),
@@ -236,11 +269,31 @@ class RentRepository {
       createdAt: now,
       updatedAt: now,
     );
-    await db.insert('rent_costs', cost.toRow());
+    await txn.insert('rent_costs', cost.toRow());
+    await _links.write(
+      txn,
+      account: unit.accountId,
+      source: 'rent_costs',
+      sourceId: cost.id,
+      cashBook: cashBook,
+      type: EntryType.cashOut,
+      amount: amount,
+      note: line,
+      at: at,
+    );
     return cost;
-  }
+  });
 
-  Future<void> deleteCost(RentCost c) => db.update('rent_costs', _gone, where: 'id = ?', whereArgs: [c.id]);
+  Future<void> deleteCost(RentCost c, {required Set<String> cashBooks}) => db.transaction((txn) async {
+    await txn.update('rent_costs', _gone, where: 'id = ?', whereArgs: [c.id]);
+    await _links.takeBack(txn, 'rent_costs', c.id, cashBooks: cashBooks);
+  });
+
+  /// Rent paid from the advance has no line, and was never asked for one.
+  Future<String?> lastRentBook(String accountId) =>
+      _links.lastCashBook(accountId, 'rent_payments', only: "note != '${RentPayment.fromAdvance}'");
+
+  Future<String?> lastCostBook(String accountId) => _links.lastCashBook(accountId, 'rent_costs');
 
   Future<List<String>> noteSuggestions(String accountId) => _used('rent_payments', 'note', accountId);
 

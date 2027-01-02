@@ -4,15 +4,18 @@ import 'package:flutter/foundation.dart';
 
 import '../data/models/models.dart';
 import '../data/repositories/fee_repository.dart';
+import 'cash_book_lines.dart';
 import 'fees.dart';
 import 'ledger_controller.dart';
 
 export '../data/repositories/fee_repository.dart' show MemberPerson;
 export 'fees.dart';
 
-class FeeController extends ChangeNotifier {
+class FeeController extends ChangeNotifier with CashBookLines {
+  @override
   final LedgerController ledger;
   final FeeRepository repo;
+  @override
   final String accountId;
 
   FeeController(this.ledger) : repo = FeeRepository(ledger.repo), accountId = ledger.current!.id {
@@ -57,6 +60,7 @@ class FeeController extends ChangeNotifier {
       charges: await repo.charges(accountId: accountId),
       payments: await repo.payments(accountId: accountId),
     );
+    await readLinked();
     notifyListeners();
   }
 
@@ -139,7 +143,7 @@ class FeeController extends ChangeNotifier {
     required DateTime dueOn,
   }) => _write(() => repo.addCharges(members, what: what, amount: amount, dueOn: dueOn));
 
-  Future<void> deleteCharge(FeeCharge c) => _write(() => repo.deleteCharge(c));
+  Future<void> deleteCharge(FeeCharge c) => _write(() => repo.deleteCharge(c, cashBooks: ledger.writableIds));
 
   Future<String?> collect(
     FeeMember m, {
@@ -147,12 +151,23 @@ class FeeController extends ChangeNotifier {
     List<(String, double)> charges = const [],
     required DateTime at,
     String note = '',
+    Account? cashBook,
   }) => _write(() async {
-    final rows = await repo.collect(m, months: months, charges: charges, at: at, note: note);
+    final rows = await repo.collect(
+      m,
+      months: months,
+      charges: charges,
+      at: at,
+      note: note,
+      cashBook: cashBook?.id,
+      line: cashBook == null ? '' : feeLineNote(member(m.id)!, months, [for (final (id, _) in charges) id], at, note: note),
+    );
     return rows.firstOrNull?.receiptId;
   });
 
-  Future<void> deleteReceipt(String receiptId) => _write(() => repo.deleteReceipt(receiptId));
+  Future<void> deleteReceipt(String receiptId) => _write(() => repo.deleteReceipt(receiptId, cashBooks: ledger.writableIds));
+
+  Future<Account?> lastCashBook() async => cashBook(await repo.lastCashBook(accountId));
 
   Future<List<String>> noteSuggestions() => repo.noteSuggestions(accountId);
 

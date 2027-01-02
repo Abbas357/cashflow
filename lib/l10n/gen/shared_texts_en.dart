@@ -436,7 +436,68 @@ class SharedTextsEn extends SharedTexts {
   String get cashBookIn => 'In the cash book';
 
   @override
+  String cashBookLine(String side, String book) {
+    String _temp0 = intl.Intl.selectLogic(
+      side,
+      {
+        'in': 'Also a Cash In line in $book.',
+        'other': 'Also a Cash Out line in $book.',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String cashBookLineGone(String side, String book) {
+    String _temp0 = intl.Intl.selectLogic(
+      side,
+      {
+        'in': 'Its Cash In line was deleted in $book.',
+        'other': 'Its Cash Out line was deleted in $book.',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cashBookLinesStay => 'Lines already recorded in a cash book stay there.';
+
+  @override
+  String cashBookLineStays(String side, String book) {
+    String _temp0 = intl.Intl.selectLogic(
+      side,
+      {
+        'in': 'Its Cash In line in $book stays: you cannot change that cash book.',
+        'other': 'Its Cash Out line in $book stays: you cannot change that cash book.',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String cashBookLineTaken(String side, String book) {
+    String _temp0 = intl.Intl.selectLogic(
+      side,
+      {
+        'in': 'Its Cash In line in $book goes too.',
+        'other': 'Its Cash Out line in $book goes too.',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get cashBookOtherCurrency => 'Your cash books are in another currency than this account.';
+
+  @override
+  String cashBookRow(String book) {
+    return 'in $book';
+  }
+
+  @override
+  String cashBookRowGone(String book) {
+    return 'deleted in $book';
+  }
 
   @override
   String cashBookViewOnlyNow(String outcome) {
@@ -2094,6 +2155,40 @@ class SharedTextsEn extends SharedTexts {
   String get menuFeesUnpaidKeywords => 'reports members owe overdue late';
 
   @override
+  String get menuFoundEntries => 'Entries';
+
+  @override
+  String menuFoundEntriesMost(int count) {
+    return 'Entries, the newest $count';
+  }
+
+  @override
+  String menuFoundEstimate(String name) {
+    return 'Estimate, $name';
+  }
+
+  @override
+  String menuFoundInvoice(String number, String name) {
+    return '$number, $name';
+  }
+
+  @override
+  String get menuFoundInvoices => 'Invoices';
+
+  @override
+  String menuFoundInvoicesMost(int count) {
+    return 'Invoices, the newest $count';
+  }
+
+  @override
+  String get menuFoundPeople => 'People';
+
+  @override
+  String menuFoundPeopleMost(int count) {
+    return 'People, the first $count';
+  }
+
+  @override
   String get menuGroceryByMonthKeywords => 'reports year budget spent left over';
 
   @override
@@ -2178,7 +2273,7 @@ class SharedTextsEn extends SharedTexts {
   String get menuSearch => 'Search menu';
 
   @override
-  String get menuSearchHint => 'Search pages, accounts and actions';
+  String get menuSearchHint => 'Search pages, accounts, entries, people';
 
   @override
   String get menuSearchKeys => 'Search (Ctrl+K)';

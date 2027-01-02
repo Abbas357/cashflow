@@ -318,6 +318,12 @@ abstract class HelpTexts {
   /// **'Cancel booking frees the dates. Give the advance back, or keep all or part of it; what is kept counts as income.'**
   String get bookingsCancel;
 
+  /// A step of the help topic of Bookings and Rentals, about the tick for the security deposit.
+  ///
+  /// In en, this message translates to:
+  /// **'A security deposit has a tick of its own in Receive payment. It is written as a Cash In line and, when it is given back, as a Cash Out line, so that the cash book agrees with the cash in hand. It is still not counted as income in the reports of the account.'**
+  String get bookingsDeposit;
+
   /// No description provided for @bookingsFree.
   ///
   /// In en, this message translates to:
@@ -339,7 +345,7 @@ abstract class HelpTexts {
   /// No description provided for @bookingsPay.
   ///
   /// In en, this message translates to:
-  /// **'Receive payment takes an advance, more later, or the balance, and a security deposit apart from it. Each gets a receipt to print, open as a PDF or send. Tick Also record in a cash book to write the payment, not the deposit, as Cash In.'**
+  /// **'Receive payment takes an advance, more later, or the balance, and a security deposit apart from it. Each gets a receipt to print, open as a PDF or send. Tick Also record as Cash In to write the payment in a cash book too.'**
   String get bookingsPay;
 
   /// No description provided for @bookingsRemind.
@@ -473,6 +479,12 @@ abstract class HelpTexts {
   /// In en, this message translates to:
   /// **'Receive payment takes money from a patient who owes and pays the oldest visit first. Every visit and every payment has a receipt to print, open as a PDF or send. Tick Also record in a cash book to write the money as Cash In.'**
   String get clinicPay;
+
+  /// A step of the help topic of Clinic. The quoted tick is cashBookAlsoOut of the shared texts.
+  ///
+  /// In en, this message translates to:
+  /// **'A cost and a payment to a doctor can be written as Cash Out too: tick Also record as Cash Out. Deleting them takes that line away again.'**
+  String get clinicRecord;
 
   /// No description provided for @clinicRemind.
   ///
@@ -804,6 +816,12 @@ abstract class HelpTexts {
   /// **'A member owes every month from the one they joined, the first in full, and nothing before it.'**
   String get feesOwes;
 
+  /// A step of the help topic of Fee Collection. The quoted tick is cashBookAlsoIn of the shared texts.
+  ///
+  /// In en, this message translates to:
+  /// **'Tick Also record as Cash In when you collect a fee to write it in a cash book too. Deleting the receipt takes that line away again. The tick stays as you left it the last time.'**
+  String get feesRecord;
+
   /// No description provided for @feesRemind.
   ///
   /// In en, this message translates to:
@@ -821,6 +839,12 @@ abstract class HelpTexts {
   /// In en, this message translates to:
   /// **'Add account, then Fee Collection, keeps the monthly fees of an academy, tuition centre or gym: the groups (classes, batches or plans) and the members in each.'**
   String get feesWhat;
+
+  /// A step of the help topics Accounts and Finding entries: the search of the menu. Search is the field at the top of the menu.
+  ///
+  /// In en, this message translates to:
+  /// **'To look in every account at once, use Search at the top of the menu. From two letters on it finds entries of every cash book by notes or amount, people by name or phone, and invoices by number or customer. Tap one to open it, or the account it is in.'**
+  String get findingEverywhere;
 
   /// No description provided for @findingJump.
   ///
@@ -1487,6 +1511,12 @@ abstract class HelpTexts {
   /// In en, this message translates to:
   /// **'Each payment gets a receipt with the tenant, the unit, the months paid and what is still outstanding. Print it, open it as a PDF, or send it on WhatsApp or by text.'**
   String get rentReceipt;
+
+  /// A step of the help topic of Rent and Tenants. The quoted ticks are cashBookAlsoIn and cashBookAlsoOut of the shared texts.
+  ///
+  /// In en, this message translates to:
+  /// **'Tick Also record as Cash In when you collect rent, or Also record as Cash Out on a cost, to write it in a cash book too. Deleting the payment or the cost takes that line away again. The tick stays as you left it the last time.'**
+  String get rentRecord;
 
   /// No description provided for @rentRemind.
   ///

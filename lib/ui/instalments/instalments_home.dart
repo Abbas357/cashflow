@@ -91,7 +91,9 @@ class _HomeViewState extends State<_HomeView> with OpensThing {
 
   @override
   void showThing(String id) {
-    if (_c.book.plan(id) != null) _openPlan(id);
+    if (_c.book.plan(id) != null) return _openPlan(id);
+    if (_c.book.person(id) == null) return;
+    _wide ? setState(() => _person = id) : openPersonPlans(context, id);
   }
 
   Future<void> _new() async {

@@ -9,6 +9,7 @@ import '../../l10n/shared_texts.dart';
 import '../../state/booking_controller.dart';
 import '../../state/ledger_controller.dart';
 import '../../state/open_thing.dart';
+import '../dues/cash_book_choice.dart';
 import '../people/send_reminder.dart';
 import '../reports/pdf_door.dart';
 import '../widgets/common.dart';
@@ -321,7 +322,13 @@ class BookingPane extends StatelessWidget {
                   ListTile(
                     leading: Icon(Icons.north_east_rounded, color: cash.outText),
                     title: Text(Fmt.dayShort(p.occurredAt)),
-                    subtitle: Text('${p.kind.label}${texts.comma}${p.method.label}'),
+                    subtitle: Text(
+                      [
+                        p.kind.label,
+                        p.method.label,
+                        if (c.lines[p.entryId] case final line?) cashBookRowText(line),
+                      ].join(texts.comma),
+                    ),
                     trailing: Text('-${Fmt.money(p.amount)}', style: moneyStyle(t.titleSmall, color: cash.outText)),
                   ),
               ],

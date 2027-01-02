@@ -60,10 +60,14 @@
   "billsTotals": "At the top is what there is to pay (bills due this month and things to pay), to buy and to collect. What is late to be paid is under Overdue and not counted twice. Then what was paid this month, and what your bills cost a month and a year.",
   "billsWhat": "Add account, then Bills, To-do and Subscriptions, keeps two kinds of thing in one list: bills that come again and again, such as electricity, rent, school fees or apps, and things to do, which is what you plan to buy, must collect or have to pay. For something you save for use a Savings Goal, for money lent or borrowed a Debt Tracker, and for the monthly shopping Grocery and Ration.",
   "bookingsCancel": "Cancel booking frees the dates. Give the advance back, or keep all or part of it; what is kept counts as income.",
+  "bookingsDeposit": "A security deposit has a tick of its own in Receive payment. It is written as a Cash In line and, when it is given back, as a Cash Out line, so that the cash book agrees with the cash in hand. It is still not counted as income in the reports of the account.",
+  "@bookingsDeposit": {
+    "description": "A step of the help topic of Bookings and Rentals, about the tick for the security deposit."
+  },
   "bookingsFree": "You can never book more than is free on those dates: the form says how many are free and offers to book those. If two phones book the last ones while offline, both bookings stay and both are marked Overbooked until one is changed or cancelled.",
   "bookingsNew": "New booking takes the customer, the dates (with times when it is by the hour), the place, the things and how many of each, extra charges such as transport, and a discount. The rate on a booking can be changed for that booking only.",
   "bookingsPapers": "Every booking has a booking slip, and once returned a final bill, to print, open as a PDF or send. Send a reminder writes the customer a message with what is owed.",
-  "bookingsPay": "Receive payment takes an advance, more later, or the balance, and a security deposit apart from it. Each gets a receipt to print, open as a PDF or send. Tick Also record in a cash book to write the payment, not the deposit, as Cash In.",
+  "bookingsPay": "Receive payment takes an advance, more later, or the balance, and a security deposit apart from it. Each gets a receipt to print, open as a PDF or send. Tick Also record as Cash In to write the payment in a cash book too.",
   "bookingsRemind": "You are reminded the day before a booking starts, on the day things are due back and while they are not, and while a balance is unpaid after the return.",
   "bookingsReports": "Reports in the menu has Bookings, month by month, Use, how much each thing was booked, Dues, the customers who owe and since when, and Deposits, held now and given back or kept.",
   "bookingsReturn": "Hand over marks the things as out. Returned asks when they came back: a late return is charged at the booking's rate, damage or missing things can be charged, and the deposit is given back less what is still owed. A deposit is never counted as income unless it is kept.",
@@ -86,6 +90,10 @@
   "clinicCosts": "Costs keeps rent, staff and supplies. Close the day adds up what was collected by cash, card, bank and wallet, takes off costs and doctor payments paid from the cash, and gives the cash that should be in the drawer.",
   "clinicDoctors": "Doctors and shares, in the three dot menu, shows each doctor's patients, what they were charged after discount, their share, what was paid to them and what is still owed to them. Pay doctor records a payment.",
   "clinicPay": "Receive payment takes money from a patient who owes and pays the oldest visit first. Every visit and every payment has a receipt to print, open as a PDF or send. Tick Also record in a cash book to write the money as Cash In.",
+  "clinicRecord": "A cost and a payment to a doctor can be written as Cash Out too: tick Also record as Cash Out. Deleting them takes that line away again.",
+  "@clinicRecord": {
+    "description": "A step of the help topic of Clinic. The quoted tick is cashBookAlsoOut of the shared texts."
+  },
   "clinicRemind": "Set a next visit date and you are reminded on that day. Send a reminder writes the patient a message about the visit or what they owe.",
   "clinicReports": "Reports in the menu has Daily summary, each day of a month, By doctor, By service and Patient dues.",
   "clinicScreen": "The main screen shows the day: patients, money collected, discounts and what is owed, then the tokens. On a wide screen the tokens are on the left and the chosen visit and the patient's earlier visits on the right. Use the arrows or tap the date to open another day.",
@@ -161,9 +169,17 @@
   "feesMember": "Add member takes the name, a phone (theirs or a parent's), the group, the fee and the day they joined. Paste a list adds a whole class at once: one name on each line, with a phone after it if you have one.",
   "feesMove": "Move a member to another group from a month. Member leaving keeps their history, and they owe nothing after that month.",
   "feesOwes": "A member owes every month from the one they joined, the first in full, and nothing before it.",
+  "feesRecord": "Tick Also record as Cash In when you collect a fee to write it in a cash book too. Deleting the receipt takes that line away again. The tick stays as you left it the last time.",
+  "@feesRecord": {
+    "description": "A step of the help topic of Fee Collection. The quoted tick is cashBookAlsoIn of the shared texts."
+  },
   "feesRemind": "Send a reminder to all who owe walks through each one in turn, with their name and amount written in, for WhatsApp, a text or email. Cash Flow sends nothing itself.",
   "feesReports": "Reports in the menu has Collection, month by month what was due, collected and still owed, Unpaid, the members who owe, and By group, each group's fees due and paid in a month.",
   "feesWhat": "Add account, then Fee Collection, keeps the monthly fees of an academy, tuition centre or gym: the groups (classes, batches or plans) and the members in each.",
+  "findingEverywhere": "To look in every account at once, use Search at the top of the menu. From two letters on it finds entries of every cash book by notes or amount, people by name or phone, and invoices by number or customer. Tap one to open it, or the account it is in.",
+  "@findingEverywhere": {
+    "description": "A step of the help topics Accounts and Finding entries: the search of the menu. Search is the field at the top of the menu."
+  },
   "findingJump": "Tap the period name to jump to a date. The three dot menu has Select date range.",
   "findingNarrow": "It can show only Cash In or only Cash Out, or an amount range. A line under the period names what is on, with a cross to clear it.",
   "findingPeriod": "Use All, Daily, Weekly, Monthly or Yearly under the title, then the arrows to move between periods.",
@@ -304,6 +320,10 @@
   "rentList": "The list shows this month for each unit: Paid, Part paid, Not paid or Overdue by 5 days, and an Empty unit. The bottom shows what is expected this month, collected, outstanding and the arrears from earlier months.",
   "rentMonths": "A unit shows its tenant's months in a grid, a year to a row: paid in green, late in red, part paid partly filled. Tap a month for what was due and paid.",
   "rentReceipt": "Each payment gets a receipt with the tenant, the unit, the months paid and what is still outstanding. Print it, open it as a PDF, or send it on WhatsApp or by text.",
+  "rentRecord": "Tick Also record as Cash In when you collect rent, or Also record as Cash Out on a cost, to write it in a cash book too. Deleting the payment or the cost takes that line away again. The tick stays as you left it the last time.",
+  "@rentRecord": {
+    "description": "A step of the help topic of Rent and Tenants. The quoted ticks are cashBookAlsoIn and cashBookAlsoOut of the shared texts."
+  },
   "rentRemind": "Send a reminder writes the tenant a message with what is owed, for WhatsApp, a text or email. Cash Flow sends nothing itself.",
   "rentReports": "Reports in the menu has Collection, month by month what was due, collected and still owed, Arrears, the tenants who owe, and Units, which are let or empty and their rent.",
   "rentWhat": "Add account, then Rent and Tenants, keeps the houses, flats and shops you rent out and the rent from each, month by month. For a hall, tents or a car hired out for a few days, use Bookings and Rentals.",

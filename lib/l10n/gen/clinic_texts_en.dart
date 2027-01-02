@@ -104,6 +104,9 @@ class ClinicTextsEn extends ClinicTexts {
   String get costEdit => 'Edit cost';
 
   @override
+  String get costLineElsewhere => 'Already a Cash Out line in a cash book that is not on this device. That line stays as it is.';
+
+  @override
   String get costPower => 'Power';
 
   @override
@@ -432,6 +435,11 @@ class ClinicTextsEn extends ClinicTexts {
   String get none => 'None';
 
   @override
+  String noteCost(String what) {
+    return 'Clinic: $what';
+  }
+
+  @override
   String get noteOptional => 'Note (optional)';
 
   @override
@@ -442,6 +450,16 @@ class ClinicTextsEn extends ClinicTexts {
   @override
   String notePaymentWith(String patient, String note) {
     return 'Clinic: $patient, $note';
+  }
+
+  @override
+  String notePayout(String doctor) {
+    return 'Clinic: paid to $doctor';
+  }
+
+  @override
+  String notePayoutWith(String doctor, String note) {
+    return 'Clinic: paid to $doctor, $note';
   }
 
   @override

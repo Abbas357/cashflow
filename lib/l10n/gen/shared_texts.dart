@@ -798,11 +798,53 @@ abstract class SharedTexts {
   /// **'In the cash book'**
   String get cashBookIn;
 
+  /// Under a payment that was also written in a cash book.
+  ///
+  /// In en, this message translates to:
+  /// **'{side, select, in{Also a Cash In line in {book}.} other{Also a Cash Out line in {book}.}}'**
+  String cashBookLine(String side, String book);
+
+  /// Under a payment that was also written in a cash book, and deleted there.
+  ///
+  /// In en, this message translates to:
+  /// **'{side, select, in{Its Cash In line was deleted in {book}.} other{Its Cash Out line was deleted in {book}.}}'**
+  String cashBookLineGone(String side, String book);
+
+  /// After the question whether to delete a tenant or a member with all their payments.
+  ///
+  /// In en, this message translates to:
+  /// **'Lines already recorded in a cash book stay there.'**
+  String get cashBookLinesStay;
+
+  /// After the question whether to delete a payment, when its line is in a cash book the person can only view.
+  ///
+  /// In en, this message translates to:
+  /// **'{side, select, in{Its Cash In line in {book} stays: you cannot change that cash book.} other{Its Cash Out line in {book} stays: you cannot change that cash book.}}'**
+  String cashBookLineStays(String side, String book);
+
+  /// After the question whether to delete a payment: the line it wrote in a cash book is deleted with it.
+  ///
+  /// In en, this message translates to:
+  /// **'{side, select, in{Its Cash In line in {book} goes too.} other{Its Cash Out line in {book} goes too.}}'**
+  String cashBookLineTaken(String side, String book);
+
   /// No description provided for @cashBookOtherCurrency.
   ///
   /// In en, this message translates to:
   /// **'Your cash books are in another currency than this account.'**
   String get cashBookOtherCurrency;
+
+  /// Under a payment in a list, after its date: the cash book it was written in too.
+  ///
+  /// In en, this message translates to:
+  /// **'in {book}'**
+  String cashBookRow(String book);
+
+  /// Under a payment in a list, after its date: its line was deleted in the cash book.
+  ///
+  /// In en, this message translates to:
+  /// **'deleted in {book}'**
+  String cashBookRowGone(String book);
 
   /// The value is a sentence such as "Nothing was saved."
   ///
@@ -3318,6 +3360,54 @@ abstract class SharedTexts {
   /// **'reports members owe overdue late'**
   String get menuFeesUnpaidKeywords;
 
+  /// Above the entries of every cash book that the search of the menu found.
+  ///
+  /// In en, this message translates to:
+  /// **'Entries'**
+  String get menuFoundEntries;
+
+  /// Above the entries that the search of the menu found, when there are more than it shows.
+  ///
+  /// In en, this message translates to:
+  /// **'Entries, the newest {count}'**
+  String menuFoundEntriesMost(int count);
+
+  /// An invoice without a number yet, and its customer, in the search of the menu.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimate, {name}'**
+  String menuFoundEstimate(String name);
+
+  /// An invoice and its customer in the search of the menu, such as "INV-4, Ahmed".
+  ///
+  /// In en, this message translates to:
+  /// **'{number}, {name}'**
+  String menuFoundInvoice(String number, String name);
+
+  /// Above the invoices that the search of the menu found.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoices'**
+  String get menuFoundInvoices;
+
+  /// Above the invoices that the search of the menu found, when there are more than it shows.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoices, the newest {count}'**
+  String menuFoundInvoicesMost(int count);
+
+  /// Above the people of every account that the search of the menu found.
+  ///
+  /// In en, this message translates to:
+  /// **'People'**
+  String get menuFoundPeople;
+
+  /// Above the people that the search of the menu found, when there are more than it shows.
+  ///
+  /// In en, this message translates to:
+  /// **'People, the first {count}'**
+  String menuFoundPeopleMost(int count);
+
   /// Never shown: words somebody may type to find this page, in small letters.
   ///
   /// In en, this message translates to:
@@ -3486,10 +3576,10 @@ abstract class SharedTexts {
   /// **'Search menu'**
   String get menuSearch;
 
-  /// No description provided for @menuSearchHint.
+  /// The hint of the search of the menu.
   ///
   /// In en, this message translates to:
-  /// **'Search pages, accounts and actions'**
+  /// **'Search pages, accounts, entries, people'**
   String get menuSearchHint;
 
   /// No description provided for @menuSearchKeys.

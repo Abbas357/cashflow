@@ -11,6 +11,7 @@ import '../../l10n/fees_texts.dart';
 import '../../l10n/shared_texts.dart';
 import '../../state/fee_controller.dart';
 import '../debt/debt_widgets.dart' show DebtButton;
+import '../dues/cash_book_choice.dart';
 import '../dues/month_grid.dart';
 import '../people/send_reminder.dart';
 import '../widgets/common.dart';
@@ -95,7 +96,7 @@ class _MemberCard extends StatelessWidget {
         final ok = await confirm(
           context,
           title: texts.deleteTitle(s.name),
-          message: n == 0 ? feesWords.memberDeleteText : feesWords.memberDeleteReceipts(n),
+          message: leavingLines(n == 0 ? feesWords.memberDeleteText : feesWords.memberDeleteReceipts(n), fees.linked, s.receipts),
         );
         if (!ok) return;
         await fees.deleteMember(s.member);
@@ -312,9 +313,12 @@ class _ChargesCard extends StatelessWidget {
                         final ok = await confirm(
                           context,
                           title: feesWords.chargeDeleteTitle,
-                          message: x.paid >= 0.005
-                              ? feesWords.chargeDeletePaid(x.charge.what, Fmt.money(x.charge.amount), Fmt.money(x.paid))
-                              : feesWords.chargeDeleteText(x.charge.what, Fmt.money(x.charge.amount)),
+                          message: [
+                            x.paid >= 0.005
+                                ? feesWords.chargeDeletePaid(x.charge.what, Fmt.money(x.charge.amount), Fmt.money(x.paid))
+                                : feesWords.chargeDeleteText(x.charge.what, Fmt.money(x.charge.amount)),
+                            if (s.payments.any((p) => p.chargeId == x.id && fees.canTakeLinked(p.receiptId))) feesWords.chargeDeleteLine,
+                          ].join(' '),
                         );
                         if (ok) await fees.deleteCharge(x.charge);
                       },

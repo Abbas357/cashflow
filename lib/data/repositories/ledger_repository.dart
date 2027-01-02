@@ -15,6 +15,13 @@ class Actor {
 
 typedef DeletedEntry = ({Entry entry, DateTime at, String by});
 
+/// An invoice without a number is an estimate.
+typedef FoundInvoice = ({String id, String accountId, String number, String customer});
+
+typedef Found = ({List<Entry> entries, List<Person> people, List<FoundInvoice> invoices});
+
+const Found noneFound = (entries: [], people: [], invoices: []);
+
 /// Each write to an entry records an [EntryChange] in the same transaction, so history never drifts from the data.
 class LedgerRepository {
   final Database db;
@@ -528,6 +535,7 @@ class LedgerRepository {
     'clinic_payments',
     'tailor_payments',
     'instalment_payments',
+    'cash_book_links',
   ];
 
   /// A line that went because its sale or payment was undone would come back without it. A trip that was opened again
@@ -618,6 +626,57 @@ class LedgerRepository {
       orderBy: 'name COLLATE NOCASE',
     );
     return rows.map(Person.fromRow).toList();
+  }
+
+  static const foundMost = 20;
+
+  /// What the search of the menu finds on this device: entries of every cash book by note or amount, people by name or phone, and invoices by
+  /// number or customer. One more than [foundMost] of each at most, so that the search can say when there are more.
+  Future<Found> find(String typed) async {
+    final q = typed.trim();
+    if (q.length < 2) return noneFound;
+    String like(String text) => '%${text.replaceAllMapped(RegExp(r'[\\%_]'), (m) => '\\${m[0]}')}%';
+    const has = "LIKE ? ESCAPE '\\'";
+
+    final number = RegExp(r'^[\d,]*\.?\d+$').hasMatch(q) ? q.replaceAll(',', '') : null;
+    final entries = await db.rawQuery(
+      '''SELECT * FROM entries
+         WHERE deleted_at IS NULL AND $_liveAccount
+           AND (note $has${number == null ? '' : ' OR CAST(amount AS TEXT) $has OR ABS(amount - ?) < 0.005'})
+         ORDER BY occurred_at DESC, created_at DESC LIMIT ${foundMost + 1}''',
+      [like(q), if (number != null) ...[like(number), double.parse(number)]],
+    );
+
+    // A phone is found however it was written: with spaces or without, with 0 or the code of the country.
+    final dialled = RegExp(r'^[\d\s()+-]+$').hasMatch(q) ? q.replaceAll(RegExp(r'\D'), '') : '';
+    final phone = dialled.length > 4 && dialled.startsWith('0') ? dialled.substring(1) : dialled;
+    const digits = "REPLACE(REPLACE(REPLACE(REPLACE(phone, ' ', ''), '-', ''), '(', ''), ')', '')";
+    const own = "LTRIM($digits, '+0')";
+    final people = await db.rawQuery(
+      '''SELECT * FROM people WHERE deleted_at IS NULL AND $_liveAccount AND (name $has${phone.length < 2 ? '' : " OR $digits $has OR (LENGTH($own) > 6 AND ? LIKE '%' || $own)"})
+         ORDER BY name COLLATE NOCASE LIMIT ${foundMost + 1}''',
+      [like(q), if (phone.length >= 2) ...[like(phone), phone]],
+    );
+
+    final invoices = await db.rawQuery(
+      '''SELECT i.id, i.account_id, i.prefix, i.number, COALESCE(p.name, '') AS name FROM invoices i LEFT JOIN people p ON p.id = i.person_id
+         WHERE i.deleted_at IS NULL AND i.$_liveAccount AND (p.name $has OR i.prefix || i.number $has)
+         ORDER BY i.issued_on DESC, i.number DESC LIMIT ${foundMost + 1}''',
+      [like(q), like(q)],
+    );
+    return (
+      entries: [for (final r in entries) Entry.fromRow(r)],
+      people: [for (final r in people) Person.fromRow(r)],
+      invoices: [
+        for (final r in invoices)
+          (
+            id: r['id'] as String,
+            accountId: r['account_id'] as String,
+            number: r['number'] == null ? '' : '${r['prefix']}${r['number']}',
+            customer: r['name'] as String,
+          ),
+      ],
+    );
   }
 
   Future<Person> addPerson({

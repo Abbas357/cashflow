@@ -417,7 +417,77 @@
   "@cashBookIn": {
     "description": "The label of a choice between cash books."
   },
+  "cashBookLine": "{side, select, in{Also a Cash In line in {book}.} other{Also a Cash Out line in {book}.}}",
+  "@cashBookLine": {
+    "description": "Under a payment that was also written in a cash book.",
+    "placeholders": {
+      "side": {
+        "type": "String"
+      },
+      "book": {
+        "type": "String"
+      }
+    }
+  },
+  "cashBookLineGone": "{side, select, in{Its Cash In line was deleted in {book}.} other{Its Cash Out line was deleted in {book}.}}",
+  "@cashBookLineGone": {
+    "description": "Under a payment that was also written in a cash book, and deleted there.",
+    "placeholders": {
+      "side": {
+        "type": "String"
+      },
+      "book": {
+        "type": "String"
+      }
+    }
+  },
+  "cashBookLinesStay": "Lines already recorded in a cash book stay there.",
+  "@cashBookLinesStay": {
+    "description": "After the question whether to delete a tenant or a member with all their payments."
+  },
+  "cashBookLineStays": "{side, select, in{Its Cash In line in {book} stays: you cannot change that cash book.} other{Its Cash Out line in {book} stays: you cannot change that cash book.}}",
+  "@cashBookLineStays": {
+    "description": "After the question whether to delete a payment, when its line is in a cash book the person can only view.",
+    "placeholders": {
+      "side": {
+        "type": "String"
+      },
+      "book": {
+        "type": "String"
+      }
+    }
+  },
+  "cashBookLineTaken": "{side, select, in{Its Cash In line in {book} goes too.} other{Its Cash Out line in {book} goes too.}}",
+  "@cashBookLineTaken": {
+    "description": "After the question whether to delete a payment: the line it wrote in a cash book is deleted with it.",
+    "placeholders": {
+      "side": {
+        "type": "String"
+      },
+      "book": {
+        "type": "String"
+      }
+    }
+  },
   "cashBookOtherCurrency": "Your cash books are in another currency than this account.",
+  "cashBookRow": "in {book}",
+  "@cashBookRow": {
+    "description": "Under a payment in a list, after its date: the cash book it was written in too.",
+    "placeholders": {
+      "book": {
+        "type": "String"
+      }
+    }
+  },
+  "cashBookRowGone": "deleted in {book}",
+  "@cashBookRowGone": {
+    "description": "Under a payment in a list, after its date: its line was deleted in the cash book.",
+    "placeholders": {
+      "book": {
+        "type": "String"
+      }
+    }
+  },
   "cashBookViewOnlyNow": "You can only view this cash book now. {outcome}",
   "@cashBookViewOnlyNow": {
     "description": "The value is a sentence such as \"Nothing was saved.\"",
@@ -2154,6 +2224,66 @@
   "@menuFeesUnpaidKeywords": {
     "description": "Never shown: words somebody may type to find this page, in small letters."
   },
+  "menuFoundEntries": "Entries",
+  "@menuFoundEntries": {
+    "description": "Above the entries of every cash book that the search of the menu found."
+  },
+  "menuFoundEntriesMost": "Entries, the newest {count}",
+  "@menuFoundEntriesMost": {
+    "description": "Above the entries that the search of the menu found, when there are more than it shows.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "menuFoundEstimate": "Estimate, {name}",
+  "@menuFoundEstimate": {
+    "description": "An invoice without a number yet, and its customer, in the search of the menu.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "menuFoundInvoice": "{number}, {name}",
+  "@menuFoundInvoice": {
+    "description": "An invoice and its customer in the search of the menu, such as \"INV-4, Ahmed\".",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "menuFoundInvoices": "Invoices",
+  "@menuFoundInvoices": {
+    "description": "Above the invoices that the search of the menu found."
+  },
+  "menuFoundInvoicesMost": "Invoices, the newest {count}",
+  "@menuFoundInvoicesMost": {
+    "description": "Above the invoices that the search of the menu found, when there are more than it shows.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "menuFoundPeople": "People",
+  "@menuFoundPeople": {
+    "description": "Above the people of every account that the search of the menu found."
+  },
+  "menuFoundPeopleMost": "People, the first {count}",
+  "@menuFoundPeopleMost": {
+    "description": "Above the people that the search of the menu found, when there are more than it shows.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "menuGroceryByMonthKeywords": "reports year budget spent left over",
   "@menuGroceryByMonthKeywords": {
     "description": "Never shown: words somebody may type to find this page, in small letters."
@@ -2260,7 +2390,7 @@
     "description": "Never shown: words somebody may type to find this page, in small letters."
   },
   "menuSearch": "Search menu",
-  "menuSearchHint": "Search pages, accounts and actions",
+  "menuSearchHint": "Search pages, accounts, entries, people",
   "menuSearchKeys": "Search (Ctrl+K)",
   "menuSearchKeysHint": "Up and down to choose, Enter to open, Esc to close",
   "@menuSearchKeysHint": {
@@ -4589,5 +4719,8 @@
   "you": "You",
   "@you": {
     "description": "Stands for the person who uses the app, where their name would be."
+  },
+  "@menuSearchHint": {
+    "description": "The hint of the search of the menu."
   }
 }

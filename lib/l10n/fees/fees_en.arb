@@ -105,6 +105,10 @@
       }
     }
   },
+  "cashBookNone": "Add an Expense Tracker or a Shop to keep this money in a cash book too.",
+  "@cashBookNone": {
+    "description": "In place of a choice of cash books."
+  },
   "changeBack": "Back to the group's fee",
   "@changeBack": {
     "description": "In the list of changes."
@@ -178,6 +182,10 @@
   "chargeDelete": "Delete this charge",
   "@chargeDelete": {
     "description": "Shown when the mouse rests on a cross."
+  },
+  "chargeDeleteLine": "The Cash In line of that receipt is changed or removed too.",
+  "@chargeDeleteLine": {
+    "description": "After the question whether to delete a charge that was paid, when its receipt was also written in a cash book."
   },
   "chargeDeletePaid": "{what}, {amount}, and the {paid} paid towards it.",
   "@chargeDeletePaid": {
@@ -1116,6 +1124,15 @@
         "type": "String"
       },
       "month": {
+        "type": "String"
+      }
+    }
+  },
+  "noteFee": "Fee: {about}",
+  "@noteFee": {
+    "description": "The note of a line in a cash book: the member, the months and charges paid for and what was written, with commas between.",
+    "placeholders": {
+      "about": {
         "type": "String"
       }
     }

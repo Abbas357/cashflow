@@ -109,7 +109,7 @@ class RestoreRepository {
   static const _currencies = 'account_currencies';
 
   /// What an account can have beside its records. These tables came late: a file without one says nothing about it.
-  static const _later = {_currencies, 'pay_details', ...AppDatabase.cashTables};
+  static const _later = {_currencies, 'pay_details', 'cash_book_links', ...AppDatabase.cashTables};
 
   /// All but the account itself, who shares it, its type and its history, which follow rules of their own.
   static final _rowTables = [
@@ -122,6 +122,9 @@ class RestoreRepository {
     final books = _Books.of(file, _me);
     final others = {for (final r in await txn.query('accounts', where: 'deleted_at IS NULL')) r['id'] as String: r};
     final writers = await _writers(txn);
+    final linked = {
+      for (final r in await txn.query('cash_book_links', columns: ['source_id'], where: 'deleted_at IS NULL')) r['source_id'],
+    };
     final live = books.accounts.values.where(_live).toList()
       ..sort((a, b) => (a['sort_order'] as int? ?? 0).compareTo(b['sort_order'] as int? ?? 0));
     final out = <AccountLook>[];
@@ -175,7 +178,7 @@ class RestoreRepository {
           leavesLines:
               plan.here != null &&
               !(type?.cashBook ?? false) &&
-              plan.steps.any((s) => !s.quiet && _linkColumns.any((c) => s.row[c] != null)),
+              plan.steps.any((s) => !s.quiet && (linked.contains(s.row['id']) || linked.contains(s.row['receipt_id']) || _linkColumns.any((c) => s.row[c] != null))),
         ),
       );
     }

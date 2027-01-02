@@ -9,6 +9,7 @@ import '../../data/models/models.dart';
 import '../../l10n/rent_texts.dart';
 import '../../l10n/shared_texts.dart';
 import '../../state/rent_controller.dart';
+import '../dues/cash_book_choice.dart';
 import '../widgets/note_field.dart';
 import 'rent_widgets.dart';
 
@@ -380,6 +381,7 @@ class _CostDialogState extends State<_CostDialog> {
   final _amount = TextEditingController();
   DateTime _date = DateTime.now();
   List<String> _used = const [];
+  final _cashBook = CashBookPick();
   String? _whatError, _amountError;
 
   static List<String> get _usual => [
@@ -398,6 +400,9 @@ class _CostDialogState extends State<_CostDialog> {
     super.initState();
     widget.rent.costSuggestions().then((n) {
       if (mounted) setState(() => _used = [...n, for (final u in _usual) if (!n.contains(u)) u]);
+    });
+    widget.rent.lastCostBook().then((last) {
+      if (mounted) setState(() => _cashBook.start(last, widget.rent.cashBooks));
     });
   }
 
@@ -422,13 +427,21 @@ class _CostDialogState extends State<_CostDialog> {
     });
     if (_whatError != null || _amountError != null) return;
     Navigator.pop(context);
-    await widget.rent.addCost(widget.unit, what: _what.text, amount: v!, at: _date);
+    await widget.rent.addCost(
+      widget.unit,
+      what: _what.text,
+      amount: v!,
+      at: _date,
+      cashBook: _cashBook.chosen(widget.rent.cashBooks),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
       title: Text(rentWords.costTitle(widget.unit.name)),
+      scrollable: true,
+      insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
       content: SizedBox(
         width: 420,
         child: Column(
@@ -458,6 +471,8 @@ class _CostDialogState extends State<_CostDialog> {
                 child: Text(Fmt.day(_date)),
               ),
             ),
+            const SizedBox(height: 14),
+            _cashBook.choice(widget.rent.cashBooks, none: rentWords.cashBookNone, setState: setState),
           ],
         ),
       ),

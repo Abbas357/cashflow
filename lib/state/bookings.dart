@@ -294,7 +294,10 @@ class BookingReceipt {
   DateTime get at => first.occurredAt;
   PayMethod get method => first.method;
   String get note => first.note;
-  String? get entryId => rows.map((r) => r.entryId).whereType<String>().firstOrNull;
+  String? get entryId => _entryOf(BookingPayKind.payment);
+  String? get depositEntryId => _entryOf(BookingPayKind.deposit);
+
+  String? _entryOf(BookingPayKind k) => rows.where((r) => r.kind == k).map((r) => r.entryId).nonNulls.firstOrNull;
 
   double _of(BookingPayKind k) => _money(rows.where((r) => r.kind == k).fold(0, (s, r) => s + _cents(r.amount)));
 

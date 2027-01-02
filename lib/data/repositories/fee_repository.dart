@@ -1,17 +1,20 @@
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import '../models/models.dart';
+import 'cash_book_links.dart';
 import 'ledger_repository.dart';
 
 typedef MemberPerson = ({String? personId, String name, String phone});
 
-/// Nothing here writes to `entries`.
+/// Nothing here writes to `entries`, except the Cash In line that a fee is asked to write.
 class FeeRepository {
   final LedgerRepository ledger;
 
   FeeRepository(this.ledger);
 
   Database get db => ledger.db;
+
+  CashBookLinks get _links => CashBookLinks(ledger);
 
   static const _liveAccount = 'account_id IN (SELECT id FROM accounts WHERE deleted_at IS NULL)';
 
@@ -179,7 +182,7 @@ class FeeRepository {
   Future<void> updateMember(FeeMember m) =>
       db.update('fee_members', {...m.toRow(), 'updated_at': isoNow()}, where: 'id = ?', whereArgs: [m.id]);
 
-  /// Also removes the person when no other membership names them.
+  /// Also removes the person when no other membership names them. Cash In lines their fees wrote stay: that money was paid.
   Future<void> deleteMember(FeeMember m) => db.transaction((txn) async {
     await txn.update('fee_members', _gone, where: 'id = ?', whereArgs: [m.id]);
     for (final table in ['fee_changes', 'fee_charges', 'fee_payments']) {
@@ -229,18 +232,33 @@ class FeeRepository {
     return out;
   });
 
-  Future<void> deleteCharge(FeeCharge c) => db.transaction((txn) async {
+  /// What was paid towards it goes too. A cash book line keeps what is left of its receipt, and goes when nothing is.
+  Future<void> deleteCharge(FeeCharge c, {required Set<String> cashBooks}) => db.transaction((txn) async {
+    final receipts = await txn.rawQuery(
+      'SELECT DISTINCT receipt_id FROM fee_payments WHERE charge_id = ? AND deleted_at IS NULL',
+      [c.id],
+    );
     await txn.update('fee_charges', _gone, where: 'id = ?', whereArgs: [c.id]);
     await txn.update('fee_payments', _gone, where: 'charge_id = ? AND deleted_at IS NULL', whereArgs: [c.id]);
+    for (final r in receipts) {
+      final id = r['receipt_id'] as String;
+      final [sum] = await txn.rawQuery('SELECT SUM(amount) AS left FROM fee_payments WHERE receipt_id = ? AND deleted_at IS NULL', [id]);
+      final left = ((sum['left'] as num? ?? 0) * 100).round() / 100;
+      left < 0.005
+          ? await _links.takeBack(txn, 'fee_payments', id, cashBooks: cashBooks)
+          : await _links.follow(txn, 'fee_payments', id, cashBooks: cashBooks, amount: left);
+    }
   });
 
-  /// The first row's id is the receipt's.
+  /// The first row's id is the receipt's. With a [cashBook] the whole receipt is one Cash In line there too, with [line] as its note.
   Future<List<FeePayment>> collect(
     FeeMember m, {
     required double months,
     List<(String, double)> charges = const [],
     required DateTime at,
     String note = '',
+    String? cashBook,
+    String line = '',
   }) => db.transaction((txn) async {
     final now = DateTime.now();
     final parts = [if (months >= 0.005) (null, months), for (final (id, a) in charges) if (a >= 0.005) (id, a)];
@@ -265,11 +283,28 @@ class FeeRepository {
       await txn.insert('fee_payments', p.toRow());
       out.add(p);
     }
+    if (receipt != null) {
+      await _links.write(
+        txn,
+        account: m.accountId,
+        source: 'fee_payments',
+        sourceId: receipt,
+        cashBook: cashBook,
+        type: EntryType.cashIn,
+        amount: out.fold(0, (sum, p) => sum + (p.amount * 100).round()) / 100,
+        note: line,
+        at: at,
+      );
+    }
     return out;
   });
 
-  Future<void> deleteReceipt(String receiptId) =>
-      db.update('fee_payments', _gone, where: 'receipt_id = ? AND deleted_at IS NULL', whereArgs: [receiptId]);
+  Future<void> deleteReceipt(String receiptId, {required Set<String> cashBooks}) => db.transaction((txn) async {
+    await txn.update('fee_payments', _gone, where: 'receipt_id = ? AND deleted_at IS NULL', whereArgs: [receiptId]);
+    await _links.takeBack(txn, 'fee_payments', receiptId, cashBooks: cashBooks);
+  });
+
+  Future<String?> lastCashBook(String accountId) => _links.lastCashBook(accountId, 'fee_payments', key: 'receipt_id');
 
   Future<List<String>> noteSuggestions(String accountId) => _used('fee_payments', 'note', 'occurred_at', accountId);
 

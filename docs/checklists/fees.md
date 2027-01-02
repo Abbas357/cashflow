@@ -12,6 +12,13 @@
 - [ ] Change the group's fee to 3,500 from next month. What Sara owes is still 6,000.
 - [ ] Delete the receipt: Ali owes 11,000 again. Collect it again.
 
+## Also in a cash book
+
+Run `0033_cash_book_links.sql` in Supabase first. An Expense Tracker and this account are needed.
+
+- [ ] Collect a fee of two months with Also record as Cash In on: one Cash In of the whole amount, not one for each month.
+- [ ] Delete the receipt: the question says that its Cash In goes too, and it is gone from the cash book.
+
 ## Paper
 
 - [ ] Reports, Unpaid: PDF sent. Sara Ahmed 6,000.
@@ -31,5 +38,4 @@
 
 ## Known
 
-- [ ] Known: fees collected are not written in a cash book.
 - [ ] Known: a report by group counts a member in the group they are in now.

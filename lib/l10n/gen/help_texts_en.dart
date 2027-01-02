@@ -127,6 +127,9 @@ class HelpTextsEn extends HelpTexts {
   String get bookingsCancel => 'Cancel booking frees the dates. Give the advance back, or keep all or part of it; what is kept counts as income.';
 
   @override
+  String get bookingsDeposit => 'A security deposit has a tick of its own in Receive payment. It is written as a Cash In line and, when it is given back, as a Cash Out line, so that the cash book agrees with the cash in hand. It is still not counted as income in the reports of the account.';
+
+  @override
   String get bookingsFree => 'You can never book more than is free on those dates: the form says how many are free and offers to book those. If two phones book the last ones while offline, both bookings stay and both are marked Overbooked until one is changed or cancelled.';
 
   @override
@@ -136,7 +139,7 @@ class HelpTextsEn extends HelpTexts {
   String get bookingsPapers => 'Every booking has a booking slip, and once returned a final bill, to print, open as a PDF or send. Send a reminder writes the customer a message with what is owed.';
 
   @override
-  String get bookingsPay => 'Receive payment takes an advance, more later, or the balance, and a security deposit apart from it. Each gets a receipt to print, open as a PDF or send. Tick Also record in a cash book to write the payment, not the deposit, as Cash In.';
+  String get bookingsPay => 'Receive payment takes an advance, more later, or the balance, and a security deposit apart from it. Each gets a receipt to print, open as a PDF or send. Tick Also record as Cash In to write the payment in a cash book too.';
 
   @override
   String get bookingsRemind => 'You are reminded the day before a booking starts, on the day things are due back and while they are not, and while a balance is unpaid after the return.';
@@ -203,6 +206,9 @@ class HelpTextsEn extends HelpTexts {
 
   @override
   String get clinicPay => 'Receive payment takes money from a patient who owes and pays the oldest visit first. Every visit and every payment has a receipt to print, open as a PDF or send. Tick Also record in a cash book to write the money as Cash In.';
+
+  @override
+  String get clinicRecord => 'A cost and a payment to a doctor can be written as Cash Out too: tick Also record as Cash Out. Deleting them takes that line away again.';
 
   @override
   String get clinicRemind => 'Set a next visit date and you are reminded on that day. Send a reminder writes the patient a message about the visit or what they owe.';
@@ -372,6 +378,9 @@ class HelpTextsEn extends HelpTexts {
   String get feesOwes => 'A member owes every month from the one they joined, the first in full, and nothing before it.';
 
   @override
+  String get feesRecord => 'Tick Also record as Cash In when you collect a fee to write it in a cash book too. Deleting the receipt takes that line away again. The tick stays as you left it the last time.';
+
+  @override
   String get feesRemind => 'Send a reminder to all who owe walks through each one in turn, with their name and amount written in, for WhatsApp, a text or email. Cash Flow sends nothing itself.';
 
   @override
@@ -379,6 +388,9 @@ class HelpTextsEn extends HelpTexts {
 
   @override
   String get feesWhat => 'Add account, then Fee Collection, keeps the monthly fees of an academy, tuition centre or gym: the groups (classes, batches or plans) and the members in each.';
+
+  @override
+  String get findingEverywhere => 'To look in every account at once, use Search at the top of the menu. From two letters on it finds entries of every cash book by notes or amount, people by name or phone, and invoices by number or customer. Tap one to open it, or the account it is in.';
 
   @override
   String get findingJump => 'Tap the period name to jump to a date. The three dot menu has Select date range.';
@@ -714,6 +726,9 @@ class HelpTextsEn extends HelpTexts {
 
   @override
   String get rentReceipt => 'Each payment gets a receipt with the tenant, the unit, the months paid and what is still outstanding. Print it, open it as a PDF, or send it on WhatsApp or by text.';
+
+  @override
+  String get rentRecord => 'Tick Also record as Cash In when you collect rent, or Also record as Cash Out on a cost, to write it in a cash book too. Deleting the payment or the cost takes that line away again. The tick stays as you left it the last time.';
 
   @override
   String get rentRemind => 'Send a reminder writes the tenant a message with what is owed, for WhatsApp, a text or email. Cash Flow sends nothing itself.';

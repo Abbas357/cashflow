@@ -158,7 +158,34 @@ class BookingsTextsEn extends BookingsTexts {
   String get deposit => 'Security deposit';
 
   @override
+  String get depositAlsoIn => 'Also record the deposit as Cash In';
+
+  @override
+  String get depositAlsoInText => 'One line in a cash book, though the deposit is not income. Taking it back here takes the line away too.';
+
+  @override
+  String get depositAlsoOut => 'Also record the deposit as Cash Out';
+
+  @override
+  String get depositAlsoOutText => 'One line in a cash book, of what is given back. A deposit that is kept writes no line.';
+
+  @override
   String get depositBack => 'Deposit given back';
+
+  @override
+  String depositLine(String account) {
+    return 'The deposit is a Cash In line in $account.';
+  }
+
+  @override
+  String depositLineDeleted(String account) {
+    return 'The Cash In line of the deposit was deleted in $account.';
+  }
+
+  @override
+  String depositLineTaken(String account) {
+    return 'The Cash In line of the deposit in $account goes too.';
+  }
 
   @override
   String get depositsHeld => 'Deposits held';
@@ -516,6 +543,16 @@ class BookingsTextsEn extends BookingsTexts {
   @override
   String noteCancelled(String number) {
     return 'Booking $number cancelled: given back';
+  }
+
+  @override
+  String noteDeposit(String number, String name) {
+    return 'Booking $number: deposit from $name';
+  }
+
+  @override
+  String noteDepositBack(String number, String name) {
+    return 'Booking $number: deposit given back to $name';
   }
 
   @override

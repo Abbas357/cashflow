@@ -11,6 +11,16 @@
 - [ ] Add a cost of 1,500, "Repair". What it earns this year: 28,500 (30,000 less 1,500) if the payment is of this year.
 - [ ] Tenant leaving, today, then take it back: the tenant is there again and owes 30,000.
 
+## Also in a cash book
+
+Run `0033_cash_book_links.sql` in Supabase first. An Expense Tracker and this account are needed.
+
+- [ ] Collect rent 5,000 with Also record as Cash In on. The receipt names the cash book, and the cash book has Cash In 5,000, with "Rent: Sara Ahmed" and the months it paid.
+- [ ] Collect rent again: the tick is on, with the same cash book. Turn it off and save: the next time it is off.
+- [ ] Delete the first payment: the question says that its Cash In goes too, and it is gone from the cash book.
+- [ ] A cost of 500 with Also record as Cash Out on: the cash book has Cash Out 500. Delete the cost: the line is gone.
+- [ ] Delete the line in the cash book instead: the payment stays, and says that its line was deleted there.
+
 ## Paper
 
 - [ ] Reports, Arrears: PDF sent.
@@ -31,5 +41,4 @@
 
 ## Known
 
-- [ ] Known: rent collected is not written in a cash book.
 - [ ] Known: the reminder comes three days before, with no setting for it.

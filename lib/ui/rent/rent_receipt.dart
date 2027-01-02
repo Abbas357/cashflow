@@ -7,6 +7,7 @@ import '../../l10n/rent_texts.dart';
 import '../../services/receipt.dart';
 import '../../state/rent_controller.dart';
 import '../../state/settings_controller.dart';
+import '../dues/cash_book_choice.dart';
 import '../dues/receipt_card.dart';
 import '../widgets/common.dart';
 import 'rent_widgets.dart';
@@ -64,7 +65,12 @@ class _ReceiptSheet extends StatelessWidget {
     final ok = await confirm(
       context,
       title: rentWords.paymentDeleteTitle,
-      message: rentWords.paymentDeleteText(Fmt.money(p.amount), Fmt.dayShort(p.occurredAt)),
+      message: takingBack(
+        rentWords.paymentDeleteText(Fmt.money(p.amount), Fmt.dayShort(p.occurredAt)),
+        rent.linked[p.id],
+        canTake: rent.canTakeLinked(p.id),
+        cashIn: true,
+      ),
     );
     if (!ok || !context.mounted) return;
     Navigator.pop(context);
@@ -103,6 +109,7 @@ class _ReceiptSheet extends StatelessWidget {
                 ),
               ),
             ReceiptCard(receipt: r),
+            if (rent.linked[paymentId] case final line?) CashBookLineText(line, cashIn: true),
             const SizedBox(height: 14),
             ReceiptButtons(
               receipt: r,

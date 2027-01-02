@@ -5,6 +5,7 @@ import '../../core/utils/formatters.dart';
 import '../../l10n/clinic_texts.dart';
 import '../../state/clinic.dart';
 import '../models/models.dart';
+import 'cash_book_links.dart';
 import 'ledger_repository.dart';
 
 /// Refused: money that does not add up, or a row that others depend on.
@@ -22,13 +23,15 @@ typedef DoctorDraft = ({String name, ShareKind kind, double value});
 
 typedef ServiceSetup = ({String name, double fee, bool shareApplies, ServiceKind kind});
 
-/// Nothing here writes to `entries`, except the Cash In line a payment is asked to write.
+/// Nothing here writes to `entries`, except the line that a payment or a cost is asked to write.
 class ClinicRepository {
   final LedgerRepository ledger;
 
   ClinicRepository(this.ledger);
 
   Database get db => ledger.db;
+
+  CashBookLinks get _links => CashBookLinks(ledger);
 
   /// The same on every device: a visit's lines are 'line:n', so two changing one visit offline write the same rows.
   static String partId(String visitId, String part) => const Uuid().v5(Namespace.url.value, 'cashflow:clinic:$visitId:$part');
@@ -414,7 +417,17 @@ class ClinicRepository {
     await ledger.deleteEntry(Entry.fromRow(line.first), txn: txn);
   });
 
-  Future<ClinicCost> addCost({required String accountId, String? id, required String what, required double amount, required DateTime at, bool fromCash = true}) async {
+  /// With a [cashBook] the cost is one Cash Out line there too. One that is changed takes its line along, and without a [cashBook] takes it back.
+  Future<ClinicCost> addCost({
+    required String accountId,
+    String? id,
+    required String what,
+    required double amount,
+    required DateTime at,
+    bool fromCash = true,
+    String? cashBook,
+    Set<String> cashBooks = const {},
+  }) => db.transaction((txn) async {
     if (cents(amount) < 0.01) throw ArgumentError('Enter the amount');
     final now = DateTime.now();
     final c = ClinicCost(
@@ -428,27 +441,66 @@ class ClinicRepository {
       createdAt: now,
       updatedAt: now,
     );
+    Future<void> write() => _links.write(
+      txn,
+      account: accountId,
+      source: 'clinic_costs',
+      sourceId: c.id,
+      cashBook: cashBook,
+      type: EntryType.cashOut,
+      amount: c.amount,
+      note: clinicWords.noteCost(c.what),
+      at: at,
+    );
     if (id == null) {
-      await db.insert('clinic_costs', c.toRow());
+      await txn.insert('clinic_costs', c.toRow());
+      await write();
+      return c;
+    }
+    final old = await txn.query('clinic_costs', where: 'id = ? AND account_id = ?', whereArgs: [id, accountId]);
+    final row = c.toRow()
+      ..remove('created_at')
+      ..remove('created_by');
+    await txn.update('clinic_costs', row, where: 'id = ? AND account_id = ?', whereArgs: [id, accountId]);
+    final book = await _links.bookOf(txn, 'clinic_costs', id);
+    if (old.isEmpty || book == null) {
+      await write();
+    } else if (!cashBooks.contains(book)) {
+      // A line this person cannot change stays as it is, and there is no second one.
+    } else if (book == cashBook) {
+      final was = ClinicCost.fromRow(old.first);
+      await _links.follow(
+        txn,
+        'clinic_costs',
+        id,
+        cashBooks: cashBooks,
+        amount: was.amount == c.amount ? null : c.amount,
+        note: was.what == c.what ? null : clinicWords.noteCost(c.what),
+        at: was.occurredAt.isAtSameMomentAs(at) ? null : at,
+      );
     } else {
-      final row = c.toRow()
-        ..remove('created_at')
-        ..remove('created_by');
-      await db.update('clinic_costs', row, where: 'id = ? AND account_id = ?', whereArgs: [id, accountId]);
+      await _links.takeBack(txn, 'clinic_costs', id, cashBooks: cashBooks);
+      await write();
     }
     return c;
-  }
+  });
 
-  Future<void> deleteCost(ClinicCost c) => db.update('clinic_costs', _gone, where: 'id = ? AND account_id = ?', whereArgs: [c.id, c.accountId]);
+  Future<void> deleteCost(ClinicCost c, {required Set<String> cashBooks}) => db.transaction((txn) async {
+    await txn.update('clinic_costs', _gone, where: 'id = ? AND account_id = ?', whereArgs: [c.id, c.accountId]);
+    await _links.takeBack(txn, 'clinic_costs', c.id, cashBooks: cashBooks);
+  });
 
+  /// With a [cashBook] it is one Cash Out line there too.
   Future<ClinicPayout> payDoctor({
     required String accountId,
     required String doctorId,
+    String doctor = '',
     required double amount,
     required DateTime at,
     bool fromCash = true,
     String note = '',
-  }) async {
+    String? cashBook,
+  }) => db.transaction((txn) async {
     if (cents(amount) < 0.01) throw ArgumentError('Enter the amount');
     final now = DateTime.now();
     final p = ClinicPayout(
@@ -463,11 +515,29 @@ class ClinicRepository {
       createdAt: now,
       updatedAt: now,
     );
-    await db.insert('clinic_payouts', p.toRow());
+    await txn.insert('clinic_payouts', p.toRow());
+    await _links.write(
+      txn,
+      account: accountId,
+      source: 'clinic_payouts',
+      sourceId: p.id,
+      cashBook: cashBook,
+      type: EntryType.cashOut,
+      amount: p.amount,
+      note: p.note.isEmpty ? clinicWords.notePayout(doctor) : clinicWords.notePayoutWith(doctor, p.note),
+      at: at,
+    );
     return p;
-  }
+  });
 
-  Future<void> deletePayout(ClinicPayout p) => db.update('clinic_payouts', _gone, where: 'id = ? AND account_id = ?', whereArgs: [p.id, p.accountId]);
+  Future<void> deletePayout(ClinicPayout p, {required Set<String> cashBooks}) => db.transaction((txn) async {
+    await txn.update('clinic_payouts', _gone, where: 'id = ? AND account_id = ?', whereArgs: [p.id, p.accountId]);
+    await _links.takeBack(txn, 'clinic_payouts', p.id, cashBooks: cashBooks);
+  });
+
+  Future<String?> lastCostBook(String accountId) => _links.lastCashBook(accountId, 'clinic_costs');
+
+  Future<String?> lastPayoutBook(String accountId) => _links.lastCashBook(accountId, 'clinic_payouts');
 
   Future<String?> lastCashBook(String accountId) async {
     final last = await db.rawQuery(

@@ -482,6 +482,23 @@ String _ask(MemberState s) {
   return feesWords.askNext(Fmt.money(next.left), s.name, Fmt.month(next.month), Fmt.yearDay(next.dueOn));
 }
 
+/// "Fee: Sara, October 2026, Exam fee": the note of its line in a cash book.
+String feeLineNote(MemberState s, double months, List<String> charges, DateTime at, {String note = ''}) {
+  final after = MonthlyDues.of(s.plan, [
+    for (final p in s.payments)
+      if (p.chargeId == null) (p.id, p.occurredAt, p.amount),
+    if (months >= 0.005) ('new', at, months),
+  ], now: s.today);
+  return feesWords.noteFee(
+    [
+      s.name,
+      monthsText([for (final (month, _) in after.covers['new'] ?? const <(DateTime, double)>[]) month]),
+      for (final id in charges) s.charge(id)?.charge.what ?? feesWords.aCharge,
+      note.trim(),
+    ].where((x) => x.isNotEmpty).join(texts.comma),
+  );
+}
+
 MoneyReceipt? feeReceipt(
   MemberState s,
   String receiptId, {

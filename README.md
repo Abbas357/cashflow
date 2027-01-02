@@ -201,7 +201,9 @@ Run these from this folder, in any terminal.
   months before at the old amount; Tenant leaving closes the tenancy with the
   advance returned or kept, keeps the history and frees the unit. Costs on a
   unit, and what it earned in a year. Reminders three days before the due day,
-  on the day and while overdue, and Send a reminder to the tenant. Units on
+  on the day and while overdue, and Send a reminder to the tenant. Rent
+  collected and a cost of a unit can also be a line in an Expense Tracker or
+  Shop, taken away again when the payment is deleted. Units on
   the left and the chosen tenant beside them on a computer.
 * **Fee Collection**: an academy, tuition centre or gym with monthly fees.
   Groups (classes, batches or plans) each have a fee and a due day, or the
@@ -212,7 +214,7 @@ Run these from this folder, in any terminal.
   search, and expected, collected, outstanding and arrears at the bottom.
   Collect fee pays one month or several, oldest first, with one-time charges
   such as admission or an exam fee, and gives a receipt to print, save as a
-  PDF or send. A discount or a group's new fee counts from a chosen month; a
+  PDF or send, and an optional Cash In line in a cash book. A discount or a group's new fee counts from a chosen month; a
   member can move to another group or leave and keep their history. A
   reminder on each due day says how many have not paid, and Send a reminder
   goes to everyone who owes, one after another. Groups on the left, members
@@ -269,7 +271,8 @@ Run these from this folder, in any terminal.
   and two phones booking the last ones offline both keep theirs, marked
   Overbooked. Receive payment takes an advance, more later or the balance,
   and a deposit kept apart from income, with a receipt each time and an
-  optional Cash In line for the payment. Hand over, Returned (late days
+  optional Cash In line for the payment and another for the deposit (a Cash
+  Out line when it is given back). Hand over, Returned (late days
   charged at the booking's rate, damage, the deposit given back less what is
   kept) and Cancel (the advance given back or kept in part, what is given
   back taken out of the cash book it went into). The main screen shows
@@ -292,7 +295,7 @@ Run these from this folder, in any terminal.
   payment pays the oldest visit first, with a receipt each time and an
   optional Cash In line. Doctors and shares shows each doctor's share for a
   period and what is still owed to them, with Pay doctor; Costs keeps rent,
-  staff and supplies; Close the day gives the cash that should be in the
+  staff and supplies, and both can be a Cash Out line in a cash book; Close the day gives the cash that should be in the
   drawer. The main screen shows a day's numbers and tokens; from 900 px the
   tokens are on the left and the chosen visit and the patient's earlier
   visits on the right. A next visit date reminds you on that day.
@@ -447,6 +450,11 @@ Run these from this folder, in any terminal.
   itself or its account. When more is to pay within 7 days than there is cash, one line says how
   much is short; money to collect is told apart and never added. Two currencies are never added
   together. Nothing is written on this page.
+* **Search in every account**: the search of the menu (`Ctrl+K`) also finds entries of every cash
+  book by notes or amount, people by name or phone, and invoices by number or customer, from two
+  letters on. Each result names its account, and a tap opens the entry, the invoice or the
+  person (in types that show one thing at a time; in the others, the account). It reads only
+  this device.
 * **Reminder times and two notes** (Settings, Reminders; all set by the phone itself, with no
   server): the times of the day's reminders, and one time for the others. A note at the end of
   the day with what came in and went out, off until it is turned on. On Android a note to track
@@ -454,7 +462,7 @@ Run these from this folder, in any terminal.
   times, on until it is turned off.
 * **Responsive**: phone layout with a drawer and menu search. On desktop and
   web, a sidebar that stays beside every page: drag its edge to resize,
-  fold it to icons (`Ctrl+B`), search everything (`Ctrl+K`). Folded, the
+  fold it to icons (`Ctrl+B`), search every page and account (`Ctrl+K`). Folded, the
   logo at its top turns into the button that opens it when the pointer is
   over it. Wide screens add an overview panel.
 * **One menu that knows the account**: its first section is named after the

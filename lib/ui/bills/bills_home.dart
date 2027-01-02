@@ -116,6 +116,16 @@ class _BillsViewState extends State<_BillsView> with OpensThing {
   /// A thing to do, or a bill.
   @override
   void showThing(String id) {
+    if (_todo.book.people.any((p) => p.id == id)) {
+      // Nothing names them any more: the list as it is.
+      if (_todo.book.named.every((p) => p.id != id)) return;
+      return setState(() {
+        _showing
+          ..clear()
+          ..person = id
+          ..closed = _todo.book.open.every((s) => s.item.personId != id);
+      });
+    }
     final s = _todo.book.state(id), bill = _bills.bill(id);
     if (s == null && bill == null) {
       toast(context, billsWords.homeGone);

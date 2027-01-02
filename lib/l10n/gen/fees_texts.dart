@@ -150,6 +150,12 @@ abstract class FeesTexts {
   /// **'Thank you: the fees for {name} are paid in full.'**
   String askPaid(String name);
 
+  /// In place of a choice of cash books.
+  ///
+  /// In en, this message translates to:
+  /// **'Add an Expense Tracker or a Shop to keep this money in a cash book too.'**
+  String get cashBookNone;
+
   /// In the list of changes.
   ///
   /// In en, this message translates to:
@@ -239,6 +245,12 @@ abstract class FeesTexts {
   /// In en, this message translates to:
   /// **'Delete this charge'**
   String get chargeDelete;
+
+  /// After the question whether to delete a charge that was paid, when its receipt was also written in a cash book.
+  ///
+  /// In en, this message translates to:
+  /// **'The Cash In line of that receipt is changed or removed too.'**
+  String get chargeDeleteLine;
 
   /// Before a charge that is paid in part or in full is deleted. The first value is such as "Exam fee".
   ///
@@ -1247,6 +1259,12 @@ abstract class FeesTexts {
   /// In en, this message translates to:
   /// **'{amount} from {month}'**
   String nextFee(String amount, String month);
+
+  /// The note of a line in a cash book: the member, the months and charges paid for and what was written, with commas between.
+  ///
+  /// In en, this message translates to:
+  /// **'Fee: {about}'**
+  String noteFee(String about);
 
   /// Under an amount of zero.
   ///

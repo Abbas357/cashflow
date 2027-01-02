@@ -73,7 +73,10 @@ class _BookingsViewState extends State<_BookingsView> with OpensThing {
 
   @override
   void showThing(String id) {
-    if (_c.booking(id) case final booking?) _open(booking);
+    // A customer: their next booking, or else the last one.
+    final theirs = [for (final b in _c.book.bookings) if (b.booking.personId == id) b]..sort((a, b) => a.starts.compareTo(b.starts));
+    final booking = _c.booking(id) ?? theirs.where((b) => !b.closed).firstOrNull ?? theirs.lastOrNull;
+    if (booking != null) _open(booking);
   }
 
   void _open(BookingState b) {

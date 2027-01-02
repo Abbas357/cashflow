@@ -3,6 +3,7 @@ import '../data/models/models.dart';
 import '../data/repositories/ledger_repository.dart';
 import '../data/repositories/rent_repository.dart';
 import '../l10n/rent_texts.dart';
+import '../l10n/shared_texts.dart';
 import '../services/receipt.dart';
 import '../services/notifier.dart' show thingAddress;
 import '../services/reminders.dart';
@@ -247,6 +248,17 @@ class RentBook {
     return RentBook(out, today, [for (final t in states) if (!unitIds.contains(t.tenancy.unitId)) t]);
   }
 }
+
+/// The months an amount paid on [at] pays for, as they stand before it is written.
+List<DateTime> _paysFor(TenancyState t, double amount, DateTime at) {
+  final after = MonthlyDues.of(t.plan, [for (final p in t.payments) (p.id, p.occurredAt, p.amount), ('new', at, amount)], now: t.today);
+  return [for (final (month, _) in after.covers['new'] ?? const <(DateTime, double)>[]) month];
+}
+
+/// "Rent: Bilal, October 2026, by bank": the note of its line in a cash book.
+String rentLineNote(TenancyState t, double amount, DateTime at, {String note = ''}) => rentWords.noteRent(
+  [t.name, monthsText(_paysFor(t, amount, at)), note.trim()].where((x) => x.isNotEmpty).join(texts.comma),
+);
 
 String unitWithTenant(UnitState? u, TenancyState t) => u == null ? t.name : '${u.unit.name}, ${t.name}';
 

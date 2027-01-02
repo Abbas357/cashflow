@@ -28,7 +28,7 @@ class BookingController extends ChangeNotifier {
 
   List<Account> get cashBooks => ledger.cashBooksFor(accountId);
 
-  /// Each Cash In line a payment wrote: the cash book's name, whether it was deleted there, and its id.
+  /// Each line a payment or a deposit wrote: the cash book's name, whether it was deleted there, and its id.
   Map<String, (String, bool, String)> lines = const {};
 
   bool get canEdit => ledger.current?.id == accountId && (ledger.current?.canEdit ?? false);
@@ -136,12 +136,22 @@ class BookingController extends ChangeNotifier {
     String damageNote = '',
     double depositBack = 0,
     PayMethod method = PayMethod.cash,
+    Account? depositBook,
   }) => _write(
-    () => repo.returned(b, at: at, late: late, damage: damage, damageNote: damageNote, depositBack: depositBack, method: method),
+    () => repo.returned(
+      b,
+      at: at,
+      late: late,
+      damage: damage,
+      damageNote: damageNote,
+      depositBack: depositBack,
+      method: method,
+      depositBook: depositBook?.id,
+    ),
   );
 
-  Future<void> cancel(Booking b, {required DateTime at, double keep = 0, PayMethod method = PayMethod.cash}) =>
-      _write(() => repo.cancel(b, at: at, keep: keep, method: method, cashBooks: ledger.writableIds));
+  Future<void> cancel(Booking b, {required DateTime at, double keep = 0, PayMethod method = PayMethod.cash, Account? depositBook}) =>
+      _write(() => repo.cancel(b, at: at, keep: keep, method: method, cashBooks: ledger.writableIds, depositBook: depositBook?.id));
 
   Future<void> updatePerson(Person p) => _write(() => ledger.repo.updatePerson(p));
 
@@ -154,6 +164,7 @@ class BookingController extends ChangeNotifier {
     PayMethod method = PayMethod.cash,
     String note = '',
     Account? cashBook,
+    Account? depositBook,
   }) => _write(() {
     final b = book.booking(bookingId);
     if (b == null || !b.live) throw StateError(bookingsWords.refusePayment);
@@ -169,6 +180,7 @@ class BookingController extends ChangeNotifier {
       method: method,
       note: note,
       cashBook: cashBook?.id,
+      depositBook: depositBook?.id,
     );
   });
 
@@ -179,9 +191,23 @@ class BookingController extends ChangeNotifier {
     return line != null && !line.$2 && ledger.writableIds.contains(line.$3);
   }
 
-  Future<Account?> lastCashBook() async {
-    final id = await repo.lastCashBook(accountId);
+  Future<Account?> lastCashBook({BookingPayKind kind = BookingPayKind.payment}) async {
+    final id = await repo.lastCashBook(accountId, kind: kind);
     return cashBooks.where((a) => a.id == id).firstOrNull;
+  }
+
+  /// The cash book the whole deposit of a booking went into, which it comes out of again. Of one that went there in part, more would come out than
+  /// went in.
+  Account? depositBook(BookingState b) {
+    final books = {
+      for (final p in b.payments)
+        if (p.kind == BookingPayKind.deposit)
+          switch (lines[p.entryId]) {
+            (_, false, final book) => book,
+            _ => null,
+          },
+    };
+    return books.length == 1 ? cashBooks.where((a) => a.id == books.single).firstOrNull : null;
   }
 
   Future<List<String>> places() => repo.places(accountId);

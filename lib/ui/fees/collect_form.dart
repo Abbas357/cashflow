@@ -12,6 +12,7 @@ import '../../l10n/fees_texts.dart';
 import '../../l10n/shared_texts.dart';
 import '../../state/fee_controller.dart';
 import '../debt/debt_widgets.dart' show DebtButton;
+import '../dues/cash_book_choice.dart';
 import '../entry/calculator_sheet.dart';
 import '../widgets/common.dart';
 import '../widgets/note_field.dart';
@@ -54,6 +55,7 @@ class _FeeCollectPageState extends State<FeeCollectPage> {
   DateTime _date = DateTime.now();
   Set<String> _charges = {};
   List<String> _notes = const [];
+  final _cashBook = CashBookPick();
   String? _whoError, _amountError;
   bool _saving = false;
 
@@ -70,6 +72,9 @@ class _FeeCollectPageState extends State<FeeCollectPage> {
     );
     _fees.noteSuggestions().then((n) {
       if (mounted) setState(() => _notes = n);
+    });
+    _fees.lastCashBook().then((last) {
+      if (mounted) setState(() => _cashBook.start(last, _fees.cashBooks));
     });
   }
 
@@ -151,7 +156,14 @@ class _FeeCollectPageState extends State<FeeCollectPage> {
     setState(() => _saving = true);
     try {
       final split = feeSplit(s, amount, _charges);
-      final receipt = await _fees.collect(s.member, months: split.months, charges: split.charges, at: _date, note: _note.text);
+      final receipt = await _fees.collect(
+        s.member,
+        months: split.months,
+        charges: split.charges,
+        at: _date,
+        note: _note.text,
+        cashBook: _cashBook.chosen(_fees.cashBooks),
+      );
       if (mounted) Navigator.pop(context, receipt == null ? null : (s.id, receipt));
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -283,6 +295,8 @@ class _FeeCollectPageState extends State<FeeCollectPage> {
             ),
             const SizedBox(height: 14),
             NoteField(controller: _note, focusNode: _noteFocus, notes: _notes, label: texts.notesOptional),
+            const SizedBox(height: 14),
+            _cashBook.choice(fees.cashBooks, cashIn: true, none: feesWords.cashBookNone, setState: setState),
           ],
         ],
       ),

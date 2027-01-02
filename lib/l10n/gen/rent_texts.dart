@@ -156,6 +156,12 @@ abstract class RentTexts {
   /// **'Hello {name}, thank you: the rent for {unit} is paid in full.'**
   String askPaid(String name, String unit);
 
+  /// In place of a choice of cash books.
+  ///
+  /// In en, this message translates to:
+  /// **'Add an Expense Tracker or a Shop to keep this money in a cash book too.'**
+  String get cashBookNone;
+
   /// Under the month the new rent starts from.
   ///
   /// In en, this message translates to:
@@ -774,11 +780,23 @@ abstract class RentTexts {
   /// **'Moves in {date}'**
   String movesIn(String date);
 
+  /// The note of a line in a cash book: a cost of a shop, house or room, such as "Shop 4: Repair".
+  ///
+  /// In en, this message translates to:
+  /// **'{unit}: {what}'**
+  String noteCost(String unit, String what);
+
   /// On a house or flat.
   ///
   /// In en, this message translates to:
   /// **'No tenant'**
   String get noTenant;
+
+  /// The note of a line in a cash book: the tenant, the months paid for and what was written, with commas between.
+  ///
+  /// In en, this message translates to:
+  /// **'Rent: {about}'**
+  String noteRent(String about);
 
   /// Under an amount of zero.
   ///

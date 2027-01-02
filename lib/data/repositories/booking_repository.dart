@@ -37,7 +37,7 @@ class BookingLocked implements Exception {
 
 typedef NewPerson = ({String name, String phone, String email});
 
-/// Nothing here writes to `entries`, except the Cash In line a payment is asked to write.
+/// Nothing here writes to `entries`, except the line that a payment or a deposit is asked to write.
 class BookingRepository {
   final LedgerRepository ledger;
 
@@ -335,6 +335,21 @@ class BookingRepository {
     return p;
   }
 
+  /// The deposit given back: one Cash Out line too with a [cashBook].
+  Future<void> _giveBack(Transaction txn, BookingState s, double amount, DateTime at, PayMethod method, String? cashBook) async {
+    final entry = cashBook == null
+        ? null
+        : await ledger.addEntry(
+            accountId: cashBook,
+            type: EntryType.cashOut,
+            amount: cents(amount),
+            note: bookingsWords.noteDepositBack(bookingNumber(s.id), s.name),
+            occurredAt: at,
+            txn: txn,
+          );
+    await _pay(txn, s.booking, BookingPayKind.depositBack, amount, at, method: method, entryId: entry?.id);
+  }
+
   Future<BookingState> _state(DatabaseExecutor txn, Booking b) async =>
       (await _book(txn, b.accountId)).booking(b.id) ?? (throw StateError(bookingsWords.bookingGone));
 
@@ -353,6 +368,7 @@ class BookingRepository {
     String damageNote = '',
     double depositBack = 0,
     PayMethod method = PayMethod.cash,
+    String? depositBook,
   }) => db.transaction((txn) async {
     final b = await _booking(txn, booking.id);
     if (b == null || b.cancelled || b.returned) throw BookingLocked(bookingsWords.refuseReturn);
@@ -363,7 +379,7 @@ class BookingRepository {
     final now = DateTime.now();
     await _charge(txn, b, ChargeKind.late, late, '', now);
     await _charge(txn, b, ChargeKind.damage, damage, damageNote, now);
-    if (cents(depositBack) >= 0.01) await _pay(txn, b, BookingPayKind.depositBack, depositBack, at, method: method);
+    if (cents(depositBack) >= 0.01) await _giveBack(txn, s, depositBack, at, method, depositBook);
     await txn.update(
       'bookings',
       {'out_at': toIso(b.outAt ?? b.startsAt), 'returned_at': toIso(at), 'updated_at': isoNow()},
@@ -374,12 +390,14 @@ class BookingRepository {
 
   /// Cancelled: its dates are free again. Of what was paid, [keep] stays as income and the rest is given back; the deposit goes back whole.
   /// Money given back comes out of the cash book its payments went into, as far as they went in, when that is one of [cashBooks].
+  /// The deposit comes out of [depositBook].
   Future<void> cancel(
     Booking booking, {
     required DateTime at,
     double keep = 0,
     PayMethod method = PayMethod.cash,
     Set<String> cashBooks = const {},
+    String? depositBook,
   }) =>
       db.transaction((txn) async {
         final b = await _booking(txn, booking.id);
@@ -411,11 +429,11 @@ class BookingRepository {
                 );
           await _pay(txn, b, BookingPayKind.refund, back, at, method: method, entryId: entry?.id);
         }
-        if (s.depositHeld >= 0.005) await _pay(txn, b, BookingPayKind.depositBack, s.depositHeld, at, method: method);
+        if (s.depositHeld >= 0.005) await _giveBack(txn, s, s.depositHeld, at, method, depositBook);
         await txn.update('bookings', {'cancelled_at': toIso(at), 'updated_at': isoNow()}, where: 'id = ?', whereArgs: [b.id]);
       });
 
-  /// Money towards the booking and a deposit taken with it: one receipt, and one Cash In line for the payment alone.
+  /// Money towards the booking and a deposit taken with it: one receipt, and a Cash In line for each that has a cash book.
   Future<String> receive({
     required Booking booking,
     required String customer,
@@ -425,6 +443,7 @@ class BookingRepository {
     PayMethod method = PayMethod.cash,
     String note = '',
     String? cashBook,
+    String? depositBook,
   }) => db.transaction((txn) async {
     final b = await _booking(txn, booking.id);
     if (b == null || b.cancelled) throw BookingLocked(bookingsWords.refusePayment);
@@ -447,12 +466,22 @@ class BookingRepository {
       await _pay(txn, b, BookingPayKind.payment, payment, at, receiptId: receiptId, method: method, note: note, entryId: entry?.id);
     }
     if (cents(deposit) >= 0.01) {
-      await _pay(txn, b, BookingPayKind.deposit, deposit, at, receiptId: receiptId, method: method, note: note);
+      final line = depositBook == null
+          ? null
+          : await ledger.addEntry(
+              accountId: depositBook,
+              type: EntryType.cashIn,
+              amount: cents(deposit),
+              note: bookingsWords.noteDeposit(bookingNumber(b.id), customer.trim()),
+              occurredAt: at,
+              txn: txn,
+            );
+      await _pay(txn, b, BookingPayKind.deposit, deposit, at, receiptId: receiptId, method: method, note: note, entryId: line?.id);
     }
     return receiptId;
   });
 
-  /// Takes back every row of the receipt, and its Cash In line when it is in a cash book this person can change.
+  /// Takes back every row of the receipt, and each Cash In line that is in a cash book this person can change.
   Future<void> deleteReceipt(String accountId, String receiptId, {required Set<String> cashBooks}) => db.transaction((txn) async {
     final rows = await txn.query(
       'booking_payments',
@@ -466,18 +495,19 @@ class BookingRepository {
       throw BookingLocked(bookingsWords.refuseDepositSettled);
     }
     await txn.update('booking_payments', _gone, where: 'receipt_id = ? AND account_id = ? AND deleted_at IS NULL', whereArgs: [receiptId, accountId]);
-    final entryId = rows.map((r) => r['entry_id'] as String?).whereType<String>().firstOrNull;
-    if (entryId == null) return;
-    final line = await txn.query('entries', where: 'id = ? AND deleted_at IS NULL', whereArgs: [entryId]);
-    if (line.isEmpty || !cashBooks.contains(line.first['account_id'])) return;
-    await ledger.deleteEntry(Entry.fromRow(line.first), txn: txn);
+    for (final entryId in rows.map((r) => r['entry_id'] as String?).nonNulls) {
+      final line = await txn.query('entries', where: 'id = ? AND deleted_at IS NULL', whereArgs: [entryId]);
+      if (line.isEmpty || !cashBooks.contains(line.first['account_id'])) continue;
+      await ledger.deleteEntry(Entry.fromRow(line.first), txn: txn);
+    }
   });
 
-  Future<String?> lastCashBook(String accountId) async {
+  /// Where the last [kind] of money was written too; null when it was not.
+  Future<String?> lastCashBook(String accountId, {BookingPayKind kind = BookingPayKind.payment}) async {
     final last = await db.rawQuery(
       '''SELECT e.account_id FROM booking_payments p LEFT JOIN entries e ON e.id = p.entry_id
-         WHERE p.account_id = ? AND p.deleted_at IS NULL AND p.kind = 'payment' ORDER BY p.created_at DESC LIMIT 1''',
-      [accountId],
+         WHERE p.account_id = ? AND p.deleted_at IS NULL AND p.kind = ? ORDER BY p.created_at DESC LIMIT 1''',
+      [accountId, kind.code],
     );
     return last.isEmpty ? null : last.first['account_id'] as String?;
   }

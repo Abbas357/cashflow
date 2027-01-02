@@ -80,10 +80,12 @@ class _RentViewState extends State<_RentView> with OpensThing {
   @override
   String? get thingAccount => _rent.loading ? null : _rent.accountId;
 
-  /// A tenancy: its unit, with who lives there.
+  /// A tenancy, or a tenant: the unit, with who lives there.
   @override
   void showThing(String id) {
-    if (_rent.book.unitOf(id) case final unit?) _open(unit);
+    final book = _rent.book;
+    final theirs = [for (final t in book.tenancies) if (t.tenancy.personId == id) t]..sort((a, b) => b.tenancy.startOn.compareTo(a.tenancy.startOn));
+    if (book.unitOf(theirs.firstOrNull?.id ?? id) case final unit?) _open(unit);
   }
 
   bool _writable() {

@@ -105,7 +105,7 @@ void main() {
   test('a database from before a currency for a book upgrades with every row as it was', () async {
     final before = await repo.dump()
       ..remove('account_currencies');
-    for (final t in ['account_currencies', ...AppDatabase.cashTables, 'pay_details']) {
+    for (final t in ['account_currencies', ...AppDatabase.cashTables, 'pay_details', 'cash_book_links']) {
       await repo.db.execute('DROP TABLE $t');
     }
     await repo.db.delete('sync_outbox');

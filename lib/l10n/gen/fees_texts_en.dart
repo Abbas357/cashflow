@@ -53,6 +53,9 @@ class FeesTextsEn extends FeesTexts {
   }
 
   @override
+  String get cashBookNone => 'Add an Expense Tracker or a Shop to keep this money in a cash book too.';
+
+  @override
   String get changeBack => 'Back to the group\'s fee';
 
   @override
@@ -104,6 +107,9 @@ class FeesTextsEn extends FeesTexts {
 
   @override
   String get chargeDelete => 'Delete this charge';
+
+  @override
+  String get chargeDeleteLine => 'The Cash In line of that receipt is changed or removed too.';
 
   @override
   String chargeDeletePaid(String what, String amount, String paid) {
@@ -819,6 +825,11 @@ class FeesTextsEn extends FeesTexts {
   @override
   String nextFee(String amount, String month) {
     return '$amount from $month';
+  }
+
+  @override
+  String noteFee(String about) {
+    return 'Fee: $about';
   }
 
   @override

@@ -62,6 +62,7 @@ class _ReceiveFormState extends State<_ReceiveForm> {
   List<String> _notes = const [];
   bool _record = false;
   Account? _book;
+  final _depositBook = CashBookPick();
   String? _error;
   bool _saving = false;
 
@@ -85,6 +86,9 @@ class _ReceiveFormState extends State<_ReceiveForm> {
         _book = last ?? _c.cashBooks.firstOrNull;
         _record = last != null;
       });
+    });
+    _c.lastCashBook(kind: BookingPayKind.deposit).then((last) {
+      if (mounted) setState(() => _depositBook.start(last, _c.cashBooks));
     });
   }
 
@@ -145,6 +149,7 @@ class _ReceiveFormState extends State<_ReceiveForm> {
         method: _method,
         note: _note.text,
         cashBook: _record ? (_book ?? _c.cashBooks.firstOrNull) : null,
+        depositBook: _depositBook.chosen(_c.cashBooks),
       );
       if (mounted) Navigator.pop(context, receipt);
     } on BookingLocked catch (e) {
@@ -285,11 +290,21 @@ class _ReceiveFormState extends State<_ReceiveForm> {
               onRecord: (v) => setState(() => _record = v),
               onBook: (a) => setState(() => _book = a),
             ),
-            if (_record && bc.cashBooks.isNotEmpty && _value(_deposit) >= 0.005)
-              Padding(
-                padding: const EdgeInsets.only(top: 6, left: 4),
-                child: Text(bookingsWords.receiveDepositNotIncome, style: t.bodySmall?.copyWith(color: c.muted)),
+            if (!b.booking.returned && _value(_deposit) >= 0.005 && bc.cashBooks.isNotEmpty) ...[
+              if (_record && !_depositBook.record)
+                Padding(
+                  padding: const EdgeInsets.only(top: 6, left: 4),
+                  child: Text(bookingsWords.receiveDepositNotIncome, style: t.bodySmall?.copyWith(color: c.muted)),
+                ),
+              const SizedBox(height: 10),
+              _depositBook.choice(
+                bc.cashBooks,
+                cashIn: true,
+                none: bookingsWords.receiveNoCashBook,
+                words: (bookingsWords.depositAlsoIn, bookingsWords.depositAlsoInText),
+                setState: setState,
               ),
+            ],
           ],
         ],
       ),
@@ -340,9 +355,12 @@ class _ReceiptSheet extends StatelessWidget {
     final ok = await confirm(
       context,
       title: bookingsWords.receiptTakeBackTitle,
-      message: c.canTakeLine(r.entryId)
-          ? bookingsWords.receiptTakeBackTextLine(amount, day, c.lines[r.entryId]!.$1)
-          : bookingsWords.receiptTakeBackText(amount, day),
+      message: [
+        c.canTakeLine(r.entryId)
+            ? bookingsWords.receiptTakeBackTextLine(amount, day, c.lines[r.entryId]!.$1)
+            : bookingsWords.receiptTakeBackText(amount, day),
+        if (c.canTakeLine(r.depositEntryId)) bookingsWords.depositLineTaken(c.lines[r.depositEntryId]!.$1),
+      ].join(' '),
       confirmLabel: bookingsWords.receiptTakeBackButton,
     );
     if (!ok || !context.mounted) return;
@@ -368,6 +386,7 @@ class _ReceiptSheet extends StatelessWidget {
     }
     final receipt = bookingReceipt(r, issuer: c.name, issuerLines: issuerLines(context), pay: c.ledger.payOf(c.accountId));
     final line = r.entryId == null ? null : c.lines[r.entryId];
+    final depositLine = r.depositEntryId == null ? null : c.lines[r.depositEntryId];
     return SafeArea(
       child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
@@ -392,6 +411,14 @@ class _ReceiptSheet extends StatelessWidget {
                 padding: const EdgeInsets.only(top: 8),
                 child: Text(
                   line.$2 ? bookingsWords.receiptLineDeleted(line.$1) : bookingsWords.receiptLine(line.$1),
+                  style: t.bodySmall?.copyWith(color: cash.muted),
+                ),
+              ),
+            if (depositLine != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Text(
+                  depositLine.$2 ? bookingsWords.depositLineDeleted(depositLine.$1) : bookingsWords.depositLine(depositLine.$1),
                   style: t.bodySmall?.copyWith(color: cash.muted),
                 ),
               ),

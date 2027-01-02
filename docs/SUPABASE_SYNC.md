@@ -423,6 +423,20 @@ it is checked or passed on. It is deleted with the account. Until 0032 is run,
 it stays on the device and waits to upload, without an error; an app from before
 it never asks for the table, and its papers carry no details.
 
+**What else was written in a cash book** (`cash_book_links`, migration 0033).
+One row for each line that a payment of Rent, Fees or Clinic, a cost, or the
+security deposit of a booking wrote in a cash book: the account and the id of
+that payment, what kind it is (`source`), and the id of the entry. The tables
+of those payments were made before the tick and are not changed, so the link
+has a table of its own. The row belongs to the account of the payment, and is
+read and written by whoever may read and write that account. The entry is an
+ordinary one and belongs to the cash book: who sees only one of the two sees
+only that half. Taking the payment back marks both as deleted, when this
+person may write in the cash book. Until 0033 is run, the rows stay on the
+device and wait to upload, without an error; an app from before it never asks
+for the table, and a payment taken back there leaves its line in the cash
+book.
+
 The how-to videos are not part of an account. `how_to_videos` (migration 0028)
 has one row for each account type, by its code, and one for the whole app
 (`cashflow`), with a title and a YouTube address. The rows `todo` and `project`
@@ -455,7 +469,8 @@ Steps 1, 2 and 6 are done: the project is **cashflow**
 (`arkeaalomelhupqrkfec`, Mumbai), every migration from `0001_init.sql` to
 `0028_videos.sql` has been run (`0009` to `0023` on 2026-12-22, `0024` to
 `0028` on 2026-12-25; `0029_crash_reports.sql`, `0030_account_currencies.sql`,
-`0031_cash_categories.sql` and `0032_pay_details.sql` are still to be run), the `notify-changes` and `notify-debts` functions are
+`0031_cash_categories.sql`, `0032_pay_details.sql` and
+`0033_cash_book_links.sql` are still to be run), the `notify-changes` and `notify-debts` functions are
 deployed, and the app points at it.
 
 1. **Create a Supabase project** at https://supabase.com (free tier is fine).
@@ -471,7 +486,7 @@ deployed, and the app points at it.
    `0024_bus.sql`, `0025_tailor.sql`, `0026_todo.sql`,
    `0027_instalments.sql`, `0028_videos.sql`, `0029_crash_reports.sql`,
    `0030_account_currencies.sql`, `0031_cash_categories.sql`,
-   `0032_pay_details.sql`. Deploy `supabase/functions/notify-changes` and
+   `0032_pay_details.sql`, `0033_cash_book_links.sql`. Deploy `supabase/functions/notify-changes` and
    `supabase/functions/notify-debts` (both with JWT verification off: they
    check the caller themselves). Both use the `FIREBASE_SERVICE_ACCOUNT`
    secret; without it they send nothing and nothing fails.

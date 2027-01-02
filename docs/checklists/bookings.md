@@ -8,6 +8,7 @@
 - [ ] This month 54,000, Received 20,000, To collect 34,000, Deposits held 10,000.
 - [ ] New booking for "Sara", the same days, 150 Chairs: refused, and it says 100 are free. With 100 it is saved.
 - [ ] Book the Hall for Sara on the same day: refused, with the name of who has it.
+- [ ] A deposit received with Also record the deposit as Cash In on is a Cash In line of its own, beside the one of the payment.
 - [ ] Ali: Hand over, then Mark as returned with damage 1,500. 8,500 of the deposit is given back.
 - [ ] Receive payment 34,000 from Ali: nothing is left to collect from Ali.
 - [ ] Cancel Sara's booking: its days are free again.
@@ -32,5 +33,4 @@
 
 ## Known
 
-- [ ] Known: a deposit is never written in a cash book.
 - [ ] Known: two phones that book the same thing offline both keep the booking, and both say by how many they are over.

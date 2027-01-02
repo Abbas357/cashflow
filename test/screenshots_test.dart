@@ -9,6 +9,10 @@ import 'package:cash_flow/core/routing/app_router.dart';
 import 'package:cash_flow/core/utils/currencies.dart';
 import 'package:cash_flow/core/utils/formatters.dart' show Fmt;
 import 'package:cash_flow/l10n/today_texts.dart';
+import 'package:cash_flow/state/booking_controller.dart';
+import 'package:cash_flow/state/clinic_controller.dart';
+import 'package:cash_flow/state/rent_controller.dart';
+import 'package:cash_flow/ui/bookings/bookings_home.dart';
 import 'package:cash_flow/ui/clinic/clinic_home.dart';
 import 'package:cash_flow/ui/clinic/setup_forms.dart';
 import 'package:cash_flow/ui/entry/category_sheet.dart';
@@ -32,8 +36,6 @@ import 'package:cash_flow/data/repositories/instalment_repository.dart';
 import 'package:cash_flow/data/repositories/tailor_repository.dart';
 import 'package:cash_flow/data/repositories/todo_repository.dart';
 import 'package:cash_flow/data/repositories/clinic_repository.dart';
-import 'package:cash_flow/state/clinic.dart' show ServiceDraft;
-import 'package:cash_flow/state/bookings.dart' show LineDraft;
 import 'package:cash_flow/data/repositories/grocery_repository.dart';
 import 'package:cash_flow/data/repositories/invoice_repository.dart';
 import 'package:cash_flow/data/repositories/rent_repository.dart';
@@ -72,6 +74,8 @@ import 'package:cash_flow/state/bills.dart';
 import 'package:cash_flow/state/committee_controller.dart';
 import 'package:cash_flow/state/group.dart' show splitExpense, toCents;
 import 'package:cash_flow/state/ledger_controller.dart';
+import 'package:cash_flow/ui/fees/fees_home.dart';
+import 'package:cash_flow/ui/rent/rent_home.dart';
 import 'package:cash_flow/ui/widgets/lazy_rows.dart';
 import 'package:cash_flow/ui/widgets/note_field.dart';
 import 'package:cash_flow/state/period.dart';
@@ -104,7 +108,12 @@ import 'package:cash_flow/ui/group/settle_form.dart';
 import 'package:cash_flow/ui/bookings/booking_form.dart' show BookingFormPage;
 import 'package:cash_flow/ui/bookings/booking_widgets.dart' show BookingCalendar;
 import 'package:cash_flow/ui/bus/ticket_pane.dart' show TicketPane;
+import 'package:cash_flow/ui/bookings/close_forms.dart' show openReturnForm;
+import 'package:cash_flow/ui/bookings/receive_form.dart' as booking_money show openReceiveForm;
+import 'package:cash_flow/ui/clinic/money_pages.dart' as clinic_money;
 import 'package:cash_flow/ui/clinic/visit_form.dart' show VisitFormPage;
+import 'package:cash_flow/ui/fees/collect_form.dart' show openFeeCollect;
+import 'package:cash_flow/ui/rent/rent_dialogs.dart' as rent_forms show openCostForm;
 import 'package:cash_flow/ui/grocery/grocery_forms.dart' show AddToMonthPage, BuyFormPage;
 import 'package:cash_flow/ui/grocery/shopping_page.dart' show ShoppingPage;
 import 'package:cash_flow/ui/guide/spot.dart';
@@ -114,6 +123,7 @@ import 'package:cash_flow/ui/home/widgets/account_switcher.dart';
 import 'package:cash_flow/ui/navigation/app_menu.dart';
 import 'package:cash_flow/ui/navigation/app_shell.dart';
 import 'package:cash_flow/ui/navigation/menu_items.dart';
+import 'package:cash_flow/ui/navigation/menu_search.dart';
 import 'package:cash_flow/ui/parts.dart';
 import 'package:cash_flow/ui/invoices/invoice_form.dart' show InvoiceFormPage;
 import 'package:cash_flow/ui/rent/collect_form.dart';
@@ -5520,6 +5530,138 @@ void main() {
       await _shot(tester, 'today_${tag}_afford');
       await tester.tap(find.text(todayWords.affordAdd));
       await _shot(tester, 'today_${tag}_afford_add');
+    }, skip: _out.isEmpty);
+  }
+
+  // Phase 44, part b: what the search of the menu finds in every account, and the tick that writes a payment to a cash book too.
+  for (final (size, at, dark) in [
+    ('phone', sizes['phone']!, false),
+    ('phone', sizes['phone']!, true),
+    ('narrow', const Size(320, 640), false),
+    ('desktop', sizes['desktop']!, false),
+    ('desktop', sizes['desktop']!, true),
+  ]) {
+    final tag = '${size}_${dark ? 'dark' : 'light'}';
+    final phone = size != 'desktop';
+
+    testWidgets('find $tag', (tester) async {
+      await _loadFonts();
+      debugDisableShadows = false;
+      tester.view.physicalSize = at;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final (s, l) = (await tester.runAsync(
+        () => _seed(dark: dark, debts: true, rent: true, invoices: true, bookings: true, tailor: true, instalments: true, todo: true, fees: true, shop: true),
+      ))!;
+      await tester.pumpWidget(_app(s, l));
+      await _shot(tester, 'find_${tag}_start');
+      Future<void> search(String typed, String shot) async {
+        showMenuSearch(tester.element(find.byType(Scaffold).first));
+        await tester.pumpAndSettle();
+        await tester.enterText(find.widgetWithText(TextField, texts.menuSearchHint), typed);
+        await tester.pump(const Duration(milliseconds: 300));
+        await _shot(tester, 'find_${tag}_$shot');
+      }
+
+      await search('ali', 'people');
+      await tester.runAsync(() => s.setHideAmounts(true));
+      await _shot(tester, 'find_${tag}_hidden');
+      await tester.runAsync(() => s.setHideAmounts(false));
+      await tester.pumpAndSettle();
+      final row = find.byWidgetPredicate((w) => w is Text && (w.data ?? '').startsWith('Ali Raza'));
+      await tester.tap(row.hitTestable().last);
+      await _shot(tester, 'find_${tag}_person');
+      await search('inv', 'invoices');
+      await tester.tap(find.textContaining('INV-').hitTestable().first);
+      await _shot(tester, 'find_${tag}_invoice');
+      await search('fare', 'entries');
+      await tester.tap(find.textContaining('Fare to office').hitTestable().first);
+      await _shot(tester, 'find_${tag}_entry');
+      await search('no such thing', 'none');
+      await tester.tap(phone ? find.byTooltip(texts.close) : find.byType(ModalBarrier).last, warnIfMissed: false);
+      await tester.pumpAndSettle();
+      final sold = (await tester.runAsync(() => l.repo.entries(accountId: l.accounts.firstWhere((a) => a.type == AccountType.shop).id)))!.last;
+      await search(sold.note, 'shop');
+      await tester.tap(find.textContaining('Corner Store, ').hitTestable().first);
+      await _shot(tester, 'find_${tag}_shop_entry');
+      debugDisableShadows = true;
+    }, skip: _out.isEmpty);
+
+    testWidgets('tick $tag', (tester) async {
+      await _loadFonts();
+      debugDisableShadows = false;
+      tester.view.physicalSize = at;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final (s, l) = (await tester.runAsync(() => _seed(dark: dark, rent: true, fees: true, clinic: true, bookings: true)))!;
+      await tester.pumpWidget(_app(s, l));
+      Future<void> shot(String name) => _shot(tester, 'tick_${tag}_$name');
+      Future<void> open(AccountType type) async {
+        await tester.runAsync(() => l.selectAccount(l.accounts.firstWhere((a) => a.type == type)));
+        for (var i = 0; i < 6; i++) {
+          await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 60)));
+          await tester.pump(const Duration(milliseconds: 100));
+        }
+        await tester.pumpAndSettle();
+      }
+
+      Future<void> tap(Finder f) async {
+        // A form builds its fields as they scroll into view.
+        for (var i = 0; i < 12 && f.evaluate().isEmpty; i++) {
+          await tester.dragFrom(at.center(Offset.zero), const Offset(0, -150));
+          await tester.pumpAndSettle();
+        }
+        await tester.runAsync(() => Scrollable.ensureVisible(tester.element(f.last), alignment: 0.5));
+        await tester.pumpAndSettle();
+        await tester.tap(f.last);
+        await tester.pumpAndSettle();
+      }
+
+      await open(AccountType.rent);
+      await tester.scrollUntilVisible(find.text('Shop 3'), 200, scrollable: find.byType(Scrollable).first);
+      await tester.tap(find.text('Shop 3').first);
+      await tester.pumpAndSettle();
+      await tap(find.descendant(of: find.byType(TenancyCard), matching: find.widgetWithText(DebtButton, rentWords.collect)));
+      await shot('rent_form');
+      await tap(find.text(texts.cashBookAlsoIn));
+      await shot('rent_form_on');
+      await tester.tap(find.descendant(of: find.byType(CollectFormPage), matching: find.byType(DebtButton)));
+      await shot('rent_receipt');
+      await tester.tapAt(Offset(at.width - 30, 20));
+      await tester.pumpAndSettle();
+      final pane = find.descendant(of: find.byType(UnitPane), matching: find.byType(Scrollable)).first;
+      final written = find.textContaining('Flat Expenditures').hitTestable();
+      for (var i = 0; i < 12 && written.evaluate().isEmpty; i++) {
+        await tester.drag(pane, const Offset(0, -200));
+        await tester.pumpAndSettle();
+      }
+      await shot('rent_payments');
+      // A form over the screen of its type, as its button opens it.
+      Future<void> form(Type home, void Function(BuildContext) opened, String name, {String? typed, String? on}) async {
+        final under = tester.element(find.descendant(of: find.byType(home, skipOffstage: false), matching: find.byType(Text, skipOffstage: false)).first);
+        opened(under);
+        await shot(name);
+        if (typed != null) {
+          await tester.enterText(find.widgetWithText(TextField, typed), '5000');
+          await tester.pumpAndSettle();
+        }
+        if (on != null) await tap(find.text(on));
+        await shot(name);
+        Navigator.of(under, rootNavigator: true).popUntil((r) => r.settings is Page);
+        await tester.pumpAndSettle();
+      }
+
+      await form(RentHome, (c) => unawaited(rent_forms.openCostForm(c, c.read<RentController>().book.units.first.unit)), 'rent_cost', on: texts.cashBookAlsoOut);
+      await open(AccountType.fees);
+      await form(FeesHome, (c) => unawaited(openFeeCollect(c)), 'fees_form', on: texts.cashBookAlsoIn);
+      await open(AccountType.clinic);
+      await form(ClinicHome, (c) => unawaited(clinic_money.openCostForm(c)), 'clinic_cost', on: texts.cashBookAlsoOut);
+      await form(ClinicHome, (c) => unawaited(clinic_money.openPayDoctor(c, c.read<ClinicController>().book.doctors.first, owed: 5000)), 'clinic_doctor', on: texts.cashBookAlsoOut);
+      await open(AccountType.bookings);
+      BookingState booked(BuildContext c, bool Function(BookingState b) test) => c.read<BookingController>().book.live.firstWhere(test);
+      await form(BookingsHome, (c) => unawaited(booking_money.openReceiveForm(c, bookingId: booked(c, (b) => !b.booking.returned && b.booking.deposit > 0).id)), 'booking_deposit', typed: bookingsWords.deposit, on: bookingsWords.depositAlsoIn);
+      await form(BookingsHome, (c) => unawaited(openReturnForm(c, booked(c, (b) => b.depositHeld > 0).id)), 'booking_return', on: bookingsWords.depositAlsoOut);
+      debugDisableShadows = true;
     }, skip: _out.isEmpty);
   }
 

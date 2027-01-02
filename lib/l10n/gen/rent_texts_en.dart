@@ -62,6 +62,9 @@ class RentTextsEn extends RentTexts {
   }
 
   @override
+  String get cashBookNone => 'Add an Expense Tracker or a Shop to keep this money in a cash book too.';
+
+  @override
   String changeEarlier(String month, String amount) {
     return '$month and earlier stay at $amount.';
   }
@@ -464,7 +467,17 @@ class RentTextsEn extends RentTexts {
   }
 
   @override
+  String noteCost(String unit, String what) {
+    return '$unit: $what';
+  }
+
+  @override
   String get noTenant => 'No tenant';
+
+  @override
+  String noteRent(String about) {
+    return 'Rent: $about';
+  }
 
   @override
   String get nothingOwedYet => 'nothing owed yet';

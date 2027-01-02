@@ -1,6 +1,6 @@
 # Cash Flow: Master Build Prompt
 
-Status: phases 1 to 40 and 45 are Done, and part a of Phase 44. Phases 14 to 18 and decisions 9 to 14 (`decisions.md`) were
+Status: phases 1 to 40, 44 and 45 are Done. Phases 14 to 18 and decisions 9 to 14 (`decisions.md`) were
 approved by the user on 2026-12-20. Phases 19 to 22, four more account types, and decisions 15
 to 19 were approved by the user on 2026-12-20. Phases 23 to 26, four more account types, were
 approved by the user on 2026-12-24 (decision 20), and decisions 27 and 29 the same day. Phase 27, a guided start for every type, was approved (decision 30) and
@@ -22,8 +22,8 @@ the two were joined on `main` after that. Phase 37 was built the same day in two
 Phase 40 were built on 2026-12-31 and parts c and d on 2027-01-01 (decisions 65 to 68). On that
 day the user also chose to keep the app in English only for now, so Phases 41 to 43, the other
 languages, are held. Phase 45, payment details on papers and reminders, was started by the user
-and built the same day, before Phase 44 (decisions 83 to 86). Part a of Phase 44, the page Today,
-was built on 2027-01-02 (decisions 81 and 82). Phases 49 to 52 are held until what their files name has happened. A phase is
+and built the same day, before Phase 44 (decisions 83 to 86). Phase 44 was built in two parts on
+2027-01-02 (decisions 81 and 82). Phases 49 to 52 are held until what their files name has happened. A phase is
 built when the start line below is pasted.
 
 The one main file. You use it to start a phase; the agent uses it to find the current phase and
@@ -126,9 +126,9 @@ part, with the line its file gives.
 | 41 Roman Urdu | `phase-41-roman-urdu.md` | Held | Until the user wants a second language: on 2027-01-01 they chose English only. Decisions 69 to 71 are answered, 72 and 73 are not. Needs a person who reads the language before it is offered |
 | 42 Urdu and Arabic script, right to left | `phase-42-urdu-arabic-right-to-left.md` | Held | As Phase 41. Decisions 74 to 77. Three parts. Needs Phase 41 |
 | 43 Hindi, Bengali and the next languages | `phase-43-more-languages.md` | Held | As Phase 41. Decisions 78 to 80. One conversation for each language, each with a named reader |
-| 44 Today, across all books | `phase-44-today.md` | In progress (part a 2027-01-02) | Part b is next: search across all books and the tick that writes the cash book, with one table and one migration. Of part a, not tried on a phone: a reminder at a changed time, the two notes, and a tap on them. The steps are in `docs/checklists/whole-app.md` |
+| 44 Today, across all books | `phase-44-today.md` | Done (2027-01-02) | The migration `0033_cash_book_links.sql` is still to be run on the live cloud: until then the links wait on the device. Not tried: a reminder at a changed time, the two notes and a tap on them on a phone, and the tick in a shared account on two devices. The steps are in `docs/checklists/` |
 | 45 Payment details on papers and reminders | `phase-45-payment-details.md` | Done (2027-01-01) | The migration `0032_pay_details.sql` is still to be run on the live cloud: until then the details wait on the owner's device. Not tried: a payment made from a printed code and from a picture on WhatsApp, a real phone's camera, and a shared account on two devices. The data safety form of Google Play needs a new line. The steps are in `docs/checklists/whole-app.md` |
-| 46 Data in and out | `phase-46-data-in-and-out.md` | Not started | Decisions 87 and 88. Needs Phases 35 and 37. No table |
+| 46 Data in and out | `phase-46-data-in-and-out.md` | Next | Decisions 87 and 88. Needs Phases 35 and 37. No table |
 | 47 Screen reader, large text and colour | `phase-47-accessibility.md` | Not started | Decisions 89 to 91. Two parts. No table |
 | 48 Updates, feedback and being found | `phase-48-updates-feedback.md` | Not started | Decision 92. Needs Phases 33 and 34. No table |
 | 49 Pay once to remove ads | `phase-49-remove-ads.md` | Held | Until installs are in the thousands and the user wants income from the app. Decisions 93 and 94 |

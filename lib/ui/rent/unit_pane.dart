@@ -12,6 +12,7 @@ import '../../l10n/shared_texts.dart';
 import '../../state/open_thing.dart';
 import '../../state/rent_controller.dart';
 import '../debt/debt_widgets.dart' show DebtButton;
+import '../dues/cash_book_choice.dart';
 import '../dues/month_grid.dart';
 import '../people/person_fields.dart';
 import '../people/send_reminder.dart';
@@ -84,9 +85,11 @@ class UnitPane extends StatelessWidget {
         final ok = await confirm(
           context,
           title: texts.deleteTitle(u.unit.name),
-          message: n == 0
-              ? rentWords.unitDeleteText
-              : rentWords.unitDeleteAll(n),
+          message: leavingLines(n == 0 ? rentWords.unitDeleteText : rentWords.unitDeleteAll(n), rent.linked, [
+            for (final x in u.costs) x.id,
+            for (final t in u.all)
+              for (final p in t.payments) p.id,
+          ]),
         );
         if (!ok) return;
         await rent.deleteUnit(u.unit);
@@ -246,8 +249,9 @@ class TenancyCard extends StatelessWidget {
         final ok = await confirm(
           context,
           title: texts.deleteTitle(s.name),
-          message:
-              n == 0 ? rentWords.tenantDeleteText : rentWords.tenantDeletePayments(n),
+          message: leavingLines(n == 0 ? rentWords.tenantDeleteText : rentWords.tenantDeletePayments(n), rent.linked, [
+            for (final p in s.payments) p.id,
+          ]),
         );
         if (!ok) return;
         await rent.deleteTenancy(s.tenancy);
@@ -491,7 +495,11 @@ class _History extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
               ),
               subtitle: Text(
-                [Fmt.dayShort(p.occurredAt), if (p.note.isNotEmpty) p.shownNote()].join('  ·  '),
+                [
+                  Fmt.dayShort(p.occurredAt),
+                  if (rent.linked[p.id] case final line?) cashBookRowText(line),
+                  if (p.note.isNotEmpty) p.shownNote(),
+                ].join('  ·  '),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
@@ -626,7 +634,11 @@ class _EarnsCardState extends State<_EarnsCard> {
               dense: true,
               leading: Icon(Icons.build_outlined, color: c.muted, size: 20),
               title: Text(x.what, maxLines: 1, overflow: TextOverflow.ellipsis),
-              subtitle: Text(Fmt.dayShort(x.occurredAt)),
+              subtitle: Text(
+                [Fmt.dayShort(x.occurredAt), if (rent.linked[x.id] case final line?) cashBookRowText(line)].join('  ·  '),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
               trailing: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -639,7 +651,11 @@ class _EarnsCardState extends State<_EarnsCard> {
                         final ok = await confirm(
                           context,
                           title: rentWords.costDeleteTitle,
-                          message: rentWords.costDeleteText(x.what, Fmt.money(x.amount), Fmt.dayShort(x.occurredAt)),
+                          message: takingBack(
+                            rentWords.costDeleteText(x.what, Fmt.money(x.amount), Fmt.dayShort(x.occurredAt)),
+                            rent.linked[x.id],
+                            canTake: rent.canTakeLinked(x.id),
+                          ),
                         );
                         if (ok) await rent.deleteCost(x);
                       },

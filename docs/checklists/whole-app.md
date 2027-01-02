@@ -68,6 +68,14 @@
 - [ ] Android 13 or later, a new install: after the first entry Android asks once to allow notifications. If you refuse, it does not ask again.
 - [ ] Remind me to track my expenses: set the date of the phone four days ahead without opening the app, and wait for 1 PM. One note comes. Set the date back after it.
 
+## Search in every account
+
+- [ ] Menu, Search, two letters of a name: people of every account, each with the account under it. Tap one of a Rent account: the unit of that tenant opens.
+- [ ] A part of a note, and an amount with its comma ("1,250"): the entries of every cash book, the newest first. Tap one: its cash book opens on All time with that note in the search.
+- [ ] A phone number as you would write it, with a leading 0, also when it is saved with +92.
+- [ ] The number of an invoice: it opens that invoice.
+- [ ] Hide amounts on: the amounts of the entries found are dots.
+
 ## Shortcuts on the icon
 
 - [ ] App closed, a long press on its icon shows Cash In and Cash Out with their pictures. Cash Out opens that form in a cash book.

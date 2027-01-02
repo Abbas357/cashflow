@@ -84,7 +84,8 @@ class _InvoicesViewState extends State<_InvoicesView> with OpensThing {
 
   @override
   void showThing(String id) {
-    if (_c.invoice(id) case final invoice?) _open(invoice);
+    if (_c.invoice(id) case final invoice?) return _open(invoice);
+    if (_c.book.customer(id) != null) openCustomerPage(context, id);
   }
 
   Future<void> _new() async {

@@ -4,14 +4,18 @@ import 'package:flutter/foundation.dart';
 
 import '../data/models/models.dart';
 import '../data/repositories/rent_repository.dart';
+import '../l10n/rent_texts.dart';
+import 'cash_book_lines.dart';
 import 'ledger_controller.dart';
 import 'rent.dart';
 
 export 'rent.dart';
 
-class RentController extends ChangeNotifier {
+class RentController extends ChangeNotifier with CashBookLines {
+  @override
   final LedgerController ledger;
   final RentRepository repo;
+  @override
   final String accountId;
 
   RentController(this.ledger) : repo = RentRepository(ledger.repo), accountId = ledger.current!.id {
@@ -56,6 +60,7 @@ class RentController extends ChangeNotifier {
       payments: await repo.payments(accountId: accountId),
       costs: await repo.costs(accountId: accountId),
     );
+    await readLinked();
     notifyListeners();
   }
 
@@ -124,15 +129,28 @@ class RentController extends ChangeNotifier {
 
   Future<void> deleteChange(RentChange c) => _write(() => repo.deleteChange(c));
 
-  Future<RentPayment> collect(Tenancy t, {required double amount, required DateTime at, String note = ''}) =>
-      _write(() => repo.collect(t, amount: amount, at: at, note: note));
+  Future<RentPayment> collect(Tenancy t, {required double amount, required DateTime at, String note = '', Account? cashBook}) => _write(
+    () => repo.collect(
+      t,
+      amount: amount,
+      at: at,
+      note: note,
+      cashBook: cashBook?.id,
+      line: cashBook == null ? '' : rentLineNote(book.tenancy(t.id)!, amount, at, note: note),
+    ),
+  );
 
-  Future<void> deletePayment(RentPayment p) => _write(() => repo.deletePayment(p));
+  Future<void> deletePayment(RentPayment p) => _write(() => repo.deletePayment(p, cashBooks: ledger.writableIds));
 
-  Future<RentCost> addCost(RentUnit unit, {required String what, required double amount, required DateTime at}) =>
-      _write(() => repo.addCost(unit, what: what, amount: amount, at: at));
+  Future<RentCost> addCost(RentUnit unit, {required String what, required double amount, required DateTime at, Account? cashBook}) => _write(
+    () => repo.addCost(unit, what: what, amount: amount, at: at, cashBook: cashBook?.id, line: rentWords.noteCost(unit.name, what.trim())),
+  );
 
-  Future<void> deleteCost(RentCost c) => _write(() => repo.deleteCost(c));
+  Future<void> deleteCost(RentCost c) => _write(() => repo.deleteCost(c, cashBooks: ledger.writableIds));
+
+  Future<Account?> lastRentBook() async => cashBook(await repo.lastRentBook(accountId));
+
+  Future<Account?> lastCostBook() async => cashBook(await repo.lastCostBook(accountId));
 
   Future<List<String>> noteSuggestions() => repo.noteSuggestions(accountId);
 

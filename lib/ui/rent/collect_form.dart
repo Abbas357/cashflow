@@ -11,6 +11,7 @@ import '../../l10n/rent_texts.dart';
 import '../../l10n/shared_texts.dart';
 import '../../state/rent_controller.dart';
 import '../debt/debt_widgets.dart' show DebtButton;
+import '../dues/cash_book_choice.dart';
 import '../entry/calculator_sheet.dart';
 import '../widgets/common.dart';
 import '../widgets/note_field.dart';
@@ -47,6 +48,7 @@ class _CollectFormPageState extends State<CollectFormPage> {
   final _noteFocus = FocusNode();
   DateTime _date = DateTime.now();
   List<String> _notes = const [];
+  final _cashBook = CashBookPick();
   String? _whoError, _amountError;
   bool _saving = false;
 
@@ -61,6 +63,9 @@ class _CollectFormPageState extends State<CollectFormPage> {
     _choose(_tenancyId);
     _rent.noteSuggestions().then((n) {
       if (mounted) setState(() => _notes = n);
+    });
+    _rent.lastRentBook().then((last) {
+      if (mounted) setState(() => _cashBook.start(last, _rent.cashBooks));
     });
   }
 
@@ -112,7 +117,13 @@ class _CollectFormPageState extends State<CollectFormPage> {
     if (t == null || _amountError != null) return;
     setState(() => _saving = true);
     try {
-      final paid = await _rent.collect(t.tenancy, amount: amount, at: _date, note: _note.text);
+      final paid = await _rent.collect(
+        t.tenancy,
+        amount: amount,
+        at: _date,
+        note: _note.text,
+        cashBook: _cashBook.chosen(_rent.cashBooks),
+      );
       if (mounted) Navigator.pop(context, paid);
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -231,6 +242,8 @@ class _CollectFormPageState extends State<CollectFormPage> {
             ),
             const SizedBox(height: 14),
             NoteField(controller: _note, focusNode: _noteFocus, notes: _notes, label: texts.notesOptional),
+            const SizedBox(height: 14),
+            _cashBook.choice(rent.cashBooks, cashIn: true, none: rentWords.cashBookNone, setState: setState),
           ],
         ],
       ),

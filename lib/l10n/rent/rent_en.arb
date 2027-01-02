@@ -148,6 +148,10 @@
       }
     }
   },
+  "cashBookNone": "Add an Expense Tracker or a Shop to keep this money in a cash book too.",
+  "@cashBookNone": {
+    "description": "In place of a choice of cash books."
+  },
   "changeEarlier": "{month} and earlier stay at {amount}.",
   "@changeEarlier": {
     "description": "Under the month the new rent starts from.",
@@ -694,9 +698,30 @@
       }
     }
   },
+  "noteCost": "{unit}: {what}",
+  "@noteCost": {
+    "description": "The note of a line in a cash book: a cost of a shop, house or room, such as \"Shop 4: Repair\".",
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      },
+      "what": {
+        "type": "String"
+      }
+    }
+  },
   "noTenant": "No tenant",
   "@noTenant": {
     "description": "On a house or flat."
+  },
+  "noteRent": "Rent: {about}",
+  "@noteRent": {
+    "description": "The note of a line in a cash book: the tenant, the months paid for and what was written, with commas between.",
+    "placeholders": {
+      "about": {
+        "type": "String"
+      }
+    }
   },
   "nothingOwedYet": "nothing owed yet",
   "@nothingOwedYet": {

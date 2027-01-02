@@ -9,7 +9,8 @@
 - [ ] Receive payment 500 from Ali: nothing is owed.
 - [ ] Doctors and shares: Dr Ayesha 333.33. Pay doctor 333.33: nothing is left to pay.
 - [ ] New visit "Sara Ahmed", 1,000, paid in full: Token 2.
-- [ ] Add a cost 200, "Gloves", from the cash drawer.
+- [ ] Add a cost 200, "Gloves", from the cash drawer, with Also record as Cash Out on. Change it to 250: the line in the cash book says 250. Change it back.
+- [ ] Pay doctor with the tick on writes a Cash Out. Delete that payment: the line is gone.
 - [ ] Close the day: write down the cash it expects. It is what came in, less the cost and the doctor's money if that was cash.
 - [ ] Ali Raza again: the app offers the patient from before, with the last visit.
 
@@ -32,5 +33,4 @@
 
 ## Known
 
-- [ ] Known: costs and what a doctor is paid are not written in a cash book.
 - [ ] Known: visits taken offline on two phones take their place in the day when both are online, so a token number can move by one.

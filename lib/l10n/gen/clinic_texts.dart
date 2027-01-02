@@ -240,6 +240,12 @@ abstract class ClinicTexts {
   /// **'Edit cost'**
   String get costEdit;
 
+  /// Under a cost that is changed, in place of the tick Also record as Cash Out: somebody else wrote its line in a cash book that is not shared with this person.
+  ///
+  /// In en, this message translates to:
+  /// **'Already a Cash Out line in a cash book that is not on this device. That line stays as it is.'**
+  String get costLineElsewhere;
+
   /// A cost of the clinic: electricity.
   ///
   /// In en, this message translates to:
@@ -786,6 +792,12 @@ abstract class ClinicTexts {
   /// **'None'**
   String get none;
 
+  /// The note of a line in a cash book: a cost of the clinic, such as "Electricity".
+  ///
+  /// In en, this message translates to:
+  /// **'Clinic: {what}'**
+  String noteCost(String what);
+
   /// No description provided for @noteOptional.
   ///
   /// In en, this message translates to:
@@ -803,6 +815,18 @@ abstract class ClinicTexts {
   /// In en, this message translates to:
   /// **'Clinic: {patient}, {note}'**
   String notePaymentWith(String patient, String note);
+
+  /// The note of a line in a cash book: a doctor was paid their share.
+  ///
+  /// In en, this message translates to:
+  /// **'Clinic: paid to {doctor}'**
+  String notePayout(String doctor);
+
+  /// The note of a line in a cash book: a doctor was paid their share, and what was written.
+  ///
+  /// In en, this message translates to:
+  /// **'Clinic: paid to {doctor}, {note}'**
+  String notePayoutWith(String doctor, String note);
 
   /// A note written in a cash book when a patient pays at a visit.
   ///

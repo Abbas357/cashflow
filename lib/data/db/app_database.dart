@@ -5,7 +5,7 @@ import 'db_factory_io.dart' if (dart.library.js_interop) 'db_factory_web.dart';
 /// The tables mirror `supabase/migrations` column for column, and a later version only ever adds tables.
 class AppDatabase {
   static const fileName = 'cash_flow.db';
-  static const version = 24;
+  static const version = 25;
 
   static const baseTables = ['accounts', 'account_members', 'entries', 'entry_changes'];
 
@@ -34,6 +34,7 @@ class AppDatabase {
     ...instalmentTables,
     ...cashTables,
     'pay_details',
+    'cash_book_links',
   ];
 
   static const shopTables = [
@@ -172,6 +173,7 @@ class AppDatabase {
           await _createCurrencies(db);
           await _createCash(db);
           await _createPay(db);
+          await _createLinks(db);
         },
         onUpgrade: (db, from, _) async {
           await beforeUpgrade?.call(db);
@@ -206,6 +208,7 @@ class AppDatabase {
           if (from < 22) await _createCurrencies(db);
           if (from < 23) await _createCash(db);
           if (from < 24) await _createPay(db);
+          if (from < 25) await _createLinks(db);
         },
       ),
     );
@@ -1004,6 +1007,26 @@ class AppDatabase {
         deleted_at TEXT
       )''');
     _outboxTriggers(batch, 'pay_details');
+    await batch.commit(noResult: true);
+  }
+
+  /// The cash book line of a payment whose own table has no `entry_id`. The line is in another account, so no key ties the two.
+  static Future<void> _createLinks(Database db) async {
+    final batch = db.batch();
+    batch.execute('''
+      CREATE TABLE cash_book_links (
+        id TEXT PRIMARY KEY,
+        account_id TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+        source TEXT NOT NULL,
+        source_id TEXT NOT NULL,
+        entry_id TEXT NOT NULL,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL,
+        deleted_at TEXT
+      )''');
+    batch.execute('CREATE INDEX idx_cash_book_links_account ON cash_book_links(account_id)');
+    batch.execute('CREATE INDEX idx_cash_book_links_source ON cash_book_links(source_id)');
+    _outboxTriggers(batch, 'cash_book_links');
     await batch.commit(noResult: true);
   }
 }

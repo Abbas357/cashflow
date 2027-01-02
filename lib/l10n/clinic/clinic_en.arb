@@ -159,6 +159,10 @@
   "@costEdit": {
     "description": "A title."
   },
+  "costLineElsewhere": "Already a Cash Out line in a cash book that is not on this device. That line stays as it is.",
+  "@costLineElsewhere": {
+    "description": "Under a cost that is changed, in place of the tick Also record as Cash Out: somebody else wrote its line in a cash book that is not shared with this person."
+  },
   "costPower": "Power",
   "@costPower": {
     "description": "A cost of the clinic: electricity."
@@ -588,6 +592,15 @@
   "@none": {
     "description": "A choice: the patient is not told to come again. In a report: no service was given."
   },
+  "noteCost": "Clinic: {what}",
+  "@noteCost": {
+    "description": "The note of a line in a cash book: a cost of the clinic, such as \"Electricity\".",
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
   "noteOptional": "Note (optional)",
   "notePayment": "Clinic: {patient}",
   "@notePayment": {
@@ -603,6 +616,27 @@
     "description": "A note written in a cash book when a patient pays, with what was typed about the payment.",
     "placeholders": {
       "patient": {
+        "type": "String"
+      },
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "notePayout": "Clinic: paid to {doctor}",
+  "@notePayout": {
+    "description": "The note of a line in a cash book: a doctor was paid their share.",
+    "placeholders": {
+      "doctor": {
+        "type": "String"
+      }
+    }
+  },
+  "notePayoutWith": "Clinic: paid to {doctor}, {note}",
+  "@notePayoutWith": {
+    "description": "The note of a line in a cash book: a doctor was paid their share, and what was written.",
+    "placeholders": {
+      "doctor": {
         "type": "String"
       },
       "note": {

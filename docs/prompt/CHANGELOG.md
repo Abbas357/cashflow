@@ -3,11 +3,43 @@
 One short section per finished phase: what later phases can rely on, and what was left open. It
 records only what still stands; the full story is in `git log`. Phase status is in `Prompt.md`.
 
+## Phase 44, part b: Search across all books, and the tick that writes the cash book (2027-01-02)
+
+44.4 and 44.5. One table (`cash_book_links`), local version 25, migration `0033_cash_book_links.sql`, no package. It closes
+Phase 44. What later phases can rely on:
+
+- **`CashBookLinks`** (`lib/data/repositories/cash_book_links.dart`) writes the payment, its cash book line and the link in one
+  transaction, for a payment whose table has no `entry_id`: `write`, `takeBack`, `follow` (a payment that was changed) and
+  `bookOf`. A new payment that needs a tick uses it with its table's name as `source`. For fees the source id is the receipt.
+- **`CashBookLines`** (`lib/state/cash_book_lines.dart`) is the same for a controller: `linked` says in which cash book a
+  payment's line is and whether it was deleted there, `linkedElsewhere` that it is in a book that is not on this device.
+- **`CashBookPick`** (`lib/ui/dues/cash_book_choice.dart`) is what a form holds for the tick. It starts as the last payment of
+  that kind was left: on with the same cash book, or off. The first time it is off.
+- **A deposit given back** starts ticked only when the whole deposit went into one cash book. Of a part, more would come out
+  than went in, so the person decides.
+- **Deleting a tenant, a unit or a member** leaves the lines in the cash book, as what was received was received. The question
+  says so when there are any.
+- **`LedgerRepository.find`** is the search: entries by note or amount, people by name or phone (with 0 or the code of the
+  country, whichever way it was saved), invoices by number or customer, 20 of each. 30,000 entries take under 30 ms.
+- **`showThing`** of Rent, Invoices, Bookings, Tailor, Instalment Plans and Bills also takes the id of a person. A type that gets
+  a screen for one person joins `_opensThings` in `menu_search.dart`. The other types open their account only.
+- **The search box of a cash book** follows `LedgerController.search` when it was set elsewhere.
+- **Known**: an app older than this one that takes a payment back leaves its line in the cash book.
+- **Android download**: 22.27 MB (22,266,949 bytes) after 22.23 MB (22,226,075 bytes), 41 KB more; 45.35 MB on the phone
+  after 45.22 MB.
+- **Web**: `main.dart.js` 5,048,626 bytes after 5,036,274 (1,466,134 packed after 1,462,832), `main.dart.wasm` 5,066,080
+  after 5,043,094. Searching fetches no part of a type.
+- **Tests**: `test/cash_book_links_test.dart` (6) and `test/menu_search_test.dart` (1).
+- **Checked**: pictures of the search, the forms with the tick, a receipt and a payment at 320, 412 and 1500 wide, light and dark; the release web
+  build in Chromium (rent collected with the tick, found by the tenant and by the amount, and deleted again); the migration
+  twice on a local Postgres after all the others, as owner, editor, viewer and stranger.
+- **Not tried**: a real phone, the live Supabase project, and a shared account on two devices. The steps are in
+  `docs/checklists/`: `whole-app.md`, `rent.md`, `fees.md`, `clinic.md` and `bookings.md`.
+
 ## Phase 44, part a: The page Today, reminder times and two notes (2027-01-02)
 
 44.1 to 44.3. No table, no migration, no package, no new local version. Decisions 81 and 82 with their defaults, and a second
-note the user asked for while this was built. Part b (search across all books, and the tick that writes the cash book) is
-open. What later phases can rely on:
+note the user asked for while this was built. Part b is above. What later phases can rely on:
 
 - **One question to each type's book.** A `DueSource` takes `ask`: `DueAsk(today: true)` is Today, the default is the
   reminders. For Today a source also gives accounts that can only be viewed and things whose reminder is off, and fills
